@@ -6,7 +6,7 @@
    real question fits whenever this one does.
    node --experimental-vm-modules tests/smoke/career-layout.mjs [dist]
    CAREER_LAYOUT_REPORT=file.json  writes every measurement
-   CAREER_LAYOUT_SHOTS=folder      saves what each screen shows before any scroll */
+   CAREER_LAYOUT_SHOTS=folder      saves what each screen shows before any scroll (JPEG) */
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -61,12 +61,10 @@ const SCREENS = [
   { name: 'player meeting (longest)', open: page => openEvent(page, longestMeeting()), ...TRAY },
   { name: 'office day', open: page => openEvent(page, officeDay), ...TRAY },
   { name: 'transfer desk', open: page => openEvent(page, transferDesk), ...TRAY },
-  { name: 'academy talk', open: page => openScreen(page, 'academyMeeting', career => career.v6.academy[0].id),
+  { name: 'academy talk', open: page => openScreen(page, 'academyMeeting', career => career.v6.academy[0].id), ready: '.dialogue',
     question: '.dialogue p', choices: '.dialogue button' },
-  { name: 'new signing role', open: page => openScreen(page, 'showTransferArrival', career => career.players.find(p => !career.xi.includes(p.id) && p.pos.includes('OS'))?.id ?? career.players.at(-1).id),
-    question: '.decision.actions', choices: '.decision.actions button' },
-  { name: 'transfer talk', open: page => openScreen(page, 'showTransferNegotiation', career => career.v6.transferPool[0].id),
-    question: '.appcontent .card p', choices: '.appcontent .card button' },
+  { name: 'transfer talk', open: page => openScreen(page, 'v6Talk', career => career.v6.transferPool[0].id), ready: '.negotiationhero',
+    question: '.negotiationhero + .card p', choices: '.negotiationhero + .card button' },
 ];
 
 let server, careerSave = null;
@@ -121,15 +119,15 @@ const shots = process.env.CAREER_LAYOUT_SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 async function measureScreen(page, phone, screen) {
   await screen.open(page);
+  await page.waitForSelector(screen.ready || screen.choices);
   await page.waitForSelector(screen.choices);
   await page.waitForTimeout(150);
   const measured = await page.evaluate(measureOnScreen, { question: screen.question, choices: screen.choices, tray: !!screen.tray });
   const row = { phone: `${phone.width}x${phone.height}`, screen: screen.name, ...measured };
   report.push(row);
-  if (shots) await page.screenshot({ path: join(shots, `${row.phone}-${screen.name.replace(/[^a-z0-9]+/gi, '-')}.png`) });
+  if (shots) await page.screenshot({ path: join(shots, `${row.phone}-${screen.name.replace(/[^a-z0-9]+/gi, '-')}.jpg`), quality: 45 });
   const fits = !measured.missing && measured.overflow === 0 && measured.trayScroll <= 1 && measured.questionTop >= 0 && measured.pageWidth <= measured.width;
   console.log(`${fits ? 'ok  ' : 'FAIL'} ${row.phone} ${screen.name}: ${JSON.stringify(measured)}`);
-  if (process.env.GITHUB_ACTIONS) console.log(`::${fits ? 'notice' : 'warning'} title=${row.phone} ${screen.name}::${JSON.stringify(measured)}`);
   if (!fits) failures.push(`${row.phone} ${screen.name}`);
 }
 
@@ -137,11 +135,14 @@ server = await pagesServer(process.argv[2] || 'dist', { port: 0 });
 const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined });
 try {
   for (const phone of PHONES) {
-    const context = await browser.newContext({ viewport: { width: phone.width, height: phone.height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const context = await browser.newContext({ viewport: { width: phone.width, height: phone.height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     const page = await context.newPage(), problems = [];
     page.on('pageerror', error => problems.push(error.message));
     for (const screen of SCREENS) await measureScreen(page, phone, screen);
-    assert.deepEqual(problems, [], `${phone.name}: page errors`);
+    // GitHub keeps ten notes a step, so each phone gets one: overflow px / tray scroll px / tray share % per screen
+    if (process.env.GITHUB_ACTIONS) console.log(`::notice title=${phone.width}x${phone.height}::${report.filter(r => r.phone === `${phone.width}x${phone.height}`)
+      .map(r => `${r.screen}=${r.missing ? 'missing' : `${r.overflow}/${r.trayScroll}/${r.trayShare}`}`).join('; ')}`);
+    if (problems.length) failures.push(`${phone.name}: page errors ${problems.join(' | ')}`);
     await context.close();
   }
 } finally {

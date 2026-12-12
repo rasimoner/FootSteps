@@ -27,6 +27,13 @@ jobs:
         env:
           CAREER_LAYOUT_REPORT: career-layout.json
           CAREER_LAYOUT_SHOTS: career-layout
+      - name: Show a few screens as notes (the artifact needs a download)
+        if: always()
+        run: |
+          for f in career-layout/320x568-pre-match-press-longest-.jpg career-layout/320x568-academy-talk.jpg career-layout/375x667-academy-talk.jpg \
+                   career-layout/375x667-transfer-talk.jpg career-layout/390x844-academy-talk.jpg career-layout/390x844-pre-match-press-longest-.jpg; do
+            if [ -f "$f" ]; then echo "::notice title=shot ${f#career-layout/}::$(base64 -w0 "$f")"; fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
