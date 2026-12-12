@@ -1,0 +1,37 @@
+name: Career layout on phones
+# Measures whether every career question and its answers fit on common phone screens without scrolling,
+# on development branches (no deploy: read-only, nothing published). Screenshots are kept as an artifact.
+on:
+  push:
+    branches: ['dev/**']
+    paths: ['src/**', 'tests/smoke/career-layout.mjs', '.github/workflows/career-layout.yml']
+permissions:
+  contents: read
+concurrency:
+  group: career-layout-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Measure career questions on four phone sizes
+        run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-layout.mjs
+        env:
+          CAREER_LAYOUT_REPORT: career-layout.json
+          CAREER_LAYOUT_SHOTS: career-layout
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: career-layout
+          path: |
+            career-layout.json
+            career-layout/
+          if-no-files-found: ignore
