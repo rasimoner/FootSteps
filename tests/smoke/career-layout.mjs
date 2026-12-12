@@ -61,10 +61,8 @@ const SCREENS = [
   { name: 'player meeting (longest)', open: page => openEvent(page, longestMeeting()), ...TRAY },
   { name: 'office day', open: page => openEvent(page, officeDay), ...TRAY },
   { name: 'transfer desk', open: page => openEvent(page, transferDesk), ...TRAY },
-  { name: 'academy talk', open: page => openScreen(page, 'academyMeeting', career => career.v6.academy[0].id), ready: '.dialogue',
-    question: '.dialogue p', choices: '.dialogue button' },
-  { name: 'transfer talk', open: page => openScreen(page, 'v6Talk', career => career.v6.transferPool[0].id), ready: '.negotiationhero',
-    question: '.negotiationhero + .card p', choices: '.negotiationhero + .card button' },
+  { name: 'academy talk', open: page => openScreen(page, 'academyMeeting', career => career.v6.academy[0].id), ready: '.decisiontray [data-action="promoteV6"]', ...TRAY },
+  { name: 'transfer talk', open: page => openScreen(page, 'v6Talk', career => career.v6.transferPool[0].id), ready: '.decisiontray [data-action="v6Sign"]', ...TRAY },
 ];
 
 let server, careerSave = null;

@@ -4,7 +4,7 @@ name: Career layout on phones
 on:
   push:
     branches: ['dev/**']
-    paths: ['src/**', 'tests/smoke/career-layout.mjs', '.github/workflows/career-layout.yml']
+    paths: ['src/**', 'tests/smoke/career-layout.mjs', '.github/workflows/career-layout.yml', '.github/workflows/career-layout-notes.sh']
 permissions:
   contents: read
 concurrency:
@@ -27,13 +27,12 @@ jobs:
         env:
           CAREER_LAYOUT_REPORT: career-layout.json
           CAREER_LAYOUT_SHOTS: career-layout
-      - name: Show a few screens as notes (the artifact needs a download)
+      - name: Show small-phone screens as notes, part 1 (notes hold 4 KB, so each picture is a small grey thumbnail in pieces)
         if: always()
-        run: |
-          for f in career-layout/320x568-pre-match-press-longest-.jpg career-layout/320x568-academy-talk.jpg career-layout/375x667-academy-talk.jpg \
-                   career-layout/375x667-transfer-talk.jpg career-layout/390x844-academy-talk.jpg career-layout/390x844-pre-match-press-longest-.jpg; do
-            if [ -f "$f" ]; then echo "::notice title=shot ${f#career-layout/}::$(base64 -w0 "$f")"; fi
-          done
+        run: bash .github/workflows/career-layout-notes.sh 320x568-pre-match-press-longest- 320x568-office-day 320x568-academy-talk
+      - name: Show small-phone screens as notes, part 2
+        if: always()
+        run: bash .github/workflows/career-layout-notes.sh 320x568-transfer-talk 375x667-academy-talk 375x667-player-meeting-longest-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
