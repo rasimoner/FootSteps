@@ -1,3 +1,4 @@
+import SANTRA_DATA from '../../../data/santra.json';
 import * as T from 'three';
 import rigData from '../../../assets/models/footballer-rig.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -9,7 +10,7 @@ import { simulationSceneKit } from '../sim/scene-kits.js';
 
 function describe(player) {
   const home = player.teamId === 'home', side = home ? 'user' : 'opp';
-  const colors = home ? { primaryColor:'#c20927', secondaryColor:'#ffad13' } : { primaryColor:'#112450', secondaryColor:'#fdd928' };
+  const colors = SANTRA_DATA.kits[player.teamId];
   return { key:player.id, id:player.id, no:player.number, side, role:player.slot,
     keeper:player.slot === 'GK', kit:simulationSceneKit(colors,{ ...player, teamId:side }) };
 }

@@ -1,6 +1,4 @@
 import * as T from 'three';
-import { R } from '../../random.js';
-import SANTRA_DATA from '../../../data/santra.json';
 
 function mapped(image) {
   const map = new T.Texture(image);
@@ -22,21 +20,6 @@ function plane(scene, size, material) {
   return mesh;
 }
 
-function crowd(c, w, h) {
-  const random = R(SANTRA_DATA.seed);
-  const palette = ['#861324', '#97152e', '#df1b36', '#faad26', '#c43131', '#101738', '#e3ebf5'];
-  c.fillStyle = '#101525'; c.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 20) {
-    for (let x = 0; x < w; x += 12) {
-      const left = x + random() * 5, top = y + random() * 6;
-      c.fillStyle = palette[Math.floor(random() * palette.length)];
-      c.fillRect(left, top, 10, 19);
-      c.fillStyle = '#bf8c67'; c.fillRect(left + 2, top - 5, 6, 7);
-      c.fillStyle = '#17141c'; c.fillRect(left + 2, top - 6, 6, 3);
-    }
-  }
-}
-
 function advertising(c, w, h) {
   const labels = ['RAMS', 'SANTRA 26', 'GALATASARAY', '1905'];
   c.font = '84px Narrow'; c.textAlign = 'center';
@@ -48,20 +31,14 @@ function advertising(c, w, h) {
 }
 
 function stands(scene, full) {
-  const tiers = paint(1536, 420, crowd), boards = paint(2048, 128, advertising);
-  for (const map of [tiers, boards]) {
-    map.wrapS = T.RepeatWrapping;
-    map.repeat.x = map === tiers ? 2 : 4;
-  }
+  const boards = paint(2048, 128, advertising);
+  boards.wrapS = T.RepeatWrapping;
+  boards.repeat.x = 4;
   for (const angle of (full ? [0, -Math.PI / 2, Math.PI / 2] : [0, -Math.PI / 2])) {
     const end = angle !== 0;
     const fence = plane(scene, [128, 1.08], { map: boards });
     fence.rotation.y = angle;
     fence.position.set(end ? -Math.sign(angle) * 57 : 0, .54, end ? 0 : -37);
-    const seats = plane(scene, [128, 27], { map: tiers });
-    seats.rotation.order = 'YXZ';
-    seats.rotation.set(-.74, angle, 0);
-    seats.position.set(end ? -Math.sign(angle) * 69 : 0, 10, end ? 0 : -49);
   }
 }
 

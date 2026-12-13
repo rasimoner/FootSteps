@@ -309,3 +309,10 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 - `tests/support/derby.cjs` ortak santra ve ikili mücadele konumlarını kurar. `tests/santra-defense.test.cjs` temas, hakem kararı ve topun kimde kaldığını, `tests/santra-response.test.cjs` ilk saniye ivmesini, pas sırasında şut isteğini ve farklı tohumlarda şut sonuçlarını denetler.
 - `derby-pose.js` hareketleri oyuncu iskeletine, `film.js` geçmiş kareleri tekrara taşır. `derby-hud.js` ve `derby-menu.js` skor, kumanda, taktikler ve maç sonunu gösterir.
 - Tek dosya için `node tools/build-santra.mjs --derby` kullanılır. Maç `test-results/Santra26-Derbi.html` konumuna yazılır. Ardından `node tests/smoke/santra-derby.mjs` dokunmayı, sonuna `--full --virtual` eklenmesi ise hızlandırılmış tarayıcıda maçın tamamını doğrular. Yatay ekran, iki parmak ve top kaybı/kazanımı denetimi için `node tests/smoke/santra-derby.mjs test-results/Santra26-Derbi.html --buttons` çalıştırılır. [Çalışma notu](derbi-calisma.md).
+
+## Ortak 3D tribün
+
+- `src/core/presentation/crowd/terraces.js` sıra ve sektörleri, `bowl.js` basamakları, korkulukları ve tribün arkalığını kurar. `src/data/match-sim-view.json` içindeki `crowd` alanı iki tribün düzeninin ölçülerini, deplasman sınırını ve ayrıntı eşiklerini taşır.
+- `supporters.js` sahneye takılır. `supporter.js` yakın sıralardaki eklemli modeli, `wardrobe.js` uzak sıraların kıyafet ve poz dokusunu üretir. `choreography.js` hareketi, bayrak kumaşını ve atkı dalgasını aynı zamanla çizer.
+- `reaction.js` tehlikeyi ve golü okur. `sim/scene-atmosphere.js` ile Santra ve deneysel kariyer aynı kareyi yorumlar. Eski 3D sunum kendi gol bildirimini ve top konumunu kullanır.
+- `tests/match-sim-crowd.test.cjs` yerleşimi, taraf eşlemesini, geri sarmayı, takım değişimini ve görüş alanına göre ayrıntı seçimini denetler.

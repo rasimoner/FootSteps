@@ -1,3 +1,4 @@
+import { reaction } from '../crowd/reaction.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function observedSimulationGoal(frame) {
@@ -6,13 +7,13 @@ export function observedSimulationGoal(frame) {
 }
 
 export function animateSimulationCrowd(stadium, frame, userHome) {
-  const settings = SIM_VIEW_DATA.atmosphere, goal = observedSimulationGoal(frame);
-  const teamId = goal?.teamId ?? frame.players.find(player => player.id === goal?.fromId)?.teamId;
-  const homeScored = (teamId === 'user') === userHome;
-  for (const material of [stadium.crowdMat, stadium.flagMat]) {
-    material.uniforms.uTime.value = frame.physicsTime;
-    material.uniforms.uExcite.value = goal ? homeScored ? settings.goalExcitement : settings.quietExcitement : settings.idleExcitement;
-    material.uniforms.uExciteAway.value = goal ? homeScored ? settings.quietExcitement : settings.goalExcitement : settings.idleExcitement;
+  const response = reaction(frame, observedSimulationGoal(frame), userHome);
+  for (const { uniforms } of [stadium.crowdMat, stadium.flagMat]) {
+    uniforms.uTime.value = frame.physicsTime;
+    uniforms.uExcite.value = response.home;
+    uniforms.uExciteAway.value = response.away;
+    if (uniforms.uGoalTime) uniforms.uGoalTime.value = response.time;
+    if (uniforms.uEnd) uniforms.uEnd.value = response.end;
   }
 }
 

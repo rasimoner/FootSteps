@@ -197,3 +197,9 @@ Otomatik yıldız tekrarı aynı sınırlı body/ball tamponunu kullanır. prese
 Derbi, kariyerden bağımsız tek bir deneysel simülasyon oluşturur. Santra'nın sahasını, TV takibini, formalarını ve kaydırmalı tuşlarını kullanır. Hareketleri ManagerStory'nin konum ve temas kayıtlarından alır. Maç döngüsü yalnızca `stepSimulation` ile ilerler. Fizik adımı 100 ms'dir. Kamera ve eklem ara değerleri motora geri yazılmaz. Taç ve kaleci için eldeki topun görüntüsü iskeleti takip eder.
 
 Kumanda katmanı, Oyuncu modunda seçili futbolcu için isteğe bağlı komut yollar. Menajer modunda bu komut yoktur. Mod geçişi bekleyen tuşları temizler. Boş topun son temas bilgisi hücum ve savunma düzenini değiştirmez. Yeni takım kontrolü kesinleştiğinde panel yerinde kalır. İşlevi değişen tuşların basışları iptal edilir, joystick ve devam eden depar korunur. Motorda başlamış pas, şut, vuruşa koşu veya müdahale korunur. Taktik değişikliği iki modda da aynı takım komutuna gider. Gol tekrarı sırasında son yedi saniyeden alınan kareler okunur, canlı durum ilerlemez. Bu giriş ekranı kayıt alanlarını okumaz ve değiştirmez.
+
+## Ortak tribün ve maç zamanı
+
+ManagerStory stadyumu ile Santra yayın sahnesi kendi ölçülerini ve o maçın iki forma kimliğini ortak tribün çizimine verir. Kariyer sahnesinde mevcut kale arkası misafir sınırı korunur. Santra için ayrı bir deplasman planı yoktu. Üç cepheli düzende sol kale arkasının bir bölümü misafirlere ayrılır. Santra'nın forma renklerini oyuncularla tribün aynı veriden okur.
+
+Oturma planı ayrı bir tohum kullanır. Görünür bölümlerin ilk sıraları yakında eklemli modellere geçer. Uzaktaki seyircilerin pozları aynı bölümün tek çiziminde birleştirilir. Poz ve atkı hareketi görünen maç zamanından hesaplanır. Gol anından itibaren topun girdiği kale ile koltuk arasındaki mesafe ve sıra yüksekliği tepkiyi geciktirir. Tekrar geri sarıldığında gelecek olaylar görünmez. Bu katman maç veya kayıt durumuna yazmaz.

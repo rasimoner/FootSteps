@@ -1,3 +1,5 @@
+import { createTerraces } from '../crowd/supporters.js';
+import { animateSimulationCrowd } from '../sim/scene-atmosphere.js';
 import * as T from 'three';
 import SANTRA_DATA from '../../../data/santra.json';
 import { buildPitch, buildShadows } from './pitch.js';
@@ -76,11 +78,23 @@ function rollBall(mesh, position) {
   mesh.position.copy(position);
 }
 
+function supporters(scene, teams) {
+  const stands = createTerraces(scene, 'broadcast');
+  const kit = id => {
+    const team = teams.find(entry => entry.id === id);
+    return team?.primaryColor ? team : SANTRA_DATA.kits[id];
+  };
+  const home = kit('home'), away = kit('away');
+  stands.buildCrowd(home.primaryColor,home.secondaryColor,away.primaryColor,away.secondaryColor,home.pattern,away.pattern);
+  return stands;
+}
+
 export function createBroadcast(teams, poseFactory) {
   const renderer = new T.WebGLRenderer({ canvas: document.getElementById('field'), powerPreference: 'high-performance', antialias: true });
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(34, 1, .22, 245);
   const lens = { x: 0, z: 0, time: 0, full: !!poseFactory }, actors = new Map();
   lighting(scene);
+  const stands = supporters(scene, teams);
   const ball = buildPitch(scene, lens.full), shadows = buildShadows(scene);
   for (const team of teams) team.players.forEach((player, index) => {
     const actor = makeFootballer(player, index, lens.full);
@@ -102,6 +116,7 @@ export function createBroadcast(teams, poseFactory) {
       followBall(camera, lens, frame);
       drawMarkers(actors, camera, ui);
       shadows(frame);
+      animateSimulationCrowd(stands, frame, true);
       renderer.render(scene, camera);
     },
   };
