@@ -1,7 +1,9 @@
-# ManagerStory V7.19.8
+# ManagerStory V7.19.9
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.19.9: career questions stay on screen on small phones: the academy talk and the transfer talk now ask in the same tray above the tab bar as the day's decision, and the tray is tighter on short screens, so the question and every answer are visible without scrolling. [Release note](docs/v7.19.9-release.md).
 
 V7.19.8: a throw-in taker holds the ball over his own head with both hands and follows through forward and down instead of crossing his arms, and a running carrier now plays the ball a little ahead of his stride instead of under his feet. [Release note](docs/v7.19.8-release.md).
 

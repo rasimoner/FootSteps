@@ -1,0 +1,47 @@
+name: Career layout on phones
+# Measures whether every career question and its answers fit on common phone screens without scrolling,
+# on development branches (no deploy: read-only, nothing published). Screenshots are kept as an artifact.
+on:
+  push:
+    branches: ['dev/**']
+    paths: ['src/**', 'tests/smoke/career-layout.mjs', '.github/workflows/career-layout.yml', '.github/workflows/career-layout-notes.sh']
+permissions:
+  contents: read
+concurrency:
+  group: career-layout-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Measure career questions on four phone sizes
+        run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-layout.mjs
+        env:
+          CAREER_LAYOUT_REPORT: career-layout.json
+          CAREER_LAYOUT_SHOTS: career-layout
+      - name: Show small-phone screens as notes, part 1 (notes hold 4 KB, so each picture is a small grey thumbnail in pieces)
+        if: always()
+        run: bash .github/workflows/career-layout-notes.sh 320x568-pre-match-press-longest- 320x568-office-day 320x568-academy-talk
+      - name: Show small-phone screens as notes, part 2
+        if: always()
+        run: bash .github/workflows/career-layout-notes.sh 320x568-transfer-talk 375x667-academy-talk 375x667-player-meeting-longest-
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: career-layout
+          path: |
+            career-layout.json
+            career-layout/
+          if-no-files-found: ignore

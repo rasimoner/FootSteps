@@ -177,6 +177,8 @@ body.in-match{padding:0;background:#04100c}#app.match-mode{padding:0!important;m
 .decisiontray .traychoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
 .decisiontray.actions .traychoices button{margin:0;text-align:center;padding:11px 8px;min-height:44px;font-size:14px;line-height:1.25}
 .decisiontray.collapsed .traybody{display:none}
+/* short phones (iPhone SE size and smaller): a tighter tray keeps the longest question and every answer without its own scroll */
+@media (max-height:700px){.decisiontray{max-height:min(56dvh,420px);padding:2px 10px 8px}.decisiontray .traytoggle{min-height:32px;padding:4px 2px}.decisiontray p{font-size:13px;line-height:1.35;margin-bottom:6px}.decisiontray .traychoices{gap:5px}.decisiontray.actions .traychoices button{padding:8px;font-size:13px}}
 
 /* V7.9 skill stars and special moves on the player card */
 .skills{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}
