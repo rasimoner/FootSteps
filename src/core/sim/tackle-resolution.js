@@ -13,12 +13,10 @@ export function resolveSimulationTackle(simulation, attempt) {
   const players = simulationRuntime(simulation).byId;
   const defender = players.get(attempt.defenderId), victim = players.get(attempt.victimId);
   const contact = simulationTackleContact({ ...attempt, ball: simulation.ball, victim });
-  const canControl = attempt.kind !== 'sliding' && planningDistance(defender.position, simulation.ball.position) <= MATCH_SIM_DATA.ball.controlRadius;
-  const followThrough = isRecklessFollowThrough(attempt, contact);
-  const result = contact.contact === 'ball' ? canControl ? 'won' : 'loose' : 'missed';
-  emitSimulationEvent(simulation, { type: 'tackle', fromId: defender.id, toId: victim.id, fromPos: { ...attempt.from }, toPos: { ...contact.position },
-    kind: attempt.kind, result, contact: contact.contact, bodyContact: followThrough, speed: attempt.speed, success: contact.contact === 'ball',
-    ballPosition: { ...simulation.ball.position }, victimPosition: { ...victim.position }, victimSpeed: attempt.victimSpeed, preparationSeconds: attempt.preparationSeconds, distance: attempt.distance });
+  const secondContact = hitsPlayerAfterBall(contact);
+  const reckless = secondContact && isRecklessSpeed(attempt);
+  const result = tackleResult(simulation.ball, defender, { kind: attempt.kind, contact });
+  logTackle(simulation, attempt, { contact, victim, secondContact, reckless, result });
   recordTackleStatistics(simulation, defender, result);
   simulation.defending.lastContact = { ...contact, time: simulation.time, defenderId: defender.id, victimId: victim.id };
   if (attempt.interactive && result === 'loose') {
@@ -26,8 +24,23 @@ export function resolveSimulationTackle(simulation, attempt) {
   }
   finishTackleRecovery(simulation, defender, attempt.kind);
   if (contact.contact === 'ball') takeTackledBall(simulation, defender, { result, attempt });
-  if (contact.contact === 'player' || followThrough) recordSimulationFoul(simulation, defender, { victim, kind: attempt.kind, speed: attempt.speed });
+  if (contact.contact === 'player' || reckless) recordSimulationFoul(simulation, defender, { victim, kind: attempt.kind, speed: attempt.speed });
   return contact;
+}
+
+function tackleResult(ball, defender, { kind, contact }) {
+  if (contact.contact !== 'ball') return 'missed';
+  const close = planningDistance(defender.position, ball.position) <= MATCH_SIM_DATA.ball.controlRadius;
+  return kind !== 'sliding' && close ? 'won' : 'loose';
+}
+
+function logTackle(simulation, attempt, { contact, victim, secondContact, reckless, result }) {
+  emitSimulationEvent(simulation, { type: 'tackle', fromId: attempt.defenderId, toId: victim.id,
+    fromPos: { ...attempt.from }, toPos: { ...contact.position }, kind: attempt.kind, result, contact: contact.contact,
+    ...(attempt.derby ? { followThroughContact: secondContact } : {}),
+    bodyContact: reckless, speed: attempt.speed, success: contact.contact === 'ball',
+    ballPosition: { ...simulation.ball.position }, victimPosition: { ...victim.position }, victimSpeed: attempt.victimSpeed,
+    preparationSeconds: attempt.preparationSeconds, distance: attempt.distance });
 }
 
 function recordTackleStatistics(simulation, defender, result) {
@@ -59,9 +72,12 @@ function takeTackledBall(simulation, defender, { result, attempt }) {
     lastTouchId: defender.id, lastTouchTeamId: defender.teamId, excludedId: defender.id, controlAfterTick: defender.duel.untilTick });
 }
 
-function isRecklessFollowThrough(attempt, contact) {
+function isRecklessSpeed(attempt) {
   const settings = MATCH_SIM_DATA.duels;
   const threshold = attempt.kind === 'sliding' ? settings.recklessSlideSpeed : settings.recklessStandingSpeed;
-  return attempt.speed >= threshold
-    && contact.contact === 'ball' && Number.isFinite(contact.bodyFraction) && contact.bodyFraction > contact.fraction;
+  return attempt.speed >= threshold;
+}
+
+function hitsPlayerAfterBall(contact) {
+  return contact.contact === 'ball' && Number.isFinite(contact.bodyFraction) && contact.bodyFraction > contact.fraction;
 }

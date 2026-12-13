@@ -79,6 +79,8 @@
     },
     "touchTicks": 3,
     "slideSeconds": 0.18,
+    "slideContactReach": 1.41,
+    "reboundGuardTicks": 3,
     "pursuitSpeed": 4,
     "runAcceleration": 0.72,
     "switchSeconds": 1.8,

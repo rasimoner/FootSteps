@@ -61,7 +61,7 @@ function finishBallMovement(simulation, owned, control) {
   else advanceSimulationFreeBall(simulation);
   finishSimulationKeeperRush(simulation);
   recordSimulationShoulders(simulation);
-  finishSimulationTackles(simulation);
+  finishSimulationTackles(simulation, control);
   trackSimulationBeats(simulation);
   updateSimulationReferee(simulation);
   recordSimulationPossessionTime(simulation);

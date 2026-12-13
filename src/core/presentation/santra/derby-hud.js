@@ -1,5 +1,5 @@
 import { paintSimulationRadar } from '../sim/scene-radar.js';
-import { derbyReceiver, derbyCanShoot } from './derby.js';
+import { derbyReceiver, derbyCanShoot, derbyInputPhase } from './derby.js';
 
 const el = id => document.getElementById(id);
 const clubs = {home:{primaryColor:'#ff5558'},away:{primaryColor:'#ffe150'}};
@@ -25,12 +25,13 @@ function hint(game) {
 }
 
 function renderInputs(game,replay) {
-  const { manual, defending, waiting } = game;
+  const { manual, defending } = game;
+  const waiting = derbyInputPhase(game);
   const visible = manual && !replay;
   el('tools').hidden = replay;
   el('skip').hidden = !replay;
   el('stick').hidden = el('touch').hidden = !visible;
-  el('hint').hidden = !waiting || replay;
+  el('hint').hidden = !game.waiting || replay;
   el('run').hidden = el('through').hidden = !!waiting;
   el('shoot').hidden = !derbyCanShoot(game);
   el('pass').hidden = waiting === 'penalty';

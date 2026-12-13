@@ -1,4 +1,5 @@
 import SANTRA_DATA from '../../data/santra.json';
+import { faceSimulationPlayer } from './player-movement.js';
 import { predictSimulationPlayerPosition } from './player-arrival.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
@@ -107,15 +108,25 @@ export function beginSimulationTackle(simulation, defender, { victim, kind, manu
   defender.motionMode = 'tackling';
 }
 
-export function finishSimulationTackles(simulation) {
+// The approach has already moved the defender. Only the extended boot can make contact now.
+function aimTackleEndpoint(defender, tackle, derby) {
+  const from = defender.position;
+  const aim = Math.atan2(tackle.aim.y - from.y, tackle.aim.x - from.x) + tackle.aimError;
+  const slide = derby && tackle.kind === 'sliding';
+  if (slide) faceSimulationPlayer(defender, { x: from.x + Math.cos(aim), y: from.y + Math.sin(aim) });
+  const direction = slide ? defender.heading : aim;
+  const reach = slide ? Math.min(tackle.reach, SANTRA_DATA.derby.slideContactReach) : tackle.reach;
+  return { x: from.x + Math.cos(direction) * reach, y: from.y + Math.sin(direction) * reach };
+}
+
+export function finishSimulationTackles(simulation, control) {
   if (simulation.referee.stoppage) return;
   for (const defender of simulationRuntime(simulation).players) {
     const tackle = defender.duel.tackle;
     if (!tackle || simulation.tick < tackle.contactTick) continue;
     const from = { ...defender.position };
-    const direction = Math.atan2(tackle.aim.y - from.y, tackle.aim.x - from.x) + tackle.aimError;
-    const to = { x: from.x + Math.cos(direction) * tackle.reach, y: from.y + Math.sin(direction) * tackle.reach };
-    resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, interactive: tackle.interactive, from, to,
+    const to = aimTackleEndpoint(defender, tackle, control?.derby);
+    resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, interactive: tackle.interactive, derby: control?.derby, from, to,
       distance: tackle.distance, victimSpeed: tackle.victimSpeed, preparationSeconds: (simulation.tick - tackle.startTick) * MATCH_SIM_DATA.clock.stepSeconds,
       speed: Math.hypot(defender.velocity.x, defender.velocity.y) + MATCH_SIM_DATA.duels.lungeSpeed });
     if (simulation.referee.stoppage) break;

@@ -1,4 +1,5 @@
 import SANTRA_DATA from '../../../data/santra.json';
+import { derbyInputPhase, derbyCanSlide } from './derby.js';
 import { bindStick } from './controls.js';
 
 const settings = SANTRA_DATA.derby;
@@ -34,7 +35,7 @@ function actionFor(id, state, kind) {
 
 function layout(actions) {
   const game = actions.state();
-  return game.waiting ?? (game.defending ? 'defense' : 'attack');
+  return derbyInputPhase(game) ?? (game.defending ? 'defense' : 'attack');
 }
 
 // A held button belongs to the layout where the finger landed, even if possession changes twice.
@@ -44,7 +45,7 @@ function syncPanel(context) {
   context.layout = next;
   context.pad.request = null;
   for (const id of context.active.keys()) {
-    if (id === 'run' && !context.actions.state().waiting) {
+    if (id === 'run' && !derbyInputPhase(context.actions.state())) {
       context.active.get(id).cancelSwipe = true;
       continue;
     }
@@ -69,7 +70,7 @@ function press(context, id, event) {
   if (id === 'run') pad.run = true;
   if (actions.state().defending) {
     if (id === 'through') pad.request = { action:'press' };
-    if (id === 'shoot') pad.request = { action:'slide' };
+    if (id === 'shoot' && derbyCanSlide(actions.state())) pad.request = { action:'slide' };
   }
 }
 

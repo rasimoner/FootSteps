@@ -1,11 +1,10 @@
 import { temporaryGoalLineRestart } from './goal-line-restart.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { clampSimValue, pointDistance } from './geometry.js';
+import { clampSimValue } from './geometry.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { endSimulationCarry } from './dribbling.js';
-import { simulationPlayerAvailable } from './duel-state.js';
 import { beginSimTransition } from './simulation-phases.js';
-import { beginSimulationRestart, usesPositionedSimulationRestarts } from './restart-state.js';
+import { beginSimulationRestart, usesPositionedSimulationRestarts, nearestSimulationThrower } from './restart-state.js';
 
 const { min } = Math;
 
@@ -28,17 +27,17 @@ function placeSimulationRestart(simulation, input) {
   if (!usesPositionedSimulationRestarts(simulation)) { placeTemporaryRestart(simulation, input); return; }
   const { team, goalLine, crossing } = input;
   beginSimulationRestart(simulation, { teamId: team.id, position: goalLine?.position ?? crossing.position,
-    taker: goalLine?.taker ?? nearestRestartTaker(team, crossing.position), kind: goalLine?.kind ?? 'throwIn' });
+    taker: goalLine?.taker, kind: goalLine?.kind ?? 'throwIn' });
 }
 
 function placeTemporaryRestart(simulation, { team, goalLine, crossing }) {
   const ball = simulation.ball;
   if (ball.teamId !== team.id) beginSimTransition(simulation, team.id);
   const position = goalLine?.position ?? crossing.position;
-  const taker = goalLine?.taker ?? nearestRestartTaker(team, crossing.position);
+  const taker = goalLine?.taker ?? nearestSimulationThrower(team, crossing.position);
   Object.assign(ball, { position, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0, teamId: team.id,
     ownerId: null, heldBy: null, shot: null, assist: null, backpassTeamId: null, flight: null, excludedId: null,
-    restart: { teamId: team.id, kind: goalLine?.kind ?? 'touchline', takerId: taker.id } });
+    restart: { teamId: team.id, kind: goalLine?.kind ?? 'touchline', takerId: taker?.id ?? null } });
   simulation.passing.options = [];
 }
 
@@ -62,13 +61,4 @@ function crossingFraction(start, end, boundary) {
   if (end > boundary) return (boundary - start) / (end - start);
   if (end < -boundary) return (-boundary - start) / (end - start);
   return Infinity;
-}
-
-function nearestRestartTaker(team, position) {
-  let nearest = team.players[0], minimum = Infinity;
-  for (const player of team.players.filter(simulationPlayerAvailable)) {
-    const distance = pointDistance(player.position, position);
-    if (distance < minimum) { nearest = player; minimum = distance; }
-  }
-  return nearest;
 }

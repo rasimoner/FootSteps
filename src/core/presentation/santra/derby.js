@@ -31,7 +31,7 @@ export function createDerby(durationSeconds = SANTRA_DATA.durationSeconds) {
 export function controlDerby(simulation) {
   const team = simulation.teams[0];
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
-    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', defending: false, switchAt: 0 };
+    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', defending: false, switchAt: 0, liveShot: null, slideAfter: 0 };
 }
 
 export function toggleDerbyMode(game) {
@@ -46,9 +46,15 @@ export function setDerbyTactics(game, key) {
   game.plan = key;
 }
 
+export function derbyInputPhase(game) {
+  const restart = game.simulation.ball.restart;
+  return restart?.kind === 'throwIn' && restart.teamId === game.team.id ? 'throwIn' : game.waiting;
+}
+
 export function derbyCanShoot(game) {
-  if (!game.waiting || game.waiting === 'penalty') return true;
-  return game.waiting === 'freeKick' && !game.simulation.ball.restart.indirect;
+  const phase = derbyInputPhase(game);
+  if (!phase || phase === 'penalty') return true;
+  return phase === 'freeKick' && !game.simulation.ball.restart.indirect;
 }
 
 function chooseDefender(game, change) {
@@ -87,8 +93,33 @@ function updateSelection(game, input) {
   if (game.runner && (game.simulation.time >= game.runner.until || game.simulation.ball.ownerId === game.runner.id)) game.runner = null;
 }
 
-// A shot belongs to this pass, never to a later recovery or a deflection.
+// A save or a deflection need not be a change of possession.
+function trackRebound(game) {
+  const { ball, match, tick } = game.simulation;
+  if (ball.restart || match.phase !== 'playing') {
+    game.liveShot = null;
+    game.slideAfter = 0;
+    return;
+  }
+  if (ball.shot?.teamId === game.team.id) game.liveShot = ball.shot.eventIndex;
+  if (game.liveShot == null || !currentCarrier(ball)) return;
+  if (ball.teamId !== game.team.id) game.slideAfter = tick + settings.reboundGuardTicks;
+  game.liveShot = null;
+}
+
+export function derbyCanSlide(game) {
+  return game.simulation.tick >= game.slideAfter;
+}
+
 function keepPending(game, previous) {
+  const rebound = game.pending?.shotIndex;
+  if (rebound == null) return keepPassRequest(game, previous);
+  const ball = game.simulation.ball;
+  return game.liveShot === rebound || currentCarrier(ball) === game.selectedId;
+}
+
+// A pass request must not survive an interception.
+function keepPassRequest(game, previous) {
   const index = game.pending?.passIndex;
   if (index == null) return previous === game.selectedId;
   const { ball, events } = game.simulation;
@@ -97,9 +128,11 @@ function keepPending(game, previous) {
   return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId;
 }
 
-function bufferAction(sim, input) {
+function bufferAction(game, input) {
+  const sim = game.simulation;
   const request = { ...input, expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
   if (input.action === 'shot' && sim.ball.flight) request.passIndex = sim.ball.flight.eventIndex;
+  else if (input.action === 'shot' && game.liveShot != null) request.shotIndex = game.liveShot;
   return request;
 }
 
@@ -111,7 +144,7 @@ function trackShot(request, input) {
 
 function queueAction(game, input) {
   const sim = game.simulation;
-  if (input.action) game.pending = bufferAction(sim,input);
+  if (input.action) game.pending = bufferAction(game,input);
   if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
   trackShot(game.pending, input);
   const ball = sim.ball;
@@ -144,7 +177,12 @@ function rememberRun(game, control) {
 
 function command(game, input) {
   const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, derby: true, runner: game.runner };
+  if (derbyInputPhase(game) === 'throwIn') {
+    const playerId = game.simulation.ball.restart.takerId;
+    return { ...base, playerId, restart: input.action === 'pass' ? input : null };
+  }
   if (game.waiting) return { ...base, restart: input };
+  if (input.action === 'slide' && !derbyCanSlide(game)) return base;
   if (game.defending) return { ...base, defend: true, action: input.action };
   const request = queueAction(game, input);
   if (!request) return base;
@@ -156,10 +194,11 @@ export function stepDerby(game, input = {}) {
   if (game.waiting && !input.action) return;
   const sim = game.simulation;
   if (sim.match.phase === 'ended') return;
-  const control = game.manual ? command(game, input) : null;
+  const control = game.manual ? command(game, input) : { derby:true };
   stepSimulation(sim, undefined, control);
-  game.waiting = control?.waiting ?? null;
+  game.waiting = control.waiting ?? null;
   rememberRun(game, control);
+  trackRebound(game);
   updateSelection(game, input);
   if (sim.ball.restart || sim.match.phase !== 'playing') game.pending = null;
 }
