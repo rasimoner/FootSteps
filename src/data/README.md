@@ -107,3 +107,7 @@ Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas ya
 ## match-sim-skills.json
 
 Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called.
+
+## santra.json (`SANTRA_DATA`)
+
+Tek hücum denemesinin başlangıç düzeni, formaları, süresi, kamera, yön çubuğu ve pas hedefleme ayarları. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.

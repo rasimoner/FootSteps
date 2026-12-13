@@ -296,3 +296,7 @@ Faz 2 duran top modülleri: `core/sim/restart-state.js` yalnız hazırlık durum
 Kalan özellikler: cross-delivery/cross-layout servis planını, aerial-choice/aerial-contact gerçek yüksek teması; ground-skill-choice/ground-skills ve nutmeg-choice/nutmeg-geometry gerçek taşıma/ayak boşluğunu; pass-technique/no-look-pass özel pasları; first-touch-technique özel trap'i taşır. scene-skill-feet/scene-pass-feet/scene-trap-feet/scene-pass-gaze yalnız rig sunumudur. scene-replay/panel mevcut sınırlı gerçek kaydı oynatır. remaining-parity smoke, izole çekirdek senaryolarını normal kariyer kaydından ayrı etiketler.
 
 remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerini WebGL'de gösterir; canlı hareket veya tekrar tamamlanması kabulü yerine geçmez. remaining-parity başarısızlıkları ve geçersiz eski tick ölçümlerini korur; statik görüntü bu kapıyı yeşile çevirmez.
+
+## Santra tek hücum denemesi
+
+`src/santra.html` ayrı giriş ekranıdır. `core/presentation/santra/pilot.js` sabit senaryoyu kurar, girdiyi komuta çevirir ve kumandayı gerçek top sahibine aktarır. `main.js` zamanı ve arayüzü yönetir. `controls.js` dokunma ve klavyeyi okur. `broadcast.js`, `pitch.js`, `footballer.js` ve `rig.json` yalnızca görüntüyü üretir. [Çalıştırma ve ölçüm](santra-pilot.md).

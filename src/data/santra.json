@@ -1,0 +1,11 @@
+{
+  "seed":1906, "formation":"4-2-3-1", "durationSeconds":420, "attackSeconds":20,
+  "owner":"home-CAM", "home":[[-20,0],[4,-19],[1,-8],[1,8],[6,21],[14,-8],[14,10],[24,-15],[19,3],[26,16],[29,2]],
+  "away":[[50,0],[40,-20],[38,-7],[39,6],[39,20],[33,-10],[34,11],[9,-24],[9,-6],[11,23],[5,0]],
+  "names":["MERT","BERK","EFE","ARDA","BARIŞ","EMİR","CAN","ARAS","ÖNER","ALİ","DENİZ"],
+  "numbers":[1,3,4,5,2,8,6,7,10,11,9],
+  "stick":{"deadZone":0.12,"gain":2.62,"power":1.38,"reach":6,"jog":0.42,"run":0.76},
+  "pass":{"range":28,"ideal":11,"minimum":2,"directionWeight":26,"distanceWeight":0.65,"sideWeight":0.24,"progressWeight":0.67,"lead":0.34,"bufferSeconds":1.2},
+  "camera":{"lookAhead":0.15,"maxLead":3,"portrait":1.16,"response":4.9,"maxPixels":1800000},
+  "maxFrameSeconds":0.25
+}

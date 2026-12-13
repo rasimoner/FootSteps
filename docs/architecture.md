@@ -187,3 +187,7 @@ Taşıma niyeti gerçek dokunuş zamanından ayrılır; sonuçsuz koruma/sürme 
 İsimli yer hareketleri ground-skill-choice/ground-skills içinde aynı çekirdeğin niyet/temas dizileridir. Eski movesFor saf kuralı players/move-eligibility modülüne ayrıldı; eski motor aynı tanımı import eder. Renderer yalnız eski ayak eğrilerini örnekler. carry.skill ve gerçek faz şema 9 checkpoint'inde saklanır; deneme/kısıtlar 3d-remaining-parity-progress belgesindedir.
 
 Otomatik yıldız tekrarı aynı sınırlı body/ball tamponunu kullanır. presentation.simulation3d.replaying canlı RAF'ı bekletir; motor pause/olay/checkpoint/RNG üretmez. Manuel tekrar korunur. Arşiv highlight recipe'leri gerçek kayıt değildir; kalıcı klip altyapısı yoktur.
+
+## Ayrı hücum denemesi
+
+`stepSimulation` yalnız deneme ekranının gönderdiği isteğe bağlı üçüncü bir komut alır. `owner-decision.js` kimlik eşleştiğinde yön ve pas kararını `manual-owner.js` üzerinden uygular. Diğer oyuncuların kararları ve komutsuz menajer akışı korunur. Ekran sadece mevcut simülasyon karelerini örnekler. Seçili oyuncu, bekleyen dokunuş ve deneme süresi geçicidir. Kariyer kaydına girmez.
