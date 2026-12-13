@@ -50,7 +50,7 @@ Yeniden yapılanma C, D ve E kayıt biçimini değiştirmedi (biçim 1). V7.13.2
 
 **4 → 5:** `matchDurationMinutes` 3/5/7/10 seçeneklerinden biridir; eksik veya geçersiz kayıtta 7 olur. Çalışan maçın kaydı değiştirilmez. Yeni deneysel maçın `simulationCheckpoint.state.clock` nesnesi `model:"natural"`, `durationSeconds`, `totalTicks` ve gerçek faaliyet adımlarını içerir; `time`/`physicsTime` fizik, `matchTime` 0–5.400 maç saniyesidir. Süre aktif maç başlangıcında kopyalanır. Daha sonra tercih değişikliği aktif maçı ve geri yüklemesini değiştirmez. Saat modeli bulunmayan V7.15.0 checkpoint’i `restoreSimulation` içinde `reference`/5.400 fizik saniyesi olarak açılır; eski değişken hızlı gösterimiyle tamamlanır. Eski dakika/3D kayıtlarının alanlarına dokunulmaz.
 
-**3 → 4:** `experimentalMatchEngine` yoksa `false` eklenir. Ayarlar'daki anahtar bu kariyerde saklanır; devam eden maçın motoru değiştirilmez. Eski maç kayıtlarının dakika motoru, RNG ve 3D durumu korunur.
+**3 → 4:** `experimentalMatchEngine` yoksa `false` eklenir. Eski tercih korunur. Devam eden maçın motoru değiştirilmez. Eski maç kayıtlarının dakika motoru, RNG ve 3D durumu korunur.
 
 Deneysel `activeMatchV71` ek alanları: `experimental:true`, `fieldView:"2d"`, `simulationCheckpoint`, `simulationCursor`, `simulationNames`, `simulationTeams`, `simulationPendingPasses`. Çalışma sırasında `M.simulation` saf çekirdek nesnesidir; kayda onun yerine `snapshotSimulation` format 1 JSON nesnesi yazılır. RNG, kesirli saat, geçici duruş/avantaj, bekleyen değişiklikler, ayrılan oyuncular, kondisyon/sakatlık, tüm günlük ve karar/kovalama önbelleği içindedir. Ortak referans ve JSON'da kaybolan skaler yan tabloları yeniden kurulur. Kariyere aktarılmış olay cursor'ı ve oyuncu dakika sayaçları çift gol/kart/dakika yazılmasını önler. Detay: `docs/match-sim.md`.
 
@@ -84,7 +84,7 @@ Kayıt alan adları "kayıt sözleşmesi"dir: kodda anlamlı adlar kullanılabil
 |---|---|---|
 | `schemaVersion` | sayı | Kayıt biçimi (yukarıda). |
 | `matchDurationMinutes` | sayı | Yeni deneysel maçın 1× toplam süresi: 3/5/7/10, varsayılan 7; aktif maç kendi süresini korur. |
-| `experimentalMatchEngine` | boolean | Deneysel 2D motor tercihi; eski kayıtta kapalı, bir sonraki maçta seçilir. |
+| `experimentalMatchEngine` | boolean | Eski motor tercihinin uyumluluk alanı. Yeni kariyer maçları bu alandan bağımsız olarak ortak motorla açılır. |
 | `version` | metin | Son yazan oyun sürümü. |
 | `currentClubId` | metin | Yönetilen kulüp (`managedClubName()`). Lig şimdilik başlangıç kulübünün etrafında kurulu; rakip bir kulüp adı yazılmışsa başlangıç kulübüne düşer. |
 | `matchSalt` | sayı | Maç zarlarının tuzu; her başlama vuruşunda cihazdan yenilenir. Yoksa (testler) fikstürün kendi tohumu. |
@@ -181,3 +181,7 @@ PR #16 sonrası: mevcut `ball.carry.touchTick` henüz topa dokunulmamış taşı
 **9 → 10:** `passing.technique` isteğe bağlı özel pas hazırlığıdır: kind, ownerId/toId, gerçek sabit top noktası, gerçek yaklaşma/ayak duruşu, yüz yönü, hedef ve readyAt. Eski ham/sıkıştırılmış checkpoint null alır; fizik, olaylar, saat ve RNG değişmez. Hazırlığın ortasında kayıt aynı duruştan ve ayak temasından devam eder. Çizimdeki saf ayak eğrileri kayda girmez.
 
 Bu teslimde şema 10 son formattır. Servis (8), carry.skill (9) ve özel pas duruşu (10) göçleri ham/sıkıştırılmış testlerle korunur. Nutmeg ilerlemesi yeni kalıcı previousGap alanı yerine mevcut phase ve gerçek adım segmentini okur; trapIntent karede türetilir. Otomatik tekrar RAM'dedir, arşiv için yeni kalıcı kayıt alanı yoktur. Başarısız adaylar kayda alınmaz.
+
+### 3D kumanda geçişi
+
+Kayıt şeması değişmedi. Kumanda seçimi, dokunuşlar ve bekleyen komutlar kayıt dışında tutulur. Yeniden açılan maç kayıtlı konum ve zamanda Menajer biçiminde devam eder.

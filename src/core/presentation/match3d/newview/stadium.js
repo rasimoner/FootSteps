@@ -1,8 +1,9 @@
+import { layBroadcastGrass } from '../../santra/grass.js';
 import { createTerraces } from '../../crowd/supporters.js';
 // Toon stadium for the new match view: pitch, goals, flags, boards, stands and an animated crowd.
 import * as THREE from 'three';
 
-export function buildStadium({ scene, renderer, boardName = 'ANADOLU HİSARI' }) {
+export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
   // ---------- lighting ----------
   scene.add(new THREE.HemisphereLight('#e8f1ff', '#3d5a2c', 1.25));
   const sun = new THREE.DirectionalLight('#fff4e0', 2.2);
@@ -47,9 +48,15 @@ export function buildStadium({ scene, renderer, boardName = 'ANADOLU HİSARI' })
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
   }
-  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(120, 84),
-    noOutline(new THREE.MeshToonMaterial({ map: pitchTexture(), gradientMap: toonRamp })));
-  pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
+  function addPlayingSurface() {
+    if (grass) layBroadcastGrass(scene, grass);
+    const material = grass ? new THREE.ShadowMaterial({ opacity: .36 })
+      : new THREE.MeshToonMaterial({ map: pitchTexture(), gradientMap: toonRamp });
+    const pitch = new THREE.Mesh(new THREE.PlaneGeometry(120, 84), noOutline(material));
+    if (grass) pitch.position.y = .002;
+    pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
+  }
+  addPlayingSurface();
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), noOutline(new THREE.MeshBasicMaterial({ color: '#2f6b2a' })));
   apron.rotation.x = -Math.PI / 2; apron.position.y = -0.02; scene.add(apron);
 

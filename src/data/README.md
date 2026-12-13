@@ -112,4 +112,8 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 ## santra.json (`SANTRA_DATA`)
 
-Tek hücum denemesinin başlangıç düzeni, formaları, süresi, kamera, yön çubuğu ve pas hedefleme ayarları. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+
+## santra-demo.json (`SANTRA_DEMO`)
+
+Yalnız bağımsız denemelerin başlangıç düzenleri, forma renkleri, örnek oyuncuları, süreleri ve taktikleri. Kariyer maçının kullandığı oyuncular ve takımlar aktif kayıttan gelir.

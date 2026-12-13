@@ -1,6 +1,6 @@
 import * as T from 'three';
 import RIG from './rig.json';
-import SANTRA_DATA from '../../../data/santra.json';
+import SANTRA_DEMO from '../../../data/santra-demo.json';
 
 const geometryCache = new Map();
 const { sin, cos, PI } = Math;
@@ -76,7 +76,7 @@ function lettering(c, { number, teamId }, name) {
 export function makeFootballer(player, index, full = false) {
   const home = player.teamId === 'home';
   const style = player.slot === 'GK' ? 13 : home ? index % 6 : 6 + index % 7;
-  const name = home ? SANTRA_DATA.names[index] : full ? SANTRA_DATA.derby.awayNames[index] : 'FENERBAHÇE';
+  const name = home ? SANTRA_DEMO.names[index] : full ? SANTRA_DEMO.derby.awayNames[index] : 'FENERBAHÇE';
   const material = new T.MeshPhongMaterial({ map: shirt(player, name), vertexColors: true, shininess: 16 });
   const mesh = new T.SkinnedMesh(modelGeometry(style), material);
   const bones = [];

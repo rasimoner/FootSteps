@@ -1,3 +1,6 @@
+import { followBall } from '../santra/tv-camera.js';
+import { createCareerPad } from './career-pad.js';
+import { careerControl } from '../../match/team-control.js';
 import { animateSimulationCrowd, observedSimulationGoal } from './scene-atmosphere.js';
 import { createSimulationGoalOverlay } from './scene-goal-overlay.js';
 import { M } from '../../state.js';
@@ -29,7 +32,7 @@ surface.innerHTML = `<canvas class=career3d-scene aria-label="Yeni motorun canl�
   <canvas class=career3d-radar width=200 height=130 aria-label="Gerçek konumların radarı"></canvas>
   <div class=sim-scene-tools><span class=sim-scene-score><b data-scene-home></b><strong data-scene-score></strong><b data-scene-away></b><time data-scene-clock></time></span><button type=button data-scene-full aria-label="Tam ekran">⤢</button></div>
   <div class=sim-scene-player hidden><b></b><span></span></div><span class=sim-scene-direction hidden></span>
-  <div class=sim-scene-cameras role=group aria-label="Kamera"><button type=button data-scene-camera=auto aria-pressed=true>Otomatik</button><button type=button data-scene-camera=tv aria-pressed=false>Yayın</button><button type=button data-scene-camera=close aria-pressed=false>Yakın</button><button type=button data-scene-camera=stand aria-pressed=false>Tribün</button><button type=button data-scene-replay disabled>Tekrar</button></div>
+  <div class=sim-scene-cameras role=group aria-label="Kamera"><button type=button data-scene-camera=auto aria-pressed=false>Otomatik</button><button type=button data-scene-camera=tv aria-pressed=true>Yayın</button><button type=button data-scene-camera=close aria-pressed=false>Yakın</button><button type=button data-scene-camera=stand aria-pressed=false>Tribün</button><button type=button data-scene-replay disabled>Tekrar</button></div>
   <div class=sim-scene-caption aria-live=polite></div><span data-scene-loading>3D saha hazırlanıyor…</span>
   <div class=sim-scene-controls><button type=button data-scene-speed=0.5>0,5×</button><button type=button data-scene-speed=1>1×</button><button type=button data-scene-speed=2>2×</button><button type=button data-scene-pause>Duraklat</button><button type=button data-scene-intervene>Müdahale</button><button type=button data-scene-flat>2D</button></div>`;
 const canvas = surface.querySelector('.career3d-scene'), radar = surface.querySelector('.career3d-radar');
@@ -37,10 +40,20 @@ let stage, actors, broadcast, match, loading, clubs, lastPaint = null, fullscree
 let ballView;
 let offsideLine;
 let replayPanel;
-let crowd = [], cameraMode = 'auto';
+let crowd = [], cameraMode = 'tv';
+const lens = { x:0, z:0, time:Infinity, full:true };
+const pad = createCareerPad(surface, () => {
+  selectCamera('tv');
+  setFullscreen(true);
+});
 const goalOverlay = createSimulationGoalOverlay(surface);
 let sceneWasSkipped = false;
 let cameraAnimation = null;
+
+function matchClubs() {
+  return { user: resolveClubIdentity('goal', { teamId: M.userHome ? M.home : M.away }),
+    opponent: resolveClubIdentity('goal', { teamId: M.userHome ? M.away : M.home }) };
+}
 
 function mount() {
   if (!M?.experimental || M.fieldView !== '3d') { leaveFullscreen(); return; }
@@ -49,6 +62,8 @@ function mount() {
   if (!host && !fullscreen) { sceneWasSkipped = true; return; }
   if (!fullscreen) host.replaceChildren(surface);
   if (!stage) {
+    // The scoreboard is available before the renderer and grass texture finish loading.
+    paintSimulationHud(surface, M.simulationPlayback.frame, { match:M, clubs:matchClubs() });
     loading ??= loadSimulationSceneAssets().then(loaded => {
       stage = createSimulationStage(canvas, loaded);
       offsideLine = createSimulationOffsideLine(stage.scene);
@@ -69,11 +84,11 @@ function startSceneMatch() {
   for (const mesh of crowd) stage.scene.remove(mesh);
   stage.runtime.players.length = 0;
   match = M;
-  clubs = { user: resolveClubIdentity('goal', { teamId: M.userHome ? M.home : M.away }),
-    opponent: resolveClubIdentity('goal', { teamId: M.userHome ? M.away : M.home }) };
+  clubs = matchClubs();
   crowd = buildSceneCrowd();
   actors = createSimulationActors(stage.runtime, describePlayer);
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
+  lens.time = Infinity;
   broadcast = createSimulationCamera(stage.camera);
   replayPanel = createSimulationReplayPanel(stage, surface, { closed: () => { resetLiveFrame(); paintCurrentFrame(); }, name: id => M.simulationNames[id] ?? '' });
   lastPaint = null;
@@ -106,12 +121,13 @@ function paint(frame) {
     paintSceneGeometry(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
+    pad.draw(frame,stage.camera);
     replayPanel.record(frame, { paused: M.pause || M.finished, automatic: automaticReplayAllowed(frame) });
   } catch (error) { fail(error); }
 }
 
 function automaticReplayAllowed(frame) {
-  return !M.pause && !M.finished && !M.skipExperimental && !M.requiredSubstitution && !frame.ball.restart && !observedSimulationGoal(frame);
+  return !careerControl(M).manual && !M.pause && !M.finished && !M.skipExperimental && !M.requiredSubstitution && !frame.ball.restart && !observedSimulationGoal(frame);
 }
 
 function canPaintLiveScene() { return sceneActive() && !replayPanel?.active; }
@@ -128,6 +144,7 @@ function skipSceneDrawing(frame) {
 
 function refocusAfterSkippedScene() {
   if (!sceneWasSkipped) return;
+  lens.time = Infinity;
   broadcast = createSimulationCamera(stage.camera);
   lastPaint = null;
   sceneWasSkipped = false;
@@ -139,7 +156,7 @@ function paintSceneGeometry(frame) {
   const now = performance.now(), seconds = lastPaint == null ? 0 : Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - lastPaint) / 1000);
   lastPaint = now;
   resizeScene(width, height);
-  const look = broadcast.update(frame, seconds, { aspect: width / height, mode: cameraMode });
+  const look = updateView(frame, seconds, width / height);
   surface.dataset.simCameraMode = cameraMode;
   surface.dataset.simCrowdTime = String(stage.stadium.flagMat.uniforms.uTime.value);
   surface.dataset.simCameraFov = stage.camera.fov.toFixed(3);
@@ -149,6 +166,16 @@ function paintSceneGeometry(frame) {
   stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
   stage.outline.render(stage.scene, stage.camera);
   surface.querySelector('[data-scene-loading]').hidden = true;
+}
+
+function updateView(frame, seconds, aspect) {
+  if (cameraMode === 'tv') {
+    stage.camera.aspect = aspect;
+    followBall(stage.camera,lens,frame);
+    return stage.ball.position;
+  }
+  lens.time = Infinity;
+  return broadcast.update(frame, seconds, { aspect, mode: cameraMode });
 }
 
 function resizeScene(width, height) {
@@ -175,6 +202,7 @@ function paintSceneLabels(frame) {
 }
 
 function setFullscreen(value) {
+  if (!value) pad.release();
   fullscreen = value;
   surface.classList.toggle('sim-scene-full', value);
   document.documentElement.classList.toggle('sim-scene-lock', value);
@@ -186,12 +214,18 @@ function setFullscreen(value) {
 function leaveFullscreen() { if (fullscreen) setFullscreen(false); }
 function fail(error) { failed = true; leaveFullscreen(); fallbackSimulationView(error); }
 
+function selectCamera(mode) {
+  cameraMode = mode;
+  for (const control of surface.querySelectorAll('[data-scene-camera]')) {
+    control.setAttribute('aria-pressed', String(control.dataset.sceneCamera === mode));
+  }
+}
+
 function sceneControl(event) {
   const button = event.target.closest('button');
   if (!button || !M?.experimental) return;
   if (button.dataset.sceneCamera) {
-    cameraMode = button.dataset.sceneCamera;
-    for (const control of surface.querySelectorAll('[data-scene-camera]')) control.setAttribute('aria-pressed', String(control.dataset.sceneCamera === cameraMode));
+    selectCamera(button.dataset.sceneCamera);
     paintCurrentFrame();
     easePausedCamera();
   }

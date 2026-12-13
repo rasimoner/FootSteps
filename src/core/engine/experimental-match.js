@@ -1,3 +1,4 @@
+import { careerDriver } from '../match/team-control.js';
 import { M } from '../state.js';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -43,7 +44,7 @@ export function advanceExperimentalPlayback(seconds, options = {}) {
 
 export function advanceExperimentalSimulation(seconds, options = {}) {
   if (!experimentalCanAdvance()) return null;
-  return advanceSimulationPlayback(M.simulationPlayback, M.simulation, { seconds, speed: M.speed,
+  return advanceSimulationPlayback(M.simulationPlayback, M.simulation, { seconds, speed: M.speed, drive: careerDriver(M),
     maxSteps: options.maxSteps ?? CAREER_SIM_DATA.playback.maxSteps, skip: M.skipExperimental === true });
 }
 

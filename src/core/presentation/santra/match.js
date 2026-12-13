@@ -1,4 +1,5 @@
-import { createDerby, stepDerby, toggleDerbyMode } from './derby.js';
+import { createDerby } from './derby.js';
+import { stepDerby, toggleDerbyMode } from '../../match/team-control.js';
 import { createDerbyFilm } from './film.js';
 import { createBroadcast } from './broadcast.js';
 import { derbyPose } from './derby-pose.js';

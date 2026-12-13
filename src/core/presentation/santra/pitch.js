@@ -1,3 +1,4 @@
+import { layBroadcastGrass } from './grass.js';
 import * as T from 'three';
 
 function mapped(image) {
@@ -82,25 +83,14 @@ function ballTexture(c, w, h) {
   c.putImageData(pixels, 0, 0);
 }
 
-function completeField(scene, grass) {
-  const opposite = grass.clone();
-  opposite.position.x *= -1;
-  opposite.scale.x = -1;
-  scene.add(opposite);
+function oppositeGoal(scene) {
   const other = new T.Group();
   goal(other); other.rotation.y = Math.PI; scene.add(other);
 }
 
 export function buildPitch(scene, full = false) {
-  const turf = mapped(document.getElementById('turf'));
-  turf.anisotropy = 8;
-  if (full) {
-    turf.offset.x = 19 / 80;
-    turf.repeat.x = 61 / 80;
-  }
-  const grass = plane(scene, [full ? 61 : 80, 80], { map: turf });
-  grass.rotation.x = -Math.PI / 2; grass.position.x = full ? 30.5 : 21;
-  if (full) completeField(scene, grass);
+  layBroadcastGrass(scene,document.getElementById('turf'),full);
+  if (full) oppositeGoal(scene);
   const ground = plane(scene, [230, 200], { color: '#245432' });
   ground.rotation.x = -Math.PI / 2; ground.position.y = -.023;
   stands(scene, full); goal(scene);

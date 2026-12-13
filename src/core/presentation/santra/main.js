@@ -1,10 +1,12 @@
-import { createSantraPilot, santraReceiver, stepSantraPilot } from './pilot.js';
+import SANTRA_DATA from '../../../data/santra.json';
+import { createSantraPilot, stepSantraPilot } from './pilot.js';
+import { santraReceiver } from '../../match/pass-aim.js';
 import { captureSimulationFrame } from '../../match/playback-frames.js';
 import { sampleSimulationScene } from '../sim/scene-frame.js';
 import { createBroadcast } from './broadcast.js';
 import { attachControls } from './controls.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
-import SANTRA_DATA from '../../../data/santra.json';
+import SANTRA_DEMO from '../../../data/santra-demo.json';
 
 const el = id => document.getElementById(id);
 const pad = { x: 0, y: 0, tap: null };
@@ -60,7 +62,7 @@ function updateEvents(simulation) {
       el('game').dataset.release = String(simulation.tick);
     }
     if (event.type === 'firstTouch' && event.success && event.toId !== ui.selectedId && session.selectedId === event.toId) {
-      const name = SANTRA_DATA.names[session.team.players.findIndex(p => p.id === event.toId)];
+      const name = SANTRA_DEMO.names[session.team.players.findIndex(p => p.id === event.toId)];
       message('Kontrol sende  ·  ' + name);
     }
   }

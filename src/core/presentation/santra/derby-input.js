@@ -1,9 +1,9 @@
 import SANTRA_DATA from '../../../data/santra.json';
-import { derbyInputPhase, derbyCanSlide } from './derby.js';
+import { derbyInputPhase, derbyCanSlide } from '../../match/team-control.js';
 import { bindStick } from './controls.js';
 
 const settings = SANTRA_DATA.derby;
-const el = id => document.getElementById(id);
+const byId = id => document.getElementById(id);
 const kinds = {
   through: [],
   shoot: ['chip','hard','placed','fake'],
@@ -50,7 +50,7 @@ function syncPanel(context) {
       continue;
     }
     context.active.delete(id);
-    el(id).classList.remove('down');
+    context.el(id).classList.remove('down');
     if (id === 'run') context.pad.run = false;
   }
 }
@@ -65,8 +65,8 @@ function capturePress(button, event) {
 function press(context, id, event) {
   syncPanel(context);
   const { active, pad, actions } = context;
-  if (!actions.enabled() || active.has(id) || el(id).hidden) return;
-  active.set(id,capturePress(el(id),event));
+  if (!actions.enabled() || active.has(id) || context.el(id).hidden) return;
+  active.set(id,capturePress(context.el(id),event));
   if (id === 'run') pad.run = true;
   if (actions.state().defending) {
     if (id === 'through') pad.request = { action:'press' };
@@ -89,7 +89,7 @@ function release(context, id, event) {
   if (event) move(context,id,event);
   const { pad } = context;
   context.active.delete(id);
-  el(id).classList.remove('down');
+  context.el(id).classList.remove('down');
   if (id === 'run') pad.run = false;
   if (event && event.type !== 'pointerup') return;
   submit(context,id,rec);
@@ -105,7 +105,7 @@ function submit({ pad, actions }, id, rec) {
 }
 
 function bindButton(context, id) {
-  const button = el(id);
+  const button = context.el(id);
   button.addEventListener('pointerdown', event => {
     event.preventDefault();
     press(context,id,event);
@@ -141,23 +141,24 @@ function meter(context) {
   syncPanel(context);
   const { active } = context;
   const rec = context.layout !== 'defense' && (active.get('shoot') ?? active.get('pass') ?? active.get('through'));
-  el('meter').hidden = !rec;
-  if (rec) el('meter').firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
+  context.el('meter').hidden = !rec;
+  if (rec) context.el('meter').firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
 }
 
 export function bindDerbyControls(actions) {
   const held = new Set(), active = new Map(), pad = {};
-  const context = { pad, active, actions };
-  const reset = bindStick(pad, () => {});
+  const el = actions.element ?? byId;
+  const context = { pad, active, actions, el };
+  const reset = bindStick(pad, () => {}, el);
   for (const id of Object.keys(kinds)) bindButton(context,id);
-  bindKeyboard(context,held);
+  if (!actions.element) bindKeyboard(context,held);
   function clear() {
     reset(); held.clear();
-    for (const id of active.keys()) el(id).classList.remove('down');
+    for (const id of active.keys()) context.el(id).classList.remove('down');
     active.clear();
     Object.assign(pad,{ request:null, run:false, burst:0 });
     context.layout = null;
-    el('meter').hidden = true;
+    context.el('meter').hidden = true;
   }
   function read() {
     syncPanel(context);

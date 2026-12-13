@@ -1,9 +1,9 @@
+import { renderActionButtons } from './action-labels.js';
 import { paintSimulationRadar } from '../sim/scene-radar.js';
-import { derbyReceiver, derbyCanShoot, derbyInputPhase } from './derby.js';
+import { derbyReceiver } from '../../match/team-control.js';
 
 const el = id => document.getElementById(id);
 const clubs = {home:{primaryColor:'#ff5558'},away:{primaryColor:'#ffe150'}};
-const names = { kickoff:'Santra', goalKick:'Aut', corner:'Korner', throwIn:'Taç', penalty:'Penaltı', freeKick:'Serbest vuruş' };
 const two = n => String(Math.floor(n)).padStart(2,'0');
 const label = (element,value) => { if (element.textContent !== value) element.textContent = value; };
 
@@ -15,32 +15,16 @@ function renderBoard(game) {
   label(el('arrow'),game.team.direction>0?'→':'←');
 }
 
-function hint(game) {
-  const kind = game.waiting;
-  if (!kind) return;
-  const button = { penalty:'ŞUT', freeKick:'PAS veya ŞUT', throwIn:'AT' }[kind] ?? 'PAS';
-  const indirect = kind === 'freeKick' && !derbyCanShoot(game);
-  label(el('hint').firstChild,indirect ? 'Endirekt serbest vuruş' : names[kind]);
-  label(el('hint').lastChild,'Yön ver · '+(indirect ? 'PAS' : button)+' basılı tut ve bırak');
-}
-
 function renderInputs(game,replay) {
-  const { manual, defending } = game;
-  const waiting = derbyInputPhase(game);
+  const { manual } = game;
   const visible = manual && !replay;
   el('tools').hidden = replay;
   el('skip').hidden = !replay;
   el('stick').hidden = el('touch').hidden = !visible;
   el('hint').hidden = !game.waiting || replay;
-  el('run').hidden = el('through').hidden = !!waiting;
-  el('shoot').hidden = !derbyCanShoot(game);
-  el('pass').hidden = waiting === 'penalty';
-  label(el('through'),defending?'Baskı':'Ara Pası');
-  label(el('pass'),defending?'Değiştir':waiting==='throwIn'?'At':'Pas');
-  label(el('shoot'),defending?'Topa Kay':'Şut');
+  renderActionButtons(game,el);
   el('manager').setAttribute('aria-pressed',String(!manual));
   el('player').setAttribute('aria-pressed',String(manual));
-  hint(game);
 }
 
 function describe(game,replay) {
