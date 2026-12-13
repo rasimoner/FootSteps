@@ -76,10 +76,19 @@ function prepareKeeperSet(simulation, team, keeper) {
   state.mode = state.setSeconds >= settings.setSeconds ? 'set' : rushing ? 'rush' : 'positioning';
 }
 
+// On a long ball the keeper can use the flight time to recover towards the goal line.
+function reactionDepth(simulation, keeper) {
+  const range = simulation.shooting.option?.range;
+  if (!range) return keeper.position.x;
+  const start = keeper.keeper.launchPosition.x;
+  const line = Math.sign(start) * (MATCH_SIM_DATA.pitch.length / 2 - range.lineDepth);
+  return start + (line - start) * range.weight;
+}
+
 function prepareKeeperReaction(simulation, keeper) {
   const state = keeper.keeper;
   if (simulation.time < state.reactionAt) { keeper.target = { ...keeper.position }; state.mode = 'reacting'; return; }
-  keeper.target = { x: keeper.position.x, y: clampSimValue(state.target.y, -MATCH_SIM_DATA.pitch.width / 2, MATCH_SIM_DATA.pitch.width / 2) };
+  keeper.target = { x: reactionDepth(simulation, keeper), y: clampSimValue(state.target.y, -MATCH_SIM_DATA.pitch.width / 2, MATCH_SIM_DATA.pitch.width / 2) };
   keeper.gait = 'sprint';
   state.mode = Math.abs(state.target.y - keeper.position.y) > MATCH_SIM_DATA.goalkeeper.stepReach ? 'dive' : 'step';
 }

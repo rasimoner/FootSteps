@@ -36,7 +36,7 @@ export function stepSimulation(simulation, replayBall, control) {
   const owned = simulation.ball.ownerId != null;
   if (replayBall === undefined) prepareBallMovement(simulation, owned, control);
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
-  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player);
+  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control);
   if (replayBall === undefined) { finishBallMovement(simulation, owned, control); consumeSimulationFitness(simulation); }
   return simulation;
 }

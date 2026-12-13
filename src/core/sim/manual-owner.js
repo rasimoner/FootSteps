@@ -116,5 +116,5 @@ function tryManualTackle(simulation, player, { victim, action }) {
   const reach = action === 'press' ? settings.standingReach : settings.slidingReach;
   if (distance > reach) return;
   const kind = action === 'slide' || distance > settings.standingReach ? 'sliding' : 'standing';
-  beginSimulationTackle(simulation, player, { victim, kind });
+  beginSimulationTackle(simulation, player, { victim, kind, manual:true });
 }

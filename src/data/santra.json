@@ -78,6 +78,9 @@
       ]
     },
     "touchTicks": 3,
+    "slideSeconds": 0.18,
+    "pursuitSpeed": 4,
+    "runAcceleration": 0.72,
     "switchSeconds": 1.8,
     "minimumCharge": 0.18,
     "straightAim": 0.035,
@@ -117,6 +120,14 @@
     "shotBase": 0.66,
     "shotGain": 0.55,
     "shotHeight": 2.25,
+    "longShot": {
+      "start": 28,
+      "ramp": 22,
+      "driveSlope": 0.26,
+      "chipSlope": 0.54,
+      "angleGain": 1.8,
+      "lineDepth": 0.85
+    },
     "chipSpeed": 0.73,
     "placedSpeed": 0.91,
     "driveSpeed": 1.12,

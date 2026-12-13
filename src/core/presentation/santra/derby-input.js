@@ -25,7 +25,7 @@ function power(start) {
 }
 function actionFor(id, state, kind) {
   if (id === 'run') return kind && kind !== 'dash' ? 'skill' : null;
-  if (state.defending) return { pass:'switch', shoot:'slide' }[id];
+  if (state.defending) return { pass:'switch' }[id];
   if (state.waiting) return id === 'shoot' ? 'shot' : 'pass';
   if (id === 'pass' || id === 'through') return 'pass';
   if (kind === 'fake') return 'skill';
@@ -67,7 +67,10 @@ function press(context, id, event) {
   if (!actions.enabled() || active.has(id) || el(id).hidden) return;
   active.set(id,capturePress(el(id),event));
   if (id === 'run') pad.run = true;
-  if (id === 'through' && actions.state().defending) pad.request = { action:'press' };
+  if (actions.state().defending) {
+    if (id === 'through') pad.request = { action:'press' };
+    if (id === 'shoot') pad.request = { action:'slide' };
+  }
 }
 
 function move(context, id, event) {

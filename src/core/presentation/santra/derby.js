@@ -82,9 +82,25 @@ function updateSelection(game, input) {
   const defend = selectPossessor(game);
   if (defend) chooseDefender(game, input.action === 'switch');
   game.defending = defend;
-  if (previous !== game.selectedId || defend) game.pending = null;
+  if (defend || !keepPending(game,previous)) game.pending = null;
   if (defend || game.simulation.ball.restart || game.simulation.match.phase !== 'playing') game.runner = null;
   if (game.runner && (game.simulation.time >= game.runner.until || game.simulation.ball.ownerId === game.runner.id)) game.runner = null;
+}
+
+// A shot belongs to this pass, never to a later recovery or a deflection.
+function keepPending(game, previous) {
+  const index = game.pending?.passIndex;
+  if (index == null) return previous === game.selectedId;
+  const { ball, events } = game.simulation;
+  if (ball.flight?.eventIndex === index) return true;
+  const pass = events[index];
+  return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId;
+}
+
+function bufferAction(sim, input) {
+  const request = { ...input, expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
+  if (input.action === 'shot' && sim.ball.flight) request.passIndex = sim.ball.flight.eventIndex;
+  return request;
 }
 
 function trackShot(request, input) {
@@ -95,7 +111,7 @@ function trackShot(request, input) {
 
 function queueAction(game, input) {
   const sim = game.simulation;
-  if (input.action) game.pending = { ...input, expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
+  if (input.action) game.pending = bufferAction(sim,input);
   if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
   trackShot(game.pending, input);
   const ball = sim.ball;

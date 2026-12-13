@@ -75,15 +75,27 @@ function specialFirstTouch(simulation, player, touching) {
   return style ? { style } : {};
 }
 
+function recordBallWin(simulation, teamId) {
+  simulation.statistics.teams[teamId].ballWins++;
+  simulation.ball.assist = null;
+  simulation.ball.backpassTeamId = null;
+  const team = simulation.teams.find(candidate => candidate.id === teamId);
+  for (const player of team.players) {
+    if (!player.duel.tackle?.interactive) continue;
+    player.duel.tackle = null;
+    player.duel.state = 'idle';
+    player.motionMode = null;
+  }
+}
+
 export function acquireSimulationBall(simulation, player) {
   clearSimulationOffsideOnControl(simulation, player);
   const ball = simulation.ball;
   const restart = ball.restart;
   const returning = ball.carry?.playerId === player.id;
-  if (ball.teamId !== player.teamId) simulation.statistics.teams[player.teamId].ballWins++;
+  if (ball.teamId !== player.teamId) recordBallWin(simulation, player.teamId);
   if (ball.carry && !returning) endSimulationCarry(simulation);
   const ownerSinceTick = returning ? ball.carry.ownerSinceTick : simulation.tick;
-  if (ball.teamId !== player.teamId) { ball.assist = null; ball.backpassTeamId = null; }
   ball.shot = null;
   if (ball.teamId !== player.teamId) beginSimTransition(simulation, player.teamId);
   Object.assign(ball, { ownerId: player.id, teamId: player.teamId, lastTouchId: player.id, lastTouchTeamId: player.teamId,

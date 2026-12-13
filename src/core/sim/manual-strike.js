@@ -20,6 +20,15 @@ function shotBearing(input, direction, fallback) {
   return Math.sign(y) * (reach * Math.min(1,angle) + (side - reach) * wide ** 2);
 }
 
+// At long range the available launch angle limits carry. A weak strike can land short.
+function longShotProfile(distance, style) {
+  const range = settings.longShot;
+  const weight = clampSimValue((distance - range.start) / range.ramp, 0, 1);
+  if (!weight) return null;
+  const slope = style === 'chip' ? range.chipSlope : range.driveSlope;
+  return { weight, slope, spread: 1 + weight * range.angleGain, lineDepth:range.lineDepth };
+}
+
 export function manualShotOption(simulation, player, input) {
   const option = evaluateSimulationShot(simulation, player);
   const target = option.target, power = powerOf(input);
@@ -28,7 +37,8 @@ export function manualShotOption(simulation, player, input) {
   const style = { chip:'chip', hard:'drive', placed:'placed' }[input.kind] ?? 'drive';
   const factor = { chip:settings.chipSpeed, drive:input.kind === 'hard' ? settings.driveSpeed : 1, placed:settings.placedSpeed };
   option.power *= factor[style] * (settings.shotBase + settings.shotGain * power);
-  return { ...option, style, body: simulationShotBody(player, target) };
+  const range = longShotProfile(option.distance, style);
+  return { ...option, style, body: simulationShotBody(player, target), range };
 }
 
 export function finishManualShot(simulation, player, input) {

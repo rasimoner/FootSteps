@@ -21,6 +21,9 @@ export function resolveSimulationTackle(simulation, attempt) {
     ballPosition: { ...simulation.ball.position }, victimPosition: { ...victim.position }, victimSpeed: attempt.victimSpeed, preparationSeconds: attempt.preparationSeconds, distance: attempt.distance });
   recordTackleStatistics(simulation, defender, result);
   simulation.defending.lastContact = { ...contact, time: simulation.time, defenderId: defender.id, victimId: victim.id };
+  if (attempt.interactive && result === 'loose') {
+    simulation.defending.lastContact.recoverTick = simulation.tick + victim.limits.reactionTicks;
+  }
   finishTackleRecovery(simulation, defender, attempt.kind);
   if (contact.contact === 'ball') takeTackledBall(simulation, defender, { result, attempt });
   if (contact.contact === 'player' || followThrough) recordSimulationFoul(simulation, defender, { victim, kind: attempt.kind, speed: attempt.speed });

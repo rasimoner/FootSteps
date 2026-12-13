@@ -1,3 +1,4 @@
+import SANTRA_DATA from '../../data/santra.json';
 import { predictSimulationPlayerPosition } from './player-arrival.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
@@ -12,6 +13,7 @@ export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
   const victim = runtime.byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   const manualId = control?.playerId;
+  const direct = defendingManualRunner(control, victim);
   for (const player of runtime.players) {
     player.motionMode = null;
     recoverSimulationDefender(simulation, player);
@@ -19,7 +21,7 @@ export function prepareSimulationDefenders(simulation, control) {
     if (!defenderAvailable(player, victim, manualId)) continue;
     if (player.duel.tackle) { player.motionMode = 'tackling'; continue; }
     if (!['press', 'cover'].includes(player.role)) { player.duel.state = 'idle'; continue; }
-    planDefenderMovement(simulation, player, victim);
+    planDefenderMovement(simulation, player, { victim, direct });
   }
 }
 
@@ -27,17 +29,37 @@ function defenderAvailable(player, victim, manualId) {
   return player.id !== manualId && victim && victim.teamId !== player.teamId && simulationPlayerAvailable(player);
 }
 
-function planDefenderMovement(simulation, defender, victim) {
+function defendingManualRunner(control, victim) {
+  return control?.derby && control.playerId === victim?.id;
+}
+
+function needsPursuit(defender, victim) {
+  const dx = victim.position.x - defender.position.x, dy = victim.position.y - defender.position.y;
+  const velocity = victim.velocity;
+  return Math.hypot(velocity.x,velocity.y) >= SANTRA_DATA.derby.pursuitSpeed
+    && dx * velocity.x + dy * velocity.y > 0;
+}
+
+// A fast runner can cross the entire standing reach between two tactical plans.
+function planDefenderMovement(simulation, defender, { victim, direct }) {
   const distance = planningDistance(defender.position, victim.position);
   if (distance > MATCH_SIM_DATA.duels.jockeyRange) { defender.duel.state = 'idle'; return; }
-  defender.motionMode = 'jockey';
+  const chasing = direct && needsPursuit(defender, victim);
+  defender.motionMode = chasing ? null : 'jockey';
   defender.facingTarget = victim.position;
-  if (simulation.tick < defender.duel.nextPlanTick) return;
+  if (!direct && simulation.tick < defender.duel.nextPlanTick) return;
   defender.duel.nextPlanTick = simulation.tick + defender.limits.reactionTicks;
-  defender.duel.state = 'jockey';
+  defender.duel.state = chasing ? 'idle' : 'jockey';
   defender.target = simulationSkillDefenderTarget(simulation, defender, jockeyTarget(simulation, defender, victim));
   defender.gait = 'sprint';
-  if (simulation.tick >= defender.duel.nextTackleTick) considerDefenderTackle(simulation, defender, victim);
+  checkChallenge(simulation, defender, { victim, chasing, direct });
+}
+
+function checkChallenge(simulation, defender, { victim, chasing, direct }) {
+  if (simulation.tick < defender.duel.nextTackleTick) return;
+  if (chasing && !canReachUnshieldedBall(simulation, defender, victim)) return;
+  considerDefenderTackle(simulation, defender, victim);
+  if (direct && defender.duel.tackle) defender.duel.tackle.interactive = true;
 }
 
 function jockeyTarget(simulation, defender, victim) {
@@ -65,10 +87,11 @@ function considerDefenderTackle(simulation, defender, victim) {
   else if (distance <= settings.slidingReach && exposed > threshold + settings.opportunitySkillReduction) beginSimulationTackle(simulation, defender, { victim, kind: 'sliding' });
 }
 
-export function beginSimulationTackle(simulation, defender, { victim, kind }) {
+export function beginSimulationTackle(simulation, defender, { victim, kind, manual = false }) {
   const settings = MATCH_SIM_DATA.duels;
   const error = 1 - defender.attributes.tackling / MATCH_SIM_DATA.attributes.maximum;
-  const duration = (kind === 'sliding' ? settings.slidingSeconds : settings.standingSeconds)
+  const slide = manual ? SANTRA_DATA.derby.slideSeconds : settings.slidingSeconds;
+  const duration = (kind === 'sliding' ? slide : settings.standingSeconds)
     + drawSimulationRandom(simulation) * settings.timingErrorSeconds * error;
   const contactTick = simulation.tick + simulationDurationTicks(duration);
   const preparation = (contactTick - simulation.tick) * MATCH_SIM_DATA.clock.stepSeconds;
@@ -78,6 +101,7 @@ export function beginSimulationTackle(simulation, defender, { victim, kind }) {
   const reach = kind === 'sliding' ? settings.slidingReach : settings.standingReach;
   defender.duel.tackle = { victimId: victim.id, kind, direction, reach, aim: predicted, aimError, startTick: simulation.tick, contactTick,
     distance: planningDistance(defender.position, simulation.ball.position), victimSpeed: Math.hypot(victim.velocity.x, victim.velocity.y) };
+  if (manual) defender.duel.tackle.interactive = true;
   defender.duel.state = 'tackling';
   defender.target = fitCarryTarget(predicted);
   defender.motionMode = 'tackling';
@@ -91,7 +115,7 @@ export function finishSimulationTackles(simulation) {
     const from = { ...defender.position };
     const direction = Math.atan2(tackle.aim.y - from.y, tackle.aim.x - from.x) + tackle.aimError;
     const to = { x: from.x + Math.cos(direction) * tackle.reach, y: from.y + Math.sin(direction) * tackle.reach };
-    resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, from, to,
+    resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, interactive: tackle.interactive, from, to,
       distance: tackle.distance, victimSpeed: tackle.victimSpeed, preparationSeconds: (simulation.tick - tackle.startTick) * MATCH_SIM_DATA.clock.stepSeconds,
       speed: Math.hypot(defender.velocity.x, defender.velocity.y) + MATCH_SIM_DATA.duels.lungeSpeed });
     if (simulation.referee.stoppage) break;
