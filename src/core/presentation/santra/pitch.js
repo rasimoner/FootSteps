@@ -47,21 +47,21 @@ function advertising(c, w, h) {
   });
 }
 
-function stands(scene) {
+function stands(scene, full) {
   const tiers = paint(1536, 420, crowd), boards = paint(2048, 128, advertising);
   for (const map of [tiers, boards]) {
     map.wrapS = T.RepeatWrapping;
     map.repeat.x = map === tiers ? 2 : 4;
   }
-  for (const angle of [0, -Math.PI / 2]) {
+  for (const angle of (full ? [0, -Math.PI / 2, Math.PI / 2] : [0, -Math.PI / 2])) {
     const end = angle !== 0;
     const fence = plane(scene, [128, 1.08], { map: boards });
     fence.rotation.y = angle;
-    fence.position.set(end ? 57 : 0, .54, end ? 0 : -37);
+    fence.position.set(end ? -Math.sign(angle) * 57 : 0, .54, end ? 0 : -37);
     const seats = plane(scene, [128, 27], { map: tiers });
     seats.rotation.order = 'YXZ';
     seats.rotation.set(-.74, angle, 0);
-    seats.position.set(end ? 69 : 0, 10, end ? 0 : -49);
+    seats.position.set(end ? -Math.sign(angle) * 69 : 0, 10, end ? 0 : -49);
   }
 }
 
@@ -105,14 +105,28 @@ function ballTexture(c, w, h) {
   c.putImageData(pixels, 0, 0);
 }
 
-export function buildPitch(scene) {
+function completeField(scene, grass) {
+  const opposite = grass.clone();
+  opposite.position.x *= -1;
+  opposite.scale.x = -1;
+  scene.add(opposite);
+  const other = new T.Group();
+  goal(other); other.rotation.y = Math.PI; scene.add(other);
+}
+
+export function buildPitch(scene, full = false) {
   const turf = mapped(document.getElementById('turf'));
   turf.anisotropy = 8;
-  const grass = plane(scene, [80, 80], { map: turf });
-  grass.rotation.x = -Math.PI / 2; grass.position.x = 21;
+  if (full) {
+    turf.offset.x = 19 / 80;
+    turf.repeat.x = 61 / 80;
+  }
+  const grass = plane(scene, [full ? 61 : 80, 80], { map: turf });
+  grass.rotation.x = -Math.PI / 2; grass.position.x = full ? 30.5 : 21;
+  if (full) completeField(scene, grass);
   const ground = plane(scene, [230, 200], { color: '#245432' });
   ground.rotation.x = -Math.PI / 2; ground.position.y = -.023;
-  stands(scene); goal(scene);
+  stands(scene, full); goal(scene);
   const ball = new T.Mesh(new T.SphereGeometry(.135, 24, 16), new T.MeshPhongMaterial({ map: paint(256, 128, ballTexture) }));
   scene.add(ball);
   return ball;

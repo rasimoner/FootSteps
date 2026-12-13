@@ -59,24 +59,24 @@ function shirt(player, name) {
   const c = canvas.getContext('2d');
   paintKit(c, home, keeper);
   c.drawImage(document.getElementById(home ? 'gs' : 'fb'), 154, 64, 33, 40);
-  lettering(c, player.number, name);
+  lettering(c, player, name);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   return map;
 }
 
-function lettering(c, number, name) {
+function lettering(c, { number, teamId }, name) {
   c.textAlign = 'center';
   c.shadowColor = '#0a132b'; c.shadowBlur = 5;
   c.font = '150px Narrow'; c.fillText(number, 384, 228, 125);
   c.font = '28px Sans'; c.fillText(name, 384, 90, 130);
-  c.font = '34px Narrow'; c.fillText(name === 'FENERBAHÇE' ? 'FENER' : 'RAMS', 128, 154, 142);
+  c.font = '34px Narrow'; c.fillText(teamId === 'away' ? 'FENER' : 'RAMS', 128, 154, 142);
 }
 
-export function makeFootballer(player, index) {
+export function makeFootballer(player, index, full = false) {
   const home = player.teamId === 'home';
   const style = player.slot === 'GK' ? 13 : home ? index % 6 : 6 + index % 7;
-  const name = home ? SANTRA_DATA.names[index] : 'FENERBAHÇE';
+  const name = home ? SANTRA_DATA.names[index] : full ? SANTRA_DATA.derby.awayNames[index] : 'FENERBAHÇE';
   const material = new T.MeshPhongMaterial({ map: shirt(player, name), vertexColors: true, shininess: 16 });
   const mesh = new T.SkinnedMesh(modelGeometry(style), material);
   const bones = [];

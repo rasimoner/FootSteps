@@ -10,16 +10,17 @@ import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { planSimulationRestart, simulationRestartStrikePosition } from './restart-decision.js';
 import { simulationPenaltyKeeperTarget } from './penalty-decision.js';
 
-export function preparePositionedSimulationRestart(simulation) {
+export function preparePositionedSimulationRestart(simulation, control) {
   const restart = simulation.ball.restart;
   if (!restart || !usesPositionedSimulationRestarts(simulation)) return false;
   prepareRestartParticipants(simulation, restart);
   prepareRestartDelivery(simulation, restart);
+  acceptRestartInput(restart, control);
   restart.targets ??= simulationRestartLayout(simulation, restart);
   for (const team of simulation.teams) for (const player of team.players) moveRestartPlayer(simulation, player, restart);
   if (restart.stage === 'runup') advanceRestartRunup(simulation, restart);
   else if (restart.stage === 'ready') advanceRestartWindup(simulation, restart);
-  else if (restartPlayersReady(simulation, restart)) beginRestartWindup(simulation, restart);
+  else if (restartPlayersReady(simulation, restart)) stageRestart(simulation, restart, control);
   return true;
 }
 
@@ -79,6 +80,18 @@ function facingRestartTarget(simulation, player, restart) {
   const target = restartFacingTarget(simulation, player, restart);
   const angle = Math.atan2(target.y - player.position.y, target.x - player.position.x) - player.heading;
   return Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) <= MATCH_SIM_DATA.passing.angleTolerance;
+}
+
+function acceptRestartInput(restart, control) {
+  if (control?.restart && restart.takerId === control.playerId) restart.input = control.restart;
+}
+
+function stageRestart(simulation, restart, control) {
+  if (control?.derby && control.playerId === restart.takerId && !restart.input) {
+    control.waiting = restart.kind;
+    return;
+  }
+  beginRestartWindup(simulation, restart);
 }
 
 function beginRestartWindup(simulation, restart) {

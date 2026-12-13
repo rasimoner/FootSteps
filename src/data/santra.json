@@ -7,5 +7,119 @@
   "stick":{"deadZone":0.12,"gain":2.62,"power":1.38,"reach":6,"jog":0.42,"run":0.76},
   "pass":{"range":28,"ideal":11,"minimum":2,"directionWeight":26,"distanceWeight":0.65,"sideWeight":0.24,"progressWeight":0.67,"lead":0.34,"bufferSeconds":1.2},
   "camera":{"lookAhead":0.15,"maxLead":3,"portrait":1.16,"response":4.9,"maxPixels":1800000},
-  "maxFrameSeconds":0.25
+  "maxFrameSeconds":0.25,
+  "derby": {
+    "awayNames": [
+      "KAAN",
+      "TUNA",
+      "YİĞİT",
+      "OZAN",
+      "UĞUR",
+      "ERTUĞ",
+      "EFE",
+      "FIRAT",
+      "KEREM",
+      "YUSUF",
+      "SARP"
+    ],
+    "awayNumbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      21,
+      10,
+      11,
+      9
+    ],
+    "plans": {
+      "balanced": [
+        "Dengeli",
+        "Normal",
+        "Normal",
+        "Dengeli",
+        "Normal",
+        "Normal"
+      ],
+      "counter": [
+        "Cesur",
+        "Yüksek",
+        "Önde",
+        "Direkt",
+        "Yüksek",
+        "Geniş"
+      ],
+      "keep": [
+        "Temkinli",
+        "Düşük",
+        "Geride",
+        "Kısa",
+        "Düşük",
+        "Dar"
+      ],
+      "wide": [
+        "Cesur",
+        "Normal",
+        "Normal",
+        "Dengeli",
+        "Normal",
+        "Geniş"
+      ],
+      "rival": [
+        "Dengeli",
+        "Yüksek",
+        "Normal",
+        "Direkt",
+        "Normal",
+        "Normal"
+      ]
+    },
+    "touchTicks": 3,
+    "switchSeconds": 1.8,
+    "minimumCharge": 0.18,
+    "straightAim": 0.035,
+    "placedReach": 3.33,
+    "shotReach": 2.64,
+    "reachGain": 0.74,
+    "minimumInward": 0.2,
+    "throughLead": 4,
+    "returnSeconds": 1.6,
+    "shortLead": 0.12,
+    "chargeMs": 760,
+    "swipe": 21,
+    "restartRanges": {
+      "kickoff": [
+        4,
+        14
+      ],
+      "throwIn": [
+        5,
+        19
+      ],
+      "corner": [
+        6,
+        33
+      ],
+      "goalKick": [
+        12,
+        54
+      ],
+      "freeKick": [
+        7,
+        38
+      ]
+    },
+    "minPass": 0.84,
+    "passGain": 0.41,
+    "shotBase": 0.66,
+    "shotGain": 0.55,
+    "shotHeight": 2.25,
+    "chipSpeed": 0.73,
+    "placedSpeed": 0.91,
+    "driveSpeed": 1.12,
+    "clipSeconds": 7
+  }
 }

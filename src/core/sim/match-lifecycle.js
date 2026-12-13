@@ -8,20 +8,23 @@ import { integrateSimPlayer } from './player-movement.js';
 import { pointDistance } from './geometry.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
 
+import { manualRestartPass } from './manual-strike.js';
+
 export function createSimulationMatch(input) {
   return { enabled: input.match === true, phase: input.match === true && input.ball.ownerId == null ? 'kickoff' : 'playing', half: 1,
     score: Object.fromEntries(input.teams.map(team => [team.id, 0])), kickoffTeamId: input.teams[0].id, phaseSinceTick: 0,
     firstKickoffTeamId: input.teams[0].id, restart: null };
 }
 
-export function prepareSimulationMatch(simulation) {
+export function prepareSimulationMatch(simulation, control) {
   const match = simulation.match;
   if (matchClockStopped(simulation)) return true;
   if (!match.enabled && match.phase !== 'goal') return false;
   if (match.phase === 'playing') return false;
   prepareKickoffPlayers(simulation);
   for (const team of simulation.teams) for (const player of team.players) { recoverSimulationDefender(simulation, player); integrateSimPlayer(player); }
-  if (kickoffReady(simulation)) releaseSimulationKickoff(simulation);
+  acceptKickoffInput(match.restart, control);
+  if (kickoffReady(simulation)) stageKickoff(simulation, control);
   return true;
 }
 
@@ -52,7 +55,7 @@ function beginSimulationHalf(simulation) {
 }
 
 // The teams swap ends during the break; nobody needs to watch a squad jog the length of the pitch, so they start in place.
-function relocateTeamsToKickoff(simulation) {
+export function relocateTeamsToKickoff(simulation) {
   prepareKickoffPlayers(simulation);
   for (const team of simulation.teams) for (const player of team.players) {
     player.position = { ...player.target };
@@ -112,6 +115,7 @@ function kickoffTarget(simulation, team, player) {
 }
 
 function kickoffReady(simulation) {
+  if (simulation.match.phase === 'kickoff' && simulation.match.restart.input) return kickoffPairSettled(simulation);
   const settings = MATCH_SIM_DATA.match, match = simulation.match;
   const pause = match.phase === 'goal' ? settings.goalPauseSeconds : match.phase === 'half' ? settings.halfPauseSeconds : settings.kickoffMinimumSeconds;
   if ((simulation.tick - match.phaseSinceTick) * MATCH_SIM_DATA.clock.stepSeconds < pause || !kickoffPairSettled(simulation)) return false;
@@ -123,15 +127,30 @@ function kickoffReady(simulation) {
   }));
 }
 
-function releaseSimulationKickoff(simulation) {
+function acceptKickoffInput(restart, control) {
+  if (control?.restart && restart.takerId === control.playerId) restart.input = control.restart;
+}
+
+function stageKickoff(simulation, control) {
+  const { takerId: taker, input } = simulation.match.restart;
+  if (control?.derby && control.playerId === taker && !input) {
+    control.waiting = 'kickoff';
+    return;
+  }
+  releaseSimulationKickoff(simulation, input);
+}
+
+function releaseSimulationKickoff(simulation, input) {
   const team = simulation.teams.find(candidate => candidate.id === simulation.match.kickoffTeamId);
   const restart = simulation.match.restart;
   const taker = team.players.find(player => player.id === restart.takerId), receiver = team.players.find(player => player.id === restart.receiverId);
   acquireSimulationBall(simulation, taker);
   simulation.ball.position = { x: 0, y: 0 };
-  emitSimulationEvent(simulation, { type: 'kickoff', fromId: taker.id, toId: receiver.id, teamId: team.id,
-    fromPos: { x: 0, y: 0 }, toPos: { ...receiver.position }, success: true, half: simulation.match.half });
-  releaseSimulationPass(simulation, taker, { toId: receiver.id, target: { ...receiver.position }, lofted: false });
+  const pass = input ? manualRestartPass(simulation, { ...restart, position: simulation.ball.position, kind: 'kickoff', teamId: team.id }, input)
+    : { toId: receiver.id, target: { ...receiver.position }, lofted: false };
+  emitSimulationEvent(simulation, { type: 'kickoff', fromId: taker.id, toId: pass.toId, teamId: team.id,
+    fromPos: { x: 0, y: 0 }, toPos: { ...pass.target }, success: true, half: simulation.match.half });
+  releaseSimulationPass(simulation, taker, pass);
   simulation.match.phase = 'playing';
   simulation.match.restart = null;
 }

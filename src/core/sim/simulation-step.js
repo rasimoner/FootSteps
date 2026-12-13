@@ -1,3 +1,4 @@
+import { steerManualPlayer } from './manual-owner.js';
 import { finishSimulationKeeperRush } from './keeper-rushing.js';
 import { advanceSimulationClock } from './simulation-clock.js';
 import { applySimulationCommands } from './substitutions.js';
@@ -27,7 +28,7 @@ export function stepSimulation(simulation, replayBall, control) {
   if (simulationStepStopped(simulation, replayBall)) return simulation;
   if (replayBall !== undefined) applyOffBallReplay(simulation, replayBall);
   advanceSimulationClock(simulation);
-  if (prepareLiveSimulationStep(simulation, replayBall)) return simulation;
+  if (prepareLiveSimulationStep(simulation, replayBall, control)) return simulation;
   for (const team of simulation.teams) {
     updateSimPhase(simulation, team);
     updateOffBallDecisions(simulation, team);
@@ -41,11 +42,12 @@ export function stepSimulation(simulation, replayBall, control) {
 }
 
 function prepareBallMovement(simulation, owned, control) {
-  prepareSimulationDefenders(simulation);
+  prepareSimulationDefenders(simulation, control);
   if (!owned && !simulation.referee.stoppage) updateSimulationBallChasers(simulation);
   if (simulation.ball.heldBy == null) prepareSimulationOwner(simulation, control);
   prepareSimulationKeepers(simulation);
   prepareSimulationShoulders(simulation);
+  if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   if (!owned) captureSimulationPlayerPositions(simulation);
 }
@@ -53,7 +55,7 @@ function prepareBallMovement(simulation, owned, control) {
 function finishBallMovement(simulation, owned, control) {
   if (simulationOffsideInterference(simulation)) return;
   if (simulation.referee.stoppage) { finishSimulationFoulRestart(simulation); return; }
-  if (simulation.ball.heldBy != null) { advanceSimulationKeeperPossession(simulation); recordSimulationPossessionTime(simulation); return; }
+  if (simulation.ball.heldBy != null) { advanceSimulationKeeperPossession(simulation, control); recordSimulationPossessionTime(simulation); return; }
   recordSimulationCarryDistance(simulation);
   if (owned) finishSimulationOwnerStep(simulation, control);
   else advanceSimulationFreeBall(simulation);
@@ -93,12 +95,12 @@ function simulationStepStopped(simulation, replayBall) {
   return simulation.paused || simulationHasEnded(simulation, replayBall);
 }
 
-function prepareLiveSimulationStep(simulation, replayBall) {
+function prepareLiveSimulationStep(simulation, replayBall, control) {
   if (replayBall !== undefined) return false;
   applySimulationCommands(simulation);
   simulation.liveBall = true;
   const preparingHalf = simulation.match.phase === 'half';
-  const prepared = prepareSimulationMatch(simulation) || preparePositionedSimulationRestart(simulation);
+  const prepared = prepareSimulationMatch(simulation, control) || preparePositionedSimulationRestart(simulation, control);
   if (prepared && (!preparingHalf || !simulation.clock.pauseHalfPreparation)) consumeSimulationFitness(simulation);
   return prepared;
 }

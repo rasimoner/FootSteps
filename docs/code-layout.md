@@ -300,3 +300,10 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 ## Santra tek hücum denemesi
 
 `src/santra.html` ayrı giriş ekranıdır. `core/presentation/santra/pilot.js` sabit senaryoyu kurar, girdiyi komuta çevirir ve kumandayı gerçek top sahibine aktarır. `main.js` zamanı ve arayüzü yönetir. `controls.js` dokunma ve klavyeyi okur. `broadcast.js`, `pitch.js`, `footballer.js` ve `rig.json` yalnızca görüntüyü üretir. [Çalıştırma ve ölçüm](santra-pilot.md).
+
+## Santra 26 derbisi
+
+- `src/derbi.html` ayrı maç girişidir. `core/presentation/santra/derby.js` taktik seçimini, komut sırasını, pas sonrası kumandayı ve mod geçişini yönetir. `derby-input.js` dokunmayı ve klavyeyi okur. `match.js` çizimi ve sabit fizik adımlarını zamanlar.
+- `core/sim/manual-owner.js` top sürme, verkaç, çalım ve savunma komutlarını alır. `core/sim/manual-strike.js` elle verilen yön ve gücü motorun pas, şut ve duran top seçeneklerine çevirir. Değerler `data/santra.json` içinde tutulur.
+- `derby-pose.js` hareketleri oyuncu iskeletine, `film.js` geçmiş kareleri tekrara taşır. `derby-hud.js` ve `derby-menu.js` skor, kumanda, taktikler ve maç sonunu gösterir.
+- Tek dosya için `node tools/build-santra.mjs --derby` kullanılır. Maç `test-results/Santra26-Derbi.html` konumuna yazılır. Ardından `node tests/smoke/santra-derby.mjs` dokunmayı, sonuna `--full --virtual` eklenmesi ise hızlandırılmış tarayıcıda maçın tamamını doğrular. [Çalışma notu](derbi-calisma.md).

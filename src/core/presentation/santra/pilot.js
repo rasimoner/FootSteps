@@ -36,7 +36,7 @@ export function santraReceiver(session, input) {
     const d = Math.hypot(dx, dy);
     if (d > settings.range || d < settings.minimum) continue;
     const priority = aim.strength ? settings.directionWeight * (dx * aim.x + dy * aim.y) / d
-      : dx * settings.progressWeight - Math.abs(dy) * settings.sideWeight;
+      : dx * session.team.direction * settings.progressWeight - Math.abs(dy) * settings.sideWeight;
     const score = priority - settings.distanceWeight * Math.abs(d - settings.ideal);
     if (score > best) { choice = mate; best = score; }
   }

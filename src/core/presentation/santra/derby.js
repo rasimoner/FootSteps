@@ -1,0 +1,147 @@
+import SANTRA_DATA from '../../../data/santra.json';
+import { createLabScenario } from '../lab/scenario.js';
+import { relocateTeamsToKickoff } from '../../sim/match-lifecycle.js';
+import { createSimulation } from '../../sim/simulation-state.js';
+import { stepSimulation } from '../../sim/simulation-step.js';
+import { commandSimulationTactics } from '../../sim/team-commands.js';
+import { pointDistance } from '../../sim/geometry.js';
+import { santraDirection, santraReceiver } from './pilot.js';
+
+const settings = SANTRA_DATA.derby;
+function tactics(key) {
+  const [mentality, press, line, passingStyle, tempo, width] = settings.plans[key];
+  return { mentality, press, line, passingStyle, tempo, width };
+}
+
+export function createDerby(durationSeconds = SANTRA_DATA.durationSeconds) {
+  const setup = createLabScenario(SANTRA_DATA);
+  setup.teams.forEach((team, index) => {
+    team.tactics = tactics(index ? 'rival' : 'balanced');
+    const numbers = index ? settings.awayNumbers : SANTRA_DATA.numbers;
+    team.players.forEach((player, i) => { player.number = numbers[i]; });
+  });
+  const simulation = createSimulation({ ...setup, durationSeconds });
+  relocateTeamsToKickoff(simulation);
+  const game = controlDerby(simulation);
+  game.selectedId = simulation.match.restart.takerId;
+  game.waiting = 'kickoff';
+  return game;
+}
+
+export function controlDerby(simulation) {
+  const team = simulation.teams[0];
+  return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
+    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', defending: false, switchAt: 0 };
+}
+
+export function toggleDerbyMode(game) {
+  game.manual = !game.manual;
+  game.runner = null;
+  game.pending = game.waiting = null;
+  game.switchAt = 0;
+}
+
+export function setDerbyTactics(game, key) {
+  commandSimulationTactics(game.simulation, { teamId: game.team.id, tactics: tactics(key) });
+  game.plan = key;
+}
+
+export function derbyCanShoot(game) {
+  if (!game.waiting || game.waiting === 'penalty') return true;
+  return game.waiting === 'freeKick' && !game.simulation.ball.restart.indirect;
+}
+
+function chooseDefender(game, change) {
+  const sim = game.simulation;
+  if (!change && game.defending && sim.time < game.switchAt) return;
+  const distance = p => pointDistance(p.position, sim.ball.position);
+  const options = game.team.players.filter(p => !p.sentOff && p.slot !== 'GK' && (!change || p.id !== game.selectedId));
+  options.sort((a, b) => distance(a) - distance(b));
+  game.selectedId = options[0].id;
+  game.switchAt = sim.time + settings.switchSeconds;
+}
+
+function currentCarrier(ball) {
+  return ball.ownerId ?? ball.carry?.playerId;
+}
+
+function selectPossessor(game) {
+  const { ball, match } = game.simulation;
+  const restart = ball.restart ?? match.restart;
+  const ours = (ball.restart ? restart.teamId : match.kickoffTeamId) === game.team.id;
+  const carrier = currentCarrier(ball);
+  if (restart && ours) game.selectedId = restart.takerId;
+  else if (carrier && ball.teamId === game.team.id) game.selectedId = carrier;
+  return ball.teamId !== game.team.id && !restart;
+}
+
+function updateSelection(game, input) {
+  const previous = game.selectedId;
+  const defend = selectPossessor(game);
+  if (defend) chooseDefender(game, input.action === 'switch');
+  game.defending = defend;
+  if (previous !== game.selectedId || defend) game.pending = null;
+  if (defend || game.simulation.ball.restart || game.simulation.match.phase !== 'playing') game.runner = null;
+  if (game.runner && (game.simulation.time >= game.runner.until || game.simulation.ball.ownerId === game.runner.id)) game.runner = null;
+}
+
+function trackShot(request, input) {
+  if (request.action !== 'shot' || !santraDirection(input).strength) return;
+  request.x = input.x;
+  request.y = input.y;
+}
+
+function queueAction(game, input) {
+  const sim = game.simulation;
+  if (input.action) game.pending = { ...input, expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
+  if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
+  trackShot(game.pending, input);
+  const ball = sim.ball;
+  if (ball.ownerId !== game.selectedId || (ball.control && ball.height > 0) || ball.carry?.skill) return null;
+  const request = game.pending;
+  game.pending = null;
+  return request;
+}
+
+export function derbyReceiver(game, request) {
+  const { players } = game.team, runner = game.runner;
+  if (runner && runner.receiver === game.selectedId && !santraDirection(request).strength) {
+    const back = players.find(p => p.id === runner.id && !p.sentOff);
+    if (back) return back;
+  }
+  const preferred = santraReceiver(game, request);
+  if (preferred) return preferred;
+  const distance = p => pointDistance(p.position,game.simulation.ball.position);
+  const options = players.filter(p => p.slot !== 'GK' && !p.sentOff && p.id !== game.selectedId);
+  return options.sort((a,b)=>distance(a)-distance(b))[0];
+}
+
+function rememberRun(game, control) {
+  const sim = game.simulation, flight = sim.ball.flight;
+  if (!control || flight?.launchTick !== sim.tick) return;
+  game.runner = control.request?.kind === 'oneTwo' ? {
+    id:flight.fromId, receiver:flight.toId, until:sim.time + settings.returnSeconds, direction:game.team.direction,
+  } : null;
+}
+
+function command(game, input) {
+  const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, derby: true, runner: game.runner };
+  if (game.waiting) return { ...base, restart: input };
+  if (game.defending) return { ...base, defend: true, action: input.action };
+  const request = queueAction(game, input);
+  if (!request) return base;
+  const receiver = request.action === 'pass' ? derbyReceiver(game, request) : null;
+  return { ...base, action: request.action, request, receiver };
+}
+
+export function stepDerby(game, input = {}) {
+  if (game.waiting && !input.action) return;
+  const sim = game.simulation;
+  if (sim.match.phase === 'ended') return;
+  const control = game.manual ? command(game, input) : null;
+  stepSimulation(sim, undefined, control);
+  game.waiting = control?.waiting ?? null;
+  rememberRun(game, control);
+  updateSelection(game, input);
+  if (sim.ball.restart || sim.match.phase !== 'playing') game.pending = null;
+}

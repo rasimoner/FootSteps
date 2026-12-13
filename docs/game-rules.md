@@ -94,3 +94,9 @@ Düz JSON, sürümlü biçim ve tek taşıma zinciri: `docs/save-format.md`. Yen
 ## Deneysel maçta süre (V7.16.0)
 
 Varsayılan kapalı yeni motor açıldığında yeni kullanıcı maçları Ayarlar'daki toplam 3/5/7/10 dakikayı kullanır (varsayılan 7). Fizik 1× gerçek hızda, maç saati 90 dakikaya orantılı ilerler. Menü/devre bekleyişi dahil değildir. Aktif maç kendi süresini saklar; eski yarım maçın modeli ve eski motor/3D değiştirilmez. Dakika 90 üzerinden, gerçek olay ve mesafe adetleri çoğaltılmadan kaydedilir. Kondisyon, kayıt ve sonraki 3D sözleşmesi `match-sim.md` ve `match-sim-duration-report.md` içindedir.
+
+## Galatasaray – Fenerbahçe derbisi
+
+Ayrı derbi maçında Galatasaray yönetilir. Süre yedi dakikalık motor ayarındadır. Oyuncu modunda sarı işaret kumandayı, beyaz işaret olası pas hedefini gösterir. Kontrol takım arkadaşının topu almasıyla geçer. Rakip topu alınca yakın savunmacı seçilir. DEĞİŞ ile başka bir savunmacı seçilebilir. Verkaç, pası verenin ileri hareketini başlatır. Dönüş pası için tekrar PAS gerekir.
+
+Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, basılı tutma süresi gücü belirler. Santra, aut, korner ve endirekt vuruşta PAS, taçta AT, penaltıda ŞUT, doğrudan serbest vuruşta PAS veya ŞUT kullanılır. Yönsüz santrada yakındaki takım arkadaşı hedeflenir. Fenerbahçe'nin kararları ve Menajer modundaki vuruşlar motora aittir.

@@ -8,18 +8,23 @@ import { resolveSimulationTackle } from './tackle-resolution.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
 
-export function prepareSimulationDefenders(simulation) {
+export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
   const victim = runtime.byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
+  const manualId = control?.playerId;
   for (const player of runtime.players) {
     player.motionMode = null;
     recoverSimulationDefender(simulation, player);
     if (simulation.ball.heldBy != null) { player.duel.tackle = null; continue; }
-    if (!victim || victim.teamId === player.teamId || !simulationPlayerAvailable(player)) continue;
+    if (!defenderAvailable(player, victim, manualId)) continue;
     if (player.duel.tackle) { player.motionMode = 'tackling'; continue; }
     if (!['press', 'cover'].includes(player.role)) { player.duel.state = 'idle'; continue; }
     planDefenderMovement(simulation, player, victim);
   }
+}
+
+function defenderAvailable(player, victim, manualId) {
+  return player.id !== manualId && victim && victim.teamId !== player.teamId && simulationPlayerAvailable(player);
 }
 
 function planDefenderMovement(simulation, defender, victim) {

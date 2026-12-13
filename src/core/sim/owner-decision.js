@@ -1,4 +1,4 @@
-import { prepareManualOwner, finishManualPass } from './manual-owner.js';
+import { prepareManualOwner, finishManualAction } from './manual-owner.js';
 import { releaseSimulationShot } from './shot-execution.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -30,7 +30,7 @@ export function requestSimulationPass(simulation, request) {
 export function prepareSimulationOwner(simulation, control) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   if (!owner) return;
-  if (control?.playerId === owner.id) return prepareManualOwner(simulation, owner, control.stick);
+  if (control?.playerId === owner.id) return prepareManualOwner(simulation, owner, control);
   prepareAutonomousOwner(simulation, owner);
 }
 
@@ -79,16 +79,16 @@ export function finishSimulationOwnerStep(simulation, control) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId);
   if (!owner) return;
   if (ownerAwaitsAirControl(simulation)) { followSimulationBallOwner(simulation); return; }
-  if (control?.receiver && control.playerId === owner.id) return finishManualPass(simulation, owner, control.receiver);
-  finishPlannedAction(simulation, owner, control?.playerId !== owner.id);
+  if (control?.playerId === owner.id) return finishManualAction(simulation, owner, control);
+  finishPlannedAction(simulation, owner);
 }
 
-function finishPlannedAction(simulation, owner, allowSkill) {
+function finishPlannedAction(simulation, owner) {
   if (simulation.ownerDecision.selected === 'shot') { finishOwnerShot(simulation, owner); return; }
   const option = simulation.passing.selected;
   if (option && simulation.ownerDecision.selected === 'pass') faceCurrentPass(simulation, owner, option);
   followSimulationBallOwner(simulation);
-  if (simulation.ownerDecision.selected === 'dribble') { kickSimulationDribble(simulation, owner, allowSkill); return; }
+  if (simulation.ownerDecision.selected === 'dribble') { kickSimulationDribble(simulation, owner); return; }
   endSimulationCarry(simulation);
   if (option && ownerCanRelease(simulation, owner, option)) releaseCurrentOwnerPass(simulation, owner, option);
 }

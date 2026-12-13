@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Santra 26 · İstanbul Derbisi · ManagerStory</title>
+<link rel="stylesheet" href="core/presentation/santra/pilot.css">
+<link rel="stylesheet" href="core/presentation/santra/derby.css">
+</head>
+<body>
+<div id="game">
+<canvas id="field" aria-label="Galatasaray – Fenerbahçe"></canvas>
+<img hidden id="turf" alt="" src="core/presentation/santra/turf.webp">
+<div id="shade"></div>
+<main>
+<div id="score"><div class="team"><img id="gs" alt="" src="core/presentation/santra/gs.webp">GS</div><div id="goals">0 – 0</div><div class="team away">FB<img id="fb" alt="" src="core/presentation/santra/fb.webp"></div><span id="clock">00:00</span></div>
+<div id="location">RAMS PARK &nbsp; · &nbsp; <span id="half">1. YARI</span> &nbsp; <b id="arrow">→</b></div>
+<div id="tools">
+<div id="modes"><button id="player" aria-pressed="true">Oyuncu</button><button id="manager" aria-pressed="false">Menajer</button></div>
+<button id="tactic" aria-label="Takım taktiği"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="5" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M5 14Q6 5 17 5M13 2l5 3-3 5M9 16h5"/></svg><span>Dengeli</span></button>
+<button id="pause" aria-label="Maçı duraklat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+</div>
+<div id="mark"><strong>DENİZ</strong><div id="meter" hidden><i></i></div></div><div id="aim"><i></i></div>
+<canvas id="radar" width="200" height="130"></canvas>
+<div id="stick" aria-label="Yön çubuğu"><svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M45 9l5-4 5 4M45 91l5 4 5-4M9 45l-4 5 4 5M91 45l4 5-4 5"/></svg><div id="knob"></div></div>
+<div id="touch">
+<button id="run" class="round">KOŞU</button>
+<button id="pass" class="round">PAS</button>
+<button id="shoot" class="round">ŞUT</button>
+</div>
+<div id="feedback" hidden></div>
+<div id="hint" hidden><strong></strong><span></span></div>
+<button id="skip" hidden>TEKRARI GEÇ »</button>
+<button id="review" hidden>Gol tekrarı</button>
+<div id="sheet" hidden>
+<section>
+<header><div id="live">SANTRA<b>26</b><small>İSTANBUL DERBİSİ</small></div><strong id="result"></strong></header>
+<div id="choices">
+<button data-plan="balanced">Dengeli<small>Normal tempo ve baskı</small></button>
+<button data-plan="counter">Hızlı atak<small>Direkt pas · Yüksek baskı</small></button>
+<button data-plan="keep">Topa sahip ol<small>Kısa pas · Düşük tempo</small></button>
+<button data-plan="wide">Kanatlar<small>Geniş diziliş · Cesur oyun</small></button>
+</div>
+<div id="guide" hidden>
+<p><b>PAS</b> Dokun ve bırak. Yukarı kaydırarak havadan, sağa ara pası, aşağı ayak içi, sola verkaç. Dönüş pası için yön vermeden tekrar dokun.</p>
+<p><b>ŞUT</b> Basılı tutarak güç ver. Yukarı aşırtma, sağa sert, aşağı plase, sola şut çalımı.</p>
+<p><b>KOŞU</b> Basılı tutarak hızlan. Rakip yakınken yukarı sombrero, sağa depar, aşağı makas, sola dönüş.</p>
+<p><b>SAVUNMA</b> DEĞİŞ ile oyuncu seç. MÜDAHALE için rakibe yaklaş. Duran toplarda yön ver ve güç için basılı tut.</p>
+<p>Klavyede yön tuşları, Shift, boşluk, X, M ve Esc.</p>
+</div>
+<div id="stats" hidden></div>
+<footer><button id="help">Kontroller</button><button id="newMatch">Yeni maç</button><button id="resume">Devam</button></footer>
+</section>
+</div>
+</main>
+<div id="boot"><div><em>SANTRA 26</em><p id="msg">Saha hazırlanıyor…</p></div></div>
+</div>
+<script type="module" src="core/presentation/santra/derby.js"></script>
+<script type="module" src="core/presentation/santra/film.js"></script>
+<script type="module" src="core/presentation/santra/match.js" data-layer="3d"></script>
+</body></html>

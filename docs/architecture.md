@@ -191,3 +191,9 @@ Otomatik yıldız tekrarı aynı sınırlı body/ball tamponunu kullanır. prese
 ## Ayrı hücum denemesi
 
 `stepSimulation` yalnız deneme ekranının gönderdiği isteğe bağlı üçüncü bir komut alır. `owner-decision.js` kimlik eşleştiğinde yön ve pas kararını `manual-owner.js` üzerinden uygular. Diğer oyuncuların kararları ve komutsuz menajer akışı korunur. Ekran sadece mevcut simülasyon karelerini örnekler. Seçili oyuncu, bekleyen dokunuş ve deneme süresi geçicidir. Kariyer kaydına girmez.
+
+## Ayrı derbi ekranı
+
+Derbi, kariyerden bağımsız tek bir deneysel simülasyon oluşturur. Santra'nın sahasını, TV takibini, formalarını ve kaydırmalı tuşlarını kullanır. Hareketleri ManagerStory'nin konum ve temas kayıtlarından alır. Maç döngüsü yalnızca `stepSimulation` ile ilerler. Fizik adımı 100 ms'dir. Kamera ve eklem ara değerleri motora geri yazılmaz. Taç ve kaleci için eldeki topun görüntüsü iskeleti takip eder.
+
+Kumanda katmanı, Oyuncu modunda seçili futbolcu için isteğe bağlı komut yollar. Menajer modunda bu komut yoktur. Geçiş bekleyen tuşları temizler. Motorda başlamış pas, şut, vuruşa koşu veya müdahale korunur. Taktik değişikliği iki modda da aynı takım komutuna gider. Gol tekrarı sırasında son yedi saniyeden alınan kareler okunur, canlı durum ilerlemez. Bu giriş ekranı kayıt alanlarını okumaz ve değiştirmez.

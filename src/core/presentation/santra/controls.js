@@ -6,7 +6,7 @@ function steer(pad, x, y) {
   document.getElementById('knob').style.transform = 'translate(' + pad.x * 71 + '%,' + pad.y * 71 + '%)';
 }
 
-function bindStick(pad, start) {
+export function bindStick(pad, start) {
   const stick = document.getElementById('stick');
   let pointer = null;
   function move(event) {
