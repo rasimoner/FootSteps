@@ -97,6 +97,8 @@ Varsayılan kapalı yeni motor açıldığında yeni kullanıcı maçları Ayarl
 
 ## Galatasaray – Fenerbahçe derbisi
 
-Ayrı derbi maçında Galatasaray yönetilir. Süre yedi dakikalık motor ayarındadır. Oyuncu modunda sarı işaret kumandayı, beyaz işaret olası pas hedefini gösterir. Kontrol takım arkadaşının topu almasıyla geçer. Rakip topu alınca yakın savunmacı seçilir. DEĞİŞ ile başka bir savunmacı seçilebilir. Verkaç, pası verenin ileri hareketini başlatır. Dönüş pası için tekrar PAS gerekir.
+Ayrı derbi maçında Galatasaray yönetilir. Süre yedi dakikalık motor ayarındadır. Oyuncu modunda sarı işaret kumandayı, beyaz işaret olası pas hedefini gösterir. Kontrol takım arkadaşının topu almasıyla geçer. Rakip topu alınca yakın savunmacı seçilir. Değiştir ile başka bir savunmacı seçilebilir. Verkaç, pası verenin ileri hareketini başlatır. Dönüş pası için tekrar PAS gerekir.
+
+Açık oyunda üst sırada Ara Pası ve Şut, alt sırada Pas ve Depar bulunur. Pas’ı sağa kaydırmak da yerden ara pası verir. Savunmada aynı konumlarda Baskı, Topa Kay, Değiştir ve Depar görünür. Baskı basılıyken seçili oyuncu topa yaklaşır ve menzile girince ayakta müdahale dener. Topa Kay, motorun kayarak müdahale menzili ve bekleme süresine uyar.
 
 Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, basılı tutma süresi gücü belirler. Santra, aut, korner ve endirekt vuruşta PAS, taçta AT, penaltıda ŞUT, doğrudan serbest vuruşta PAS veya ŞUT kullanılır. Yönsüz santrada yakındaki takım arkadaşı hedeflenir. Fenerbahçe'nin kararları ve Menajer modundaki vuruşlar motora aittir.

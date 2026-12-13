@@ -31,11 +31,12 @@ function renderInputs(game,replay) {
   el('skip').hidden = !replay;
   el('stick').hidden = el('touch').hidden = !visible;
   el('hint').hidden = !waiting || replay;
-  el('run').hidden = !!waiting;
+  el('run').hidden = el('through').hidden = !!waiting;
   el('shoot').hidden = !derbyCanShoot(game);
   el('pass').hidden = waiting === 'penalty';
-  label(el('pass'),defending?'DEĞİŞ':waiting==='throwIn'?'AT':'PAS');
-  label(el('shoot'),defending?'MÜDAHALE':'ŞUT');
+  label(el('through'),defending?'Baskı':'Ara Pası');
+  label(el('pass'),defending?'Değiştir':waiting==='throwIn'?'At':'Pas');
+  label(el('shoot'),defending?'Topa Kay':'Şut');
   el('manager').setAttribute('aria-pressed',String(!manual));
   el('player').setAttribute('aria-pressed',String(manual));
   hint(game);

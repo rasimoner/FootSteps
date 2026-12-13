@@ -84,8 +84,8 @@ export function steerManualPlayer(simulation, control) {
   if (continueRun(players, control) || !canSteer(player)) return;
   const ball = simulation.ball, carrier = ball.ownerId ?? ball.carry?.playerId;
   if (player.id === carrier || ball.heldBy) return;
-  if (control.action === 'tackle') tryManualTackle(simulation, player, players.get(carrier));
-  if (player.duel.tackle) return;
+  const action = control.action;
+  if (control.defend && defendBall(simulation, player, { victim:players.get(carrier), action })) return;
   const { stick } = control, reach = SANTRA_DATA.stick.reach * stick.strength;
   player.motionMode = null;
   player.gait = control.run ? 'sprint' : 'run';
@@ -96,11 +96,25 @@ function canSteer(player) {
   return player && player.slot !== 'GK' && !player.duel.tackle && !player.sentOff;
 }
 
-function tryManualTackle(simulation, player, victim) {
+function defendBall(simulation, player, request) {
+  if (player.duel.state === 'grounded') return true;
+  if (request.action === 'press') {
+    player.target = { ...simulation.ball.position };
+    player.gait = 'sprint';
+    player.motionMode = null;
+    tryManualTackle(simulation, player, request);
+    return true;
+  }
+  if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);
+  return !!player.duel.tackle;
+}
+
+function tryManualTackle(simulation, player, { victim, action }) {
   if (!victim || victim.teamId === player.teamId || player.duel.nextTackleTick > simulation.tick) return;
   const distance = pointDistance(player.position, simulation.ball.position);
   const settings = MATCH_SIM_DATA.duels;
-  if (distance > settings.slidingReach) return;
-  const kind = distance <= settings.standingReach ? 'standing' : 'sliding';
+  const reach = action === 'press' ? settings.standingReach : settings.slidingReach;
+  if (distance > reach) return;
+  const kind = action === 'slide' || distance > settings.standingReach ? 'sliding' : 'standing';
   beginSimulationTackle(simulation, player, { victim, kind });
 }

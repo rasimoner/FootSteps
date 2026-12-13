@@ -10,13 +10,30 @@
 #tactic svg,#arrow{color:var(--amber)}
 #location{top:calc(var(--top) + 38px)}
 #radar{width:clamp(95px,25vmin,146px);position:absolute;bottom:var(--bt);left:50%;transform:translateX(-50%);background:#05273972;border-radius:6px;opacity:.86;pointer-events:none}
-#touch{gap:clamp(7px,2vmin,20px);--size:clamp(67px,18.5vmin,112px)}
-#touch button{width:var(--size);font:clamp(18px,4.8vmin,30px) Narrow;margin:0;padding:0}
-#touch #run{width:calc(.85 * var(--size));font-size:clamp(16px,4vmin,25px)}
-#touch #shoot{margin-bottom:calc(.57 * var(--size));width:calc(1.1 * var(--size));background:linear-gradient(145deg,#cb3d29cc,#81122ce3)}
-#touch button.down,#touch button:active{background:var(--amber)!important;color:var(--ink);transform:scale(.94);box-shadow:0 0 20px #ffda4680}
-#game[data-defense=true] #touch #shoot{font-size:clamp(13px,3.3vmin,20px)}
-#touch #pass{background:linear-gradient(#193e55b0,#071730db)}
+#touch{
+ --size:clamp(60px,min(19vmin,9.6vw),106px);
+ right:max(calc(var(--right) + 8px),6.7vw);
+ bottom:max(var(--bt),9.5vh);
+ width:calc(2.44 * var(--size));height:calc(2.48 * var(--size));
+ pointer-events:none;
+}
+#touch button.round{
+ position:absolute;width:var(--size);height:var(--size);margin:0;transform:none;
+ border:2px solid #0c301c99;color:#fff;pointer-events:auto;
+ font:clamp(15px,calc(var(--size) * .245),26px) Narrow,Arial,sans-serif;
+ white-space:nowrap;letter-spacing:.01em;text-shadow:0 1px 3px #061e16;
+ background:linear-gradient(165deg,#89ab827f,#2a61368f 70%,#173e2299);
+ box-shadow:0 0 0 4px #071d192b,0 3px 9px #06182152,inset 0 0 0 6px #11361e38,inset 0 2px 2px #fff4;
+}
+#touch #through{left:calc(.28 * var(--size));bottom:calc(1.18 * var(--size))}
+#touch #shoot{right:0;top:0}
+#touch #pass{left:0;bottom:0}
+#touch #run{right:0;bottom:0;width:calc(1.17 * var(--size));height:calc(1.17 * var(--size))}
+#game[data-defense=false] #touch :is(#pass,#shoot,#run)::before{
+ content:"";position:absolute;inset:4%;background:#ffffffe0;pointer-events:none;
+ clip-path:polygon(50% 0,54% 6%,46% 6%,50% 0,50% 50%,100% 50%,94% 54%,94% 46%,100% 50%,50% 50%,50% 100%,46% 94%,54% 94%,50% 100%,50% 50%,0 50%,6% 46%,6% 54%,0 50%,50% 50%);
+}
+#touch button.down{background:var(--amber)!important;color:var(--ink);text-shadow:none;box-shadow:0 0 20px #ffda4680}
 #meter{width:66px;position:absolute;top:3px;left:-33px;border:1px solid #071628;background:#031528ad;padding:2px;height:9px;border-radius:6px;overflow:hidden}
 #meter i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#6dffa6,#ffda46 65%,#ff4738);transform-origin:left}
 #feedback,#hint{bottom:calc(var(--bt) + clamp(70px,17vmin,102px));font-size:15px}
@@ -52,16 +69,16 @@ header,footer{display:flex;align-items:center;justify-content:space-between;gap:
  #tools{top:calc(var(--top) + 41px);left:var(--left);right:var(--right);gap:6px}
  #tools #tactic{margin-left:auto}
  #location{top:calc(var(--top) + 6px);left:auto;right:var(--right);font-size:8px;letter-spacing:.04em}
- #touch{--size:clamp(62px,17.5vw,94px);gap:5px}
+ #touch{--size:clamp(62px,17.5vw,94px);bottom:var(--bt);right:var(--right)}
  #stick{width:clamp(98px,28vw,142px)}
- #hint,#feedback{bottom:calc(var(--bt) + 138px)}
+ #hint,#feedback{bottom:calc(var(--bt) + clamp(165px,45vw,248px))}
  #radar{bottom:auto;top:calc(var(--top) + 90px)}
  #skip,#review{top:calc(var(--top) + 90px)}
  #sheet button{padding:10px;font-size:16px}
  #sheet #choices{grid-template-columns:1fr}
  #sheet #choices button{padding:14px}
 }
-@media(max-width:370px){#location{display:none}#touch{--size:57px}#stick{width:90px}#tools #modes button{font-size:15px}#touch #shoot{margin-bottom:40px}}
+@media(max-width:370px){#location{display:none}#touch{--size:57px}#stick{width:90px}#tools #modes button{font-size:15px}}
 @media(orientation:landscape) and (max-width:680px){
  #touch{--size:60px}
  #radar{left:44%}

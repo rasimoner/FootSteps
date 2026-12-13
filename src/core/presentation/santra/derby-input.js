@@ -4,6 +4,7 @@ import { bindStick } from './controls.js';
 const settings = SANTRA_DATA.derby;
 const el = id => document.getElementById(id);
 const kinds = {
+  through: [],
   shoot: ['chip','hard','placed','fake'],
   pass: ['loft','through','inside','oneTwo'],
   run: ['sombrero','dash','stepover','roulette'],
@@ -24,32 +25,61 @@ function power(start) {
 }
 function actionFor(id, state, kind) {
   if (id === 'run') return kind && kind !== 'dash' ? 'skill' : null;
-  if (state.defending) return id === 'pass' ? 'switch' : 'tackle';
+  if (state.defending) return { pass:'switch', shoot:'slide' }[id];
   if (state.waiting) return id === 'shoot' ? 'shot' : 'pass';
-  if (id === 'pass') return 'pass';
+  if (id === 'pass' || id === 'through') return 'pass';
   if (kind === 'fake') return 'skill';
   return 'shot';
 }
 
-function press(context, id, event) {
-  const { active, pad, actions } = context;
-  if (!actions.enabled() || active.has(id) || el(id).hidden) return;
-  const button = el(id);
+function layout(actions) {
+  const game = actions.state();
+  return game.waiting ?? (game.defending ? 'defense' : 'attack');
+}
+
+// A held button belongs to the layout where the finger landed, even if possession changes twice.
+function syncPanel(context) {
+  const next = layout(context.actions);
+  if (context.layout === next) return;
+  context.layout = next;
+  context.pad.request = null;
+  for (const id of context.active.keys()) {
+    if (id === 'run' && !context.actions.state().waiting) {
+      context.active.get(id).cancelSwipe = true;
+      continue;
+    }
+    context.active.delete(id);
+    el(id).classList.remove('down');
+    if (id === 'run') context.pad.run = false;
+  }
+}
+
+function capturePress(button, event) {
   const pointer = event?.pointerId;
   if (pointer != null) button.setPointerCapture(pointer);
-  active.set(id, { pointer, start:performance.now(), x:event?.clientX, y:event?.clientY });
   button.classList.add('down');
+  return { pointer, start:performance.now(), x:event?.clientX, y:event?.clientY };
+}
+
+function press(context, id, event) {
+  syncPanel(context);
+  const { active, pad, actions } = context;
+  if (!actions.enabled() || active.has(id) || el(id).hidden) return;
+  active.set(id,capturePress(el(id),event));
   if (id === 'run') pad.run = true;
+  if (id === 'through' && actions.state().defending) pad.request = { action:'press' };
 }
 
 function move(context, id, event) {
   const rec = context.active.get(id);
-  if (!rec || rec.pointer !== event.pointerId || rec.kind) return;
+  if (!rec || rec.pointer !== event.pointerId || rec.kind || rec.cancelSwipe) return;
+  if (context.layout === 'defense' && id !== 'run') return;
   rec.kind = gesture(id,event,rec);
   if (rec.kind) context.actions.signal(labels[rec.kind]);
 }
 
 function release(context, id, event) {
+  syncPanel(context);
   const rec = context.active.get(id);
   if (!rec || rec.pointer !== event?.pointerId) return;
   if (event) move(context,id,event);
@@ -62,10 +92,11 @@ function release(context, id, event) {
 }
 
 function submit({ pad, actions }, id, rec) {
+  if (rec.cancelSwipe) return;
   if (rec.kind === 'dash') pad.burst = performance.now() + settings.chargeMs;
   const action = actionFor(id, actions.state(), rec.kind);
   if (!action || !actions.enabled()) return;
-  const kind = rec.kind === 'fake' ? 'cruyff' : rec.kind;
+  const kind = id === 'through' ? 'through' : rec.kind === 'fake' ? 'cruyff' : rec.kind;
   pad.request = { action, kind, power:power(rec.start), x:pad.x, y:pad.y };
 }
 
@@ -102,8 +133,10 @@ function bindKeyboard(context, held) {
   addEventListener('keydown',key); addEventListener('keyup',key);
 }
 
-function meter(active) {
-  const rec = active.get('shoot') ?? active.get('pass');
+function meter(context) {
+  syncPanel(context);
+  const { active } = context;
+  const rec = context.layout !== 'defense' && (active.get('shoot') ?? active.get('pass') ?? active.get('through'));
   el('meter').hidden = !rec;
   if (rec) el('meter').firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
 }
@@ -119,10 +152,13 @@ export function bindDerbyControls(actions) {
     for (const id of active.keys()) el(id).classList.remove('down');
     active.clear();
     Object.assign(pad,{ request:null, run:false, burst:0 });
-    meter(active);
+    context.layout = null;
+    el('meter').hidden = true;
   }
   function read() {
-    const input = { x:pad.x, y:pad.y, run:pad.run || performance.now() < pad.burst, ...pad.request };
+    syncPanel(context);
+    const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
+    const input = { action, x:pad.x, y:pad.y, run:pad.run || performance.now() < pad.burst, ...pad.request };
     pad.request = null;
     return input;
   }
@@ -130,5 +166,5 @@ export function bindDerbyControls(actions) {
   addEventListener('orientationchange',clear);
   el('game').addEventListener('contextmenu',event=>event.preventDefault());
   clear();
-  return { clear, read, pad, draw: () => meter(active) };
+  return { clear, read, pad, draw: () => meter(context) };
 }

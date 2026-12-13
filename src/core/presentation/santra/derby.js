@@ -72,7 +72,9 @@ function selectPossessor(game) {
   const carrier = currentCarrier(ball);
   if (restart && ours) game.selectedId = restart.takerId;
   else if (carrier && ball.teamId === game.team.id) game.selectedId = carrier;
-  return ball.teamId !== game.team.id && !restart;
+  if (restart) return !ours;
+  // A deflection changes the last touching side before anyone controls the ball.
+  return carrier ? ball.teamId !== game.team.id : game.defending;
 }
 
 function updateSelection(game, input) {

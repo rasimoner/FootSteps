@@ -37,6 +37,7 @@ async function enter() {
 async function modes() {
   await tap('manager');
   await ready('[data-mode=manager][data-phase=playing]');
+  assert.ok(await page.locator('#touch').isHidden());
   await tap('tactic');
   const before = await data();
   await page.locator('[data-plan=counter]').tap();
@@ -121,6 +122,81 @@ async function swipeShot() {
   assert.ok(Number((await data()).shot)>0);
 }
 
+// Stop between simulated frames so a second tackle cannot change the layout during a screenshot.
+async function advanceUntil(check) {
+  for (let i=0;i<400;i++) {
+    await page.clock.fastForward(100);
+    if (check(await data())) return;
+  }
+  assert.fail(JSON.stringify(await data()));
+}
+
+async function panel(labels) {
+  const buttons = ['through','shoot','pass','run'];
+  const boxes = [];
+  for(const [i,id] of buttons.entries()) {
+    const button = page.locator('#'+id);
+    assert.equal(await button.innerText(),labels[i]);
+    const box = await button.boundingBox();
+    assert.ok(box.width>=58 && Math.abs(box.width-box.height)<1);
+    assert.ok(box.x+box.width<=844-47 && box.y+box.height<=390-21);
+    boxes.push(box);
+  }
+  const [left,right,pass,run] = boxes;
+  assert.ok(left.x>pass.x && right.x>run.x && right.y<left.y);
+  assert.ok(run.width>pass.width && run.x>pass.x+pass.width);
+  assert.ok(left.y+left.height<pass.y && right.y+right.height<run.y);
+  return boxes;
+}
+
+async function buttons() {
+  await page.addStyleTag({content:':root{--right:47px;--bt:29px}'});
+  await tap('pass');
+  await advanceUntil(state=>state.selected==='home-RCM');
+  const attack = await panel(['Ara Pası','Şut','Pas','Depar']);
+  await page.screenshot({path:'test-results/attack.png'});
+  const { touch, finger, kick } = await prepareTouches();
+  const stick = await page.locator('#stick').boundingBox();
+  finger.x = stick.x+stick.width*.95;
+  finger.y = stick.y+stick.height*.5;
+  await touch('touchStart',[finger,kick]);
+  await advanceUntil(state=>state.carry==='home-RCM');
+  await page.locator('#pass.down').waitFor();
+  await advanceUntil(state=>state.defense==='true' && state.owner.startsWith('away-'));
+  assert.equal(await page.locator('#pass.down').count(),0);
+  await touch('touchEnd',[]);
+  assert.deepEqual(await panel(['Baskı','Topa Kay','Değiştir','Depar']),attack);
+  await page.screenshot({path:'test-results/defense.png'});
+  await regain(attack);
+}
+
+async function regain(attack) {
+  const {touch,kick} = await prepareTouches();
+  await touch('touchStart',[kick]);
+  await advanceUntil(state=>state.defense==='false' && state.owner.startsWith('home-'));
+  assert.equal(await page.locator('#pass.down').count(),0);
+  const before = (await data()).homePasses;
+  await touch('touchEnd',[]);
+  assert.deepEqual(await panel(['Ara Pası','Şut','Pas','Depar']),attack);
+  assert.equal((await data()).homePasses,before);
+  await tap('through');
+  await advanceUntil(state=>Number(state.homePasses)===Number(before)+1);
+  console.log('Loss, recovery, held button cancellation and through pass passed');
+}
+
+async function swipePass() {
+  await enter();
+  await tap('pass');
+  await advanceUntil(state=>state.selected==='home-RCM');
+  const {touch,kick} = await prepareTouches();
+  await touch('touchStart',[kick]);
+  await touch('touchMove',[{...kick,x:kick.x+36}]);
+  await touch('touchEnd',[]);
+  await advanceUntil(state=>state.homePasses==='2');
+  assert.equal(await page.locator('#feedback').textContent(),'Ara pası');
+  console.log('Pass swipe preserved');
+}
+
 async function fullMatch() {
   await tap('manager');
   await ready('[data-mode=manager]');
@@ -145,8 +221,13 @@ async function fullMatch() {
 }
 
 try {
+  if (process.argv.includes('--buttons')) {
+    await page.clock.install({time:new Date('2026-01-01T12:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'));
+  }
   await enter();
   if (process.argv.includes('--full')) await fullMatch();
+  else if (process.argv.includes('--buttons')) { await buttons(); await swipePass(); }
   else {
     await modes();
     for(let i=0;i<3;i++) console.log('Moving pass',await movingPass());
