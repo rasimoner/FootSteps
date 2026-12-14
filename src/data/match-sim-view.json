@@ -99,9 +99,18 @@
     "goalExcitement": 1,
     "quietExcitement": 0.04,
     "goalSeconds": 4,
-    "photoDelaySeconds": 1.6,
-    "photoSeconds": 2,
-    "celebrationSeconds": 1.6
+    "celebrationSeconds": 1.6,
+    "goalCrowdCamera": {
+      "startSeconds": 0.58, "endSeconds": 1.82, "row": 2, "visitorInset": 9, "homeOffset": 7,
+      "headHeight": 1, "distance": 10.8, "pushIn": 1.1, "slide": 2.2, "cameraRise": 0.35,
+      "portraitAspect": 1.25, "portraitFov": 62, "landscapeFov": 43
+    },
+    "crowdMoments": {
+      "shotThreshold": 0.46, "dangerousShot": 0.78,
+      "penaltyAttack": 0.8, "penaltyDefence": 0.55,
+      "saveDifficulty": 0.75, "saveSurge": 1, "postSurge": 0.9,
+      "riseSeconds": 0.16, "holdUntilSeconds": 0.42, "seconds": 1.35
+    }
   },
   "offside": {
     "width": 0.14,

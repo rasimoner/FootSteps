@@ -3,11 +3,12 @@ import * as T from 'three';
 // All three passes share the exact same match time, seat phases and direction of travel.
 const chorus = `
   uniform float uTime, uExcite, uExciteAway, uGoalTime, uEnd, uHomePressure, uAwayPressure;
+  uniform float uHomeSurge, uAwaySurge;
   uniform vec3 primary[2], secondary[2];
   attribute vec3 anchor;
   attribute vec4 identity;
   varying vec3 tint;
-  float seed, style, energy, beat, cheer, standing, singing, sway, flash, lift;
+  float seed, style, energy, beat, cheer, surge, standing, singing, sway, flash, lift;
   int side;
   void react(){
     seed=identity.x;
@@ -15,13 +16,16 @@ const chorus = `
     side=int(identity.z);
     float mood=side==0 ? uExcite : uExciteAway;
     float pressure=side==0 ? uHomePressure : uAwayPressure;
+    surge=side==0 ? uHomeSurge : uAwaySurge;
     float age=uTime-uGoalTime;
-    float delay=0.014*abs(anchor.x-52.5*uEnd)+0.046*anchor.y+0.17*seed;
+    float travel=0.014*abs(anchor.x-52.5*uEnd);
+    // The compact visiting end reacts locally even when its goal was across the pitch.
+    float delay=(side==1 ? min(travel,.34) : travel)+0.046*anchor.y+0.17*seed;
     float wave=age-delay;
     float celebrating=step(.85,mood);
     float timed=step(0.,uGoalTime);
     cheer=celebrating*mix(1.,smoothstep(0.,.32,wave)*(1.-smoothstep(3.1,4.,age)),timed);
-    float stress=max(pressure,mood)*(1.-celebrating);
+    float stress=max(max(pressure,mood),.82*surge)*(1.-celebrating);
     energy=max(stress,cheer);
     beat=uTime*(2.3+seed*2.)+style*38.;
     float ripple=sin(beat);
@@ -30,7 +34,7 @@ const chorus = `
     singing=step(.86,fract(seed*7.)+.08*energy+.52*cheer+.08*ripple)*standing;
     sway=(.015+.026*energy)*ripple+.04*cheer*chant;
     flash=cheer*(1.-smoothstep(.04,.43,abs(wave-.40)));
-    lift=cheer*(.5+.5*chant)*(.07+.12*seed)+.012*sin(beat*1.7);
+    lift=cheer*(.5+.5*chant)*(.07+.12*seed)+.012*sin(beat*1.7)+.06*surge*standing*(.55+.45*ripple);
   }
   vec3 illuminate(vec3 cloth){
     float pool=.79+.18*cos(anchor.x*.21+anchor.z*.36)+.07*sin(anchor.y*.46);
@@ -121,7 +125,7 @@ function shader(uniforms, vertex, pixel) {
 export function choreography(detail) {
   const uniforms = { uTime:{value:0}, uExcite:{value:.2}, uExciteAway:{value:.2},
     uEnd:{value:0}, uGoalTime:{value:-1}, uHomePressure:{value:0}, uAwayPressure:{value:0},
-    primary:{value:[]}, secondary:{value:[]}, patterns:{value:new T.Vector2()}, wardrobe:{value:null} };
+    uHomeSurge:{value:0}, uAwaySurge:{value:0}, primary:{value:[]}, secondary:{value:[]}, patterns:{value:new T.Vector2()}, wardrobe:{value:null} };
   const crowdMat = shader(uniforms,distant,fragment('uniform sampler2D wardrobe; varying vec2 cell;',`
     vec4 color=texture2D(wardrobe,cell);
     if(color.a<.31)discard;

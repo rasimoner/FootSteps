@@ -3,7 +3,7 @@ import { followBall } from '../santra/tv-camera.js';
 import { createCareerPad } from './career-pad.js';
 import { careerControl } from '../../match/team-control.js';
 import { animateSimulationCrowd, observedSimulationGoal } from './scene-atmosphere.js';
-import { createSimulationGoalOverlay } from './scene-goal-overlay.js';
+import { goalCrowdShot } from './scene-goal-crowd.js';
 import { M } from '../../state.js';
 import { presentation } from '../registry.js';
 import { changed } from '../../hooks.js';
@@ -47,7 +47,6 @@ const pad = createCareerPad(surface, () => {
   selectCamera('tv');
   setFullscreen(true);
 });
-const goalOverlay = createSimulationGoalOverlay(surface);
 let sceneWasSkipped = false;
 let cameraAnimation = null;
 
@@ -123,7 +122,6 @@ function paint(frame) {
     ballView.apply(frame);
     offsideLine.paint(frame);
     animateSimulationCrowd(stage.stadium, frame, M.userHome);
-    goalOverlay.paint(frame, clubs);
     paintSceneGeometry(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
@@ -143,7 +141,7 @@ function sceneActive() { return !!stage && !failed && surface.isConnected && M?.
 function skipSceneDrawing(frame) {
   if (!M.skipExperimental || M.pause || M.finished) return false;
   sceneWasSkipped = true;
-  goalOverlay.hide();
+  surface.dataset.simCrowdCutaway = '';
   paintSceneLabels(frame);
   return true;
 }
@@ -175,6 +173,9 @@ function paintSceneGeometry(frame) {
 }
 
 function updateView(frame, seconds, aspect) {
+  const shot = goalCrowdShot(frame, { userHome: M.userHome, aspect });
+  surface.dataset.simCrowdCutaway = shot?.side ?? '';
+  if (shot) return updateCrowdView(shot, aspect);
   if (cameraMode === 'tv') {
     stage.camera.aspect = aspect;
     followBall(stage.camera,lens,frame);
@@ -182,6 +183,20 @@ function updateView(frame, seconds, aspect) {
   }
   lens.time = Infinity;
   return broadcast.update(frame, seconds, { aspect, mode: cameraMode });
+}
+
+function updateCrowdView(shot, aspect) {
+  // Leave a clean cut back to the chosen field view, not a pan across the stadium.
+  lens.time = Infinity;
+  broadcast.cut();
+  const camera = stage.camera;
+  camera.aspect = aspect;
+  camera.fov = shot.fov;
+  camera.position.copy(shot.position);
+  camera.lookAt(shot.look);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  return shot.look;
 }
 
 function resizeScene(width, height) {

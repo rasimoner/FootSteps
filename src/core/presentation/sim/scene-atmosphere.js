@@ -12,6 +12,8 @@ export function animateSimulationCrowd(stadium, frame, userHome) {
     uniforms.uTime.value = frame.physicsTime;
     uniforms.uExcite.value = response.home;
     uniforms.uExciteAway.value = response.away;
+    if (uniforms.uHomeSurge) uniforms.uHomeSurge.value = response.homeSurge;
+    if (uniforms.uAwaySurge) uniforms.uAwaySurge.value = response.awaySurge;
     if (uniforms.uGoalTime) uniforms.uGoalTime.value = response.time;
     if (uniforms.uEnd) uniforms.uEnd.value = response.end;
   }

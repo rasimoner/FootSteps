@@ -204,6 +204,8 @@ ManagerStory stadyumu ile Santra yayın sahnesi kendi ölçülerini ve o maçın
 
 Oturma planı ayrı bir tohum kullanır. Görünür bölümlerin ilk sıraları yakında eklemli modellere geçer. Uzaktaki seyircilerin pozları aynı bölümün tek çiziminde birleştirilir. Poz ve atkı hareketi görünen maç zamanından hesaplanır. Gol anından itibaren topun girdiği kale ile koltuk arasındaki mesafe ve sıra yüksekliği tepkiyi geciktirir. Tekrar geri sarıldığında gelecek olaylar görünmez. Bu katman maç veya kayıt durumuna yazmaz.
 
+Maç içi coşku rastgele seçilmez. Tehlikeli hücum ve yakın şut, hücum eden tarafı ayağa kaldırır. Penaltı hazırlığında iki taraf da gerilir; penaltıyı kullanacak taraf daha hareketlidir. Direkte şutu atan takımın, zor ve isabetli bir şut kurtarıldığında kalecinin takımının tribünü kısa süre kabarır. Tepkiler üst üste yığılmaz, sıradan kurtarış ve taç özel tepki vermez. Gol en güçlü tepki olarak kalır. Kariyerin 3D görünümü, gol fotoğrafı yerine doğru taraftar bölümüne kısa bir canlı yayın kesmesi yapar. Santra başlamadan seçili saha kamerasına döner; 2D ve eski maç görünümünün gol fotoğrafları değişmez.
+
 ## Kariyer maçında iki kumanda biçimi
 
 Maç günü ve ilk 11 ekranı aynı kariyer simülasyonunu açar. Kadrolar ve taktikler `experimental-input.js` üzerinden aktif kayıttan gelir. Rakip için maç içi yuva ile gerçek oyuncu kimliği arasındaki bağ `M.oppLineup` içinde kalır. Kayıttan dönen eski maç kendi motoruyla devam eder.

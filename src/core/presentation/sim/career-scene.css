@@ -21,15 +21,8 @@ html.sim-scene-lock,html.sim-scene-lock body{overflow:hidden!important;overscrol
 .sim-scene-cameras button{width:auto;min-height:36px;margin:0;padding:4px 9px;background:#10251ae6;border:1px solid #ffffff66;color:#fff;font-size:12px}
 .sim-scene-cameras button[aria-pressed=true]{background:#f3d35c;color:#10251a}
 .sim-scene-full .sim-scene-cameras{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}
-.sim-goal-overlay{pointer-events:none}
-.sim-goal-overlay[hidden]{display:none!important}
 .sim-scene .career3d-radar{bottom:52px}
 .sim-scene-full .career3d-radar{bottom:104px}
-.sim-goal-overlay{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;background:#061a13dd;color:#fff}
-.sim-goal-overlay img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
-.sim-goal-overlay strong,.sim-goal-overlay small{position:relative;text-shadow:0 2px 9px #000}
-.sim-goal-overlay strong{font-size:clamp(25px,9vw,48px)}
-.sim-goal-overlay small{font-size:15px;font-weight:800}
 .sim-scene.sim-preparing .career3d-scene,.sim-scene.sim-preparing .career3d-radar{visibility:hidden}
 .sim-scene.sim-preparing .sim-scene-caption{inset:0;display:grid;place-items:center;pointer-events:none}
 .sim-scene-score{display:flex;align-items:stretch;padding:0;overflow:hidden}
@@ -56,5 +49,5 @@ html.sim-scene-lock,html.sim-scene-lock body{overflow:hidden!important;overscrol
 .sim-replay-track i{display:block;height:100%;background:#ffcf32;width:0}
 [data-sim-replaying=true] .sim-scene-controls,[data-sim-replaying=true] .sim-scene-cameras,[data-sim-replaying=true] .sim-scene-caption{visibility:hidden}
 @media(max-width:520px){.sim-scene-full .sim-scene-cameras{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}.sim-scene-full .career3d-radar{bottom:154px}}
-[data-sim-replaying=true] .sim-goal-overlay,[data-sim-replaying=true] .sim-scene-player,[data-sim-replaying=true] .sim-scene-direction{visibility:hidden}
+[data-sim-replaying=true] .sim-scene-player,[data-sim-replaying=true] .sim-scene-direction{visibility:hidden}
 [data-sim-replaying=true] .sim-scene-tools,[data-sim-replaying=true] .career3d-radar{visibility:hidden}
