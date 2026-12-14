@@ -27,8 +27,9 @@ function savedPossession(fixture = game) {
   return fixture.storage.get('msv4');
 }
 
-async function start(saved) {
-  const page = await browser.newPage({viewport:{width:1280,height:720},
+async function start(saved, mobile=false) {
+  const viewport = mobile ? {width:844,height:390} : {width:1280,height:720};
+  const page = await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,
     storageState:{cookies:[],origins:[{origin:new URL(server.url).origin,localStorage:[{name:'msv4',value:saved}]}]}});
   page.on('pageerror',error=>errors.push(error.message));
   page.setDefaultTimeout(12000);
@@ -38,7 +39,7 @@ async function start(saved) {
   await page.goto(server.url);
   await page.locator('[data-sim-players="22"]').waitFor();
   await page.locator('[data-pad="player"]').click();
-  await page.locator('.sim-keys').waitFor();
+  await page.locator('[data-sim-scene][data-mode=player]').waitFor();
   await page.locator('[data-scene-pause]').click();
   await page.clock.fastForward(20);
   return page;
@@ -168,13 +169,11 @@ function movePlayer(player,position,heading) {
 
 async function switchAndSprint(page) {
   await reachPossession(page,true);
-  assert.match(await page.locator('.defense-keys').last().innerText(), /S Baskı.*A Topa Kay.*Q Değiştir/);
+  assert.match(await page.locator('.defense-keys').last().innerText(), /S Baskı.*D Müdahale.*A Topa Kay.*Q Değiştir/);
   assert.match(await page.locator('.run-key').innerText(), /E Depar/);
   await page.keyboard.down('w');
-  await page.keyboard.down('d');
-  assert.equal(await pressed(page,'through')+await pressed(page,'shoot'),0);
+  assert.equal(await pressed(page,'through')+await pressed(page,'shoot')+await pressed(page,'slide'),0);
   await page.keyboard.up('w');
-  await page.keyboard.up('d');
   const before = await selectedId(page);
   await page.keyboard.press('q');
   await step(page);
@@ -191,7 +190,7 @@ async function slideOnce(page) {
   await reachPossession(page,true);
   const id = await selectedId(page);
   await page.keyboard.down('a');
-  assert.equal(await pressed(page,'shoot'),1);
+  assert.equal(await pressed(page,'slide'),1);
   await step(page);
   await page.keyboard.down('a');
   const sim = await checkpoint(page);
@@ -200,24 +199,51 @@ async function slideOnce(page) {
   assert.equal(defender.duel.tackle?.interactive,true);
 }
 
-async function pressureToPossession(page) {
+async function pressureApproachesWithoutTackling(page) {
   await reachPossession(page,true);
+  const id = await selectedId(page);
   await page.keyboard.down('s');
   assert.equal(await pressed(page,'through'),1);
-  await reachPossession(page,false);
-  await page.keyboard.down('s');
-  assert.equal(await pressed(page,'through')+await pressed(page,'pass'),0);
-  await page.keyboard.up('s');
   await step(page);
   const sim = await checkpoint(page);
-  const tackle = sim.events.findLast(event=>event.type==='tackle' && event.result==='won');
-  assert.ok(tackle);
-  assert.equal(sim.ball.teamId,'user');
-  assert.ok(!sim.events.some(event=>event.tick>=tackle.tick && event.type==='pass' && event.teamId==='user'));
+  const defender = sim.teams[0].players.find(p=>String(p.id)===id);
+  assert.equal(defender.gait,'sprint');
+  assert.equal(defender.duel.tackle,null);
+  assert.ok(!sim.events.some(event=>event.type==='tackle' && String(event.fromId)===id && event.tick===sim.tick));
 }
 
-async function verify(saved,scenario) {
-  const page = await start(saved);
+async function standingTackle(page, touch=false) {
+  await reachPossession(page,true);
+  const id = await selectedId(page);
+  if(touch) {
+    assert.deepEqual(await page.locator('[data-pad="touch"] button:visible').allTextContents(),
+      ['Baskı','Müdahale','Değiştir','Depar','Topa Kay']);
+    const pad = page.locator('[data-pad="shoot"]');
+    const box = await pad.boundingBox();
+    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  } else {
+    await page.keyboard.down('s');
+    await page.keyboard.down('d');
+    assert.equal(await pressed(page,'shoot'),1);
+  }
+  await step(page);
+  const sim = await checkpoint(page);
+  const defender = sim.teams[0].players.find(p=>String(p.id)===id);
+  assert.equal(defender.duel.tackle?.kind,'standing');
+  assert.equal(defender.duel.tackle?.interactive,true);
+}
+
+async function standingOutOfRange(page) {
+  await reachPossession(page,true);
+  const id = await selectedId(page);
+  await page.keyboard.press('d');
+  await step(page);
+  const sim = await checkpoint(page);
+  assert.equal(sim.teams[0].players.find(p=>String(p.id)===id).duel.tackle,null);
+}
+
+async function verify(saved,scenario,mobile=false) {
+  const page = await start(saved,mobile);
   await scenario(page);
   assert.deepEqual(errors,[]);
   await page.close();
@@ -231,7 +257,10 @@ try {
   await verify(saved,function passOnLoss(page){return heldOnLoss(page,'s');});
   await verify(savedDefense(2.2),switchAndSprint);
   await verify(savedDefense(2.2),slideOnce);
-  await verify(savedDefense(1.5),pressureToPossession);
+  await verify(savedDefense(1.5),pressureApproachesWithoutTackling);
+  await verify(savedDefense(1.5),standingTackle);
+  await verify(savedDefense(2.2),standingOutOfRange);
+  await verify(savedDefense(1.5),function touchStandingTackle(page){return standingTackle(page,true);},true);
 } finally {
   await browser.close();
   await server.close();

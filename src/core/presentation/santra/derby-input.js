@@ -1,5 +1,5 @@
 import SANTRA_DATA from '../../../data/santra.json';
-import { derbyInputPhase, derbyCanSlide } from '../../match/team-control.js';
+import { derbyInputPhase, derbyCanChallenge } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick } from './controls.js';
 
@@ -7,6 +7,7 @@ const settings = SANTRA_DATA.derby;
 const byId = id => document.getElementById(id);
 const kinds = {
   through: [],
+  slide: [],
   shoot: ['chip','hard','placed','fake'],
   pass: ['loft','through','inside','oneTwo'],
   run: ['sombrero','dash','stepover','roulette'],
@@ -67,13 +68,20 @@ function capturePress(button, event) {
 function press(context, id, event) {
   syncPanel(context);
   const { active, pad, actions } = context;
-  if (!actions.enabled() || active.has(id) || context.el(id).hidden) return;
+  if (!actions.enabled() || active.has(id) || unavailableButton(context,id)) return;
   active.set(id,capturePress(context.el(id),event));
   if (id === 'run') pad.run = true;
-  if (actions.state().defending) {
-    if (id === 'through') pad.request = { action:'press' };
-    if (id === 'shoot' && derbyCanSlide(actions.state())) pad.request = { action:'slide' };
-  }
+  if (context.layout === 'defense') requestDefense(context,id);
+}
+
+function unavailableButton(context, id) {
+  return id === 'slide' ? context.layout !== 'defense' : context.el(id).hidden;
+}
+
+function requestDefense({ pad, career, actions }, id) {
+  if (id === 'through' && !career) pad.request = { action:'press' };
+  const action = id === 'slide' ? 'slide' : id === 'shoot' ? (career ? 'tackle' : 'slide') : null;
+  if (action && derbyCanChallenge(actions.state())) pad.request = { action };
 }
 
 function move(context, id, event) {
@@ -183,7 +191,7 @@ export function bindDerbyControls(actions) {
   const el = actions.element ?? byId;
   const context = { pad, active, actions, el, held, career:!!actions.element };
   const reset = bindStick(pad, () => {}, el);
-  for (const id of Object.keys(kinds)) bindButton(context,id);
+  for (const id of Object.keys(kinds)) if (el(id)) bindButton(context,id);
   bindMatchKeyboard(context,keyboardButtons(context));
   function clear() {
     reset(); held.clear();

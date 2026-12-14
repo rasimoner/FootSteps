@@ -8,9 +8,9 @@ const { api, ctx } = loadGame({page,first,quiet:true});
 
 function keyboard() {
   const game = api.controlDerby(api.createSantraPilot().simulation);
-  const nodes = {}, listeners = {};
+  const nodes = {}, listeners = {}, pointers = {};
   const element = id => nodes[id] ??= { style:{}, firstChild:{style:{}}, lastChild:{},
-    classList:{add(){},remove(){}}, addEventListener(){}, setPointerCapture(){} };
+    classList:{add(){},remove(){}}, addEventListener(type,listener){pointers[id+':'+type]=listener;}, setPointerCapture(){} };
   let now = 0;
   ctx.performance = {now:()=>now};
   ctx.addEventListener = (type,listener)=>{listeners[type]=listener;};
@@ -23,8 +23,9 @@ function keyboard() {
   }
   const up = code=>key(code,'keyup');
   const tap = code=>{key(code);up(code);};
+  const pointer = (id,type) => pointers[id+':'+type]?.({type,pointerId:1,clientX:0,clientY:0,preventDefault(){}});
   draw();
-  return {...controls,game,draw,key,up,tap,advance:ms=>{now+=ms;},blur:()=>listeners.blur()};
+  return {...controls,game,draw,key,up,tap,pointer,element,advance:ms=>{now+=ms;},blur:()=>listeners.blur()};
 }
 
 test('only arrows steer, diagonals normalize and scrolling belongs to active control',()=>{
@@ -120,11 +121,11 @@ test('a stolen ball cancels a held shot without converting it into a slide',()=>
   assert.equal(read().action,null);
 });
 
-test('defense uses S for held pressure and ignores W, D and swipe keys',()=>{
+test('defense uses S for held pressure and ignores W and swipe keys',()=>{
   const {game,key,tap,up,read,draw}=keyboard();
   game.defending=true;
   draw();
-  for(const ignored of ['KeyW','KeyD','KeyX','Space','KeyC','ShiftLeft']){
+  for(const ignored of ['KeyW','KeyX','Space','KeyC','ShiftLeft']){
     tap(ignored);
     assert.equal(read().action,null,ignored);
   }
@@ -153,8 +154,20 @@ test('defense uses A once to slide, Q to switch and E for held sprint',()=>{
   assert.equal(read().run,false);
 });
 
-for(const [code,defenseAction,attackKind] of [
-  ['KeyA','slide','cross'], ['KeyS','press',undefined],
+test('D requests one standing tackle while S continues to press',()=>{
+  const {game,key,up,read}=keyboard();
+  game.defending=true;
+  key('KeyS');
+  key('KeyD');
+  assert.equal(read().action,'tackle');
+  key('KeyD','keydown',true);
+  assert.equal(read().action,'press');
+  up('KeyD');up('KeyS');
+  assert.equal(read().action,null);
+});
+
+for(const [code,defenseAction,attackAction,attackKind] of [
+  ['KeyA','slide','pass','cross'], ['KeyS','press','pass'], ['KeyD','tackle','shot'],
 ]) test(code+' must be released before acting after either possession change',()=>{
   const {game,key,up,tap,read}=keyboard();
   key(code);
@@ -172,7 +185,7 @@ for(const [code,defenseAction,attackKind] of [
   assert.equal(read().action,null);
   tap(code);
   const attack=read();
-  assert.deepEqual([attack.action,attack.kind],['pass',attackKind]);
+  assert.deepEqual([attack.action,attack.kind],[attackAction,attackKind]);
 });
 
 test('restart keys respect the existing button restrictions',()=>{
@@ -189,4 +202,36 @@ test('restart keys respect the existing button restrictions',()=>{
   game.simulation.ball.restart.indirect=true;
   draw();tap('KeyD');
   assert.equal(read().action,null);
+});
+
+test('touch uses the shoot position for standing tackles and keeps slide separate',()=>{
+  const {game,draw,pointer,element,read}=keyboard();
+  assert.equal(element('slide').hidden,true);
+  game.defending=true;
+  draw();
+  assert.equal(element('shoot').textContent,'Müdahale');
+  assert.equal(element('slide').textContent,'Topa Kay');
+  assert.equal(element('slide').hidden,false);
+  for(const [id,action] of [['shoot','tackle'],['slide','slide']]) {
+    pointer(id,'pointerdown');
+    assert.equal(read().action,action);
+    assert.equal(read().action,null);
+    pointer(id,'pointerup');
+    assert.equal(read().action,null);
+  }
+});
+
+test('a touch cannot change between a shot and a standing tackle without a fresh press',()=>{
+  const {game,draw,pointer,element,read}=keyboard();
+  for(const defending of [true,false]) {
+    pointer('shoot','pointerdown');
+    game.defending=defending;
+    draw();
+    pointer('shoot','pointerup');
+    assert.equal(read().action,null);
+  }
+  game.waiting='penalty';
+  draw();
+  assert.equal(element('slide').hidden,true);
+  assert.equal(element('shoot').textContent,'Şut');
 });

@@ -2,7 +2,7 @@
 
 Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç motoruyla açılır. Diğer lig karşılaşmalarını mevcut lig simülasyonu hesaplar. Kayıtlı bir maç başladığı motorla tamamlanır.
 
-3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği tam ekranda joystick ve dört tuşu açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. Menajere geçmek, tam ekrandan çıkmak veya 2D seçmek el kumandasını bırakır. Skor, saat ve konumlar aynı kalır.
+3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği tam ekranda joystick ve top durumuna göre değişen tuşları açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. Menajere geçmek, tam ekrandan çıkmak veya 2D seçmek el kumandasını bırakır. Skor, saat ve konumlar aynı kalır.
 
 Bu belge, oyunu başka bir motorda (Godot: GDScript/C#) yeniden yazacak birinin neyi aynen koruması gerektiğini anlatır. JS kodu taşınmaz; taşınan şey veri (`src/data/*.json`), bu kurallar ve testlerdir. Kaynak her bölümde yazılı; sayıların kesin hali kodda ve `data/balance.jsonon`'da.
 
@@ -20,7 +20,7 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 
 E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
 
-Savunmada S basılıyken baskı, A ile tek kayma, Q ile oyuncu değişimi, E basılıyken depar yapılır. W ve D bir savunma aksiyonu başlatmaz. Top kaybedilir veya kazanılırken anlamı değişen basılı tuşlar iptal edilir; yeni komut için tuşu bırakıp yeniden basmak gerekir. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
+Savunmada S basılıyken oyuncu topa baskıya gider, kendi kendine ayakla müdahale etmez. D’ye bir kez basmak yakın mesafeden ayakta müdahale, A’ya bir kez basmak kayarak müdahale, Q oyuncu değişimi, E basılıyken depar verir. W savunmada aksiyon başlatmaz. Telefonda Şut düğmesi savunmada Müdahale olur; kaymak için ayrı Topa Kay düğmesi çıkar. Müdahale menzil dışındaysa kaymaya dönüşmez. Top kaybedilir veya kazanılırken anlamı değişen basılı tuşlar iptal edilir; yeni komut için tuşu bırakıp yeniden basmak gerekir. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
 
 ## 1. Rastgelelik (`core/random.js`)
 
