@@ -56,6 +56,7 @@ class RecordedSimulationReplay {
     const playback = this.playback;
     playback.time = Math.min(playback.end, playback.time + Math.max(0, seconds) * SIM_VIEW_DATA.replay.speed);
     this.buffer.apply(this.runtime, this.ball, playback.time);
+    for (const player of this.source.players) player.syncBody?.(player);
     const star = this.buffer.posOf(playback.key, playback.time) ?? this.ball.position.clone();
     poseRecordedReplayCamera(this.camera, { star, ball: this.ball.position, aspect });
   }
@@ -63,6 +64,7 @@ class RecordedSimulationReplay {
   stop() {
     if (!this.playback) return;
     this.live.apply(this.runtime, this.ball, 0);
+    for (const player of this.source.players) player.syncBody?.(player);
     const camera = this.camera;
     camera.position.copy(this.savedCamera.position); camera.quaternion.copy(this.savedCamera.quaternion); camera.fov = this.savedCamera.fov;
     camera.updateProjectionMatrix(); this.playback = null;

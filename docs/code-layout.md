@@ -321,5 +321,6 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 
 - `core/match/team-control.js` aynı simülasyondaki seçim, komut, pas devri ve duran top bekleyişini, `pass-aim.js` yön ve hedef hesabını yönetir.
 - `core/presentation/sim/career-pad.js` ve ilgili CSS, 3D maçın kendi alanında çalışır. `santra/derby-input.js`, `controls.js`, `action-labels.js`, `tv-camera.js` ve `grass.js` iki sahada ortaktır.
+- `sim/career-footballer.js` saha oyuncularını kariyer kadrosundan giydirir. `santra/footballer-body.js` ve `santra/footballer-pose.js` derbiyle ortak gövdeyi ve iskelet uyarlamasını sağlar. Canlı görüntü ve tekrar aynı pozu kullanır. Kaleciler mevcut modeli korur.
 - `data/santra.json` ortak oynanış ve görüntü ayarlarını tutar. `data/santra-demo.json` yalnız bağımsız örneklerin kadro ve senaryosudur.
 - `tests/career-control.test.cjs` kayıtlı deplasman maçı, kontrol devri ve sonuç işlemesini denetler. Derlemeden sonra `npm run smoke:career-control` yatay dokunmatik Chromium ile normal maç günü girişini sınar.

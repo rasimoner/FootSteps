@@ -1,3 +1,4 @@
+import { dressCareerPlayer } from './career-footballer.js';
 import { followBall } from '../santra/tv-camera.js';
 import { createCareerPad } from './career-pad.js';
 import { careerControl } from '../../match/team-control.js';
@@ -80,13 +81,18 @@ function paintCurrentFrame() {
 
 function startSceneMatch() {
   replayPanel?.dispose();
-  for (const player of stage.runtime.players) stage.scene.remove(player.model);
+  for (const player of stage.runtime.players) {
+    stage.scene.remove(player.model);
+    player.body.material.map?.dispose();
+    player.body.material.dispose();
+    player.body.skeleton.dispose();
+  }
   for (const mesh of crowd) stage.scene.remove(mesh);
   stage.runtime.players.length = 0;
   match = M;
   clubs = matchClubs();
   crowd = buildSceneCrowd();
-  actors = createSimulationActors(stage.runtime, describePlayer);
+  actors = createSimulationActors(stage.runtime, describePlayer, dressCareerPlayer);
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
   lens.time = Infinity;
   broadcast = createSimulationCamera(stage.camera);
@@ -103,7 +109,7 @@ function buildSceneCrowd() {
 
 function describePlayer(player) {
   return { key: `${player.teamId}:${player.id}`, id: player.id, side: player.teamId === 'user' ? 'user' : 'opp',
-    role: player.slot, no: player.number, keeper: player.slot === 'GK', kit: simulationSceneKit(clubs[player.teamId], player) };
+    name: M.simulationNames[player.id] ?? '', role: player.slot, no: player.number, keeper: player.slot === 'GK', kit: simulationSceneKit(clubs[player.teamId], player) };
 }
 
 function paint(frame) {
