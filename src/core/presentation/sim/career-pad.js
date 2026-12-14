@@ -10,6 +10,13 @@ function addPad(surface) {
     '<span class="sim-modes"><button type="button" data-pad="manager">Menajer</button><button type="button" data-pad="player">Oyuncu</button></span>');
   surface.insertAdjacentHTML('beforeend',`
     <div class="sim-pad" hidden>
+      <div class="sim-keys">
+        <span><b>↑ ↓ ← →</b> Yön <span class="run-key">· <b>E</b> Koşu</span></span>
+        <span class="attack-keys"><b>W</b> Ara pası · <b>A</b> Orta · <b>S</b> Pas · <b>D</b> Şut</span>
+        <span class="defense-keys"><b>W</b> Baskı · <b>S</b> Değiştir · <b>D</b> Kay</span>
+        <span class="swipe-keys">S / D / E + <b>X ↑</b> · <b>Space →</b> · <b>C ↓</b> · <b>Sol Shift ←</b></span>
+        <span class="restart-keys"><span class="pass-key"><b>S</b> Pas / At</span> <span class="shot-key"><b>D</b> Şut</span></span>
+      </div>
       <span data-pad="marker"></span><span data-pad="feedback" hidden></span>
       <div data-pad="hint" hidden><b></b><small></small></div>
       <div data-pad="stick" aria-label="Yön"><span data-pad="knob"></span></div>
@@ -26,7 +33,7 @@ function addPad(surface) {
 
 const state = () => careerControl(M);
 const available = () => M?.experimental && !M.finished && M.reason !== 'half' && !M.requiredSubstitution && !M.skipExperimental;
-const enabled = () => available() && !M.pause && state().manual && M.fieldView === '3d';
+const enabled = () => available() && !M.pause && state().manual && M.fieldView === '3d' && M.activeTab === 'pitch' && !document.hidden;
 
 function pointToPlayer(marker,frame,camera) {
   const id = state().selectedId;

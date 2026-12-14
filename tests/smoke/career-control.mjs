@@ -55,6 +55,7 @@ try {
   await page.waitForFunction(t=>Number(document.querySelector('[data-sim-scene]').dataset.simTick)>Number(t)+3,tick);
   await page.waitForSelector('.sim-scene:not(.sim-preparing) [data-pad="run"]:visible');
   assert.equal(await scene.locator('[data-pad="touch"] button:visible').count(),4);
+  assert.equal(await scene.locator('.sim-keys').isVisible(),false);
   await touchControls();
   if(process.env.CAREER_SHOT)await page.screenshot({path:process.env.CAREER_SHOT});
   await button('manager').tap();

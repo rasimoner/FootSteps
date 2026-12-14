@@ -1,5 +1,6 @@
 import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanSlide } from '../../match/team-control.js';
+import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick } from './controls.js';
 
 const settings = SANTRA_DATA.derby;
@@ -25,7 +26,7 @@ function power(start) {
   return Math.min(1,settings.minimumCharge + (performance.now() - start)/settings.chargeMs);
 }
 function actionFor(id, state, kind) {
-  if (id === 'run') return kind && kind !== 'dash' ? 'skill' : null;
+  if (id === 'run') return kind ? 'skill' : null;
   if (state.defending) return { pass:'switch' }[id];
   if (state.waiting) return id === 'shoot' ? 'shot' : 'pass';
   if (id === 'pass' || id === 'through') return 'pass';
@@ -44,6 +45,7 @@ function syncPanel(context) {
   if (context.layout === next) return;
   context.layout = next;
   context.pad.request = null;
+  if (context.career) context.pad.burst = 0;
   for (const id of context.active.keys()) {
     if (id === 'run' && !derbyInputPhase(context.actions.state())) {
       context.active.get(id).cancelSwipe = true;
@@ -95,9 +97,16 @@ function release(context, id, event) {
   submit(context,id,rec);
 }
 
+function startBurst(pad,actions) {
+  const now = performance.now();
+  if (actions.element && now < pad.burst) return;
+  pad.burst = now + settings.chargeMs;
+  if (actions.element && !actions.state().defending) pad.request = {action:'dash',kind:'dash'};
+}
+
 function submit({ pad, actions }, id, rec) {
   if (rec.cancelSwipe) return;
-  if (rec.kind === 'dash') pad.burst = performance.now() + settings.chargeMs;
+  if (rec.kind === 'dash') return startBurst(pad,actions);
   const action = actionFor(id, actions.state(), rec.kind);
   if (!action || !actions.enabled()) return;
   const kind = id === 'through' ? 'through' : rec.kind === 'fake' ? 'cruyff' : rec.kind;
@@ -116,25 +125,44 @@ function bindButton(context, id) {
   }
 }
 
-const keys = { Space:'pass', KeyZ:'pass', KeyX:'shoot', ShiftLeft:'run', ShiftRight:'run' };
-function bindKeyboard(context, held) {
-  const { actions, pad } = context;
-  const axis = (a,b) => Number(held.has(a) || held.has(b));
-  function key(event) {
-    if (event.repeat) return;
-    const down = event.type === 'keydown', code = event.code;
-    if (code === 'Escape' && down) return actions.pause();
-    if (code === 'KeyM' && down) return actions.mode();
-    if (!actions.enabled()) return;
-    if (keys[code]) {
-      event.preventDefault();
-      return down ? press(context,keys[code]) : release(context,keys[code]);
-    }
-    if (down) held.add(code); else held.delete(code);
-    pad.x = axis('ArrowRight','KeyD') - axis('ArrowLeft','KeyA');
-    pad.y = axis('ArrowDown','KeyS') - axis('ArrowUp','KeyW');
-  }
-  addEventListener('keydown',key); addEventListener('keyup',key);
+function pressKey(context, id, code) {
+  syncPanel(context);
+  const { active, layout } = context;
+  if (active.has(id) || (code === 'KeyA' && layout !== 'attack')) return;
+  press(context,id);
+  const rec = active.get(id);
+  if (!rec) return;
+  rec.code = code;
+  if (code === 'KeyA') rec.kind = 'cross';
+  if (code === 'KeyE' && layout === 'attack') context.pad.run = false;
+}
+
+function swipeKey(context, direction) {
+  syncPanel(context);
+  if (context.layout === 'defense') return;
+  const latest = [...context.active].reverse().find(([,rec])=>rec.code && rec.code !== 'KeyW');
+  if (!latest) return;
+  const [id,rec] = latest;
+  if (rec.kind || rec.cancelSwipe) return;
+  rec.kind = kinds[id][direction];
+  context.actions.signal(labels[rec.kind]);
+  if (id === 'run') release(context,id);
+}
+
+function keyboardButtons(context) {
+  return {
+    toggle(id,down,code) {
+      if (down) pressKey(context,id,code);
+      else if (context.active.get(id)?.code === code) release(context,id);
+    },
+    swipe: direction => swipeKey(context,direction),
+  };
+}
+
+function running({pad,active},now) {
+  if (pad.run || now < pad.burst) return true;
+  const run = active.get('run');
+  return run?.code === 'KeyE' && now - run.start >= settings.keyboardRunDelayMs;
 }
 
 function meter(context) {
@@ -148,10 +176,10 @@ function meter(context) {
 export function bindDerbyControls(actions) {
   const held = new Set(), active = new Map(), pad = {};
   const el = actions.element ?? byId;
-  const context = { pad, active, actions, el };
+  const context = { pad, active, actions, el, held, career:!!actions.element };
   const reset = bindStick(pad, () => {}, el);
   for (const id of Object.keys(kinds)) bindButton(context,id);
-  if (!actions.element) bindKeyboard(context,held);
+  bindMatchKeyboard(context,keyboardButtons(context));
   function clear() {
     reset(); held.clear();
     for (const id of active.keys()) context.el(id).classList.remove('down');
@@ -163,7 +191,9 @@ export function bindDerbyControls(actions) {
   function read() {
     syncPanel(context);
     const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
-    const input = { action, x:pad.x, y:pad.y, run:pad.run || performance.now() < pad.burst, ...pad.request };
+    const now = performance.now();
+    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...pad.request };
+    if (context.career && now < pad.burst) input.burst = true;
     pad.request = null;
     return input;
   }

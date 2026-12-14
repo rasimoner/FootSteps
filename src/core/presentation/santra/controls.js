@@ -1,6 +1,6 @@
 import SANTRA_DATA from '../../../data/santra.json';
 
-function steer(pad, x, y) {
+export function steer(pad, x, y) {
   const scale = Math.max(1, Math.hypot(x, y));
   pad.x = x / scale; pad.y = y / scale;
   pad.knob.style.transform = 'translate(' + pad.x * 71 + '%,' + pad.y * 71 + '%)';

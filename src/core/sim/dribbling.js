@@ -1,3 +1,4 @@
+import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
@@ -21,6 +22,13 @@ export function kickSimulationDribble(simulation, owner, allowSkill = true) {
   if (special === false) return;
   if (!special && simulation.clock.pauseHalfPreparation && !carryTouchAligned(simulation, owner)) return;
   releaseCarryTouch(simulation, owner, special);
+}
+
+export function pushSimulationBallAhead(simulation, owner, stick) {
+  if (!simulation.ball.carry) startCarry(simulation,owner);
+  const angle = stick.strength ? Math.atan2(stick.y,stick.x) : owner.heading;
+  const duration = SANTRA_DATA.derby.chargeMs / 1000;
+  releaseCarryTouch(simulation,owner,{ angle, duration, distance:SANTRA_DATA.derby.dashDistance });
 }
 
 function releaseCarryTouch(simulation, owner, special) {
