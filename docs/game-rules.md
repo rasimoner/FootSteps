@@ -20,7 +20,7 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 
 E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
 
-Savunmada W baskı, S oyuncu değişimi, D topa kayma, E koşudur. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
+Savunmada S basılıyken baskı, A ile tek kayma, Q ile oyuncu değişimi, E basılıyken depar yapılır. W ve D bir savunma aksiyonu başlatmaz. Top kaybedilir veya kazanılırken anlamı değişen basılı tuşlar iptal edilir; yeni komut için tuşu bırakıp yeniden basmak gerekir. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
 
 ## 1. Rastgelelik (`core/random.js`)
 

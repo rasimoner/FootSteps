@@ -11,9 +11,9 @@ function addPad(surface) {
   surface.insertAdjacentHTML('beforeend',`
     <div class="sim-pad" hidden>
       <div class="sim-keys">
-        <span><b>↑ ↓ ← →</b> Yön <span class="run-key">· <b>E</b> Koşu</span></span>
+        <span><b>↑ ↓ ← →</b> Yön <span class="run-key">· <b>E</b> <span class="attack-keys">Koşu</span><span class="defense-keys">Depar</span></span></span>
         <span class="attack-keys"><b>W</b> Ara pası · <b>A</b> Orta · <b>S</b> Pas · <b>D</b> Şut</span>
-        <span class="defense-keys"><b>W</b> Baskı · <b>S</b> Değiştir · <b>D</b> Kay</span>
+        <span class="defense-keys"><b>S</b> Baskı · <b>A</b> Topa Kay · <b>Q</b> Değiştir</span>
         <span class="swipe-keys">S / D / E + <b>X ↑</b> · <b>Space →</b> · <b>C ↓</b> · <b>Sol Shift ←</b></span>
         <span class="restart-keys"><span class="pass-key"><b>S</b> Pas / At</span> <span class="shot-key"><b>D</b> Şut</span></span>
       </div>

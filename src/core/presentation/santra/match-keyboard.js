@@ -1,7 +1,8 @@
 import { steer } from './controls.js';
 
 const derbyKeys = { Space:'pass', KeyZ:'pass', KeyX:'shoot', ShiftLeft:'run', ShiftRight:'run' };
-const careerKeys = { KeyW:'through', KeyA:'pass', KeyS:'pass', KeyD:'shoot', KeyE:'run' };
+const attackKeys = { KeyW:'through', KeyA:'pass', KeyS:'pass', KeyD:'shoot', KeyE:'run' };
+const defenseKeys = { KeyS:'through', KeyA:'shoot', KeyQ:'pass', KeyE:'run' };
 const directions = ['KeyX','Space','KeyC','ShiftLeft'];
 const arrows = ['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'];
 const scrollKeys = [...arrows,'Space'];
@@ -34,7 +35,8 @@ function handleKey(context, buttons, event) {
 function dispatchKey(context, buttons, event) {
   const { career } = context;
   const down = event.type === 'keydown', code = event.code;
-  const id = (career ? careerKeys : derbyKeys)[code];
+  const keys = !career ? derbyKeys : buttons.defending() ? defenseKeys : attackKeys;
+  const id = keys[code];
   if (id || scrollKeys.includes(code)) event.preventDefault();
   if (event.repeat) return;
   if (id) return buttons.toggle(id,down,code);
