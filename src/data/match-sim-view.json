@@ -1,4 +1,20 @@
 {
+  "crowd": {
+    "seed": 70231, "seatWidth": 0.62, "rowDepth": 0.82, "platform": 1.25,
+    "nearRows": 5, "nearDistance": 23, "blockRows": 7,
+    "dangerStart": 28, "dangerWidth": 24, "dangerPeak": 0.74,
+    "stadium": {
+      "length": 59, "width": 38.8, "rows": [46,44,44,40], "rises": [0.64,0.62,0.62,0.64],
+      "aisleInterval": 32, "visitors": {"side": 1, "from": 15, "gap": 3.2}
+    },
+    "broadcast": {
+      "length": 59, "width": 38.8, "rows": [30,30,30], "rises": [0.68,0.68,0.68],
+      "aisleInterval": 26, "visitors": {"side": 1, "from": -9, "gap": 3.2}
+    },
+    "skin": ["#995438","#f2b588","#d28a5d","#c98054","#e5a274","#7a4834","#efc09d"],
+    "hair": ["#231c20","#352821","#101621","#53331e","#231e21","#b68146","#c1b8ac"],
+    "jackets": ["#19212f","#353848","#171924","#464653","#e1ded6","#797d88"]
+  },
   "contacts": {
     "maximum": 32,
     "seconds": 1.5

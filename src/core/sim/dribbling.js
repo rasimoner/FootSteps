@@ -14,10 +14,10 @@ export function forceSimulationDribble(simulation, playerId) {
   simulation.passing.nextEvaluationTick = simulation.tick;
 }
 
-export function kickSimulationDribble(simulation, owner) {
+export function kickSimulationDribble(simulation, owner, allowSkill = true) {
   const ball = simulation.ball;
   if (!ball.carry) startCarry(simulation, owner);
-  const special = simulationCarrySkillTouch(simulation, owner);
+  const special = allowSkill ? simulationCarrySkillTouch(simulation, owner) : null;
   if (special === false) return;
   if (!special && simulation.clock.pauseHalfPreparation && !carryTouchAligned(simulation, owner)) return;
   releaseCarryTouch(simulation, owner, special);

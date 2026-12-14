@@ -13,7 +13,7 @@ import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
-export function createSimulationActors(runtime, describe) {
+export function createSimulationActors(runtime, describe, dress) {
   const actors = new Map();
   let previousTime = null;
   return {
@@ -21,7 +21,7 @@ export function createSimulationActors(runtime, describe) {
       const seconds = previousTime == null ? 0 : Math.max(0, frame.physicsTime - previousTime);
       previousTime = frame.physicsTime;
       runtime.S.t = frame.physicsTime;
-      synchronizeSceneRoster(runtime, actors, { frame, describe });
+      synchronizeSceneRoster(runtime, actors, { frame, describe, dress });
       runtime.ball.p.copy(frame.ball.position);
       runtime.ball.v.copy(frame.ball.velocity);
       runtime.ball.owner = actors.get(frame.ball.ownerId) ?? null;
@@ -30,10 +30,14 @@ export function createSimulationActors(runtime, describe) {
   };
 }
 
-function synchronizeSceneRoster(runtime, actors, { frame, describe }) {
+function synchronizeSceneRoster(runtime, actors, { frame, describe, dress }) {
   for (const actor of actors.values()) { actor.offPitch = true; actor.model.visible = false; }
   for (const sample of frame.players) {
-    if (!actors.has(sample.id)) actors.set(sample.id, runtime.addPlayer(describe(sample)));
+    if (!actors.has(sample.id)) {
+      const player = runtime.addPlayer(describe(sample));
+      dress?.(player);
+      actors.set(sample.id, player);
+    }
     const actor = actors.get(sample.id);
     actor.offPitch = false;
     actor.model.visible = true;
@@ -59,6 +63,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
   actor.model.position.z = sample.position.z;
+  actor.syncBody?.(actor);
   actor.model.updateMatrixWorld(true);
 }
 

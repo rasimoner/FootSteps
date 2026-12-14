@@ -11,7 +11,7 @@ const path = require('node:path');
 const { loadGame, gameSources, SRC } = require('./support/game.cjs');
 
 const { loadLab } = require('./support/lab.cjs');
-const dataSources = () => [...gameSources(), ...gameSources({ page: 'lab.html' })];
+const dataSources = () => [...gameSources(), ...gameSources({ page: 'lab.html' }), ...gameSources({ page: 'derbi.html' })];
 
 const files = fs.readdirSync(path.join(SRC, 'data')).filter(f => f.endsWith('.json')).sort().map(f => 'data/' + f);
 const read = file => JSON.parse(fs.readFileSync(path.join(SRC, file), 'utf8'));
@@ -41,9 +41,12 @@ test('the game imports every data file, each under one name', () => {
 test('the game reads the same values the data files hold', () => {
   const g = loadGame();
   const lab = loadLab();
+  const demo = loadGame({ page: 'derbi.html', quiet: true });
+  assert.ok(!('SANTRA_DEMO' in g.api), 'career must not load demonstration rosters');
   for (const f of files) {
     const name = nameOf(f)[0];
-    const page = name in g.api ? g : lab;
+    const page = [g, lab, demo].find(entry => name in entry.api);
+    assert.ok(page, f);
     assert.deepEqual(page.json(name), read(f), f);
   }
   // what the code builds from the data

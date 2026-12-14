@@ -20,7 +20,7 @@ export function advanceSimulationPlayback(playback, simulation, input) {
   const tempo = usesNaturalMatchClock(simulation) ? { phase: 'natural', rate: MATCH_DURATION_DATA.normalPlaybackRate } : simulationViewTempo(simulation, playback);
   const gameSeconds = simulationPlaybackSeconds(playback, simulation, { ...input, tempo });
   playback.accumulatorSeconds += gameSeconds;
-  const steps = advanceVisibleSimulation(playback, simulation, input.maxSteps);
+  const steps = advanceVisibleSimulation(playback, simulation, input);
   updateContinuousFrame(playback, simulation);
   recordContinuousMetrics(playback, { seconds: input.seconds, phase: tempo.phase, steps });
   playback.mode = input.skip ? 'skip' : tempo.phase;
@@ -37,11 +37,15 @@ function simulationPlaybackSeconds(playback, simulation, input) {
   return integrateSimulationViewRate(playback, { seconds: input.seconds, targetRate: input.tempo.rate * input.speed });
 }
 
-function advanceVisibleSimulation(playback, simulation, maxSteps) {
+function advanceVisibleSimulation(playback, simulation, { maxSteps, drive }) {
   const stepSeconds = MATCH_SIM_DATA.clock.stepSeconds, half = simulation.match.half;
   let steps = 0;
   while (playback.accumulatorSeconds + CAREER_SIM_DATA.epsilon >= stepSeconds && steps < maxSteps && !simulation.paused && simulation.match.phase !== 'ended') {
-    stepSimulation(simulation);
+    const tick = simulation.tick;
+    if (drive) drive();
+    else stepSimulation(simulation);
+    // A restart waiting for a finger must not accumulate a burst of catch-up time.
+    if (tick === simulation.tick) { playback.accumulatorSeconds = 0; break; }
     playback.accumulatorSeconds = Math.max(0, playback.accumulatorSeconds - stepSeconds);
     collectContinuousViewEvents(playback, simulation);
     steps++;

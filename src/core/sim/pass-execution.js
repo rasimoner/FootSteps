@@ -14,6 +14,11 @@ export function releaseSimulationPass(simulation, owner, option) {
   captureSimulationOffside(simulation, owner, option.restartKind);
   const ball = simulation.ball, fromPos = { ...ball.position };
   const flight = simulationDeliveryFlight(simulation, owner, option);
+  if (option.powerFactor) {
+    flight.velocity.x *= option.powerFactor;
+    flight.velocity.y *= option.powerFactor;
+    if (option.lofted) flight.verticalVelocity /= option.powerFactor;
+  }
   applyPassError(simulation, owner, flight);
   Object.assign(ball, flight, { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + owner.limits.reactionTicks });
   if (ball.control) ball.control = null;

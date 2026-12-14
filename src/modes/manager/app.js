@@ -1,3 +1,4 @@
+import { setCareerControl } from '../../core/match/team-control.js';
 
 // the squad a new career starts with (data/squad.json)
 import { announceNewMoves } from './highlight-recorder.js';
@@ -400,7 +401,7 @@ export function chooseBase(x){let e=S.event;if(e?.kind==='meeting'&&x.startsWith
  if(x=="pressTrust"){S.players.forEach(p=>p.morale=Math.min(100,p.morale+2));S.clubMood.dressing="Hocanın güvenini hissediyor";S.history.push("Oyuncularına kamuoyu önünde güvendin.");advance();return}
  if(x=="pressDemand"){S.players.forEach(p=>{p.form=Math.min(100,p.form+1);p.morale=Math.max(45,p.morale-1)});S.history.push("Basın önünde takımdan daha fazlasını istedin.");advance();return}
  if(x=="formation"){setModal("formation");render();return}
- if(x=="match"){startMatch();return}
+ if(x=="match"){startMatch(true);return}
  if(x=="rest"){S.players.forEach(p=>p.fitness=Math.min(100,p.fitness+12));S.history.push("Maçın ertesi günü takımı dinlendirdin.");advance();return}
  if(x=="review"){S.players.forEach(p=>p.form=Math.min(100,p.form+1));S.history.push("Teknik ekiple maç analizini tamamladın.");advance();return}
  save();advance()}
@@ -502,7 +503,7 @@ export function setInstruction(id,text){S.instructions[id]=text;let p=S.players.
 export function planUI(){return `${header()}<h1>Maç Planı</h1><div class=card>${tacticsControls("career")}</div><button class=secondary data-action="goMain" data-section="formation">Saha & Diziliş</button><div class=card><h2>Maç İçi Planlar</h2><button data-action="schedulePlan">+ Gelecek talimatı ekle</button>${S.scheduled.filter(x=>!x.done).map((x,i)=>`<div class="row between player"><span>⏱ ${x.min}' • ${escapeHTML(x.text)}</span><button class=ghost data-action="deletePlan" data-index="${i}">Sil</button></div>`).join("")||"<p class=muted>Aktif plan yok.</p>"}</div>`}
 /* Refactor C2: line-up, formation, instructions and the match plan */
 defineActions({
- startMatch:()=>startMatch(),
+ startMatch:()=>startMatch(true),
  replacementList:d=>replacementList(+d.id),
  fieldAction:d=>fieldAction(+d.id),
  replaceStarter:d=>replaceStarter(+d.out,+d.id),
@@ -512,13 +513,22 @@ defineActions({
 });
 export function deletePlan(i){let active=S.scheduled.filter(x=>!x.done),target=active[i];if(target){let real=S.scheduled.indexOf(target);S.scheduled.splice(real,1);save();render()}}
 export function schedulePlan(){let text=prompt("Talimat (ör: Can girsin / Serkan çıksın):");let min=+prompt("Kaçıncı dakika civarı?");if(text&&min){S.scheduled.push({text,min,done:false});save();render()}}
-function prepareCareerMatchEngine(){
+function prepareCareerMatchEngine(interactive){
  ensureMatchState();ensureLiveState();
- if(!S.experimentalMatchEngine&&presentation.live3d&&!presentation.live3d.enabled){presentation.live3d.enable();presentation.live3d.setTempo(1);}
+ if(!interactive&&presentation.live3d&&!presentation.live3d.enabled){presentation.live3d.enable();presentation.live3d.setTempo(1);}
  M.oppLineup=opponentLineup(M.userHome?M.away:M.home);
- if(S.experimentalMatchEngine){initializeExperimentalMatch();presentation.live3d?.disable();}else emitPitchKickoff("user");
+ if(interactive){initializeExperimentalMatch();presentation.live3d?.disable();}else emitPitchKickoff("user");
 }
-export function startMatch(){if(M)return render();if(currentFixture().game.played)return alert("Bu fikstürün maçı zaten tamamlandı.");if(S.xi.length!==11)return alert("Maça başlamak için 11 oyuncu seçmelisin.");if(S.xi.some(id=>{let p=S.players.find(x=>x.id===id);return !p||p.status==="Kirada"||p.status==="Transfer oldu"}))return alert("İlk 11 içindeki ayrılmış oyuncuları değiştir.");let r=currentOpponent(),f=currentFixture(),h=f.home;let oppIds=Array.from({length:11},(_,i)=>"o"+i);setMatch({fieldView:"3d",min:0,matchElapsedSeconds:0,speed:1,pitchSchema:731,secondHalf:false,dynamicPositions:{},hg:0,ag:0,home:h?managedClubName():r[0],away:h?r[0]:managedClubName(),userHome:h,active:[...S.xi],oppIds,out:[],story:["Takımlar tünelden çıkıyor. Tribünler ayağa kalktı.",`${playerById(STARTING_SQUAD.captain).name} oyuncuları orta yuvarlakta topladı. Son sözlerini söylüyor.`],shots:[0,0],ont:[0,0],rand:R(S.experimentalMatchEngine?matchSeed():kickoffSeed()),finished:false,pause:false,reason:"",focus:"balanced",mentality:S.plan.mentality,press:S.plan.press,lastStop:0,ballOwner:null,ballSide:"none",ballX:50,ballY:50,commentaryOpen:false,userPossTicks:0,oppPossTicks:0,matchPositions:structuredClone(S.positions),debutShown:[],playerOrders:{}});prepareCareerMatchEngine();M.startingXI=[...M.active];M.baselineMinutes=Object.fromEntries(S.players.map(p=>[p.id,p.minutes]));if(M.experimental&&simulationViewFailure())fallbackSimulationView(simulationViewFailure());save();render()}
+function invalidMatchLineup(){
+ if(S.xi.length!==11)return "Maça başlamak için 11 oyuncu seçmelisin.";
+ const departed = id => {
+  const player=S.players.find(candidate=>candidate.id===id);
+  return !player || ["Kirada","Transfer oldu"].includes(player.status);
+ };
+ if(S.xi.some(departed))return "İlk 11 içindeki ayrılmış oyuncuları değiştir.";
+}
+export function startMatch(interactive=S.experimentalMatchEngine){if(M)return render();if(currentFixture().game.played)return alert("Bu fikstürün maçı zaten tamamlandı.");const problem=invalidMatchLineup();if(problem)return alert(problem);
+ let r=currentOpponent(),f=currentFixture(),h=f.home;let oppIds=Array.from({length:11},(_,i)=>"o"+i);setMatch({fieldView:"3d",min:0,matchElapsedSeconds:0,speed:1,pitchSchema:731,secondHalf:false,dynamicPositions:{},hg:0,ag:0,home:h?managedClubName():r[0],away:h?r[0]:managedClubName(),userHome:h,active:[...S.xi],oppIds,out:[],story:["Takımlar tünelden çıkıyor. Tribünler ayağa kalktı.",`${playerById(STARTING_SQUAD.captain).name} oyuncuları orta yuvarlakta topladı. Son sözlerini söylüyor.`],shots:[0,0],ont:[0,0],rand:R(interactive?matchSeed():kickoffSeed()),finished:false,pause:false,reason:"",focus:"balanced",mentality:S.plan.mentality,press:S.plan.press,lastStop:0,ballOwner:null,ballSide:"none",ballX:50,ballY:50,commentaryOpen:false,userPossTicks:0,oppPossTicks:0,matchPositions:structuredClone(S.positions),debutShown:[],playerOrders:{}});prepareCareerMatchEngine(interactive);M.startingXI=[...M.active];M.baselineMinutes=Object.fromEntries(S.players.map(p=>[p.id,p.minutes]));if(M.experimental&&simulationViewFailure())fallbackSimulationView(simulationViewFailure());save();render()}
 export function radarUserPos(p){let q=S.positions[p.id]||[50,50];return [q[0],100-q[1]]}
 export function matchPitch(){
  const dots=S.players.filter(p=>M.active.includes(p.id)).map(p=>{const q=basePitchPosition(p.id,'user'),ins=M.playerOrders?.[p.id];return `<button class="matchdot userdot clickable" data-side="user" data-player="${p.id}" style="--initial-x:${q[0]}%;--initial-y:${q[1]}%" data-action="openMatchPlayer" data-id="${p.id}"><span>${escapeHTML(p.name.slice(0,3).toUpperCase())}</span>${ins?'<em>◆</em>':''}</button>`}).join('');
@@ -532,10 +542,15 @@ export function halfTimeUI(){
  const body=M.halfTab==='stats'?matchStatsUI():M.halfTab==='players'?`<div class=card>${tired.map(p=>`<p>${escapeHTML(p.name)} • Fitness %${Math.round(p.fitness)} • Puan ${finite(M.playerStats[p.id]?.rating,6.5).toFixed(1)}</p>`).join('')}<button data-action="subUI">🔄 Değişiklik</button></div>`:M.halfTab==='tactics'?`<div class=card>${tacticsControls()}</div>`:`<div class=card><h3>Yardımcı Antrenör</h3><p>${escapeHTML(halfTimeAdvice())}</p><p>Şut ${M.shots[userSide()]}–${M.shots[1-userSide()]} • xG ${M.stats.xg[userSide()].toFixed(2)}–${M.stats.xg[1-userSide()].toFixed(2)}</p></div>`;
  return `<div class="halftime"><h2>DEVRE ARASI</h2><p>${escapeHTML(M.home)} <b>${M.hg}–${M.ag}</b> ${escapeHTML(M.away)}</p><div class=half-tabs>${choices.map(([key,label])=>`<button class="${M.halfTab===key?'active':'secondary'}" data-action="halfTab" data-key="${key}">${label}</button>`).join('')}</div>${body}<div class="card half-talk"><h3>Soyunma Odası</h3><button data-action="teamTalk" data-tone="belief">Takımı öv</button><button data-action="teamTalk" data-tone="demand">Daha fazlasını iste</button><button data-action="teamTalk" data-tone="calm">Sakinleştir</button><button data-action="teamTalk" data-tone="angry">Sert konuş</button></div><button class=secondary data-action="subUI">🔄 Oyuncu Değişikliği</button></div>`;
 }
+function enableLegacyView(){
+ presentation.live3d?.enable();
+ presentation.live3d?.setTempo(1);
+}
 export function setMatchView(view){
  if(!M||!["2d","3d"].includes(view))return;
  if(M.experimental&&view==='3d'&&simulationViewFailure()){fallbackSimulationView(simulationViewFailure());return;}
- if(!M.experimental&&view==="3d"){presentation.live3d?.enable();presentation.live3d?.setTempo(1);}
+ if(M.experimental && view==='2d')setCareerControl(M,false);
+ if(!M.experimental && view==='3d')enableLegacyView();
  M.fieldView=view;render();
 }
 export function matchViewOptions(){

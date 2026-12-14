@@ -1,3 +1,4 @@
+import { anticipation } from '../crowd/reaction.js';
 import { createMatchBall } from './newview/ball.js';
 // New 3D match view (since V7.5.0).
 // Same MatchEngine, same events, same pause/speed and the same presentation clock as the 2D view.
@@ -281,7 +282,11 @@ function startMatchView() {
     }, excite: (v, team) => {
       // V7.9.10 a goal: that team's fans go up and the other end falls quiet (team: 'home' | 'away'; none: both)
       const quiet = Math.min(v, 0.04), home = team === 'away' ? quiet : v, away = team === 'home' ? quiet : v;
-      for (const m of [stadium.crowdMat, stadium.flagMat]) { m.uniforms.uExcite.value = home; m.uniforms.uExciteAway.value = away; }
+      const { uniforms } = stadium.crowdMat;
+      uniforms.uExcite.value = home;
+      uniforms.uExciteAway.value = away;
+      uniforms.uGoalTime.value = team ? rt.S.t : -1;
+      uniforms.uEnd.value = Math.sign(rt.S.netHit?.x ?? rt.ball.p.x);
     },
     score() {}, minute() {},
     cam: (mode, a = null, b = null, hard = false) => { autoCam = { mode, a, b }; if (hard) cut = true; },
@@ -473,8 +478,7 @@ function frame(now) {
     const t = teams(), team = o.side === 'user' ? (M.userHome ? t.home : t.away) : (M.userHome ? t.away : t.home);
     whoEl.hidden = false; whoEl.firstChild.textContent = o.no; whoEl.firstChild.style.background = team.primaryColor; whoEl.lastChild.textContent = o.name;
   } else whoEl.hidden = true;
-  const now3 = performance.now() / 1000;
-  stadium.crowdMat.uniforms.uTime.value = now3; stadium.flagMat.uniforms.uTime.value = now3;
+  updateSupporters(ballAt,o);
   stadium.updateNets(rt.S.netHit, rt.S.t);
   if ((fastForward > 1 && !rp && frameNo % 30) || manualNoDraw) { frameNo++; return; }      // skipping ahead: bodies posed, picture not drawn
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -546,3 +550,13 @@ presentation.career3d = {
 };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(new Error('WebGL context lost')); });
 presentation.career3d.mount();
+
+function updateSupporters(position, owner) {
+  const { uniforms } = stadium.crowdMat;
+  const home = (owner?.side === 'user') === !!M.userHome;
+  const sign = owner?.side === 'user' ? userAttackSign() : -userAttackSign();
+  const pressure = owner && !rt.S.dead ? anticipation(position,sign) : 0;
+  uniforms.uTime.value = rt.S.t;
+  uniforms.uHomePressure.value = home ? pressure : 0;
+  uniforms.uAwayPressure.value = home ? 0 : pressure;
+}

@@ -1,3 +1,4 @@
+import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
 import { accelerateInsidePitch } from './pitch-movement.js';
@@ -29,10 +30,22 @@ export function movementGait(role, distance) {
   return distance < movement.jogDistance ? 'jog' : 'run';
 }
 
-export function integrateSimPlayer(player) {
+// Reserve maximum acceleration for sprinting, without reducing braking or turn authority.
+function easeManualRun(player, desired, control) {
+  if (!control?.derby || control.playerId !== player.id || player.gait !== 'run' || player.duel.tackle) return;
+  const speed = Math.hypot(desired.x, desired.y);
+  const gain = player.limits.acceleration * MATCH_SIM_DATA.clock.stepSeconds * SANTRA_DATA.derby.runAcceleration;
+  const limit = Math.hypot(player.velocity.x, player.velocity.y) + gain;
+  if (speed <= limit) return;
+  desired.x *= limit / speed;
+  desired.y *= limit / speed;
+}
+
+export function integrateSimPlayer(player, control) {
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
   const desired = desiredPlayerVelocity(player);
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
+  easeManualRun(player, desired, control);
   player.velocity = accelerateInsidePitch(player, desired);
   player.position.x += player.velocity.x * seconds;
   player.position.y += player.velocity.y * seconds;

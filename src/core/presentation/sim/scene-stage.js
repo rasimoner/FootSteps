@@ -9,15 +9,25 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 let assets;
 
 export function loadSimulationSceneAssets() {
-  assets ??= fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url)).then(response => {
-    if (!response.ok) throw new Error(`Footballer rig: ${response.status}`);
-    return response.json();
-  }).then(data => {
+  assets ??= Promise.all([loadPlayerData(), loadGrass()]).then(([data,grass]) => {
     const rig = loadRig(data), gait = {};
     for (const name of ['walk', 'run', 'sprint']) gait[name] = analyseGait(rig.newInstance().group, rig.clips[name]);
-    return { rig, gait };
+    return { rig, gait, grass };
   });
   return assets;
+}
+
+async function loadPlayerData() {
+  const response = await fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url));
+  if (!response.ok) throw new Error(`Footballer rig: ${response.status}`);
+  return response.json();
+}
+
+async function loadGrass() {
+  const grass = new Image();
+  grass.src = new URL('../santra/turf.webp', import.meta.url).href;
+  await grass.decode();
+  return grass;
 }
 
 export function createSimulationStage(canvas, loaded) {
@@ -30,7 +40,7 @@ export function createSimulationStage(canvas, loaded) {
   scene.background = new THREE.Color(settings.background);
   scene.fog = new THREE.Fog(settings.background, settings.fogNear, settings.fogFar);
   camera.layers.enable(1);
-  const stadium = buildStadium({ scene, renderer });
+  const stadium = buildStadium({ scene, renderer, grass: loaded.grass });
   const runtime = createRuntime({ scene, ...loaded, ramp: stadium.toonRamp, numberTexture: simulationNumberTexture,
     stride: SIM_VIEW_DATA.pose.stride, retainPoseBase: true });
   const { ball, shadow } = createMatchBall({ ramp: stadium.toonRamp, noOutline: stadium.noOutline });

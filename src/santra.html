@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Santra 26 · Galatasaray | ManagerStory</title>
+<link rel="stylesheet" href="core/presentation/santra/pilot.css">
+</head>
+<body>
+<div id="game">
+<canvas id="field" aria-label="Galatasaray hücumu"></canvas>
+<img hidden id="turf" alt="" src="core/presentation/santra/turf.webp">
+<div id="shade"></div>
+<main>
+<div id="score"><div class="team"><img id="gs" alt="" src="core/presentation/santra/gs.webp">GS</div><div id="goals">0 – 0</div><div class="team away">FB<img id="fb" alt="" src="core/presentation/santra/fb.webp"></div><span id="clock">00:00</span></div>
+<div id="location">RAMS PARK &nbsp; / &nbsp; İSTANBUL</div>
+<div id="tools"><div id="live">SANTRA<b>26</b><small>HÜCUM</small></div><button id="again" aria-label="Yeniden başlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button></div>
+<div id="mark"><strong>ÖNER</strong></div><div id="aim"><i></i></div>
+<div id="stick" aria-label="Yön çubuğu"><svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M45 9l5-4 5 4M45 91l5 4 5-4M9 45l-4 5 4 5M91 45l4 5-4 5"/></svg><div id="knob"></div></div>
+<div id="touch"><button id="pass" class="round">PAS</button></div>
+<div id="hint"><strong>Topu sür ve pas ver</strong><span>Yön çubuğuyla başla</span></div>
+<div id="outcome" hidden><strong id="result"></strong><span id="summary"></span><button id="retry">Tekrar oyna</button></div>
+<div id="feedback" hidden></div>
+</main>
+<div id="boot"><div><em>SANTRA 26</em><p id="msg">Saha hazırlanıyor…</p></div></div>
+</div>
+<script type="module" src="core/presentation/santra/pilot.js"></script>
+<script type="module" src="core/presentation/santra/main.js" data-layer="3d"></script>
+</body></html>

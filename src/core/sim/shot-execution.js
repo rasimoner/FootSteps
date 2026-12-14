@@ -37,13 +37,19 @@ export function releaseSimulationShot(simulation, owner, option) {
 function createShotFlight(simulation, owner, option) {
   const errors = shotErrors(simulation, owner, option);
   const dx = option.target.x - simulation.ball.position.x, dy = option.target.y - simulation.ball.position.y;
-  const angle = Math.atan2(dy, dx) + errors.angle;
+  const angle = Math.atan2(dy, dx) + errors.angle * (option.range?.spread ?? 1);
   const speed = option.power * errors.power;
   const seconds = Math.hypot(dx, dy) / speed;
   const height = option.target.height + errors.height;
   const startHeight = simulation.ball.height;
+  const lift = (height - startHeight + MATCH_SIM_DATA.ball.gravity * seconds * seconds / 2) / seconds;
   return { position: { ...simulation.ball.position }, velocity: { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }, height: startHeight,
-    verticalVelocity: (height - startHeight + MATCH_SIM_DATA.ball.gravity * seconds * seconds / 2) / seconds };
+    verticalVelocity: limitedLift(lift, speed, option.range) };
+}
+
+function limitedLift(lift, speed, range) {
+  if (!range) return lift;
+  return lift - range.weight * Math.max(0, lift - speed * range.slope);
 }
 
 function shotErrors(simulation, owner, option) {

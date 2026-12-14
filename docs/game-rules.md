@@ -1,8 +1,8 @@
 # ManagerStory oyun kuralları ve maç motoru
 
-V7.15.0 geçiş dönemi: Ayarlar → Deneysel maç motoru (yeni, 2D), varsayılan kapalı. Yalnız kullanıcının sonraki kariyer maçı saniyelik `core/sim/` ile oynanır; diğer lig maçları eski `simAIGame` ile kalır. Kapalıyken eski dakika motoru ve 3D aynı tohum/komutlarda aynı olayı üretir. Açıkken sonucu fizik belirler, mevcut `matchEvent`/`minutePlayed` kancaları kariyeri yazar. Yeni motorun geçici çizgi/faul duruşları gerçek korner/penaltı uygulanmış gibi gösterilmez. Kurallar ve henüz etkisiz talimatlar `docs/match-sim.md` içindedir.
+Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç motoruyla açılır. Diğer lig karşılaşmalarını mevcut lig simülasyonu hesaplar. Kayıtlı bir maç başladığı motorla tamamlanır.
 
-İzleme kesintisiz değişken hızlıdır: 90 dakikanın bütün adımları oynanır, sakin bölüm çok hızlı, tehlikeli bölüm yumuşakça yavaşlar. 1× seçiminde hedef 6–10 dakika; 0,5×/2× bütün sunum hızlarını ölçekler. Süre için futbol fiziği veya denge değiştirilmez. Motor önden gitmez; komutlar görülen ana yazılır. Değişiklik yine gerçek duruşta uygulanır. Kısa oyuncu tepkisi fiziksel karar süresidir; tampon gecikmesi yoktur. 3D sonraki işte bağlanır.
+3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği tam ekranda joystick ve dört tuşu açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. Menajere geçmek, tam ekrandan çıkmak veya 2D seçmek el kumandasını bırakır. Skor, saat ve konumlar aynı kalır.
 
 Bu belge, oyunu başka bir motorda (Godot: GDScript/C#) yeniden yazacak birinin neyi aynen koruması gerektiğini anlatır. JS kodu taşınmaz; taşınan şey veri (`src/data/*.json`), bu kurallar ve testlerdir. Kaynak her bölümde yazılı; sayıların kesin hali kodda ve `data/balance.jsonon`'da.
 
@@ -93,4 +93,20 @@ Düz JSON, sürümlü biçim ve tek taşıma zinciri: `docs/save-format.md`. Yen
 
 ## Deneysel maçta süre (V7.16.0)
 
-Varsayılan kapalı yeni motor açıldığında yeni kullanıcı maçları Ayarlar'daki toplam 3/5/7/10 dakikayı kullanır (varsayılan 7). Fizik 1× gerçek hızda, maç saati 90 dakikaya orantılı ilerler. Menü/devre bekleyişi dahil değildir. Aktif maç kendi süresini saklar; eski yarım maçın modeli ve eski motor/3D değiştirilmez. Dakika 90 üzerinden, gerçek olay ve mesafe adetleri çoğaltılmadan kaydedilir. Kondisyon, kayıt ve sonraki 3D sözleşmesi `match-sim.md` ve `match-sim-duration-report.md` içindedir.
+Yeni kullanıcı maçları Ayarlar'daki toplam 3/5/7/10 dakikayı kullanır (varsayılan 7). Fizik 1× gerçek hızda, maç saati 90 dakikaya orantılı ilerler. Menü/devre bekleyişi dahil değildir. Aktif maç kendi süresini saklar; eski yarım maçın modeli ve eski motor/3D değiştirilmez. Dakika 90 üzerinden, gerçek olay ve mesafe adetleri çoğaltılmadan kaydedilir. Kondisyon, kayıt ve sonraki 3D sözleşmesi `match-sim.md` ve `match-sim-duration-report.md` içindedir.
+
+## Galatasaray – Fenerbahçe derbisi
+
+Ayrı derbi maçında Galatasaray yönetilir. Süre yedi dakikalık motor ayarındadır. Oyuncu modunda sarı işaret kumandayı, beyaz işaret olası pas hedefini gösterir. Kontrol takım arkadaşının topu almasıyla geçer. Rakip topu alınca yakın savunmacı seçilir. Değiştir ile başka bir savunmacı seçilebilir. Verkaç, pası verenin ileri hareketini başlatır. Dönüş pası için tekrar PAS gerekir.
+
+Açık oyunda üst sırada Ara Pası ve Şut, alt sırada Pas ve Depar bulunur. Pas’ı sağa kaydırmak da yerden ara pası verir. Savunmada aynı konumlarda Baskı, Topa Kay, Değiştir ve Depar görünür. Baskı basılıyken seçili oyuncu topa yaklaşır ve menzile girince ayakta müdahale dener. Yerleşik savunmada Topa Kay dokunulduğu anda istek verir. Kayma başlatma mesafesi 3,1 metredir. Temas anında oyuncunun güncel konumundan baktığı yöne doğru en fazla 1,41 metrelik ayak hareketi sınanır. Iskalama faul sayılmaz. Menzil, hazırlık ve toparlanma süresi geçerlidir. Takım topu kontrol edince oyuncunun bekleyen müdahalesi iptal olur. Temiz kaymada top serbest kalır. Topu kaybeden oyuncu kendi tepki süresinden sonra yeniden temas edebilir. Başka bir oyuncu bu sırada topu alabilir. Önce rakibe temas ve tehlikeli devam hareketi mevcut faul kurallarına tabidir.
+
+Depar, kontrollü futbolcunun tam ivmesini kullanır. Normal koşu daha yumuşak başlar. Arkadan yetişen savunmacı, topu süren oyuncu hızlandığında yüzü rakibe dönük yan adımlardan koşuya geçer. Top açıkta mı diye her fizik adımında bakar.
+
+Pas yoldayken bırakılan Şut komutu pasın olay kaydına bağlı olarak en çok 1,2 saniye bekler. Pası kontrol eden takım arkadaşı ilk uygun temasta bir kez şut çeker. Pas başarısız olursa, oyun durursa veya mod değişirse komut silinir. Manuel uzak şutlarda 28 metreden itibaren güç, uçuş açısı ve yön hatası birlikte etkilidir. Kaleci uçuş sırasında çizgisine yaklaşabilir.
+
+Kaleciden veya savunmadan dönen şutta ikinci Şut isteği en çok 1,2 saniye saklanır. Takım topu kontrol ederse ilk uygun temasta bir kez uygulanır. Rakip kontrolü, oyun duruşu ve mod değişimi isteği iptal eder. Şut sonrası rakip topu aldığında aynı tuşta basılı kalan parmak ve ilk 300 ms içinde başlayan yeni dokunuş kayma başlatmaz.
+
+Taçta iki takım da saha oyuncusu seçer. Derbide atıcı çizgide durmaya hazırsa, top yerinde ve hareketsizse, rakipler en az iki metre uzaktaysa diğer oyuncular beklenmez. Atıcı çizgiye giderken bırakılan ilk At komutunun yönü ve gücü saklanır. Atış baş üstü hareketiyle bir kez yapılır.
+
+Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, basılı tutma süresi gücü belirler. Santra, aut, korner ve endirekt vuruşta PAS, taçta AT, penaltıda ŞUT, doğrudan serbest vuruşta PAS veya ŞUT kullanılır. Yönsüz santrada yakındaki takım arkadaşı hedeflenir. Fenerbahçe'nin kararları ve Menajer modundaki vuruşlar motora aittir.

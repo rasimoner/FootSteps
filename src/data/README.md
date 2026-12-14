@@ -96,6 +96,8 @@ Raporun `milliseconds` alanı performans ölçümüdür, deterministik sonuç de
 Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/destek kemik pozları ve zemin payları. Kayıtlı kalkış klibinin çömelme zamanı; gözlenmiş önceki kurtarış için kısa çizim ufku. Fiziksel erişimi, topu, gol dengesini veya maç süresini değiştirmez.
 
 ## match-sim-view.json
+Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı, kıyafet paleti ve ayrıntı eşikleri `crowd` alanında tutulur.
+
 Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez.
 
 ## match-sim-restarts.json (`RESTART_DATA`)
@@ -107,3 +109,11 @@ Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas ya
 ## match-sim-skills.json
 
 Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called.
+
+## santra.json (`SANTRA_DATA`)
+
+Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+
+## santra-demo.json (`SANTRA_DEMO`)
+
+Yalnız bağımsız denemelerin başlangıç düzenleri, forma renkleri, örnek oyuncuları, süreleri ve taktikleri. Kariyer maçının kullandığı oyuncular ve takımlar aktif kayıttan gelir.

@@ -25,7 +25,7 @@ async function prepareCareer(beforeMatch) {
   await page.reload();
   await page.locator('[data-action="newCareer"]').click();
   await page.locator('[data-action="showSettings"]').click();
-  await page.locator('[data-action="setExperimentalMatchEngine"]').check();
+  assert.equal(await page.locator('[data-action="setExperimentalMatchEngine"]').count(), 0, 'career uses a single engine without opt-in');
   assert.equal((await savedCareer()).schemaVersion, api.SAVE_SCHEMA);
   assert.equal((await savedCareer()).matchDurationMinutes, 7);
   assert.equal(await page.locator('[data-action="setMatchDurationMinutes"] option').count(), 4);

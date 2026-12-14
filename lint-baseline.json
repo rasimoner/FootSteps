@@ -99,10 +99,9 @@
     "max-statements": 12
   },
   "src/core/presentation/match3d/newview/stadium.js": {
-    "complexity": 2,
-    "max-lines-per-function": 2,
-    "max-params": 5,
-    "max-statements": 4
+    "max-lines-per-function": 1,
+    "max-params": 3,
+    "max-statements": 3
   },
   "src/core/presentation/scenes/star-transfer-scene.js": {
     "complexity": 2,

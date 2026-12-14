@@ -51,12 +51,14 @@ test('the legacy golden comparison excludes only the new default-off metadata an
   assert.equal(versionless('<p>Legacy</p><section class=card data-experimental-setting>New switch</section>'), '<p>Legacy</p>');
 });
 
-test('the existing settings screen exposes the switch and an active match locks it', () => {
+test('career matches need no engine switch and an active match locks the legacy preference', () => {
   const game = career();
   game.run('showSettings()');
   assert.match(game.html(), /Deneysel maç motoru/);
-  game.click('setExperimentalMatchEngine', {}, { checked: true });
-  game.run('startMatch();setExperimentalMatchEngine(false)');
+  assert.doesNotMatch(game.html(), /data-action="setExperimentalMatchEngine"/);
+  assert.equal(game.run('setExperimentalMatchEngine(true)'), true);
+  game.run('startMatch()');
+  assert.equal(game.run('setExperimentalMatchEngine(false)'), false);
   assert.equal(game.run('M.experimental'), true);
   assert.equal(game.run('S.experimentalMatchEngine'), true);
   game.run('setMatchView("3d")');

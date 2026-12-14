@@ -23,7 +23,7 @@ export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
     toPos: { ...simulation.ball.position }, success: true, kind: result.kind ?? 'loose' });
 }
 
-export function advanceSimulationKeeperPossession(simulation) {
+export function advanceSimulationKeeperPossession(simulation, control) {
   const ball = simulation.ball;
   const keeper = simulationRuntime(simulation).byId.get(ball.heldBy);
   if (!keeper) return;
@@ -31,14 +31,22 @@ export function advanceSimulationKeeperPossession(simulation) {
   ball.velocity = { ...keeper.velocity };
   ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight;
   const waiting = (simulation.tick - ball.heldSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
+  if (control?.derby && control.playerId === keeper.id && control.receiver) {
+    return distributeKeeperBall(simulation, keeper, control);
+  }
   if (waiting >= MATCH_SIM_DATA.goalkeeper.holdSeconds) distributeKeeperBall(simulation, keeper);
 }
 
-function distributeKeeperBall(simulation, keeper) {
+function outletKind(keeper, distance, control) {
+  if (control) return control.request.kind === 'loft' || distance > MATCH_SIM_DATA.goalkeeper.distributionDistance ? 'punt' : 'throw';
+  return keeper.instruction === 'longGK' || distance > MATCH_SIM_DATA.goalkeeper.distributionDistance ? 'punt' : 'throw';
+}
+
+function distributeKeeperBall(simulation, keeper, control) {
   const team = simulation.teams.find(candidate => candidate.id === keeper.teamId), settings = MATCH_SIM_DATA.goalkeeper;
-  const receiver = keeperOutlet(team, keeper);
+  const receiver = control?.receiver ?? keeperOutlet(team, keeper);
   const distance = pointDistance(keeper.position, receiver.position);
-  const kind = keeper.instruction === 'longGK' ? 'punt' : distance <= settings.distributionDistance ? 'throw' : 'punt';
+  const kind = outletKind(keeper, distance, control);
   const target = { ...receiver.position };
   simulation.ball.heldBy = null;
   releaseSimulationPass(simulation, keeper, { toId: receiver.id, target, lofted: kind === 'punt' });

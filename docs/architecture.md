@@ -21,7 +21,7 @@ src/              kaynak (npm run build → dist/, depoda değil)
     random.js       tohumlanabilir tek rastgele üretici
     hooks.js        çekirdeğin söyledikleri ve genişletme noktaları
     save.js         kayıt, taşıma zinciri
-    sim/            saf saniyelik çekirdek; deneysel kariyer adaptörü bağlı, 3D ayrı
+    sim/            ortak fizik çekirdeği, kariyer adaptörü ve ayrı sunum
     match/          saf kariyer eşlemesi/olay/reyting, kesintisiz izleme saati ve kayıt arşivi
     engine/         maç motoru: dakika, aksiyonlar, özellik modeli, duran toplar, saat, kullanıcı takımı
     league/ clubs/  lig, fikstür, puan tablosu, rakipler; kulüp kimliği
@@ -116,7 +116,7 @@ Sorumluluğa göre modüller (yardımcılar torbası yok); saf oyun mantığı; 
 
 Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Kısa maçların %80–92'si golsüz; gerçek atak üretimi ve kısa format dengesi tamamlanmadı (`docs/match-sim-duration-report.md`).
-- Deneysel motorda gerçek duran toplar/orta/kafa/ofsayt ve 3D henüz bağlı değil; desteklenmeyen talimatlar açık eşleme tablosunda. 1× süre ve CPU emülasyonundaki uzun kayıt/yeniden çizim kareleri `docs/match-sim-career-report.md` içinde ölçülür; CPU emülasyonu gerçek telefon/Safari denemesinin yerini tutmaz.
+- Desteklenmeyen talimatlar açık eşleme tablosunda. 1× süre ve CPU emülasyonundaki uzun kayıt/yeniden çizim kareleri `docs/match-sim-career-report.md` içinde ölçülür; CPU emülasyonu gerçek telefon/Safari denemesinin yerini tutmaz.
 - Motorun kariyerde yazdıkları: kondisyon, sakatlık bayrağı, `S.matchSalt`. Ayrılmaları maça özel kadro kopyası ister (oyuncu kariyeri moduyla birlikte).
 - Motor kullanıcı takımının ayarlarını (`S.plan`, `S.instructions`, `S.positions`) kariyerden okuyor; `user-team.js`'e taşınabilir.
 - Çekirdekte DOM/tarayıcı kullanan yerler: `core/save.js` (alert, indirme), `live-match.js` (sekme görünürlüğü), `pitch-v73.js`'in 2D saha çizimi, sezon sonu "devam" (alert, kaydırma).
@@ -187,3 +187,27 @@ Taşıma niyeti gerçek dokunuş zamanından ayrılır; sonuçsuz koruma/sürme 
 İsimli yer hareketleri ground-skill-choice/ground-skills içinde aynı çekirdeğin niyet/temas dizileridir. Eski movesFor saf kuralı players/move-eligibility modülüne ayrıldı; eski motor aynı tanımı import eder. Renderer yalnız eski ayak eğrilerini örnekler. carry.skill ve gerçek faz şema 9 checkpoint'inde saklanır; deneme/kısıtlar 3d-remaining-parity-progress belgesindedir.
 
 Otomatik yıldız tekrarı aynı sınırlı body/ball tamponunu kullanır. presentation.simulation3d.replaying canlı RAF'ı bekletir; motor pause/olay/checkpoint/RNG üretmez. Manuel tekrar korunur. Arşiv highlight recipe'leri gerçek kayıt değildir; kalıcı klip altyapısı yoktur.
+
+## Ayrı hücum denemesi
+
+`stepSimulation` yalnız deneme ekranının gönderdiği isteğe bağlı üçüncü bir komut alır. `owner-decision.js` kimlik eşleştiğinde yön ve pas kararını `manual-owner.js` üzerinden uygular. Diğer oyuncuların kararları ve komutsuz menajer akışı korunur. Ekran sadece mevcut simülasyon karelerini örnekler. Seçili oyuncu, bekleyen dokunuş ve deneme süresi geçicidir. Kariyer kaydına girmez.
+
+## Ayrı derbi ekranı
+
+Derbi, kariyerden bağımsız tek bir deneysel simülasyon oluşturur. Santra'nın sahasını, TV takibini, formalarını ve kaydırmalı tuşlarını kullanır. Hareketleri ManagerStory'nin konum ve temas kayıtlarından alır. Maç döngüsü yalnızca `stepSimulation` ile ilerler. Fizik adımı 100 ms'dir. Kamera ve eklem ara değerleri motora geri yazılmaz. Taç ve kaleci için eldeki topun görüntüsü iskeleti takip eder.
+
+Kumanda katmanı, Oyuncu modunda seçili futbolcu için isteğe bağlı komut yollar. Menajer modunda bu komut yoktur. Mod geçişi bekleyen tuşları temizler. Boş topun son temas bilgisi hücum ve savunma düzenini değiştirmez. Yeni takım kontrolü kesinleştiğinde panel yerinde kalır. İşlevi değişen tuşların basışları iptal edilir, joystick ve devam eden depar korunur. Motorda başlamış pas, şut, vuruşa koşu veya müdahale korunur. Taktik değişikliği iki modda da aynı takım komutuna gider. Gol tekrarı sırasında son yedi saniyeden alınan kareler okunur, canlı durum ilerlemez. Bu giriş ekranı kayıt alanlarını okumaz ve değiştirmez.
+
+## Ortak tribün ve maç zamanı
+
+ManagerStory stadyumu ile Santra yayın sahnesi kendi ölçülerini ve o maçın iki forma kimliğini ortak tribün çizimine verir. Kariyer sahnesinde mevcut kale arkası misafir sınırı korunur. Santra için ayrı bir deplasman planı yoktu. Üç cepheli düzende sol kale arkasının bir bölümü misafirlere ayrılır. Santra'nın forma renklerini oyuncularla tribün aynı veriden okur.
+
+Oturma planı ayrı bir tohum kullanır. Görünür bölümlerin ilk sıraları yakında eklemli modellere geçer. Uzaktaki seyircilerin pozları aynı bölümün tek çiziminde birleştirilir. Poz ve atkı hareketi görünen maç zamanından hesaplanır. Gol anından itibaren topun girdiği kale ile koltuk arasındaki mesafe ve sıra yüksekliği tepkiyi geciktirir. Tekrar geri sarıldığında gelecek olaylar görünmez. Bu katman maç veya kayıt durumuna yazmaz.
+
+## Kariyer maçında iki kumanda biçimi
+
+Maç günü ve ilk 11 ekranı aynı kariyer simülasyonunu açar. Kadrolar ve taktikler `experimental-input.js` üzerinden aktif kayıttan gelir. Rakip için maç içi yuva ile gerçek oyuncu kimliği arasındaki bağ `M.oppLineup` içinde kalır. Kayıttan dönen eski maç kendi motoruyla devam eder.
+
+`continuous-playback.js` her 100 ms fizik adımında ya motoru doğrudan çağırır ya da aynı motora bir oyuncunun komutunu iletir. Komutu veren takım her zaman `user` kimliğiyle bulunur. Menajer ve Oyuncu geçişleri simülasyonu veya kare geçmişini yeniden kurmaz. Parmak bilgisi, bekleyen istek ve kumanda biçimi geçicidir. Hazır vuruşta komut beklenirken süre birikmez.
+
+Kariyerin 3D sahası Santra ile yayın kamerasını, çim yüzeyini, dört tuşun anlamını ve tribünleri paylaşır. Sunum yalnızca kare okur ve girdi toplar. Demo maçının kadroları, taraftar renkleri, dizilişi ve maç döngüsü kariyer paketine girmez.

@@ -37,9 +37,16 @@ function simulationAerialContactMotion(simulation, player, motion) {
   return simulation.ball.flight?.cross && player.slot !== 'GK' ? { ...motion, radius: RESTART_DATA.aerial.horizontalReach } : simulationTrapContactMotion(simulation, player, motion);
 }
 
+// The dispossessed foot already overlaps the ball. Allow time to react to the deflection.
+function recoveringFromContact(simulation, player) {
+  const contact = simulation.defending.lastContact;
+  return contact?.victimId === player.id && simulation.tick < contact.recoverTick
+    && simulation.ball.excludedId === contact.defenderId;
+}
+
 function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
-  if (!simulationPlayerAvailable(player)) return false;
+  if (!simulationPlayerAvailable(player) || recoveringFromContact(simulation, player)) return false;
   if (ball.heldBy != null) return false;
   if (keeperAwaitsShotContact(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;
