@@ -1,7 +1,9 @@
-# ManagerStory V7.19.9
+# ManagerStory V7.20.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.20.0: Switch between Manager and Player during a live 3D career match. The broadcast view now uses Santra outfield models, club colours, responsive stands and four touch buttons that follow possession.
 
 V7.19.9: career questions stay on screen on small phones: the academy talk and the transfer talk now ask in the same tray above the tab bar as the day's decision, and the tray is tighter on short screens, so the question and every answer are visible without scrolling. [Release note](docs/v7.19.9-release.md).
 
