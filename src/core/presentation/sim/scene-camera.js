@@ -7,6 +7,7 @@ import MATCH_SIM_DATA from '../../../data/match-sim.json';
 export function createSimulationCamera(camera) {
   const broadcast = createBroadcastCamera(camera, { smoothTransitions: true });
   return {
+    cut: () => broadcast.cut(),
     update(frame, seconds, view) {
       const { aspect, mode = 'auto' } = typeof view === 'number' ? { aspect: view } : view;
       const shot = simulationCameraShot(frame, mode);

@@ -112,16 +112,14 @@ async function verifyHalfAndEnd() {
 }
 
 // Freeze through the real pause control before a slow software-WebGL screenshot can miss the next stage.
-// Software WebGL advances well under a tenth of a second of football per second, so a two-second goal window needs far more than 30 s.
-async function pauseAtGoalFrame(condition) {
-  await page.waitForFunction(({ after, photo }) => {
+// Software WebGL advances the fixture slowly; wait for the observed cut, not wall-clock time.
+async function pauseAtGoalFrame(side) {
+  await page.waitForFunction(expected => {
     const scene = document.querySelector('[data-sim-scene]');
-    const ready = after != null ? Number(scene?.dataset.simPhysicsTime) >= after
-      : document.querySelector('.sim-goal-overlay')?.hidden === !photo;
-    if (!ready) return false;
+    if (scene?.dataset.simCrowdCutaway !== expected) return false;
     document.querySelector('[data-action="pauseLive"]').click();
     return true;
-  }, condition, { timeout: 90000 });
+  }, side, { timeout: 90000 });
 }
 
 async function captureCameraChoices(root) {
@@ -138,22 +136,20 @@ async function captureCameraChoices(root) {
 async function verifyRestoredPresentation() {
   const root = page.locator('[data-sim-scene]');
   await captureCameraChoices(root);
-  const start = Number(await root.getAttribute('data-sim-physics-time'));
+  const before = await savedMatch();
   await page.locator('[data-action="resumeLive"]').click();
-  await pauseAtGoalFrame({ after: start + .6 });
-  await page.screenshot({ path: `${evidence}/goal-celebration.png` });
+  await pauseAtGoalFrame('home');
+  assert.equal(await page.locator('.sim-goal-overlay img').count(), 0);
+  assert.equal(Number(await root.getAttribute('data-sim-crowd-time')), Number(await root.getAttribute('data-sim-physics-time')));
+  assert.ok(Number(await root.getAttribute('data-sim-camera-fov')) > 55, 'portrait close-up has room for the stands');
+  await page.screenshot({ path: `${evidence}/goal-live-crowd.png` });
   await page.locator('[data-action="resumeLive"]').click();
-  await pauseAtGoalFrame({ photo: true });
-  const photo = page.locator('.sim-goal-overlay img');
-  await photo.evaluate(image => image.decode());
-  assert.match(await photo.getAttribute('src'), /goal-club-/);
-  await page.screenshot({ path: `${evidence}/goal-fan-photo.png` });
-  const time = Number(await root.getAttribute('data-sim-physics-time'));
-  assert.equal(Number(await root.getAttribute('data-sim-crowd-time')), time);
-  await page.locator('[data-action="resumeLive"]').click();
-  await pauseAtGoalFrame({ photo: false });
+  await pauseAtGoalFrame('');
+  const after = await savedMatch();
+  assert.deepEqual(after.simulationCheckpoint.state.match.score, before.simulationCheckpoint.state.match.score);
+  assert.equal(await root.getAttribute('data-sim-camera-mode'), 'auto');
   await page.screenshot({ path: `${evidence}/goal-return-to-play.png` });
-  console.log('ok   restored cameras, observed goal celebration, team fan photo and moving shader clock');
+  console.log('ok   restored cameras, live scoring supporters and return to the selected field camera');
 }
 
 async function verifyFallback() {

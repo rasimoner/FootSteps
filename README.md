@@ -1,7 +1,9 @@
-# ManagerStory V7.21.2
+# ManagerStory V7.22.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.22.0: Career 3D crowds react to match events, and goals cut briefly to the scoring club’s live supporters before returning to the pitch. [Release note](docs/v7.22.0-release.md).
 
 V7.21.2: In 3D career defense, hold S or the on-screen Press button to close down, and tap D or the on-screen Tackle button for a standing challenge. Slide tackles stay separate. [Release note](docs/v7.21.2-release.md).
 
