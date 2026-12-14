@@ -1,5 +1,6 @@
 import SANTRA_DATA from '../../data/santra.json';
 import { pointDistance } from '../sim/geometry.js';
+import { simulationBoxDelivery } from '../sim/cross-delivery.js';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { santraDirection, santraReceiver } from './pass-aim.js';
 
@@ -146,8 +147,14 @@ function rememberRun(game, control) {
   } : null;
 }
 
+function crossCommand(game,base,request) {
+  const delivery = simulationBoxDelivery(game.team,game.selectedId);
+  const receiver = game.team.players.find(player=>player.id === delivery.receiverId);
+  return { ...base, action:request.action, request, receiver, crossTarget:delivery.target };
+}
+
 function command(game, input) {
-  const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, derby: true, runner: game.runner };
+  const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, burst: input.burst, derby: true, runner: game.runner };
   if (derbyInputPhase(game) === 'throwIn') {
     const playerId = game.simulation.ball.restart.takerId;
     return { ...base, playerId, restart: input.action === 'pass' ? input : null };
@@ -157,6 +164,7 @@ function command(game, input) {
   if (game.defending) return { ...base, defend: true, action: input.action };
   const request = queueAction(game, input);
   if (!request) return base;
+  if (request.kind === 'cross') return crossCommand(game,base,request);
   const receiver = request.action === 'pass' ? derbyReceiver(game, request) : null;
   return { ...base, action: request.action, request, receiver };
 }

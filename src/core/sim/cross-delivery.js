@@ -9,8 +9,13 @@ export function planSimulationCross(simulation, taker) {
   const skill = (taker.attributes.passing + taker.attributes.technique) / (2 * MATCH_SIM_DATA.attributes.maximum);
   if (skill < settings.minimumSkill) return { kind: 'short' };
   const team = simulation.teams.find(team => team.id === taker.teamId);
-  const target = { x: settings.runnerPositions[0].x * team.direction, y: settings.runnerPositions[0].y };
-  const runners = team.players.filter(player => player.slot !== 'GK' && player.id !== taker.id && !player.sentOff);
+  return simulationBoxDelivery(team,taker.id);
+}
+
+export function simulationBoxDelivery(team,takerId) {
+  const spot = RESTART_DATA.delivery.runnerPositions[0];
+  const target = { x: spot.x * team.direction, y: spot.y };
+  const runners = team.players.filter(player => player.slot !== 'GK' && player.id !== takerId && !player.sentOff);
   const receiver = runners.sort((a, b) => pointDistance(a.position, target) - pointDistance(b.position, target))[0];
   return receiver ? { kind: 'cross', target, receiverId: receiver.id } : { kind: 'short' };
 }

@@ -8,6 +8,20 @@ Bu belge, oyunu başka bir motorda (Godot: GDScript/C#) yeniden yazacak birinin 
 
 **Doğruluk ölçütü**: aynı tohumla aynı olay günlüğü. `tests/golden/matches.json` 34 fikstürün her biri için olay günlüğünün hash'ini, skoru, istatistikleri ve maç özetini tutar; `seasons.json` üç sezonluk kariyeri. Hash: anahtarları sıralanmış JSON'un SHA-256'sının ilk 24 onaltılık karakteri (`tests/support/golden.cjs`). Yeni motor bu kayıtları üretebiliyorsa kuralları doğru taşımıştır. Bunun için rastgele sayıların **aynı sırayla** çekilmesi gerekir: aşağıdaki "dakika" sırası bu yüzden önemlidir.
 
+### Kariyer 3D’de bilgisayar tuşları
+
+Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz gidilebilir. Hücumda W yerden ara pası, A rakip ceza sahasına orta, S takım arkadaşına pas, D şut verir. S ve D basılıyken güç dolar. Sağ analog tuşuna dokunulduğunda seçilen hareket, S veya D bırakıldığında bir kez uygulanır. Oklar nişanı değiştirmeye devam eder.
+
+| Basılı tuş | X ↑ | Space → | C ↓ | Sol Shift ← |
+| --- | --- | --- | --- | --- |
+| S | Havadan pas | Yerden ara pası | Ayak içi plase pas | Verkaç |
+| D | Aşırtma | Sert şut | Plase şut | Şut çalımı |
+| E | Gökkuşağı | Topu öne açıp depar | Makas (step-over) | Dönüş (roulette) |
+
+E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
+
+Savunmada W baskı, S oyuncu değişimi, D topa kayma, E koşudur. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
+
 ## 1. Rastgelelik (`core/random.js`)
 
 - Tek üretici: mulberry32. `R(seed)` bir fonksiyon döner; her çağrı `[0,1)` bir sayı verir:

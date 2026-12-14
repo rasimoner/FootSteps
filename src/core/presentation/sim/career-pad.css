@@ -34,3 +34,14 @@
  .sim-scene[data-mode=player] .career3d-radar{display:none}
  .sim-pad{--base:max(calc(48px + env(safe-area-inset-bottom)),10dvh)}
 }
+.sim-keys{display:none}
+@media (hover:hover) and (pointer:fine){
+ .sim-keys{display:grid;position:absolute;left:12px;top:56px;gap:3px;padding:7px 10px;background:#081917c9;border-radius:9px;text-align:left;font:13px/1.3 Arial,sans-serif}
+ .sim-keys b{color:#f3d35c}
+ .sim-scene[data-defense=true] .sim-keys :is(.attack-keys,.swipe-keys),
+ .sim-scene[data-defense=false] .defense-keys,
+ .sim-pad:has([data-pad=pass][hidden]) .pass-key,
+ .sim-pad:has([data-pad=shoot][hidden]) .shot-key,
+ .sim-pad:has([data-pad=run]:not([hidden])) .restart-keys,
+ .sim-pad:has([data-pad=run][hidden]) .sim-keys :is(.run-key,.attack-keys,.defense-keys,.swipe-keys){display:none}
+}

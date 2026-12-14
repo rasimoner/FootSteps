@@ -211,3 +211,7 @@ Maç günü ve ilk 11 ekranı aynı kariyer simülasyonunu açar. Kadrolar ve ta
 `continuous-playback.js` her 100 ms fizik adımında ya motoru doğrudan çağırır ya da aynı motora bir oyuncunun komutunu iletir. Komutu veren takım her zaman `user` kimliğiyle bulunur. Menajer ve Oyuncu geçişleri simülasyonu veya kare geçmişini yeniden kurmaz. Parmak bilgisi, bekleyen istek ve kumanda biçimi geçicidir. Hazır vuruşta komut beklenirken süre birikmez.
 
 Kariyerin 3D sahası Santra ile yayın kamerasını, çim yüzeyini, dört tuşun anlamını ve tribünleri paylaşır. Sunum yalnızca kare okur ve girdi toplar. Demo maçının kadroları, taraftar renkleri, dizilişi ve maç döngüsü kariyer paketine girmez.
+
+Derbi ve kariyer klavye dinleyicisini paylaşır. Kariyerin tuş düzeni yalnız sahadaki aktif 3D Oyuncu kumandasına bağlıdır. Oklar joystick ile aynı yön ölçeğini, sağ analog tuşları dokunmatik kaydırmayla aynı hareket tablosunu kullanır. Top el değiştirdiğinde yeni düzende anlamı değişen basışlar iptal edilir. Pencere odağı, sekme veya mod değiştiğinde basılı tuşlar temizlenir. Bu bilgiler kayda girmez.
+
+Orta komutu takımın hücum yönündeki ceza sahası hedefini ve oraya en yakın uygun alıcıyı mevcut orta planlayıcısından alır. Havadan pas takım arkadaşı seçimini korur. Kısa deparda tek ileri dokunuş normal top sürme fiziğinden geçer. Sonraki temas ve top kaybı aynı simülasyonda çözülür.

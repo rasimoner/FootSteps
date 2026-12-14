@@ -21,6 +21,8 @@
     "returnSeconds": 1.6,
     "shortLead": 0.12,
     "chargeMs": 760,
+    "keyboardRunDelayMs": 140,
+    "dashDistance": 2.5,
     "swipe": 21,
     "restartRanges": {
       "kickoff": [

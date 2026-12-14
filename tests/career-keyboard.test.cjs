@@ -1,0 +1,141 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { loadGame, sourceDefining } = require('./support/game.cjs');
+
+const page = 'derbi.html';
+const first = ['bindDerbyControls','renderActionButtons'].map(name=>sourceDefining(name,{page}).file);
+const { api, ctx } = loadGame({page,first,quiet:true});
+
+function keyboard() {
+  const game = api.controlDerby(api.createSantraPilot().simulation);
+  const nodes = {}, listeners = {};
+  const element = id => nodes[id] ??= { style:{}, firstChild:{style:{}}, lastChild:{},
+    classList:{add(){},remove(){}}, addEventListener(){}, setPointerCapture(){} };
+  let now = 0;
+  ctx.performance = {now:()=>now};
+  ctx.addEventListener = (type,listener)=>{listeners[type]=listener;};
+  const controls = api.bindDerbyControls({element,state:()=>game,enabled:()=>game.manual,signal(){}});
+  const draw = ()=>{api.renderActionButtons(game,element);controls.draw();};
+  function key(code,type='keydown',repeat=false) {
+    let blocked=false;
+    listeners[type]?.({type,code,repeat,preventDefault(){blocked=true;}});
+    return blocked;
+  }
+  const up = code=>key(code,'keyup');
+  const tap = code=>{key(code);up(code);};
+  draw();
+  return {...controls,game,draw,key,up,tap,advance:ms=>{now+=ms;},blur:()=>listeners.blur()};
+}
+
+test('only arrows steer, diagonals normalize and scrolling belongs to active control',()=>{
+  const {game,key,up,tap,read,advance,blur}=keyboard();
+  for(const code of ['KeyX','Space','KeyC','ShiftLeft','ShiftRight'])tap(code);
+  assert.deepEqual({...read()},{action:null,x:0,y:0,run:false});
+  assert.ok(key('ArrowRight'));
+  assert.ok(key('ArrowUp'));
+  key('KeyE');
+  advance(250);
+  const run=read();
+  assert.ok(run.run && run.x>0 && run.y<0);
+  assert.ok(Math.abs(Math.hypot(run.x,run.y)-1)<1e-9);
+  up('ArrowUp');
+  assert.equal(read().x,1);
+  blur();
+  assert.deepEqual({...read()},{action:null,x:0,y:0,run:false});
+  assert.ok(key('Space','keydown',true));
+  game.manual=false;
+  for(const code of ['ArrowLeft','Space'])assert.equal(key(code),false);
+});
+
+const directions=['KeyX','Space','KeyC','ShiftLeft'];
+for(const [code,kinds] of Object.entries({
+  KeyS:['loft','through','inside','oneTwo'], KeyD:['chip','hard','placed','cruyff'],
+  KeyE:['sombrero','dash','stepover','roulette'],
+})) test(code+' selects each swipe once and keeps the aiming stick independent',()=>{
+  for(const [index,direction] of directions.entries()) {
+    const {key,up,tap,read,advance}=keyboard();
+    key('ArrowLeft');
+    key(code);
+    assert.equal(read().run,false);
+    tap(direction);
+    key(direction,'keydown',true);
+    advance(300);
+    const held=read();
+    up(code);
+    const command=code==='KeyE'?held:read();
+    assert.equal(command.kind,kinds[index]);
+    assert.equal(command.x,-1);
+    assert.equal(command.run,command.kind==='dash');
+    assert.equal(read().action,null);
+  }
+});
+
+test('W, A, S and D commit one distinct command on release without steering',()=>{
+  for(const [code,action,kind] of [['KeyW','pass','through'],['KeyA','pass','cross'],['KeyS','pass'],['KeyD','shot']]){
+    const {key,up,read}=keyboard();
+    key(code);
+    assert.equal(read().action,null);
+    up(code);
+    const command=read();
+    assert.deepEqual([command.action,command.kind,command.x,command.y],[action,kind,0,0]);
+    assert.equal(read().action,null);
+  }
+});
+
+test('a cross targets the opposing box, unlike a lob to the selected teammate',()=>{
+  for(const cross of [false,true]) {
+    const {game,key,tap,up,read}=keyboard();
+    if(cross)tap('KeyA');
+    else {key('KeyS');tap('KeyX');up('KeyS');}
+    api.stepDerby(game,read());
+    const {ball,events}=game.simulation;
+    assert.ok(events[ball.flight.eventIndex].lofted);
+    assert.equal(!!ball.flight.cross,cross);
+    if(cross)assert.equal(ball.flight.target.x,game.team.direction*api.RESTART_DATA.delivery.runnerPositions[0].x);
+  }
+});
+
+test('a dash pushes the ball once and cannot renew its active window',()=>{
+  const {game,key,tap,up,read,advance}=keyboard();
+  function dash(){key('KeyE');tap('Space');up('KeyE');}
+  dash();
+  api.stepDerby(game,read());
+  const {ball}=game.simulation;
+  assert.ok(ball.carry && Math.hypot(ball.velocity.x,ball.velocity.y)>1);
+  const player = game.team.players.find(p=>p.id===game.selectedId);
+  assert.ok(Math.hypot(player.target.x-player.position.x,player.target.y-player.position.y)>1);
+  advance(api.SANTRA_DATA.derby.chargeMs-1);
+  dash();
+  assert.equal(read().action,null);
+  advance(2);
+  assert.equal(read().run,false);
+});
+
+test('a stolen ball cancels a held shot without converting it into a slide',()=>{
+  const {game,key,tap,up,read,draw,advance}=keyboard();
+  key('KeyD');tap('KeyC');
+  game.defending=true;
+  draw();
+  up('KeyD');tap('KeyA');
+  assert.equal(read().action,null);
+  key('KeyW');assert.equal(read().action,'press');up('KeyW');
+  tap('KeyS');assert.equal(read().action,'switch');
+  key('KeyD');assert.equal(read().action,'slide');up('KeyD');
+  key('KeyE');advance(250);assert.ok(read().run);
+});
+
+test('restart keys respect the existing button restrictions',()=>{
+  const {game,tap,read,draw}=keyboard();
+  for(const [kind,allowed] of [['kickoff','S'],['corner','S'],['throwIn','S'],['goalKick','S'],['penalty','D'],['freeKick','SD']]){
+    game.waiting=kind;
+    game.simulation.ball.restart={kind,teamId:game.team.id};
+    draw();
+    for(const letter of 'WASDE') {
+      tap('Key'+letter);
+      assert.equal(!!read().action,allowed.includes(letter),kind+' '+letter);
+    }
+  }
+  game.simulation.ball.restart.indirect=true;
+  draw();tap('KeyD');
+  assert.equal(read().action,null);
+});
