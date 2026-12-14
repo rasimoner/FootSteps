@@ -79,7 +79,7 @@ function trackRebound(game) {
   game.liveShot = null;
 }
 
-export function derbyCanSlide(game) {
+export function derbyCanChallenge(game) {
   return game.simulation.tick >= game.slideAfter;
 }
 
@@ -160,13 +160,21 @@ function command(game, input) {
     return { ...base, playerId, restart: input.action === 'pass' ? input : null };
   }
   if (game.waiting) return { ...base, restart: input };
-  if (input.action === 'slide' && !derbyCanSlide(game)) return base;
-  if (game.defending) return { ...base, defend: true, action: input.action };
+  if (game.defending) return defenseCommand(game,base,input.action);
+  if (isManualChallenge(input.action)) return base;
   const request = queueAction(game, input);
   if (!request) return base;
   if (request.kind === 'cross') return crossCommand(game,base,request);
   const receiver = request.action === 'pass' ? derbyReceiver(game, request) : null;
   return { ...base, action: request.action, request, receiver };
+}
+
+const isManualChallenge = action => action === 'slide' || action === 'tackle';
+
+function defenseCommand(game, base, action) {
+  if (isManualChallenge(action) && !derbyCanChallenge(game)) return base;
+  if (game.separateTackles && action === 'press') action = 'track';
+  return { ...base, defend: true, action };
 }
 
 export function stepDerby(game, input = {}) {
@@ -190,6 +198,7 @@ export function careerControl(match) {
   if (!sessions.has(sim)) {
     const session = controlDerby(sim,sim.teams.find(team => team.id === 'user'));
     session.manual = false;
+    session.separateTackles = true;
     session.selectedId = session.team.players.at(-1).id;
     sessions.set(sim,session);
   }

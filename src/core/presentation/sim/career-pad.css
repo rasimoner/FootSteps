@@ -18,6 +18,7 @@
 .sim-pad [data-pad=touch] button{position:absolute;border-radius:50%;padding:0;min-height:0;width:var(--size);height:var(--size);margin:0;transform:none;border:2px solid #0c301c99;color:#fff;pointer-events:auto;font:600 clamp(11px,calc(var(--size)*.19),20px) Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 3px #061e16;background:linear-gradient(165deg,#89ab828f,#2a6136aa 70%,#173e22aa);box-shadow:0 0 0 4px #071d192b,0 3px 9px #06182152,inset 0 0 0 6px #11361e38,inset 0 2px 2px #fff4}
 .sim-pad [data-pad=through]{left:calc(.28 * var(--size));bottom:calc(1.18 * var(--size))}
 .sim-pad [data-pad=shoot]{right:0;top:0}
+.sim-pad [data-pad=slide]{left:calc(.3 * var(--size));top:calc(-.94 * var(--size))}
 .sim-pad [data-pad=pass]{left:0;bottom:0}
 .sim-pad [data-pad=touch] [data-pad=run]{right:0;bottom:0;width:calc(1.17 * var(--size));height:calc(1.17 * var(--size))}
 .sim-pad [data-pad=touch] button.down{background:#f3d35c;color:#10251a;text-shadow:none;box-shadow:0 0 20px #ffda4680}

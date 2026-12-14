@@ -13,7 +13,7 @@ function addPad(surface) {
       <div class="sim-keys">
         <span><b>↑ ↓ ← →</b> Yön <span class="run-key">· <b>E</b> <span class="attack-keys">Koşu</span><span class="defense-keys">Depar</span></span></span>
         <span class="attack-keys"><b>W</b> Ara pası · <b>A</b> Orta · <b>S</b> Pas · <b>D</b> Şut</span>
-        <span class="defense-keys"><b>S</b> Baskı · <b>A</b> Topa Kay · <b>Q</b> Değiştir</span>
+        <span class="defense-keys"><b>S</b> Baskı · <b>D</b> Müdahale · <b>A</b> Topa Kay · <b>Q</b> Değiştir</span>
         <span class="swipe-keys">S / D / E + <b>X ↑</b> · <b>Space →</b> · <b>C ↓</b> · <b>Sol Shift ←</b></span>
         <span class="restart-keys"><span class="pass-key"><b>S</b> Pas / At</span> <span class="shot-key"><b>D</b> Şut</span></span>
       </div>
@@ -23,6 +23,7 @@ function addPad(surface) {
       <div data-pad="touch">
         <button type="button" data-pad="through">Ara Pası</button><button type="button" data-pad="shoot">Şut</button>
         <button type="button" data-pad="pass">Pas</button><button type="button" data-pad="run">Depar</button>
+        <button type="button" data-pad="slide" hidden>Topa Kay</button>
       </div>
       <div data-pad="meter" hidden><i></i></div>
     </div>`);

@@ -113,11 +113,11 @@ function canSteer(player) {
 
 function defendBall(simulation, player, request) {
   if (player.duel.state === 'grounded') return true;
-  if (request.action === 'press') {
+  if (request.action === 'press' || request.action === 'track') {
     player.target = { ...simulation.ball.position };
     player.gait = 'sprint';
     player.motionMode = null;
-    tryManualTackle(simulation, player, request);
+    if (request.action === 'press') tryManualTackle(simulation, player, request);
     return true;
   }
   if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);
@@ -128,8 +128,8 @@ function tryManualTackle(simulation, player, { victim, action }) {
   if (!victim || victim.teamId === player.teamId || player.duel.nextTackleTick > simulation.tick) return;
   const distance = pointDistance(player.position, simulation.ball.position);
   const settings = MATCH_SIM_DATA.duels;
-  const reach = action === 'press' ? settings.standingReach : settings.slidingReach;
-  if (distance > reach) return;
-  const kind = action === 'slide' || distance > settings.standingReach ? 'sliding' : 'standing';
+  const sliding = action === 'slide';
+  if (distance > (sliding ? settings.slidingReach : settings.standingReach)) return;
+  const kind = sliding ? 'sliding' : 'standing';
   beginSimulationTackle(simulation, player, { victim, kind, manual:true });
 }

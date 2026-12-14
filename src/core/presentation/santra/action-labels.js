@@ -19,6 +19,11 @@ export function renderActionButtons(game,el) {
   el('pass').hidden = waiting === 'penalty';
   label(el('through'),defending?'Baskı':'Ara Pası');
   label(el('pass'),defending?'Değiştir':waiting==='throwIn'?'At':'Pas');
-  label(el('shoot'),defending?'Topa Kay':'Şut');
+  const slide = el('slide');
+  if (slide) {
+    slide.hidden = !defending || !!waiting;
+    label(slide,'Topa Kay');
+  }
+  label(el('shoot'),defending && !waiting ? (slide ? 'Müdahale' : 'Topa Kay') : 'Şut');
   hint(game,el);
 }

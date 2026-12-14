@@ -2,7 +2,7 @@ import { steer } from './controls.js';
 
 const derbyKeys = { Space:'pass', KeyZ:'pass', KeyX:'shoot', ShiftLeft:'run', ShiftRight:'run' };
 const attackKeys = { KeyW:'through', KeyA:'pass', KeyS:'pass', KeyD:'shoot', KeyE:'run' };
-const defenseKeys = { KeyS:'through', KeyA:'shoot', KeyQ:'pass', KeyE:'run' };
+const defenseKeys = { KeyS:'through', KeyD:'shoot', KeyA:'slide', KeyQ:'pass', KeyE:'run' };
 const directions = ['KeyX','Space','KeyC','ShiftLeft'];
 const arrows = ['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'];
 const scrollKeys = [...arrows,'Space'];

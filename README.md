@@ -1,7 +1,9 @@
-# ManagerStory V7.21.1
+# ManagerStory V7.21.2
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.21.2: In 3D career defense, hold S or the on-screen Press button to close down, and tap D or the on-screen Tackle button for a standing challenge. Slide tackles stay separate. [Release note](docs/v7.21.2-release.md).
 
 V7.21.1: In 3D career defense, hold S to press, tap A to slide or Q to switch player, and hold E to sprint. Held A/S keys do not switch actions when possession changes. [Release note](docs/v7.21.1-release.md).
 
