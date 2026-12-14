@@ -112,16 +112,67 @@ test('a dash pushes the ball once and cannot renew its active window',()=>{
 });
 
 test('a stolen ball cancels a held shot without converting it into a slide',()=>{
-  const {game,key,tap,up,read,draw,advance}=keyboard();
+  const {game,key,tap,up,read,draw}=keyboard();
   key('KeyD');tap('KeyC');
   game.defending=true;
   draw();
-  up('KeyD');tap('KeyA');
+  up('KeyD');
   assert.equal(read().action,null);
-  key('KeyW');assert.equal(read().action,'press');up('KeyW');
-  tap('KeyS');assert.equal(read().action,'switch');
-  key('KeyD');assert.equal(read().action,'slide');up('KeyD');
-  key('KeyE');advance(250);assert.ok(read().run);
+});
+
+test('defense uses S for held pressure and ignores W, D and swipe keys',()=>{
+  const {game,key,tap,up,read,draw}=keyboard();
+  game.defending=true;
+  draw();
+  for(const ignored of ['KeyW','KeyD','KeyX','Space','KeyC','ShiftLeft']){
+    tap(ignored);
+    assert.equal(read().action,null,ignored);
+  }
+  key('KeyS');
+  assert.equal(read().action,'press');
+  assert.equal(read().action,'press');
+  up('KeyS');
+  assert.equal(read().action,null);
+});
+
+test('defense uses A once to slide, Q to switch and E for held sprint',()=>{
+  const {game,key,tap,up,read}=keyboard();
+  game.defending=true;
+  key('KeyA');
+  assert.equal(read().action,'slide');
+  key('KeyA','keydown',true);
+  assert.equal(read().action,null);
+  up('KeyA');
+  assert.equal(read().action,null);
+  tap('KeyQ');
+  assert.equal(read().action,'switch');
+  assert.equal(read().action,null);
+  key('ArrowRight');key('KeyE');
+  assert.deepEqual([read().run,read().x],[true,1]);
+  up('KeyE');
+  assert.equal(read().run,false);
+});
+
+for(const [code,defenseAction,attackKind] of [
+  ['KeyA','slide','cross'], ['KeyS','press',undefined],
+]) test(code+' must be released before acting after either possession change',()=>{
+  const {game,key,up,tap,read}=keyboard();
+  key(code);
+  game.defending=true;
+  key(code,'keydown',true);
+  assert.equal(read().action,null);
+  up(code);
+  assert.equal(read().action,null);
+  key(code);
+  assert.equal(read().action,defenseAction);
+  game.defending=false;
+  key(code,'keydown',true);
+  assert.equal(read().action,null);
+  up(code);
+  assert.equal(read().action,null);
+  tap(code);
+  const attack=read();
+  assert.deepEqual([attack.action,attack.kind],['pass',attackKind]);
 });
 
 test('restart keys respect the existing button restrictions',()=>{

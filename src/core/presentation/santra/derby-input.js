@@ -128,12 +128,13 @@ function bindButton(context, id) {
 function pressKey(context, id, code) {
   syncPanel(context);
   const { active, layout } = context;
-  if (active.has(id) || (code === 'KeyA' && layout !== 'attack')) return;
+  const crossing = code === 'KeyA' && id === 'pass';
+  if (active.has(id) || (crossing && layout !== 'attack')) return;
   press(context,id);
   const rec = active.get(id);
   if (!rec) return;
   rec.code = code;
-  if (code === 'KeyA') rec.kind = 'cross';
+  if (crossing) rec.kind = 'cross';
   if (code === 'KeyE' && layout === 'attack') context.pad.run = false;
 }
 
@@ -151,6 +152,10 @@ function swipeKey(context, direction) {
 
 function keyboardButtons(context) {
   return {
+    defending() {
+      syncPanel(context);
+      return context.layout === 'defense';
+    },
     toggle(id,down,code) {
       if (down) pressKey(context,id,code);
       else if (context.active.get(id)?.code === code) release(context,id);

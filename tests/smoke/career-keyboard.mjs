@@ -12,8 +12,9 @@ const browser = await chromium.launch({executablePath:process.env.SMOKE_CHROMIUM
 const errors = [];
 
 // Play the opening pass and let the nearest opponent approach the receiver.
-function savedPossession() {
-  game.run('S=fresh();init();S.matchSalt=73;startMatch(true)');
+function savedPossession(fixture = game) {
+  const { api } = fixture;
+  fixture.run('S=fresh();init();S.matchSalt=73;startMatch(true)');
   const session = api.careerControl(api.M);
   api.setCareerControl(api.M,true,()=>session.waiting ? {action:'pass',power:.18} : {});
   for(let i=0;i<150;i++) {
@@ -23,7 +24,7 @@ function savedPossession() {
   }
   assert.equal(session.simulation.match.phase,'playing');
   api.pauseLive();
-  return game.storage.get('msv4');
+  return fixture.storage.get('msv4');
 }
 
 async function start(saved) {
@@ -115,15 +116,122 @@ async function rainbow(page) {
   assert.equal(sim.events.filter(event=>event.type==='skill').length,1);
 }
 
+const scene = '[data-sim-scene]';
+const isDefending = async page => (await page.locator(scene).getAttribute('data-defense')) === 'true';
+const selectedId = page => page.locator(scene).getAttribute('data-selected');
+const pressed = (page,id) => page.locator('[data-pad="'+id+'"].down').count();
+const step = page => page.clock.fastForward(110);
+
+async function reachPossession(page,defending) {
+  for(let i=0;i<12 && (await isDefending(page))!==defending;i++) await step(page);
+  assert.equal(await isDefending(page),defending);
+}
+
+async function heldOnLoss(page, key) {
+  await page.keyboard.down(key);
+  await page.keyboard.press('w');
+  await reachPossession(page,true);
+  await page.keyboard.down(key);
+  assert.equal(await pressed(page,'shoot'),0);
+  assert.equal(await pressed(page,'through'),0);
+  await page.keyboard.up(key);
+  await step(page);
+  const sim = await checkpoint(page);
+  const passes = sim.events.filter(event=>event.type==='pass' && event.teamId==='user');
+  assert.ok(passes.at(-1).leadDistance>3);
+  assert.ok(!sim.events.some(event=>event.type==='cross' && event.teamId==='user'));
+  assert.ok(!sim.teams[0].players.some(p=>p.duel.tackle?.interactive));
+}
+
+// Stand two real career players near the ball in a saved open-play match.
+function savedDefense(gap) {
+  const fixture = loadGame({quiet:true});
+  savedPossession(fixture);
+  const { api } = fixture;
+  const sim = api.M.simulation;
+  const rival = sim.teams[1].players.at(-1);
+  const defender = sim.teams[0].players.at(-1);
+  const box = {x:5,y:-9};
+  movePlayer(rival,box,Math.PI);
+  rival.velocity.x = -3;
+  rival.target = {x:-25,y:box.y};
+  sim.ball.position = {x:box.x-.5,y:box.y};
+  api.acquireSimulationBall(sim,rival);
+  movePlayer(defender,{x:sim.ball.position.x-gap,y:box.y},0);
+  api.save();
+  return fixture.storage.get('msv4');
+}
+
+function movePlayer(player,position,heading) {
+  Object.assign(player,{position,target:{...position},heading,velocity:{x:0,y:0}});
+}
+
+async function switchAndSprint(page) {
+  await reachPossession(page,true);
+  assert.match(await page.locator('.defense-keys').last().innerText(), /S Baskı.*A Topa Kay.*Q Değiştir/);
+  assert.match(await page.locator('.run-key').innerText(), /E Depar/);
+  await page.keyboard.down('w');
+  await page.keyboard.down('d');
+  assert.equal(await pressed(page,'through')+await pressed(page,'shoot'),0);
+  await page.keyboard.up('w');
+  await page.keyboard.up('d');
+  const before = await selectedId(page);
+  await page.keyboard.press('q');
+  await step(page);
+  assert.notEqual(await selectedId(page),before);
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('e');
+  await step(page);
+  const id = await selectedId(page);
+  const sim = await checkpoint(page);
+  assert.equal(sim.teams[0].players.find(p=>String(p.id)===id).gait,'sprint');
+}
+
+async function slideOnce(page) {
+  await reachPossession(page,true);
+  const id = await selectedId(page);
+  await page.keyboard.down('a');
+  assert.equal(await pressed(page,'shoot'),1);
+  await step(page);
+  await page.keyboard.down('a');
+  const sim = await checkpoint(page);
+  const defender = sim.teams[0].players.find(p=>String(p.id)===id);
+  assert.equal(defender.duel.tackle?.kind,'sliding');
+  assert.equal(defender.duel.tackle?.interactive,true);
+}
+
+async function pressureToPossession(page) {
+  await reachPossession(page,true);
+  await page.keyboard.down('s');
+  assert.equal(await pressed(page,'through'),1);
+  await reachPossession(page,false);
+  await page.keyboard.down('s');
+  assert.equal(await pressed(page,'through')+await pressed(page,'pass'),0);
+  await page.keyboard.up('s');
+  await step(page);
+  const sim = await checkpoint(page);
+  const tackle = sim.events.findLast(event=>event.type==='tackle' && event.result==='won');
+  assert.ok(tackle);
+  assert.equal(sim.ball.teamId,'user');
+  assert.ok(!sim.events.some(event=>event.tick>=tackle.tick && event.type==='pass' && event.teamId==='user'));
+}
+
+async function verify(saved,scenario) {
+  const page = await start(saved);
+  await scenario(page);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('ok  career 3D keyboard',scenario.name);
+}
+
 try {
   const saved = savedPossession();
-  for(const scenario of [rainbow,diagonal,crossing,interceptedPass,placedShot]) {
-    const page = await start(saved);
-    await scenario(page);
-    assert.deepEqual(errors,[]);
-    await page.close();
-    console.log('ok  career 3D keyboard',scenario.name);
-  }
+  for(const scenario of [rainbow,diagonal,crossing,interceptedPass,placedShot]) await verify(saved,scenario);
+  await verify(saved,function crossOnLoss(page){return heldOnLoss(page,'a');});
+  await verify(saved,function passOnLoss(page){return heldOnLoss(page,'s');});
+  await verify(savedDefense(2.2),switchAndSprint);
+  await verify(savedDefense(2.2),slideOnce);
+  await verify(savedDefense(1.5),pressureToPossession);
 } finally {
   await browser.close();
   await server.close();
