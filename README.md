@@ -1,7 +1,9 @@
-# ManagerStory V7.20.0
+# ManagerStory V7.21.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.21.0: Play 3D career matches with the keyboard. Move with the arrow keys, hold E to sprint and use W, A, S and D for through balls, crosses, passes and shots. Hold S, D or E and tap X, Space, C or left Shift for swipe moves.
 
 V7.20.0: Switch between Manager and Player during a live 3D career match. The broadcast view now uses Santra outfield models, club colours, responsive stands and four touch buttons that follow possession.
 
