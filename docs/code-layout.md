@@ -326,3 +326,11 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 - `tests/career-control.test.cjs` kayıtlı deplasman maçı, kontrol devri ve sonuç işlemesini denetler. Derlemeden sonra `npm run smoke:career-control` yatay dokunmatik Chromium ile normal maç günü girişini sınar.
 - `santra/match-keyboard.js` derbi ve kariyer tuşlarını ortak kumandaya iletir. `derby-input.js` basışları, güç ölçerini ve kaydırma yönünü işler. `core/sim/cross-delivery.js` orta hedefini, `dribbling.js` ileri dokunuşu hesaplar.
 - `tests/career-keyboard.test.cjs` tuş eşlemelerini ve duran topları sınar. Derlemeden sonra `node --experimental-vm-modules tests/smoke/career-keyboard.mjs` masaüstü Chromium’da kaydedilmiş bir kariyer maçını açıp hareketleri ve maç olaylarını denetler.
+
+### Kariyer 3D gol tekrarı
+
+`scene-replay.js` mevcut oyuncu ve top kayıtlarını kullanır. Gol çizgisindeki konumu olaydan alarak tekrarın topun santraya yerleştiği kareye taşmasını önler. `goal-replay-sequence.js` oyuncu ve tribün sevinci için ortak atlama ile tekrarın kendi atlama adımını ayırır. Tekrar oynarken canlı maç ilerlemez; sona erince mevcut santra düzeni devam eder. Elle açılan tekrar ve otomatik yıldız hareketi tekrarları korunur.
+
+`goal-celebration.js` yalnızca 3D sunum için ayrı sahne örneği üretir. Normal golde kısa sevinç ve yakındaki takım arkadaşı, farkı azaltan golde fileden topu alıp santraya yönelme, 85. dakikadan itibaren öne geçiren golde diz kayması ve yaklaşan takım arkadaşları gösterilir. Skor ve zaman gol olayından okunur; bu sahnenin hareketleri maç motoruna veya kariyer kaydına yazılmaz.
+
+Diz kayması golün atıldığı uçtaki köşe bayrağına doğru ayrı bir çekimde biter. Normal golde kareye giren oyuncu golü atan takımın kadrosundan seçilir. Topu alma sahnesinde top iki avucun üzerinde gövdenin önünde taşınır, dirsekler çaprazlanmaz ve dönüşte adımlar çime oturur; sunumdaki top tutuşu motorun top sahipliğini değiştirmez.

@@ -3,6 +3,8 @@ import { followBall } from '../santra/tv-camera.js';
 import { createCareerPad } from './career-pad.js';
 import { careerControl } from '../../match/team-control.js';
 import { animateCareerCrowd, observedSimulationGoal } from './scene-atmosphere.js';
+import { createGoalCelebration } from './goal-celebration.js';
+import { goalPlayerCamera, presentGoalBall } from './goal-celebration-shot.js';
 import { goalCrowdShot } from './scene-goal-crowd.js';
 import { M } from '../../state.js';
 import { presentation } from '../registry.js';
@@ -41,7 +43,7 @@ const canvas = surface.querySelector('.career3d-scene'), radar = surface.querySe
 let stage, actors, broadcast, match, loading, clubs, lastPaint = null, fullscreen = false, failed = false;
 let ballView;
 let offsideLine;
-let replayPanel;
+let replayPanel, celebration;
 let crowd = [], cameraMode = 'tv';
 const stadiumAudio = createStadiumAudio(surface.querySelector('[data-scene-audio]'));
 const lens = { x:0, z:0, time:Infinity, full:true };
@@ -98,9 +100,21 @@ function startSceneMatch() {
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
   lens.time = Infinity;
   broadcast = createSimulationCamera(stage.camera);
-  replayPanel = createSimulationReplayPanel(stage, surface, { closed: () => { resetLiveFrame(); paintCurrentFrame(); }, name: id => M.simulationNames[id] ?? '' });
+  celebration = createGoalCelebration();
+  replayPanel = createSimulationReplayPanel(stage, surface, {
+    opened: clearSceneForReplay,
+    closed: () => { resetLiveFrame(); paintCurrentFrame(); },
+    name: id => M.simulationNames[id] ?? '',
+  });
   lastPaint = null;
   sceneWasSkipped = false;
+}
+
+function clearSceneForReplay() {
+  stadiumAudio.stop();
+  pad.clear();
+  surface.dataset.simCrowdCutaway = '';
+  surface.dataset.simGoalCelebration = '';
 }
 
 function buildSceneCrowd() {
@@ -118,19 +132,38 @@ function paint(frame) {
   if (!canPaintLiveScene()) { stadiumAudio.stop(); return; }
   try {
     if (match !== M) startSceneMatch();
-    if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
+    closeFullscreenAtBreak();
     if (skipSceneDrawing(frame)) { stadiumAudio.stop(); return; }
     refocusAfterSkippedScene();
-    actors.apply(frame);
-    ballView.apply(frame);
+    const show = paintSceneActors(frame);
     offsideLine.paint(frame);
     updateStadium(frame);
-    paintSceneGeometry(frame);
+    paintSceneGeometry(frame, show);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
     pad.draw(frame,stage.camera);
-    replayPanel.record(frame, { paused: M.pause || M.finished, automatic: automaticReplayAllowed(frame) });
+    recordSceneReplay(frame);
   } catch (error) { fail(error); }
+}
+
+function paintSceneActors(frame) {
+  const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null;
+  const picture = { ...(show?.frame ?? frame), goalScene: true };
+  actors.apply(picture);
+  ballView.apply(picture);
+  presentGoalBall(show, stage);
+  surface.dataset.simGoalCelebration = show?.kind ?? '';
+  return show;
+}
+
+function closeFullscreenAtBreak() {
+  if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
+}
+
+function recordSceneReplay(frame) {
+  const paused = M.pause || M.finished;
+  const showGoals = !paused && !M.requiredSubstitution && !M.skipExperimental && M.speed <= 1;
+  replayPanel.record(frame, { paused, automatic: automaticReplayAllowed(frame), showGoals });
 }
 
 function stadiumShowClock() {
@@ -157,7 +190,9 @@ function sceneActive() { return !!stage && !failed && surface.isConnected && M?.
 function skipSceneDrawing(frame) {
   if (!M.skipExperimental || M.pause || M.finished) return false;
   sceneWasSkipped = true;
+  replayPanel.hideCelebrationSkip();
   surface.dataset.simCrowdCutaway = '';
+  surface.dataset.simGoalCelebration = '';
   paintSceneLabels(frame);
   return true;
 }
@@ -170,13 +205,13 @@ function refocusAfterSkippedScene() {
   sceneWasSkipped = false;
 }
 
-function paintSceneGeometry(frame) {
+function paintSceneGeometry(frame, show) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
   const now = performance.now(), seconds = lastPaint == null ? 0 : Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - lastPaint) / 1000);
   lastPaint = now;
   resizeScene(width, height);
-  const look = updateView(frame, seconds, width / height);
+  const look = updateView(frame, show, { seconds, aspect: width / height });
   surface.dataset.simCameraMode = cameraMode;
   surface.dataset.simCrowdTime = String(stage.stadium.flagMat.uniforms.uTime.value);
   surface.dataset.simCameraFov = stage.camera.fov.toFixed(3);
@@ -188,10 +223,12 @@ function paintSceneGeometry(frame) {
   surface.querySelector('[data-scene-loading]').hidden = true;
 }
 
-function updateView(frame, seconds, aspect) {
-  const shot = goalCrowdShot(frame, { userHome: M.userHome, aspect });
-  surface.dataset.simCrowdCutaway = shot?.side ?? '';
-  if (shot) return updateCrowdView(shot, aspect);
+function updateView(frame, show, { seconds, aspect }) {
+  const crowdShot = replayPanel.goalConsumed(frame) ? null : goalCrowdShot(frame,
+    { userHome: M.userHome, aspect, afterPlayerShot: celebration.hasShot(frame) });
+  surface.dataset.simCrowdCutaway = crowdShot?.side ?? '';
+  if (show) return updateSceneCut(goalPlayerCamera(show, aspect), aspect);
+  if (crowdShot) return updateSceneCut(crowdShot, aspect);
   if (cameraMode === 'tv') {
     stage.camera.aspect = aspect;
     followBall(stage.camera,lens,frame);
@@ -201,7 +238,7 @@ function updateView(frame, seconds, aspect) {
   return broadcast.update(frame, seconds, { aspect, mode: cameraMode });
 }
 
-function updateCrowdView(shot, aspect) {
+function updateSceneCut(shot, aspect) {
   // Leave a clean cut back to the chosen field view, not a pan across the stadium.
   lens.time = Infinity;
   broadcast.cut();
@@ -289,7 +326,7 @@ function easePausedCamera() {
 }
 
 function handleSceneControl(button) {
-  if (button.hasAttribute('data-scene-replay')) { stadiumAudio.stop(); replayPanel.start(M.pause || M.finished); }
+  if (button.hasAttribute('data-scene-replay')) replayPanel?.start(M.pause || M.finished);
   else if (button.hasAttribute('data-scene-pause')) { if (M.pause) resumeLive(); else pauseLive(); }
   else if (button.hasAttribute('data-scene-intervene')) { leaveFullscreen(); pauseLive(); }
   else if (button.hasAttribute('data-scene-flat')) { M.fieldView = '2d'; leaveFullscreen(); changed(); }
@@ -302,9 +339,11 @@ globalThis.addEventListener('resize', paintCurrentFrame);
 function detach() {
   stadiumAudio.stop();
   if (replayPanel?.active) replayPanel.stop();
+  replayPanel?.hideCelebrationSkip();
   if (M?.experimental && (M.fieldView !== '3d' || M.activeTab !== 'pitch')) sceneWasSkipped = true;
   if (!fullscreen) surface.remove();
 }
 
-presentation.simulation3d = { mount, paint, detach, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; } };
+presentation.simulation3d = { mount, paint, detach, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
+  get celebrating() { return Boolean(surface.dataset.simGoalCelebration || surface.dataset.simCrowdCutaway); } };
 mount();

@@ -5,14 +5,14 @@ import { simulationKeeperGrip } from './scene-grip.js';
 // Observed possession closes the gloves around a reachable chest grip, through the existing recovery pose.
 export function poseSimulationHands(runtime, actor, frame) {
   const follow = actor.keeper ? null : throwFollowThrough(actor, frame);
-  if (follow) { reachWith(runtime, actor, follow); return; }
+  if (follow) { reachWithBothHands(runtime, actor, follow); return; }
   if (!actor.keeper && frame.ball.heldBy !== actor.id) return;
   const grip = observedGrip(actor, frame);
   if (!grip || grip.weight <= 0) return;
-  reachWith(runtime, actor, grip);
+  reachWithBothHands(runtime, actor, grip);
 }
 
-function reachWith(runtime, actor, grip) {
+export function reachWithBothHands(runtime, actor, grip) {
   const right = actor.bones.RightArm.getWorldPosition(new THREE.Vector3())
     .sub(actor.bones.LeftArm.getWorldPosition(new THREE.Vector3())).normalize();
   for (const side of ['Left', 'Right']) {

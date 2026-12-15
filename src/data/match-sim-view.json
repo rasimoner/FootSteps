@@ -112,6 +112,34 @@
       "riseSeconds": 0.16, "holdUntilSeconds": 0.42, "seconds": 1.35
     }
   },
+  "goalCelebration": {
+    "lateMatchSeconds": 5100,
+    "shotStartSeconds": 0.08,
+    "playerShotSeconds": 1.18,
+    "netDepth": 0.32,
+    "cornerBias": 0.42,
+    "touchlineMargin": 0.55,
+    "pumpDistance": 0.34,
+    "slideDistance": 3.65,
+    "slidePlantStart": 0.32,
+    "slidePlantFull": 0.53,
+    "kneeClearance": 0.09,
+    "teammateEntryDistance": 3.3,
+    "teammateEntryAngle": 0.4,
+    "corner": { "endInset": 1.9, "touchInset": 1.6, "cameraDeep": 6.1, "cameraAlongTouchline": 1.05, "flagFocus": 0.24, "teammateSpacing": 1.72 },
+    "teammateSpeed": 4.5,
+    "teammateSpacing": 0.9,
+    "teammateGestureDelay": 0.22,
+    "teammates": { "knee-slide": 2, "fist-pump": 1 },
+    "retrieve": {
+      "startDistance": 1.28, "reachDistance": 0.35, "netSideLimit": 2.6,
+      "reachStartSeconds": 0.12, "pickupSeconds": 0.38, "carrySeconds": 0.63, "turnStartSeconds": 0.60, "turnEndSeconds": 0.83,
+      "runDistance": 1.72, "carryForward": 0.33, "carryRise": 0.21,
+      "wristSide": 0.106, "wristDrop": 0.055, "wristBack": 0.049, "elbowDown": 0.87, "renderedPalmMetres": 0.26,
+      "fingerIn": 0.62, "fingerUp": 0.9, "armMargin": 0.009, "cameraInside": 2.55, "cameraSide": 4.8
+    },
+    "camera": {"distance": 5.4, "right": 2.8, "height": 1.85, "targetHeight": 0.92, "lead": 0.48, "wideFov": 39, "tallFov": 52}
+  },
   "offside": {
     "width": 0.14,
     "color": "#ffd400",
@@ -126,6 +154,8 @@
     "automaticSaveDifficulty": 0.75,
     "minimumSeconds": 0.03333333333333333,
     "speed": 0.35,
+    "goalSpeed": 0.75,
+    "goalPreSeconds": 2.25,
     "preSeconds": 1.25,
     "postSeconds": 0.9,
     "minimumSpan": 0.8,

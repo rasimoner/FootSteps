@@ -1,5 +1,6 @@
 import { plantSimulationFeet } from './scene-footwork.js';
 import { simulationCelebration } from './scene-atmosphere.js';
+import { groundGoalCelebration } from './goal-celebration-shot.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { poseSimulationKeeper } from './keeper-animation.js';
 import { poseSimulationHands } from './scene-hands.js';
@@ -63,6 +64,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
   actor.model.position.z = sample.position.z;
+  groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
   actor.model.updateMatrixWorld(true);
 }
@@ -73,17 +75,22 @@ function prepareActorPose(actor, sample, frame) {
   actor.pos.copy(sample.position);
   actor.sceneSampled = true;
   actor.scenePoseTime = frame.physicsTime;
+  actor.sceneCelebrationAction = sample.celebration?.action;
   actor.scenePoseKey = actorPoseKey(sample, frame);
   actor.heading = sample.heading;
   const animation = simulationContactAnimation(sample, frame, actor);
   const shield = simulationShieldAnimation(actor, sample, frame);
-  actor.act = animation.act ?? simulationCelebration(sample, frame) ?? shield;
-  actor.motion = animation.motion ? { ...animation.motion, dur: actor.A[animation.motion.name].getClip().duration } : null;
+  actor.act = celebrationAction(sample.celebration) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
+  actor.motion = !sample.celebration && animation.motion ? { ...animation.motion, dur: actor.A[animation.motion.name].getClip().duration } : null;
   actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
   actor.loopsWant.keeperReady = Number(sample.slot === 'GK' && ['set', 'reacting', 'step', 'dive'].includes(sample.keeper.mode));
   actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);
   if (firstSample) Object.assign(actor.loops, actor.loopsWant);
 }
+
+function defaultCelebration(sample, frame) { return frame.goalScene ? null : simulationCelebration(sample, frame); }
+
+function celebrationAction(cue) { return cue ? { name: cue.action, t0: cue.time } : null; }
 
 function sameActorPose(actor, sample, frame) {
   return actor.scenePoseTime === frame.physicsTime && actor.pos.x === sample.position.x
@@ -91,11 +98,11 @@ function sameActorPose(actor, sample, frame) {
 }
 
 function actorPoseKey(sample, frame) {
-  return `${sample.motionMode}:${sample.keeper.mode}:${frame.ball.heldBy}:${frame.contacts.length}:${frame.contacts.at(-1)?.time}`;
+  return `${sample.motionMode}:${sample.keeper.mode}:${frame.ball.heldBy}:${frame.contacts.length}:${frame.contacts.at(-1)?.time}:${sample.celebration?.action}:${frame.goalScene}`;
 }
 
 function sampleActorVelocity(actor, sample, seconds) {
-  if (!actor.sceneSampled) actor.vel.copy(sample.velocity);
+  if (!actor.sceneSampled || actor.sceneCelebrationAction !== sample.celebration?.action) actor.vel.copy(sample.velocity);
   else if (seconds > SIM_VIEW_DATA.pose.minimumStepSeconds) {
     actor.vel.set((sample.position.x - actor.pos.x) / seconds, 0, (sample.position.z - actor.pos.z) / seconds);
   }

@@ -1,4 +1,6 @@
-import { createSimulationReplay } from './scene-replay.js';
+import { createGoalReplaySequence } from './goal-replay-sequence.js';
+import { observedSimulationGoal } from './scene-atmosphere.js';
+import { createSimulationReplay, replaySpeed } from './scene-replay.js';
 import { STAR_MOVES } from '../match3d/newview/replay.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
@@ -8,20 +10,41 @@ class SimulationReplayPanel {
   constructor(stage, surface, callbacks) {
     this.stage = stage; this.surface = surface; this.callbacks = callbacks;
     this.replay = createSimulationReplay(stage.runtime, stage.ball, stage.camera);
+    this.goalSequence = createGoalReplaySequence(goal => this.startGoal(goal));
+    this.celebrationSkip = this.addCelebrationSkip();
     this.panel = document.createElement('div');
     this.panel.className = 'sim-replay'; this.panel.hidden = true;
-    this.panel.innerHTML = `<div class=sim-replay-heading>TEKRAR · YILDIZ KAMERASI <span>0,35×</span><button type=button aria-label="Tekrarı kapat">✕</button></div>
+    this.panel.innerHTML = `<div class=sim-replay-heading><b></b><span></span><button type=button aria-label="Tekrarı atla">Atla</button></div>
       <div class=sim-replay-card><strong></strong><span></span></div><div class=sim-replay-track><i></i></div>`;
     surface.append(this.panel);
     this.panel.querySelector('button').addEventListener('click', () => this.stop());
     this.animation = null;
   }
 
+  addCelebrationSkip() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sim-celebration-skip';
+    button.textContent = 'Atla';
+    button.setAttribute('aria-label', 'Gol ve tribün sevincini atla');
+    button.hidden = true;
+    button.addEventListener('click', () => this.goalSequence.skip());
+    this.surface.append(button);
+    return button;
+  }
+
   get active() { return this.replay.active; }
 
-  record(frame, { paused, automatic }) {
+  goalConsumed(frame) { return this.goalSequence.consumed(frame); }
+
+  hideCelebrationSkip() { this.celebrationSkip.hidden = true; }
+
+  record(frame, { paused, automatic, showGoals }) {
     this.replay.record(frame);
     this.surface.querySelector('[data-scene-replay]').disabled = !paused || !this.replay.canStart;
+    const goal = observedSimulationGoal(frame);
+    this.goalSequence.observe(frame, { allowed: showGoals, recorded: !!goal && this.replay.canStartGoal(goal) });
+    this.celebrationSkip.hidden = !this.goalSequence.canSkip;
     if (this.replay.startAutomatic(frame.physicsTime, automatic)) this.show();
   }
 
@@ -30,8 +53,18 @@ class SimulationReplayPanel {
     this.show();
   }
 
+  startGoal(goal) {
+    if (!this.replay.startGoal(goal)) return false;
+    this.hideCelebrationSkip();
+    this.show();
+    return true;
+  }
+
   show() {
     const event = this.replay.metadata;
+    this.callbacks.opened();
+    this.panel.querySelector('.sim-replay-heading b').textContent = event.type === 'goal' ? 'GOL TEKRARI' : 'TEKRAR · YILDIZ KAMERASI';
+    this.panel.querySelector('.sim-replay-heading span').textContent = `${String(replaySpeed(event)).replace('.', ',')}×`;
     this.panel.querySelector('strong').textContent = STAR_MOVES[event.kind]?.name ?? 'GOL';
     this.panel.querySelector('.sim-replay-card span').textContent = this.callbacks.name(event.fromId);
     this.panel.hidden = false; this.surface.dataset.simReplaying = 'true';
@@ -60,6 +93,7 @@ class SimulationReplayPanel {
 
   dispose() {
     if (this.animation != null) cancelAnimationFrame(this.animation);
-    this.replay.stop(); this.panel.remove();
+    this.replay.stop(); this.panel.remove(); this.celebrationSkip.remove();
+    delete this.surface.dataset.simReplaying;
   }
 }

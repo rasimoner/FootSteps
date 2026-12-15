@@ -60,4 +60,27 @@ function syntheticGoalCareer() {
   return sceneCareerSnapshot(game);
 }
 
-module.exports = { recordedSceneCareers };
+function recordedGoalReplayCareer(kind = 'fist-pump', { pausedOnCelebration = false, stillTicks = 40 } = {}) {
+  const game = startSceneCareer();
+  // For the fixed seed the first goal is at tick 1833. Start at tick 1800 to record the build-up.
+  game.run('for(let tick=0;tick<1800;tick++)advanceExperimentalPlayback(.1,{maxSteps:1});');
+  assert.equal(game.api.M.hg + game.api.M.ag, 0, 'the fixture starts before the goal');
+  configureCelebrationScore(game, kind);
+  if (pausedOnCelebration) game.run(`for(let tick=0;tick<${stillTicks};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
+  return sceneCareerSnapshot(game);
+}
+
+function configureCelebrationScore(game, kind) {
+  if (kind === 'retrieve') game.run('M.hg=2;M.simulation.match.score.user=2;M.simulation.statistics.teams.user.goals=2;');
+  // Retain the shot and the physics steps. Only the test fixture clock makes it a late goal.
+  if (kind === 'knee-slide') game.run(`
+    M.simulation.clock.durationSeconds=192;
+    M.simulation.clock.totalTicks=1920;
+    M.simulation.match.half=2;
+    M.simulation.matchTime=(M.simulation.tick-M.simulation.clock.stoppedTicks)*5400/1920;
+    M.matchElapsedSeconds=M.simulation.matchTime;
+    M.min=Math.floor(M.matchElapsedSeconds/60);
+  `);
+}
+
+module.exports = { recordedSceneCareers, recordedGoalReplayCareer };
