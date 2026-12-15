@@ -9,6 +9,7 @@ import { loadRig } from '../match3d/newview/rig.js';
 import { createDirector } from '../match3d/newview/director.js';
 import { stageRoster } from '../match3d/newview/stage-roster.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
+import { showcaseStandPose, writeStandPose } from '../crowd/stand-pose.js';
 
 const SKY = '#9fb8cf';
 // the visitors on a show stage: plain colours, nobody's club
@@ -117,7 +118,13 @@ export function drawBall(stage, rt, dt) {
   const hgt = Math.max(0, b.p.y - BALL_R); shadow.scale.setScalar(1 + hgt * .35); shadow.material.opacity = .45 / (1 + hgt * 1.4);
 }
 
-export function setCrowdExcite(stage, v) { for (const m of [stage.stadium.crowdMat, stage.stadium.flagMat]) m.uniforms.uExcite.value = m.uniforms.uExciteAway.value = v; }
+export function setCrowdExcite(stage, mood) {
+  const pose = showcaseStandPose(mood);
+  for (const { uniforms } of [stage.stadium.crowdMat, stage.stadium.flagMat]) {
+    writeStandPose(uniforms, 'home', pose);
+    writeStandPose(uniforms, 'away', pose);
+  }
+}
 
 // the canvas at the size it is shown; returns its aspect
 export function fitCanvas(stage) {

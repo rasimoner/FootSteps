@@ -3,21 +3,22 @@ import * as T from 'three';
 // All three passes share the exact same match time, seat phases and direction of travel.
 const chorus = `
   uniform float uTime, uExcite, uExciteAway, uGoalTime, uEnd, uHomePressure, uAwayPressure;
-  uniform float uHomeSurge, uAwaySurge;
+  uniform float uHomeSurge, uAwaySurge, uHomeShowTime;
   uniform vec3 primary[2], secondary[2];
   attribute vec3 anchor;
   attribute vec4 identity;
   varying vec3 tint;
-  float seed, style, energy, beat, cheer, surge, standing, singing, sway, flash, lift;
+  float clock, seed, style, energy, beat, cheer, surge, standing, singing, sway, flash, lift;
   int side;
   void react(){
     seed=identity.x;
     style=identity.y;
     side=int(identity.z);
+    clock=side==0 && uHomeShowTime>=0. ? uHomeShowTime : uTime;
     float mood=side==0 ? uExcite : uExciteAway;
     float pressure=side==0 ? uHomePressure : uAwayPressure;
     surge=side==0 ? uHomeSurge : uAwaySurge;
-    float age=uTime-uGoalTime;
+    float age=clock-uGoalTime;
     float travel=0.014*abs(anchor.x-52.5*uEnd);
     // The compact visiting end reacts locally even when its goal was across the pitch.
     float delay=(side==1 ? min(travel,.34) : travel)+0.046*anchor.y+0.17*seed;
@@ -25,9 +26,14 @@ const chorus = `
     float celebrating=step(.85,mood);
     float timed=step(0.,uGoalTime);
     cheer=celebrating*mix(1.,smoothstep(0.,.32,wave)*(1.-smoothstep(3.1,4.,age)),timed);
+    // Brief stand-by-stand lifts use the same raised arms and scarves as the star showcase.
+    // Only the scoring stand reaches the full goal wave.
+    float action=smoothstep(.36,.98,surge)*(1.-celebrating);
+    float swell=.78+.22*sin(clock*7.4-.23*anchor.x-.47*anchor.y+style);
+    cheer=max(cheer,.69*action*swell);
     float stress=max(max(pressure,mood),.82*surge)*(1.-celebrating);
     energy=max(stress,cheer);
-    beat=uTime*(2.3+seed*2.)+style*38.;
+    beat=clock*(2.3+seed*2.)+style*38.;
     float ripple=sin(beat);
     float chant=sin(10.*wave+style*2.);
     standing=smoothstep(.73,.88,style+.42*energy+.8*cheer+.035*ripple);
@@ -78,9 +84,9 @@ const flag = `
   varying float pattern;
   void main(){
     react();
-    float motion=uTime*(2.+3.*style)+seed*35.;
+    float motion=clock*(2.+3.*style)+seed*35.;
     float curl=sin(uv.x*6.+motion*2.+uv.y)*uv.x;
-    float swing=sin(motion)*(.10+.28*energy);
+    float swing=sin(motion)*(.10+.28*energy+.13*cheer);
     float height=1.93+style*.65+lift+.44*energy;
     vec3 p=position;
     p.x*=.7+.55*seed;
@@ -125,7 +131,7 @@ function shader(uniforms, vertex, pixel) {
 export function choreography(detail) {
   const uniforms = { uTime:{value:0}, uExcite:{value:.2}, uExciteAway:{value:.2},
     uEnd:{value:0}, uGoalTime:{value:-1}, uHomePressure:{value:0}, uAwayPressure:{value:0},
-    uHomeSurge:{value:0}, uAwaySurge:{value:0}, primary:{value:[]}, secondary:{value:[]}, patterns:{value:new T.Vector2()}, wardrobe:{value:null} };
+    uHomeSurge:{value:0}, uAwaySurge:{value:0}, uHomeShowTime:{value:-1}, primary:{value:[]}, secondary:{value:[]}, patterns:{value:new T.Vector2()}, wardrobe:{value:null} };
   const crowdMat = shader(uniforms,distant,fragment('uniform sampler2D wardrobe; varying vec2 cell;',`
     vec4 color=texture2D(wardrobe,cell);
     if(color.a<.31)discard;

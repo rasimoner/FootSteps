@@ -1,4 +1,6 @@
+import { showcaseStandPose, writeStandPose } from '../crowd/stand-pose.js';
 import { reaction } from '../crowd/reaction.js';
+import { stadiumCrowdMix, stadiumSoundCues } from './stadium-sound-cues.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function observedSimulationGoal(frame) {
@@ -7,13 +9,36 @@ export function observedSimulationGoal(frame) {
 }
 
 export function animateSimulationCrowd(stadium, frame, userHome) {
-  const response = reaction(frame, observedSimulationGoal(frame), userHome);
+  writeCrowdUniforms(stadium, frame, reaction(frame, observedSimulationGoal(frame), userHome));
+}
+
+export function animateCareerCrowd(stadium, frame, { userHome, score, showClock }) {
+  const response = stadiumCrowdMix(reaction(frame, observedSimulationGoal(frame), userHome), score);
+  if (response.time < 0) addMissReaction(response, frame, userHome);
+  const showcaseHome = response.time < 0 && score[0] > score[1];
+  writeCrowdUniforms(stadium, frame, { ...response, showcaseHome, showClock });
+  return response;
+}
+
+function addMissReaction(response, frame, userHome) {
+  const cue = stadiumSoundCues(frame, { from: frame.physicsTime - SIM_VIEW_DATA.atmosphere.crowdMoments.seconds, userHome })
+    .findLast(event => event.sound === 'miss');
+  if (!cue) return;
+  const key = cue.side === 'home' ? 'homeSurge' : 'awaySurge';
+  const { postSurge, seconds } = SIM_VIEW_DATA.atmosphere.crowdMoments;
+  response[key] = Math.max(response[key], postSurge * .67 * (1 - (frame.physicsTime - cue.time) / seconds));
+}
+
+function writeCrowdUniforms(stadium, frame, response) {
   for (const { uniforms } of [stadium.crowdMat, stadium.flagMat]) {
     uniforms.uTime.value = frame.physicsTime;
-    uniforms.uExcite.value = response.home;
-    uniforms.uExciteAway.value = response.away;
-    if (uniforms.uHomeSurge) uniforms.uHomeSurge.value = response.homeSurge;
-    if (uniforms.uAwaySurge) uniforms.uAwaySurge.value = response.awaySurge;
+    const homePose = response.showcaseHome ? showcaseStandPose() : { mood: response.home, surge: response.homeSurge };
+    writeStandPose(uniforms, 'home', homePose);
+    writeStandPose(uniforms, 'away', { mood: response.away, surge: response.awaySurge });
+    if (uniforms.uHomeShowTime) {
+      const previous = uniforms.uHomeShowTime.value;
+      uniforms.uHomeShowTime.value = response.showcaseHome ? response.showClock ?? Math.max(0, previous) : -1;
+    }
     if (uniforms.uGoalTime) uniforms.uGoalTime.value = response.time;
     if (uniforms.uEnd) uniforms.uEnd.value = response.end;
   }
