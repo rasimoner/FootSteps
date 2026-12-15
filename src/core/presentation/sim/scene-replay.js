@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { STAR_MOVES, createReplay } from '../match3d/newview/replay.js';
+import { simulationWorldPoint } from './scene-frame.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function createSimulationReplay(runtime, ball, camera) { return new RecordedSimulationReplay(runtime, ball, camera); }
@@ -12,6 +13,7 @@ class RecordedSimulationReplay {
     this.live = createReplay({ frames: 1, minDt: 0 });
     this.source = { S: runtime.S, players: runtime.players, ball: { p: ball.position } };
     this.roster = ''; this.latest = null; this.playback = null;
+    this.lastGoalTime = -Infinity;
     this.automatic = null; this.lastAutomaticAt = -Infinity; this.lastStarTime = -Infinity;
   }
 
@@ -20,6 +22,7 @@ class RecordedSimulationReplay {
     this.source.players = this.runtime.players.filter(player => !player.offPitch);
     const key = this.source.players.map(player => player.key).join(':');
     if (this.roster !== key) { this.buffer.clear(); this.latest = null; this.automatic = null; this.roster = key; }
+    this.recordGoalCrossing(frame);
     this.buffer.record(this.source, this.ball);
     const event = replayContact(frame);
     if (event) {
@@ -31,6 +34,25 @@ class RecordedSimulationReplay {
       star.key = this.source.players.find(player => player.id === star.fromId)?.key ?? star.key;
       this.automatic = star; this.lastStarTime = star.eventTime;
     }
+  }
+
+  recordGoalCrossing(frame) {
+    const goal = frame.contacts.findLast(event => event.type === 'goal' && event.time <= frame.physicsTime);
+    if (!goal?.toPos || goal.time <= this.lastGoalTime) return;
+    this.lastGoalTime = goal.time;
+    const crossing = { ...this.source, S: { t: goal.time }, ball: { p: simulationWorldPoint(goal.toPos, goal.height ?? 0) } };
+    this.buffer.record(crossing, this.ball, true);
+  }
+
+  canStartGoal(goal) {
+    return goal.time === this.lastGoalTime && !!replayRange(this.buffer, this.goalEvent(goal));
+  }
+
+  startGoal(goal) { return this.canStartGoal(goal) && this.start(this.goalEvent(goal)); }
+
+  goalEvent(goal) {
+    const key = this.source.players.find(player => player.id === goal.fromId)?.key ?? `${goal.teamId}:${goal.fromId}`;
+    return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId };
   }
 
   start(event = this.latest) {
@@ -54,7 +76,7 @@ class RecordedSimulationReplay {
   advance(seconds, aspect) {
     if (!this.playback) return;
     const playback = this.playback;
-    playback.time = Math.min(playback.end, playback.time + Math.max(0, seconds) * SIM_VIEW_DATA.replay.speed);
+    playback.time = Math.min(playback.end, playback.time + Math.max(0, seconds) * replaySpeed(playback));
     this.buffer.apply(this.runtime, this.ball, playback.time);
     for (const player of this.source.players) player.syncBody?.(player);
     const star = this.buffer.posOf(playback.key, playback.time) ?? this.ball.position.clone();
@@ -110,8 +132,14 @@ function replayRange(record, event) {
   if (!event) return null;
   const [first, last] = record.span(), settings = SIM_VIEW_DATA.replay;
   if (event.eventTime < first || event.eventTime > last) return null;
-  const start = Math.max(first, event.eventTime - settings.preSeconds), end = Math.min(last, event.eventTime + settings.postSeconds);
+  const goal = event.type === 'goal';
+  const start = Math.max(first, event.eventTime - (goal ? settings.goalPreSeconds : settings.preSeconds));
+  const end = goal ? event.eventTime : Math.min(last, event.eventTime + settings.postSeconds);
   return end - start >= settings.minimumSpan ? { start, end } : null;
+}
+
+export function replaySpeed(event) {
+  return event.type === 'goal' ? SIM_VIEW_DATA.replay.goalSpeed : SIM_VIEW_DATA.replay.speed;
 }
 
 function poseRecordedReplayCamera(camera, { star, ball, aspect }) {

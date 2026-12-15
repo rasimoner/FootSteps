@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { presentation } from '../registry.js';
 import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
@@ -34,7 +35,9 @@ function addPad(surface) {
 
 const state = () => careerControl(M);
 const available = () => M?.experimental && !M.finished && M.reason !== 'half' && !M.requiredSubstitution && !M.skipExperimental;
-const enabled = () => available() && !M.pause && state().manual && M.fieldView === '3d' && M.activeTab === 'pitch' && !document.hidden;
+const enabled = () => available() && !M.pause && state().manual && M.fieldView === '3d' && M.activeTab === 'pitch' && !document.hidden && !isCutaway();
+
+function isCutaway() { return presentation.simulation3d?.replaying || presentation.simulation3d?.celebrating; }
 
 function pointToPlayer(marker,frame,camera) {
   const id = state().selectedId;
@@ -92,5 +95,5 @@ export function createCareerPad(surface,enter) {
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
   document.addEventListener('visibilitychange',controls.clear);
-  return { draw, release:()=>switchMode(false) };
+  return { draw, clear: controls.clear, release:()=>switchMode(false) };
 }

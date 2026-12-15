@@ -17,10 +17,15 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   };
   const arr = [0, 0, 0, 0];
 
+  function tooSoon(time, force) {
+    const elapsed = time - times[(head - 1 + frames) % frames];
+    return count && (elapsed <= 0 || (!force && elapsed < minDt));
+  }
+
   // one frame of the pitch as it is drawn now (call after the bodies are posed)
-  function record(rt, ballMesh) {
+  function record(rt, ballMesh, force = false) {
     const t = rt.S.t;
-    if (count && t - times[(head - 1 + frames) % frames] < minDt) return;
+    if (tooSoon(t, force)) return;
     const i = head;
     times[i] = t;
     for (const p of rt.players) {

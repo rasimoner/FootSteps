@@ -1,7 +1,9 @@
-# ManagerStory V7.23.0
+# ManagerStory V7.24.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.24.0: Career 3D has three score-aware goal celebrations and an automatic replay with separate skip controls. [Release note](docs/v7.24.0-release.md).
 
 V7.23.0: Career 3D stadium ambience follows the score, with separate home and away reactions. [Release note](docs/v7.23.0-release.md).
 

@@ -1,0 +1,48 @@
+{
+  "fistPump": {
+    "dur": 1.16, "mask": "upper",
+    "keys": [
+      { "t": 0, "p": {} },
+      { "t": 0.26, "p": { "RightArm": [-39, 0, 9], "RightForeArm": [-65, 70, 4], "LeftArm": [-11, 0, -63], "Spine": [-5, -10, 2], "Head": [-12, 8, 0] } },
+      { "t": 0.49, "p": { "RightArm": [-42, 0, 57], "RightForeArm": [-63, 63, 5], "LeftArm": [-15, 0, -54], "Spine": [7, 3, 7], "Head": [8, 4, 0] } },
+      { "t": 0.78, "p": { "RightArm": [-34, 0, 28], "RightForeArm": [-25, 49, 0], "LeftArm": [-40, 0, -39], "Spine": [3, 12, 0], "Head": [0, 18, 0] } },
+      { "t": 1, "p": {} }
+    ]
+  },
+  "greetScorer": {
+    "dur": 0.88, "mask": "upper",
+    "keys": [
+      { "t": 0, "p": {} },
+      { "t": 0.25, "p": { "RightArm": [-54, 0, 46], "RightForeArm": [-27, 37, 0], "LeftArm": [-38, 0, -48], "Head": [0, -5, 0] } },
+      { "t": 0.72, "p": { "RightArm": [-66, 0, 38], "RightForeArm": [-8, 37, 0], "LeftArm": [-42, 0, -44], "Spine": [9, 0, 0] } },
+      { "t": 1, "p": {} }
+    ]
+  },
+  "scoopGoalBall": {
+    "dur": 0.75, "mask": "all",
+    "keys": [
+      { "t": 0, "p": {} },
+      { "t": 0.24, "p": { "Spine": [24, 0, 0], "Head": [11, 0, 0], "LeftUpLeg": [-25, 0, 7], "RightUpLeg": [-22, 0, -7], "LeftLeg": [43, 0, 0], "RightLeg": [40, 0, 0] } },
+      { "t": 0.52, "p": { "Spine": [55, 0, 1], "Spine1": [13, 0, 0], "Head": [12, 0, 0], "LeftUpLeg": [-70, 0, 9], "RightUpLeg": [-65, 0, -9], "LeftLeg": [118, 0, 0], "RightLeg": [113, 0, 0], "LeftFoot": [-42, 0, 0], "RightFoot": [-41, 0, 0] } },
+      { "t": 0.69, "p": { "Spine": [31, 0, 0], "Spine1": [8, 0, 0], "LeftUpLeg": [-44, 0, 9], "RightUpLeg": [-39, 0, -9], "LeftLeg": [85, 0, 0], "RightLeg": [80, 0, 0], "LeftFoot": [-36, 0, 0], "RightFoot": [-35, 0, 0] } },
+      { "t": 1, "p": { "Spine": [8, 0, 0] } }
+    ]
+  },
+  "carryGoalBall": {
+    "dur": 0.73, "mask": "carryArms",
+    "keys": [
+      { "t": 0, "p": { "Spine": [5, 0, 0] } },
+      { "t": 1, "p": { "Spine": [5, 0, 0] } }
+    ]
+  },
+  "kneeSlide": {
+    "dur": 1.37, "mask": "all",
+    "keys": [
+      { "t": 0, "p": {} },
+      { "t": 0.18, "p": { "LeftUpLeg": [-27, 0, 9], "RightUpLeg": [18, 0, -8], "LeftLeg": [37, 0, 0], "RightLeg": [58, 0, 0], "LeftArm": [-10, 0, -23], "RightArm": [-10, 0, 24], "Spine": [9, 0, 0] } },
+      { "t": 0.39, "p": { "LeftUpLeg": [-18, 0, 10], "RightUpLeg": [-18, 0, -10], "LeftLeg": [108, 0, 0], "RightLeg": [108, 0, 0], "LeftFoot": [14, 0, 0], "RightFoot": [14, 0, 0], "LeftArm": [-11, 0, 18], "RightArm": [-11, 0, -17], "LeftForeArm": [0, -15, 0], "RightForeArm": [0, 15, 0], "Spine": [-15, 0, 0], "Head": [-12, 0, 0] } },
+      { "t": 0.83, "p": { "LeftUpLeg": [-14, 0, 11], "RightUpLeg": [-14, 0, -11], "LeftLeg": [104, 0, 0], "RightLeg": [104, 0, 0], "LeftFoot": [19, 0, 0], "RightFoot": [19, 0, 0], "LeftArm": [-8, 0, 39], "RightArm": [-8, 0, -38], "LeftForeArm": [0, -15, 0], "RightForeArm": [0, 15, 0], "Spine": [-17, 0, 0], "Head": [-13, 0, 0] } },
+      { "t": 1, "p": { "LeftUpLeg": [-13, 0, 11], "RightUpLeg": [-13, 0, -11], "LeftLeg": [103, 0, 0], "RightLeg": [103, 0, 0], "LeftFoot": [19, 0, 0], "RightFoot": [19, 0, 0], "LeftArm": [-10, 0, 34], "RightArm": [-10, 0, -34], "Spine": [-11, 0, 0] } }
+    ]
+  }
+}

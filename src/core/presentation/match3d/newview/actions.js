@@ -6,6 +6,7 @@
 //   Arm z: Left −80 / Right +80 hangs the arm, Left +80 / Right −80 raises it · x: − swings forward
 //   ForeArm y: Left −, Right + bends the elbow · Head x: + look down
 import * as THREE from 'three';
+import CELEBRATION_ACTIONS from '../../../../assets/models/goal-celebration-poses.json' with { type: 'json' };
 
 const D2R = Math.PI / 180;
 const BASE = {
@@ -16,6 +17,7 @@ const BASE = {
 
 // t: normalised time · p: bone angles (degrees) · missing bones fall back to BASE
 export const ACTIONS = {
+  ...CELEBRATION_ACTIONS,
   pass: {
     dur: 0.62, contact: 0.36, mask: 'all',
     keys: [
@@ -274,6 +276,7 @@ ACTIONS.gkVolley = {
 
 const MASKS = {
   all: null,
+  carryArms: ['LeftArm', 'LeftForeArm', 'RightArm', 'RightForeArm', 'Spine'],
   arms: ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Head'],
   upper: ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'],
 };
