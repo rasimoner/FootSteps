@@ -112,6 +112,23 @@
       "riseSeconds": 0.16, "holdUntilSeconds": 0.42, "seconds": 1.35
     }
   },
+  "matchIntro": {
+    "assetWaitMs": 2200,
+    "seconds": { "exterior": 1.35, "tunnel": 2.3, "handshake": 0.95, "lineup": 2.15, "kickoff": 1.7 },
+    "derbyClubs": ["Anadolu Hisarı", "Boğaz Yıldızı", "Kadıköy Rüzgârı", "Üsküdar Martıları", "Hisar Gençlik", "Beykoz Kalesi"],
+    "entrance": { "width": 5.2, "height": 3.9, "front": 34.8, "back": 46, "queueSide": 0.85, "queueGap": 1.35, "start": 37.6, "walkDistance": 8.3, "lightRibs": 4 },
+    "lineup": { "gap": 1.4, "innerGap": 1.7, "standingZ": 0, "handshakeGap": 0.55,
+      "handshakePalm": { "spacing": 0.105, "height": 1.13, "cameraSide": 0.075, "reachEnd": 0.39, "releaseStart": 0.63 }, "handshakeZ": 3.4 },
+    "camera": {
+      "tunnel": {"behind": 2.25, "lead": 1.8, "side": -0.21, "height": 1.89, "rise": 0.23, "focusHeight": 1.47, "fov": 53},
+      "lineup": {"x": 7.2, "sweep": 9.8, "y": 5.6, "z": 20.5, "fov": 48, "portraitFov": 63},
+      "handshake": {"x": 0.92, "y": 1.60, "z": 4.65, "fov": 43, "portraitFov": 49},
+      "exterior": {"x": 3.15, "y": 2.65, "z": 65.7, "sweep": 1.65, "fov": 47, "portraitFov": 62, "focusX": 0, "focusHeight": 3.12, "focusZ": 50.9},
+      "kickoff": {"x": -16, "y": 23, "z": 31, "sweep": 13, "fov": 43}
+    },
+    "arrival": {"outfits": 4, "speed": [0.95, 1.12, 0.85, 1.03], "clipSpeed": 1.08, "inward": 0.09, "stagger": 0.34,
+      "visitors": [[-2.4,60.8],[0.62,60.2],[-0.7,56.8],[2.55,58.9],[3.56,55.2],[-3.62,55.4],[1.02,53.6],[-1.6,53.8],[-2.06,57.22],[-1.2,59.62],[1.55,57.72],[3.9,57.05],[-0.22,54.08],[2.91,54.2]]}
+  },
   "goalCelebration": {
     "lateMatchSeconds": 5100,
     "shotStartSeconds": 0.08,

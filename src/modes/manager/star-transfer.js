@@ -7,6 +7,7 @@
    It joins the signing through hooks (beforeSigning, afterSigning; core/hooks.js), installed by main.js. */
 
 // the one place that says which transfers get the scene
+import { playTransferSigning } from '../../core/presentation/scenes/transfer-signing-audio.js';
 import MOVE_DATA from '../../data/moves.json';
 import BALANCE from '../../data/balance.json';
 import { S } from '../../core/state.js';
@@ -121,6 +122,11 @@ export function starSigningScreen() {
 <label class="stmore">Diğer boş numaralar <select data-action="starPickNumber">${free.map(n => `<option value="${n}" ${n === p.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label></section>
 <button class="goldbtn stnext" data-action="starWalkOut">${p.number} numarayla sahaya çık</button></div>`;
 }
+function openStarSigning() {
+  starSigningScreen();
+  void playTransferSigning(document.querySelector('.stsign'), true);
+}
+
 export function starPickNumber(n) {
   const p = starFlowPlayer();
   if (!p || !freeShirtNumbers(p.id).includes(n)) return;
@@ -168,7 +174,7 @@ export function starClosingScreen() {
 // the home-page flash card while the signing is fresh
 /* Refactor C2: the star transfer screens' buttons. starPickNumber: a number button, or the select of the other free numbers. */
 defineActions({
-  starSigningScreen: () => starSigningScreen(),
+  starSigningScreen: openStarSigning,
   starSkipSigning: () => starSkipSigning(),
   starPickNumber: (d, el) => starPickNumber(+(d.number ?? el.value)),
   starWalkOut: () => starWalkOut(),

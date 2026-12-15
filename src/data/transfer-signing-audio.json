@@ -1,0 +1,8 @@
+{
+  "seed": 543218,
+  "paper": { "kind": "paper", "at": 0.10, "seconds": 0.74, "gain": 0.21, "decay": 5.1, "cutoff": 2700 },
+  "shutters": [
+    { "kind": "shutter", "at": 0.91, "seconds": 0.10, "gain": 0.21, "decay": 78, "cutoff": 2100 },
+    { "kind": "shutter", "at": 1.14, "seconds": 0.09, "gain": 0.16, "decay": 88, "cutoff": 1640 }
+  ]
+}

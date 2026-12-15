@@ -1,9 +1,12 @@
 const assert = require('node:assert/strict');
 const { loadGame } = require('./game.cjs');
 
-function startSceneCareer() {
+function startSceneCareer(kind = 'league') {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true)');
+  if (kind === 'derby') game.run(`S.fixture = S.leagueSchedule.findIndex(round => round.some(game =>
+    [game.home, game.away].includes('Anadolu Hisarı') && [game.home, game.away].includes('Boğaz Yıldızı')))`);
+  game.run('startMatch();setMatchView("3d")');
   return game;
 }
 
@@ -83,4 +86,8 @@ function configureCelebrationScore(game, kind) {
   `);
 }
 
-module.exports = { recordedSceneCareers, recordedGoalReplayCareer };
+function recordedMatchIntroCareer(kind) {
+  return sceneCareerSnapshot(startSceneCareer(kind));
+}
+
+module.exports = { recordedSceneCareers, recordedGoalReplayCareer, recordedMatchIntroCareer };

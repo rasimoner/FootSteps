@@ -33,12 +33,37 @@ function careerPart(part) {
   return slot < 0 ? part : { ...part, color: '#ffffff', swatch: (slot + 1) / (kitSlots.length + 1) };
 }
 
-function modelGeometry(style, career) {
-  const key = career ? 'career-' + style : style;
+const visitorLegs = new Set([3, 4, 5, 8, 9, 10]);
+const visitorArms = new Set([6, 7, 11, 12]);
+const visitorSwatches = { denim: .25, shoes: .48, sleeves: .72 };
+
+function spectatorPart(part) {
+  const joint = Array.isArray(part.bone) ? part.bone[0] : part.bone;
+  const height = part.rows[0][0];
+  if (visitorLegs.has(joint) || height < .97 && !visitorArms.has(joint)) {
+    return visitorTint(part, part.rows.at(-1)[0] < .14 ? 'shoes' : 'denim');
+  }
+  if (visitorArms.has(joint) && height > .84 || height > 1.51 && part.color === '#94142c') {
+    return visitorTint(part, 'sleeves');
+  }
+  return part;
+}
+
+function visitorTint(part, slot) {
+  return { ...part, color: '#ffffff', swatch: visitorSwatches[slot] };
+}
+
+function dressedPart(part, wardrobe) {
+  if (wardrobe === 'spectator') return spectatorPart(part);
+  return wardrobe ? careerPart(part) : part;
+}
+
+function modelGeometry(style, wardrobe) {
+  const key = wardrobe ? wardrobe + '-' + style : style;
   if (geometryCache.has(key)) return geometryCache.get(key);
   const mesh = { position: [], color: [], uv: [], skinIndex: [], skinWeight: [], indices: [] };
   for (const id of RIG.styles[style]) {
-    const part = career ? careerPart(RIG.parts[id]) : RIG.parts[id];
+    const part = dressedPart(RIG.parts[id], wardrobe);
     part.rows.forEach((_, i) => appendSection(mesh, part, i));
   }
   const geo = new T.BufferGeometry();
