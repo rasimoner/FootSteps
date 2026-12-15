@@ -2,7 +2,7 @@ import { dressCareerPlayer } from './career-footballer.js';
 import { followBall } from '../santra/tv-camera.js';
 import { createCareerPad } from './career-pad.js';
 import { careerControl } from '../../match/team-control.js';
-import { animateSimulationCrowd, observedSimulationGoal } from './scene-atmosphere.js';
+import { animateCareerCrowd, observedSimulationGoal } from './scene-atmosphere.js';
 import { goalCrowdShot } from './scene-goal-crowd.js';
 import { M } from '../../state.js';
 import { presentation } from '../registry.js';
@@ -24,6 +24,7 @@ import { paintSimulationHud } from './scene-hud.js';
 import { simulationSceneCaption } from './scene-event-label.js';
 import { createSimulationOffsideLine } from './scene-offside.js';
 import { createSimulationReplayPanel } from './scene-replay-panel.js';
+import { createStadiumAudio } from './stadium-audio.js';
 import './career-scene.css';
 
 const surface = document.createElement('div');
@@ -31,7 +32,7 @@ surface.className = 'career3d sim-scene';
 surface.dataset.simScene = '';
 surface.innerHTML = `<canvas class=career3d-scene aria-label="Yeni motorun canlı 3D sahası"></canvas>
   <canvas class=career3d-radar width=200 height=130 aria-label="Gerçek konumların radarı"></canvas>
-  <div class=sim-scene-tools><span class=sim-scene-score><b data-scene-home></b><strong data-scene-score></strong><b data-scene-away></b><time data-scene-clock></time></span><button type=button data-scene-full aria-label="Tam ekran">⤢</button></div>
+  <div class=sim-scene-tools><span class=sim-scene-score><b data-scene-home></b><strong data-scene-score></strong><b data-scene-away></b><time data-scene-clock></time></span><span class=sim-scene-actions><button type=button data-scene-audio>Ses kapalı</button><button type=button data-scene-full aria-label="Tam ekran">⤢</button></span></div>
   <div class=sim-scene-player hidden><b></b><span></span></div><span class=sim-scene-direction hidden></span>
   <div class=sim-scene-cameras role=group aria-label="Kamera"><button type=button data-scene-camera=auto aria-pressed=false>Otomatik</button><button type=button data-scene-camera=tv aria-pressed=true>Yayın</button><button type=button data-scene-camera=close aria-pressed=false>Yakın</button><button type=button data-scene-camera=stand aria-pressed=false>Tribün</button><button type=button data-scene-replay disabled>Tekrar</button></div>
   <div class=sim-scene-caption aria-live=polite></div><span data-scene-loading>3D saha hazırlanıyor…</span>
@@ -42,6 +43,7 @@ let ballView;
 let offsideLine;
 let replayPanel;
 let crowd = [], cameraMode = 'tv';
+const stadiumAudio = createStadiumAudio(surface.querySelector('[data-scene-audio]'));
 const lens = { x:0, z:0, time:Infinity, full:true };
 const pad = createCareerPad(surface, () => {
   selectCamera('tv');
@@ -79,6 +81,7 @@ function paintCurrentFrame() {
 }
 
 function startSceneMatch() {
+  stadiumAudio.stop();
   replayPanel?.dispose();
   for (const player of stage.runtime.players) {
     stage.scene.remove(player.model);
@@ -112,22 +115,35 @@ function describePlayer(player) {
 }
 
 function paint(frame) {
-  if (!canPaintLiveScene()) return;
+  if (!canPaintLiveScene()) { stadiumAudio.stop(); return; }
   try {
     if (match !== M) startSceneMatch();
     if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
-    if (skipSceneDrawing(frame)) return;
+    if (skipSceneDrawing(frame)) { stadiumAudio.stop(); return; }
     refocusAfterSkippedScene();
     actors.apply(frame);
     ballView.apply(frame);
     offsideLine.paint(frame);
-    animateSimulationCrowd(stage.stadium, frame, M.userHome);
+    updateStadium(frame);
     paintSceneGeometry(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
     pad.draw(frame,stage.camera);
     replayPanel.record(frame, { paused: M.pause || M.finished, automatic: automaticReplayAllowed(frame) });
   } catch (error) { fail(error); }
+}
+
+function stadiumShowClock() {
+  return M.pause || M.finished ? undefined : performance.now() / 1000;
+}
+
+function updateStadium(frame) {
+  const score = [M.hg, M.ag];
+  const showClock = stadiumShowClock();
+  const response = animateCareerCrowd(stage.stadium, frame, { userHome: M.userHome, score, showClock });
+  const playing = !M.pause && !M.finished && !M.skipExperimental && M.speed <= 1
+    && (frame.phase === 'playing' || frame.phase === 'goal' || frame.phase === 'restart' || frame.phase === 'kickoff' || !frame.phase);
+  stadiumAudio.observe(frame, { response, playing, userHome: M.userHome, score });
 }
 
 function automaticReplayAllowed(frame) {
@@ -233,7 +249,7 @@ function setFullscreen(value) {
 }
 
 function leaveFullscreen() { if (fullscreen) setFullscreen(false); }
-function fail(error) { failed = true; leaveFullscreen(); fallbackSimulationView(error); }
+function fail(error) { stadiumAudio.stop(); failed = true; leaveFullscreen(); fallbackSimulationView(error); }
 
 function selectCamera(mode) {
   cameraMode = mode;
@@ -273,7 +289,7 @@ function easePausedCamera() {
 }
 
 function handleSceneControl(button) {
-  if (button.hasAttribute('data-scene-replay')) replayPanel.start(M.pause || M.finished);
+  if (button.hasAttribute('data-scene-replay')) { stadiumAudio.stop(); replayPanel.start(M.pause || M.finished); }
   else if (button.hasAttribute('data-scene-pause')) { if (M.pause) resumeLive(); else pauseLive(); }
   else if (button.hasAttribute('data-scene-intervene')) { leaveFullscreen(); pauseLive(); }
   else if (button.hasAttribute('data-scene-flat')) { M.fieldView = '2d'; leaveFullscreen(); changed(); }
@@ -284,6 +300,7 @@ canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); f
 document.addEventListener('keydown', event => { if (event.key === 'Escape') leaveFullscreen(); });
 globalThis.addEventListener('resize', paintCurrentFrame);
 function detach() {
+  stadiumAudio.stop();
   if (replayPanel?.active) replayPanel.stop();
   if (M?.experimental && (M.fieldView !== '3d' || M.activeTab !== 'pitch')) sceneWasSkipped = true;
   if (!fullscreen) surface.remove();

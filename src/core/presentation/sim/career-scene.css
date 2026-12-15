@@ -51,3 +51,8 @@ html.sim-scene-lock,html.sim-scene-lock body{overflow:hidden!important;overscrol
 @media(max-width:520px){.sim-scene-full .sim-scene-cameras{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}.sim-scene-full .career3d-radar{bottom:154px}}
 [data-sim-replaying=true] .sim-scene-player,[data-sim-replaying=true] .sim-scene-direction{visibility:hidden}
 [data-sim-replaying=true] .sim-scene-tools,[data-sim-replaying=true] .career3d-radar{visibility:hidden}
+
+.sim-scene-actions{display:flex;align-items:center;gap:4px}
+.sim-scene-tools [data-scene-audio]{font-size:12px;font-weight:700;padding-inline:8px;white-space:nowrap}
+.sim-scene-tools [data-scene-audio][aria-pressed=true]{background:#f3d35c;color:#10251a;border-color:#f3d35c}
+@media(max-width:370px){.sim-scene-tools [data-scene-audio]{font-size:11px;padding-inline:4px}}

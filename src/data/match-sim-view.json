@@ -156,5 +156,47 @@
       "maximumLookLift": 1.2,
       "lookLift": 0.45
     }
+  },
+  "stadiumAudio": {
+    "missMarginMetres": 2.1,
+    "shotHistorySeconds": 2.4,
+    "saveDifficulty": 0.75,
+    "chasePenalty": 0.115,
+    "homeLeadMood": 0.57,
+    "homeLeadSurge": 0.62,
+    "homeTrailPenalty": 0.08,
+    "leaderLift": 0.10,
+    "tenseLift": 0.14,
+    "noiseFloor": 0.07,
+    "pressureCeiling": 0.84,
+    "maxFrameGap": 0.55,
+    "bedVolume": 0.30,
+    "smoothSeconds": 0.24,
+    "fadeSeconds": 0.065,
+    "maxVoices": 5,
+    "variation": [0.965, 1.024, 1.0, 1.042, 0.981],
+    "volume": {"goal":1.0,"miss":0.78,"post":0.91,"save":1.0,"shot":0.78},
+    "beds": {
+      "score": {"tied":"bed","trailing":"bedDistant","leading":"bedPressure"},
+      "crossfadeSeconds": 0.85,
+      "awayOffset": 0.37
+    },
+    "accents": {
+      "normal": ["standMurmur", "standRhythm"],
+      "pressure": "standPressure",
+      "volume": {"standMurmur":0.46,"standRhythm":0.44,"standPressure":0.55},
+      "quietThreshold": 0.18,
+      "pressureThreshold": 0.43,
+      "firstSeconds": 8,
+      "gaps": [13, 16, 11, 18],
+      "awayGain": 0.72
+    },
+    "homePan": -0.08,
+    "awayPan": 0.57,
+    "awayGoalGain": 0.60,
+    "awayGoalSeconds": 3.0,
+    "lateGoalSeconds": 4500,
+    "goalShortSeconds": 3.5,
+    "goalLongSeconds": 4.9
   }
 }
