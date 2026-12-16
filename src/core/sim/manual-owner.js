@@ -27,7 +27,7 @@ export function prepareManualOwner(simulation, owner, control) {
   owner.role = 'holder';
   owner.motionMode = 'dribble';
   owner.gait = manualGait(control, settings);
-  owner.target = recovering ? { ...ball.position } : target;
+  owner.target = recovering && !(control.career && stick.strength) ? { ...ball.position } : target;
 }
 
 function carryDirection(owner,control) {
@@ -102,7 +102,7 @@ export function steerManualPlayer(simulation, control) {
   const action = control.action;
   if (control.defend && defendBall(simulation, player, { victim:players.get(carrier), action })) return;
   const { stick } = control, reach = SANTRA_DATA.stick.reach * stick.strength;
-  player.motionMode = null;
+  player.motionMode = 'manualSteering';
   player.gait = control.run ? 'sprint' : 'run';
   player.target = { x: player.position.x + reach * stick.x, y: player.position.y + reach * stick.y };
 }

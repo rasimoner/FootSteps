@@ -12,23 +12,24 @@ export function simulationWorldHeading(heading) { return Math.PI / 2 - heading; 
 export function sampleSimulationScene(playback, options = {}) {
   const current = playback.frame, previous = playback.previousFrame ?? current;
   const span = current.physicsTime - previous.physicsTime;
-  const alpha = options.immediate || span <= 0 ? 1 : Math.min(1, Math.max(0, playback.accumulatorSeconds / span));
+  const cut = previous.phase === 'goal' && current.phase !== 'goal' && current.teamsRelocated === true;
+  const alpha = options.immediate || cut || span <= 0 ? 1 : Math.min(1, Math.max(0, playback.accumulatorSeconds / span));
   const before = new Map(previous.players.map(player => [player.id, player]));
   return { tick: current.tick, half: current.half, phase: current.phase, teamsRelocated: current.teamsRelocated, alpha,
     physicsTime: interpolateSceneValue(previous.physicsTime, current.physicsTime, alpha), matchTime: current.matchTime,
-    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, carrying: player.id === current.ball.ownerId })),
+    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, carrying: player.id === current.ball.ownerId })),
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
 
 // No player runs this far between two frames, so a jump this large is a relocation and must not be drawn as a slide.
 function isRelocation(from, to) { return Math.hypot(to.x - from.x, to.y - from.y) > SIM_VIEW_DATA.relocationMetres; }
 
-function scenePlayer(player, previous = player, { alpha, carrying }) {
+function scenePlayer(player, previous = player, { alpha, cut, carrying }) {
   const turn = Math.atan2(Math.sin(player.heading - previous.heading), Math.cos(player.heading - previous.heading));
   const observed = alpha < 1 ? previous : player;
   const velocity = interpolateScenePoint(previous.velocity, player.velocity, alpha);
   const heading = previous.heading + turn * alpha;
-  return { ...player, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
+  return { ...player, relocated: cut, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
     position: simulationWorldPoint(isRelocation(previous.position, player.position) ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
     velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(carrying ? carrierBodyHeading(heading, velocity) : heading) };
 }

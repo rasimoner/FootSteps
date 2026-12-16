@@ -102,7 +102,8 @@ function actorPoseKey(sample, frame) {
 }
 
 function sampleActorVelocity(actor, sample, seconds) {
-  if (!actor.sceneSampled || actor.sceneCelebrationAction !== sample.celebration?.action) actor.vel.copy(sample.velocity);
+  if (sample.relocated) actor.vel.set(0, 0, 0);
+  else if (!actor.sceneSampled || actor.sceneCelebrationAction !== sample.celebration?.action) actor.vel.copy(sample.velocity);
   else if (seconds > SIM_VIEW_DATA.pose.minimumStepSeconds) {
     actor.vel.set((sample.position.x - actor.pos.x) / seconds, 0, (sample.position.z - actor.pos.z) / seconds);
   }

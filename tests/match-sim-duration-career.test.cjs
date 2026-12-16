@@ -69,7 +69,7 @@ test('invalid loaded settings recover to seven minutes without changing an activ
 
 test('full-time players receive 90 career minutes; a player entering at 60 minutes receives 30', () => {
   const game = career(3);
-  game.run('advanceExperimentalSeconds(90);startSecondHalf();while(M.simulation.match.phase==="half")advanceExperimentalSeconds(.1);advanceExperimentalSeconds(30)');
+  game.run('advanceExperimentalSeconds(90);startSecondHalf();while(M.matchElapsedSeconds<3600)advanceExperimentalSeconds(.1)');
   assert.equal(game.run('M.matchElapsedSeconds'), 3600);
   game.run('M.simulation.referee.stoppage={kind:"test"};queueExperimentalSubstitution({outId:M.active.at(-1),inId:eligibleSubstitutes()[0].id});M.simulation.referee.stoppage=null');
   const incoming = game.run('M.active.at(-1)');

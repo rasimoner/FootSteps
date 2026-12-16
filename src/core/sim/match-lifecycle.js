@@ -6,7 +6,7 @@ import { acquireSimulationBall } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { integrateSimPlayer } from './player-movement.js';
 import { pointDistance } from './geometry.js';
-import { usesNaturalMatchClock } from './simulation-clock.js';
+import { isPostGoalKickoff, usesNaturalMatchClock } from './simulation-clock.js';
 
 import { manualRestartPass } from './manual-strike.js';
 
@@ -21,10 +21,23 @@ export function prepareSimulationMatch(simulation, control) {
   if (matchClockStopped(simulation)) return true;
   if (!match.enabled && match.phase !== 'goal') return false;
   if (match.phase === 'playing') return false;
+  if (match.phase === 'goal' && usesNaturalMatchClock(simulation)) return prepareCareerGoalRestart(simulation);
   prepareKickoffPlayers(simulation);
   for (const team of simulation.teams) for (const player of team.players) { recoverSimulationDefender(simulation, player); integrateSimPlayer(player); }
   acceptKickoffInput(match.restart, control);
   if (kickoffReady(simulation)) stageKickoff(simulation, control);
+  return true;
+}
+
+function prepareCareerGoalRestart(simulation) {
+  const elapsed = (simulation.tick - simulation.match.phaseSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
+  if (elapsed < MATCH_SIM_DATA.match.goalPauseSeconds) {
+    simulation.match.restart ??= kickoffParticipants(simulation);
+    return true;
+  }
+  relocateTeamsToKickoff(simulation);
+  simulation.match.phase = 'kickoff';
+  simulation.match.phaseSinceTick = simulation.tick;
   return true;
 }
 
@@ -115,6 +128,7 @@ function kickoffTarget(simulation, team, player) {
 }
 
 function kickoffReady(simulation) {
+  if (isPostGoalKickoff(simulation)) return postGoalKickoffReady(simulation);
   if (simulation.match.phase === 'kickoff' && simulation.match.restart.input) return kickoffPairSettled(simulation);
   const settings = MATCH_SIM_DATA.match, match = simulation.match;
   const pause = match.phase === 'goal' ? settings.goalPauseSeconds : match.phase === 'half' ? settings.halfPauseSeconds : settings.kickoffMinimumSeconds;
@@ -125,6 +139,11 @@ function kickoffReady(simulation) {
     const outsideCircle = team.id === match.kickoffTeamId || Math.hypot(player.position.x, player.position.y) >= MATCH_SIM_DATA.pitch.centerCircleRadius;
     return distance <= Math.min(settings.kickoffPositionTolerance, MATCH_SIM_DATA.ball.controlRadius) && ownHalf && outsideCircle;
   }));
+}
+
+function postGoalKickoffReady(simulation) {
+  const elapsed = (simulation.tick - simulation.match.phaseSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
+  return elapsed >= MATCH_SIM_DATA.match.kickoffMinimumSeconds && kickoffPairSettled(simulation);
 }
 
 function acceptKickoffInput(restart, control) {

@@ -1,6 +1,6 @@
 import { steerManualPlayer } from './manual-owner.js';
 import { finishSimulationKeeperRush } from './keeper-rushing.js';
-import { advanceSimulationClock } from './simulation-clock.js';
+import { advanceSimulationClock, isNaturalGoalBreak } from './simulation-clock.js';
 import { applySimulationCommands } from './substitutions.js';
 import { consumeSimulationFitness } from './player-workload.js';
 import { prepareSimulationMatch } from './match-lifecycle.js';
@@ -100,7 +100,8 @@ function prepareLiveSimulationStep(simulation, replayBall, control) {
   applySimulationCommands(simulation);
   simulation.liveBall = true;
   const preparingHalf = simulation.match.phase === 'half';
+  const goalBreak = isNaturalGoalBreak(simulation);
   const prepared = prepareSimulationMatch(simulation, control) || preparePositionedSimulationRestart(simulation, control);
-  if (prepared && (!preparingHalf || !simulation.clock.pauseHalfPreparation)) consumeSimulationFitness(simulation);
+  if (prepared && !goalBreak && (!preparingHalf || !simulation.clock.pauseHalfPreparation)) consumeSimulationFitness(simulation);
   return prepared;
 }

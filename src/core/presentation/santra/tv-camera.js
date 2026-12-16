@@ -16,16 +16,48 @@ export function followBall(camera, lens, frame) {
   const ahead = small ? 1.6 : 6.6 - 3 * smoothstep(Math.abs(ball.z), 18, 33);
   const attack = cameraDirection(lens, frame);
   const x = clamp(ball.x + lead + attack * ahead, lens.full ? -49.8 : 2, 49.8);
-  const z = lerp(ball.z * .86 - 1.32, ball.z + clamp(velocity.z * .12, -1.6, 1.6), edge);
+  const normalZ = lerp(ball.z * .86 - 1.32, ball.z + clamp(velocity.z * .12, -1.6, 1.6), edge);
+  const touchline = nearTouchlineWeight(camera.aspect, ball.z);
+  const z = restrainedFocus(normalZ, touchline);
   const weight = frame.tick === 0 || frame.physicsTime < lens.time ? 1 : 1 - Math.exp(-settings.response * Math.max(0, frame.physicsTime - lens.time));
   lens.time = frame.physicsTime;
   lens.x = lerp(lens.x, x, weight);
   lens.z = lerp(lens.z, z, weight);
-  const offset = small ? 3.25 : lerp(10.7, 16.3, clamp((lens.x - 29) / 17, 0, 1));
-  const elevation = (small ? 18.5 : 11.85) + Math.max(0, lens.z - 8) * .15;
+  placeCamera(camera, lens, touchline);
+}
+
+function nearTouchlineWeight(aspect, ballDepth) {
+  if (aspect >= settings.portrait) return 0;
+  const { blendStart, blendEnd } = settings.portraitTouchline;
+  return smoothstep(ballDepth, blendStart, blendEnd);
+}
+
+function restrainedFocus(z, touchline) {
+  return lerp(z, Math.min(z, settings.portraitTouchline.focusLimit), touchline);
+}
+
+function placeCamera(camera, lens, touchline) {
+  const z = restrainedFocus(lens.z, touchline);
+  const { height, distance, fov } = blendFraming(camera.aspect, z, touchline);
+  const offset = camera.aspect < settings.portrait ? 3.25 : lerp(10.7, 16.3, clamp((lens.x - 29) / 17, 0, 1));
   const pan = lens.full ? clamp(lens.x / 32, -1, 1) : 1;
-  camera.position.set(lens.x - pan * offset, elevation, lens.z + (small ? 37.5 : 28.25));
-  camera.fov = small ? clamp(39 / v, 44, 61) : clamp(35.5 * 1.74 / v, 30.6, 39.5);
-  camera.lookAt(lens.x, 1.03, lens.z);
+  camera.position.set(lens.x - pan * offset, height, z + distance);
+  camera.fov = fov;
+  camera.lookAt(lens.x, 1.03, z);
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+}
+
+function blendFraming(aspect, z, touchline) {
+  const normal = broadcastFraming(aspect, z), close = settings.portraitTouchline;
+  return { height: lerp(normal.height, close.height, touchline), distance: lerp(normal.distance, close.distance, touchline),
+    fov: lerp(normal.fov, close.fov, touchline) };
+}
+
+function broadcastFraming(aspect, z) {
+  const portrait = aspect < settings.portrait;
+  return {
+    height: (portrait ? 18.5 : 11.85) + Math.max(0, z - 8) * .15,
+    distance: portrait ? 37.5 : 28.25,
+    fov: portrait ? clamp(39 / aspect, 44, 61) : clamp(35.5 * 1.74 / aspect, 30.6, 39.5),
+  };
 }

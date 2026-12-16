@@ -1,0 +1,125 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadGame } = require('./support/game.cjs');
+const { loadScene } = require('./support/simulation-scene.cjs');
+
+function career() {
+  const game = loadGame({ quiet: true });
+  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch()');
+  return game;
+}
+
+test('a career goal keeps the clock still and resumes with the kickoff shape ready', () => {
+  const { api } = career(), sim = api.M.simulation;
+  const time = sim.matchTime;
+  Object.assign(sim.match, { phase: 'goal', phaseSinceTick: sim.tick, kickoffTeamId: 'opponent' });
+  for (const player of sim.teams.flatMap(team => team.players)) player.position = { x: 22, y: 18 };
+  const ticks = Math.ceil(api.MATCH_SIM_DATA.match.goalPauseSeconds / api.MATCH_SIM_DATA.clock.stepSeconds);
+  for (let index = 0; index < ticks; index++) api.stepSimulation(sim);
+  assert.equal(sim.matchTime, time);
+  assert.equal(sim.match.phase, 'kickoff');
+  assert.ok(sim.teams.flatMap(team => team.players).every(player =>
+    player.position.x === player.target.x && player.position.y === player.target.y));
+  const readyTick = sim.tick;
+  const waitTicks = Math.round(1 / api.MATCH_SIM_DATA.clock.stepSeconds);
+  for (let index = 1; index < waitTicks; index++) {
+    api.stepSimulation(sim);
+    assert.equal(sim.match.phase, 'kickoff');
+    assert.equal(sim.matchTime, time);
+  }
+  api.stepSimulation(sim);
+  assert.equal(sim.match.phase, 'playing');
+  assert.equal(sim.matchTime, time);
+  assert.equal(sim.events.find(event => event.type === 'kickoff').tick - readyTick, waitTicks);
+});
+
+test('a held direction keeps the selected defender while a loose ball is rolling', () => {
+  const { api } = career(), sim = api.M.simulation;
+  const session = api.careerControl(api.M);
+  const defender = session.team.players.find(player => player.slot === 'ST');
+  const next = session.team.players.find(player => player !== defender && player.slot !== 'GK');
+  sim.match.phase = 'playing';
+  for (const player of sim.teams.flatMap(team => team.players)) player.position = { x: -28, y: -18 };
+  Object.assign(defender, { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, heading: Math.PI });
+  next.position = { x: 0, y: 9 };
+  Object.assign(sim.ball, { teamId: 'opponent', ownerId: null, position: { x: 0, y: 12 }, velocity: { x: 0, y: 4 } });
+  Object.assign(session, { manual: true, defending: true, selectedId: defender.id, switchAt: 0 });
+  api.stepDerby(session, { x: 1, y: 0 });
+  assert.equal(sim.ball.ownerId, null);
+  assert.ok(sim.ball.position.y > 12);
+  assert.equal(session.selectedId, defender.id);
+  assert.ok(defender.velocity.x > 0, 'stick responds without waiting for the body to turn');
+  assert.ok(Math.abs(defender.velocity.y) < 1e-8);
+  api.stepDerby(session, { x: 1, y: 0, action: 'switch' });
+  assert.equal(session.selectedId, next.id, 'explicit switch still has priority');
+});
+
+test('portrait corner frame keeps the near corner visible without aiming at the bare outer turf', async () => {
+  const { followBall } = await loadScene();
+  const { PerspectiveCamera, Vector3 } = await import('three');
+  for (const end of [-1, 1]) for (const z of [25, 28, 31, 34]) {
+    const camera = new PerspectiveCamera(46, 390 / 650, .1, 400);
+    const ball = { position: new Vector3((z === 34 ? 52.5 : 46) * end, .11, z), velocity: new Vector3(0, 0, -2), restart: null };
+    const lens = { full: true, time: Infinity, x: 0, z: 0 };
+    followBall(camera, lens, { ball, players: [], tick: 5, physicsTime: 1 });
+    const flag = ball.position.clone().project(camera);
+    assert.ok(Math.abs(flag.x) < .9 && Math.abs(flag.y) < .9);
+    const eye = camera.position;
+    for (const x of [-1, 0, 1]) {
+      const ray = new Vector3(x, -1, .5).unproject(camera).sub(eye);
+      assert.ok(eye.z - eye.y * ray.z / ray.y < 40, `flat apron enters frame at z=${z}, end=${end}`);
+    }
+  }
+});
+
+test('after the goal the match still waits for a manual kickoff when our side restarts', () => {
+  const { api } = career(), sim = api.M.simulation, session = api.careerControl(api.M);
+  Object.assign(sim.match, { phase: 'goal', phaseSinceTick: sim.tick, kickoffTeamId: 'user' });
+  Object.assign(session, { manual: true, defending: true });
+  const ticks = Math.ceil(api.MATCH_SIM_DATA.match.goalPauseSeconds / api.MATCH_SIM_DATA.clock.stepSeconds);
+  for (let index = 0; index < ticks; index++) api.stepDerby(session, {});
+  assert.equal(sim.match.phase, 'kickoff');
+  assert.equal(session.waiting, null);
+  const time = sim.matchTime;
+  api.stepDerby(session, { action: 'pass', power: .18 });
+  assert.equal(sim.ball.flight, null);
+  const ticksToWait = Math.round(1 / api.MATCH_SIM_DATA.clock.stepSeconds);
+  for (let index = 1; index < ticksToWait; index++) api.stepDerby(session, {});
+  assert.equal(session.waiting, 'kickoff');
+  api.stepDerby(session, {});
+  assert.equal(sim.matchTime, time);
+  api.stepDerby(session, { action: 'pass', power: .18 });
+  assert.ok(sim.ball.flight);
+  assert.equal(sim.match.phase, 'playing');
+});
+
+test('the goal caption is not carried into the resumed live play', async () => {
+  const { simulationSceneCaption } = await loadScene();
+  const frame = { contacts: [{ type: 'goal', time: 1 }], physicsTime: 1.5 };
+  assert.equal(simulationSceneCaption({ ...frame, phase: 'goal' }).text, 'GOOOL!');
+  assert.equal(simulationSceneCaption({ ...frame, phase: 'playing' }).text, '');
+});
+
+test('career stick angle still wins while repositioning for the previous dribble touch', () => {
+  const { api } = career(), sim = api.M.simulation, session = api.careerControl(api.M);
+  const player = session.team.players.find(candidate => candidate.slot === 'ST');
+  Object.assign(player, { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, heading: 0 });
+  api.placeSimulationBall(sim, { teamId: 'user', position: { x: 0, y: 6 }, velocity: { x: 0, y: 4 } });
+  api.startCarry(sim, player);
+  Object.assign(session, { manual: true, selectedId: player.id });
+  api.stepDerby(session, { x: 1, y: 0 });
+  assert.ok(player.target.x > 0);
+  assert.equal(player.target.y, player.position.y);
+});
+
+test('the first frame after a goal cuts directly to the exact kickoff positions', () => {
+  const game = loadGame({ quiet: true });
+  const player = (x, velocity) => ({ id: 'p', heading: 0, position: { x, y: 0 }, velocity: { x: velocity, y: 0 } });
+  const ball = { position: { x: 0, y: 0 }, height: 0, velocity: { x: 0, y: 0 } };
+  const before = { tick: 50, half: 1, phase: 'goal', physicsTime: 5, matchTime: 60, players: [player(4, 2)], ball, contacts: [] };
+  const after = { ...before, tick: 51, phase: 'playing', teamsRelocated: true, physicsTime: 5.1, players: [player(3, 0)] };
+  const frame = game.api.sampleSimulationScene({ previousFrame: before, frame: after, accumulatorSeconds: 0 });
+  assert.equal(frame.players[0].position.x, 3);
+  assert.equal(frame.players[0].velocity.x, 0);
+  assert.equal(frame.players[0].relocated, true);
+});

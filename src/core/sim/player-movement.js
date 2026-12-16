@@ -64,9 +64,10 @@ function desiredPlayerVelocity(player) {
   const arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - movement.arrivalRadius));
   const desiredSpeed = min(player.limits.maxSpeed * movement.gaits[player.gait] * playerMotionSpeedRatio(player), arrivalSpeed);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.
-  const alignment = jockey ? 1 : max(0, cos(player.heading - targetHeading));
+  const directSteering = jockey || player.motionMode === 'manualSteering';
+  const alignment = directSteering ? 1 : max(0, cos(player.heading - targetHeading));
   const speed = desiredSpeed * alignment;
-  const travelHeading = jockey ? targetHeading : player.heading;
+  const travelHeading = directSteering ? targetHeading : player.heading;
   return { x: cos(travelHeading) * speed, y: sin(travelHeading) * speed };
 }
 

@@ -58,11 +58,18 @@ function selectPossessor(game) {
 function updateSelection(game, input) {
   const previous = game.selectedId;
   const defend = selectPossessor(game);
-  if (defend) chooseDefender(game, input.action === 'switch');
+  chooseDefenderWhenNeeded(game, input, defend);
   game.defending = defend;
   if (defend || !keepPending(game,previous)) game.pending = null;
   if (defend || game.simulation.ball.restart || game.simulation.match.phase !== 'playing') game.runner = null;
   if (game.runner && (game.simulation.time >= game.runner.until || game.simulation.ball.ownerId === game.runner.id)) game.runner = null;
+}
+
+function chooseDefenderWhenNeeded(game, input, defend) {
+  if (!defend) return;
+  const change = input.action === 'switch';
+  const steering = game.separateTackles && santraDirection(input).strength > 0;
+  if (!steering || change) chooseDefender(game, change);
 }
 
 // A save or a deflection need not be a change of possession.
@@ -154,7 +161,7 @@ function crossCommand(game,base,request) {
 }
 
 function command(game, input) {
-  const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, burst: input.burst, derby: true, runner: game.runner };
+  const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, burst: input.burst, derby: true, career: game.separateTackles, runner: game.runner };
   if (derbyInputPhase(game) === 'throwIn') {
     const playerId = game.simulation.ball.restart.takerId;
     return { ...base, playerId, restart: input.action === 'pass' ? input : null };
@@ -224,7 +231,8 @@ export function careerDriver(match) {
     return;
   }
   return () => {
-    updateSelection(session,{});
-    stepDerby(session,session.read());
+    const input = session.read();
+    updateSelection(session, { x: input.x, y: input.y });
+    stepDerby(session,input);
   };
 }
