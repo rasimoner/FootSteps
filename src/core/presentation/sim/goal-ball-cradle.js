@@ -54,6 +54,15 @@ export function alignRenderedGoalPalms(actor, centre, weight) {
   }
 }
 
+export function aimRenderedRightPalm(actor, target, weight) {
+  if (!actor.syncBody) return;
+  const { upper, lower } = RIG.arms[1];
+  const bones = actor.body.skeleton.bones;
+  const tip = new Vector3(0, -pose.renderedPalmMetres, 0);
+  const outer = new Vector3(-Math.cos(actor.heading), 0, Math.sin(actor.heading));
+  aimSupportArm([bones[upper], bones[lower]], { target, tip, outer, strength: weight });
+}
+
 function aimSupportArm([arm, forearm], { target, tip, outer, strength }) {
   const shoulder = arm.getWorldPosition(new Vector3()), wrist = forearm.localToWorld(tip.clone());
   const delta = wrist.lerp(target, strength).sub(shoulder);

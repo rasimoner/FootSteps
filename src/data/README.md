@@ -117,3 +117,7 @@ Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları.
 ## santra-demo.json (`SANTRA_DEMO`)
 
 Yalnız bağımsız denemelerin başlangıç düzenleri, forma renkleri, örnek oyuncuları, süreleri ve taktikleri. Kariyer maçının kullandığı oyuncular ve takımlar aktif kayıttan gelir.
+
+## transfer-signing-audio.json
+
+İmza kâğıdı ve yıldız töreni deklanşörlerinin sentetik ses dokusu, kısa zamanlaması ve ses düzeyi. Maç ve tribün seslerinden bağımsızdır.

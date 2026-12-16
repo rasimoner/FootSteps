@@ -6,6 +6,8 @@ import { matchSeed, orderKey } from './match-support.js';
 import { commandSimulationInstruction } from '../sim/team-commands.js';
 import { userSquad } from './user-team.js';
 import { createSimulationPlayback } from '../match/continuous-playback.js';
+import { refreshPlaybackFrame } from '../match/playback-frames.js';
+import { relocateTeamsToKickoff } from '../sim/match-lifecycle.js';
 import { matchDurationSeconds } from '../match/duration-setting.js';
 
 export function initializeExperimentalMatch() {
@@ -20,6 +22,14 @@ export function initializeExperimentalMatch() {
     userHome: M.userHome, user: { players: own, tactics: M }, opponent: { players: opponent } });
   for (const player of own) commandSimulationInstruction(M.simulation, { teamId: 'user', playerId: player.id, key: orderKey(player) });
   M.simulationPlayback = createSimulationPlayback(M.simulation);
+}
+
+export function prepareExperimentalOpening(match) {
+  const simulation = match.simulation;
+  if (simulation.tick !== 0 || simulation.match.phase !== 'kickoff') return false;
+  relocateTeamsToKickoff(simulation);
+  refreshPlaybackFrame(match.simulationPlayback, simulation);
+  return true;
 }
 
 function oppositeLineupPosition(id) {

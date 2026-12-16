@@ -46,7 +46,7 @@ export function createSimulationStage(canvas, loaded) {
   const { ball, shadow } = createMatchBall({ ramp: stadium.toonRamp, noOutline: stadium.noOutline });
   scene.add(ball, shadow);
   const outline = new OutlineEffect(renderer, { defaultThickness: settings.outlineThickness, defaultColor: [0.05, 0.06, 0.08] });
-  return { scene, camera, renderer, stadium, runtime, ball, shadow, outline };
+  return { scene, camera, renderer, stadium, runtime, ball, shadow, outline, openingRig: loaded.rig };
 }
 
 function simulationNumberTexture(number, kit) {

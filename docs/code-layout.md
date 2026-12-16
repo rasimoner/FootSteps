@@ -334,3 +334,7 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 `goal-celebration.js` yalnızca 3D sunum için ayrı sahne örneği üretir. Normal golde kısa sevinç ve yakındaki takım arkadaşı, farkı azaltan golde fileden topu alıp santraya yönelme, 85. dakikadan itibaren öne geçiren golde diz kayması ve yaklaşan takım arkadaşları gösterilir. Skor ve zaman gol olayından okunur; bu sahnenin hareketleri maç motoruna veya kariyer kaydına yazılmaz.
 
 Diz kayması golün atıldığı uçtaki köşe bayrağına doğru ayrı bir çekimde biter. Normal golde kareye giren oyuncu golü atan takımın kadrosundan seçilir. Topu alma sahnesinde top iki avucun üzerinde gövdenin önünde taşınır, dirsekler çaprazlanmaz ve dönüşte adımlar çime oturur; sunumdaki top tutuşu motorun top sahipliğini değiştirmez.
+
+Kariyer 3D maçının başında `match-intro-player.js` tünelden çıkışı, ilk 11'leri ve santra planını oynatır. Derbi ve final çekimlerinde stadyuma gelen taraftarlar ayrı bir sahnede, maçtaki oyuncu iskeleti ve yürüyüş klibiyle canlandırılır; kaptanlar sahada tokalaşır. Sunum geçici kamera, model ve arayüz değişikliklerinden oluşur; simülasyon açılış süresini maç saatine eklemez. Aynı maçta açılış ikinci kez oynatılmaz. Atla tuşu doğrudan mevcut maç akışına döner.
+
+İmza töreninin kısa sesleri `transfer-signing-audio.js` tarafından kullanıcı dokunuşuyla çalınır. Karedeki değişiklikler sesleri yeniden başlatmaz.

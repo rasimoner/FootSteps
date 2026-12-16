@@ -59,7 +59,7 @@ export function dressCareerPlayer(player, canvas) {
 
 const offset = new Vector3(), inverse = new Quaternion();
 
-function syncCareerPose(player) {
+export function syncCareerPose(player) {
   const bones = player.body.skeleton.bones, source = player.bones;
   transferFootballerPose(bones, source);
   // Match the planted leg chain in hip space despite the shorter Santra pelvis.
