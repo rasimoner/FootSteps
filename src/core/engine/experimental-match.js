@@ -68,7 +68,7 @@ export function synchronizeExperimentalMatch(input = {}) {
   M.simulationDisplayFrame = view.frame;
   M.simulationPlayback.mode = view.mode ?? M.simulationPlayback.mode;
   synchronizeExperimentalTeamStats(view);
-  projectVisiblePlayers(view, input.forcePlayers || revision !== M.simulationImportantRevision || M.pause);
+  projectVisiblePlayers(view, input.forcePlayers || view.frame.phase === 'ended' || revision !== M.simulationImportantRevision || M.pause);
   synchronizeExperimentalPositions(view);
   if (M.simulation.match.phase === 'ended' && M.matchElapsedSeconds >= MATCH_SIM_DATA.match.fullSeconds) finalizeMatch();
 }

@@ -11,8 +11,9 @@ function fixture(durationSeconds) {
 for (const seconds of [180, 300, 420, 600]) {
   test(`${seconds}s duration derives exact 45:00 and 90:00 from physical ticks`, () => {
     const { api, simulation } = fixture(seconds);
-    for (let tick = 0; tick < seconds * 5; tick++) api.stepSimulation(simulation);
-    assert.equal(simulation.physicsTime, seconds / 2);
+    while (simulation.match.half === 1) api.stepSimulation(simulation);
+    assert.equal(simulation.tick - simulation.clock.stoppedTicks, seconds * 5);
+    assert.equal(simulation.physicsTime, (simulation.clock.stoppedTicks + seconds * 5) * .1);
     assert.equal(simulation.matchTime, 2700);
     assert.equal(simulation.match.half, 2);
     assert.equal(simulation.events.find(event => event.type === 'half').matchTime, 2700);

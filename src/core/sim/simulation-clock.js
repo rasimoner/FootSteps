@@ -37,13 +37,27 @@ export function advanceSimulationClock(simulation) {
   simulation.tick++;
   simulation.time = simulation.tick * MATCH_SIM_DATA.clock.stepSeconds;
   simulation.physicsTime = simulation.time;
-  if (simulation.match.phase === 'half' && simulation.clock.pauseHalfPreparation) simulation.clock.stoppedTicks++;
+  if (stopsMatchClock(simulation)) simulation.clock.stoppedTicks++;
   // Integer ticks are the source of both clocks; the repeating 7-minute ratio never accumulates.
   simulation.matchTime = Math.min(MATCH_SIM_DATA.match.fullSeconds,
     (simulation.tick - simulation.clock.stoppedTicks) * MATCH_SIM_DATA.match.fullSeconds / simulation.clock.totalTicks);
   const activity = simulation.match.phase !== 'playing' ? 'kickoff'
     : simulation.ball.restart || simulation.referee.stoppage ? 'restart' : 'playing';
   simulation.clock.activityTicks[activity]++;
+}
+
+function stopsMatchClock(simulation) {
+  const phase = simulation.match.phase;
+  return isNaturalGoalBreak(simulation) || phase === 'half' && simulation.clock.pauseHalfPreparation;
+}
+
+export function isPostGoalKickoff(simulation) {
+  const { phase, phaseSinceTick } = simulation.match;
+  return phase === 'kickoff' && phaseSinceTick > 0 && usesNaturalMatchClock(simulation);
+}
+
+export function isNaturalGoalBreak(simulation) {
+  return simulation.match.phase === 'goal' && usesNaturalMatchClock(simulation) || isPostGoalKickoff(simulation);
 }
 
 export function restoreSimulationClock(simulation) {

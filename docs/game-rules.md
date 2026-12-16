@@ -124,3 +124,9 @@ Kaleciden veya savunmadan dönen şutta ikinci Şut isteği en çok 1,2 saniye s
 Taçta iki takım da saha oyuncusu seçer. Derbide atıcı çizgide durmaya hazırsa, top yerinde ve hareketsizse, rakipler en az iki metre uzaktaysa diğer oyuncular beklenmez. Atıcı çizgiye giderken bırakılan ilk At komutunun yönü ve gücü saklanır. Atış baş üstü hareketiyle bir kez yapılır.
 
 Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, basılı tutma süresi gücü belirler. Santra, aut, korner ve endirekt vuruşta PAS, taçta AT, penaltıda ŞUT, doğrudan serbest vuruşta PAS veya ŞUT kullanılır. Yönsüz santrada yakındaki takım arkadaşı hedeflenir. Fenerbahçe'nin kararları ve Menajer modundaki vuruşlar motora aittir.
+
+### Gol sonrası dönüş ve elle savunma
+
+- Süresi seçilen maçlarda gol sevinci ve tekrar, maç saatinden süre yemez. Sunum bitince oyuncular santra düzeninde hazırdır; saha boyunca koşmaları beklenmez. Yerleşim göründükten sonra santra vuruşundan önce maç saati durarak bir saniye beklenir. Referans laboratuvar maçları eski akışı korur.
+- Kariyerin 3D Oyuncu modunda yön tuşu veya joystick basılıyken savunmacı otomatik değişmez. Değiştir komutu önceliklidir; manuel koşunun yönü, gövdenin dönüş animasyonunu beklemez. Saha sınırı ve hızlanma kuralları değişmez.
+- Dikey yayın kamerası, top yakın taç çizgisine yaklaştığında açık oyunda da kadrajı sahaya çeker; saha dışındaki boş zemini kadrajın önüne almaz.
