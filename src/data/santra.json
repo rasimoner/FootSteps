@@ -3,6 +3,10 @@
   "pass":{"range":28,"ideal":11,"minimum":2,"directionWeight":26,"distanceWeight":0.65,"sideWeight":0.24,"progressWeight":0.67,"lead":0.34,"bufferSeconds":1.2},
   "camera":{"lookAhead":0.15,"maxLead":3,"portrait":1.16,"response":4.9,"maxPixels":1800000,"portraitTouchline":{"blendStart":16,"blendEnd":24,"focusLimit":24,"distance":18,"height":15,"fov":58}},
   "maxFrameSeconds":0.25,
+  "careerTackleTouch": {
+    "settleSeconds": 0.8,
+    "towardThreshold": 0.45
+  },
   "derby": {
     "touchTicks": 3,
     "slideSeconds": 0.18,

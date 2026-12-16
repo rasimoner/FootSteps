@@ -22,6 +22,8 @@ E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. 
 
 Savunmada S basılıyken oyuncu topa baskıya gider, kendi kendine ayakla müdahale etmez. D’ye bir kez basmak yakın mesafeden ayakta müdahale, A’ya bir kez basmak kayarak müdahale, Q oyuncu değişimi, E basılıyken depar verir. W savunmada aksiyon başlatmaz. Telefonda Şut düğmesi savunmada Müdahale olur; kaymak için ayrı Topa Kay düğmesi çıkar. Müdahale menzil dışındaysa kaymaya dönüşmez. Top kaybedilir veya kazanılırken anlamı değişen basılı tuşlar iptal edilir; yeni komut için tuşu bırakıp yeniden basmak gerekir. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
 
+3D Kariyer Oyuncu modunda temiz ayakta müdahaleyle alınan top, rakibin üzerine sürülmediğinde ilk kısa çıkış adımlarında ayağa yakın kalır. Pas ve şut beklemez; rakip müdahalesi, kayma ve faul kuralları değişmez.
+
 ## 1. Rastgelelik (`core/random.js`)
 
 - Tek üretici: mulberry32. `R(seed)` bir fonksiyon döner; her çağrı `[0,1)` bir sayı verir:
