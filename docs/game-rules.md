@@ -134,3 +134,7 @@ Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, 
 - Süresi seçilen maçlarda gol sevinci ve tekrar, maç saatinden süre yemez. Sunum bitince oyuncular santra düzeninde hazırdır; saha boyunca koşmaları beklenmez. Yerleşim göründükten sonra santra vuruşundan önce maç saati durarak bir saniye beklenir. Referans laboratuvar maçları eski akışı korur.
 - Kariyerin 3D Oyuncu modunda yön tuşu veya joystick basılıyken savunmacı otomatik değişmez. Değiştir komutu önceliklidir; manuel koşunun yönü, gövdenin dönüş animasyonunu beklemez. Saha sınırı ve hızlanma kuralları değişmez.
 - Dikey yayın kamerası, top yakın taç çizgisine yaklaştığında açık oyunda da kadrajı sahaya çeker; saha dışındaki boş zemini kadrajın önüne almaz.
+
+### Elle oynanan yerden pas
+
+3D Oyuncu modunda normal yerden pas ve ara pasının hızı, çime göre hedefe ve basış süresine bağlı sınırlanır. Top, temas etmeden kendi kendine hızlanmaz; güçlü pas daha fazla yuvarlanır. Havadan pas, duran top ve Menajer modu ayrı kalır.

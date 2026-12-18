@@ -7,7 +7,7 @@ import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { finishManualShot, manualPassFactor } from './manual-strike.js';
+import { finishManualShot, manualPassFactor, careerGroundPassSpeed } from './manual-strike.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
@@ -62,6 +62,7 @@ function finishManualPass(simulation, owner, control) {
   const option = evaluateSimulationPass(simulation, { toId: receiver.id, target, cross, lofted: cross || request?.kind === 'loft' });
   if (cross) option.cross = true;
   if (request) option.powerFactor = manualPassFactor(request);
+  if (control.career && !option.lofted) option.speedLimit = careerGroundPassSpeed(pointDistance(simulation.ball.position, target), request);
   releaseSimulationPass(simulation, owner, option);
 }
 function startManualSkill(simulation, owner, request) {

@@ -19,7 +19,7 @@ export function releaseSimulationPass(simulation, owner, option) {
     flight.velocity.y *= option.powerFactor;
     if (option.lofted) flight.verticalVelocity /= option.powerFactor;
   }
-  applyPassError(simulation, owner, flight);
+  applyPassError(simulation, owner, { flight, speedLimit: option.speedLimit });
   Object.assign(ball, flight, { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + owner.limits.reactionTicks });
   if (ball.control) ball.control = null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'pass', fromId: owner.id, toId: option.toId, fromPos,
@@ -38,7 +38,7 @@ export function releaseSimulationPass(simulation, owner, option) {
   return eventIndex;
 }
 
-function applyPassError(simulation, owner, flight) {
+function applyPassError(simulation, owner, { flight, speedLimit }) {
   const settings = MATCH_SIM_DATA.passing;
   const error = (1 - owner.attributes.passing / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor);
   const angle = (drawSimulationRandom(simulation) * 2 - 1) * settings.angleError * error;
@@ -46,4 +46,14 @@ function applyPassError(simulation, owner, flight) {
   const { x, y } = flight.velocity;
   flight.velocity.x = (x * cos(angle) - y * sin(angle)) * speed;
   flight.velocity.y = (x * sin(angle) + y * cos(angle)) * speed;
+  if (speedLimit != null) capGroundPassSpeed(flight.velocity, speedLimit);
+}
+
+
+// A tap must not become a clearance after pace and accuracy adjustments.
+function capGroundPassSpeed(velocity, limit) {
+  const speed = Math.hypot(velocity.x, velocity.y);
+  if (speed <= limit) return;
+  velocity.x *= limit / speed;
+  velocity.y *= limit / speed;
 }

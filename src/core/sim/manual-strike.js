@@ -49,6 +49,12 @@ export function manualPassFactor(input) {
   return settings.minPass + settings.passGain * powerOf(input);
 }
 
+export function careerGroundPassSpeed(distance, input) {
+  const { tapRunoutMetres, chargedRunoutMetres } = SANTRA_DATA.careerGroundPass;
+  const runout = tapRunoutMetres + (chargedRunoutMetres - tapRunoutMetres) * powerOf(input);
+  return Math.sqrt(2 * MATCH_SIM_DATA.ball.rollingDeceleration * (distance + runout));
+}
+
 function restartDirection(restart, input, fallback) {
   let x = input.x ?? 0, y = input.y ?? 0;
   if (Math.hypot(x,y) < SANTRA_DATA.stick.deadZone) {
