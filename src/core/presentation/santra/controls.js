@@ -16,7 +16,7 @@ export function bindStick(pad, start, element = id => document.getElementById(id
     steer(pad, gain * ((event.clientX - box.left) / box.width - .5), gain * ((event.clientY - box.top) / box.height - .5));
     if (Math.hypot(pad.x, pad.y) > SANTRA_DATA.stick.deadZone) start();
   }
-  function reset() { pointer = null; steer(pad, 0, 0); }
+  function reset() { pointer = null; pad.touchSteering = false; steer(pad, 0, 0); }
   stick.addEventListener('pointerdown', event => {
     if (pointer !== null) return;
     event.preventDefault();

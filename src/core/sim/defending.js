@@ -127,12 +127,16 @@ export function finishSimulationTackles(simulation, control) {
     const from = { ...defender.position };
     const to = aimTackleEndpoint(defender, tackle, control?.derby);
     resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, interactive: tackle.interactive, derby: control?.derby, from, to,
-      distance: tackle.distance, victimSpeed: tackle.victimSpeed, preparationSeconds: (simulation.tick - tackle.startTick) * MATCH_SIM_DATA.clock.stepSeconds,
+      careerSlide: isManualCareerSlide(control, defender, tackle), distance: tackle.distance, victimSpeed: tackle.victimSpeed, preparationSeconds: (simulation.tick - tackle.startTick) * MATCH_SIM_DATA.clock.stepSeconds,
       speed: Math.hypot(defender.velocity.x, defender.velocity.y) + MATCH_SIM_DATA.duels.lungeSpeed });
     if (simulation.referee.stoppage) break;
   }
 }
 
+
+function isManualCareerSlide(control, defender, tackle) {
+  return control?.career && control.playerId === defender.id && tackle.kind === 'sliding';
+}
 
 function canReachUnshieldedBall(simulation, defender, victim) {
   const settings = MATCH_SIM_DATA.duels;

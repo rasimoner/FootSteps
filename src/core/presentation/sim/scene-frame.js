@@ -29,13 +29,15 @@ function scenePlayer(player, previous = player, { alpha, cut, carrying }) {
   const observed = alpha < 1 ? previous : player;
   const velocity = interpolateScenePoint(previous.velocity, player.velocity, alpha);
   const heading = previous.heading + turn * alpha;
-  return { ...player, relocated: cut, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
+  const bodyFollowsTravel = carrying || observed.motionMode === 'manualSteering';
+  // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
+  return { ...player, relocated: cut, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
     position: simulationWorldPoint(isRelocation(previous.position, player.position) ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
-    velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(carrying ? carrierBodyHeading(heading, velocity) : heading) };
+    velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity) : heading) };
 }
 
-// His shoulders may already be turning to the next pass, but while he runs with the ball the body is never drawn sliding sideways.
-function carrierBodyHeading(heading, velocity) {
+// A cut can turn travel before the simulation heading catches up. Keep the rig from running sideways.
+function bodyHeadingAlongPath(heading, velocity) {
   const settings = SIM_VIEW_DATA.carrierBody;
   if (Math.hypot(velocity.x, velocity.y) < settings.minimumSpeed) return heading;
   const path = Math.atan2(velocity.y, velocity.x), gap = Math.atan2(Math.sin(heading - path), Math.cos(heading - path));

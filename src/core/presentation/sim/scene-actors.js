@@ -12,6 +12,7 @@ import { prepareSimulationSkillFeet, poseSimulationSkillContact } from './scene-
 import { poseSimulationPassGaze } from './scene-pass-gaze.js';
 import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
+import { settleSlideVictimFall } from './scene-slide-fall.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
 export function createSimulationActors(runtime, describe, dress) {
@@ -60,10 +61,15 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationContactFoot(runtime, actor, { sample, frame });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
+  finishActorPose(actor, sample, frame);
+}
+
+function finishActorPose(actor, sample, frame) {
   actor.model.position.y += simulationWallLift(sample, frame.physicsTime);
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
   actor.model.position.z = sample.position.z;
+  settleSlideVictimFall(actor, frame.physicsTime);
   groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
   actor.model.updateMatrixWorld(true);

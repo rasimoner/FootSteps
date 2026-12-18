@@ -9,6 +9,7 @@ import { prepareSimulationKeepers } from './keeper-positioning.js';
 import { advanceSimulationKeeperPossession } from './keeper-possession.js';
 import { prepareSimulationDefenders, finishSimulationTackles } from './defending.js';
 import { prepareSimulationShoulders, recordSimulationShoulders } from './shoulder-duels.js';
+import { finishManualShoulder } from './manual-shoulder.js';
 import { trackSimulationBeats } from './beat-tracking.js';
 import { recordSimulationCarryDistance } from './dribbling.js';
 import { prepareSimulationFoulRestart, finishSimulationFoulRestart } from './foul-restart.js';
@@ -61,6 +62,7 @@ function finishBallMovement(simulation, owned, control) {
   else advanceSimulationFreeBall(simulation);
   finishSimulationKeeperRush(simulation);
   recordSimulationShoulders(simulation);
+  finishManualShoulder(simulation);
   finishSimulationTackles(simulation, control);
   trackSimulationBeats(simulation);
   updateSimulationReferee(simulation);
