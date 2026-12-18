@@ -1,3 +1,4 @@
+import { pitchStick } from '../santra/tv-camera.js';
 import { Vector3 } from 'three';
 import { presentation } from '../registry.js';
 import { M } from '../../state.js';
@@ -76,12 +77,20 @@ export function createCareerPad(surface,enter) {
     expiry = setTimeout(()=>{ feedback.hidden=true; },1000);
   };
   const controls = bindDerbyControls({ element, state, enabled, signal });
+  const view = {};
+  function read() {
+    const input = controls.read(), session = state();
+    if (!controls.pad.touch || !session.defending || session.waiting || session.simulation.ball.restart) return input;
+    const player = view.players?.find(p=>p.id===session.selectedId);
+    return pitchStick(input, view.camera, player?.position);
+  }
   function switchMode(manual) {
     controls.clear();
     feedback.hidden = true;
-    if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,controls.read);
+    if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,read);
   }
   function draw(frame,camera) {
+    Object.assign(view,{camera,players:frame.players});
     const session = state();
     if (previous !== session || !enabled()) controls.clear();
     previous = session;

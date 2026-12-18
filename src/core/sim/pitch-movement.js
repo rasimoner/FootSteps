@@ -4,13 +4,13 @@ import { clampSimValue } from './geometry.js';
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
 const { max, sqrt, hypot, abs, SQRT2 } = Math;
 
-export function accelerateInsidePitch(player, desired) {
-  if (isClearOfPitchBoundaries(player)) return accelerateAwayFromBoundaries(player, desired);
+export function accelerateInsidePitch(player, desired, grip = 1) {
+  if (isClearOfPitchBoundaries(player)) return accelerateAwayFromBoundaries(player, desired, grip);
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
   const bounds = pitchVelocityBounds(player, seconds);
   const safeX = clampSimValue(player.velocity.x, bounds.minX, bounds.maxX);
   const safeY = clampSimValue(player.velocity.y, bounds.minY, bounds.maxY);
-  const remaining = max(0, player.limits.acceleration * seconds - hypot(safeX - player.velocity.x, safeY - player.velocity.y));
+  const remaining = max(0, player.limits.acceleration * grip * seconds - hypot(safeX - player.velocity.x, safeY - player.velocity.y));
   const changeX = desired.x - safeX, changeY = desired.y - safeY;
   const length = hypot(changeX, changeY);
   const factor = length > remaining ? remaining / length : 1;
@@ -22,9 +22,9 @@ function isClearOfPitchBoundaries(player) {
   return abs(player.position.x) < MATCH_SIM_DATA.pitch.length / 2 - clearance && abs(player.position.y) < MATCH_SIM_DATA.pitch.width / 2 - clearance;
 }
 
-function accelerateAwayFromBoundaries(player, desired) {
+function accelerateAwayFromBoundaries(player, desired, grip) {
   const changeX = desired.x - player.velocity.x, changeY = desired.y - player.velocity.y;
-  const length = hypot(changeX, changeY), maximum = player.limits.acceleration * MATCH_SIM_DATA.clock.stepSeconds;
+  const length = hypot(changeX, changeY), maximum = player.limits.acceleration * grip * MATCH_SIM_DATA.clock.stepSeconds;
   const factor = length > maximum ? maximum / length : 1;
   return { x: player.velocity.x + changeX * factor, y: player.velocity.y + changeY * factor };
 }

@@ -61,3 +61,19 @@ function broadcastFraming(aspect, z) {
     fov: portrait ? clamp(39 / aspect, 44, 61) : clamp(35.5 * 1.74 / aspect, 30.6, 39.5),
   };
 }
+
+// Intersect the dragged screen ray with the turf at the selected player's depth.
+export function pitchStick(input, camera, position) {
+  const strength = Math.hypot(input.x,input.y);
+  if (!strength || !camera || !position) return input;
+  const origin = new T.Vector3(position.x,0,position.z);
+  const pixel = origin.clone().project(camera);
+  pixel.x += input.x / (100 * camera.aspect);
+  pixel.y -= input.y / 100;
+  const ray = new T.Raycaster();
+  ray.setFromCamera(pixel,camera);
+  const hit = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0)),new T.Vector3());
+  if (!hit || hit.equals(origin)) return input;
+  const direction = hit.sub(origin).setLength(strength);
+  return { ...input, x:direction.x, y:direction.z };
+}
