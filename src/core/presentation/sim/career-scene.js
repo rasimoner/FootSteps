@@ -298,7 +298,6 @@ function updateView(frame, show, { seconds, aspect }) {
   if (crowdShot) return updateSceneCut(crowdShot, aspect);
   if (cameraMode === 'tv') {
     stage.camera.aspect = aspect;
-    lens.manual = careerControl(M).manual;
     followBall(stage.camera,lens,frame);
     return stage.ball.position;
   }

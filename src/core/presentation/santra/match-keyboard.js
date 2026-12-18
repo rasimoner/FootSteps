@@ -13,7 +13,7 @@ function steerKeys({pad,career,held}, code, down) {
   if (down) held.add(code); else held.delete(code);
   const axis = i => Number(held.has(arrows[i]) || held.has(movement[i]));
   const x = axis(0)-axis(1), y = axis(2)-axis(3);
-  if (career) steer(pad,x,y);
+  if (career) { pad.touchSteering = false; steer(pad,x,y); }
   else Object.assign(pad,{x,y});
 }
 

@@ -12,7 +12,7 @@ export function captureSimulationFrame(simulation) {
       keeperPresentation: captureKeeperPresentation(simulation, player),
       position: { ...player.position }, fitness: player.attributes.fitness, playedSeconds: player.workload.playedSeconds,
       distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff }))),
-    ball: { ...rollingPassCue(simulation), position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
+    ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
       verticalVelocity: simulation.ball.verticalVelocity, heldBy: simulation.ball.heldBy,
       controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), carry: structuredClone(simulation.ball.carry), restart: structuredClone(simulation.ball.restart),
       passTechnique: structuredClone(simulation.passing.technique ?? null),
@@ -27,10 +27,4 @@ export function refreshPlaybackFrame(playback, simulation) {
   playback.previousFrame = null;
   playback.displaySeconds = simulation.time;
   playback.displayMatchSeconds = simulation.matchTime;
-}
-
-function rollingPassCue({ball,events}) {
-  const pass = ball.flight && events[ball.flight.eventIndex];
-  return pass?.type === 'pass' && !pass.lofted && !pass.restartKind && !ball.height && !ball.verticalVelocity
-    ? { groundPass:true } : {};
 }

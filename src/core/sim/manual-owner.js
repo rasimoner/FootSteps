@@ -1,4 +1,3 @@
-import { tryRunningShoulder } from './shoulder-duels.js';
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance } from './geometry.js';
@@ -8,11 +7,12 @@ import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { finishManualShot, manualPassFactor } from './manual-strike.js';
+import { finishManualShot, manualPassFactor, careerGroundPassSpeed } from './manual-strike.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
 import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
+import { prepareManualShoulder, runningAtChallengeSpeed } from './manual-shoulder.js';
 
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
@@ -62,6 +62,7 @@ function finishManualPass(simulation, owner, control) {
   const option = evaluateSimulationPass(simulation, { toId: receiver.id, target, cross, lofted: cross || request?.kind === 'loft' });
   if (cross) option.cross = true;
   if (request) option.powerFactor = manualPassFactor(request);
+  if (control.career && !option.lofted) option.speedLimit = careerGroundPassSpeed(pointDistance(simulation.ball.position, target), request);
   releaseSimulationPass(simulation, owner, option);
 }
 function startManualSkill(simulation, owner, request) {
@@ -127,7 +128,10 @@ function defendBall(simulation, player, request) {
     if (request.action === 'press') tryManualTackle(simulation, player, request);
     return true;
   }
-  if (request.career && request.action === 'tackle' && tryRunningShoulder(simulation,player,request.victim)) return false;
+  if (request.career && request.action === 'tackle' && runningAtChallengeSpeed(player)) {
+    prepareManualShoulder(simulation, player, request.victim);
+    return false;
+  }
   if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);
   return !!player.duel.tackle;
 }

@@ -76,9 +76,3 @@ Yeni denge taraması, 200 maç ölçümü veya ikinci tam yedi dakikalık izleme
 - Kayma ve elden dağıtım mevcut kliplerle gerçek eyleme bağlanır. Blok/yönlü müdahalede genel uzanma pozu vardır; özel çalım/kurtarış hareketi eklenmez.
 - Çizim bir gözlenmiş fizik karesi aralığı geride örneklenebilir; ileri kestirim yoktur. Bütçe yetmezse fizik atlanmaz, izleme uzayabilir.
 - Kontrol edilen kadrajlarda boş dış alan görülmedi. Bütün olası pozisyonların veya fiziksel iPhone/Safari'nin görsel onayı verilmemiştir. Chromium emülasyonu cihazın termal yükü veya kare hızı garantisi değildir.
-
-### 7.25.2 tabanlı bağımsız oynanış denemesi
-
-Kariyerin Oyuncu modunda savunma joystick'i, seçili oyuncunun konumunda saha düzlemine yansıtılır. Dönüşte hareket yönü ve gövde birlikte izlenir. D veya Müdahale, aynı yönde yan yana koşan iki oyuncu en az 4 m/s hızdayken omuz mücadelesi başlatabilir. S yaklaşır, A kayar. Kayma hazırlığı ve temas aynı animasyon zamanını kullanır. Ayakta müdahalenin destek ayağı temas çevresinde kısa süre sabitlenir. İlk dokunuşun kazanma ve kaybetme kuralları korunur.
-
-Yerden pas testleri 100 ms fizik adımlarını ve 30 kare/s görüntü örneklerini yeni temasa veya oyun durana kadar karşılaştırır. Sol dip çizgisine yaklaşan hafif ara pasında top yavaşlarken TV kamerasının yatay sınırı ekrandaki hareketi hızlandırabiliyordu. Oyuncu modunda açık oyundaki yerden pasın kamera takibi sınıra kademeli girer. Bu deneme telefon kaydının motor günlüğü değildir. Pas gücü, sürtünme ve oyun saati aynı kalır.

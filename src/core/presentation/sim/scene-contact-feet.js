@@ -1,9 +1,17 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import { poseStandingPokeFeet } from './scene-standing-poke.js';
 
-export function poseSimulationContactFoot(runtime, actor, { sample, frame }) {
-  if (actor.keeper || actor.motion) return;
+export function poseSimulationContactFoot(runtime, actor, context) {
+  if (actor.keeper) return;
+  if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, context);
+  actor.scenePokePlant = null;
+  if (actor.motion?.name === 'tackle') return poseSlideContact(runtime, actor, context);
+  if (!actor.motion) return poseGroundContact(runtime, actor, context);
+}
+
+function poseGroundContact(runtime, actor, { sample, frame }) {
   const time = observedFootContact(sample, frame);
   const elapsed = frame.physicsTime - time, settings = SIM_VIEW_DATA.pose;
   if (elapsed < 0 || elapsed >= settings.ballContactSeconds || frame.ball.position.y > settings.chestControlHeight) return;
@@ -16,6 +24,21 @@ export function poseSimulationContactFoot(runtime, actor, { sample, frame }) {
   delete actor.scenePlants?.[actor.sceneTouchFoot];
   target.y = Math.max(settings.plantHeight, target.y - MATCH_SIM_DATA.ball.radius);
   runtime.footIK(actor, actor.sceneTouchFoot, target, 1 - elapsed / settings.ballContactSeconds);
+}
+
+// A restart can move the ball before the slide clip has finished.
+function poseSlideContact(runtime, actor, { sample, frame }) {
+  const event = frame.contacts.findLast(item => item.type === 'tackle' && item.fromId === sample.id
+    && item.kind === 'sliding' && item.time <= frame.physicsTime);
+  if (!event?.toPos || !['ball', 'player'].includes(event.contact)) return;
+  const settings = SIM_VIEW_DATA.pose, elapsed = frame.physicsTime - event.time;
+  const target = new THREE.Vector3(event.toPos.x, settings.plantHeight, event.toPos.y);
+  if (elapsed >= settings.ballContactSeconds || target.distanceTo(actor.pos) > settings.maximumFootReachMetres) return;
+  if (actor.sceneSlideContactTime !== event.time) {
+    actor.sceneSlideContactTime = event.time;
+    actor.sceneSlideContactFoot = nearestBoot(actor, target);
+  }
+  runtime.footIK(actor, actor.sceneSlideContactFoot, target, 1 - elapsed / settings.ballContactSeconds);
 }
 
 function observedFootContact(sample, frame) {

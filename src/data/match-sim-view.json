@@ -1,4 +1,6 @@
 {
+  "standingPoke": { "plantStart": 0, "releaseStart": 0.24, "releaseEnd": 0.35, "maximumDrift": 0.48, "touchFadeSeconds": 0.07 },
+  "slideReaction": { "heavyContactSpeed": 8.2, "plantWeight": [0.13, 0.30, 0.68, 0.90], "bodyTiltTiming": [0.08, 0.31, 0.51, 0.78], "sideTilt": 0.67, "forwardTilt": 0.18, "groundClearance": 0.048 },
   "crowd": {
     "seed": 70231, "seatWidth": 0.62, "rowDepth": 0.82, "platform": 1.25,
     "nearRows": 5, "nearDistance": 23, "blockRows": 7,

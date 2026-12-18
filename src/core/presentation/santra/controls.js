@@ -2,7 +2,6 @@ import SANTRA_DATA from '../../../data/santra.json';
 
 export function steer(pad, x, y) {
   const scale = Math.max(1, Math.hypot(x, y));
-  pad.touch = false;
   pad.x = x / scale; pad.y = y / scale;
   pad.knob.style.transform = 'translate(' + pad.x * 71 + '%,' + pad.y * 71 + '%)';
 }
@@ -15,10 +14,9 @@ export function bindStick(pad, start, element = id => document.getElementById(id
     if (pointer !== event.pointerId) return;
     const box = stick.getBoundingClientRect(), gain = SANTRA_DATA.stick.gain;
     steer(pad, gain * ((event.clientX - box.left) / box.width - .5), gain * ((event.clientY - box.top) / box.height - .5));
-    pad.touch = true;
     if (Math.hypot(pad.x, pad.y) > SANTRA_DATA.stick.deadZone) start();
   }
-  function reset() { pointer = null; steer(pad, 0, 0); }
+  function reset() { pointer = null; pad.touchSteering = false; steer(pad, 0, 0); }
   stick.addEventListener('pointerdown', event => {
     if (pointer !== null) return;
     event.preventDefault();

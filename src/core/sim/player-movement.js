@@ -43,13 +43,10 @@ function easeManualRun(player, desired, control) {
 
 export function integrateSimPlayer(player, control) {
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
-  const heading = player.heading;
   const desired = desiredPlayerVelocity(player);
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
   easeManualRun(player, desired, control);
-  const steering = control?.career && control.playerId === player.id && player.motionMode === 'manualSteering' && !player.duel.tackle;
-  if (steering) steerOffBall(player, desired, heading);
-  else player.velocity = accelerateInsidePitch(player, desired);
+  player.velocity = accelerateInsidePitch(player, desired);
   player.position.x += player.velocity.x * seconds;
   player.position.y += player.velocity.y * seconds;
 }
@@ -94,21 +91,4 @@ function playerMotionSpeedRatio(player) {
   if (player.motionMode === 'shield') ratio = MATCH_SIM_DATA.dribbling.shieldSpeedRatio;
   if (player.motionMode === 'jockey') ratio = MATCH_SIM_DATA.duels.jockeySpeedRatio;
   return ratio * (player.shoulderSpeedRatio ?? 1);
-}
-
-// Spend extra grip on braking and changing course, never on a faster sprint start.
-function steerOffBall(player, desired, heading) {
-  const { velocity, limits } = player, settings = SANTRA_DATA.derby;
-  const speed = Math.hypot(velocity.x,velocity.y);
-  const target = Math.hypot(desired.x,desired.y);
-  const dot = velocity.x * desired.x + velocity.y * desired.y;
-  const alignment = target && speed ? dot / (speed * target) : 1;
-  const grip = 1 + (settings.turnAcceleration - 1) * min(1, 2 * (1 - alignment));
-  const next = accelerateInsidePitch(player,desired,grip);
-  const gain = limits.acceleration * MATCH_SIM_DATA.clock.stepSeconds;
-  const scale = min(1,(speed + gain) / (Math.hypot(next.x,next.y) || 1));
-  player.velocity = { x:next.x * scale, y:next.y * scale };
-  if (Math.hypot(next.x,next.y) < settings.turnPivotSpeed) return;
-  player.heading = heading;
-  turnPlayerTowards(player, atan2(next.y,next.x));
 }

@@ -22,7 +22,9 @@ E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. 
 
 Savunmada S basılıyken oyuncu topa baskıya gider, kendi kendine ayakla müdahale etmez. D’ye bir kez basmak yakın mesafeden ayakta müdahale, A’ya bir kez basmak kayarak müdahale, Q oyuncu değişimi, E basılıyken depar verir. W savunmada aksiyon başlatmaz. Telefonda Şut düğmesi savunmada Müdahale olur; kaymak için ayrı Topa Kay düğmesi çıkar. Müdahale menzil dışındaysa kaymaya dönüşmez. Top kaybedilir veya kazanılırken anlamı değişen basılı tuşlar iptal edilir; yeni komut için tuşu bırakıp yeniden basmak gerekir. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.
 
-3D Kariyer Oyuncu modunda temiz ayakta müdahaleyle alınan top, rakibin üzerine sürülmediğinde ilk kısa çıkış adımlarında ayağa yakın kalır. Pas ve şut beklemez; rakip müdahalesi, kayma ve faul kuralları değişmez.
+Kayarak müdahalede temas alan oyuncu hafif darbede sendeler, sert darbede dengesini kaybeder. Bu görsel tepki topun durumunu veya faul kararını değiştirmez.
+
+3D Kariyer Oyuncu modunda D / Müdahale tuşu yürürken ayakta müdahale, yeterli koşu hızında ise aynı yöne koşulan yakın rakibe omuz mücadelesi başlatır. Koşarken önden, arkadan veya uzaktan komut ayak müdahalesine dönüşmez. Topu kazanmak güç, hız ve topa erişime bağlıdır. S / Baskı, A / Topa Kay ve hücumdaki Şut değişmez.
 
 ## 1. Rastgelelik (`core/random.js`)
 
@@ -132,3 +134,7 @@ Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, 
 - Süresi seçilen maçlarda gol sevinci ve tekrar, maç saatinden süre yemez. Sunum bitince oyuncular santra düzeninde hazırdır; saha boyunca koşmaları beklenmez. Yerleşim göründükten sonra santra vuruşundan önce maç saati durarak bir saniye beklenir. Referans laboratuvar maçları eski akışı korur.
 - Kariyerin 3D Oyuncu modunda yön tuşu veya joystick basılıyken savunmacı otomatik değişmez. Değiştir komutu önceliklidir; manuel koşunun yönü, gövdenin dönüş animasyonunu beklemez. Saha sınırı ve hızlanma kuralları değişmez.
 - Dikey yayın kamerası, top yakın taç çizgisine yaklaştığında açık oyunda da kadrajı sahaya çeker; saha dışındaki boş zemini kadrajın önüne almaz.
+
+### Elle oynanan yerden pas
+
+3D Oyuncu modunda normal yerden pas ve ara pasının hızı, çime göre hedefe ve basış süresine bağlı sınırlanır. Top, temas etmeden kendi kendine hızlanmaz; güçlü pas daha fazla yuvarlanır. Havadan pas, duran top ve Menajer modu ayrı kalır.

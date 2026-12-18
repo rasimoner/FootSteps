@@ -1,10 +1,10 @@
-import { pitchStick } from '../santra/tv-camera.js';
 import { Vector3 } from 'three';
 import { presentation } from '../registry.js';
 import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
 import { renderActionButtons } from '../santra/action-labels.js';
+import { careerScreenDirection } from './career-screen-direction.js';
 import './career-pad.css';
 
 function addPad(surface) {
@@ -15,7 +15,7 @@ function addPad(surface) {
       <div class="sim-keys">
         <span><b>↑ ↓ ← →</b> Yön <span class="run-key">· <b>E</b> <span class="attack-keys">Koşu</span><span class="defense-keys">Depar</span></span></span>
         <span class="attack-keys"><b>W</b> Ara pası · <b>A</b> Orta · <b>S</b> Pas · <b>D</b> Şut</span>
-        <span class="defense-keys"><b>S</b> Baskı · <b>D</b> Müdahale · <b>A</b> Topa Kay · <b>Q</b> Değiştir</span>
+        <span class="defense-keys"><b>S</b> Baskı · <b>D</b> Müdahale (koşuda omuz) · <b>A</b> Topa Kay · <b>Q</b> Değiştir</span>
         <span class="swipe-keys">S / D / E + <b>X ↑</b> · <b>Space →</b> · <b>C ↓</b> · <b>Sol Shift ←</b></span>
         <span class="restart-keys"><span class="pass-key"><b>S</b> Pas / At</span> <span class="shot-key"><b>D</b> Şut</span></span>
       </div>
@@ -69,7 +69,7 @@ function describePad(element,session) {
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
   const feedback = element('feedback');
-  let expiry, previous = null;
+  let expiry, previous = null, steeringView;
   const signal = text => {
     feedback.textContent = text;
     feedback.hidden = false;
@@ -77,26 +77,25 @@ export function createCareerPad(surface,enter) {
     expiry = setTimeout(()=>{ feedback.hidden=true; },1000);
   };
   const controls = bindDerbyControls({ element, state, enabled, signal });
-  const view = {};
-  function read() {
-    const input = controls.read(), session = state();
-    if (!controls.pad.touch || !session.defending || session.waiting || session.simulation.ball.restart) return input;
-    const player = view.players?.find(p=>p.id===session.selectedId);
-    return pitchStick(input, view.camera, player?.position);
+  function readInput() {
+    const input = controls.read();
+    return steeringView && state().defending && controls.pad.touchSteering
+      ? careerScreenDirection(input, steeringView.position, steeringView.camera) : input;
   }
   function switchMode(manual) {
     controls.clear();
     feedback.hidden = true;
-    if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,read);
+    if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,readInput);
   }
   function draw(frame,camera) {
-    Object.assign(view,{camera,players:frame.players});
     const session = state();
     if (previous !== session || !enabled()) controls.clear();
     previous = session;
     describePad(element,session);
     if (!session.manual) return;
     renderActionButtons(session,element);
+    const selected = frame.players.find(player => player.id === session.selectedId);
+    steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
     element('hint').hidden = !session.waiting;
     pointToPlayer(element('marker'),frame,camera);
