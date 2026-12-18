@@ -15,7 +15,7 @@ export function followBall(camera, lens, frame) {
   const edge = smoothstep(Math.abs(ball.z), 16, 33);
   const ahead = small ? 1.6 : 6.6 - 3 * smoothstep(Math.abs(ball.z), 18, 33);
   const attack = cameraDirection(lens, frame);
-  const x = clamp(ball.x + lead + attack * ahead, lens.full ? -49.8 : 2, 49.8);
+  const x = focusAlongPitch(ball.x + lead + attack * ahead,lens,frame.ball);
   const normalZ = lerp(ball.z * .86 - 1.32, ball.z + clamp(velocity.z * .12, -1.6, 1.6), edge);
   const touchline = nearTouchlineWeight(camera.aspect, ball.z);
   const z = restrainedFocus(normalZ, touchline);
@@ -76,4 +76,14 @@ export function pitchStick(input, camera, position) {
   if (!hit || hit.equals(origin)) return input;
   const direction = hit.sub(origin).setLength(strength);
   return { ...input, x:direction.x, y:direction.z };
+}
+
+// Blend into the pan stop with matching slopes at both ends of the transition.
+function focusAlongPitch(target,lens,ball) {
+  if (!lens.manual || !ball.groundPass) return clamp(target,lens.full ? -49.8 : 2,49.8);
+  const { start, end } = settings.passPan;
+  const distance = Math.abs(target);
+  if (distance <= start) return target;
+  const t = Math.min(1,(distance-start)/(end-start));
+  return Math.sign(target)*(start+(end-start)*t*(1-t/2));
 }
