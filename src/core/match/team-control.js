@@ -167,7 +167,7 @@ function command(game, input) {
     return { ...base, playerId, restart: input.action === 'pass' ? input : null };
   }
   if (game.waiting) return { ...base, restart: input };
-  if (game.defending) return defenseCommand(game,base,input.action);
+  if (game.defending) return defenseCommand(game,base,input);
   if (isManualChallenge(input.action)) return base;
   const request = queueAction(game, input);
   if (!request) return base;
@@ -178,10 +178,10 @@ function command(game, input) {
 
 const isManualChallenge = action => action === 'slide' || action === 'tackle';
 
-function defenseCommand(game, base, action) {
+function defenseCommand(game, base, { action, touchSteering }) {
   if (isManualChallenge(action) && !derbyCanChallenge(game)) return base;
   if (game.separateTackles && action === 'press') action = 'track';
-  return { ...base, defend: true, action };
+  return { ...base, defend: true, action, touchSteering };
 }
 
 export function stepDerby(game, input = {}) {

@@ -43,3 +43,10 @@ function safeBoundarySpeed(distance, acceleration, seconds) {
   const brakingStep = acceleration * seconds;
   return max(0, sqrt(brakingStep * brakingStep + 2 * acceleration * max(0, distance)) - brakingStep);
 }
+
+// A curved run must still leave the original stopping distance on each axis.
+export function limitTurnAtBoundary(player, velocity) {
+  if (isClearOfPitchBoundaries(player)) return velocity;
+  const bounds = pitchVelocityBounds(player, MATCH_SIM_DATA.clock.stepSeconds);
+  return { x: clampSimValue(velocity.x, bounds.minX, bounds.maxX), y: clampSimValue(velocity.y, bounds.minY, bounds.maxY) };
+}

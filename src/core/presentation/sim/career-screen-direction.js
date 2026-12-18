@@ -16,5 +16,5 @@ export function careerScreenDirection(input, position, camera) {
   const offset = ray.multiplyScalar(-eye.y / ray.y).add(eye).sub(position);
   const length = Math.hypot(offset.x, offset.z);
   if (!length || !Number.isFinite(length)) return input;
-  return { ...input, x: offset.x * strength / length, y: offset.z * strength / length };
+  return { ...input, touchSteering:true, x: offset.x * strength / length, y: offset.z * strength / length };
 }

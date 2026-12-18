@@ -1,7 +1,7 @@
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
-import { accelerateInsidePitch } from './pitch-movement.js';
+import { accelerateInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
 
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
 const { ceil, max, min, atan2, cos, sin, sqrt, SQRT2 } = Math;
@@ -41,17 +41,46 @@ function easeManualRun(player, desired, control) {
   desired.y *= limit / speed;
 }
 
+function isTouchDefense(player, control) {
+  return control?.touchSteering && control.career && control.playerId === player.id
+    && player.motionMode === 'manualSteering' && !control.action && !player.duel.tackle;
+}
+
 export function integrateSimPlayer(player, control) {
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
-  const desired = desiredPlayerVelocity(player);
+  const turning = isTouchDefense(player, control);
+  const desired = desiredPlayerVelocity(player, turning);
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
   easeManualRun(player, desired, control);
-  player.velocity = accelerateInsidePitch(player, desired);
+  const next = accelerateInsidePitch(player, desired);
+  player.velocity = turning ? turnDefensiveRun(player, desired, next) : next;
   player.position.x += player.velocity.x * seconds;
   player.position.y += player.velocity.y * seconds;
 }
 
-function desiredPlayerVelocity(player) {
+// Preserve normal acceleration and braking. A running player can also push
+// across the stride, so a reversal need not wait for a complete stop.
+function turnDefensiveRun(player, desired, next) {
+  const settings = SANTRA_DATA.careerDefensiveTurn;
+  const speed = Math.hypot(player.velocity.x, player.velocity.y);
+  if (!desired.x && !desired.y) return next;
+  const request = atan2(desired.y, desired.x);
+  if (speed < settings.minimumSpeed) {
+    turnPlayerTowards(player, request);
+    return next;
+  }
+  const travel = atan2(player.velocity.y, player.velocity.x);
+  const difference = atan2(sin(request - travel), cos(request - travel));
+  const rate = min(settings.maximumRate, settings.lateralAcceleration / speed);
+  const limit = rate * MATCH_SIM_DATA.clock.stepSeconds;
+  const bearing = travel + clampSimValue(difference, -limit, limit);
+  const pace = Math.hypot(next.x, next.y);
+  const safe = limitTurnAtBoundary(player, { x: pace * cos(bearing), y: pace * sin(bearing) });
+  turnPlayerTowards(player, atan2(safe.y, safe.x));
+  return safe;
+}
+
+function desiredPlayerVelocity(player, turning) {
   if (player.sentOff || player.duel?.state === 'grounded') return { x: 0, y: 0 };
   const offset = subtractPoints(player.target, player.position);
   const distance = pointDistance(player.target, player.position);
@@ -60,7 +89,7 @@ function desiredPlayerVelocity(player) {
   const targetHeading = atan2(offset.y, offset.x);
   const jockey = player.motionMode === 'jockey';
   const facing = jockey ? atan2(player.facingTarget.y - player.position.y, player.facingTarget.x - player.position.x) : targetHeading;
-  turnPlayerTowards(player, facing);
+  if (!turning) turnPlayerTowards(player, facing);
   const arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - movement.arrivalRadius));
   const desiredSpeed = min(player.limits.maxSpeed * movement.gaits[player.gait] * playerMotionSpeedRatio(player), arrivalSpeed);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.

@@ -13,6 +13,7 @@ export function bindStick(pad, start, element = id => document.getElementById(id
   function move(event) {
     if (pointer !== event.pointerId) return;
     const box = stick.getBoundingClientRect(), gain = SANTRA_DATA.stick.gain;
+    pad.touchSteering = true;
     steer(pad, gain * ((event.clientX - box.left) / box.width - .5), gain * ((event.clientY - box.top) / box.height - .5));
     if (Math.hypot(pad.x, pad.y) > SANTRA_DATA.stick.deadZone) start();
   }
