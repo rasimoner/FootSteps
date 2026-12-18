@@ -1,3 +1,4 @@
+import { tryRunningShoulder } from './shoulder-duels.js';
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance } from './geometry.js';
@@ -106,7 +107,7 @@ export function steerManualPlayer(simulation, control) {
   const ball = simulation.ball, carrier = ball.ownerId ?? ball.carry?.playerId;
   if (player.id === carrier || ball.heldBy) return;
   const action = control.action;
-  if (control.defend && defendBall(simulation, player, { victim:players.get(carrier), action })) return;
+  if (control.defend && defendBall(simulation, player, { victim:players.get(carrier), action, career:control.career })) return;
   const { stick } = control, reach = SANTRA_DATA.stick.reach * stick.strength;
   player.motionMode = 'manualSteering';
   player.gait = control.run ? 'sprint' : 'run';
@@ -126,6 +127,7 @@ function defendBall(simulation, player, request) {
     if (request.action === 'press') tryManualTackle(simulation, player, request);
     return true;
   }
+  if (request.career && request.action === 'tackle' && tryRunningShoulder(simulation,player,request.victim)) return false;
   if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);
   return !!player.duel.tackle;
 }

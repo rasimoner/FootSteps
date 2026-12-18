@@ -178,6 +178,19 @@ ACTIONS.stumble = {
     { t: 1, p: { RightUpLeg: [-20, 0, -6], RightLeg: [40, 0, 0], LeftLeg: [40, 0, 0], Spine: [20, 20, 6], Head: [0, 30, 0] } },
   ],
 };
+// Keep the running stride under a body impact.
+ACTIONS.stagger = { ...ACTIONS.stumble, dur:.56, mask:'upper' };
+ACTIONS.brace = { ...ACTIONS.shoulder, dur:.32 };
+ACTIONS.jab = {
+  dur:.52, contact:.5, mask:'all',
+  keys:[
+    { t:0, p:{} },
+    { t:.26, p:{ LeftUpLeg:[-24,0,5], LeftLeg:[42,0,0], RightUpLeg:[-29,0,-5], RightLeg:[60,0,0], Spine:[18,0,-9] } },
+    { t:.5, p:{ LeftUpLeg:[-18,0,6], LeftLeg:[41,0,0], LeftFoot:[-20,0,0], RightUpLeg:[-42,-9,-11], RightLeg:[9,0,0], RightFoot:[-12,0,0], Spine:[20,9,-8], LeftArm:[-21,0,-46], RightArm:[14,0,49] } },
+    { t:.72, p:{ LeftUpLeg:[-16,0,4], LeftLeg:[34,0,0], RightUpLeg:[-30,0,-5], RightLeg:[42,0,0], Spine:[14,0,-4] } },
+    { t:1, p:{} },
+  ],
+};
 // chest control: leans back under the dropping ball, chest out, arms wide, knees soft
 ACTIONS.chest = {
   dur: 0.9, contact: 0.4, mask: 'all',

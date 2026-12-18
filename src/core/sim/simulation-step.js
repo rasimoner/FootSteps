@@ -46,7 +46,7 @@ function prepareBallMovement(simulation, owned, control) {
   if (!owned && !simulation.referee.stoppage) updateSimulationBallChasers(simulation);
   if (simulation.ball.heldBy == null) prepareSimulationOwner(simulation, control);
   prepareSimulationKeepers(simulation);
-  prepareSimulationShoulders(simulation);
+  prepareSimulationShoulders(simulation,control);
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   if (!owned) captureSimulationPlayerPositions(simulation);
