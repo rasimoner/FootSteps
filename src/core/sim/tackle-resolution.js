@@ -37,6 +37,8 @@ function tackleResult(ball, defender, { kind, contact }) {
 function logTackle(simulation, attempt, { contact, victim, secondContact, reckless, result }) {
   emitSimulationEvent(simulation, { type: 'tackle', fromId: attempt.defenderId, toId: victim.id,
     fromPos: { ...attempt.from }, toPos: { ...contact.position }, kind: attempt.kind, result, contact: contact.contact,
+    ...(attempt.kind === 'standing' && attempt.interactive ? { manualStanding: true } : {}),
+    ...(attempt.kind === 'sliding' ? { victimHeading: victim.heading } : {}),
     ...(attempt.derby ? { followThroughContact: secondContact } : {}),
     bodyContact: reckless, speed: attempt.speed, success: contact.contact === 'ball',
     ballPosition: { ...simulation.ball.position }, victimPosition: { ...victim.position }, victimSpeed: attempt.victimSpeed,

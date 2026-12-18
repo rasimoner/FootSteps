@@ -7,8 +7,8 @@ import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 export function simulationContactAnimation(sample, frame, actor) {
   const pending = pendingSimulationAnimation(sample, frame);
   if (pending) return pending;
-  const tackle = sample.duel.tackle;
-  if (tackle?.kind === 'sliding') return { motion: motionAt('tackle', tackle.contactTick * MATCH_SIM_DATA.clock.stepSeconds) };
+  const approach = tackleApproach(sample.duel.tackle);
+  if (approach) return approach;
   const contact = frame.contacts.findLast(event => event.time <= frame.physicsTime && animationName(event, sample));
   if (!contact) return {};
   const name = animationName(contact, sample);
@@ -16,8 +16,21 @@ export function simulationContactAnimation(sample, frame, actor) {
     const motion = motionAt(name, contact.time);
     return frame.physicsTime - motion.t0 < actor.A[name].getClip().duration ? { motion } : {};
   }
-  const action = ACTIONS[name], start = contact.time - action.dur * (action.contact ?? 0);
-  return frame.physicsTime - start <= action.dur ? { act: { name, t0: start } } : {};
+  const act = actionAt(name, contact.time);
+  return frame.physicsTime - act.t0 <= ACTIONS[name].dur ? { act } : {};
+}
+
+function tackleApproach(tackle) {
+  if (!tackle) return null;
+  const time = tackle.contactTick * MATCH_SIM_DATA.clock.stepSeconds;
+  if (tackle.kind === 'sliding') return { motion: motionAt('tackle', time) };
+  if (tackle.kind === 'standing' && tackle.interactive) return { act: actionAt('standingPoke', time) };
+  return null;
+}
+
+function actionAt(name, time) {
+  const action = ACTIONS[name];
+  return { name, t0: time - action.dur * (action.contact ?? 0) };
 }
 
 function pendingSimulationAnimation(sample, frame) {
@@ -43,8 +56,24 @@ function pendingRestartAnimation(sample, restart) {
 function animationName(contact, sample) {
   if (contact.type === 'firstTouch') return controlAnimation(contact, sample);
   if (contact.type === 'duel') return shoulderAnimation(contact, sample);
+  if (contact.type === 'tackle' && contact.toId === sample.id) return slideVictimAnimation(contact);
   if (contact.fromId !== sample.id) return null;
   return ownerAnimationName(contact);
+}
+
+function slideVictimAnimation(contact) {
+  if (contact.kind !== 'sliding') return null;
+  const touchesPlayer = contact.contact === 'player' || contact.followThroughContact || contact.bodyContact;
+  if (!touchesPlayer) return null;
+  const hard = contact.bodyContact || (contact.contact === 'player' && contact.speed >= SIM_VIEW_DATA.slideReaction.heavyContactSpeed);
+  if (!hard) return 'slideRecoil';
+  return impactFromLeft(contact) ? 'slideFallOpposite' : 'slideFall';
+}
+
+function impactFromLeft({ fromPos, victimPosition, victimHeading }) {
+  if (!fromPos || !victimPosition || !Number.isFinite(victimHeading)) return false;
+  const x = fromPos.x - victimPosition.x, y = fromPos.y - victimPosition.y;
+  return x * Math.sin(victimHeading) - y * Math.cos(victimHeading) < 0;
 }
 
 function ownerAnimationName(contact) {
@@ -52,6 +81,7 @@ function ownerAnimationName(contact) {
   if (move) return move;
   if (contact.type === 'pass') return passAnimationName(contact);
   if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : 'gkVolley';
+  if (contact.type === 'tackle' && contact.manualStanding) return 'standingPoke';
   if (contact.type === 'tackle') return contact.kind === 'sliding' ? 'tackle' : 'lunge';
   if (contact.type === 'block') return 'lunge';
   return shotAnimationName(contact);
@@ -81,7 +111,8 @@ function skillAnimationName(contact) {
 }
 
 function shoulderAnimation(contact, sample) {
-  return contact.kind === 'shoulder' && [contact.fromId, contact.toId].includes(sample.id) ? 'shoulder' : null;
+  if (contact.kind !== 'shoulder' || ![contact.fromId, contact.toId].includes(sample.id)) return null;
+  return contact.manual && contact.slowedId === sample.id ? 'shoulderRecoil' : 'shoulder';
 }
 
 function motionAt(name, time) { return { name, t0: time - MOTIONS[name].contact }; }

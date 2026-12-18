@@ -1,0 +1,82 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadGame } = require('./support/game.cjs');
+
+function challenge({ speed = 4, angle = 'side', strength = 99 } = {}) {
+  const { api, run } = loadGame({ quiet: true });
+  run("S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView('3d');");
+  const sim = api.M.simulation;
+  for (let tick = 0; tick < 30; tick++) api.advanceExperimentalPlayback(.1,{ maxSteps: 1 });
+  spreadPlayers(sim);
+  const [home, away] = sim.teams, defender = home.players.at(-1), carrier = away.players.at(-1);
+  const position = angle === 'behind' ? { x: 4.15, y: -9 } : { x: 4.96, y: angle === 'far' ? -11 : -9.66 };
+  runner(defender, { position, speed, strength });
+  runner(carrier, { position: { x: 5, y: -9 }, speed: angle === 'head-on' ? -3 : 3, strength: 40 });
+  api.placeSimulationBall(sim, { position: { x: 5.1, y: -9 }, teamId: away.id, ownerId: carrier.id });
+  const game = api.careerControl(api.M);
+  Object.assign(game, { manual: true, defending: true, selectedId: defender.id, switchAt: sim.time + 2 });
+  return { sim, defender, carrier, step: (action, run = false) => api.stepDerby(game, { action, x: 1, run }) };
+}
+
+function spreadPlayers(sim) {
+  for (const [side, team] of sim.teams.entries()) {
+    for (const [index, player] of team.players.entries()) player.position = { x: -30 + side * 40, y: -24 + index * 4 };
+  }
+}
+
+function runner(player, { position, speed, strength }) {
+  Object.assign(player, { position, velocity: { x: speed, y: 0 }, heading: speed < 0 ? Math.PI : 0,
+    target: { x: speed < 0 ? -25 : 25, y: position.y } });
+  player.attributes.strength = strength;
+}
+
+function shoulder({ sim, defender }) {
+  return sim.events.find(e => e.type === 'duel' && e.kind === 'shoulder' && e.fromId === defender.id);
+}
+
+test('one defensive attack-button tap while running creates one clean shoulder duel', () => {
+  const fixture = challenge();
+  fixture.step('tackle');
+  const event = shoulder(fixture);
+  assert.equal(event?.toId, fixture.carrier.id);
+  assert.equal(event.success, true);
+  assert.equal(fixture.defender.duel.tackle, null);
+  assert.equal(fixture.sim.ball.ownerId, fixture.defender.id);
+  assert.equal(fixture.sim.events.some(e => e.type === 'foul'), false);
+  fixture.step('tackle');
+  assert.equal(fixture.sim.events.filter(e => e.kind === 'shoulder' && e.fromId === fixture.defender.id).length, 1);
+});
+
+test('a stronger carrier can hold the ball instead of yielding a guaranteed steal', () => {
+  const fixture = challenge({ strength: 10 });
+  fixture.step('tackle');
+  assert.equal(shoulder(fixture)?.success, false);
+  assert.notEqual(fixture.sim.ball.ownerId, fixture.defender.id);
+});
+
+for (const angle of ['behind','head-on','far']) {
+  test(`running into an ineligible angle or range (${angle}) does not launch a foot or shoulder tackle`, () => {
+    const fixture = challenge({ angle });
+    fixture.step('tackle');
+    assert.equal(shoulder(fixture), undefined);
+    assert.equal(fixture.defender.duel.tackle, null);
+  });
+}
+
+test('at walking speed, even with sprint newly held, D still uses the existing foot tackle', () => {
+  const fixture = challenge({ speed: 1.35 });
+  fixture.step('tackle', true);
+  assert.equal(shoulder(fixture), undefined);
+  assert.equal(fixture.defender.duel.tackle?.kind, 'standing');
+});
+
+test('sliding and pressure keep their separate controls', () => {
+  const pressing = challenge();
+  pressing.step('press');
+  assert.equal(shoulder(pressing), undefined);
+  assert.equal(pressing.defender.duel.tackle, null);
+  const sliding = challenge();
+  sliding.step('slide');
+  assert.equal(shoulder(sliding), undefined);
+  assert.equal(sliding.defender.duel.tackle?.kind, 'sliding');
+});

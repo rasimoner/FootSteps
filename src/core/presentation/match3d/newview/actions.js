@@ -123,6 +123,30 @@ ACTIONS.shoulder = {
     { t: 1, p: {} },
   ],
 };
+// A short foot poke: left boot supports the weight, right toes lift and then retract.
+ACTIONS.standingPoke = {
+  dur: 0.40, contact: 0.50, mask: 'all',
+  keys: [
+    { t: 0, p: { LeftLeg: [21, 0, 0], RightLeg: [27, 0, 0], Spine: [7, 0, 0] } },
+    { t: 0.24, p: { LeftUpLeg: [-13, 0, 8], LeftLeg: [30, 0, 0], RightUpLeg: [-37, 0, -7],
+      RightLeg: [59, 0, 0], RightFoot: [-18, 0, 0], Spine: [16, -3, -5], LeftArm: [-8, 0, -55], RightArm: [-3, 0, 61] } },
+    { t: 0.50, p: { LeftUpLeg: [-19, 0, 9], LeftLeg: [31, 0, 0], RightUpLeg: [-44, 0, -5],
+      RightLeg: [19, 0, 0], RightFoot: [-11, 0, 0], Spine: [19, 0, -5] } },
+    { t: 0.70, p: { LeftLeg: [24, 0, 0], RightUpLeg: [-23, 0, -6], RightLeg: [45, 0, 0], Spine: [11, 0, -2] } },
+    { t: 1, p: { LeftLeg: [18, 0, 0], RightLeg: [20, 0, 0], Spine: [6, 0, 0] } },
+  ],
+};
+// The losing player catches his balance above the waist, while the running stride continues.
+ACTIONS.shoulderRecoil = {
+  dur: 0.52, mask: 'upper',
+  keys: [
+    { t: 0, p: {} },
+    { t: 0.34, p: { Spine: [13, 8, -23], Spine1: [4, 5, -6], Head: [1, -8, 7],
+      LeftArm: [-15, 0, -42], RightArm: [-15, 0, 47], RightForeArm: [0, 32, 0] } },
+    { t: 0.68, p: { Spine: [8, -3, 8], LeftArm: [-8, 0, -59], RightArm: [-12, 0, 63] } },
+    { t: 1, p: {} },
+  ],
+};
 // throw-in: ball taken behind the head with both hands, released over it
 ACTIONS.throwIn = {
   dur: 1.0, contact: 0.55, mask: 'upper',
@@ -168,6 +192,55 @@ ACTIONS.spread = {
     { t: 1, p: { LeftUpLeg: [-10, 0, 8], RightUpLeg: [-10, 0, -8], LeftLeg: [24, 0, 0], RightLeg: [24, 0, 0], Spine: [16, 30, 0], Head: [0, 30, 0] } },
   ],
 };
+// A slight nudge makes him catch his balance without interrupting the simulated stride.
+ACTIONS.slideRecoil = {
+  dur: 0.46, mask: 'all',
+  keys: [
+    { t: 0, p: { Spine: [8, 0, 0] } },
+    { t: 0.28, p: { Spine: [22, -8, 16], LeftUpLeg: [-24, 0, 6], LeftLeg: [40, 0, 0],
+      RightLeg: [18, 0, 0], LeftArm: [-12, 0, -38], RightArm: [-8, 0, 34] } },
+    { t: 0.62, p: { Spine: [12, 5, -8], RightUpLeg: [-18, 0, -4], RightLeg: [31, 0, 0],
+      LeftLeg: [18, 0, 0], LeftArm: [-8, 0, -22], RightArm: [-8, 0, 24] } },
+    { t: 1, p: { Spine: [4, 0, 0] } },
+  ],
+};
+// He misses the recovery step, catches himself with one side, then pushes up over the leading knee.
+ACTIONS.slideFall = {
+  dur: 1.56, mask: 'all',
+  keys: [
+    { t: 0, p: { Spine: [6, 0, 0], LeftLeg: [16, 0, 0], RightLeg: [18, 0, 0] } },
+    { t: 0.13, p: { Spine: [20, 0, 7], RightUpLeg: [-49, 0, -13], RightLeg: [43, 0, 0],
+      LeftUpLeg: [16, 0, 7], LeftLeg: [44, 0, 0], LeftArm: [-34, 0, -22], RightArm: [-40, 0, 25] } },
+    { t: 0.29, p: { Spine: [36, -5, 7], Spine1: [11, 0, 5], Head: [-12, 0, 0],
+      LeftUpLeg: [-14, 0, 19], RightUpLeg: [-11, 0, -15], LeftLeg: [119, 0, 0], RightLeg: [121, 0, 0],
+      LeftFoot: [-20, 0, 0], RightFoot: [-20, 0, 0], LeftArm: [41, 0, -44], RightArm: [-15, 0, 51],
+      LeftForeArm: [0, -16, 0], RightForeArm: [0, 38, 0] } },
+    { t: 0.49, p: { Spine: [43, 0, 11], Spine1: [8, 0, 4], Head: [-13, 0, -7],
+      LeftUpLeg: [-30, 0, 19], RightUpLeg: [-12, 0, -22], LeftLeg: [122, 0, 0], RightLeg: [123, 0, 0],
+      LeftFoot: [-21, 0, 0], RightFoot: [-26, 0, 0], LeftArm: [46, 0, -50], RightArm: [6, 0, 53],
+      LeftForeArm: [0, -29, 0], RightForeArm: [0, 40, 0] } },
+    { t: 0.68, p: { Spine: [35, 0, 3], LeftUpLeg: [-13, 0, 9], RightUpLeg: [-82, 0, -13],
+      LeftLeg: [118, 0, 0], RightLeg: [92, 0, 0], LeftFoot: [-16, 0, 0], RightFoot: [-5, 0, 0],
+      LeftArm: [28, 0, -55], RightArm: [-20, 0, 58] } },
+    { t: 0.84, p: { Spine: [23, 0, 2], LeftUpLeg: [-17, 0, 5], RightUpLeg: [-47, 0, -7],
+      LeftLeg: [64, 0, 0], RightLeg: [62, 0, 0], LeftArm: [-14, 0, -65], RightArm: [-23, 0, 66] } },
+    { t: 1, p: { Spine: [7, 0, 0], LeftLeg: [18, 0, 0], RightLeg: [20, 0, 0] } },
+  ],
+};
+ACTIONS.slideFallOpposite = { ...ACTIONS.slideFall,
+  keys: ACTIONS.slideFall.keys.map(({ t, p }) => ({ t, p: mirrorFallPose(p) })),
+};
+
+function mirrorFallPose(pose) {
+  return Object.fromEntries(Object.entries(pose).map(([bone, [pitch, yaw, roll]]) => [oppositeFallBone(bone), [pitch, -yaw, -roll]]));
+}
+
+function oppositeFallBone(bone) {
+  if (bone.startsWith('Left')) return 'Right' + bone.slice('Left'.length);
+  if (bone.startsWith('Right')) return 'Left' + bone.slice('Right'.length);
+  return bone;
+}
+
 // beaten: he commits, loses his footing, a hand goes down to the grass and he twists round
 ACTIONS.stumble = {
   dur: 1.3, mask: 'all',

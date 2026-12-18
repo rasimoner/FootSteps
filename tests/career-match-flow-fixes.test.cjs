@@ -123,3 +123,32 @@ test('the first frame after a goal cuts directly to the exact kickoff positions'
   assert.equal(frame.players[0].velocity.x, 0);
   assert.equal(frame.players[0].relocated, true);
 });
+
+test('a touch defender follows the displayed diagonal in front of either goal', async () => {
+  const { followBall, careerScreenDirection } = await loadScene();
+  const { PerspectiveCamera, Vector3 } = await import('three');
+  const input = { x: -.28, y: -.86, action: 'tackle' };
+  for (const aspect of [2.17, .62]) for (const side of [-1, 1]) {
+    const camera = new PerspectiveCamera(46, aspect, .1, 400);
+    const position = new Vector3(side * 31, 0, 10);
+    followBall(camera, { full: true, time: Infinity, x: 0, z: 0 }, {
+      ball: { position, velocity: new Vector3() }, players: [], tick: 4, physicsTime: 1,
+    });
+    const mapped = careerScreenDirection(input, position, camera);
+    const start = position.clone().project(camera);
+    const end = position.clone().add(new Vector3(mapped.x, 0, mapped.y)).project(camera);
+    const measured = new Vector3((end.x - start.x) * aspect, start.y - end.y, 0).normalize();
+    assert.ok(measured.dot(new Vector3(input.x, input.y, 0).normalize()) > .999999);
+    assert.ok(Math.abs(Math.hypot(mapped.x, mapped.y) - Math.hypot(input.x, input.y)) < 1e-9);
+    assert.equal(mapped.action, 'tackle');
+  }
+});
+
+test('a manually steered defender does not run sideways on the old body heading', async () => {
+  const { api } = career();
+  const player = { id: 'p', heading: Math.PI, position: { x: -32, y: 10 }, velocity: { x: 5, y: 0 }, motionMode: 'manualSteering' };
+  const frame = { phase: 'playing', physicsTime: 1, players: [player], contacts: [],
+    ball: { ownerId: 'opponent', position: { x: -33, y: 10 }, height: 0, velocity: { x: 0, y: 0 } } };
+  const sample = api.sampleSimulationScene({ frame, accumulatorSeconds: 0 }).players[0];
+  assert.ok(Math.sin(sample.heading) > .75, 'body faces into actual travel on a hard reverse');
+});

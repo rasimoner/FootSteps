@@ -8,6 +8,7 @@ export function prepareSimulationShoulders(simulation) {
   const runtime = simulationRuntime(simulation);
   runtime.shoulders ??= [];
   runtime.shoulders.length = 0;
+  runtime.manualShoulder = null;
   for (const player of runtime.players) player.shoulderSpeedRatio = 1;
   if (simulation.ball.ownerId != null) return;
   const near = runtime.players.filter(player => simulationPlayerAvailable(player) && pointSquaredDistance(player.position, simulation.ball.position) < MATCH_SIM_DATA.duels.shoulderBallDistance ** 2);
@@ -27,7 +28,7 @@ function prepareShoulderPair(simulation, left, right) {
   simulationRuntime(simulation).shoulders.push({ fromId: left.id, toId: right.id, fromPos: { ...left.position }, toPos: { ...right.position }, slowedId: slowed.id });
 }
 
-function shoulderForce(player) {
+export function shoulderForce(player) {
   const settings = MATCH_SIM_DATA.duels;
   return player.attributes.strength / MATCH_SIM_DATA.attributes.maximum * settings.shoulderStrengthWeight
     + Math.hypot(player.velocity.x, player.velocity.y) / player.limits.maxSpeed * settings.shoulderSpeedWeight;

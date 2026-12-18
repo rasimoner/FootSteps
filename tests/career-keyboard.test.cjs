@@ -235,3 +235,20 @@ test('a touch cannot change between a shot and a standing tackle without a fresh
   assert.equal(element('slide').hidden,true);
   assert.equal(element('shoot').textContent,'Şut');
 });
+
+test('touch steering reaches the career camera mapping and yields to keyboard or release',()=>{
+  const {element,pad,pointer,key,up,blur}=keyboard();
+  element('stick').getBoundingClientRect=()=>({left:-30,top:-12,width:100,height:100});
+  pointer('stick','pointerdown');
+  assert.equal(pad.touchSteering,true);
+  key('ArrowRight');
+  assert.equal(pad.touchSteering,false);
+  up('ArrowRight');
+  pointer('stick','pointermove');
+  assert.equal(pad.touchSteering,true);
+  pointer('stick','pointercancel');
+  assert.equal(pad.touchSteering,false);
+  pointer('stick','pointerdown');
+  blur();
+  assert.equal(pad.touchSteering,false);
+});
