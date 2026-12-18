@@ -11,6 +11,7 @@ import { finishManualShot, manualPassFactor } from './manual-strike.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
+import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
 
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
@@ -75,7 +76,12 @@ export function finishManualAction(simulation, owner, control) {
   if (control.action === 'dash') return pushSimulationBallAhead(simulation,owner,control.stick);
   if (control.action === 'shot') return finishManualShot(simulation, owner, control.request);
   if (simulation.ownerDecision.selected !== 'dribble') return endSimulationCarry(simulation);
+  finishManualCarry(simulation, owner, control);
+}
+
+function finishManualCarry(simulation, owner, control) {
   const skill = !!simulation.ball.carry?.skill;
+  if (!skill && keepTackleFirstTouchClose(simulation, owner, control)) return;
   kickSimulationDribble(simulation, owner, skill);
   // A standing touch estimates travel at walking speed. Recheck contact as the carrier accelerates.
   const ball = simulation.ball;
