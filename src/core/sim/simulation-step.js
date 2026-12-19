@@ -24,6 +24,7 @@ import { updateSimulationBallChasers } from './ball-chasing.js';
 import { prepareSimulationOwner, finishSimulationOwnerStep } from './owner-decision.js';
 import { advanceSimulationFreeBall, recordSimulationPossessionTime } from './ball-step.js';
 import { simulationOffsideInterference } from './offside.js';
+import { clearCareerShotLane } from './career-shot-spacing.js';
 
 export function stepSimulation(simulation, replayBall, control) {
   if (simulationStepStopped(simulation, replayBall)) return simulation;
@@ -35,10 +36,10 @@ export function stepSimulation(simulation, replayBall, control) {
     updateOffBallDecisions(simulation, team);
   }
   const owned = simulation.ball.ownerId != null;
-  if (replayBall === undefined) prepareBallMovement(simulation, owned, control);
+  const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control);
-  if (replayBall === undefined) { finishBallMovement(simulation, owned, control); consumeSimulationFitness(simulation); }
+  if (replayBall === undefined) { finishBallMovement(simulation, owned, { control, yielding }); consumeSimulationFitness(simulation); }
   return simulation;
 }
 
@@ -50,16 +51,19 @@ function prepareBallMovement(simulation, owned, control) {
   prepareSimulationShoulders(simulation);
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
-  if (!owned) captureSimulationPlayerPositions(simulation);
+  if (!owned) {
+    captureSimulationPlayerPositions(simulation);
+    return clearCareerShotLane(simulation, control);
+  }
 }
 
-function finishBallMovement(simulation, owned, control) {
+function finishBallMovement(simulation, owned, { control, yielding }) {
   if (simulationOffsideInterference(simulation)) return;
   if (simulation.referee.stoppage) { finishSimulationFoulRestart(simulation); return; }
   if (simulation.ball.heldBy != null) { advanceSimulationKeeperPossession(simulation, control); recordSimulationPossessionTime(simulation); return; }
   recordSimulationCarryDistance(simulation);
   if (owned) finishSimulationOwnerStep(simulation, control);
-  else advanceSimulationFreeBall(simulation);
+  else advanceSimulationFreeBall(simulation, yielding);
   finishSimulationKeeperRush(simulation);
   recordSimulationShoulders(simulation);
   finishManualShoulder(simulation);

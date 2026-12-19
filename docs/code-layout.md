@@ -4,6 +4,8 @@ Ortak saat: `core/sim/simulation-clock.js` sabit fizik adımından fizik ve maç
 
 Kariyer bağlantısı: `core/match/career-input.js` gerçek kadro/yuva/özellik/taktik girdisi; `career-events.js` metre → saha yüzdesi ve Türkçe olay; `career-ratings.js` olaydan oyuncu sayaçları/reyting. `core/engine/experimental-input.js`, `experimental-match.js`, `experimental-events.js`, `experimental-players.js` mevcut `M` ile komut/olay/kariyer köprüsü. `modes/manager/experimental-settings.js` maç süresini yönetir. `core/presentation/sim/career-pitch.js` numaralı/renkli 2D saha.
 
+Duran top sunumu: `core/presentation/sim/scene-free-kick-feet.js` frikik şutunda sol ayağı son adımda yere yerleştirir ve vuruş boyunca aynı noktada tutar; vuran ayak havalanan topu değil kaydedilmiş vuruş noktasını esas alır. Maç motoru ve tekrar verisinin kaynağı değişmez.
+
 Kesintisiz gösterim (yeni doğal / eski referans): `core/match/continuous-playback.js`, `view-tempo.js`, `playback-frames.js`; anlık durum; yeni kısa maçlarda sabit doğal tempo, eski referansta yumuşak değişken hız. Gelecek tamponu yok. `core/engine/live-match.js` mevcut saat sürücüsünden motoru ilerletir; `core/presentation/sim/frame-clock.js` yalnız kare bütçesi ve maliyet ölçümü; `archive-persistence.js` ve `archive-worker.js` arka plan kayıt sıkıştırması. `core/match/archive-codec.js`, `match-storage.js`, `history-storage.js` aktif maç/sezon özetlerini kayıpsız saklar. `tests/match-sim-continuous.test.cjs`, `match-sim-storage.test.cjs` zaman/komut/RNG/kayıt sınırını; `tests/smoke/career-sim.mjs` gerçek 1× maç süresini ve telefon boyutlu akışı korur.
 
 Kariyer komut arayüzleri: `core/sim/substitutions.js` duruşta uygulanan kadro kuyruğu; `team-commands.js` tek takım taktik/diziliş ve bireysel talimat; `player-workload.js` gerçek mesafeden kondisyon/seyrek sakatlık; `player-injuries.js` oyuncuyu çıkaran hakem duruşu; `simulation-checkpoint.js` ve `checkpoint-values.js` RNG/önbellek/ortak referansları JSON'da koruyan kayıt. Motor kariyer veya DOM tanımaz.
@@ -239,7 +241,7 @@ Doğal süreli maçın hücum alanı değeri: `core/sim/attacking-space.js` hüc
 
 ### Yeni motorun kariyer 3D bağlantısı (V7.18.0)
 
-- `presentation/sim/career-scene.js`, `career-scene.css`: sahne yaşam döngüsü, gerçek saat/skor, temel gol bildirimi, tam ekran ve 2D geri dönüşü.
+- `presentation/sim/career-scene.js`, `career-scene.css`: sahne yaşam döngüsü, gerçek saat/skor, temel gol bildirimi, tam ekran ve 2D geri dönüşü. `scene-pause.js` ile `scene-pause.css`, 3D maçta duraklatma menüsünü sunar. Maç Günü’ndeki Maçı başlat düğmesi mevcut açılış akışını çalıştırır. Sahaya bakmak ve tekrar izlemek maçı başlatmaz; Maça dön aynı maçı sürdürür.
 - `scene-frame.js`: metre/yükseklik/heading dönüşümü ve gözlenmiş fizik kareleri arasında salt çizim örneği.
 - `scene-stage.js`, `scene-kits.js`: mevcut stadyum/rig/formalar; `scene-actors.js`: gerçek kökler ve mevcut animasyonlar, yerel fizik yok.
 - `scene-camera.js`, `scene-radar.js`: yayın kamerası/top-kale-kaleci zarfı ve aynı konumların radarı.
@@ -320,7 +322,7 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 ## Kariyer maçında oyuncu kontrolü
 
 - `core/match/team-control.js` aynı simülasyondaki seçim, komut, pas devri ve duran top bekleyişini, `pass-aim.js` yön ve hedef hesabını yönetir.
-- `core/presentation/sim/career-pad.js` ve ilgili CSS, 3D maçın kendi alanında çalışır. `santra/derby-input.js`, `controls.js`, `action-labels.js`, `tv-camera.js` ve `grass.js` iki sahada ortaktır.
+- `core/presentation/sim/career-pad.js` ve ilgili CSS, 3D maçın kendi alanında çalışır. `santra/derby-input.js`, `controls.js`, `action-labels.js`, `tv-camera.js` ve `grass.js` iki sahada ortaktır. Kariyerin sağdaki yönlü hareket düğmeleri, ilk seçilen hareketi bırakana kadar görsel olarak gösterir; yalnız görsel geri bildirimdir, komut eşlemesi değişmez.
 - `sim/career-footballer.js` saha oyuncularını kariyer kadrosundan giydirir. `santra/footballer-body.js` ve `santra/footballer-pose.js` derbiyle ortak gövdeyi ve iskelet uyarlamasını sağlar. Canlı görüntü ve tekrar aynı pozu kullanır. Kaleciler mevcut modeli korur.
 - `data/santra.json` ortak oynanış ve görüntü ayarlarını tutar. `data/santra-demo.json` yalnız bağımsız örneklerin kadro ve senaryosudur.
 - `tests/career-control.test.cjs` kayıtlı deplasman maçı, kontrol devri ve sonuç işlemesini denetler. Derlemeden sonra `npm run smoke:career-control` yatay dokunmatik Chromium ile normal maç günü girişini sınar.
@@ -338,3 +340,7 @@ Diz kayması golün atıldığı uçtaki köşe bayrağına doğru ayrı bir çe
 Kariyer 3D maçının başında `match-intro-player.js` tünelden çıkışı, ilk 11'leri ve santra planını oynatır. Derbi ve final çekimlerinde stadyuma gelen taraftarlar ayrı bir sahnede, maçtaki oyuncu iskeleti ve yürüyüş klibiyle canlandırılır; kaptanlar sahada tokalaşır. Sunum geçici kamera, model ve arayüz değişikliklerinden oluşur; simülasyon açılış süresini maç saatine eklemez. Aynı maçta açılış ikinci kez oynatılmaz. Atla tuşu doğrudan mevcut maç akışına döner.
 
 İmza töreninin kısa sesleri `transfer-signing-audio.js` tarafından kullanıcı dokunuşuyla çalınır. Karedeki değişiklikler sesleri yeniden başlatmaz.
+
+Kariyer 3D mobil savunmada Yakından Takip Et ayrı, basılı tutulan bir tuştur.
+Yakındaki top taşıyıcısına dönük kontrollü adımlar atılır; nötr kolda kale
+tarafındaki hat tutulur. Depar ve Baskı, müdahale ve klavye düzeni değişmez.

@@ -1,3 +1,4 @@
+import { stabilizeSimulationOwnerPlan } from './owner-continuity.js';
 import { prepareManualOwner, finishManualAction } from './manual-owner.js';
 import { releaseSimulationShot } from './shot-execution.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
@@ -30,7 +31,10 @@ export function requestSimulationPass(simulation, request) {
 export function prepareSimulationOwner(simulation, control) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   if (!owner) return;
-  if (control?.playerId === owner.id) return prepareManualOwner(simulation, owner, control);
+  if (control?.playerId === owner.id) {
+    delete simulation.ownerDecision.intent;
+    return prepareManualOwner(simulation, owner, control);
+  }
   prepareAutonomousOwner(simulation, owner);
 }
 
@@ -58,7 +62,7 @@ function prepareOwnerFirstControl(simulation, owner) {
 }
 
 function refreshSimulationOwnerPlan(simulation, owner) {
-  const options = evaluateSimulationOwnerOptions(simulation, owner);
+  const options = stabilizeSimulationOwnerPlan(simulation, owner, evaluateSimulationOwnerOptions(simulation, owner));
   const forced = simulation.ownerDecision.forcedPlayerId;
   const shieldSinceTick = retainedShieldStart(simulation);
   simulation.ownerDecision = { ...options, forcedPlayerId: forced, shieldSinceTick };

@@ -44,6 +44,8 @@ async function verifyScene(kind) {
     await pauseAtScene(page, kind);
     const field = page.locator('[data-sim-scene]');
     assert.equal(await field.getAttribute('data-sim-goal-celebration'), kind);
+    const menu = page.locator('[data-scene-pause-menu]');
+    await menu.locator('[data-pause-look]').click();
     if (evidence) await page.screenshot({ path: `${evidence}/${kind}.png` });
     await page.locator('[data-scene-pause]').click();
     await page.waitForFunction(() => {

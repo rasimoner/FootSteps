@@ -152,3 +152,32 @@ test('a manually steered defender does not run sideways on the old body heading'
   const sample = api.sampleSimulationScene({ frame, accumulatorSeconds: 0 }).players[0];
   assert.ok(Math.sin(sample.heading) > .75, 'body faces into actual travel on a hard reverse');
 });
+
+test('a wait for the throw button holds one steady 3D pose and one pass restarts the match',()=>{
+  const {api}=career(), sim=api.M.simulation;
+  sim.match.phase='playing';
+  api.placeSimulationBall(sim,{teamId:'user',position:{x:0,y:34}});
+  api.beginSimulationRestart(sim,{kind:'throwIn',teamId:'user',position:{x:0,y:34}});
+  let input = {};
+  const session=api.careerControl(api.M);
+  api.setCareerControl(api.M,true,()=>{const next=input;input={};return next;});
+  for(let i=0;i<300&&!session.waiting;i++) api.advanceExperimentalPlayback(.1,{maxSteps:1});
+  assert.equal(session.waiting,'throwIn');
+  const tick=sim.tick, time=sim.matchTime;
+  api.advanceExperimentalPlayback(.1,{maxSteps:1});
+  const observed=observeThrowWait(api);
+  assert.ok(observed.every(value=>value===sim.time), 'no looping between the last two frames');
+  assert.equal(sim.tick,tick);
+  assert.equal(sim.matchTime,time);
+  input={action:'pass',power:.35};
+  for(let i=0;i<80&&!sim.events.some(event=>event.type==='throwIn');i++)api.advanceExperimentalPlayback(.1,{maxSteps:1});
+  assert.equal(sim.events.filter(event=>event.type==='throwIn').length,1);
+  assert.equal(sim.ball.restart,null);
+});
+
+function observeThrowWait(api) {
+  return Array.from({length:12},()=>{
+    api.advanceExperimentalPlayback(.017,{maxSteps:1});
+    return api.sampleSimulationScene(api.M.simulationPlayback).physicsTime;
+  });
+}

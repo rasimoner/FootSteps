@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import { poseRecordedReplayCamera, REPLAY_CAMERA_MODES } from './recorded-replay-camera.js';
 import { STAR_MOVES, createReplay } from '../match3d/newview/replay.js';
 import { simulationWorldPoint } from './scene-frame.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -52,7 +52,7 @@ class RecordedSimulationReplay {
 
   goalEvent(goal) {
     const key = this.source.players.find(player => player.id === goal.fromId)?.key ?? `${goal.teamId}:${goal.fromId}`;
-    return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId };
+    return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId, direction: Math.sign(goal.toPos?.x) || 1 };
   }
 
   start(event = this.latest) {
@@ -61,7 +61,7 @@ class RecordedSimulationReplay {
     const camera = this.camera;
     this.savedCamera = { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov };
     const range = replayRange(this.buffer, event);
-    this.playback = { ...event, ...range, time: range.start };
+    this.playback = { ...event, ...range, time: range.start, view: 'broadcast' };
     return true;
   }
 
@@ -77,10 +77,35 @@ class RecordedSimulationReplay {
     if (!this.playback) return;
     const playback = this.playback;
     playback.time = Math.min(playback.end, playback.time + Math.max(0, seconds) * replaySpeed(playback));
+    this.applyPlayback(aspect);
+  }
+
+  seek(fraction, aspect) {
+    const playback = this.playback;
+    if (!playback || !Number.isFinite(fraction)) return;
+    playback.time = playback.start + (playback.end - playback.start) * Math.min(1, Math.max(0, fraction));
+    this.applyPlayback(aspect);
+  }
+
+  applyPlayback(aspect) {
+    const playback = this.playback;
     this.buffer.apply(this.runtime, this.ball, playback.time);
     for (const player of this.source.players) player.syncBody?.(player);
-    const star = this.buffer.posOf(playback.key, playback.time) ?? this.ball.position.clone();
-    poseRecordedReplayCamera(this.camera, { star, ball: this.ball.position, aspect });
+    this.applyCamera(aspect);
+  }
+
+  selectCamera(view, aspect) {
+    if (!this.playback || !REPLAY_CAMERA_MODES.includes(view)) return false;
+    this.playback.view = view;
+    this.applyCamera(aspect);
+    return true;
+  }
+
+  applyCamera(aspect) {
+    const { key, time, direction, view } = this.playback;
+    const star = this.buffer.posOf(key, time) ?? this.ball.position.clone();
+    const actor = view === 'player' ? this.source.players.find(player => player.key === key) : null;
+    poseRecordedReplayCamera(this.camera, { star, ball: this.ball.position, aspect, direction, view, rotation: actor?.model?.quaternion });
   }
 
   stop() {
@@ -102,7 +127,10 @@ class RecordedSimulationReplay {
 
 function replayContact(frame) {
   const event = frame.contacts.findLast(event => event.time <= frame.physicsTime && replayKind(event));
-  return event ? { type: event.type, kind: replayKind(event), eventTime: event.time, key: `${event.teamId}:${event.fromId}`, fromId: event.fromId } : null;
+  if (!event) return null;
+  const direction = frame.players?.find(player => player.teamId === event.teamId)?.direction ?? 1;
+  return { type: event.type, kind: replayKind(event), eventTime: event.time, key: `${event.teamId}:${event.fromId}`,
+    fromId: event.fromId, direction: event.type === 'save' ? -direction : direction };
 }
 
 function automaticReplayContact(frame) {
@@ -140,17 +168,4 @@ function replayRange(record, event) {
 
 export function replaySpeed(event) {
   return event.type === 'goal' ? SIM_VIEW_DATA.replay.goalSpeed : SIM_VIEW_DATA.replay.speed;
-}
-
-function poseRecordedReplayCamera(camera, { star, ball, aspect }) {
-  const settings = SIM_VIEW_DATA.replay.camera, tall = aspect < settings.tallAspect;
-  const up = Math.max(0, ball.y - SIM_VIEW_DATA.replay.ballRadius), separation = Math.hypot(ball.x - star.x, ball.z - star.z);
-  const pull = Math.max(1 + Math.min(settings.maximumAirPull, up * settings.airPull),
-    (separation * (tall ? settings.tallSeparation : settings.wideSeparation) + settings.margin) / settings.span);
-  const weight = separation > settings.separationThreshold ? settings.farBallWeight : settings.nearBallWeight + Math.min(settings.maximumBallWeight, up * settings.ballHeightWeight);
-  star.lerp(ball.clone().setY(0), weight);
-  camera.position.copy(star).add(new THREE.Vector3(settings.x * pull, (tall ? settings.tallHeight : settings.wideHeight) * pull, (tall ? settings.tallDepth : settings.wideDepth) * pull));
-  camera.fov = tall ? settings.tallFov : settings.wideFov;
-  camera.aspect = aspect; camera.updateProjectionMatrix();
-  camera.lookAt(star.setY(settings.lookHeight + Math.min(settings.maximumLookLift, up * settings.lookLift)));
 }

@@ -34,15 +34,27 @@ async function touchControls() {
 
 try {
   await page.goto(server.url);
-  await page.locator('[data-action="choose"][data-choice="match"]').tap({timeout:7000});
-  await page.waitForFunction(()=>document.querySelector('[data-scene-loading]')?.hidden);
+  await page.getByRole('button',{name:'▶ Maçı başlat'}).tap({timeout:7000});
+  await scene.locator('[data-scene-loading]').waitFor({state:'hidden'});
+  await page.locator('[data-sim-scene][data-sim-players="22"]').waitFor();
   assert.equal(await read('sim-players'),'22');
   assert.equal(await read('sim-camera-mode'),'tv');
   assert.equal(await scene.locator('[data-scene-home]').getAttribute('title'),'Ormanşehir');
   assert.equal(await scene.locator('[data-scene-away]').getAttribute('title'),'Anadolu Hisarı');
   await scene.locator('[data-scene-full]').tap();
   const pause=scene.locator('[data-scene-pause]');
-  if(await pause.innerText()==='Duraklat') await pause.tap();
+  if(await pause.innerText()==='Duraklat') {
+    await pause.tap();
+    const menu=scene.locator('[data-scene-pause-menu]');
+    await menu.waitFor();
+    assert.match(await menu.innerText(),/Maç duraklatıldı/);
+    const stoppedTick=await read('sim-tick');
+    await page.waitForTimeout(250);
+    assert.equal(await read('sim-tick'),stoppedTick);
+    if(process.env.CAREER_PAUSE_SHOT) await page.screenshot({path:process.env.CAREER_PAUSE_SHOT});
+    await menu.locator('[data-pause-look]').tap();
+    await menu.waitFor({state:'hidden'});
+  }
   const tick=await read('sim-tick');
   await button('player').tap();
   assert.equal(await read('mode'),'player');
@@ -54,7 +66,11 @@ try {
   await pause.tap();
   await page.waitForFunction(t=>Number(document.querySelector('[data-sim-scene]').dataset.simTick)>Number(t)+3,tick);
   await page.waitForSelector('.sim-scene:not(.sim-preparing) [data-pad="run"]:visible');
-  assert.equal(await scene.locator('[data-pad="touch"] button:visible').count(),4);
+  const layout=await scene.evaluate(surface=>({
+    defending:surface.dataset.defense==='true',
+    buttons:[...surface.querySelectorAll('[data-pad="touch"] button')].filter(button=>!button.hidden).map(button=>button.dataset.pad),
+  }));
+  assert.deepEqual(layout.buttons,layout.defending ? ['pass','run','slide','mark'] : ['through','shoot','pass','run']);
   assert.equal(await scene.locator('.sim-keys').isVisible(),false);
   await touchControls();
   if(process.env.CAREER_SHOT)await page.screenshot({path:process.env.CAREER_SHOT});

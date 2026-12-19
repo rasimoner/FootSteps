@@ -15,11 +15,25 @@ export function createSimulationBallView(ball, shadow, { runtime } = {}) {
         if (distance > 0) ball.rotateOnWorldAxis(axis.normalize(), distance / BALL_R);
       }
       ball.position.copy(anchor(frame));
+      const opacity = ballExitOpacity(frame);
+      paintBallExitOpacity(ball.material, opacity);
       const height = Math.max(0, ball.position.y - BALL_R);
       shadow.position.set(ball.position.x, .012, ball.position.z);
       shadow.scale.setScalar(1 + height * .35);
-      shadow.material.opacity = .45 / (1 + height * 1.4);
+      shadow.material.opacity = (.45 / (1 + height * 1.4)) * opacity;
       previous = { time: frame.physicsTime, position: { ...point }, held: frame.ball.heldBy != null };
     },
   };
+}
+
+function ballExitOpacity(frame) { return frame.ball.exitOpacity ?? 1; }
+
+function paintBallExitOpacity(material, opacity) {
+  const faded = opacity < 1;
+  if (material.transparent !== faded) {
+    material.transparent = faded;
+    material.depthWrite = !faded;
+    material.needsUpdate = true;
+  }
+  material.opacity = opacity;
 }

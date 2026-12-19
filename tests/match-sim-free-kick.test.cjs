@@ -114,3 +114,158 @@ test('an expired wall jump uses ordinary landing-ball contact again',()=>{
  const motion={before:{position:{x:-2,y:0},velocity:{x:21,y:0},height:.1,verticalVelocity:-5},after:{position:{x:.1,y:0}},seconds:.1,startTime:10,radius:.72};
  assert.equal(api.simulationContactFraction(player,{x:0,y:0},motion),api.simulationContactFraction({...player,duel:{}},{x:0,y:0},motion));
 });
+
+test('manual near free kick frames ball and goal from behind, regardless of attack direction', async () => {
+  const scene = await sceneFixture(), game = loadGame({quiet:true});
+  for(const direction of [-1,1]) {
+    const fixture=freeKick({x:27*direction,y:2},direction,25);
+    fixture.api.stepSimulation(fixture.simulation);
+    const frame=game.api.sampleSimulationScene({frame:game.api.captureSimulationFrame(fixture.simulation)},{immediate:true});
+    assert.equal(frame.ball.restart.delivery.kind,'short','manual camera is independent of the AI choice');
+    for(const aspect of [390/844,844/390]) {
+      const shot=scene.api.manualFreeKickCameraShot(frame,{teamId:'home',aspect,waiting:true});
+      assert.ok((frame.ball.position.x-shot.position.x)*direction>0);
+      const camera=new scene.THREE.PerspectiveCamera(shot.fov,aspect,.1,200);
+      camera.position.copy(shot.position);camera.lookAt(shot.look);camera.updateMatrixWorld(true);
+      for(const point of [frame.ball.position,{x:52.5*direction,y:2.44,z:3.66},{x:52.5*direction,y:0,z:-3.66}]) {
+        const projected=new scene.THREE.Vector3().copy(point).project(camera);
+        assert.ok(Math.abs(projected.x)<1 && Math.abs(projected.y)<1);
+      }
+    }
+  }
+});
+
+test('manual free-kick camera does not trigger for unready, indirect, wide, far or opponent kicks', async () => {
+  const {api:scene}=await sceneFixture(), game=loadGame({quiet:true});
+  for(const [x,y,teamId,waiting,indirect] of [
+    [27,1,'home',false,false],[27,1,'home',true,true],[43,30,'home',true,false],
+    [-10,0,'home',true,false],[27,1,'away',true,false],
+  ]) {
+    const f=freeKick({x,y});f.api.stepSimulation(f.simulation);
+    f.simulation.ball.restart.indirect=indirect;
+    const frame=game.api.sampleSimulationScene({frame:game.api.captureSimulationFrame(f.simulation)},{immediate:true});
+    assert.equal(scene.manualFreeKickCameraShot(frame,{teamId,aspect:2,waiting}),null);
+  }
+});
+
+test('right and left are camera-relative on a manual free-kick shot toward either goal',()=>{
+  for(const direction of [-1,1]) for(const x of [-.75,.75]) {
+    const {api,simulation,owner}=freeKick({x:27*direction,y:2},direction);
+    const restart=simulation.ball.restart;
+    restart.input={action:'shot',careerRestart:true,x,y:0,power:.7};
+    api.acquireSimulationBall(simulation,owner);
+    api.releaseManualRestart(simulation,owner,restart);
+    const shot=simulation.events.at(-1);
+    assert.equal(Math.sign(shot.toPos.y),Math.sign(x)*direction);
+  }
+});
+
+test('return from free-kick view mixes angles, then finishes at the unmodified TV camera',async()=>{
+  const {api,THREE}=await sceneFixture();
+  const camera=new THREE.PerspectiveCamera(40);
+  const transition=api.createFreeKickCameraReturn();
+  camera.position.set(20,4,0);
+  camera.lookAt(40,1,0);
+  transition.capture(camera);
+  const tv=()=>{camera.position.set(40,12,24);camera.lookAt(50,1,0);camera.fov=37;};
+  tv();assert.equal(transition.apply(camera,.1),true);
+  assert.ok(camera.position.x>20&&camera.position.x<40);
+  tv();assert.equal(transition.apply(camera,1),false);
+  assert.equal(camera.position.x,40);
+  assert.equal(camera.fov,37);
+});
+
+test('free-kick arrows and camera center share the same goal-line target',async()=>{
+  const scene=await sceneFixture(), game=loadGame({quiet:true});
+  for(const direction of [-1,1]) {
+    const f=freeKick({x:27*direction,y:2},direction);
+    f.api.stepSimulation(f.simulation);
+    const frame=game.api.sampleSimulationScene({frame:game.api.captureSimulationFrame(f.simulation)},{immediate:true});
+    const shot=scene.api.manualFreeKickCameraShot(frame,{teamId:'home',aspect:2,waiting:true,aim:2.5});
+    assert.equal(shot.look.x,52.5*direction);
+    assert.equal(shot.look.z,2.5*direction);
+  }
+});
+
+test('falso curves in the air while keeping the selected nominal goal-line target',()=>{
+  for(const direction of [-1,1]) for(const curve of [-1,1]){
+    const {api,simulation,owner}=freeKick({x:27*direction,y:0},direction);
+    const restart=simulation.ball.restart;
+    restart.input={action:'shot',careerRestart:true,kind:'placed',power:.8,x:0,y:0,freeKickControl:{aim:2.5,curve}};
+    api.acquireSimulationBall(simulation,owner);
+    api.releaseManualRestart(simulation,owner,restart);
+    const ball=simulation.ball, event=simulation.events.at(-1);
+    assert.equal(event.toPos.y,2.5*direction);
+    assert.equal(event.style,'placed');
+    assert.equal(Math.sign(ball.shot.curveAcceleration),curve*direction);
+    const seconds=(event.toPos.x-ball.position.x)/ball.velocity.x;
+    const mid=api.predictSimulationBall(ball,seconds/2), end=api.predictSimulationBall(ball,seconds);
+    assert.ok(mid.height>0);
+    assert.ok(Math.abs(mid.position.y-end.position.y/2)>1);
+    assert.ok(Math.abs(end.position.y-event.toPos.y)<2.5,'ordinary shot error still applies');
+    const rebound={...ball,shot:{...ball.shot,rebound:true}};
+    assert.equal(api.predictSimulationBall(rebound,seconds/2).velocity.y,ball.velocity.y);
+  }
+});
+
+test('the free-kick follow-through uses the strike spot, not the departing ball', async () => {
+  const fixture = freeKick({ x: 27, y: 1 }), scene = await sceneFixture();
+  const { api } = loadGame({ quiet: true });
+  untilRelease(fixture);
+  const frame = api.sampleSimulationScene({ frame: api.captureSimulationFrame(fixture.simulation) }, { immediate: true });
+  const shot = frame.contacts.find(event => event.type === 'shot');
+  const position = new scene.THREE.Vector3().copy(frame.ball.position);
+  const boots = [];
+  for (const distance of [0.4, 2]) {
+    const isolated = await sceneFixture();
+    const next = { ...frame, physicsTime: shot.time + 0.025,
+      ball: { ...frame.ball, position: position.clone().add(new scene.THREE.Vector3(distance, 0, 0)) } };
+    isolated.actors.apply(next);
+    const actor = isolated.runtime.players.find(player => player.id === fixture.owner.id);
+    boots.push(actor.bones.RightToeBase.getWorldPosition(new scene.THREE.Vector3()));
+  }
+  assert.ok(boots[0].distanceTo(boots[1]) < 0.001, 'changing ball flight must not pull the striking foot');
+});
+
+test('both attack directions plant the support boot before the shot, even with frequent scene samples', async () => {
+  const { api } = loadGame({ quiet: true });
+  for (const direction of [-1, 1]) {
+    const fixture = freeKick({ x: 27 * direction, y: 2 }, direction);
+    const scene = await sceneFixture();
+    const frames = freeKickRunupFrames(api, fixture);
+    const strikeTime = frames.at(-1).contacts.find(event => event.type === 'shot').time;
+    const boots = trackSupportAtContact(scene, { frames, strikeTime, playerId: fixture.owner.id });
+    assert.ok(boots.length >= 4);
+    for (const boot of boots) assert.ok(boot.y < 0.095, `support boot floats at ${boot.y} m`);
+    assert.ok(boots[0].distanceTo(boots.at(-1)) < 0.065, 'support boot should not slide across the grass');
+  }
+});
+
+function freeKickRunupFrames(api, { api: engine, simulation }) {
+  const frames = [];
+  for (let steps = 0; steps < 1500 && simulation.ball.restart; steps++) {
+    engine.stepSimulation(simulation);
+    const stage = simulation.ball.restart?.stage;
+    if (stage === 'runup' || !stage) frames.push(api.captureSimulationFrame(simulation));
+  }
+  return frames.slice(-8).flatMap((frame, index, frames) => sampleFreeKickInterval(api, frame, frames[index - 1]));
+}
+
+function sampleFreeKickInterval(api, frame, previousFrame) {
+  if (!previousFrame) return [];
+  const span = frame.physicsTime - previousFrame.physicsTime, subdivisions = 12;
+  return Array.from({ length: subdivisions }, (_, i) => api.sampleSimulationScene({
+    previousFrame, frame, accumulatorSeconds: span * (i + 1) / subdivisions,
+  }, { immediate: i + 1 === subdivisions }));
+}
+
+function trackSupportAtContact(scene, { frames, strikeTime, playerId }) {
+  const boots = [];
+  for (const frame of frames) {
+    scene.actors.apply(frame);
+    if (frame.physicsTime < strikeTime - 0.055) continue;
+    const actor = scene.runtime.players.find(player => player.id === playerId);
+    boots.push(actor.bones.LeftToeBase.getWorldPosition(new scene.THREE.Vector3()));
+  }
+  return boots;
+}

@@ -139,3 +139,27 @@ Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, 
 ### Elle oynanan yerden pas
 
 3D Oyuncu modunda normal yerden pas ve ara pasının hızı, çime göre hedefe ve basış süresine bağlı sınırlanır. Top, temas etmeden kendi kendine hızlanmaz; güçlü pas daha fazla yuvarlanır. Havadan pas, duran top ve Menajer modu ayrı kalır.
+
+### 3D Oyuncu modunda devre arası
+
+Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.
+
+### 3D kariyerde elle kullanılan duran toplar
+
+Oyuncu modunda takımın penaltı kazanırsa kamera vuruşu kullanacak oyuncunun arkasına geçer. Joystick veya yön tuşlarında sağ ve sol ekrana göredir; yön verilmezse hedef kalenin ortasıdır. Tam sağ ve tam sol direğin dışına nişan almaya izin verir. Vuruştan sonra seçili kamera geri gelir.
+
+Serbest vuruşta çok yakındaki takım arkadaşları topun ilk birkaç metresini kapatmaz. Havadan pasın mesafesini tuşa basma süresi belirler; aynı kuvvet vuruşun mesafesine ikinci kez uygulanmaz. Pası rakip ya da takım arkadaşı normal temas kurallarıyla kesebilir.
+
+### Kariyer 3D oyuncu kontrolünde pas ve saha dışına çıkış
+
+Manuel yerden pasın hafif dokunuşu amaçlanan oyuncuya ulaşır, fakat hedefin çok ötesine yuvarlanmaz. Tam güç sınırı aynı kalır. Açık oyundaki manuel havadan pas ve orta, ilk saha temasında yatay hızının bir kısmını kaybeder. Havadaki yörünge, şutlar, duran toplar ve otomatik menajer pasları değişmez.
+
+Taç veya kale vuruşu kararı çizgide verilir. 3D sunum, oyun yeniden başlamadan önce topun saha dışına doğru kısa hareketini ve uygun açıdaki reklam panosu temasını gösterir. Hareket sadece görseldir: yeniden başlama yeri ve anı değişmez, topu alan taççı gizlenmez.
+
+### Kaleye giden şutta takım arkadaşları
+
+Oyuncu modunda kaleye giden temiz şutta yapay zekâ takım arkadaşları topa doğru koşmak yerine şut yolunu boşaltır. Ayağını uzatarak topu alma menzili devre dışıdır; gerçekten vücuda çarpan şut ise temas sayılır ve ofsayt kuralları aynı kalır. Kaleciden veya direkten dönen top, dışarı giden şut ve elle kontrol edilen oyuncu normal davranır.
+
+### 3D dokunmatik tuş dizilimi
+
+Hücumda dört tuş ve yön kaydırmaları aynıdır: Ara Pası, Şut, Pas ve Depar. Mobil savunmada sağ üstte Topa Kay, sol altta Değiştir ve sağ altta Depar ve Baskı kullanılır. Depar ve Baskı'ya kısa dokunuş yalnız rakip yakındaysa ayakta müdahale dener. Basılı tutunca joystick nötrse baskı yapar; yön varsa o yöne depar atar. Basılı tutup bırakınca, dokunma iptalinde veya top diğer tarafa geçince müdahale tetiklenmez. Masaüstünde S baskı, D müdahale, A kayma, Q oyuncu değişimi, E depar olarak kalır. Duran top tuşları ve ayrı Santra gösterimi değişmez.

@@ -42,6 +42,7 @@ async function advanceAndPause(page,request) {
   if(!reached)return false;
   document.querySelector('[data-scene-pause]').click();return true;
  },request,{timeout:90000});
+ await page.locator('[data-pause-look]').click();
 }
 
 async function verifyReplay(page) {

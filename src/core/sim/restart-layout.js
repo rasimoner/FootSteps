@@ -1,17 +1,20 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import SANTRA_DATA from '../../data/santra.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { arrangeSimulationCross } from './cross-layout.js';
 
-export function simulationRestartLayout(simulation, restart) {
-  const targets = {};
-  for (const team of simulation.teams) for (const player of team.players) targets[player.id] = restartPlayerTarget({ simulation, restart, team }, player);
+export function simulationRestartLayout(simulation, restart, manual = false) {
+  const targets = {}, clearTeammates = manual && restart.kind === 'freeKick';
+  for (const team of simulation.teams) for (const player of team.players) {
+    targets[player.id] = restartPlayerTarget({ simulation, restart, team, clearTeammates }, player);
+  }
   if (restart.kind === 'freeKick') placeFreeKickWall(simulation, restart, targets);
   arrangeSimulationCross(simulation, restart, targets);
   return targets;
 }
 
-function restartPlayerTarget({ simulation, restart, team }, player) {
+function restartPlayerTarget({ simulation, restart, team, clearTeammates }, player) {
   const pitch = MATCH_SIM_DATA.pitch, settings = MATCH_SIM_DATA.deadBalls;
   if (player.id === restart.takerId) return { ...restart.position };
   if (restart.kind === 'penalty') return penaltyPlayerTarget(player, team, restart);
@@ -22,7 +25,14 @@ function restartPlayerTarget({ simulation, restart, team }, player) {
   if (player.id === restart.receiverId && ['throwIn', 'corner'].includes(restart.kind)) {
     return simulationShortRestartTarget(restart.position, player.position, settings.receiverDistance);
   }
+  if (clearTeammates) return freeKickTeammateTarget(player, restart);
   return { ...player.position };
+}
+
+function freeKickTeammateTarget(player, restart) {
+  const distance = SANTRA_DATA.careerFreeKick.teammateClearanceMetres;
+  if (pointDistance(player.position, restart.position) >= distance) return { ...player.position };
+  return legalRestartRetreat(restart.position, { position: player.position, distance });
 }
 
 function penaltyPlayerTarget(player, team, restart) {

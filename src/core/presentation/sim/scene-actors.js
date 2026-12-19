@@ -1,4 +1,3 @@
-import { plantSimulationFeet } from './scene-footwork.js';
 import { simulationCelebration } from './scene-atmosphere.js';
 import { groundGoalCelebration } from './goal-celebration-shot.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -57,8 +56,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationKeeper(actor, sample, frame);
   poseSimulationHands(runtime, actor, frame);
   blendSimulationGait(actor, seconds);
-  plantSimulationFeet(runtime, actor, seconds);
-  poseSimulationContactFoot(runtime, actor, { sample, frame });
+  poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
   finishActorPose(actor, sample, frame);

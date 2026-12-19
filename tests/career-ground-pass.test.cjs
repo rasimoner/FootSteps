@@ -23,7 +23,7 @@ function launch(kind, power) {
   api.stepDerby(session, { action: 'pass', x: direction, y: 0, kind, power });
   const pass = sim.events.find(e => e.type === 'pass');
   assert.ok(pass, 'a real career pass is launched');
-  return { api, ball: sim.ball, pass };
+  return { api, sim, ball: sim.ball, pass };
 }
 
 for (const kind of [undefined, 'through']) {
@@ -33,7 +33,7 @@ for (const kind of [undefined, 'through']) {
     const stop = api.predictSimulationBall(ball, 30).position;
     const travel = Math.hypot(stop.x - pass.fromPos.x, stop.y - pass.fromPos.y);
     assert.ok(travel > pass.distance, 'the pass can reach its intended target');
-    assert.ok(travel < pass.distance + 17, `tap can roll ${travel.toFixed(1)} m for a ${pass.distance.toFixed(1)} m pass`);
+    assert.ok(travel < pass.distance + 8, `tap can roll ${travel.toFixed(1)} m for a ${pass.distance.toFixed(1)} m pass`);
     for (const time of [.1, .4, 1]) {
       const next = api.predictSimulationBall(ball, time);
       assert.ok(Math.hypot(next.velocity.x, next.velocity.y) < speed);
@@ -46,4 +46,35 @@ test('charge still adds pace, and the high pass remains airborne', () => {
   const speed = ({ball}) => Math.hypot(ball.velocity.x, ball.velocity.y);
   assert.ok(speed(charged) > speed(tap) * 1.12);
   assert.ok(loft.ball.verticalVelocity > 0);
+});
+
+test('an untouched manual loft settles on the first landing without a long skid', () => {
+  const { api, ball, pass } = launch('loft', .18);
+  const speed = Math.hypot(ball.velocity.x, ball.velocity.y);
+  const landing = api.simulationBallLandingSeconds(ball);
+  const firstTouch = api.predictSimulationBall(ball, landing);
+  const stop = api.predictSimulationBall(ball, landing + 30);
+  const roll = Math.hypot(stop.position.x - firstTouch.position.x, stop.position.y - firstTouch.position.y);
+  assert.equal(firstTouch.height, 0);
+  assert.ok(Math.hypot(firstTouch.velocity.x, firstTouch.velocity.y) < speed * .58);
+  assert.ok(roll < 18, `untouched loft skids ${roll.toFixed(1)} m after landing (${pass.distance.toFixed(1)} m delivery)`);
+  assert.equal(Math.hypot(stop.velocity.x, stop.velocity.y), 0);
+});
+
+test('the career match step applies loft landing damping, not just the trajectory predictor', () => {
+  const { api, sim, ball } = launch('loft', .18);
+  const initialSpeed = Math.hypot(ball.velocity.x, ball.velocity.y);
+  for (const player of sim.teams.flatMap(team => team.players)) player.position = { x: -28, y: 23 };
+  api.captureSimulationPlayerPositions(sim);
+  const step = api.MATCH_SIM_DATA.clock.stepSeconds;
+  const steps = Math.ceil(api.simulationBallLandingSeconds(ball) / step);
+  for (let index = 0; index < steps; index++) {
+    sim.time += step;
+    sim.tick++;
+    api.advanceSimulationFreeBall(sim);
+  }
+  assert.equal(ball.height, 0);
+  assert.equal(ball.ownerId, null);
+  assert.ok(Math.hypot(ball.velocity.x, ball.velocity.y) < initialSpeed * .58);
+  assert.equal(sim.events.some(event => event.type === 'firstTouch'), false);
 });

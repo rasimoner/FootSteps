@@ -44,8 +44,8 @@ function advanceVisibleSimulation(playback, simulation, { maxSteps, drive }) {
     const tick = simulation.tick;
     if (drive) drive();
     else stepSimulation(simulation);
-    // A restart waiting for a finger must not accumulate a burst of catch-up time.
-    if (tick === simulation.tick) { playback.accumulatorSeconds = 0; break; }
+    // Discard both the timing debt and the previous pose when the controller waits for input.
+    if (tick === simulation.tick) { settleWaitingFrame(playback, simulation.tick); break; }
     playback.accumulatorSeconds = Math.max(0, playback.accumulatorSeconds - stepSeconds);
     collectContinuousViewEvents(playback, simulation);
     steps++;
@@ -53,6 +53,12 @@ function advanceVisibleSimulation(playback, simulation, { maxSteps, drive }) {
   }
   settleContinuousBacklog(playback, simulation, simulation.match.half !== half);
   return steps;
+}
+
+function settleWaitingFrame(playback, tick) {
+  playback.accumulatorSeconds = 0;
+  // If we advanced into the wait in this batch, updateContinuousFrame will capture that tick next.
+  if (playback.frame.tick === tick) playback.previousFrame = null;
 }
 
 function settleContinuousBacklog(playback, simulation, halfChanged) {

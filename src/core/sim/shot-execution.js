@@ -4,6 +4,7 @@ import { evaluateSimulationShot } from './shot-evaluation.js';
 import { endSimulationCarry } from './dribbling.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { armSimulationKeepers } from './keeper-reaction.js';
+import { launchFreeKickCurve } from './free-kick-curve.js';
 import { captureSimulationOffside } from './offside.js';
 
 export function requestSimulationShot(simulation) {
@@ -17,6 +18,7 @@ export function releaseSimulationShot(simulation, owner, option) {
   endSimulationCarry(simulation);
   const ball = simulation.ball, fromPos = { ...ball.position };
   const flight = createShotFlight(simulation, owner, option);
+  const curve = launchFreeKickCurve(flight, option);
   if (ball.control) ball.control = null;
   const assistId = ball.assist?.teamId === owner.teamId && ball.assist.toId === owner.id ? ball.assist.fromId : null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'shot', fromId: owner.id, fromPos, toPos: { ...option.target },
@@ -25,7 +27,7 @@ export function releaseSimulationShot(simulation, owner, option) {
     power: Math.hypot(flight.velocity.x, flight.velocity.y), target: { ...option.target }, style: option.style, onTarget: false });
   Object.assign(ball, flight, { ownerId: null, heldBy: null, flight: null, carry: null, restart: null, excludedId: owner.id,
     controlAfterTick: simulation.tick + owner.limits.reactionTicks, lastTouchId: owner.id, lastTouchTeamId: owner.teamId,
-    shot: { eventIndex, fromId: owner.id, teamId: owner.teamId, assistId, launchTick: simulation.tick, saved: false }, assist: null, backpassTeamId: null });
+    shot: { eventIndex, fromId: owner.id, teamId: owner.teamId, assistId, launchTick: simulation.tick, saved: false, ...curve }, assist: null, backpassTeamId: null });
   const stats = simulation.statistics.teams[owner.teamId];
   stats.shots++; stats.xg += option.xg;
   simulation.shooting = { option, path: [fromPos], lastShotTick: simulation.tick };

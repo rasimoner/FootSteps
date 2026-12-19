@@ -233,6 +233,35 @@ async function standingTackle(page, touch=false) {
   assert.equal(defender.duel.tackle?.interactive,true);
 }
 
+async function touchGestureFeedback(page) {
+  await reachPossession(page,false);
+  const pad = page.locator('[data-pad="pass"]'), stick = await page.locator('[data-pad="stick"]').boundingBox();
+  const pass = await pad.boundingBox(), client = await page.context().newCDPSession(page);
+  const dispatch = (type,touchPoints) => client.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const direction = {id:1,x:stick.x+stick.width*.7,y:stick.y+stick.height*.25};
+  const action = {id:2,x:pass.x+pass.width/2,y:pass.y+pass.height/2};
+  await dispatch('touchStart',[direction]);
+  await dispatch('touchStart',[direction,action]);
+  await dispatch('touchMove',[direction,{...action,y:action.y-32}]);
+  assert.ok(await pad.evaluate(button=>Number(button.style.getPropertyValue('--pad-tilt-y')) < -.5));
+  assert.equal(await page.locator('[data-pad="feedback"]').innerText(),'Havadan pas');
+  await dispatch('touchCancel',[]);
+  assert.equal(await pad.evaluate(button=>button.style.getPropertyValue('--pad-tilt-y')),'');
+  assert.equal(await pad.evaluate(button=>button.classList.contains('down')),false);
+  await step(page);
+  const simulation = await checkpoint(page);
+  assert.equal(simulation.events.filter(event=>event.type==='pass' && event.lofted).length,0);
+  await resumeFromMenu(page);
+}
+
+async function resumeFromMenu(page) {
+  const menu = page.locator('[data-scene-pause-menu]');
+  await menu.waitFor();
+  await menu.locator('[data-pause-resume]').tap();
+  await menu.waitFor({state:'hidden'});
+  assert.equal(await page.locator(scene).getAttribute('data-mode'),'player');
+}
+
 async function standingOutOfRange(page) {
   await reachPossession(page,true);
   const id = await selectedId(page);
@@ -260,6 +289,7 @@ try {
   await verify(savedDefense(1.5),pressureApproachesWithoutTackling);
   await verify(savedDefense(1.5),standingTackle);
   await verify(savedDefense(2.2),standingOutOfRange);
+  await verify(saved,touchGestureFeedback,true);
   await verify(savedDefense(1.5),function touchStandingTackle(page){return standingTackle(page,true);},true);
 } finally {
   await browser.close();

@@ -1,6 +1,7 @@
 import { temporaryGoalLineRestart } from './goal-line-restart.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
+import { predictSimulationBall } from './ball-physics.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { endSimulationCarry } from './dribbling.js';
 import { beginSimTransition } from './simulation-phases.js';
@@ -19,8 +20,15 @@ export function resolveSimulationBallOut(simulation, before, timing) {
   settleSimulationPass(simulation, { position: crossing.position, controlled: false, time });
   // TEMPORARY until task 7: touchlines use an opponent short restart; goal lines distinguish keeper and corner.
   emitSimulationEvent(simulation, { type: 'ballOut', time, fromId: ball.lastTouchId, fromPos: { ...before.position }, toPos: crossing.position,
-    success: false, temporaryRestart: !usesPositionedSimulationRestarts(simulation), restartTeamId: team.id });
+    success: false, temporaryRestart: !usesPositionedSimulationRestarts(simulation), restartTeamId: team.id,
+    ...ballExitPresentation(simulation, { before, crossing, seconds: timing.seconds, restartKind: goalLine?.kind ?? 'throwIn' }) });
   placeSimulationRestart(simulation, { team, goalLine, crossing });
+}
+
+function ballExitPresentation(simulation, { before, crossing, seconds, restartKind }) {
+  if (!usesPositionedSimulationRestarts(simulation) || !['throwIn', 'goalKick'].includes(restartKind)) return {};
+  const exit = predictSimulationBall(before, crossing.fraction * seconds);
+  return { restartKind, ballExit: { velocity: exit.velocity, height: exit.height, verticalVelocity: exit.verticalVelocity } };
 }
 
 function placeSimulationRestart(simulation, input) {

@@ -4,6 +4,19 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { observedSimulationGoal } from './scene-atmosphere.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 
+export function manualPenaltyCameraShot(frame, { teamId, aspect }) {
+  const restart = frame.ball.restart;
+  if (restart?.teamId !== teamId || restart.kind !== 'penalty') return null;
+  const pitch = MATCH_SIM_DATA.pitch, settings = SIM_VIEW_DATA.penaltyCamera;
+  const direction = Math.sign(frame.ball.position.x), line = pitch.length / 2;
+  const spot = line - MATCH_SIM_DATA.deadBalls.penaltyDistance;
+  return {
+    position: new THREE.Vector3(direction * (spot - settings.back), settings.height, 0),
+    look: new THREE.Vector3(direction * (line - settings.focusFromLine), settings.focusHeight, 0),
+    fov: aspect < settings.portraitAspect ? settings.portraitFov : settings.fov,
+  };
+}
+
 export function createSimulationCamera(camera) {
   const broadcast = createBroadcastCamera(camera, { smoothTransitions: true });
   return {

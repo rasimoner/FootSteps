@@ -1,3 +1,4 @@
+import { bindReplayTimeline } from './replay-timeline.js';
 import { createGoalReplaySequence } from './goal-replay-sequence.js';
 import { observedSimulationGoal } from './scene-atmosphere.js';
 import { createSimulationReplay, replaySpeed } from './scene-replay.js';
@@ -14,11 +15,33 @@ class SimulationReplayPanel {
     this.celebrationSkip = this.addCelebrationSkip();
     this.panel = document.createElement('div');
     this.panel.className = 'sim-replay'; this.panel.hidden = true;
-    this.panel.innerHTML = `<div class=sim-replay-heading><b></b><span></span><button type=button aria-label="Tekrarı atla">Atla</button></div>
-      <div class=sim-replay-card><strong></strong><span></span></div><div class=sim-replay-track><i></i></div>`;
+    this.panel.innerHTML = `<div class=sim-replay-heading><b></b><span></span><button type=button data-replay-skip aria-label="Tekrarı atla">Atla</button></div>
+      <div class=sim-replay-angles role=group aria-label="Tekrar kamerası">
+        <button type=button data-replay-camera=broadcast aria-pressed=true>Yayın</button>
+        <button type=button data-replay-camera=player aria-pressed=false>Oyuncu Arkası</button>
+        <button type=button data-replay-camera=goal aria-pressed=false>Kale Arkası</button>
+      </div>
+      <div class=sim-replay-card><strong></strong><span></span></div><input class=sim-replay-track type=range min=0 max=100 step=1 value=0 aria-label="Tekrarı ileri geri sar">`;
+    this.timeline = bindReplayTimeline(this.panel.querySelector('input'));
     surface.append(this.panel);
-    this.panel.querySelector('button').addEventListener('click', () => this.stop());
+    this.panel.querySelector('[data-replay-skip]').addEventListener('click', () => this.stop());
+    this.bindCameraControls();
     this.animation = null;
+  }
+
+  bindCameraControls() {
+    this.angleButtons = [...this.panel.querySelectorAll('[data-replay-camera]')];
+    for (const button of this.angleButtons) button.addEventListener('click', () => this.chooseCamera(button.dataset.replayCamera));
+  }
+
+  chooseCamera(mode) {
+    const canvas = this.stage.renderer.domElement;
+    if (this.replay.selectCamera(mode, canvas.clientWidth / canvas.clientHeight)) this.paintCameraChoice(mode);
+  }
+
+  paintCameraChoice(mode) {
+    for (const button of this.angleButtons) button.setAttribute('aria-pressed', String(button.dataset.replayCamera === mode));
+    this.panel.dataset.replayView = mode;
   }
 
   addCelebrationSkip() {
@@ -63,6 +86,7 @@ class SimulationReplayPanel {
   show() {
     const event = this.replay.metadata;
     this.callbacks.opened();
+    this.paintCameraChoice(event.view);
     this.panel.querySelector('.sim-replay-heading b').textContent = event.type === 'goal' ? 'GOL TEKRARI' : 'TEKRAR · YILDIZ KAMERASI';
     this.panel.querySelector('.sim-replay-heading span').textContent = `${String(replaySpeed(event)).replace('.', ',')}×`;
     this.panel.querySelector('strong').textContent = STAR_MOVES[event.kind]?.name ?? 'GOL';
@@ -76,24 +100,29 @@ class SimulationReplayPanel {
     const canvas = this.stage.renderer.domElement;
     const seconds = Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - this.previous) / 1000);
     this.previous = now;
-    this.replay.advance(seconds, canvas.clientWidth / canvas.clientHeight);
-    const event = this.replay.metadata;
-    this.panel.querySelector('i').style.width = `${(event.time - event.start) / (event.end - event.start) * 100}%`;
+    this.drawReplayFrame(seconds, canvas.clientWidth / canvas.clientHeight);
     this.stage.shadow.position.x = this.stage.ball.position.x; this.stage.shadow.position.z = this.stage.ball.position.z;
     this.stage.outline.render(this.stage.scene, this.stage.camera);
-    if (this.replay.complete) this.stop();
+    if (this.replay.complete && !this.timeline.dragging) this.stop();
     else this.animation = requestAnimationFrame(time => this.draw(time));
+  }
+
+  drawReplayFrame(seconds, aspect) {
+    const seek = this.timeline.takeSeek();
+    if (seek != null) this.replay.seek(seek, aspect);
+    else if (!this.timeline.dragging) this.replay.advance(seconds, aspect);
+    this.timeline.paint(this.replay.metadata);
   }
 
   stop() {
     if (this.animation != null) cancelAnimationFrame(this.animation);
-    this.animation = null; this.replay.stop(); this.panel.hidden = true;
+    this.animation = null; this.timeline.reset(); this.replay.stop(); this.panel.hidden = true;
     this.surface.dataset.simReplaying = 'false'; this.callbacks.closed();
   }
 
   dispose() {
     if (this.animation != null) cancelAnimationFrame(this.animation);
-    this.replay.stop(); this.panel.remove(); this.celebrationSkip.remove();
+    this.timeline.reset(); this.replay.stop(); this.panel.remove(); this.celebrationSkip.remove();
     delete this.surface.dataset.simReplaying;
   }
 }

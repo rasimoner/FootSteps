@@ -94,6 +94,7 @@ async function ordinaryCareerVideo(career, viewport) {
   await page.locator(viewport.width > viewport.height ? '[data-scene-pause]' : '[data-action="resumeLive"]').click();
   await waitForCareerWindow(page, career.frames.at(-1).physicsTime);
   await page.locator(viewport.width > viewport.height ? '[data-scene-pause]' : '[data-action="pauseLive"]').click();
+  await page.locator('[data-pause-look]').click();
   await page.screenshot({ path: `${evidence}/${label}.png`, fullPage: true });
   const video = page.video();
   await context.close();

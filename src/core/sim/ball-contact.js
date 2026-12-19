@@ -25,12 +25,20 @@ export function earliestSimulationBallContact(simulation, motion) {
   runtime.players.forEach((player, index) => {
     if (!canTouchSimulationBall(simulation, player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
-    const fraction = simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, contactMotion)));
+    const reach = yieldingShotContactMotion(player, contactMotion);
+    const fraction = simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
     if (fraction === null) return;
     const candidate = { player, fraction, previous };
     if (contactPrecedes(simulation, candidate, earliest)) earliest = candidate;
   });
   return earliest;
+}
+
+// Let a goal-bound shot pass a yielding teammate's reach, not through their body.
+function yieldingShotContactMotion(player, motion) {
+  const yielding = motion.yielding;
+  if (!yielding || player.teamId !== yielding.teamId || player.id === yielding.manualId) return motion;
+  return { ...motion, radius: MATCH_SIM_DATA.shooting.yieldingBodyRadius + MATCH_SIM_DATA.ball.radius };
 }
 
 function simulationAerialContactMotion(simulation, player, motion) {

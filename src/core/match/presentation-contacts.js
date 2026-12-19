@@ -55,6 +55,7 @@ function copyPresentationContact(event, cue) {
   return { ...cue, type: event.type, fromId: event.fromId, toId: event.toId, teamId: event.teamId,
     ...(event.gazeTarget ? { gazeTargetId: event.gazeTargetId, gazeTarget: { ...event.gazeTarget } } : {}),
     ...(event.technique ? { technique: structuredClone(event.technique) } : {}),
+    ...(event.ballExit ? { ballExit: structuredClone(event.ballExit) } : {}),
     ...(event.type === 'save' ? { onTarget: event.onTarget } : {}),
     ...duelPresentation(event),
     ...(event.type === 'goal' ? { matchTime: event.matchTime, score: { ...event.score } } : {}),

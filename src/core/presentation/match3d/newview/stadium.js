@@ -2,6 +2,7 @@ import { layBroadcastGrass } from '../../santra/grass.js';
 import { createTerraces } from '../../crowd/supporters.js';
 // Toon stadium for the new match view: pitch, goals, flags, boards, stands and an animated crowd.
 import * as THREE from 'three';
+import SIM_VIEW_DATA from '../../../../data/match-sim-view.json';
 
 export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
   // ---------- lighting ----------
@@ -102,15 +103,16 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
   }
   drawBoards();
 
+  const advertising = SIM_VIEW_DATA.advertisingBoards;
   function board(len, x, z, rotY) {
     const tex = new THREE.CanvasTexture(boardCanvas); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping;
     tex.repeat.set(len / 40, 1); boardClones.push(tex);
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.9), noOutline(new THREE.MeshBasicMaterial({ map: tex })));
-    b.position.set(x, 0.45, z); b.rotation.y = rotY; scene.add(b);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(len, advertising.height), noOutline(new THREE.MeshBasicMaterial({ map: tex })));
+    b.position.set(x, advertising.height / 2, z); b.rotation.y = rotY; scene.add(b);
   }
-  board(112, 0, -36.2, 0);              // far touchline, faces pitch
-  board(74, 56.5, 0, -Math.PI / 2);      // behind the goals
-  board(74, -56.5, 0, Math.PI / 2);
+  board(advertising.touchlineLength, 0, advertising.farTouchline, 0);
+  board(advertising.goalLineLength, advertising.goalLine, 0, -Math.PI / 2);
+  board(advertising.goalLineLength, -advertising.goalLine, 0, Math.PI / 2);
 
   const { crowdMat, flagMat, buildCrowd } = createTerraces(scene,'stadium');
 
