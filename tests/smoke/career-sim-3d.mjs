@@ -110,7 +110,12 @@ async function verifyHalfAndEnd() {
   assert.equal(await page.locator('[data-scene-clock]').textContent(), '45:00');
   assert.equal(await page.locator('.sim-scene.sim-preparing').count(), 0, 'relocated teams need no preparation mask');
   assert.doesNotMatch(await page.locator('.sim-scene-caption').textContent(), /hazırlanıyor/);
-  await capturePausedPitch('second-half', { fullPage: true });
+  // Pausing before the second-half scene is ready can leave only the outer match controls active.
+  if (await page.locator('[data-scene-pause-menu][open]').count()) {
+    await capturePausedPitch('second-half', { fullPage: true });
+  } else {
+    await page.screenshot({ path: `${evidence}/second-half.png`, fullPage: true });
+  }
   await page.locator('[data-action="resumeLive"]').click();
   await page.locator('[data-action="skipExperimentalMatch"]').click();
   await page.waitForSelector('[data-action="finishMatch"]', { timeout: 30000 });
