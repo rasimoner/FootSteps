@@ -90,6 +90,17 @@ async function verifyLiveAndReload() {
   assert.equal((await savedMatch()).simulationCheckpoint.state.tick, paused.simulationCheckpoint.state.tick);
 }
 
+async function capturePausedPitch(name, options = {}) {
+  const menu = page.locator('[data-scene-pause-menu][open]');
+  await menu.waitFor({ state: 'visible' });
+  const before = await savedMatch();
+  await menu.locator('[data-pause-look]').click();
+  await menu.waitFor({ state: 'hidden' });
+  await page.screenshot({ ...options, path: `${evidence}/${name}.png` });
+  assert.deepEqual((await savedMatch()).simulationCheckpoint, before.simulationCheckpoint,
+    'looking at the pitch keeps the match paused');
+}
+
 async function verifyHalfAndEnd() {
   await installFixture('halftime');
   await page.screenshot({ path: `${evidence}/half-time.png`, fullPage: true });
@@ -99,7 +110,7 @@ async function verifyHalfAndEnd() {
   assert.equal(await page.locator('[data-scene-clock]').textContent(), '45:00');
   assert.equal(await page.locator('.sim-scene.sim-preparing').count(), 0, 'relocated teams need no preparation mask');
   assert.doesNotMatch(await page.locator('.sim-scene-caption').textContent(), /hazırlanıyor/);
-  await page.screenshot({ path: `${evidence}/second-half.png`, fullPage: true });
+  await capturePausedPitch('second-half', { fullPage: true });
   await page.locator('[data-action="resumeLive"]').click();
   await page.locator('[data-action="skipExperimentalMatch"]').click();
   await page.waitForSelector('[data-action="finishMatch"]', { timeout: 30000 });
@@ -142,13 +153,13 @@ async function verifyRestoredPresentation() {
   assert.equal(await page.locator('.sim-goal-overlay img').count(), 0);
   assert.equal(Number(await root.getAttribute('data-sim-crowd-time')), Number(await root.getAttribute('data-sim-physics-time')));
   assert.ok(Number(await root.getAttribute('data-sim-camera-fov')) > 55, 'portrait close-up has room for the stands');
-  await page.screenshot({ path: `${evidence}/goal-live-crowd.png` });
+  await capturePausedPitch('goal-live-crowd');
   await page.locator('[data-action="resumeLive"]').click();
   await pauseAtGoalFrame('');
   const after = await savedMatch();
   assert.deepEqual(after.simulationCheckpoint.state.match.score, before.simulationCheckpoint.state.match.score);
   assert.equal(await root.getAttribute('data-sim-camera-mode'), 'auto');
-  await page.screenshot({ path: `${evidence}/goal-return-to-play.png` });
+  await capturePausedPitch('goal-return-to-play');
   console.log('ok   restored cameras, live scoring supporters and return to the selected field camera');
 }
 
