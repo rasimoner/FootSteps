@@ -1,3 +1,4 @@
+import { activeFreeKickAcceleration } from './free-kick-curve.js';
 import { controlSimulationBall } from './ball-possession.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall } from './ball-physics.js';
@@ -11,16 +12,17 @@ import { recordSimulationGoal } from './match-lifecycle.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-restart.js';
 
-export function advanceSimulationShotBall(simulation) {
+export function advanceSimulationShotBall(simulation, yielding) {
   let motion = { before: snapshotBall(simulation.ball), startTime: simulation.time - MATCH_SIM_DATA.clock.stepSeconds, seconds: MATCH_SIM_DATA.clock.stepSeconds };
-  for (let count = 0; motion && count < MATCH_SIM_DATA.shooting.maxContactsPerStep; count++) motion = advanceShotSegment(simulation, motion);
+  for (let count = 0; motion && count < MATCH_SIM_DATA.shooting.maxContactsPerStep; count++) motion = advanceShotSegment(simulation, motion, yielding);
   if (simulation.shooting) simulation.shooting.path.push({ ...simulation.ball.position });
 }
 
-function advanceShotSegment(simulation, motion) {
+function advanceShotSegment(simulation, motion, yielding) {
   const after = predictSimulationBall(motion.before, motion.seconds);
   Object.assign(simulation.ball, after);
-  const segment = { ...motion, after };
+  const shot = simulation.ball.shot;
+  const segment = { ...motion, after, yielding: shot.saved || shot.rebound ? null : yielding };
   const contact = earliestShotContact(simulation, segment);
   const exit = simulationBallExitFraction({ before: motion.before, after, shot: true });
   if (contact && contact.fraction <= exit) return resolveShotContact(simulation, contact, segment);
@@ -67,7 +69,7 @@ function resolveShotGoalLine(simulation, motion) {
 }
 
 function snapshotBall(ball) {
-  return { position: { ...ball.position }, velocity: { ...ball.velocity }, height: ball.height, verticalVelocity: ball.verticalVelocity };
+  return { position: { ...ball.position }, velocity: { ...ball.velocity }, height: ball.height, verticalVelocity: ball.verticalVelocity, curveAcceleration:activeFreeKickAcceleration(ball.shot) };
 }
 
 function shotClearedGoalLine(simulation, motion) {

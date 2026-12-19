@@ -21,6 +21,8 @@
     "maximum": 32,
     "seconds": 1.5
   },
+  "advertisingBoards": { "farTouchline": -36.2, "touchlineLength": 112, "goalLine": 56.5, "goalLineLength": 74, "height": 0.9 },
+  "ballExit": { "seconds": 0.48, "fadeOutStart": 0.33, "fadeInSeconds": 0.12, "maximumSpeed": 22, "unboardedRunout": 4.5, "reboundSpeedFactor": 0.25 },
   "renderer": {
     "maximumPixelRatio": 1.5,
     "outlineThickness": 0.002,
@@ -30,6 +32,8 @@
   },
   "relocationMetres": 8,
   "carrierBody": { "minimumSpeed": 1.5, "maximumRadians": 0.45 },
+  "freeKickCamera": { "back": 8.5, "shoulderOffset": 1.85, "height": 3.85, "focusHeight": 1.05, "fov": 48, "portraitFov": 66, "portraitAspect": 1.25, "returnSeconds": 0.48 },
+  "penaltyCamera": { "back": 7.5, "height": 3.6, "focusFromLine": 3.1, "focusHeight": 0.85, "fov": 40, "portraitFov": 59, "portraitAspect": 1.25 },
   "camera": {
     "maximumFrameSeconds": 0.1,
     "margin": 0.8,
@@ -40,6 +44,8 @@
     "cardCloseSeconds": 1.5,
     "modeTransitionSeconds": 2
   },
+  "freeKickFeet": { "approachDistance": 1.0, "approachClearance": 0.11, "extensionSeconds": 0.10, "extensionMetres": 0.19,
+    "supportSetDistance": 0.80, "supportBehind": 0.48, "supportWidth": 0.20, "supportSettle": 0.06, "supportHoldSeconds": 0.065 },
   "pose": {
     "minimumStepSeconds": 1e-06,
     "stride": 1,
@@ -203,7 +209,9 @@
       "wideFov": 40,
       "lookHeight": 0.6,
       "maximumLookLift": 1.2,
-      "lookLift": 0.45
+      "lookLift": 0.45,
+      "player": { "back": 5.6, "height": 3.5, "shoulder": 1.7, "follow": 0.42, "lookHeight": 0.8, "lift": 0.3, "backPull": 0.2, "heightPull": 0.11, "tallFov": 64, "wideFov": 48 },
+      "goal": { "back": 9.8, "height": 6.3, "offset": 0.2, "minimumLookDepth": 8, "maximumLookDepth": 19, "depthFollow": 0.52, "maximumLateral": 1.05, "lateralFollow": 0.08, "lookHeight": 0.65, "tallFov": 72, "wideFov": 54 }
     }
   },
   "stadiumAudio": {

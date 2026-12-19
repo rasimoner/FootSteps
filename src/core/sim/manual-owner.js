@@ -11,6 +11,7 @@ import { finishManualShot, manualPassFactor, careerGroundPassSpeed } from './man
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
+import { prepareCareerCloseMark } from './career-close-mark.js';
 import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
 import { prepareManualShoulder, runningAtChallengeSpeed } from './manual-shoulder.js';
 
@@ -62,9 +63,15 @@ function finishManualPass(simulation, owner, control) {
   const option = evaluateSimulationPass(simulation, { toId: receiver.id, target, cross, lofted: cross || request?.kind === 'loft' });
   if (cross) option.cross = true;
   if (request) option.powerFactor = manualPassFactor(request);
-  if (control.career && !option.lofted) option.speedLimit = careerGroundPassSpeed(pointDistance(simulation.ball.position, target), request);
+  if (control.career) tuneCareerPass(option, simulation.ball.position, request);
   releaseSimulationPass(simulation, owner, option);
 }
+
+function tuneCareerPass(option, position, request) {
+  if (option.lofted) option.landingSpeedFactor = SANTRA_DATA.careerLoftLandingSpeedFactor;
+  else option.speedLimit = careerGroundPassSpeed(pointDistance(position, option.target), request);
+}
+
 function startManualSkill(simulation, owner, request) {
   const defender = nearestSimulationSkillDefender(simulation, owner);
   if (!defender) return;
@@ -107,8 +114,8 @@ export function steerManualPlayer(simulation, control) {
   if (continueRun(players, control) || !canSteer(player)) return;
   const ball = simulation.ball, carrier = ball.ownerId ?? ball.carry?.playerId;
   if (player.id === carrier || ball.heldBy) return;
-  const action = control.action;
-  if (control.defend && defendBall(simulation, player, { victim:players.get(carrier), action, career:control.career })) return;
+  const victim = players.get(carrier);
+  if (control.defend && defendBall(simulation, player, { ...control, victim })) return;
   const { stick } = control, reach = SANTRA_DATA.stick.reach * stick.strength;
   player.motionMode = 'manualSteering';
   player.gait = control.run ? 'sprint' : 'run';
@@ -121,19 +128,28 @@ function canSteer(player) {
 
 function defendBall(simulation, player, request) {
   if (player.duel.state === 'grounded') return true;
-  if (request.action === 'press' || request.action === 'track') {
-    player.target = { ...simulation.ball.position };
-    player.gait = 'sprint';
-    player.motionMode = null;
-    if (request.action === 'press') tryManualTackle(simulation, player, request);
-    return true;
+  if (request.action === 'mark') {
+    return prepareCareerCloseMark({ simulation, player, victim:request.victim, stick:request.stick });
   }
-  if (request.career && request.action === 'tackle' && runningAtChallengeSpeed(player)) {
+  if (request.action === 'press' || request.action === 'track') return trackBall(simulation, player, request);
+  if (usesManualShoulder(player,request)) {
     prepareManualShoulder(simulation, player, request.victim);
     return false;
   }
   if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);
   return !!player.duel.tackle;
+}
+
+function trackBall(simulation, player, request) {
+  player.target = { ...simulation.ball.position };
+  player.gait = 'sprint';
+  player.motionMode = null;
+  if (request.action === 'press') tryManualTackle(simulation, player, request);
+  return true;
+}
+
+function usesManualShoulder(player,request) {
+  return request.career && !request.footOnly && request.action === 'tackle' && runningAtChallengeSpeed(player);
 }
 
 function tryManualTackle(simulation, player, { victim, action }) {

@@ -10,17 +10,18 @@
 .sim-scene[data-mode=player] .career3d-radar{top:auto;left:50%;bottom:calc(env(safe-area-inset-bottom) + 52px);width:90px;height:58px;transform:translateX(-50%);pointer-events:none;opacity:.68}
 .sim-scene[data-mode=player] .sim-scene-caption{top:calc(env(safe-area-inset-top) + 52px);bottom:auto;pointer-events:none;font-size:13px}
 .sim-pad,.sim-pad *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-sizing:border-box}
-.sim-pad{position:absolute;inset:0;pointer-events:none;color:#fff;text-align:center;text-shadow:0 1px 4px #000;z-index:2;--size:clamp(57px,min(19vmin,9.6vw),106px);--base:max(calc(8px + env(safe-area-inset-bottom)),9.5dvh)}
+.sim-pad{position:absolute;inset:0;pointer-events:none;color:#fff;text-align:center;text-shadow:0 1px 4px #000;z-index:2;--size:clamp(57px,min(19vmin,9.6vw),106px);--base:max(calc(8px + env(safe-area-inset-bottom)),8.2dvh)}
 .sim-pad[hidden],.sim-pad [hidden]{display:none!important}
 .sim-pad [data-pad=stick]{position:absolute;pointer-events:auto;left:max(calc(8px + env(safe-area-inset-left)),7vw);bottom:var(--base);width:calc(1.95 * var(--size));aspect-ratio:1;border-radius:50%;border:2px solid #fff9;background:#11262759;display:grid;place-items:center;box-shadow:inset 0 0 16px #041e2288}
 .sim-pad [data-pad=knob]{width:42%;aspect-ratio:1;border-radius:50%;background:#f9fffcd9;box-shadow:0 4px 10px #10251a77}
-.sim-pad [data-pad=touch]{position:absolute;right:max(calc(8px + env(safe-area-inset-right)),6.7vw);bottom:var(--base);width:calc(2.44 * var(--size));height:calc(2.48 * var(--size))}
+.sim-pad [data-pad=touch]{position:absolute;right:max(calc(8px + env(safe-area-inset-right)),6.7vw);bottom:var(--base);width:calc(2.48 * var(--size));height:calc(2.38 * var(--size));--tilt-travel:calc(var(--size) * .24)}
 .sim-pad [data-pad=touch] button{position:absolute;border-radius:50%;padding:0;min-height:0;width:var(--size);height:var(--size);margin:0;transform:none;border:2px solid #0c301c99;color:#fff;pointer-events:auto;font:600 clamp(11px,calc(var(--size)*.19),20px) Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 3px #061e16;background:linear-gradient(165deg,#89ab828f,#2a6136aa 70%,#173e22aa);box-shadow:0 0 0 4px #071d192b,0 3px 9px #06182152,inset 0 0 0 6px #11361e38,inset 0 2px 2px #fff4}
-.sim-pad [data-pad=through]{left:calc(.28 * var(--size));bottom:calc(1.18 * var(--size))}
-.sim-pad [data-pad=shoot]{right:0;top:0}
-.sim-pad [data-pad=slide]{left:calc(.3 * var(--size));top:calc(-.94 * var(--size))}
+/* Keep the four primary actions under the same thumb positions across possession changes. */
+.sim-pad :is([data-pad=through],[data-pad=mark]){left:calc(.24 * var(--size));bottom:calc(1.12 * var(--size))}
+.sim-pad [data-pad=touch] :is([data-pad=shoot],[data-pad=slide]){right:0;top:0}
 .sim-pad [data-pad=pass]{left:0;bottom:0}
 .sim-pad [data-pad=touch] [data-pad=run]{right:0;bottom:0;width:calc(1.17 * var(--size));height:calc(1.17 * var(--size))}
+.sim-scene[data-defense=true] .sim-pad :is([data-pad=run],[data-pad=mark]){white-space:normal;line-height:1.1;padding:0 .6em}
 .sim-pad [data-pad=touch] button.down{background:#f3d35c;color:#10251a;text-shadow:none;box-shadow:0 0 20px #ffda4680}
 .sim-pad [data-pad=marker]{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:bold;white-space:nowrap}
 .sim-pad [data-pad=marker]::after{content:'';display:block;width:0;height:0;margin:2px auto;border:6px solid transparent;border-top:9px solid #54ffee}
@@ -46,3 +47,6 @@
  .sim-pad:has([data-pad=run]:not([hidden])) .restart-keys,
  .sim-pad:has([data-pad=run][hidden]) .sim-keys :is(.run-key,.attack-keys,.defense-keys,.swipe-keys){display:none}
 }
+
+.sim-pad [data-pad=touch] button.sim-tilt{z-index:1;background:#1a372cd9;border-color:#ffe189;color:#fff;text-shadow:0 1px 3px #061e16;isolation:isolate}
+.sim-pad [data-pad=touch] button.sim-tilt::before{content:'';position:absolute;inset:10%;z-index:-1;pointer-events:none;border-radius:50%;background:#b38f2e;border:2px solid #ffe189;box-shadow:0 3px 7px #091c16a1;transform:translate(calc(var(--pad-tilt-x,0) * var(--tilt-travel)),calc(var(--pad-tilt-y,0) * var(--tilt-travel)))}

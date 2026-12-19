@@ -3,8 +3,9 @@ import { prepareExperimentalOpening } from '../../engine/experimental-input.js';
 import { poseOpeningCaptains } from './match-intro-handshake.js';
 import { createMatchIntroPlayer, introAssetWait, introEligible } from './match-intro-player.js';
 import { dressCareerPlayer } from './career-footballer.js';
-import { followBall } from '../santra/tv-camera.js';
+import { createCareerFieldCamera } from './career-field-camera.js';
 import { createCareerPad } from './career-pad.js';
+import { createScenePause } from './scene-pause.js';
 import { careerControl } from '../../match/team-control.js';
 import { animateCareerCrowd, observedSimulationGoal } from './scene-atmosphere.js';
 import { createGoalCelebration } from './goal-celebration.js';
@@ -13,15 +14,13 @@ import { goalCrowdShot } from './scene-goal-crowd.js';
 import { M, S } from '../../state.js';
 import { presentation } from '../registry.js';
 import { changed } from '../../hooks.js';
-import { resolveClubIdentity } from '../../clubs/clubs.js';
-import { CLUBSTYLE } from '../../clubs/club-style.js';
-import { pauseLive, resumeLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
+import { pauseLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
 import { loadSimulationSceneAssets, createSimulationStage } from './scene-stage.js';
 import { createSimulationBallView } from './scene-ball.js';
 import { createSimulationActors } from './scene-actors.js';
 import { createSimulationCamera } from './scene-camera.js';
 import { paintSimulationRadar } from './scene-radar.js';
-import { simulationSceneKit } from './scene-kits.js';
+import { careerSceneClubs, buildCareerSceneCrowd, describeCareerActor } from './career-scene-teams.js';
 import { sampleSimulationScene } from './scene-frame.js';
 import { fallbackSimulationView } from './view-status.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -49,21 +48,23 @@ let ballView;
 let offsideLine;
 let replayPanel, celebration, opening;
 const matchesWithOpening = new WeakSet();
+const playerHalfBreaks = new WeakSet();
 let openingLoadTime;
 let crowd = [], cameraMode = 'tv';
 const stadiumAudio = createStadiumAudio(surface.querySelector('[data-scene-audio]'));
+const fieldCamera = createCareerFieldCamera();
 const lens = { x:0, z:0, time:Infinity, full:true };
 const pad = createCareerPad(surface, () => {
   selectCamera('tv');
   setFullscreen(true);
 });
+const pauseMenu = createScenePause(surface, {
+  enabled: () => sceneActive() && !opening?.active && !replayPanel?.active,
+  clear: pad.clear,
+  replay: () => replayPanel?.start(M.pause || M.finished),
+});
 let sceneWasSkipped = false;
 let cameraAnimation = null;
-
-function matchClubs() {
-  return { user: resolveClubIdentity('goal', { teamId: M.userHome ? M.home : M.away }),
-    opponent: resolveClubIdentity('goal', { teamId: M.userHome ? M.away : M.home }) };
-}
 
 function mount() {
   if (!M?.experimental || M.fieldView !== '3d') { leaveFullscreen(); return; }
@@ -72,12 +73,18 @@ function mount() {
   if (!host && !fullscreen) { sceneWasSkipped = true; return; }
   if (!fullscreen) host.replaceChildren(surface);
   if (!stage) { loadCareerStage(); return; }
-  paintCurrentFrame();
+  if (!restorePlayerAfterHalf(host)) paintCurrentFrame();
+}
+
+function restorePlayerAfterHalf(host) {
+  if (!host || !playerHalfBreaks.delete(M) || !careerControl(M).manual || M.finished || M.requiredSubstitution) return false;
+  setFullscreen(true);
+  return true;
 }
 
 function loadCareerStage() {
   // Keep the scoreboard visible while the renderer and grass texture load.
-  paintSimulationHud(surface, M.simulationPlayback.frame, { match: M, clubs: matchClubs() });
+  paintSimulationHud(surface, M.simulationPlayback.frame, { match: M, clubs: careerSceneClubs(M) });
   openingLoadTime ??= performance.now();
   loading ??= loadSimulationSceneAssets().then(loaded => {
     stage = createSimulationStage(canvas, loaded);
@@ -103,12 +110,11 @@ function startSceneMatch() {
   for (const mesh of crowd) stage.scene.remove(mesh);
   stage.runtime.players.length = 0;
   match = M;
-  clubs = matchClubs();
-  crowd = buildSceneCrowd();
-  actors = createSimulationActors(stage.runtime, describePlayer, dressCareerPlayer);
+  clubs = careerSceneClubs(M);
+  crowd = buildCareerSceneCrowd(stage.stadium, M, clubs);
+  actors = createSimulationActors(stage.runtime, player => describeCareerActor(player, M, clubs), dressCareerPlayer);
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
-  lens.time = Infinity;
-  broadcast = createSimulationCamera(stage.camera);
+  resetFieldCamera();
   celebration = createGoalCelebration();
   replayPanel = createSimulationReplayPanel(stage, surface, {
     opened: clearSceneForReplay,
@@ -119,22 +125,17 @@ function startSceneMatch() {
   sceneWasSkipped = false;
 }
 
+function resetFieldCamera() {
+  fieldCamera.clear();
+  lens.time = Infinity;
+  broadcast = createSimulationCamera(stage.camera);
+}
+
 function clearSceneForReplay() {
   stadiumAudio.stop();
   pad.clear();
   surface.dataset.simCrowdCutaway = '';
   surface.dataset.simGoalCelebration = '';
-}
-
-function buildSceneCrowd() {
-  const home = M.userHome ? clubs.user : clubs.opponent, away = M.userHome ? clubs.opponent : clubs.user;
-  return stage.stadium.buildCrowd(home.primaryColor, home.secondaryColor, away.primaryColor, away.secondaryColor,
-    CLUBSTYLE[M.home]?.[2] ?? 'v', CLUBSTYLE[M.away]?.[2] ?? 'v');
-}
-
-function describePlayer(player) {
-  return { key: `${player.teamId}:${player.id}`, id: player.id, side: player.teamId === 'user' ? 'user' : 'opp',
-    name: M.simulationNames[player.id] ?? '', role: player.slot, no: player.number, keeper: player.slot === 'GK', kit: simulationSceneKit(clubs[player.teamId], player) };
 }
 
 function paint(frame) {
@@ -151,7 +152,7 @@ function paint(frame) {
     paintSceneGeometry(frame, show);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
-    pad.draw(frame,stage.camera);
+    pad.draw(frame,stage.camera,fieldCamera.restartView === 'freeKick');
     recordSceneReplay(frame);
   } catch (error) { fail(error); }
 }
@@ -200,7 +201,7 @@ function drawOpening(frame, { camera, beat, exterior }) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
     resizeScene(width, height);
-    const look = updateSceneCut({ ...camera, position: camera.eye }, width / height);
+    const look = fieldCamera.cut({ ...camera, position: camera.eye }, { camera:stage.camera, aspect:width / height, lens, broadcast });
     if (beat.name === 'exterior') stage.renderer.render(exterior, stage.camera);
     else drawOpeningInterior(frame, beat, look);
     surface.querySelector('[data-scene-loading]').hidden = true;
@@ -227,7 +228,10 @@ function paintSceneActors(frame) {
 }
 
 function closeFullscreenAtBreak() {
-  if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
+  if (M.reason === 'half' && fullscreen && careerControl(M).manual) {
+    playerHalfBreaks.add(M);
+    setFullscreen(false, { keepPlayer: true });
+  } else if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
 }
 
 function recordSceneReplay(frame) {
@@ -283,6 +287,7 @@ function paintSceneGeometry(frame, show) {
   resizeScene(width, height);
   const look = updateView(frame, show, { seconds, aspect: width / height });
   surface.dataset.simCameraMode = cameraMode;
+  surface.dataset.simRestartView = fieldCamera.restartView;
   surface.dataset.simCrowdTime = String(stage.stadium.flagMat.uniforms.uTime.value);
   surface.dataset.simCameraFov = stage.camera.fov.toFixed(3);
   surface.dataset.simBallRotation = stage.ball.quaternion.toArray().map(value => value.toFixed(5)).join(',');
@@ -294,29 +299,9 @@ function updateView(frame, show, { seconds, aspect }) {
   const crowdShot = replayPanel.goalConsumed(frame) ? null : goalCrowdShot(frame,
     { userHome: M.userHome, aspect, afterPlayerShot: celebration.hasShot(frame) });
   surface.dataset.simCrowdCutaway = crowdShot?.side ?? '';
-  if (show) return updateSceneCut(goalPlayerCamera(show, aspect), aspect);
-  if (crowdShot) return updateSceneCut(crowdShot, aspect);
-  if (cameraMode === 'tv') {
-    stage.camera.aspect = aspect;
-    followBall(stage.camera,lens,frame);
-    return stage.ball.position;
-  }
-  lens.time = Infinity;
-  return broadcast.update(frame, seconds, { aspect, mode: cameraMode });
-}
-
-function updateSceneCut(shot, aspect) {
-  // Leave a clean cut back to the chosen field view, not a pan across the stadium.
-  lens.time = Infinity;
-  broadcast.cut();
-  const camera = stage.camera;
-  camera.aspect = aspect;
-  camera.fov = shot.fov;
-  camera.position.copy(shot.position);
-  camera.lookAt(shot.look);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-  return shot.look;
+  const view = { camera:stage.camera, aspect, lens, broadcast, seconds, tvLook:stage.ball.position, mode:cameraMode, freeKickAim:pad.freeKickAim() };
+  if (show || crowdShot) return fieldCamera.cut(show ? goalPlayerCamera(show, aspect) : crowdShot, view);
+  return fieldCamera.update(frame, careerControl(M), view);
 }
 
 function renderSceneLook(look) {
@@ -346,11 +331,12 @@ function paintSceneLabels(frame) {
   caption.textContent = status.preparing ? status.label : M.skipExperimental && !M.pause && !M.finished ? 'Maç hesaplanıyor…'
     : notice.text;
   caption.classList.toggle('sim-scene-goal', event?.type === 'goal');
-  surface.querySelector('[data-scene-pause]').textContent = M.pause ? 'Devam et' : 'Duraklat';
+  pauseMenu.paint();
 }
 
-function setFullscreen(value) {
-  if (!value) pad.release();
+function setFullscreen(value, { keepPlayer = false } = {}) {
+  if (!value && keepPlayer) pad.clear();
+  else if (!value) pad.release();
   fullscreen = value;
   surface.classList.toggle('sim-scene-full', value);
   document.documentElement.classList.toggle('sim-scene-lock', value);
@@ -401,7 +387,7 @@ function easePausedCamera() {
 
 function handleSceneControl(button) {
   if (button.hasAttribute('data-scene-replay')) replayPanel?.start(M.pause || M.finished);
-  else if (button.hasAttribute('data-scene-pause')) { if (M.pause) resumeLive(); else pauseLive(); }
+  else if (button.hasAttribute('data-scene-pause')) pauseMenu.toggle();
   else if (button.hasAttribute('data-scene-intervene')) { leaveFullscreen(); pauseLive(); }
   else if (button.hasAttribute('data-scene-flat')) { M.fieldView = '2d'; leaveFullscreen(); changed(); }
 }
@@ -409,12 +395,13 @@ function handleSceneControl(button) {
 surface.addEventListener('click', sceneControl);
 canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); fail(new Error('WebGL context lost')); });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || pauseMenu.open) return;
   if (opening?.active) opening.stop();
   else leaveFullscreen();
 });
 globalThis.addEventListener('resize', paintCurrentFrame);
 function detach() {
+  pauseMenu.close();
   opening?.stop(false);
   stadiumAudio.stop();
   if (replayPanel?.active) replayPanel.stop();
@@ -423,6 +410,12 @@ function detach() {
   if (!fullscreen) surface.remove();
 }
 
-presentation.simulation3d = { mount, paint, detach, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
+function pauseFromMatchControls() {
+  if (!sceneActive()) return false;
+  pauseMenu.toggle();
+  return true;
+}
+
+presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
   get celebrating() { return Boolean(opening?.active || surface.dataset.simGoalCelebration || surface.dataset.simCrowdCutaway); } };
 mount();

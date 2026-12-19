@@ -69,7 +69,7 @@ function chooseDefenderWhenNeeded(game, input, defend) {
   if (!defend) return;
   const change = input.action === 'switch';
   const steering = game.separateTackles && santraDirection(input).strength > 0;
-  if (!steering || change) chooseDefender(game, change);
+  if (change || (!steering && input.action !== 'mark')) chooseDefender(game, change);
 }
 
 // A save or a deflection need not be a change of possession.
@@ -166,9 +166,9 @@ function command(game, input) {
     const playerId = game.simulation.ball.restart.takerId;
     return { ...base, playerId, restart: input.action === 'pass' ? input : null };
   }
-  if (game.waiting) return { ...base, restart: input };
+  if (game.waiting) return { ...base, restart: { ...input, careerRestart: game.separateTackles } };
   if (game.defending) return defenseCommand(game,base,input);
-  if (isManualChallenge(input.action)) return base;
+  if (isManualChallenge(input.action) || input.action === 'mark') return base;
   const request = queueAction(game, input);
   if (!request) return base;
   if (request.kind === 'cross') return crossCommand(game,base,request);
@@ -178,10 +178,11 @@ function command(game, input) {
 
 const isManualChallenge = action => action === 'slide' || action === 'tackle';
 
-function defenseCommand(game, base, { action, touchSteering }) {
+function defenseCommand(game, base, { action, touchSteering, footOnly }) {
   if (isManualChallenge(action) && !derbyCanChallenge(game)) return base;
   if (game.separateTackles && action === 'press') action = 'track';
-  return { ...base, defend: true, action, touchSteering };
+  if (!game.separateTackles && action === 'mark') action = null;
+  return { ...base, defend: true, action, touchSteering, footOnly };
 }
 
 export function stepDerby(game, input = {}) {

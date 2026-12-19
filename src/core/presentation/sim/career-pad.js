@@ -4,6 +4,7 @@ import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
 import { renderActionButtons } from '../santra/action-labels.js';
+import { createFreeKickAim } from './free-kick-aim.js';
 import { careerScreenDirection } from './career-screen-direction.js';
 import './career-pad.css';
 
@@ -26,6 +27,7 @@ function addPad(surface) {
         <button type="button" data-pad="through">Ara Pası</button><button type="button" data-pad="shoot">Şut</button>
         <button type="button" data-pad="pass">Pas</button><button type="button" data-pad="run">Depar</button>
         <button type="button" data-pad="slide" hidden>Topa Kay</button>
+        <button type="button" data-pad="mark" hidden>Yakından Takip Et</button>
       </div>
       <div data-pad="meter" hidden><i></i></div>
     </div>`);
@@ -66,34 +68,41 @@ function describePad(element,session) {
   element('game').hidden = !manual || !available();
 }
 
+function readCameraInput(controls, views) {
+  const input = controls.read();
+  if (!controls.pad.touchSteering) return input;
+  const view = (input.action === 'pass' && views.freeKick) || views.defense;
+  return view ? careerScreenDirection(input, view.position, view.camera) : input;
+}
+
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
+  const aim = createFreeKickAim(element('game'));
   const feedback = element('feedback');
-  let expiry, previous = null, steeringView;
+  let expiry, previous = null, steeringView, freeKickPassView;
   const signal = text => {
     feedback.textContent = text;
     feedback.hidden = false;
     clearTimeout(expiry);
     expiry = setTimeout(()=>{ feedback.hidden=true; },1000);
   };
-  const controls = bindDerbyControls({ element, state, enabled, signal });
-  function readInput() {
-    const input = controls.read();
-    return steeringView && state().defending && controls.pad.touchSteering
-      ? careerScreenDirection(input, steeringView.position, steeringView.camera) : input;
-  }
+  const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
+  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, freeKick:freeKickPassView }));
+  bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {
-    controls.clear();
+    clear();
     feedback.hidden = true;
     if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,readInput);
   }
-  function draw(frame,camera) {
+  function draw(frame,camera,freeKickView) {
     const session = state();
-    if (previous !== session || !enabled()) controls.clear();
+    freeKickPassView = freeKickView ? { position: new Vector3(frame.ball.position.x, 0, frame.ball.position.z), camera } : null;
+    if (previous !== session || !enabled()) clear();
     previous = session;
     describePad(element,session);
+    drawFreeKickAim(aim, frame, { camera, surface, active: freeKickView && session.waiting === 'freeKick' && enabled() });
     if (!session.manual) return;
-    renderActionButtons(session,element);
+    renderActionButtons(session,element,true);
     const selected = frame.players.find(player => player.id === session.selectedId);
     steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
@@ -102,6 +111,16 @@ export function createCareerPad(surface,enter) {
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
-  document.addEventListener('visibilitychange',controls.clear);
-  return { draw, clear: controls.clear, release:()=>switchMode(false) };
+  function clear() { controls.clear(); aim.clear(); }
+  document.addEventListener('visibilitychange',clear);
+  return { draw, clear, release:()=>switchMode(false), freeKickAim:()=>aim.aim };
+}
+
+function drawFreeKickAim(aim, frame, { camera, surface, active }) {
+  surface.dataset.frikikAiming = String(active);
+  aim.draw(frame, camera, active);
+}
+
+function bindFreeKickStick(stick, aim, pad) {
+  for (const event of ['pointerdown','pointermove']) stick.addEventListener(event,()=>aim.steer(pad));
 }

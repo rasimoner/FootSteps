@@ -9,14 +9,28 @@ function hint(game,el) {
   const button = { penalty:'ŞUT', freeKick:'PAS veya ŞUT', throwIn:'AT' }[kind] ?? 'PAS';
   const indirect = kind === 'freeKick' && !derbyCanShoot(game);
   label(el('hint').firstChild,indirect ? 'Endirekt serbest vuruş' : names[kind]);
-  label(el('hint').lastChild,'Yön ver · '+(indirect ? 'PAS' : button)+' basılı tut ve bırak');
+  const aim = kind === 'penalty' && game.separateTackles ? 'Sağa / sola nişan al' : 'Yön ver';
+  label(el('hint').lastChild,aim+' · '+(indirect ? 'PAS' : button)+' basılı tut ve bırak');
 }
 
-export function renderActionButtons(game,el) {
+export function renderActionButtons(game,el,compactDefense = false) {
   const waiting = derbyInputPhase(game), defending = game.defending;
-  el('run').hidden = el('through').hidden = !!waiting;
-  el('shoot').hidden = !derbyCanShoot(game);
+  const combined = compactDefense && defending && !waiting;
+  el('run').hidden = !!waiting;
+  el('through').hidden = !!waiting || combined;
+  const mark = el('mark');
+  if (mark) {
+    mark.hidden = !combined;
+    label(mark,'Yakından Takip Et');
+  }
+  el('shoot').hidden = !derbyCanShoot(game) || combined;
+  if (compactDefense) label(el('run'),combined?'Depar ve Baskı':'Depar');
   el('pass').hidden = waiting === 'penalty';
+  renderActionLabels(el,{ waiting, defending });
+  hint(game,el);
+}
+
+function renderActionLabels(el,{ waiting, defending }) {
   label(el('through'),defending?'Baskı':'Ara Pası');
   label(el('pass'),defending?'Değiştir':waiting==='throwIn'?'At':'Pas');
   const slide = el('slide');
@@ -25,5 +39,4 @@ export function renderActionButtons(game,el) {
     label(slide,'Topa Kay');
   }
   label(el('shoot'),defending && !waiting ? (slide ? 'Müdahale' : 'Topa Kay') : 'Şut');
-  hint(game,el);
 }

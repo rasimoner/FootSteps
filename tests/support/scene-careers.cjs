@@ -73,6 +73,39 @@ function recordedGoalReplayCareer(kind = 'fist-pump', { pausedOnCelebration = fa
   return sceneCareerSnapshot(game);
 }
 
+function recordedScrubReplayCareer() {
+  const base = recordedGoalReplayCareer();
+  const open = () => loadGame({ quiet:true, storage:new Map([['msv4',base]]) });
+  const scan = open(), simulation = scan.api.M.simulation;
+  const cursor = simulation.events.length;
+  let goal;
+  while (!goal && simulation.match.phase !== 'ended') {
+    stepReplayFixture(scan.api, simulation);
+    goal = simulation.events.slice(cursor).find(event => event.type === 'goal');
+  }
+  assert.ok(goal, 'the fixture match produces a real goal');
+  return beforeReplayGoal(open(), goal.tick);
+}
+
+function stepReplayFixture(api, simulation) {
+  simulation.paused = false;
+  api.stepSimulation(simulation);
+}
+
+function beforeReplayGoal(game, goalTick) {
+  const { api } = game, match = api.M, simulation = match.simulation;
+  // Record enough time before the real shot once the browser starts playing.
+  while (simulation.tick < goalTick - 40) stepReplayFixture(api, simulation);
+  match.secondHalf = simulation.match.half === 2;
+  match.simulationCursor = simulation.events.length;
+  match.simulationPlayback = api.createSimulationPlayback(simulation);
+  api.synchronizeExperimentalMatch({ forcePlayers:true });
+  simulation.paused = true;
+  match.pause = true; match.reason = 'manual';
+  api.save();
+  return game.storage.get('msv4');
+}
+
 function configureCelebrationScore(game, kind) {
   if (kind === 'retrieve') game.run('M.hg=2;M.simulation.match.score.user=2;M.simulation.statistics.teams.user.goals=2;');
   // Retain the shot and the physics steps. Only the test fixture clock makes it a late goal.
@@ -90,4 +123,4 @@ function recordedMatchIntroCareer(kind) {
   return sceneCareerSnapshot(startSceneCareer(kind));
 }
 
-module.exports = { recordedSceneCareers, recordedGoalReplayCareer, recordedMatchIntroCareer };
+module.exports = { recordedSceneCareers, recordedGoalReplayCareer, recordedScrubReplayCareer, recordedMatchIntroCareer };

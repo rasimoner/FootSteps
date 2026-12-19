@@ -4,6 +4,8 @@ import { evaluateSimulationShot, simulationShotBody } from './shot-evaluation.js
 import { releaseSimulationShot } from './shot-execution.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
+import { freeKickAimMetres, freeKickBendMetres } from './free-kick-curve.js';
+import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
 const settings = SANTRA_DATA.derby, pitch = MATCH_SIM_DATA.pitch;
@@ -20,6 +22,12 @@ function shotBearing(input, direction, fallback) {
   return Math.sign(y) * (reach * Math.min(1,angle) + (side - reach) * wide ** 2);
 }
 
+function cameraRelativeBearing(input, direction, reach) {
+  const lateral = input.x ?? 0;
+  if (Math.abs(lateral) < SANTRA_DATA.stick.deadZone) return 0;
+  return direction * clampSimValue(lateral, -1, 1) * reach;
+}
+
 // At long range the available launch angle limits carry. A weak strike can land short.
 function longShotProfile(distance, style) {
   const range = settings.longShot;
@@ -32,13 +40,21 @@ function longShotProfile(distance, style) {
 export function manualShotOption(simulation, player, input) {
   const option = evaluateSimulationShot(simulation, player);
   const target = option.target, power = powerOf(input);
-  target.y = shotBearing(input, Math.sign(target.x), target.y);
+  const direction = Math.sign(target.x);
+  const cameraAim = input.careerPenaltyAim ? SANTRA_DATA.careerPenalty.wideAimMetres : input.cameraAimMetres;
+  target.y = manualShotLateral(input, { direction, cameraAim, fallback:target.y });
   target.height = settings.shotHeight * power;
   const style = { chip:'chip', hard:'drive', placed:'placed' }[input.kind] ?? 'drive';
   const factor = { chip:settings.chipSpeed, drive:input.kind === 'hard' ? settings.driveSpeed : 1, placed:settings.placedSpeed };
   option.power *= factor[style] * (settings.shotBase + settings.shotGain * power);
   const range = longShotProfile(option.distance, style);
-  return { ...option, style, body: simulationShotBody(player, target), range };
+  const bendMetres = input.freeKickAimControls ? freeKickBendMetres(input.freeKickAimControls.curve, direction) : 0;
+  return { ...option, style, body: simulationShotBody(player, target), range, ...(bendMetres ? { bendMetres } : {}) };
+}
+
+function manualShotLateral(input, { direction, cameraAim, fallback }) {
+  if (input.freeKickAimControls) return direction * freeKickAimMetres(input.freeKickAimControls.aim);
+  return cameraAim ? cameraRelativeBearing(input, direction, cameraAim) : shotBearing(input, direction, fallback);
 }
 
 export function finishManualShot(simulation, player, input) {
@@ -86,15 +102,25 @@ function loftedRestart(kind,input) {
   return input.kind === 'loft' || (kind === 'corner' && powerOf(input) > .25) || powerOf(input) > .65;
 }
 
+function restartCameraAim(simulation, restart) {
+  if (!restart.input.careerRestart) return null;
+  if (restart.kind === 'penalty') return { careerPenaltyAim: true };
+  const direction = simulation.teams.find(team => team.id === restart.teamId)?.direction;
+  if (!hasDirectFreeKickView(restart, direction)) return null;
+  return { cameraAimMetres: SANTRA_DATA.careerFreeKick.wideAimMetres, freeKickAimControls:restart.input.freeKickControl };
+}
+
 export function releaseManualRestart(simulation, taker, restart) {
   const { input, kind } = restart;
   if (kind === 'penalty' || (kind === 'freeKick' && !restart.indirect && input.action === 'shot')) {
-    finishManualShot(simulation, taker, input);
+    finishManualShot(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) });
     simulation.ball.shot[kind] = true;
     Object.assign(simulation.events.at(-1), { restartKind: kind, penalty: kind === 'penalty' });
     return;
   }
   const pass = manualRestartPass(simulation,restart,input);
+  // The selected range already includes charge; changing both speeds shifts the landing point.
+  if (kind === 'freeKick' && input.careerRestart && pass.lofted) delete pass.powerFactor;
   releaseSimulationPass(simulation, taker, pass);
   if (kind !== 'throwIn') return;
   const ball = simulation.ball, dead = MATCH_SIM_DATA.deadBalls;

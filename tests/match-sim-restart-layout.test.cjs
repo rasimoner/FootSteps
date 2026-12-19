@@ -89,7 +89,7 @@ test('a real touchline windup holds the mesh between both hands and releases the
   const frame = game.api.sampleSimulationScene({ frame: game.api.captureSimulationFrame(simulation) }, { immediate: true });
   fixture.actors.apply(frame);
   const actor = fixture.runtime.players.find(actor => actor.id === takerId);
-  const mesh = new fixture.THREE.Object3D(), shadow = new fixture.THREE.Mesh(new fixture.THREE.CircleGeometry(), new fixture.THREE.MeshBasicMaterial());
+  const mesh = new fixture.THREE.Mesh(new fixture.THREE.SphereGeometry(), new fixture.THREE.MeshBasicMaterial()), shadow = new fixture.THREE.Mesh(new fixture.THREE.CircleGeometry(), new fixture.THREE.MeshBasicMaterial());
   const view = fixture.api.createSimulationBallView(mesh, shadow, { runtime: fixture.runtime });
   view.apply(frame);
   for (const side of ['Left', 'Right']) assert.ok(actor.bones[`${side}Hand`].getWorldPosition(new fixture.THREE.Vector3()).distanceTo(mesh.position) < .2);

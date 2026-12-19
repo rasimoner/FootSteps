@@ -15,7 +15,7 @@ function challenge({ speed = 4, angle = 'side', strength = 99 } = {}) {
   api.placeSimulationBall(sim, { position: { x: 5.1, y: -9 }, teamId: away.id, ownerId: carrier.id });
   const game = api.careerControl(api.M);
   Object.assign(game, { manual: true, defending: true, selectedId: defender.id, switchAt: sim.time + 2 });
-  return { sim, defender, carrier, step: (action, run = false) => api.stepDerby(game, { action, x: 1, run }) };
+  return { sim, defender, carrier, step: (action, run = false, footOnly = false) => api.stepDerby(game, { action, x: 1, run, footOnly }) };
 }
 
 function spreadPlayers(sim) {
@@ -79,4 +79,11 @@ test('sliding and pressure keep their separate controls', () => {
   sliding.step('slide');
   assert.equal(shoulder(sliding), undefined);
   assert.equal(sliding.defender.duel.tackle?.kind, 'sliding');
+});
+
+test('a short mobile defense tap uses the foot even when already running', () => {
+  const fixture = challenge();
+  fixture.step('tackle', false, true);
+  assert.equal(shoulder(fixture), undefined);
+  assert.equal(fixture.defender.duel.tackle?.kind, 'standing');
 });

@@ -1,6 +1,6 @@
 {
   "name": "managerstory",
-  "version": "7.25.3",
+  "version": "7.26.0",
   "private": true,
   "type": "module",
   "scripts": {

@@ -119,3 +119,41 @@ test('on the diagonal run the fullback attempts a standing challenge, wins and d
   assert.ok(!sim.events.some(e=>e.type==='foul'));
   assert.equal(sim.ball.teamId,'away');
 });
+
+test('career close marking holds the goal-side lane without a tackle or target switch',()=>{
+  const {game,sim,victim,defender}=duel({range:2});
+  game.separateTackles=true;
+  const initial=game.selectedId;
+  for(let i=0;i<8;i++){
+    step(game,{action:'mark'});
+    assert.equal(game.selectedId,initial);
+    assert.equal(defender.motionMode,'jockey');
+    assert.equal(defender.gait,'jog');
+    assert.ok(defender.target.x<victim.position.x);
+    assert.ok(!defender.duel.tackle);
+  }
+  assert.ok(!sim.events.some(e=>['tackle','foul'].includes(e.type) && e.fromId===initial));
+});
+
+test('career close marking follows stick direction with a controlled gait and releases to sprint',()=>{
+  const {game,defender,victim}=duel({range:2});
+  game.separateTackles=true;
+  step(game,{action:'mark',x:0,y:1});
+  assert.equal(defender.motionMode,'jockey');
+  assert.equal(defender.facingTarget,victim.position);
+  assert.ok(defender.velocity.y>0);
+  step(game,{x:0,y:1,run:true});
+  assert.equal(defender.motionMode,'manualSteering');
+  assert.equal(defender.gait,'sprint');
+});
+
+test('close marking does not change the original derby or chase a distant player',()=>{
+  const original=duel({range:2});
+  step(original.game,{action:'mark'});
+  assert.equal(original.defender.motionMode,'manualSteering');
+  const distant=duel({range:15});
+  distant.game.separateTackles=true;
+  step(distant.game,{action:'mark'});
+  assert.equal(distant.defender.motionMode,'manualSteering');
+  assert.equal(distance(distant.defender.target,distant.defender.position),0);
+});

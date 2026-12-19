@@ -1,25 +1,33 @@
+import { activeFreeKickAcceleration } from './free-kick-curve.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 
 const { hypot, max, min, sqrt } = Math;
 
 export function predictSimulationBall(ball, seconds) {
   const next = { position: { ...ball.position }, velocity: { ...ball.velocity }, height: ball.height, verticalVelocity: ball.verticalVelocity };
-  if (next.height > 0 || next.verticalVelocity > 0) advanceAirborneBall(next, seconds);
+  if (next.height > 0 || next.verticalVelocity > 0) advanceAirborneBall(next, seconds, { landingPace:ball.flight?.landingSpeedFactor ?? 1, curve:ball.curveAcceleration ?? activeFreeKickAcceleration(ball.shot) });
   else advanceRollingBall(next, seconds);
   return next;
 }
 
-function advanceAirborneBall(ball, seconds) {
+function advanceAirborneBall(ball, seconds, { landingPace, curve }) {
   const gravity = MATCH_SIM_DATA.ball.gravity;
   const landing = simulationBallLandingSeconds(ball);
   const airborne = min(seconds, landing);
   ball.position.x += ball.velocity.x * airborne;
   ball.position.y += ball.velocity.y * airborne;
+  if (curve) {
+    ball.position.y += curve * airborne * airborne / 2;
+    ball.velocity.y += curve * airborne;
+  }
   ball.height = max(0, ball.height + ball.verticalVelocity * airborne - gravity * airborne * airborne / 2);
   ball.verticalVelocity -= gravity * airborne;
   if (seconds >= landing) {
     ball.height = 0;
     ball.verticalVelocity = 0;
+    // Turf takes energy out of a driven loft on its first landing.
+    ball.velocity.x *= landingPace;
+    ball.velocity.y *= landingPace;
     advanceRollingBall(ball, seconds - landing);
   }
 }

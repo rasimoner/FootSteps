@@ -17,7 +17,7 @@ export function preparePositionedSimulationRestart(simulation, control) {
   if (restart.takerId == null) return true;
   prepareRestartDelivery(simulation, restart);
   acceptRestartInput(restart, control);
-  restart.targets ??= simulationRestartLayout(simulation, restart);
+  restart.targets ??= simulationRestartLayout(simulation, restart, control?.career && control.playerId === restart.takerId);
   positionRestartPlayers(simulation, restart, control);
   if (restart.stage === 'runup') advanceRestartRunup(simulation, restart);
   else if (restart.stage === 'ready') advanceRestartWindup(simulation, restart);

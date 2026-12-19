@@ -6,7 +6,7 @@ const page = 'derbi.html';
 const first = ['bindDerbyControls','renderActionButtons'].map(name=>sourceDefining(name,{page}).file);
 const { api, ctx } = loadGame({page,first,quiet:true});
 
-function keyboard() {
+function keyboard(compactDefense = false) {
   const game = api.controlDerby(api.createSantraPilot().simulation);
   const nodes = {}, listeners = {}, pointers = {};
   const element = id => nodes[id] ??= { style:{}, firstChild:{style:{}}, lastChild:{},
@@ -14,8 +14,8 @@ function keyboard() {
   let now = 0;
   ctx.performance = {now:()=>now};
   ctx.addEventListener = (type,listener)=>{listeners[type]=listener;};
-  const controls = api.bindDerbyControls({element,state:()=>game,enabled:()=>game.manual,signal(){}});
-  const draw = ()=>{api.renderActionButtons(game,element);controls.draw();};
+  const controls = api.bindDerbyControls({element,compactDefense,state:()=>game,enabled:()=>game.manual,signal(){}});
+  const draw = ()=>{api.renderActionButtons(game,element,compactDefense);controls.draw();};
   function key(code,type='keydown',repeat=false) {
     let blocked=false;
     listeners[type]?.({type,code,repeat,preventDefault(){blocked=true;}});
@@ -251,4 +251,91 @@ test('touch steering reaches the career camera mapping and yields to keyboard or
   pointer('stick','pointerdown');
   blur();
   assert.equal(pad.touchSteering,false);
+});
+
+test('compact mobile defense has three buttons and its sprint tap sends just one foot tackle',()=>{
+  const {game,draw,pointer,element,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  assert.deepEqual(['through','shoot','pass','run','slide'].filter(id=>!element(id).hidden),['pass','run','slide']);
+  assert.equal(element('run').textContent,'Depar ve Baskı');
+  pointer('run','pointerdown');
+  assert.deepEqual([read().action,read().run],[null,false]);
+  advance(80);
+  pointer('run','pointerup');
+  const input=read();
+  assert.equal(input.action,'tackle');
+  assert.equal(input.footOnly,true);
+  assert.equal(read().action,null);
+});
+
+test('compact hold tracks without steering and sprints with steering, and never tackles on release',()=>{
+  const {game,pad,draw,pointer,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  pointer('run','pointerdown');advance(300);
+  assert.equal(read().action,'press');
+  Object.assign(pad,{x:.8,y:0});
+  const directed=read();
+  assert.deepEqual([directed.action,directed.run,directed.x],[null,true,.8]);
+  pointer('run','pointerup');
+  assert.deepEqual([read().action,read().run],[null,false]);
+});
+
+test('compact defensive release is inert after cancel, a possession round trip, or a dead ball',()=>{
+  const {game,draw,pointer,read}=keyboard(true);
+  for (const interrupted of ['cancel','possession','restart']) {
+    game.defending=true;game.waiting=null;game.simulation.ball.restart=null;draw();
+    pointer('run','pointerdown');
+    if(interrupted==='possession'){game.defending=false;draw();game.defending=true;draw();}
+    if(interrupted==='restart'){game.waiting='throwIn';game.simulation.ball.restart={kind:'throwIn',teamId:game.team.id};draw();}
+    pointer('run',interrupted==='cancel'?'pointercancel':'pointerup');
+    assert.deepEqual([read().action,read().run],[null,false],interrupted);
+  }
+});
+
+test('compact display keeps desktop pressure, D intervention, slide, switch and sprint',()=>{
+  const {game,draw,key,up,tap,read}=keyboard(true);
+  game.defending=true;draw();
+  for (const [code,action] of [['KeyS','press'],['KeyD','tackle'],['KeyA','slide']]) {
+    key(code);const input=read();up(code);
+    assert.equal(input.action,action);assert.equal(input.footOnly,undefined);
+  }
+  tap('KeyQ');assert.equal(read().action,'switch');
+  key('KeyE');assert.equal(read().run,true);up('KeyE');
+  assert.equal(read().run,false);
+  game.defending=false;draw();
+  tap('KeyD');assert.equal(read().action,'shot');
+});
+
+test('the separate close-marking button holds only in mobile live defense',()=>{
+  const {game,draw,pointer,element,pad,read}=keyboard(true);
+  assert.equal(element('mark').hidden,true);
+  game.defending=true;draw();
+  assert.equal(element('mark').hidden,false);
+  assert.equal(element('mark').textContent,'Yakından Takip Et');
+  Object.assign(pad,{x:.6,y:.8});
+  pointer('mark','pointerdown');
+  assert.deepEqual([read().action,read().run,read().y],['mark',false,.8]);
+  pointer('mark','pointerup');
+  assert.equal(read().action,null);
+});
+
+for(const end of ['pointercancel','lostpointercapture']) test('close marking clears after '+end,()=>{
+  const {game,draw,pointer,read}=keyboard(true);
+  game.defending=true;draw();
+  pointer('mark','pointerdown');pointer('mark',end);
+  assert.equal(read().action,null);
+});
+
+test('close marking does not survive a possession change or restart',()=>{
+  const {game,draw,pointer,element,read}=keyboard(true);
+  game.defending=true;draw();
+  pointer('mark','pointerdown');
+  game.defending=false;draw();
+  game.defending=true;draw();
+  assert.equal(read().action,null);
+  pointer('mark','pointerdown');
+  game.waiting='throwIn';
+  game.simulation.ball.restart={kind:'throwIn',teamId:game.team.id};draw();
+  assert.equal(element('mark').hidden,true);
+  assert.notEqual(read().action,'mark');
 });

@@ -8,10 +8,10 @@ import { earliestSimulationBallContact } from './ball-contact.js';
 import { controlSimulationBall } from './ball-possession.js';
 import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-restart.js';
 
-export function advanceSimulationFreeBall(simulation) {
-  if (simulation.ball.shot) { advanceSimulationShotBall(simulation); return; }
+export function advanceSimulationFreeBall(simulation, yielding) {
+  if (simulation.ball.shot) { advanceSimulationShotBall(simulation, yielding); return; }
   const before = { position: { ...simulation.ball.position }, velocity: { ...simulation.ball.velocity },
-    height: simulation.ball.height, verticalVelocity: simulation.ball.verticalVelocity };
+    height: simulation.ball.height, verticalVelocity: simulation.ball.verticalVelocity, flight: simulation.ball.flight };
   const after = predictSimulationBall(before, MATCH_SIM_DATA.clock.stepSeconds);
   Object.assign(simulation.ball, after);
   const contact = earliestSimulationBallContact(simulation, { before, after });

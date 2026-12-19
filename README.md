@@ -1,7 +1,9 @@
-# ManagerStory V7.25.3
+# ManagerStory V7.26.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.26.0: Aiming and curl for close free kicks, three replay cameras with scrubbing, and more responsive 3D career controls. [Release note](docs/v7.26.0-release.md).
 
 V7.25.3: More responsive defensive turns, distinct standing and running challenges, and distance-aware ground passes in manual 3D career play. [Release note](docs/v7.25.3-release.md).
 

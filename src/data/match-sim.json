@@ -145,6 +145,7 @@
       1
     ]
   },
+  "careerOwnerContinuity": { "holdSeconds": 0.85, "scoreMargin": 3, "minimumDribbleSafetySeconds": 0 },
   "ownerDecision": {
     "passBase": 15,
     "passScoreWeight": 0.3,
@@ -295,7 +296,8 @@
     "blockedChancePower": 1,
     "placedPowerFactor": 0.8,
     "passChanceWeight": 120,
-    "blockRadius": 0.72
+    "blockRadius": 0.72,
+    "yieldingBodyRadius": 0.23
   },
   "goalkeeper": {
     "reactionMinimum": 0.16,

@@ -1,6 +1,7 @@
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { sampleSceneBall } from './ball-sample.js';
+import { sampleBallExit } from './ball-exit.js';
 
 // The simulation uses metres with +x along the pitch; the rig faces +z at heading zero.
 export function simulationWorldPoint(position, height = null) {
@@ -49,7 +50,9 @@ function sceneBall(previous, current, alpha) {
   const changed = current.contacts.some(event => ['firstTouch', 'keeperClaim', 'keeperDistribution', 'pass', 'shot', 'tackle'].includes(event.type)
     && event.time > previous.physicsTime && event.time <= time);
   const observed = alpha < 1 && !changed ? previous.ball : current.ball;
-  return { ...observed, position: sampleSceneBall(previous, current, time), velocity: simulationWorldPoint(observed.velocity) };
+  const exit = sampleBallExit(previous, current, time);
+  return { ...observed, position: exit?.position ?? sampleSceneBall(previous, current, time),
+    exitOpacity: exit?.opacity ?? 1, velocity: simulationWorldPoint(observed.velocity) };
 }
 
 function interpolateSceneValue(from, to, alpha) { return from + (to - from) * alpha; }

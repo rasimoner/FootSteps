@@ -486,3 +486,35 @@ Bakmadan pasta eski nolook pozu gerçek farklı takım arkadaşına bakışla bi
 Topuk pası, gerçek gövde yönünün arkasındaki yakın hedef ve uygun teknikle; rabona, uygun yüksek teknikli havadan pas için seçilir. Oyuncu hız/ivme sınırlarıyla topun yanına gelir, topa ulaşan ayak duruşu ve hazırlık tamamlanınca aynı normal pas fiziği serbest kalır. Dönüş/erişim/alan uygunsuzsa sıradan pas alternatifi kalır; saha dışındaki rabona duruşu seçilmez. Gerçek topuk teması ve destek ayağı arkasından dolanan rabona kramponu rig testlidir.
 
 Teknik/durağan alıcı, kesilmemiş uygun düşen serviste gerçek incik yüksekliğini bekleyip ayağıyla öldürebilir. Ortanın kafa/vole ve şutun kaleci temas yolları önceliklidir. Özel trap, normal foot kontrolüne etiket eklemekten farklı düşey yumuşatma ve gerçek yakınlık gerektirir; hata olasılığı korunur.
+
+### Kariyerde topu taşıyan oyuncunun karar sürekliliği
+
+Doğal maç saatinde otonom oyuncu, pas veya sürüş kararı az farkla geriye
+düşerse ilk 0,85 saniyede bu kararı koruyabilir. Eski pas hattı tekrar
+değerlendirilir; kapanan pas, müsait olmayan alıcı ve güvenli olmayan
+sürüş korunmaz. Şut seçimi, oyuncu komutları ve pasın vuruş anındaki
+güvenlik kontrolü bekletilmez. Karar yaşı, simülasyon anlık görüntüsündeki
+isteğe bağlı bir alandır. Eski kayıtta yoksa ilk yeniden değerlendirmede
+başlatılır.
+
+Oyuncu modunda kaleye uygun açı ve mesafedeki direkt frikik, vuruş
+beklenirken topun arkasından gösterilir. Seçim, yapay zekânın pas/şut
+planından bağımsızdır. Nişan sağa ve sola ekrana göre hareket eder;
+pas seçeneği açık kalır. Top bırakılınca kamera kısa bir geçişle Yayın
+açısına döner. Endirekt, uzak ve ters açılı vuruşlarda bu görünüm açılmaz.
+
+Yakın frikik nişangâhı, kalenin çizgisinde hedeflenen yatay noktayı
+gösterir. Yan tuşlar hedefi değiştirir; sol kolun yatay hareketi
+falsoyu ayrı olarak ayarlar. İnce çizgi yatay yönü gösteren kılavuzdur;
+vuruş yüksekliğini, oyuncu hatasını veya baraj temasını tahmin etmez.
+Yay etkisi yalnız bu komutla havaya çıkan topa uygulanır; yere
+inişte, blok, direk veya kaleci temasından sonra devam etmez.
+
+3D tekrarın sarı zaman çizgisi sürüklenebilir. Sürükleme boyunca kayıt
+seçili karede durur; parmak kalkınca aynı noktadan oynar. Bu işlem
+canlı maçın saatini, skorunu ve olaylarını değiştirmez. Klavyeyle zaman
+çizgisine odaklanıp ok tuşlarıyla da ilerlenebilir.
+
+3D tekrarında Yayın, Oyuncu Arkası ve Kale Arkası arasında geçiş
+yalnız kamerayı değiştirir. Seçili kare ve oynatma hızı korunur;
+maça dönülünce maç kamerası yeniden kullanılır.

@@ -2,12 +2,14 @@ import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick } from './controls.js';
+import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
 const byId = id => document.getElementById(id);
 const kinds = {
   through: [],
   slide: [],
+  mark: [],
   shoot: ['chip','hard','placed','fake'],
   pass: ['loft','through','inside','oneTwo'],
   run: ['sombrero','dash','stepover','roulette'],
@@ -17,16 +19,32 @@ const labels = {
   loft:'Havadan pas', through:'Ara pası', inside:'Ayak içi', oneTwo:'Verkaç',
   sombrero:'Sombrero', dash:'Depar', stepover:'Makas', roulette:'Dönüş',
 };
-function gesture(id, event, start) {
-  const dx = event.clientX - start.x, dy = event.clientY - start.y;
-  if (Math.max(Math.abs(dx),Math.abs(dy)) < settings.swipe) return;
-  const direction = Math.abs(dx)>Math.abs(dy) ? (dx>0 ? 1 : 3) : (dy>0 ? 2 : 0);
-  return kinds[id][direction];
+function gestureDirection({ x, y }) {
+  if (Math.max(Math.abs(x), Math.abs(y)) < settings.swipe) return;
+  return Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
+}
+
+function drawGesture(button, displacement) {
+  const length = Math.hypot(displacement.x, displacement.y);
+  const scale = Math.max(length, settings.swipe);
+  for (const axis of ['x', 'y']) button.style.setProperty('--pad-tilt-' + axis, displacement[axis] / scale);
+}
+
+function clearGesture(button, press) {
+  if (!press?.visualized) return;
+  press.visualized = false;
+  for (const axis of ['x', 'y']) button.style.removeProperty('--pad-tilt-' + axis);
+}
+
+function clearButton(button, press) {
+  button.classList.remove('down', 'sim-tilt');
+  clearGesture(button, press);
 }
 function power(start) {
   return Math.min(1,settings.minimumCharge + (performance.now() - start)/settings.chargeMs);
 }
 function actionFor(id, state, kind) {
+  if (id === 'mark') return null;
   if (id === 'run') return kind ? 'skill' : null;
   if (state.defending) return { pass:'switch' }[id];
   if (state.waiting) return id === 'shoot' ? 'shot' : 'pass';
@@ -47,15 +65,23 @@ function syncPanel(context) {
   context.layout = next;
   context.pad.request = null;
   if (context.career) context.pad.burst = 0;
-  for (const id of context.active.keys()) {
-    if (id === 'run' && !derbyInputPhase(context.actions.state())) {
-      context.active.get(id).cancelSwipe = true;
+  for (const [id, press] of context.active) {
+    if (retainsRun(context, id, press)) {
+      press.cancelSwipe = true;
+      const button = context.el(id);
+      button.classList.remove('sim-tilt');
+      clearGesture(button, press);
       continue;
     }
     context.active.delete(id);
-    context.el(id).classList.remove('down');
+    clearButton(context.el(id), press);
     if (id === 'run') context.pad.run = false;
   }
+}
+
+function retainsRun(context, id, press) {
+  return id === 'run' && !derbyInputPhase(context.actions.state())
+    && (!context.actions.compactDefense || press.pointer == null);
 }
 
 function capturePress(button, event) {
@@ -65,16 +91,24 @@ function capturePress(button, event) {
   return { pointer, start:performance.now(), x:event?.clientX, y:event?.clientY };
 }
 
+function usesGestureFeedback(context, id) { return context.career && context.layout !== 'defense' && kinds[id].length; }
+
 function press(context, id, event) {
   syncPanel(context);
   const { active, pad, actions } = context;
-  if (!actions.enabled() || active.has(id) || unavailableButton(context,id)) return;
-  active.set(id,capturePress(context.el(id),event));
-  if (id === 'run') pad.run = true;
+  if (!actions.enabled() || active.has(id) || unavailableButton(context,id,event)) return;
+  const button = context.el(id);
+  const press = capturePress(button,event);
+  press.showGesture = usesGestureFeedback(context, id) && event?.pointerId != null;
+  if (press.showGesture) button.classList.add('sim-tilt');
+  press.defenseCombo = combinedDefenseTouch(context,id,event);
+  active.set(id,press);
+  if (id === 'run' && !press.defenseCombo) pad.run = true;
   if (context.layout === 'defense') requestDefense(context,id);
 }
 
-function unavailableButton(context, id) {
+function unavailableButton(context, id, event) {
+  if (context.actions.compactDefense && !event && context.layout === 'defense' && ['through','shoot'].includes(id)) return false;
   return id === 'slide' ? context.layout !== 'defense' : context.el(id).hidden;
 }
 
@@ -84,11 +118,20 @@ function requestDefense({ pad, career, actions }, id) {
   if (action && derbyCanChallenge(actions.state())) pad.request = { action };
 }
 
+function canMoveButton(press,event) {
+  return press && press.pointer === event.pointerId && !press.kind && !press.cancelSwipe && !press.defenseCombo;
+}
+
 function move(context, id, event) {
   const rec = context.active.get(id);
-  if (!rec || rec.pointer !== event.pointerId || rec.kind || rec.cancelSwipe) return;
+  if (!canMoveButton(rec,event)) return;
   if (context.layout === 'defense' && id !== 'run') return;
-  rec.kind = gesture(id,event,rec);
+  const displacement = { x: event.clientX - rec.x, y: event.clientY - rec.y };
+  if (rec.showGesture && event.type === 'pointermove') {
+    drawGesture(context.el(id), displacement);
+    rec.visualized = true;
+  }
+  rec.kind = kinds[id][gestureDirection(displacement)];
   if (rec.kind) context.actions.signal(labels[rec.kind]);
 }
 
@@ -99,9 +142,17 @@ function release(context, id, event) {
   if (event) move(context,id,event);
   const { pad } = context;
   context.active.delete(id);
-  context.el(id).classList.remove('down');
+  clearButton(context.el(id), rec);
   if (id === 'run') pad.run = false;
   if (event && event.type !== 'pointerup') return;
+  finishButtonRelease(context,id,rec);
+}
+
+function finishButtonRelease(context,id,rec) {
+  if (rec.defenseCombo) {
+    if (context.actions.enabled() && derbyCanChallenge(context.actions.state())) context.pad.request = quickDefensePoke(rec,performance.now());
+    return;
+  }
   submit(context,id,rec);
 }
 
@@ -195,7 +246,7 @@ export function bindDerbyControls(actions) {
   bindMatchKeyboard(context,keyboardButtons(context));
   function clear() {
     reset(); held.clear();
-    for (const id of active.keys()) context.el(id).classList.remove('down');
+    for (const [id, rec] of active) clearButton(context.el(id), rec);
     active.clear();
     Object.assign(pad,{ request:null, run:false, burst:0 });
     context.layout = null;
@@ -205,7 +256,8 @@ export function bindDerbyControls(actions) {
     syncPanel(context);
     const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
     const now = performance.now();
-    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...pad.request };
+    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
+    if (active.has('mark') && !input.action && !input.run) input.action = 'mark';
     if (context.career && now < pad.burst) input.burst = true;
     pad.request = null;
     return input;

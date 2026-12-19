@@ -63,7 +63,7 @@ test('manual camera switches ease from the current composition without resetting
 
 test('the ball rolls by observed distance, spins in flight and freezes when paused or held', async () => {
   const { api, THREE } = await sceneFixture(), frame = scene();
-  const mesh = new THREE.Object3D(), shadow = new THREE.Mesh(new THREE.CircleGeometry(), new THREE.MeshBasicMaterial());
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(), new THREE.MeshBasicMaterial()), shadow = new THREE.Mesh(new THREE.CircleGeometry(), new THREE.MeshBasicMaterial());
   const view = api.createSimulationBallView(mesh, shadow);
   view.apply(frame);
   const original = mesh.quaternion.clone();
@@ -232,7 +232,7 @@ function heldSceneFixture(fixture, frame) {
   Object.assign(keeper, { slot: 'GK', keeper: { mode: 'holding' }, velocity: { x: 0, y: 0, z: 0 } });
   Object.assign(frame.ball, { heldBy: keeper.id, position: { x: 30, y: 1.21, z: 0 } });
   fixture.actors.apply(frame);
-  const mesh = new fixture.THREE.Object3D();
+  const mesh = new fixture.THREE.Mesh(new fixture.THREE.SphereGeometry(), new fixture.THREE.MeshBasicMaterial());
   const shadow = new fixture.THREE.Mesh(new fixture.THREE.CircleGeometry(), new fixture.THREE.MeshBasicMaterial());
   const view = fixture.api.createSimulationBallView(mesh, shadow, { runtime: fixture.runtime });
   return { actor: fixture.runtime.players[0], mesh, view };

@@ -4,8 +4,8 @@ import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 
 const require = createRequire(import.meta.url);
-const { recordedGoalReplayCareer } = require('../support/scene-careers.cjs');
-const fixture = recordedGoalReplayCareer();
+const { recordedScrubReplayCareer } = require('../support/scene-careers.cjs');
+const fixture = recordedScrubReplayCareer();
 const server = await pagesServer(process.argv[2] || 'dist', { port: 0 });
 const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -21,6 +21,38 @@ async function openMatch(context) {
   return page;
 }
 
+async function scrubReplay(page) {
+  const slider = page.getByRole('slider', { name:'Tekrarı ileri geri sar' });
+  const rect = await slider.boundingBox();
+  const client = await page.context().newCDPSession(page);
+  const y = rect.y + rect.height / 2;
+  const touch = (type, fraction) => client.send('Input.dispatchTouchEvent', {
+    type, touchPoints:fraction == null ? [] : [{ x:rect.x + fraction*rect.width, y }],
+  });
+  const waitFor = expected => page.waitForFunction(value => Number(document.querySelector('.sim-replay-track').value) === value, expected);
+  await touch('touchStart', .8); await waitFor(80);
+  await touch('touchMove', 1.01); await waitFor(100);
+  await page.waitForTimeout(220);
+  assert.ok(await slider.isVisible(), 'reaching the end does not close the replay while dragging');
+  await touch('touchMove', .3); await waitFor(30);
+  await page.waitForTimeout(220);
+  assert.equal(await slider.inputValue(), '30', 'playback does not advance while the finger is down');
+  await switchReplayAngles(page, slider);
+  await touch('touchEnd');
+  await page.waitForFunction(() => Number(document.querySelector('.sim-replay-track').value) > 32);
+}
+
+async function switchReplayAngles(page, slider) {
+  const camera = page.getByRole('group', { name:'Tekrar kamerası' });
+  for (const [name, mode] of [['Oyuncu Arkası','player'], ['Kale Arkası','goal'], ['Yayın','broadcast']]) {
+    const button = camera.getByRole('button', { name, exact:true });
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.sim-replay').getAttribute('data-replay-view'),mode);
+    assert.equal(await slider.inputValue(),'30','the chosen replay frame does not change while switching cameras');
+  }
+}
+
 async function assertReplay(page, skipCelebration) {
   const panel = page.locator('.sim-replay'), root = page.locator('[data-sim-scene]');
   await panel.waitFor({ state: 'visible', timeout: 45000 });
@@ -30,7 +62,8 @@ async function assertReplay(page, skipCelebration) {
   const clock = await root.locator('[data-scene-clock]').textContent();
   assert.equal(await root.getAttribute('data-sim-crowd-cutaway'), '');
   assert.equal(await root.getAttribute('data-sim-replaying'), 'true');
-  await page.waitForFunction(() => parseFloat(document.querySelector('.sim-replay-track i').style.width) > 5);
+  await page.waitForFunction(() => Number(document.querySelector('.sim-replay-track').value) > 5);
+  if (skipCelebration) await scrubReplay(page);
   assert.equal(Number(await root.getAttribute('data-sim-tick')), tick);
   assert.equal(await root.locator('[data-scene-score]').textContent(), score);
   assert.equal(await root.locator('[data-scene-clock]').textContent(), clock);
