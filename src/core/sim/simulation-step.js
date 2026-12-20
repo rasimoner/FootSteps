@@ -9,7 +9,7 @@ import { prepareSimulationKeepers } from './keeper-positioning.js';
 import { advanceSimulationKeeperPossession } from './keeper-possession.js';
 import { prepareSimulationDefenders, finishSimulationTackles } from './defending.js';
 import { prepareSimulationShoulders, recordSimulationShoulders } from './shoulder-duels.js';
-import { finishManualShoulder } from './manual-shoulder.js';
+import { finishOwnedBallShoulder } from './owned-ball-shoulder.js';
 import { trackSimulationBeats } from './beat-tracking.js';
 import { recordSimulationCarryDistance } from './dribbling.js';
 import { prepareSimulationFoulRestart, finishSimulationFoulRestart } from './foul-restart.js';
@@ -24,7 +24,8 @@ import { updateSimulationBallChasers } from './ball-chasing.js';
 import { prepareSimulationOwner, finishSimulationOwnerStep } from './owner-decision.js';
 import { advanceSimulationFreeBall, recordSimulationPossessionTime } from './ball-step.js';
 import { simulationOffsideInterference } from './offside.js';
-import { clearCareerShotLane } from './career-shot-spacing.js';
+import { clearSimulationShotLane } from './shot-spacing.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function stepSimulation(simulation, replayBall, control) {
   if (simulationStepStopped(simulation, replayBall)) return simulation;
@@ -44,16 +45,18 @@ export function stepSimulation(simulation, replayBall, control) {
 }
 
 function prepareBallMovement(simulation, owned, control) {
+  const sharedRules = usesCareerGameplayRules(simulation);
+  if (sharedRules) prepareSimulationShoulders(simulation);
   prepareSimulationDefenders(simulation, control);
   if (!owned && !simulation.referee.stoppage) updateSimulationBallChasers(simulation);
   if (simulation.ball.heldBy == null) prepareSimulationOwner(simulation, control);
   prepareSimulationKeepers(simulation);
-  prepareSimulationShoulders(simulation);
+  if (!sharedRules) prepareSimulationShoulders(simulation);
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   if (!owned) {
     captureSimulationPlayerPositions(simulation);
-    return clearCareerShotLane(simulation, control);
+    return clearSimulationShotLane(simulation, control);
   }
 }
 
@@ -66,7 +69,7 @@ function finishBallMovement(simulation, owned, { control, yielding }) {
   else advanceSimulationFreeBall(simulation, yielding);
   finishSimulationKeeperRush(simulation);
   recordSimulationShoulders(simulation);
-  finishManualShoulder(simulation);
+  finishOwnedBallShoulder(simulation);
   finishSimulationTackles(simulation, control);
   trackSimulationBeats(simulation);
   updateSimulationReferee(simulation);

@@ -1,8 +1,8 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import SANTRA_DATA from '../../data/santra.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
-const settings = SANTRA_DATA.careerTackleTouch;
+const settings = MATCH_SIM_DATA.duels.standingWinTouch;
 
 function recentStandingWin(simulation, owner) {
   const contact = simulation.defending.lastContact;
@@ -12,12 +12,15 @@ function recentStandingWin(simulation, owner) {
 }
 
 // Use normal owned-ball movement for a brief exit touch. Do not block opponent challenges.
-export function keepTackleFirstTouchClose(simulation, owner, control) {
-  if (!control.career || !control.stick.strength || simulation.ball.carry) return false;
+export function keepTackleFirstTouchClose(simulation, owner) {
+  if (!usesCareerGameplayRules(simulation) || simulation.ball.carry) return false;
   const contact = recentStandingWin(simulation, owner);
   if (!contact) return false;
   const opponent = simulationRuntime(simulation).byId.get(contact.victimId);
   if (!opponent) return false;
   const x = opponent.position.x - owner.position.x, y = opponent.position.y - owner.position.y;
-  return x * control.stick.x + y * control.stick.y <= Math.hypot(x, y) * settings.towardThreshold;
+  const target = simulation.ownerDecision.dribble?.target ?? owner.target;
+  const dx = target.x - owner.position.x, dy = target.y - owner.position.y;
+  const distance = Math.hypot(dx, dy);
+  return distance > 0 && x * dx + y * dy <= Math.hypot(x, y) * distance * settings.towardThreshold;
 }

@@ -5,7 +5,7 @@
 .sim-scene [data-scene-loading]{position:absolute;inset:0;display:grid;place-items:center;color:var(--palette-neutral-100-8);background:var(--palette-mint-10-5);pointer-events:none}
 .sim-scene [data-scene-loading][hidden]{display:none}
 .sim-scene-tools{position:absolute;left:8px;right:8px;top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
-.sim-scene-tools button,.sim-scene-controls button{pointer-events:auto;min-width:40px;min-height:40px;margin:0;background:var(--palette-mint-10-7);color:var(--palette-neutral-100-8);border:1px solid var(--palette-neutral-100-7);border-radius:8px;padding:6px 10px}
+.sim-scene-tools button,.sim-scene-controls button{pointer-events:auto;min-width:var(--button-hud-tool-height);min-height:var(--button-hud-tool-height);margin:0;background:var(--palette-mint-10-7);color:var(--palette-neutral-100-8);border:1px solid var(--palette-neutral-100-7);border-radius:8px;padding:6px 10px}
 .sim-scene-score{background:var(--palette-mint-10-7);color:var(--palette-neutral-100-8);padding:6px 10px;border-radius:6px;font-weight:700;font-variant-numeric:tabular-nums}
 .sim-scene-caption{position:absolute;left:12px;right:12px;top:60px;text-align:center;color:var(--palette-neutral-100-8);font-weight:700;text-shadow:0 2px 4px var(--palette-neutral-0-3)}
 .sim-scene-goal{color:var(--palette-amber-62-3);font-size:24px}
@@ -18,7 +18,7 @@ html.sim-scene-lock,html.sim-scene-lock body{overflow:hidden!important;overscrol
 @media(orientation:landscape){.sim-scene-full .career3d-radar{left:auto;right:12px;bottom:65px;transform:none}}
 
 .sim-scene-cameras{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:center;gap:4px;z-index:2}
-.sim-scene-cameras button{width:auto;min-height:36px;margin:0;padding:4px 9px;background:var(--palette-mint-10-7);border:1px solid var(--palette-neutral-100-7);color:var(--palette-neutral-100-8);font-size:12px}
+.sim-scene-cameras button{width:auto;min-height:var(--button-sm-height);margin:0;padding:4px 9px;background:var(--palette-mint-10-7);border:1px solid var(--palette-neutral-100-7);color:var(--palette-neutral-100-8);font-size:12px}
 .sim-scene-cameras button[aria-pressed=true]{background:var(--palette-amber-66);color:var(--palette-mint-10-5)}
 .sim-scene-full .sim-scene-cameras{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}
 .sim-scene .career3d-radar{bottom:52px}
@@ -36,35 +36,43 @@ html.sim-scene-lock,html.sim-scene-lock body{overflow:hidden!important;overscrol
 .sim-scene-direction{position:absolute;left:50%;top:9px;transform:translateX(-50%);padding:4px 9px;border-radius:999px;background:var(--palette-sky-7-5);color:var(--palette-neutral-100-8);font-size:12px;pointer-events:none}
 .sim-scene-controls button[aria-pressed=true]{background:var(--palette-neutral-100-8);color:var(--palette-sky-7-4)}
 .sim-scene-full .sim-scene-player{top:calc(env(safe-area-inset-top,0px) + 47px)}
-@media(max-width:520px){.sim-scene-direction{top:82px;left:14px;transform:none}.sim-scene-caption{top:104px}}
+@media(--hud-narrow-width){.sim-scene-direction{top:82px;left:14px;transform:none}.sim-scene-caption{top:104px}}
 @media(orientation:landscape){.sim-scene-full .sim-scene-caption{top:auto;bottom:112px}.sim-scene-full .career3d-radar{top:60px;bottom:auto}}
 .sim-replay{position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(var(--palette-neutral-0-14),transparent 20%,transparent 75%,var(--palette-neutral-0-2))}
 .sim-replay[hidden]{display:none}
 .sim-replay-heading{display:flex;align-items:center;gap:.6rem;padding:calc(42px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 1rem max(16px, env(safe-area-inset-left, 0px));color:var(--palette-neutral-100-8);font-weight:800;font-size:.75rem;letter-spacing:.08em}
 .sim-replay-heading span{margin-left:auto;background:var(--palette-amber-60-3);color:var(--palette-neutral-13);padding:.3rem .5rem;border-radius:.3rem}
-.sim-replay-heading button{pointer-events:auto;border:0;border-radius:.3rem;background:var(--palette-neutral-13-2);color:var(--palette-neutral-100-8);padding:.4rem .7rem;min-height:44px}
-.sim-replay-angles{position:absolute;top:calc(88px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:3px;background:var(--palette-mint-6-7);border:1px solid var(--palette-neutral-100-27);border-radius:9px;white-space:nowrap;color:var(--palette-neutral-100-8)}
-.sim-replay-angles button{pointer-events:auto;margin:0;min-height:38px;padding:5px 9px;border:0;border-radius:6px;background:transparent;color:inherit;font:700 12px system-ui}
+.sim-replay-heading button{pointer-events:auto;border:0;border-radius:.3rem;background:var(--palette-neutral-13-2);color:var(--palette-neutral-100-8);padding:.4rem .7rem;min-height:var(--button-md-height)}
+.sim-replay-angles{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:3px;background:var(--palette-mint-6-7);border:1px solid var(--palette-neutral-100-27);border-radius:9px;white-space:nowrap;color:var(--palette-neutral-100-8)}
+.sim-replay-angles button{pointer-events:auto;margin:0;min-height:var(--button-hud-camera-height);padding:5px 9px;border:0;border-radius:6px;background:transparent;color:inherit;font:700 12px system-ui}
 .sim-replay-angles button[aria-pressed=true]{background:var(--palette-amber-60-3);color:var(--palette-green-11)}
 .sim-replay-angles button:focus-visible{outline:2px solid var(--palette-amber-90-2)}
+@media(--hud-compact-width){
+  .sim-replay-angles{left:auto;right:max(8px,env(safe-area-inset-right,0px));transform:none}
+  .sim-replay-heading{padding-top:calc(56px + env(safe-area-inset-top,0px))}
+}
+@media(--hud-narrow-width){
+  .sim-replay-angles{top:calc(42px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%)}
+  .sim-replay-heading{padding-top:calc(94px + env(safe-area-inset-top,0px))}
+}
 .sim-replay-card{position:absolute;bottom:13%;left:1rem;display:grid;color:var(--palette-neutral-100-8);text-shadow:0 1px 4px var(--palette-neutral-0-3)}
 .sim-replay-card strong{font-size:1rem;color:var(--palette-amber-60-3)}.sim-replay-card span{font-size:.8rem}
-.sim-replay-track{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:1rem;width:calc(100% - 2rem);height:44px;margin:0;padding:0;appearance:none;-webkit-appearance:none;pointer-events:auto;touch-action:none;cursor:ew-resize;border:0;background:transparent;--replay-progress:0%;--replay-fill:linear-gradient(to right,var(--palette-amber-60-3) var(--replay-progress),var(--palette-neutral-100-28) var(--replay-progress))}
+.sim-replay-track{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:1rem;width:calc(100% - 2rem);height:var(--button-md-height);margin:0;padding:0;appearance:none;-webkit-appearance:none;pointer-events:auto;touch-action:none;cursor:ew-resize;border:0;background:transparent;--replay-progress:0%;--replay-fill:linear-gradient(to right,var(--palette-amber-60-3) var(--replay-progress),var(--palette-neutral-100-28) var(--replay-progress))}
 .sim-replay-track::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:var(--replay-fill)}
 .sim-replay-track::-moz-range-track{height:4px;border-radius:9px;background:var(--replay-fill)}
 .sim-replay-track::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:2px solid var(--palette-amber-90-2);border-radius:50%;background:var(--palette-amber-60-3);box-shadow:0 1px 6px var(--palette-neutral-0-11)}
 .sim-replay-track::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--palette-amber-90-2);border-radius:50%;background:var(--palette-amber-60-3)}
 .sim-replay-track:focus-visible{outline:2px solid var(--palette-amber-90-2);outline-offset:3px;border-radius:8px}
 [data-sim-replaying=true] .sim-scene-controls,[data-sim-replaying=true] .sim-scene-cameras,[data-sim-replaying=true] .sim-scene-caption{visibility:hidden}
-@media(max-width:520px){.sim-scene-full .sim-scene-cameras{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}.sim-scene-full .career3d-radar{bottom:154px}}
+@media(--hud-narrow-width){.sim-scene-full .sim-scene-cameras{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}.sim-scene-full .career3d-radar{bottom:154px}}
 [data-sim-replaying=true] .sim-scene-player,[data-sim-replaying=true] .sim-scene-direction{visibility:hidden}
 [data-sim-replaying=true] .sim-scene-actions,[data-sim-replaying=true] .sim-pad,[data-sim-replaying=true] .career3d-radar{visibility:hidden}
 
 .sim-scene-actions{display:flex;align-items:center;gap:4px}
 .sim-scene-tools [data-scene-audio]{font-size:12px;font-weight:700;padding-inline:8px;white-space:nowrap}
 .sim-scene-tools [data-scene-audio][aria-pressed=true]{background:var(--palette-amber-66);color:var(--palette-mint-10-5);border-color:var(--palette-amber-66)}
-@media(max-width:370px){.sim-scene-tools [data-scene-audio]{font-size:11px;padding-inline:4px}}
+@media(--hud-tiny-width){.sim-scene-tools [data-scene-audio]{font-size:11px;padding-inline:4px}}
 
-.sim-celebration-skip{position:absolute;z-index:4;top:calc(42px + env(safe-area-inset-top, 0px));right:max(12px,env(safe-area-inset-right,0px));min-height:44px;padding:.4rem .8rem;border:0;border-radius:.3rem;background:var(--palette-neutral-13-3);color:var(--palette-neutral-100-8);font-weight:700}
+.sim-celebration-skip{position:absolute;z-index:4;top:calc(42px + env(safe-area-inset-top, 0px));right:max(12px,env(safe-area-inset-right,0px));min-height:var(--button-md-height);padding:.4rem .8rem;border:0;border-radius:.3rem;background:var(--palette-neutral-13-3);color:var(--palette-neutral-100-8);font-weight:700}
 
 [data-sim-goal-celebration]:not([data-sim-goal-celebration=""]) .sim-pad{visibility:hidden}

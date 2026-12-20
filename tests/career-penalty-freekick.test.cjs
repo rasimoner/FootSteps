@@ -108,3 +108,15 @@ for (const onside of [true, false]) {
     }
   });
 }
+
+test('manager free kicks use the same teammate clearance as controlled free kicks', () => {
+  const { api, sim, session, taker, spot } = careerRestart('freeKick',1);
+  const near = session.team.players.find(player=>player!==taker && player.slot!=='GK');
+  near.position={x:spot.x+1,y:spot.y};
+  const manual = api.simulationRestartLayout(sim,sim.ball.restart);
+  session.manual=false;
+  api.stepSimulation(sim);
+  const target=sim.ball.restart.targets[near.id];
+  assert.deepEqual(target, manual[near.id]);
+  assert.ok(Math.hypot(target.x-spot.x,target.y-spot.y)>=6);
+});

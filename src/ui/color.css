@@ -26,13 +26,18 @@
   --career-glow: #9d68ff22;
 
   --glass-career-surface: #39274cd9;
+  --glass-career-dock: #39274cb0;
   --glass-career-edge: #d3b4ff64;
   --glass-career-highlight: #bc9cff68;
   --glass-career-depth: #7e51b35c;
+  --glass-career-lift: #d8baff65;
+  --glass-career-ink: #eee1ff;
   --glass-match-surface: #152d24e6;
   --glass-match-solid: #19342a;
   --glass-match-highlight: #7ed8aa52;
   --glass-match-depth: #3a9a6438;
+  --glass-match-lift: #c5ffe86a;
+  --glass-match-ink: #d6ffee;
   --glass-match-control: #b5f3d115;
   --glass-match-cta: #55e6a175;
   --glass-match-cta-depth: #27755380;

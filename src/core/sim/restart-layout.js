@@ -1,11 +1,11 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import SANTRA_DATA from '../../data/santra.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { arrangeSimulationCross } from './cross-layout.js';
 
-export function simulationRestartLayout(simulation, restart, manual = false) {
-  const targets = {}, clearTeammates = manual && restart.kind === 'freeKick';
+export function simulationRestartLayout(simulation, restart) {
+  const targets = {}, clearTeammates = usesCareerGameplayRules(simulation) && restart.kind === 'freeKick';
   for (const team of simulation.teams) for (const player of team.players) {
     targets[player.id] = restartPlayerTarget({ simulation, restart, team, clearTeammates }, player);
   }
@@ -30,7 +30,7 @@ function restartPlayerTarget({ simulation, restart, team, clearTeammates }, play
 }
 
 function freeKickTeammateTarget(player, restart) {
-  const distance = SANTRA_DATA.careerFreeKick.teammateClearanceMetres;
+  const distance = MATCH_SIM_DATA.deadBalls.freeKickTeammateClearance;
   if (pointDistance(player.position, restart.position) >= distance) return { ...player.position };
   return legalRestartRetreat(restart.position, { position: player.position, distance });
 }

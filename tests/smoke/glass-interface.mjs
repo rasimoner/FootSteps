@@ -15,6 +15,47 @@ async function center(button) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
 }
 
+async function paintFrame(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+}
+
+async function sampleDrag({ page, nav, lens, touch }) {
+  const errors = [];
+  for (const name of ['league', 'plan', 'transfer', 'squad', 'plan', 'league']) {
+    const tab = nav.locator(`button[data-tab="${name}"]`);
+    const point = await center(tab);
+    await touch('touchMove', [point]);
+    await paintFrame(page);
+    const box = await lens.boundingBox();
+    errors.push(Math.abs(box.x + box.width / 2 - point.x));
+    assert.equal(await nav.locator('[data-tab=home]').getAttribute('aria-current'), 'page');
+    assert.notEqual(await tab.getAttribute('data-glass-hover'), null);
+    assert.ok(await tab.evaluate(button => Number(button.style.getPropertyValue('--glass-tab-energy')) > 0.98));
+    if (process.env.GLASS_SHOT && name === 'plan') await page.screenshot({ path: '/tmp/glass-pressed-' + page.viewportSize().width + '.png' });
+  }
+  return Math.max(...errors);
+}
+
+async function checkDirectTracking(context, page) {
+  const nav = page.locator('.bottomnav');
+  const lens = nav.locator('.glass-nav-lens');
+  const tab = name => nav.locator(`button[data-tab="${name}"]`);
+  const touch = await touchDriver(context, page);
+  await touch('touchStart', [await center(tab('home'))]);
+  const peak = await sampleDrag({ page, nav, lens, touch });
+  await touch('touchEnd', []);
+  await page.waitForSelector('[data-tab=league][aria-current=page]');
+  await paintFrame(page);
+  const release = await lens.boundingBox(), target = await center(tab('league'));
+  const releaseError = Math.abs(release.x + release.width / 2 - target.x);
+  console.log(`  peak direct drag error: ${peak.toFixed(2)} CSS px; release error: ${releaseError.toFixed(2)} CSS px`);
+  assert.ok(releaseError <= 3, 'No recoil to previous tab after release');
+  assert.ok(peak <= 3, 'The lens must track the finger within one painted frame');
+  if (process.env.GLASS_SHOT) await page.screenshot({ path: '/tmp/glass-release-' + page.viewportSize().width + '.png' });
+  await tab('home').tap();
+  await page.waitForSelector('[data-tab=home][aria-current=page]');
+}
+
 async function checkNavigation(context, page) {
   const nav = page.locator('.bottomnav');
   const tab = name => nav.locator(`button[data-tab="${name}"]`);
@@ -59,7 +100,9 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(server.url);
     await page.getByRole('button', { name: 'Yeni Kariyer' }).tap();
+    await page.locator('.brand-opening').waitFor({ state: 'hidden' });
     await page.locator('.bottomnav[data-glass-ready]').waitFor();
+    await checkDirectTracking(context, page);
     await checkNavigation(context, page);
     await checkConfirmation(page);
     assert.deepEqual(errors, []);

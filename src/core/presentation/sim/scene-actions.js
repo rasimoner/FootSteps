@@ -3,12 +3,15 @@ import { MOTIONS } from '../match3d/newview/runtime.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
+import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
   const pending = pendingSimulationAnimation(sample, frame);
   if (pending) return pending;
   const approach = tackleApproach(sample.duel.tackle);
   if (approach) return approach;
+  const strike = observedOpenPlayStrike(sample, frame);
+  if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
   const contact = frame.contacts.findLast(event => event.time <= frame.physicsTime && animationName(event, sample));
   if (!contact) return {};
   const name = animationName(contact, sample);
@@ -81,7 +84,7 @@ function ownerAnimationName(contact) {
   if (move) return move;
   if (contact.type === 'pass') return passAnimationName(contact);
   if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : 'gkVolley';
-  if (contact.type === 'tackle' && contact.manualStanding) return 'standingPoke';
+  if (contact.type === 'tackle' && contact.kind === 'standing') return 'standingPoke';
   if (contact.type === 'tackle') return contact.kind === 'sliding' ? 'tackle' : 'lunge';
   if (contact.type === 'block') return 'lunge';
   return shotAnimationName(contact);
@@ -112,7 +115,7 @@ function skillAnimationName(contact) {
 
 function shoulderAnimation(contact, sample) {
   if (contact.kind !== 'shoulder' || ![contact.fromId, contact.toId].includes(sample.id)) return null;
-  return contact.manual && contact.slowedId === sample.id ? 'shoulderRecoil' : 'shoulder';
+  return contact.slowedId === sample.id ? 'shoulderRecoil' : 'shoulder';
 }
 
 function motionAt(name, time) { return { name, t0: time - MOTIONS[name].contact }; }

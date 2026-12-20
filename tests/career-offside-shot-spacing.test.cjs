@@ -85,3 +85,10 @@ test('yielding does not let a shot travel through an offside teammate already in
   assert.ok(sim.events.some(event => event.type === 'offside' && event.fromId === runner.id));
   assert.equal(sim.events.some(event => event.type === 'goal'), false);
 });
+
+for (const direction of [-1,1]) test('manager mode also clears a goal-bound shot lane, direction '+direction, () => {
+  const { api, sim } = goalLane(direction,{});
+  for (let tick=0;tick<10 && sim.match.phase==='playing' && !sim.ball.restart;tick++) api.stepSimulation(sim);
+  assert.equal(sim.events.some(event=>event.type==='offside'),false);
+  assert.equal(sim.events.filter(event=>event.type==='goal').length,1);
+});

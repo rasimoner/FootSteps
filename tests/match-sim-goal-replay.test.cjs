@@ -112,3 +112,23 @@ test('player camera stays behind the recorded body when the player faces across 
   api.poseRecordedReplayCamera(camera,{star,ball,aspect:1.5,direction:1,view:'player',rotation});
   assert.ok(camera.position.z>star.z);
 });
+
+test('manual replay uses the recorded goal crossing even after a side change', async () => {
+  const scene = await sceneFixture();
+  for (const direction of [-1, 1]) {
+    const camera = new scene.THREE.PerspectiveCamera(), ball = new scene.THREE.Object3D();
+    const replay = scene.api.createSimulationReplay(scene.runtime, ball, camera);
+    const goal = { type:'goal', teamId:'user', fromId:'star', time:2, toPos:{x:52.5*direction,y:1}, height:.3 };
+    for (let tick=0; tick<=20; tick++) {
+      scene.runtime.S.t = tick/10;
+      ball.position.x = (30+tick)*direction;
+      replay.record({ physicsTime:tick/10, players:[{teamId:'user',id:'star',direction:-direction}], contacts:tick===20?[goal]:[] });
+    }
+    assert.ok(replay.start());
+    assert.equal(replay.selectCamera('goal',1.5),true);
+    assert.ok(direction*camera.position.x>52.5);
+    replay.seek(.95,390/844);
+    assert.ok(direction*camera.position.x>52.5);
+    replay.stop();
+  }
+});

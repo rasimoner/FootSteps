@@ -78,3 +78,21 @@ test('the career match step applies loft landing damping, not just the trajector
   assert.ok(Math.hypot(ball.velocity.x, ball.velocity.y) < initialSpeed * .58);
   assert.equal(sim.events.some(event => event.type === 'firstTouch'), false);
 });
+
+test('autonomous and manual passes share the same landing and capped rolling physics', () => {
+  const { api, sim, session } = preparePass();
+  const owner = session.team.players.at(-1), receiver = session.team.players.at(-2);
+  for (const lofted of [false, true]) {
+    api.placeSimulationBall(sim, { ownerId:owner.id, teamId:owner.teamId, position: { ...owner.position } });
+    const option = api.evaluateSimulationPass(sim, { toId:receiver.id, target:{ ...receiver.position }, lofted });
+    api.releaseSimulationPass(sim, owner, option);
+    const ball = sim.ball, initial = Math.hypot(ball.velocity.x,ball.velocity.y);
+    if (lofted) {
+      const landing = api.predictSimulationBall(ball,api.simulationBallLandingSeconds(ball));
+      assert.ok(Math.hypot(landing.velocity.x,landing.velocity.y) < initial * .58,'AI loft loses the same energy at landing');
+    } else {
+      const stop = api.predictSimulationBall(ball,30);
+      assert.ok(Math.hypot(stop.position.x-option.fromPos.x,stop.position.y-option.fromPos.y) <= option.distance + 12.01,'AI normal pass has a bounded runout');
+    }
+  }
+});

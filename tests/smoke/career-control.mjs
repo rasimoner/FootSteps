@@ -20,6 +20,65 @@ const scene = page.locator('[data-sim-scene]');
 const button = id=>scene.locator('[data-pad="'+id+'"]');
 const read = key=>scene.getAttribute('data-'+key);
 
+const backgroundScroll = ()=>page.evaluate(()=>({x:window.scrollX,y:window.scrollY,body:document.body.scrollTop,
+  match:document.querySelector('.matchbody')?.scrollTop}));
+
+async function scrollStatsToEnd(list, touch) {
+  await list.evaluate(node=>{node.scrollTop=0});
+  const box=await list.boundingBox();
+  if(touch) await swipeStats(box);
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.wheel(0,1200);
+  await page.waitForFunction(()=>{const node=document.querySelector('.sim-pause-stats');return node.scrollTop>0&&node.scrollHeight-node.clientHeight-node.scrollTop<2});
+  await page.waitForTimeout(150);
+}
+
+async function swipeStats(box) {
+  const client=await context.newCDPSession(page);
+  const point=y=>[{id:1,x:box.x+box.width/2,y}];
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(box.y+box.height*.85)});
+  await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:point(box.y+box.height*.2)});
+  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForFunction(()=>document.querySelector('.sim-pause-stats').scrollTop>0);
+  await client.detach();
+}
+
+async function checkClockCentered(menu, scoreBox) {
+  const time=menu.locator('.sim-pause-status time');
+  assert.equal(await menu.locator('.sim-pause-status').innerText(),await time.innerText());
+  const timeBox=await time.boundingBox();
+  assert.ok(Math.abs(timeBox.x+timeBox.width/2-scoreBox.x-scoreBox.width/2)<2,'the match clock is centered above the score');
+}
+
+async function checkScoreAlignment(menu) {
+  const [score,home,away]=await Promise.all(['.sim-pause-score','[data-pause-home] .crest','[data-pause-away] .crest']
+    .map(selector=>menu.locator(selector).boundingBox()));
+  const center=box=>box.y+box.height/2;
+  assert.ok(Math.abs(center(score)-center(home))<2 && Math.abs(center(score)-center(away))<2,
+    'portrait score aligns vertically with both crests, not the team names');
+}
+
+async function checkPauseScroll(menu, viewport) {
+  await page.setViewportSize(viewport);
+  await page.waitForFunction(()=>document.querySelector('[data-scene-pause-menu]').getAnimations().every(animation=>animation.playState!=='running'));
+  const list=menu.locator('.sim-pause-stats'), statsButton=menu.locator('[data-pause-stats]'), score=menu.locator('.sim-pause-scoreboard');
+  assert.ok(await list.evaluate(node=>node.scrollHeight>node.clientHeight+20),'all statistics are available in an independent scroll area');
+  const fixed=await Promise.all([score.boundingBox(),statsButton.boundingBox()]);
+  await checkClockCentered(menu,fixed[0]);
+  if(viewport.width<=480) await checkScoreAlignment(menu);
+  const before=await backgroundScroll();
+  await scrollStatsToEnd(list,viewport.width===844);
+  assert.deepEqual(await Promise.all([score.boundingBox(),statsButton.boundingBox()]),fixed);
+  assert.deepEqual(await backgroundScroll(),before,'scroll does not chain to the match behind the modal');
+  assert.equal(await menu.evaluate(node=>node.scrollTop),0);
+  const last=list.locator('[data-pause-stat]').last();
+  assert.match(await last.innerText(),/Kırmızı kart/);
+  const endBox=await last.boundingBox(), listBox=await list.boundingBox();
+  assert.ok(endBox.y+endBox.height<=listBox.y+listBox.height+2,'last statistic is reachable');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden');
+  await list.evaluate(node=>{node.scrollTop=0});
+}
+
 async function touchControls() {
   const client=await context.newCDPSession(page);
   const touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -98,11 +157,36 @@ try {
     const menu=scene.locator('[data-scene-pause-menu]');
     await menu.waitFor();
     assert.match(await menu.innerText(),/Maç duraklatıldı/);
+    assert.equal(await menu.locator('[data-pause-home] > span:last-child').innerText(),'Ormanşehir');
+    assert.equal(await menu.locator('[data-pause-away] > span:last-child').innerText(),'Anadolu Hisarı');
+    assert.equal(await menu.locator('.sim-pause-status time').innerText(),await scene.locator('[data-scene-clock]').innerText());
+    assert.equal(await menu.locator('[data-pause-stat]').count(),13);
+    assert.equal(await menu.locator('[data-pause-resume]').evaluate(node=>node.matches(':focus-visible')),false);
+    assert.equal(await menu.locator('[data-pause-replay]').getAttribute('data-size'),'sm');
+    await menu.locator('[data-pause-settings]').tap();
+    await menu.locator('[data-pause-settings-page]').waitFor();
+    await menu.locator('[data-pause-camera=close]').tap();
+    assert.equal(await scene.locator('[data-scene-camera=close]').getAttribute('aria-pressed'),'true');
+    await menu.locator('[data-pause-camera=tv]').tap();
+    await menu.locator('[data-pause-speed="2"]').tap();
+    await menu.locator('[data-pause-settings-page]').waitFor();
+    assert.equal(await scene.locator('[data-scene-speed="2"]').getAttribute('aria-pressed'),'true');
+    await menu.locator('[data-pause-speed="1"]').tap();
+    await menu.locator('[data-pause-back]').tap();
+    await menu.locator('[data-pause-settings-page]').waitFor({state:'hidden'});
     assert.equal(await menu.evaluate(node => getComputedStyle(node).backdropFilter), 'blur(15px) saturate(1.45)');
     const stoppedTick=await read('sim-tick');
     await page.waitForTimeout(250);
     assert.equal(await read('sim-tick'),stoppedTick);
+    await checkPauseScroll(menu,{width:844,height:390});
     if(process.env.CAREER_PAUSE_SHOT) await page.screenshot({path:process.env.CAREER_PAUSE_SHOT});
+    await checkPauseScroll(menu,{width:390,height:844});
+    assert.equal(await menu.evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length),1);
+    assert.ok(await menu.locator('[data-pause-look]').isVisible());
+    if(process.env.CAREER_PAUSE_PORTRAIT) await page.screenshot({path:process.env.CAREER_PAUSE_PORTRAIT});
+    await checkPauseScroll(menu,{width:568,height:320});
+    assert.ok(await menu.evaluate(node=>node.scrollHeight<=node.clientHeight+2),'compact landscape menu fits');
+    await page.setViewportSize({width:844,height:390});
     await menu.locator('[data-pause-look]').tap();
     await menu.waitFor({state:'hidden'});
   }
@@ -124,6 +208,30 @@ try {
   assert.deepEqual(layout.buttons,layout.defending ? ['pass','run','slide','mark'] : ['through','shoot','pass','run']);
   assert.equal(await scene.locator('.sim-keys').isVisible(),false);
   await touchControls();
+  await pause.tap();
+  const matchCenter=scene.locator('[data-scene-pause-menu]');
+  await matchCenter.waitFor();
+  const pauseTick=await read('sim-tick');
+  await matchCenter.locator('[data-pause-tactics]').tap();
+  await page.getByRole('heading',{name:'Maç İçi Taktik'}).waitFor();
+  await page.getByRole('tab',{name:'Saha'}).tap();
+  await page.waitForSelector('.sim-scene-full[data-mode="player"]');
+  assert.equal(await read('sim-tick'),pauseTick);
+  await pause.tap();
+  await page.waitForFunction(t=>Number(document.querySelector('[data-sim-scene]').dataset.simTick)>Number(t),pauseTick);
+  await pause.tap();
+  await matchCenter.waitFor();
+  const pausedStats=await matchCenter.locator('[data-pause-stat]').evaluateAll(rows=>rows.map(row=>
+    [...row.querySelector('.sim-pause-stat-label').children].map(cell=>cell.textContent.replace(/^%(.*)$/,'$1%'))));
+  await matchCenter.locator('[data-pause-stats]').tap();
+  await page.getByRole('heading',{name:'Maç İstatistikleri'}).waitFor();
+  const detailedValues=await page.locator('.statrow').first().innerText();
+  assert.match(detailedValues,/Şut/);
+  const detailStats=await page.locator('.statrow').evaluateAll(rows=>rows.map(row=>[...row.children].map(cell=>cell.textContent)));
+  assert.deepEqual(pausedStats.slice().sort(),detailStats.slice().sort(),'paused stats match full live stats');
+  await page.locator('.matchcontrols [data-action=resumeLive]').first().tap();
+  await page.waitForSelector('.sim-scene-full[data-mode="player"]');
+  await page.waitForFunction(()=>document.querySelector('[data-scene-pause]').textContent==='Duraklat');
   if(process.env.CAREER_SHOT)await page.screenshot({path:process.env.CAREER_SHOT});
   await button('manager').tap();
   assert.equal(await read('mode'),'manager');
@@ -137,6 +245,15 @@ try {
   await checkMatchTabDrag();
   await checkMatchTabContent();
   await checkMatchPlayback();
+  // The embedded scene has a scrollable match page behind the dialog.
+  if(await pause.innerText()!=='Duraklat') await page.locator('.matchcontrols [data-action=resumeLive]').first().tap();
+  await page.locator('.matchcontrols [data-action=pauseLive]').first().tap();
+  await matchCenter.waitFor();
+  assert.equal(await page.locator('.matchbody').evaluate(node=>getComputedStyle(node).overflowY),'hidden');
+  await checkPauseScroll(matchCenter,{width:390,height:844});
+  await matchCenter.locator('[data-pause-look]').tap();
+  await matchCenter.waitFor({state:'hidden'});
+  assert.equal(await page.locator('.matchbody').evaluate(node=>getComputedStyle(node).overflowY),'auto');
   await page.waitForFunction(() => [...document.querySelectorAll('.matchscreen .glass-nav-lens')]
     .every(lens => lens.getBoundingClientRect().width > 30));
   if (process.env.MATCH_GLASS_SHOT) await page.screenshot({ path: process.env.MATCH_GLASS_SHOT });

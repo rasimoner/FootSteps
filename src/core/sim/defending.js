@@ -9,6 +9,8 @@ import { predictSimulationBall } from './ball-physics.js';
 import { resolveSimulationTackle } from './tackle-resolution.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { prepareOwnedBallShoulder } from './owned-ball-shoulder.js';
 
 export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
@@ -58,6 +60,7 @@ function planDefenderMovement(simulation, defender, { victim, direct }) {
 
 function checkChallenge(simulation, defender, { victim, chasing, direct }) {
   if (simulation.tick < defender.duel.nextTackleTick) return;
+  if (usesCareerGameplayRules(simulation) && prepareOwnedBallShoulder(simulation, defender, victim)) return;
   if (chasing && !canReachUnshieldedBall(simulation, defender, victim)) return;
   considerDefenderTackle(simulation, defender, victim);
   if (direct && defender.duel.tackle) defender.duel.tackle.interactive = true;
@@ -91,7 +94,7 @@ function considerDefenderTackle(simulation, defender, victim) {
 export function beginSimulationTackle(simulation, defender, { victim, kind, manual = false }) {
   const settings = MATCH_SIM_DATA.duels;
   const error = 1 - defender.attributes.tackling / MATCH_SIM_DATA.attributes.maximum;
-  const slide = manual ? SANTRA_DATA.derby.slideSeconds : settings.slidingSeconds;
+  const slide = usesCareerGameplayRules(simulation) || manual ? settings.controlledSlideSeconds : settings.slidingSeconds;
   const duration = (kind === 'sliding' ? slide : settings.standingSeconds)
     + drawSimulationRandom(simulation) * settings.timingErrorSeconds * error;
   const contactTick = simulation.tick + simulationDurationTicks(duration);
@@ -109,34 +112,31 @@ export function beginSimulationTackle(simulation, defender, { victim, kind, manu
 }
 
 // The approach has already moved the defender. Only the extended boot can make contact now.
-function aimTackleEndpoint(defender, tackle, derby) {
+function aimTackleEndpoint(defender, tackle, modern) {
   const from = defender.position;
   const aim = Math.atan2(tackle.aim.y - from.y, tackle.aim.x - from.x) + tackle.aimError;
-  const slide = derby && tackle.kind === 'sliding';
+  const slide = modern && tackle.kind === 'sliding';
   if (slide) faceSimulationPlayer(defender, { x: from.x + Math.cos(aim), y: from.y + Math.sin(aim) });
   const direction = slide ? defender.heading : aim;
-  const reach = slide ? Math.min(tackle.reach, SANTRA_DATA.derby.slideContactReach) : tackle.reach;
+  const reach = slide ? Math.min(tackle.reach, MATCH_SIM_DATA.duels.slidingContactReach) : tackle.reach;
   return { x: from.x + Math.cos(direction) * reach, y: from.y + Math.sin(direction) * reach };
 }
 
 export function finishSimulationTackles(simulation, control) {
+  const modern = usesCareerGameplayRules(simulation);
+  const followThrough = modern || control?.derby;
   if (simulation.referee.stoppage) return;
   for (const defender of simulationRuntime(simulation).players) {
     const tackle = defender.duel.tackle;
     if (!tackle || simulation.tick < tackle.contactTick) continue;
     const from = { ...defender.position };
-    const to = aimTackleEndpoint(defender, tackle, control?.derby);
-    resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, interactive: tackle.interactive, derby: control?.derby, from, to,
-      careerSlide: isManualCareerSlide(control, defender, tackle), distance: tackle.distance, victimSpeed: tackle.victimSpeed, preparationSeconds: (simulation.tick - tackle.startTick) * MATCH_SIM_DATA.clock.stepSeconds,
+    const to = aimTackleEndpoint(defender, tackle, followThrough);
+    resolveSimulationTackle(simulation, { defenderId: defender.id, victimId: tackle.victimId, kind: tackle.kind, interactive: tackle.interactive, modern: followThrough, from, to, distance: tackle.distance, victimSpeed: tackle.victimSpeed, preparationSeconds: (simulation.tick - tackle.startTick) * MATCH_SIM_DATA.clock.stepSeconds,
       speed: Math.hypot(defender.velocity.x, defender.velocity.y) + MATCH_SIM_DATA.duels.lungeSpeed });
     if (simulation.referee.stoppage) break;
   }
 }
 
-
-function isManualCareerSlide(control, defender, tackle) {
-  return control?.career && control.playerId === defender.id && tackle.kind === 'sliding';
-}
 
 function canReachUnshieldedBall(simulation, defender, victim) {
   const settings = MATCH_SIM_DATA.duels;

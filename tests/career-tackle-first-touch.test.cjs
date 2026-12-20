@@ -15,7 +15,7 @@ function duel() {
   Object.assign(defender, { position: { x: 4.5 - .65 * Math.cos(angle), y: -9 - .65 * Math.sin(angle) }, heading: angle, velocity: { x: 0, y: 0 } });
   api.placeSimulationBall(sim, { position: { x: 4.5, y: -9 }, teamId: away.id, ownerId: opponent.id });
   Object.assign(control, { manual: true, defending: true, selectedId: defender.id, switchAt: sim.time + 1 });
-  return { sim, defender, opponent, step: (input = {}) => api.stepDerby(control, input) };
+  return { api, sim, defender, opponent, step: (input = {}) => api.stepDerby(control, input) };
 }
 
 function spacePlayers(sim) {
@@ -55,4 +55,28 @@ test('passing straight after winning the ball remains available', () => {
   const { sim, defender, step } = fixture;
   step({ action: 'pass', x: -1, power: .18 });
   assert.ok(sim.events.some(event => event.type === 'pass' && event.fromId === defender.id));
+});
+
+test('an autonomous exit touch uses the same close control after a standing win', () => {
+  const fixture=duel(); winBall(fixture);
+  const {api,sim,defender}=fixture;
+  sim.ownerDecision.dribble={target:{x:defender.position.x,y:defender.position.y+5}};
+  defender.target={...sim.ownerDecision.dribble.target};
+  api.kickSimulationDribble(sim,defender);
+  assert.equal(sim.ball.ownerId,defender.id);
+  assert.equal(sim.ball.carry,null);
+});
+
+test('the slide action uses the same timing and contact geometry in either control mode', () => {
+  const outcomes=[];
+  for (const manual of [false,true]) {
+    const {api,sim,defender,opponent}=duel();
+    api.beginSimulationTackle(sim,defender,{victim:opponent,kind:'sliding',manual});
+    const delay=defender.duel.tackle.contactTick-sim.tick;
+    defender.duel.tackle.contactTick=sim.tick;
+    api.finishSimulationTackles(sim,manual?{career:true,derby:true,playerId:defender.id}:undefined);
+    const event=sim.events.find(e=>e.type==='tackle');
+    outcomes.push({delay,contact:event.contact,followThrough:event.followThroughContact,foul:sim.events.some(e=>e.type==='foul')});
+  }
+  assert.deepEqual(outcomes[0],outcomes[1]);
 });

@@ -52,8 +52,13 @@ test('every file the page can load is in the list: its entry, every chunk it imp
   const missing = [...reached].filter(f => !list.has(f));
   assert.deepEqual(missing, [], 'loaded by the page but not cached: ' + missing.join(', '));
   const names = [...reached].map(f => path.posix.basename(f));
-  for (const chunk of ['three', 'newview', 'match3d-newview', 'star-transfer-scene', 'footballer-rig', 'match3d-career']) {
+  for (const chunk of ['three', 'newview', 'match3d-newview', 'star-transfer-scene', 'footballer-rig']) {
     assert.ok(names.some(n => n.startsWith(chunk + '-')), `${chunk} is reached (on demand) and cached`);
+  }
+  // The legacy 3D stylesheet is now compiled with its asynchronous JS entry, rather than copied as a raw asset.
+  for (const extension of ['js', 'css']) {
+    assert.ok(names.some(n => n.startsWith('match3d-newview-') && n.endsWith('.' + extension)),
+      `legacy 3D ${extension} is reached and cached`);
   }
   // the pictures the page names by path (screens, the stylesheet) are files of the build, all cached
   const css = pageRefs.filter(f => f.endsWith('.css')).map(f => b.read(f)).join('\n');

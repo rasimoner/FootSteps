@@ -1,0 +1,582 @@
+/* Shared career dimensions: colors live in color.css, geometry lives here. */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --control-min: var(--button-md-height);
+  --career-wide-nav: 48px;
+  --career-header-size: 46px;
+  --career-header-crest: calc(var(--control-min) - 6px);
+  --career-header-tools: calc(var(--control-min) + var(--control-min) + var(--space-xs));
+  --career-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  --career-card-pad: var(--space-md);
+  --career-card-gap: var(--space-sm);
+  --career-group-gap: var(--space-sm);
+  --career-panel-radius: var(--space-lg);
+}
+
+.career-theme .card {
+  padding: var(--career-card-pad);
+  margin-block: var(--career-card-gap);
+}
+.career-theme :is(.row, .filters, .sortbar, .vbtns, .focusbtns, .teamorders, .tacticfields) {
+  gap: var(--career-group-gap);
+}
+.career-theme :is(.filters, .sortbar, .vbtns, .focusbtns, .teamorders, .traychoices) {
+  align-items: stretch;
+}
+.career-theme :is(.filters, .sortbar, .vbtns, .focusbtns, .teamorders, .traychoices) button {
+  min-block-size: var(--button-height, var(--control-min));
+  margin: 0;
+}
+/* Sibling actions share the same touch target; text can wrap instead of being clipped. */
+.career-theme #app > button,
+.career-theme .card > button,
+.career-theme .row > button:not(.navback) { min-block-size: var(--button-height, var(--control-min)); }
+.career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+.career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child > button {
+  min-block-size: var(--button-height, var(--control-min));
+  margin: 0;
+  padding: var(--button-block) var(--button-inline);
+}
+.career-theme .tacticfields select { min-block-size: var(--button-height, var(--control-min)); }
+.career-theme .iconbtn { width: var(--control-min); height: var(--control-min); }
+.career-theme .decisiontray { margin: 0; padding: var(--space-sm); }
+.career-theme .decisiontray .traychoices { gap: var(--career-group-gap); }
+.career-theme .decisiontray.actions .traychoices button {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.career-theme .decisiontray.actions .traychoices :is(button.goldbtn, button[data-choice=match]) {
+  background: var(--brand-violet);
+  border-color: var(--brand-violet);
+  color: var(--brand-ivory);
+}
+.career-theme .decisiontray .traychoices button[data-choice=match] { grid-column: 1 / -1; }
+.career-theme .career-inbox button { min-height: var(--button-height); margin: 0; }
+.career-theme .career-inbox .row { align-items: center; }
+.career-theme .career-inbox h3 { margin-block: var(--space-xs) 0; }
+.career-theme .conversation-feedback p { margin-block: var(--space-xs) 0; }
+.career-theme .newspaper-copy { width: 100%; }
+.career-theme .newspaper-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.career-theme .newspaper-heading small { min-width: 0; overflow-wrap: anywhere; }
+.career-theme .newspaper-agenda {
+  flex: 0 0 auto;
+  min-height: var(--button-height);
+  width: auto;
+  margin: 0;
+  padding: var(--button-block) var(--button-inline);
+}
+
+
+/* One glass header: club, calendar, utilities. The same elements move to
+   two rows on portrait phones without losing the calendar or the back button. */
+.career-theme .hisarhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: var(--space-xs) var(--space-sm);
+  align-items: center;
+  container: career-header / inline-size;
+}
+.career-theme .hisarbrand { grid-column: 1; grid-row: 1; min-width: 0; gap: var(--space-sm); }
+.career-theme .hisarbrand > .crest {
+  width: var(--career-header-crest) !important;
+  height: var(--career-header-crest) !important;
+}
+.career-theme .hisarbrand > .crest i { font-size: 12px; }
+.career-theme .hisarbrand > div { min-width: 0; }
+.career-theme .hisarbrand :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.career-theme .hisarhead .navback {
+  width: var(--control-min);
+  height: var(--control-min);
+  margin: 0;
+}
+.career-theme .hisarhead .headtools {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  gap: var(--space-xs);
+}
+.career-theme .hisarhead .headtools .iconbtn { margin: 0; }
+.career-theme .hisarhead .weekstrip {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  align-self: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.career-theme .weekday:nth-child(4) small { color: var(--career-warning); }
+.career-theme .decisiontray .traytoggle { padding-inline: var(--space-md); }
+.career-theme .decisiontray .traytoggle small { min-width: 0; }
+.career-theme .decisiontray .traytoggle i { flex-shrink: 0; }
+@media (orientation: portrait) {
+  .career-theme .hisarhead {
+    padding-block: calc(var(--space-xs) + env(safe-area-inset-top)) var(--space-sm);
+    margin-bottom: var(--space-sm);
+  }
+  .career-theme .hisarhead .weekstrip { margin: 0; gap: var(--space-xs); }
+  .career-theme .weekday { gap: var(--space-xs); min-width: 0; flex: 1; }
+  .career-theme .weekday span { width: 23px; height: 23px; font-size: 11px; }
+  .career-theme .weekstrip::before { top: 11px; }
+  .career-theme .weekday.now span { box-shadow: none; }
+  .career-theme .weekday:nth-child(4) small::after { content: " · Maç"; }
+  html:has(body.career-theme) { scroll-padding-top: calc(100px + env(safe-area-inset-top)); }
+}
+
+@media (--career-short-height) and (orientation: portrait) {
+  .career-theme .decisiontray { padding: var(--space-xs) var(--space-sm) var(--space-sm); }
+  .career-theme .decisiontray .traychoices { gap: var(--space-xs); }
+}
+
+@media (orientation: landscape) and (--bp-sm) {
+  .career-theme #app:has(> .hisarhead) {
+    --career-safe-left: max(var(--space-sm), env(safe-area-inset-left));
+    --career-safe-right: max(var(--space-sm), env(safe-area-inset-right));
+    --career-safe-top: max(var(--space-xs), env(safe-area-inset-top));
+    --career-safe-bottom: env(safe-area-inset-bottom);
+    display: grid;
+    grid-template-columns: var(--career-columns);
+    align-content: start;
+    align-items: start;
+    gap: var(--space-sm);
+    max-width: 1120px;
+    padding: var(--career-safe-top) var(--career-safe-right) calc(var(--career-wide-nav) + var(--space-sm) + var(--career-safe-bottom, 0px)) var(--career-safe-left);
+  }
+  body.career-theme { padding-bottom: 0; }
+  .career-theme #app > :not(.hisarhead, .bottomnav) { grid-column: 1 / -1; min-width: 0; }
+
+  .career-theme #app > .hisarhead {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(var(--career-header-tools), 1fr);
+    grid-template-rows: auto;
+    position: static;
+    margin: 0;
+    padding: 0 var(--space-sm);
+    min-height: var(--career-header-size);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--career-panel-radius);
+  }
+  .career-theme .hisarbrand b {
+    font-size: 13px;
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .career-theme .hisarbrand small { font-size: 11px; }
+  .career-theme .hisarhead .weekstrip {
+    grid-row: 1;
+    grid-column: 2;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+  }
+  .career-theme .hisarhead .headtools { grid-column: 3; }
+  .career-theme .weekstrip::before { display: none; }
+  .career-theme .weekday { min-width: 0; flex: 1 1 0; flex-direction: row; justify-content: center; gap: var(--space-xs); }
+  .career-theme .weekday span { width: 19px; height: 19px; flex-shrink: 0; font-size: 10px; border-width: 1px; }
+  .career-theme .weekday.now span { box-shadow: none; }
+  .career-theme .weekday small { white-space: nowrap; font-size: 11px; }
+  .career-theme .weekday:nth-child(4) { flex-grow: 1.45; }
+  .career-theme .weekday:nth-child(4) small::after { content: " · Maç"; }
+
+  /* Home has two independently scrolling work areas; neither is hidden behind the dock. */
+  .career-theme #app:has(> .career-home) {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+  .career-theme #app > .career-home {
+    display: grid;
+    grid-template-columns: var(--career-columns);
+    align-items: stretch;
+    gap: var(--space-sm);
+    min-height: 0;
+    height: 100%;
+    padding-bottom: 0 !important;
+  }
+  .career-theme :is(.career-overview, .career-communication) {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding: var(--space-sm);
+  }
+  .career-theme .career-overview { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .career-theme .career-overview > * { flex: none; margin-block: 0; }
+  .career-theme .career-overview > .stadiumhero {
+    display: grid;
+    align-content: end;
+    gap: var(--space-sm);
+    min-height: 132px;
+    padding: var(--space-sm);
+  }
+  .career-theme .career-overview .stadiumhero .heroclub {
+    position: relative;
+    inset: auto;
+    gap: var(--space-sm);
+    padding: 0;
+  }
+  .career-theme .career-overview .heroclub h2 { font-size: 15px; line-height: 1.2; margin: var(--space-xs) 0; overflow-wrap: anywhere; }
+  .career-theme .career-overview .heroclub small { font-size: 10px; letter-spacing: .02em; }
+  .career-theme .career-overview .heroclub p { font-size: 11px; }
+  .career-theme .career-overview .heroclub > .crest { width: 34px !important; height: 34px !important; border-radius: 9px !important; }
+  .career-theme .career-overview .formdots { margin-top: var(--space-xs); }
+  .career-theme .career-overview .formdots i { width: 15px; height: 15px; font-size: 9px; }
+  .career-theme .career-overview .stadiumhero > .goldbtn {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-height: var(--control-min);
+    margin: 0;
+    padding: var(--space-sm);
+    font-size: 13px;
+  }
+  .career-theme .career-overview .clubpulse { order: -1; gap: var(--space-xs); }
+  .career-theme .career-overview .stadiumhero { order: -2; }
+  .career-theme .career-overview .clubpulse > div { padding: var(--space-xs); border-radius: 10px; }
+  .career-theme .career-overview .clubpulse b { font-size: 15px; }
+  .career-theme .career-overview .clubpulse small { font-size: 10px; }
+  .career-theme .career-overview .newspaper { min-height: 92px; padding: var(--space-md); }
+  .career-theme .career-overview .newspaper h2 { font-size: 18px; }
+  .career-theme .career-overview .hotplayers { margin-block: var(--space-sm) 0; gap: var(--space-xs); }
+
+  .career-theme .career-communication { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .career-theme .career-communication > * { flex: none; }
+  .career-theme #app:has(> .decisiontray) > .appcontent { grid-column: 1; padding-bottom: 0 !important; }
+  .career-theme #app > .decisiontray { grid-column: 2; grid-row: 2; position: sticky; top: var(--space-sm); }
+  .career-theme :is(#app > .decisiontray, .career-communication > .decisiontray) {
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-height: calc(100dvh - var(--career-wide-nav) - var(--career-header-size) - var(--space-xl) - var(--career-safe-bottom, 0px));
+    margin: 0;
+    padding: var(--space-sm);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--career-panel-radius);
+  }
+  .career-theme .career-communication > .decisiontray { position: relative; max-height: none; overflow: visible; }
+  .career-theme .career-communication > .card { margin: 0; }
+  .career-theme .career-communication > .decisiontray { padding: var(--space-sm); }
+  .career-theme .decisiontray.actions button.traytoggle {
+    padding-block: 0;
+    min-height: var(--button-height);
+    background: transparent;
+    border: 0;
+  }
+  .career-theme .decisiontray .traytoggle small { font-size: 13px; }
+  .career-theme .decisiontray p { font-size: 13px; line-height: 1.35; margin: 0 0 var(--space-sm); }
+  .career-theme .decisiontray .traychoices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+  .career-theme .decisiontray.actions .traychoices button { padding: var(--button-block) var(--button-inline); font-size: var(--button-text); }
+  .career-theme .decisiontray .traychoices button:last-child:nth-child(odd),
+  .career-theme .decisiontray .traychoices button.goldbtn { grid-column: 1 / -1; }
+  .career-theme .decisiontray .traychoices:has([data-choice=match]) button:last-child { grid-column: auto; }
+  .career-theme .decisiontray .traychoices:has([data-choice=match]) button[data-choice=match] { grid-column: 1 / -1; }
+  .career-theme .career-inbox, .career-theme .conversation-feedback { font-size: 13px; }
+
+  .career-theme #app > .bottomnav {
+    width: min(calc(100% - var(--career-safe-left) - var(--career-safe-right)), 960px);
+    height: calc(var(--career-wide-nav) + var(--career-safe-bottom, 0px));
+    padding: 1px var(--space-xs) calc(1px + var(--career-safe-bottom, 0px));
+    border-radius: var(--career-panel-radius) var(--career-panel-radius) 0 0;
+  }
+  .career-theme .bottomnav button {
+    min-height: var(--control-min);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 12px;
+    padding: var(--space-xs);
+  }
+  .career-theme .bottomnav button span { font-size: 15px; margin: 0; }
+  .career-theme .bottomnav .glass-nav-lens { top: 1px; bottom: calc(1px + var(--career-safe-bottom, 0px)); border-radius: 12px; }
+  .career-theme .navtop { right: auto; left: max(var(--space-sm), env(safe-area-inset-left)); bottom: calc(var(--career-wide-nav) + var(--space-md) + var(--career-safe-bottom, 0px)) !important; }
+  .career-theme #app > .card { margin-block: 0; }
+}
+
+@media (orientation: landscape) and (--bp-md) {
+  .career-theme #app > .vplayer { grid-column: auto; }
+  .career-theme .decisiontray .traychoices:has(.goldbtn),
+  .career-theme .decisiontray .traychoices:has(> button:nth-child(3):last-child):not(:has([data-choice=match])) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .career-theme .decisiontray .traychoices:has(> button:nth-child(3):last-child):not(:has([data-choice=match])) button:last-child { grid-column: auto; }
+}
+
+@media (orientation: landscape) and (--bp-sm) and (--bp-below-md) {
+  .career-theme #app:has(> .hisarhead) { --career-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .career-theme .weekday { flex-direction: column; gap: 0; }
+  .career-theme .weekday small { font-size: 9px; }
+  .career-theme .weekday:nth-child(4) small::after { content: ""; }
+  .career-theme .career-overview .heroclub { grid-template-columns: minmax(0, 1fr); }
+  .career-theme .career-overview .heroclub > .crest { display: none; }
+  .career-theme .bottomnav button { font-size: 10px; flex-direction: column; gap: 0; }
+}
+
+/* Secondary screens use the same rhythm as the home workspace. Keep these
+   rules outside the match theme: formation editing is not live gameplay. */
+.career-theme {
+  --career-page-title: 22px;
+  --career-section-title: 16px;
+  --career-copy-size: 14px;
+  --career-scene-size: 100px;
+}
+.career-theme #app > h1, .career-theme #app > .row > h1 {
+  margin: 0;
+  font-size: var(--career-page-title);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.career-theme #app > .row:has(> h1) { min-height: var(--control-min); }
+.career-theme #app:not(:has(> .career-home)) :is(.card, .appcontent, .decision) {
+  font-size: var(--career-copy-size);
+  line-height: 1.4;
+}
+.career-theme #app:not(:has(> .career-home)) :is(.card, .decision) :is(h2, h3) {
+  font-size: var(--career-section-title);
+  line-height: 1.25;
+  margin: 0 0 var(--space-sm);
+}
+.career-theme #app:not(:has(> .career-home)) :is(.card, .decision, .vscene) p {
+  margin-block: var(--space-xs) var(--space-sm);
+  overflow-wrap: anywhere;
+}
+.career-theme #app:not(:has(> .career-home)) :is(.card, .decision) > :last-child { margin-bottom: 0; }
+.career-theme #app:not(:has(> .career-home)) > :is(.vscene, .transferhero) {
+  padding: var(--career-card-pad);
+  min-height: var(--career-scene-size);
+  border-radius: var(--career-panel-radius);
+  margin: var(--space-xs) 0 var(--space-sm);
+}
+.career-theme #app:not(:has(> .career-home)) :is(.vscene, .transferhero, .negotiationhero, .profilehero) h1 {
+  font-size: var(--career-page-title);
+  line-height: 1.2;
+  margin: var(--space-xs) 0;
+}
+.career-theme #app:not(:has(> .career-home)) :is(.card button, .player button, .importlabel, .typefilter select, .hlfilters select, #match-duration) {
+  min-height: var(--button-height, var(--control-min));
+}
+.career-theme #app:not(:has(> .career-home)) :is(.card button, .player button, .importlabel) {
+  padding: var(--button-block, var(--button-md-block)) var(--button-inline, var(--button-md-inline));
+  margin: 0;
+  line-height: var(--button-line-height);
+  white-space: normal;
+}
+.career-theme #app:not(:has(> .career-home)) .card > button { margin-top: var(--space-xs); }
+.career-theme #app:not(:has(> .career-home)) .card > button + button { margin-inline-start: var(--space-xs); }
+.career-theme #app:not(:has(> .career-home)) .card { border-radius: var(--career-panel-radius); }
+.career-theme .inboxmsg > small { margin-bottom: var(--space-xs); }
+.career-theme .inboxmsg .ghost { margin-top: var(--space-sm); margin-left: auto; }
+.career-theme .inboxmsg p { line-height: 1.5; }
+.career-theme .sortbar, .career-theme .filters, .career-theme .typefilter {
+  margin: 0 0 var(--space-sm);
+  padding-block: 0;
+}
+.career-theme .player :is(.row, .skills) { min-width: 0; }
+.career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) {
+  padding: var(--career-card-pad);
+  background: var(--career-surface);
+  border: 1px solid var(--career-line);
+  border-radius: var(--career-panel-radius);
+}
+.career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child {
+  margin-top: var(--space-sm);
+}
+.career-theme .attr { grid-template-columns: minmax(88px, 1fr) minmax(32px, 1.4fr) auto; gap: var(--space-sm); }
+.career-theme .leaguerow { padding-block: var(--space-xs); }
+.career-theme .leaguerow > span:first-child { overflow-wrap: anywhere; }
+.career-theme .leaguehead { padding-bottom: var(--space-xs); }
+.career-theme :is(.sortbar, .filters) button {
+  min-width: var(--button-height);
+  padding-inline: var(--space-xs);
+  white-space: nowrap;
+}
+.career-theme .typefilter select { font-size: var(--career-copy-size); }
+
+@media (orientation: landscape) and (--bp-sm) {
+  .career-theme #app:not(:has(> .career-home)) > .hisarhead {
+    position: sticky;
+    top: var(--career-safe-top);
+    z-index: 42;
+  }
+  .career-theme #app:not(:has(> .career-home)) > :is(.card, .vscene, .transferhero, .sortbar, .filters, .typefilter, p, button) { margin-block: 0; }
+  .career-theme #app:not(:has(> .career-home)) > .vscene.realimg { min-height: var(--career-scene-size) !important; }
+  .career-theme #app:not(:has(> .career-home)) .vscene { justify-content: center; }
+  .career-theme #app:not(:has(> .career-home)) .vscene p { margin: 0; }
+  .career-theme #app:not(:has(> .career-home)) .appcontent:not(.seasonend) .vscene { min-height: 140px !important; padding: var(--career-card-pad); }
+  .career-theme #app > .card:has(> .leaguehead) { grid-column: 1; }
+  .career-theme #app > .card:has(> .leaguehead) + .card { grid-column: 2; grid-row: 3; }
+  .career-theme #app > .card:has(> .tacticfields, .tacticfields) .tacticfields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .career-theme #app > .card:has(> [data-action=replaceStarter]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .career-theme #app > .card:has(> [data-action=replaceStarter]) > button { margin: 0; }
+  .career-theme #app > [data-experimental-setting] { grid-column: 1; }
+  .career-theme #app > [data-experimental-setting] + .card { grid-column: 2; }
+  .career-theme #app > .vplayer > .vbtns { flex-direction: row; }
+  .career-theme #app > .vplayer { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .career-theme #app > .vplayer > .vbtns button { flex: 1; }
+  .career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child > button {
+    flex: 1 1 auto;
+    font-size: var(--button-text);
+    padding-inline: var(--space-xs);
+  }
+  .career-theme .seasonend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .career-theme .seasonend > :not(.card) { grid-column: 1 / -1; }
+  .career-theme .seasonend > .card { margin: 0; min-width: 0; }
+}
+
+@media (orientation: landscape) and (--bp-md) {
+  .career-theme #app > :is(.inboxmsg, .attrs, .vplayer, .player:has(> div > button[data-action=showPlayerProfile]), .card:has(> button[data-action=showAcademyProfile])) {
+    grid-column: auto;
+    align-self: stretch;
+  }
+  .career-theme #app > .filters { justify-content: space-between; }
+  .career-theme #app > .filters button { flex: 1; }
+  .career-theme #app > .card:has(.tacticfields) { grid-column: 1; }
+  .career-theme #app > .career-plan-aside { grid-column: 2; }
+  .career-theme #app > .card:has(> .tacticfields, .tacticfields) .tacticfields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+/* Group related actions instead of wasting a whole viewport row per shortcut. */
+.career-theme :is(.career-squad-actions, .career-formation-aside, .career-plan-aside) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.career-theme :is(.career-squad-summary, .career-squad-actions, .career-formation-aside, .career-plan-aside) > .card { margin: 0; }
+.career-theme :is(.career-squad-actions, .career-plan-aside) > button {
+  min-height: var(--button-height);
+  margin: 0;
+}
+.career-theme .career-squad-summary {
+  display: grid;
+  gap: var(--space-sm);
+}
+.career-theme .career-squad-summary > .card > button {
+  width: 100%;
+}
+@media (orientation: landscape) and (--bp-sm) {
+  .career-theme .career-squad-summary { grid-template-columns: var(--career-columns); align-items: start; }
+  .career-theme .leaguerow .formdots { display: inline-flex; vertical-align: middle; margin: 0 var(--space-xs); gap: 2px; }
+  .career-theme .leaguerow .formdots i { width: 15px; height: 15px; font-size: 9px; }
+  .career-theme .leaguerow { min-height: 30px; }
+  .career-theme .career-squad-summary .row + .row { margin-top: var(--space-xs); }
+}
+
+.career-theme #app:not(:has(> .career-home)) > .player { margin-block: var(--space-xs); }
+.career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child > button {
+  font-size: var(--button-text);
+  overflow-wrap: anywhere;
+  padding-inline: var(--space-xs);
+}
+.career-theme #match-duration {
+  display: inline-block;
+  margin-inline-start: var(--space-sm);
+  border-radius: var(--space-sm);
+  border: 1px solid var(--career-line);
+  background: var(--career-surface-sunken);
+  color: var(--brand-ivory);
+  font: inherit;
+  padding-inline: var(--space-sm);
+}
+.career-theme #app > .row:has(> h1) > button { margin: 0; }
+.career-theme .career-formation-workspace > p { margin: 0 0 var(--space-sm); }
+.career-theme .career-formation-workspace > .pitch { margin-bottom: var(--space-sm); }
+@media (orientation: landscape) and (--bp-sm) {
+  .career-theme #app:not(:has(> .career-home)) > .player { margin: 0; }
+  .career-theme .career-formation-workspace {
+    display: grid;
+    grid-template-columns: var(--career-columns);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-sm);
+    align-items: start;
+  }
+  .career-theme .career-formation-workspace > p { grid-column: 2; grid-row: 1; margin: 0; font-size: var(--career-copy-size); }
+  .career-theme .career-formation-workspace > .pitch { grid-column: 1; grid-row: 1 / 3; height: max(246px, calc(100dvh - 146px)); margin: 0; }
+  .career-theme .career-formation-aside { grid-column: 2; grid-row: 2; }
+  .career-theme .career-formation-workspace .pc { padding: 3px; font-size: 10px; line-height: 1.1; min-width: 52px; max-width: 38%; overflow-wrap: anywhere; }
+  .career-theme #app > .appcontent > .negotiationhero { min-height: 180px; height: auto; margin: 0; padding: var(--career-card-pad); }
+}
+@media (orientation: landscape) and (--bp-md) {
+  .career-theme #app:has(> .sortbar) > .vscene { grid-column: 1; grid-row: 2 / 4; align-self: stretch; }
+  .career-theme #app > .sortbar { grid-column: 2; grid-row: 2; }
+  .career-theme #app > .sortbar button { flex: 1; padding-inline: var(--space-sm); }
+  .career-theme #app > .typefilter { grid-column: 2; grid-row: 3; }
+  .career-theme #app > .filters { grid-row: 4; }
+}
+@media (--compact-phone) {
+  .career-theme #app > .player:has(> div > button[data-action=showPlayerProfile]) > div:last-child {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.career-theme #app > .card:has([data-action=confirmResetCareer]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.career-theme #app > .card:has([data-action=confirmResetCareer]) > :not([data-action=exportCareer], .importlabel) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.career-theme #app > .card:has([data-action=confirmResetCareer]) > :is(button, .importlabel) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+.career-theme #app > .card:has([data-action=confirmResetCareer]) .build-version { padding: 0; }
+@media (orientation: landscape) and (--bp-md) {
+  .career-theme #app > .vplayer { grid-template-columns: minmax(0, 1fr) auto; }
+  .career-theme #app > .vplayer > .vbtns { flex-direction: column; min-width: 76px; }
+  .career-theme #app > .vplayer .ptype { white-space: normal; }
+}
+
+@media (orientation: landscape) and (--bp-sm) {
+  @container career-header (--career-header-compact) {
+    .career-theme .hisarbrand { --career-header-crest: calc(var(--control-min) - var(--space-sm)); }
+    .career-theme .hisarhead .weekday { flex-direction: column; gap: 0; flex: 1; }
+    .career-theme .hisarhead .weekday small { font-size: 10px; }
+    .career-theme .hisarhead .weekday:nth-child(4) small::after { content: ""; }
+  }
+}

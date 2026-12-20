@@ -34,3 +34,15 @@ test('the safe fallback keeps cancellation and the original confirmation contrac
   game.api.confirmGameDialog({ title: 'Kariyer', message: 'Onaylıyor musun?' }, () => selections++);
   assert.equal(selections, 1);
 });
+
+test('drag width and optical emphasis blend continuously between segments', () => {
+  const { glassDragFrame, glassTabEnergy } = loadGame({ quiet: true }).api;
+  const segments = [{ left: 10, width: 40 }, { left: 50, width: 80 }];
+  const mid = (30 + 90) / 2;
+  assert.equal(glassDragFrame(dock, segments, mid).width, 60);
+  assert.equal(glassDragFrame(dock, segments, 30).width, 40);
+  assert.equal(glassDragFrame(dock, segments, 90).width, 80);
+  assert.equal(glassTabEnergy(segments[0], 30), 1);
+  assert.equal(glassTabEnergy(segments[0], 50), 0.5);
+  assert.equal(glassTabEnergy(segments[0], 90), 0);
+});

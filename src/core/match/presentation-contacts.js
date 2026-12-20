@@ -56,7 +56,7 @@ function copyPresentationContact(event, cue) {
     ...(event.gazeTarget ? { gazeTargetId: event.gazeTargetId, gazeTarget: { ...event.gazeTarget } } : {}),
     ...(event.technique ? { technique: structuredClone(event.technique) } : {}),
     ...(event.ballExit ? { ballExit: structuredClone(event.ballExit) } : {}),
-    ...(event.type === 'save' ? { onTarget: event.onTarget } : {}),
+    ...(event.type === 'save' ? { onTarget: event.onTarget, reactionAt: event.reactionAt } : {}),
     ...duelPresentation(event),
     ...(event.type === 'goal' ? { matchTime: event.matchTime, score: { ...event.score } } : {}),
     observed: event.observed, reachDifficulty: event.reachDifficulty, lastMoment: event.lastMoment,
@@ -65,7 +65,7 @@ function copyPresentationContact(event, cue) {
 }
 
 function duelPresentation(event) {
-  if (event.type === 'duel' && event.manual) return { manual: true, slowedId: event.slowedId };
+  if (event.type === 'duel' && event.kind === 'shoulder') return { slowedId: event.slowedId };
   if (event.type !== 'tackle') return {};
   return { contact: event.contact, speed: event.speed, bodyContact: event.bodyContact, followThroughContact: event.followThroughContact,
     manualStanding: event.manualStanding, victimHeading: event.victimHeading, victimPosition: event.victimPosition && { ...event.victimPosition } };

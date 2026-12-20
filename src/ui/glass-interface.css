@@ -4,6 +4,8 @@
   --glass-edge: var(--glass-career-edge);
   --glass-lens-highlight: var(--glass-career-highlight);
   --glass-lens-depth: var(--glass-career-depth);
+  --glass-lens-lift: var(--glass-career-lift);
+  --glass-lens-ink: var(--glass-career-ink);
   --glass-easing: cubic-bezier(.22,.78,.26,1);
 }
 
@@ -13,6 +15,8 @@
   --glass-edge: var(--glass-match-edge);
   --glass-lens-highlight: var(--glass-match-highlight);
   --glass-lens-depth: var(--glass-match-depth);
+  --glass-lens-lift: var(--glass-match-lift);
+  --glass-lens-ink: var(--glass-match-ink);
 }
 
 .career-theme :is(.hisarhead, .decisiontray, .updatenotice),
@@ -60,23 +64,69 @@
 
 .glass-nav-lens {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   top: 5px;
   bottom: calc(5px + env(safe-area-inset-bottom));
   left: 0;
   width: var(--glass-lens-width, 0px);
-  transform: translateX(var(--glass-lens-offset, 0px)) scale(var(--glass-lens-scale, 1));
+  transform: translate3d(var(--glass-lens-offset, 0px), 0, 0);
+  border-radius: 999px;
+  transition: transform 240ms var(--glass-easing), width 240ms var(--glass-easing);
+}
+
+/* Keep movement and lift independent: the translated layer does not restart
+   a tween on every pointer event. Only its optical surface grows. */
+.glass-nav-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: linear-gradient(155deg, var(--glass-lens-highlight), var(--glass-lens-depth));
   border: 1px solid var(--glass-edge);
-  border-radius: 20px;
-  box-shadow: inset 0 1px var(--glass-rim);
-  transition: transform 260ms var(--glass-easing), width 220ms var(--glass-easing);
+  box-shadow: inset 0 1px var(--glass-rim), inset 0 -1px var(--glass-rim);
+  transition: transform 180ms var(--glass-easing), box-shadow 180ms var(--glass-easing);
+}
+
+[data-glass-ready] > button {
+  position: relative;
+  z-index: 1;
 }
 
 [data-glass-ready][data-glass-press] .glass-nav-lens {
-  --glass-lens-scale: 1.12;
-  transition: transform 90ms ease-out;
+  transition: none !important;
+  will-change: transform;
+}
+[data-glass-ready][data-glass-press] .glass-nav-lens::before {
+  transform: translateY(-2px) scale(1.42, 1.14);
+  background: linear-gradient(152deg, var(--glass-lens-lift), var(--glass-lens-depth) 75%);
+  box-shadow: inset 0 1px 2px var(--glass-rim), inset 0 -1px 2px var(--glass-rim), 0 5px 12px var(--glass-shadow);
+}
+[data-glass-ready][data-glass-settle] .glass-nav-lens::before {
+  animation: glass-lens-settle 180ms var(--glass-easing) both;
+}
+@keyframes glass-lens-settle {
+  from { transform: translateY(-2px) scale(1.42, 1.14); }
+  to { transform: scale(1); }
+}
+/* The colour and icon lift move continuously through adjacent labels,
+   instead of flashing the previous and next selection at the threshold. */
+.career-theme .bottomnav[data-glass-ready][data-glass-press] button {
+  color: color-mix(in srgb, var(--career-muted), var(--glass-lens-ink) calc(var(--glass-tab-energy, 0) * 100%));
+}
+.career-theme .bottomnav[data-glass-press] button span {
+  transform: scale(calc(1 + var(--glass-tab-energy, 0) * .12));
+}
+
+
+@media (orientation: portrait) {
+  .career-theme .bottomnav {
+    bottom: env(safe-area-inset-bottom);
+    height: 68px;
+    padding-bottom: 7px;
+    border-radius: 999px;
+  }
+  .career-theme .bottomnav .glass-nav-lens { bottom: 5px; }
 }
 
 .game-glass-dialog {
@@ -91,8 +141,16 @@
 }
 .game-glass-dialog p { line-height: 1.5; white-space: pre-line; }
 .game-glass-dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
-.game-glass-dialog button { min-height: 44px; }
-:is(.game-glass-dialog, .sim-pause-menu)::backdrop { background: var(--glass-scrim); }
+.game-glass-dialog button { min-height:var(--button-md-height); }
+/* Modal scrolling must never reach the career or match underneath it. */
+html:has(:is(.game-glass-dialog, .sim-pause-menu)[open]),
+html:has(:is(.game-glass-dialog, .sim-pause-menu)[open]) body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html:has(.sim-pause-menu[open]) .matchbody { overflow-y: hidden; }
+:is(.game-glass-dialog, .sim-pause-menu)[open] { overscroll-behavior: none; }
+:is(.game-glass-dialog, .sim-pause-menu)::backdrop { background: var(--glass-scrim); touch-action: none; }
 :is(.game-glass-dialog, .sim-pause-menu)[open] { animation: glass-dialog-in 200ms var(--glass-easing); }
 .in-match .sim-pause-copy { background: linear-gradient(150deg, var(--palette-mint-24-6), transparent); }
 .in-match :is(.decisionoverlay, .playerorderoverlay) { background: linear-gradient(160deg, var(--glass-match-solid), var(--palette-mint-4)); }
@@ -104,7 +162,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   :is(.game-glass-dialog, .sim-pause-menu)[open] { animation: none; }
-  .glass-nav-lens, [data-glass-ready][data-glass-press] .glass-nav-lens { transition: none; --glass-lens-scale: 1; }
+  .glass-nav-lens, .glass-nav-lens::before, [data-glass-ready][data-glass-press] .glass-nav-lens::before { transition: none; transform: none; }
+  .glass-nav-lens { transform: translate3d(var(--glass-lens-offset, 0px), 0, 0); }
+  [data-glass-ready][data-glass-settle] .glass-nav-lens::before { animation: none; }
+  .career-theme .bottomnav[data-glass-press] button span { transform: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -186,4 +247,15 @@
 @media (prefers-reduced-motion: reduce) {
   .in-match :is(.matchcontrols > button, .liveactions button) { transition: none; }
   .in-match :is(.matchcontrols > button, .liveactions button):active:not(:disabled) { transform: none; }
+}
+
+.in-match .matchscreen :is(.matchtabs, .half-tabs, .speed-options, .field-view-options)[data-glass-ready][data-glass-press] button {
+  color: color-mix(in srgb, var(--brand-ivory), var(--glass-lens-ink) calc(var(--glass-tab-energy, 0) * 100%)) !important;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (orientation: portrait) {
+    .career-theme .bottomnav { background: var(--glass-career-dock); }
+    @media (prefers-reduced-transparency: reduce) { .career-theme .bottomnav { background: var(--glass-solid); } }
+  }
 }

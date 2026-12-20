@@ -7,19 +7,20 @@ import { emitSimulationEvent } from './ball-events.js';
 import { captureSimulationOffside } from './offside.js';
 import { simulationNoLookPass } from './no-look-pass.js';
 import { simulationPassTechniqueCue } from './pass-technique.js';
+import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
 
 const { cos, sin } = Math;
 
 export function releaseSimulationPass(simulation, owner, option) {
   captureSimulationOffside(simulation, owner, option.restartKind);
   const ball = simulation.ball, fromPos = { ...ball.position };
-  const flight = simulationDeliveryFlight(simulation, owner, option);
+  const flight = simulationDeliveryFlight(simulation, owner, option), pace = simulationPassPace(simulation, option);
   if (option.powerFactor) {
     flight.velocity.x *= option.powerFactor;
     flight.velocity.y *= option.powerFactor;
     if (option.lofted) flight.verticalVelocity /= option.powerFactor;
   }
-  applyPassError(simulation, owner, { flight, speedLimit: option.speedLimit });
+  applyPassError(simulation, owner, { flight, speedLimit: pace.speedLimit });
   Object.assign(ball, flight, { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + owner.limits.reactionTicks });
   if (ball.control) ball.control = null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'pass', fromId: owner.id, toId: option.toId, fromPos,
@@ -30,7 +31,7 @@ export function releaseSimulationPass(simulation, owner, option) {
   ball.backpassTeamId = owner.teamId;
   ball.shot = null;
   ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick,
-    ...(option.landingSpeedFactor != null ? { landingSpeedFactor: option.landingSpeedFactor } : {}) };
+    ...(pace.landingSpeedFactor != null ? { landingSpeedFactor: pace.landingSpeedFactor } : {}) };
   simulation.statistics.teams[owner.teamId].passes++;
   simulation.passing.selected = { ...option, fromPos };
   simulation.passing.requested = null;
@@ -48,13 +49,4 @@ function applyPassError(simulation, owner, { flight, speedLimit }) {
   flight.velocity.x = (x * cos(angle) - y * sin(angle)) * speed;
   flight.velocity.y = (x * sin(angle) + y * cos(angle)) * speed;
   if (speedLimit != null) capGroundPassSpeed(flight.velocity, speedLimit);
-}
-
-
-// A tap must not become a clearance after pace and accuracy adjustments.
-function capGroundPassSpeed(velocity, limit) {
-  const speed = Math.hypot(velocity.x, velocity.y);
-  if (speed <= limit) return;
-  velocity.x *= limit / speed;
-  velocity.y *= limit / speed;
 }

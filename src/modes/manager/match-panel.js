@@ -4,7 +4,8 @@
    they decide (a tactic event, the match state), never draws them. */
 import { userSquad } from '../../core/engine/user-team.js';
 import { M, S } from '../../core/state.js';
-import { clamp, escapeHTML, matchEvent, matchPossession, presentationEvent } from '../../core/engine/match-support.js';
+import { clamp, escapeHTML, matchEvent, presentationEvent } from '../../core/engine/match-support.js';
+import { matchStatisticsRows } from '../../core/presentation/match-statistics.js';
 import { assistantAdvice, matchTeamName } from '../../core/engine/pitch-v731.js';
 import { save } from '../../core/save.js';
 import { render } from './app.js';
@@ -15,14 +16,7 @@ export function matchFitnessUI() {
   return `<div class="fitnessstrip" aria-label="Sahadaki oyuncuların fitness durumu">${ps.map(p => `<button class="fitnessmini ${p.fitness < 45 ? "critical" : p.fitness < 60 ? "warning" : ""}" data-action="openMatchPlayer" data-id="${p.id}" aria-label="${escapeHTML(p.name)}, fitness yüzde ${Math.round(p.fitness)}${p.fitness < 45 ? ', kritik' : p.fitness < 60 ? ', yorgun' : ''}"><b>${escapeHTML(p.name)}</b><span>%${Math.round(p.fitness)} ${p.fitness < 45 ? "‼" : p.fitness < 60 ? "!" : ""}</span><i style="--fitness:${clamp(p.fitness, 0, 100)}%"></i></button>`).join("")}</div>`;
 }
 export function matchStatsUI() {
-  const st = M.stats, poss = matchPossession();
-  const percent = side => st.passes[side] ? Math.round(st.completedPasses[side] * 100 / st.passes[side]) + "%" : "—";
-  const rows = [
-    ["Şut", ...M.shots], ["İsabetli şut", ...M.ont], ["Topa sahip olma", ...poss.map(x => x + "%")],
-    ["xG", ...st.xg.map(x => x.toFixed(2))], [M.experimental ? "Geçici çizgi duruşu" : "Korner", ...(M.experimental ? st.temporaryStoppages ?? [0, 0] : st.corners)], ["Faul", ...st.fouls],
-    ["Pas yüzdesi", percent(0), percent(1)], ["İsabetli / toplam pas", `${st.completedPasses[0]} / ${st.passes[0]}`, `${st.completedPasses[1]} / ${st.passes[1]}`],
-    ["Büyük fırsatlar", ...st.bigChances], ["Top kazanma", ...st.possessionsWon], ["Başarılı müdahale", ...st.tackles], ["Sarı kart", ...st.yellow], ["Kırmızı kart", ...st.red]
-  ];
+  const rows = matchStatisticsRows();
   return `<section class="matchstats"><h2>Maç İstatistikleri</h2><div class="statteamnames"><b>${M.home}</b><b>${M.away}</b></div>${rows.map(([label, a, b]) => `<div class="statrow"><b>${a}</b><span>${label}</span><b>${b}</b></div>`).join("")}</section>`;
 }
 export function matchDetailsUI() {

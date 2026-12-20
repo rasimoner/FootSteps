@@ -3,16 +3,17 @@ import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationShotProjectsInsideGoal } from './shot-trajectory.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationPlayerAvailable } from './duel-state.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
-export function clearCareerShotLane(simulation, control) {
-  if (!control?.career || !canAvoidShot(simulation)) return;
+export function clearSimulationShotLane(simulation, control) {
+  if (!usesCareerGameplayRules(simulation) || !canAvoidShot(simulation)) return;
   const { ball } = simulation, runtime = simulationRuntime(simulation);
-  if (runtime.byId.get(control.playerId)?.teamId !== ball.shot.teamId) return;
+  const manualId = control?.playerId;
   const team = simulation.teams.find(candidate => candidate.id === ball.shot.teamId);
   for (const player of team.players) {
-    if (player.id !== control.playerId) clearRunner(runtime, ball, player);
+    if (player.id !== manualId) clearRunner(runtime, ball, player);
   }
-  return { teamId: team.id, manualId: control.playerId };
+  return { teamId: team.id, manualId };
 }
 
 function clearRunner(runtime, ball, player) {

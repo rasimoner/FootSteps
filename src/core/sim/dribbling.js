@@ -6,6 +6,7 @@ import { emitSimulationEvent } from './ball-events.js';
 import { simulationDurationTicks } from './duel-state.js';
 import { simulationCarrySkillTouch, recordSimulationSkillTouch } from './ground-skills.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
+import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
 
 export function forceSimulationDribble(simulation, playerId) {
   const player = simulationRuntime(simulation).byId.get(playerId);
@@ -17,6 +18,7 @@ export function forceSimulationDribble(simulation, playerId) {
 
 export function kickSimulationDribble(simulation, owner, allowSkill = true) {
   const ball = simulation.ball;
+  if (!ball.carry && keepTackleFirstTouchClose(simulation, owner)) return;
   if (!ball.carry) startCarry(simulation, owner);
   const special = allowSkill ? simulationCarrySkillTouch(simulation, owner) : null;
   if (special === false) return;
