@@ -17,7 +17,7 @@ clockFixtureTests(0);
 
 test('pause freezes the clock, positions, ball and event phase', () => {
   const h = harness(undefined, { layers: ['clock', 'view'] });
-  h.run('S=fresh();init();presentation.live3d.enable();startMatch();resumeLive()');
+  h.run('S=fresh();init();presentation.live3d.enable();startLegacyMatch();resumeLive()');
   for (let i = 0; i < 300; i++) h.run(`presentation.live3d.step(.1,${i * 100})`);
   h.run('M.pause=true');
   const before = h.run('JSON.stringify([M,pitchState,presentation.live3d.time])');
@@ -30,7 +30,7 @@ test('pause freezes the clock, positions, ball and event phase', () => {
 
 test('the score and statistics on screen never run ahead of the engine', () => {
   const h = harness(undefined, { layers: ['clock', 'view'] });
-  h.run('S=fresh();init();presentation.live3d.enable();startMatch();resumeLive()');
+  h.run('S=fresh();init();presentation.live3d.enable();startLegacyMatch();resumeLive()');
   for (let i = 0; i < 2800; i++) {
     h.run(`presentation.live3d.step(1/60,${i * 1000 / 60})`);
     if (i % 100 === 0) {
@@ -43,7 +43,7 @@ test('the score and statistics on screen never run ahead of the engine', () => {
 
 test('switching 2D/3D and the match tabs keeps the engine, RNG, events and pending presentation', () => {
   const h = harness(undefined, { layers: ['clock', 'view'] });
-  h.run('S=fresh();init();startMatch();resumeLive()');
+  h.run('S=fresh();init();startLegacyMatch();resumeLive()');
   h.run('window.originalMatch=M;setMatchView("3d");for(let i=0;i<20;i++)presentation.live3d.step(.05,i*50);');
   const state = 'JSON.stringify([M.events,M.rand.state,pitchState.active,pitchState.queue,pitchState.progress,presentation.live3d.time])';
   const before = h.run(state);

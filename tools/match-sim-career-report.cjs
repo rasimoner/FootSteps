@@ -67,7 +67,7 @@ function season(boost, progress) {
 
 function referenceMatch() {
   const game = newCareer();
-  game.run('S.experimentalMatchEngine=false;startMatch();resumeLive()');
+  game.run('S.experimentalMatchEngine=false;startLegacyMatch();resumeLive()');
   playToEnd(game);
   return game.json('S.players.filter(p=>M.playerStats[p.id]?.minutes>=80).map(p=>({id:p.id,fitness:p.fitness,minutes:M.playerStats[p.id].minutes}))');
 }

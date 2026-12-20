@@ -10,6 +10,7 @@ concurrency:
   group: match-sim-verify-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
+  # The current and legacy suites partition all ordinary tests. Performance gates run in current, once.
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -26,10 +27,43 @@ jobs:
       - run: python -m pip install Pillow==11.3.0
       - run: npm ci
       - run: npm run lint
-      - run: npm run test:fast
+      - run: npm run test:current
         env:
           DURATION_CLOCK_METRICS: duration-clocks.json
-      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duration-clock-verification
+          path: duration-clocks.json
+          if-no-files-found: ignore
+  # Keep compatibility regressions until the V1 save-reader and its callers have been retired.
+  legacy-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:legacy
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Verify legacy and mobile laboratory smoke tests
@@ -38,30 +72,57 @@ jobs:
           SHOOTING_SCREENSHOT: shooting-mobile.png
           BALANCE_SCREENSHOT: balance-mobile.png
           CAREER_CONTROLS_ONLY: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-laboratory-verification
+          path: |
+            balance-mobile.png
+            shooting-mobile.png
+          if-no-files-found: ignore
+  simulation-balance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       - name: Measure fifty matches and attribute-strength experiments
-        # Phase 2 replaces temporary restarts/control rules: old aggregate snapshots are not comparable.
-        # Keep every unit, performance, legacy, laboratory, career and real-WebGL smoke gate.
-        if: github.head_ref != 'feat/short-match-flow' && github.head_ref != 'feat/match-sim-3d' && github.head_ref != 'feat/match-sim-keeper-animation' && github.head_ref != 'fix/sim-presentation-parity' && github.head_ref != 'fix/sim-goal-smoke-capture' && github.head_ref != 'fix/restore-3d-presentation' && github.head_ref != 'fix/3d-restoration-phase2'
         run: |
           npm run sim:report -- --strength --output balance-measurements.json
           node tools/sim-report/compare.cjs docs/measurements/match-sim-parity-reference.json balance-measurements.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: match-sim-balance
+          path: balance-measurements.json
+          if-no-files-found: ignore
+  simulation-duration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       - name: Measure all five durations with the same fifty equal-squad seeds
-        if: github.head_ref != 'feat/short-match-flow' && github.head_ref != 'feat/match-sim-3d' && github.head_ref != 'feat/match-sim-keeper-animation' && github.head_ref != 'fix/sim-presentation-parity' && github.head_ref != 'fix/sim-goal-smoke-capture' && github.head_ref != 'fix/restore-3d-presentation' && github.head_ref != 'fix/3d-restoration-phase2'
         run: npm run sim:duration-report -- duration-measurements.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: match-sim-verification
-          path: |
-            balance-measurements.json
-            duration-measurements.json
-            duration-clocks.json
-            balance-mobile.png
-            shooting-mobile.png
+          name: match-sim-duration
+          path: duration-measurements.json
           if-no-files-found: ignore
   continuous-mobile:
     # The 3D task uses the bounded real-WebGL smoke scenarios instead of another seven-minute watch.
-    if: github.event.pull_request.draft == false && github.head_ref != 'feat/short-match-flow' && github.head_ref != 'feat/match-sim-3d' && github.head_ref != 'feat/match-sim-keeper-animation' && github.head_ref != 'fix/sim-presentation-parity' && github.head_ref != 'fix/sim-goal-smoke-capture' && github.head_ref != 'fix/restore-3d-presentation' && github.head_ref != 'fix/3d-restoration-phase2'
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

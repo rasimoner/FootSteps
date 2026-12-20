@@ -14,7 +14,7 @@ const STORY = new Set(['shot', 'goal', 'yellow', 'red', 'penalty', 'sub', 'injur
 
 function playFixture(fixture) {
   const h = harness();
-  h.run(`S=fresh();init();S.fixture=${fixture};startMatch();resumeLive()`);
+  h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();resumeLive()`);
   playToEnd(h);
   const json = code => JSON.parse(h.run(`JSON.stringify(${code})`));
   const events = json('M.events');

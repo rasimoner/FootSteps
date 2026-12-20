@@ -7,7 +7,7 @@ const arm = Number(process.argv[2]) || 30;
 const asJson = process.argv.includes('--json');
 const NEUTRAL = { pace: 65, acceleration: 65, finishing: 65, passing: 65, dribbling: 65, technique: 65, tackling: 65, positioning: 65,
   vision: 65, offBall: 65, composure: 65, strength: 65, physical: 65, stamina: 70, fitness: 100, age: 26 };
-const fresh = (f = 0) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${f};startMatch();resumeLive()`); return h; };
+const fresh = (f = 0) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${f};startLegacyMatch();resumeLive()`); return h; };
 const user = (h, slot, role, a = {}) => {
   const id = h.run(`M.active.filter(id=>M.matchRoles[id]!=='GK')[${slot}]`);
   h.run(`(function(){const p=S.players.find(x=>x.id===${id});Object.assign(p,${JSON.stringify({ ...NEUTRAL, ...a })});p.pos=${JSON.stringify(role)};M.matchRoles[${id}]=${JSON.stringify(role)}})()`);
@@ -72,7 +72,7 @@ function armRun(delta) {
   const tot = { n: 0, goals: 0, conceded: 0, shots: 0, ont: 0, passes: 0, cp: 0, poss: 0, posst: 0, dr: 0, drw: 0, xg: 0, tk: 0 };
   for (let i = 0; i < arm; i++) {
     const h = harness(); h.run(`S=fresh();init();S.fixture=${i % 34};`);
-    h.run(`for(const p of S.players)for(const k of ['pace','finishing','passing','dribbling','defending','physical','stamina'])p[k]=Math.max(25,Math.min(99,p[k]+${delta}));startMatch();resumeLive()`);
+    h.run(`for(const p of S.players)for(const k of ['pace','finishing','passing','dribbling','defending','physical','stamina'])p[k]=Math.max(25,Math.min(99,p[k]+${delta}));startLegacyMatch();resumeLive()`);
     playToEnd(h);
     const s = h.run('({hg:M.hg,ag:M.ag,u:userSide(),st:M.stats,sh:M.shots,ont:M.ont,pt:[M.userPossTicks,M.oppPossTicks],dr:Object.values(M.playerStats).reduce((n,s)=>n+s.dribblesAttempted,0),drw:Object.values(M.playerStats).reduce((n,s)=>n+s.dribbles,0)})');
     const u = s.u;

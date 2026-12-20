@@ -35,7 +35,7 @@ function playOn(g, text) {
   }
   if (g.run('!!S.seasonEnd')) { g.run('autoSeasonEnd()'); record.seasonEndFinished = true; }
   g.run('S.event=null;M=null;modal=null');
-  g.run('startMatch();resumeLive()'); playToEnd(g);
+  g.run('startLegacyMatch();resumeLive()'); playToEnd(g);
   record.match = `${g.run('M.home')} ${g.run('M.hg')}-${g.run('M.ag')} ${g.run('M.away')}`;
   record.matchHash = hash(g.json('M.events'));
   g.run('finishMatch();S.event=null;nextEvent()');

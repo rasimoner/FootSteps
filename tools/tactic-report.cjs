@@ -10,7 +10,7 @@ function playArm(label, userTactics, oppTactics, teamInstr) {
   const agg = { matches: 0, userPress: 0, oppPress: 0, won: 0, fatigue: 0, fatigueN: 0, passes: 0, cp: 0, distSum: 0, distN: 0, long: 0, loose: 0, secondBalls: 0,
     defLineSum: 0, defLineN: 0, spreadSum: 0, spreadN: 0, transSum: 0, transN: 0, goals: 0, conceded: 0, shots: 0, xgAgainst: 0, events: 0, oppPassDist: 0, oppPassN: 0, oppDefLine: 0, oppDefN: 0 };
   for (let i = 0; i < N; i++) {
-    const h = harness(); h.run(`S=fresh();init();S.fixture=${i % 34};startMatch();`);
+    const h = harness(); h.run(`S=fresh();init();S.fixture=${i % 34};startLegacyMatch();`);
     h.run(`Object.assign(M,${JSON.stringify(userTactics)});M.teamInstructions=${JSON.stringify(teamInstr || [])};${oppTactics ? `M.oppTactics=${JSON.stringify(oppTactics)};` : ''}resumeLive()`);
     const before = h.run('Object.fromEntries(S.players.map(p=>[p.id,p.fitness]))');
     const starters = h.run('M.active.slice()');

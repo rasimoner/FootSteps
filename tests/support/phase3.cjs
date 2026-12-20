@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { harness, playToEnd } = require('../engine-harness.cjs');
 
-const fresh = (fixture = 0) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startMatch();resumeLive()`); return h; };
+const fresh = (fixture = 0) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();resumeLive()`); return h; };
 const same = (a, b, msg) => assert.equal(JSON.stringify(a), JSON.stringify(b), msg);
 const types = h => h.run('M.events.map(e=>e.type)');
 
@@ -11,7 +11,7 @@ function arm(tactics, { n = 8, opp = null, instr = [], first = 0 } = {}) {
   const t = { press: 0, oppPress: 0, fatigue: 0, fatigueN: 0, passes: 0, completed: 0, dist: 0, distN: 0, longBalls: 0, loose: 0, defLine: 0, defN: 0, spread: 0, spreadN: 0,
     actions: 0, matches: 0, oppDefLine: 0, oppDefN: 0, oppFatigue: 0, oppFatigueN: 0, aerialLoose: 0, crosses: 0 };
   for (let i = 0; i < n; i++) {
-    const h = harness(); h.run(`S=fresh();init();S.fixture=${(first + i) % 34};startMatch();`);
+    const h = harness(); h.run(`S=fresh();init();S.fixture=${(first + i) % 34};startLegacyMatch();`);
     h.run(`Object.assign(M,${JSON.stringify(tactics)});M.teamInstructions=${JSON.stringify(instr)};${opp ? `M.oppTactics=${JSON.stringify(opp)};` : ''}resumeLive()`);
     const before = h.run('Object.fromEntries(S.players.map(p=>[p.id,p.fitness]))');
     const oppBefore = h.run('Object.fromEntries(M.oppIds.map(id=>[id,opponentPlayer(id).fitness]))');

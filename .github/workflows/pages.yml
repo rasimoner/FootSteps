@@ -1,5 +1,5 @@
 name: Publish FootSteps
-# lint the sources against the baseline → test them → build → smoke-test the build in a browser → publish the build to GitHub Pages
+# Run the disjoint test suites and the browser-verified build concurrently; publish only after all three pass.
 on:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,36 @@ jobs:
       - name: Lint (no new violations, baseline tight)
         run: npm run lint
       - name: Test game
-        run: npm test
+        run: npm run test:current
+  legacy-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:legacy
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image test dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Install
+        run: npm ci
       - name: Build
         run: npm run build
       - name: Install browser for the smoke test
@@ -55,7 +84,7 @@ jobs:
   publish:
     # Do not deploy the new path until the repository has actually moved.
     if: ${{ github.event.repository.name == 'FootSteps' }}
-    needs: build
+    needs: [verify, legacy-compatibility, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

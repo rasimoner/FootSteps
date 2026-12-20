@@ -11,7 +11,7 @@ const srcDir = process.env.NV_SRC || path.join(__dirname, '..', 'src');
 test('after half-time the keepers come back in their new goals: they do not run the length of the pitch', { timeout: 900000 }, async () => {
   const READ = `({pl:[...M.active.map(id=>[id,'user']),...M.oppIds.map(id=>[id,'opp'])].map(([id,s])=>[id,s,eventPoint(id,s)]),
    roster:[...M.active.map((id,i)=>({id,side:'user',name:String(id),role:M.matchRoles[id],no:i+1,moves:[],stars:1})),...M.oppIds.map((id,i)=>({id,side:'opp',name:id,role:playerAtMarker(id,'opp')?.position??(i?'CM':'GK'),no:i+1,moves:[],stars:1}))],n:M.events.length,reason:M.reason,own:M.ballOwner,side:M.ballSide,ball:[...(M.ballState?.position||[50,50])]})`;
-  const h = harness(); h.run('S=fresh();init();S.fixture=3;startMatch();resumeLive()');
+  const h = harness(); h.run('S=fresh();init();S.fixture=3;startLegacyMatch();resumeLive()');
   const all = [h.run(READ)]; let halfAt = null;
   playToEnd(h, () => { const s = h.run(READ); if (s.n !== all.at(-1).n) all.push(s); if (halfAt == null && s.reason === 'half') halfAt = all.length - 1; });
   const events = h.run('M.events');

@@ -268,7 +268,7 @@ test('MATCH CONTINUITY: every special sequence returns to valid open play withou
 });
 
 test('determinism: same seed, lineups, ratings and tactics give the same match; different tactics differ', () => {
-  const sig = (fixture, tactics) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startMatch();Object.assign(M,${JSON.stringify(tactics)});resumeLive()`); playToEnd(h); return JSON.stringify(h.run("[M.hg,M.ag,M.events.map(e=>[e.type,e.fromId,e.toId,e.gameSecond,e.success,e.restartType])]")); };
+  const sig = (fixture, tactics) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();Object.assign(M,${JSON.stringify(tactics)});resumeLive()`); playToEnd(h); return JSON.stringify(h.run("[M.hg,M.ag,M.events.map(e=>[e.type,e.fromId,e.toId,e.gameSecond,e.success,e.restartType])]")); };
   const a = { press: 'Yüksek', passingStyle: 'Direkt', tempo: 'Yüksek' };
   assert.equal(sig(6, a), sig(6, a));
   assert.notEqual(sig(6, a), sig(6, {}));

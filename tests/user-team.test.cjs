@@ -16,7 +16,7 @@ test('the user\'s team is the managed club and the career\'s squad unless a mode
 
 test('the engine plays the squad and the opponent of the team it is given', () => {
   const g = loadGame({ quiet: true });
-  g.run('S=fresh();S.matchSalt=newMatchSalt();init();startMatch()');
+  g.run('S=fresh();S.matchSalt=newMatchSalt();init();startLegacyMatch()');
   const full = g.run('strength()');
   g.run('setUserTeam({ squad: () => [] })');
   assert.equal(g.run('strength()'), 30, 'no players: the floor strength');

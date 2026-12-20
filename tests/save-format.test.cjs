@@ -58,7 +58,7 @@ test('a save from a newer game is refused and left alone', () => {
 test('every field a career keeps is described in docs/save-format.md', () => {
   const doc = fs.readFileSync(path.join(__dirname, '../docs/save-format.md'), 'utf8');
   const g = loadGame(); g.run(FAST);
-  g.run('S=fresh();S.matchSalt=1;init();fastSeason();for(let i=0;i<3;i++)fastRound();S.event=null;nextEvent();startMatch();resumeLive();advanceLive(10);pauseLive();save()');
+  g.run('S=fresh();S.matchSalt=1;init();fastSeason();for(let i=0;i<3;i++)fastRound();S.event=null;nextEvent();startLegacyMatch();resumeLive();advanceLive(10);pauseLive();save()');
   const state = JSON.parse(g.storage.get('msv4'));
   const missing = Object.keys(state).filter(k => !doc.includes('`' + k + '`'));
   assert.deepEqual(missing, [], 'career fields not in the doc');

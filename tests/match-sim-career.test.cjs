@@ -54,7 +54,7 @@ test('the legacy golden comparison excludes only the new default-off metadata an
 test('career matches need no engine switch and an active match locks the legacy preference', () => {
   const game = career();
   game.run('showSettings()');
-  assert.match(game.html(), /Deneysel maç motoru/);
+  assert.match(game.html(), /MatchEngine V2/);
   assert.doesNotMatch(game.html(), /data-action="setExperimentalMatchEngine"/);
   assert.equal(game.run('setExperimentalMatchEngine(true)'), true);
   game.run('startMatch()');

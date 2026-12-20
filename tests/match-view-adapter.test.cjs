@@ -8,7 +8,7 @@ function setup() {
 test('view reads never initialize or mutate match/presentation/save state', () => {
   const h = setup();
   assert.equal(h.run('presentation.view.read()'), null);
-  h.run('S=fresh();init();startMatch();resumeLive();advanceLive(2)');
+  h.run('S=fresh();init();startLegacyMatch();resumeLive();advanceLive(2)');
   const before = h.run('JSON.stringify([M,S,pitchState])');
   const saved = JSON.stringify([...h.storage]);
   h.run('for(let i=0;i<100;i++){presentation.view.read();presentation.view.readEvents()}');
@@ -20,7 +20,7 @@ test('view reads never initialize or mutate match/presentation/save state', () =
 });
 test('copies are deeply frozen; presentation sync stays distinct from match events', () => {
   const h = setup();
-  h.run('S=fresh();init();startMatch();resumeLive();advanceLive(2);paintLivePitch()');
+  h.run('S=fresh();init();startLegacyMatch();resumeLive();advanceLive(2);paintLivePitch()');
   assert.equal(h.run('Object.isFrozen(presentation.view.read().players[0].enginePosition)'), true);
   const before = h.run('JSON.stringify([M,S,pitchState])');
   assert.throws(() => h.run("'use strict';presentation.view.read().players[0].enginePosition[0]=999"));
@@ -31,7 +31,7 @@ test('copies are deeply frozen; presentation sync stays distinct from match even
 });
 test('observing a full match preserves seeded events/results and stops after unsubscribe', () => {
   const a = setup(), b = harness();
-  for (const h of [a,b]) h.run('S=fresh();init();startMatch();resumeLive()');
+  for (const h of [a,b]) h.run('S=fresh();init();startLegacyMatch();resumeLive()');
   a.run('window.received=0;window.unsubscribe=presentation.view.subscribe(()=>window.received++)');
   playToEnd(a, () => a.run('presentation.view.publish(pitchState)'));
   playToEnd(b);
@@ -44,7 +44,7 @@ test('observing a full match preserves seeded events/results and stops after uns
   assert.equal(a.run('presentation.view.readEvents().at(-1).type'), 'end');
 });
 test('pass description derives existing phase timing without changing engine or save state',()=>{
- const h=setup();h.run('S=fresh();init();startMatch();resumeLive();advanceLive(2)');
+ const h=setup();h.run('S=fresh();init();startLegacyMatch();resumeLive();advanceLive(2)');
  const before=h.run('JSON.stringify([M,S,pitchState])'),saved=JSON.stringify([...h.storage]);
  h.run('window.examplePass=M.events.find(e=>e.type==="pass");window.passView=presentation.view.describePass(examplePass)');
  assert.equal(h.run('passView.event.eventId'),h.run('examplePass.eventId'));
