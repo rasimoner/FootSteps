@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import * as T from 'three';
 import RIG from './rig.json';
 const geometryCache = new Map();
@@ -24,13 +25,13 @@ function appendSection(mesh, part, section) {
 
 // Reserve a strip below the shirt UVs for the active club's clothing palette.
 const swatches = {
-  shorts: ['#faf7f1','#132145'], socks: ['#c51226','#132852'],
-  trim: ['#94142c','#172042','#ffb319','#ffdc1a'], shirt: ['#d21126','#142448'],
+  shorts: [paintColors.paletteNeutral_96_5,paintColors.paletteSky_17_5], socks: [paintColors.paletteRose_42_2,paintColors.paletteSky_20_2],
+  trim: [paintColors.paletteRose_33,paintColors.paletteBlue_17,paintColors.paletteCoral_55,paintColors.paletteAmber_55_8], shirt: [paintColors.paletteRose_45,paintColors.paletteSky_18_3],
 };
 export const kitSlots = Object.keys(swatches);
 function careerPart(part) {
   const slot = kitSlots.findIndex(key => swatches[key].includes(part.color));
-  return slot < 0 ? part : { ...part, color: '#ffffff', swatch: (slot + 1) / (kitSlots.length + 1) };
+  return slot < 0 ? part : { ...part, color: paintColors.paletteNeutral_100_8, swatch: (slot + 1) / (kitSlots.length + 1) };
 }
 
 const visitorLegs = new Set([3, 4, 5, 8, 9, 10]);
@@ -43,14 +44,14 @@ function spectatorPart(part) {
   if (visitorLegs.has(joint) || height < .97 && !visitorArms.has(joint)) {
     return visitorTint(part, part.rows.at(-1)[0] < .14 ? 'shoes' : 'denim');
   }
-  if (visitorArms.has(joint) && height > .84 || height > 1.51 && part.color === '#94142c') {
+  if (visitorArms.has(joint) && height > .84 || height > 1.51 && part.color === paintColors.paletteRose_33) {
     return visitorTint(part, 'sleeves');
   }
   return part;
 }
 
 function visitorTint(part, slot) {
-  return { ...part, color: '#ffffff', swatch: visitorSwatches[slot] };
+  return { ...part, color: paintColors.paletteNeutral_100_8, swatch: visitorSwatches[slot] };
 }
 
 function dressedPart(part, wardrobe) {

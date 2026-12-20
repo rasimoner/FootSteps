@@ -1,7 +1,9 @@
-# ManagerStory V7.26.0
+# ManagerStory V7.27.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
+
+V7.27.0: Animated Football Story opening, a violet career theme, and a shared color palette while match screens retain their green look. [Release note](docs/v7.27.0-release.md).
 
 V7.26.0: Aiming and curl for close free kicks, three replay cameras with scrubbing, and more responsive 3D career controls. [Release note](docs/v7.26.0-release.md).
 

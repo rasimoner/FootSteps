@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { measureTeam } from '../../sim/team-measurements.js';
 import { simAnchorPosition, simTeamShape } from '../../sim/team-shape.js';
@@ -15,7 +16,7 @@ export function labVelocityMarkup(player) {
   const start = toLabFieldPoint(player.position);
   const seconds = MATCH_SIM_DATA.lab.vectorSeconds;
   const end = toLabFieldPoint({ x: player.position.x + player.velocity.x * seconds, y: player.position.y + player.velocity.y * seconds });
-  return `<path data-overlay="velocity" d="M${start.x},${start.y} L${end.x},${end.y}" stroke="#c8e4d7" stroke-width=".24" opacity=".6" marker-end="url(#velocity-arrow)"/>`;
+  return `<path data-overlay="velocity" d="M${start.x},${start.y} L${end.x},${end.y}" stroke="${paintColors.paletteMint_84_3}" stroke-width=".24" opacity=".6" marker-end="url(#velocity-arrow)"/>`;
 }
 
 export function labAnchorsMarkup(simulation, team, color) {
@@ -31,5 +32,5 @@ export function labCoverLaneMarkup(simulation, team) {
   const receiver = simulation.teams.flatMap(candidate => candidate.players).find(player => player.id === cover?.laneTargetId);
   if (!cover || !receiver) return '';
   const start = toLabFieldPoint(simulation.ball.position), end = toLabFieldPoint(receiver.position), target = toLabFieldPoint(cover.target);
-  return `<g data-overlay="cover" stroke="#d9f0dd" opacity=".4" fill="none" stroke-width=".2"><path d="M${start.x},${start.y} L${end.x},${end.y}" stroke-dasharray=".7 .7"/><circle cx="${target.x}" cy="${target.y}" r="1"/></g>`;
+  return `<g data-overlay="cover" stroke="${paintColors.paletteGreen_90}" opacity=".4" fill="none" stroke-width=".2"><path d="M${start.x},${start.y} L${end.x},${end.y}" stroke-dasharray=".7 .7"/><circle cx="${target.x}" cy="${target.y}" r="1"/></g>`;
 }

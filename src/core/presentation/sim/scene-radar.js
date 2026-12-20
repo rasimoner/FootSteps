@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 
@@ -5,7 +6,7 @@ export function paintSimulationRadar(canvas, frame, clubs) {
   const paint = canvas.getContext('2d'), settings = SIM_VIEW_DATA.radar;
   const width = settings.width, height = settings.height, padding = settings.padding;
   paint.clearRect(0, 0, width, height);
-  paint.strokeStyle = '#d5e2cd';
+  paint.strokeStyle = paintColors.paletteLime_85;
   paint.strokeRect(padding, padding, width - 2 * padding, height - 2 * padding);
   paint.beginPath(); paint.moveTo(width / 2, padding); paint.lineTo(width / 2, height - padding); paint.stroke();
   for (const player of frame.players) radarDot(paint, player.position, { color: clubs[player.teamId].primaryColor, radius: settings.playerRadius });

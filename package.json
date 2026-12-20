@@ -1,13 +1,16 @@
 {
   "name": "managerstory",
-  "version": "7.26.0",
+  "version": "7.27.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node tools/colors/sync-paint-colors.mjs",
     "dev": "vite",
+    "prebuild": "node tools/colors/sync-paint-colors.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "node tools/lint/lint.js",
+    "colors:sync": "node tools/colors/sync-paint-colors.mjs",
     "test": "node tests/run.cjs",
     "test:fast": "node tests/run.cjs --fast",
     "smoke": "node tests/smoke/smoke.mjs && node tests/smoke/lab.mjs && node tests/smoke/lab-legacy-worker.mjs && node tests/smoke/lab-passing.mjs && node tests/smoke/lab-duels.mjs && node tests/smoke/lab-shooting.mjs && node tests/smoke/lab-balance.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-sim.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-layout.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-match-intro.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/transfer-signing-audio.mjs",

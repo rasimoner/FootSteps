@@ -1,3 +1,4 @@
+import { paintColors } from '../../../paint-colors.generated.js';
 // Shared pitch runtime: footballers, ball physics, locomotion, actions and keeper dives.
 // Used by the real-match director. No DOM.
 import * as THREE from 'three';
@@ -45,9 +46,9 @@ export function analyseGait(source, clip, axis = 'z') {
 }
 
 function kitMaterial(kit, skin, hair, ramp) {
-  const m = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: ramp });
+  const m = new THREE.MeshToonMaterial({ color: paintColors.paletteNeutral_100_8, gradientMap: ramp });
   const C = c => new THREE.Color(c);
-  const pal = [C(skin), C(kit.shirt), C(kit.trim), C(kit.shorts), C(kit.socks), C(kit.sockTrim), C(kit.boot), C(kit.sole), C(hair), C('#16120f'), C(kit.glove || skin)];
+  const pal = [C(skin), C(kit.shirt), C(kit.trim), C(kit.shorts), C(kit.socks), C(kit.sockTrim), C(kit.boot), C(kit.sole), C(hair), C(paintColors.paletteNeutral_7_2), C(kit.glove || skin)];
   const u = { kPal: { value: pal }, kStripe: { value: C(kit.stripe || kit.shirt) }, kStripes: { value: kit.stripes || 0 } };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
@@ -68,8 +69,8 @@ function kitMaterial(kit, skin, hair, ramp) {
   return m;
 }
 
-const SKINS = ['#f0c8a8', '#e0b08f', '#c58c64', '#a8714b', '#8d5a3b', '#6b4430'];
-const HAIRS = ['#1f1712', '#3b2416', '#0f0f10', '#6b4a2b', '#c9a165', '#2a1d14'];
+const SKINS = [paintColors.paletteCoral_80, paintColors.paletteCoral_72, paintColors.paletteCoral_58_2, paintColors.paletteCoral_48_2, paintColors.paletteCoral_39_2, paintColors.paletteCoral_30];
+const HAIRS = [paintColors.paletteCoral_10, paintColors.paletteCoral_16, paintColors.paletteNeutral_6_2, paintColors.paletteCoral_29, paintColors.paletteCoral_59, paintColors.paletteCoral_12];
 const HAIR_STYLES = ['short', 'buzz', 'short', 'long', 'short', 'bald', 'buzz', 'short'];
 // stable per-player look from the player id
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };

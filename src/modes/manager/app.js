@@ -1,3 +1,4 @@
+import { paintColors } from '../../core/paint-colors.generated.js';
 import { playTransferSigning } from '../../core/presentation/scenes/transfer-signing-audio.js';
 import { setCareerControl } from '../../core/match/team-control.js';
 
@@ -281,7 +282,7 @@ export function render(){
  presentation.career3d?.detach();
  presentation.simulation3d?.detach();
  const a=$("#app");setScreenMode();
- if(!S){a.innerHTML=`<div class=hero><div class=logo>⚽</div><h1>ManagerStory</h1><p class=muted>Kariyer senin kararlarınla akar.</p>${loadError?`<p role=alert>${escapeHTML(loadError)}</p>`:`<button data-action="newCareer">Yeni Kariyer</button>`}<label class="importlabel secondary">Kariyer Yedeği Yükle<input type=file accept="application/json,.json" data-action="importCareer"></label><p><small>V${GAME_VERSION} • Hisar Matchday</small></p></div>`;return}
+ if(!S){a.innerHTML=`<div class="hero career-welcome"><img class="career-welcome-mark" src="${import.meta.env?.BASE_URL ?? './'}career-welcome-mark.svg" width="120" height="120" alt=""><h1>ManagerStory</h1><p class=muted>Kariyer senin kararlarınla akar.</p>${loadError?`<p role=alert>${escapeHTML(loadError)}</p>`:`<button data-action="newCareer">Yeni Kariyer</button>`}<label class="importlabel secondary">Kariyer Yedeği Yükle<input type=file accept="application/json,.json" data-action="importCareer"></label><p><small>V${GAME_VERSION} • Hisar Matchday</small></p></div>`;return}
  init();restoreActiveMatch();setScreenMode();
  if(M){renderActiveMatch(a);return}
  if(modal=="settings"){showSettings();return}
@@ -535,7 +536,7 @@ export function startMatch(interactive=S.experimentalMatchEngine){if(M)return re
 export function radarUserPos(p){let q=S.positions[p.id]||[50,50];return [q[0],100-q[1]]}
 export function matchPitch(){
  const dots=S.players.filter(p=>M.active.includes(p.id)).map(p=>{const q=basePitchPosition(p.id,'user'),ins=M.playerOrders?.[p.id];return `<button class="matchdot userdot clickable" data-side="user" data-player="${p.id}" style="--initial-x:${q[0]}%;--initial-y:${q[1]}%" data-action="openMatchPlayer" data-id="${p.id}"><span>${escapeHTML(p.name.slice(0,3).toUpperCase())}</span>${ins?'<em>◆</em>':''}</button>`}).join('');
- const colors=CLUBSTYLE[M.userHome?M.away:M.home]||['#ddd','#222'];
+ const colors=CLUBSTYLE[M.userHome?M.away:M.home]||[paintColors.paletteNeutral_87_2,paintColors.paletteNeutral_13_4];
  const odots=M.oppIds.map(id=>{const q=basePitchPosition(id,'opp'),o=opponentPlayer(id);return `<button class="matchdot oppdot" data-side="opp" data-player="${id}" style="--initial-x:${q[0]}%;--initial-y:${q[1]}%;--opp-primary:${colors[0]};--opp-secondary:${colors[1]}" data-action="openOpponentPlayer" data-id="${id}" aria-label="${escapeHTML(o?.name||id)}"><span>${escapeHTML((o?.name.split(' ').at(-1)||id).slice(0,3).toUpperCase())}</span></button>`}).join('');
  return `<div class="livepitch v73pitch" aria-label="Yatay canlı 2D saha"><div class="pitch-half-line"></div><div class="pitch-center-circle"></div><div class="pitch-box pitch-box-left"></div><div class="pitch-box pitch-box-right"></div><div class="pitch-goal-area pitch-goal-area-left"></div><div class="pitch-goal-area pitch-goal-area-right"></div><div class="pitch-goal pitch-goal-left" aria-label="Sol kale"></div><div class="pitch-goal pitch-goal-right" aria-label="Sağ kale"></div><span class="pitch-direction">${M.secondHalf?'← '+escapeHTML(managedClubName().toLocaleUpperCase('tr'))+' HÜCUMU':escapeHTML(managedClubName().toLocaleUpperCase('tr'))+' HÜCUMU →'}</span>${dots}${odots}<div class="ball-shadow" aria-hidden="true"></div><div class=liveball aria-label="Top">●</div><span class=pitch-action hidden></span><div class=pitch-goal-overlay hidden><img src="assets/atmosphere/fans-neutral.webp" alt="Gol atmosferi"><div class=goal-club-props></div><strong>GOOOL!</strong><small></small></div></div>`;
 }
@@ -666,6 +667,7 @@ export function goMain(section) {
 }
 export function setScreenMode() {
   document.body.classList.toggle("in-match", !!M);
+  document.body.classList.toggle("career-theme", !!S && !M);
   $("#app").classList.toggle("match-mode", !!M);
 }
 export function decorateMainScreen(section) {

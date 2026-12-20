@@ -1,9 +1,10 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { renderActionButtons } from './action-labels.js';
 import { paintSimulationRadar } from '../sim/scene-radar.js';
 import { derbyReceiver } from '../../match/team-control.js';
 
 const el = id => document.getElementById(id);
-const clubs = {home:{primaryColor:'#ff5558'},away:{primaryColor:'#ffe150'}};
+const clubs = {home:{primaryColor:paintColors.paletteRose_67},away:{primaryColor:paintColors.paletteAmber_66_2}};
 const two = n => String(Math.floor(n)).padStart(2,'0');
 const label = (element,value) => { if (element.textContent !== value) element.textContent = value; };
 

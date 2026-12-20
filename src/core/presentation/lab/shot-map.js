@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { toLabFieldPoint } from './field-markings.js';
 
@@ -29,5 +30,5 @@ function shotMapDot(shot) {
   const point = toLabFieldPoint(shot.position), settings = MATCH_SIM_DATA.lab.shotMap;
   const radius = Math.sqrt(settings.minimumRadius ** 2 + shot.xg * settings.xgAreaScale);
   const label = { goal: 'Gol', save: 'Kurtarış', block: 'Blok', wide: 'Dışarı / direk', pending: 'Sürüyor' }[shot.outcome];
-  return `<circle data-shot-result="${shot.outcome}" data-shot-id="${shot.shotId}" cx="${point.x}" cy="${point.y}" r="${radius.toFixed(2)}" fill="${settings.colors[shot.outcome]}" fill-opacity=".8" stroke="#102c28" stroke-width=".2"><title>${label} · xG ${shot.xg.toFixed(2)}</title></circle>`;
+  return `<circle data-shot-result="${shot.outcome}" data-shot-id="${shot.shotId}" cx="${point.x}" cy="${point.y}" r="${radius.toFixed(2)}" fill="${settings.colors[shot.outcome]}" fill-opacity=".8" stroke="${paintColors.paletteCyan_12_5}" stroke-width=".2"><title>${label} · xG ${shot.xg.toFixed(2)}</title></circle>`;
 }

@@ -1,0 +1,79 @@
+body:has(.career-welcome) {
+  background: radial-gradient(ellipse at 50% 18%, var(--career-background-glow) 0%, var(--brand-background) 48%, var(--career-background-deep) 85%);
+  color: var(--brand-ivory);
+  padding-bottom: 0;
+}
+
+.career-welcome {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 390px);
+  margin-inline: auto;
+  padding: clamp(26px, 14vh, 120px) 16px 16px;
+  color: var(--brand-ivory);
+}
+
+.career-welcome-mark {
+  display: block;
+  width: clamp(76px, 29vw, 118px);
+  height: auto;
+  border-radius: 22%;
+  box-shadow: 0 12px 42px var(--brand-shadow);
+}
+
+.career-welcome h1 {
+  margin: 24px 0 0;
+  font-size: clamp(32px, 9vw, 46px);
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+
+.career-welcome .muted,
+.career-welcome small {
+  color: var(--career-muted);
+}
+
+.career-welcome .muted {
+  margin: 12px 0 26px;
+  line-height: 1.5;
+}
+
+.career-welcome [data-action="newCareer"] {
+  width: min(100%, 305px);
+  min-height: 52px;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--brand-violet);
+  color: var(--brand-ivory);
+  box-shadow: 0 8px 24px var(--brand-shadow);
+  font-size: 16px;
+}
+
+.career-welcome .importlabel {
+  width: min(100%, 305px);
+  min-height: 46px;
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 1px solid var(--career-line-strong);
+  border-radius: 14px;
+  background: var(--career-surface-raised);
+  color: var(--brand-ivory);
+  font-size: 14px;
+}
+
+.career-welcome button:focus-visible,
+.career-welcome .importlabel:focus-within {
+  outline: 2px solid var(--career-accent-light);
+  outline-offset: 3px;
+}
+
+.career-welcome > p:last-child {
+  margin: 20px 0 0;
+}
+
+@media (max-height: 490px) {
+  .career-welcome { padding-top: 18px; }
+  .career-welcome-mark { width: 72px; }
+  .career-welcome h1 { margin-top: 14px; }
+  .career-welcome .muted { margin-bottom: 16px; }
+}

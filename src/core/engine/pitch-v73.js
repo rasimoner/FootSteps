@@ -1,3 +1,4 @@
+import { paintColors } from '../paint-colors.generated.js';
 /* Presentation reads MatchEvents. It never advances the seeded simulation. */
 import { M, S } from '../state.js';
 import { presentation } from '../presentation/registry.js';
@@ -373,7 +374,7 @@ export function paintLivePitch() {
   if(overlay){
     if(dev){paintPitchGoalFeedback(overlay,frame.goalFeedback);return;}
     overlay.hidden=!(frame.goalUntil>now);
-    const colors=frame.goalColors||['#55646b','#d8dedc'];
+    const colors=frame.goalColors||[paintColors.paletteSky_38,paintColors.paletteNeutral_86];
     overlay.style.setProperty('--goal-primary',colors[0]);overlay.style.setProperty('--goal-secondary',colors[1]);
     const variant=frame.goalVariant||0,identity=frame.goalTeam||'neutral';
     if(overlay.dataset.team!==identity||overlay.dataset.variant!==String(variant)){

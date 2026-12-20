@@ -73,6 +73,25 @@ await step('opens: start screen, title, no error', async () => {
   clean(page);
 });
 
+await step('opening: the kick leaves the menu accessible and respects reduced motion', async () => {
+  const opening = page.locator('.brand-opening');
+  check(await opening.evaluate(el => getComputedStyle(el).pointerEvents) === 'none', 'opening intercepts pointer controls');
+  await opening.waitFor({ state: 'hidden', timeout: 7000 });
+  check(await page.locator('[data-action="newCareer"]').isVisible(), 'menu did not become visible');
+
+  const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 844, height: 390 } });
+  try {
+    const reducedPage = await open(reduced);
+    await reducedPage.goto(server.url);
+    await reducedPage.waitForSelector('[data-action="newCareer"]');
+    const display = await reducedPage.locator('.brand-opening').evaluate(el => getComputedStyle(el).display);
+    check(display === 'none', 'opening is shown when reduced motion is requested');
+    clean(reducedPage);
+  } finally {
+    await reduced.close();
+  }
+});
+
 await step('a new career: the main screens and the settings draw', async () => {
   await page.click('[data-action="newCareer"]');
   await page.waitForSelector('.bottomnav');

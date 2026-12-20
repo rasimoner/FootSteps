@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { paintColors } from './src/core/paint-colors.generated.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -65,18 +66,22 @@ function stampLaboratoryAssets(outDir) {
   writeFileSync(page, html);
 }
 
+const brandAssets = text => text.replaceAll('%APP_VERSION%', version)
+  .replaceAll('%APP_THEME_COLOR%', paintColors.pwaTheme)
+  .replaceAll('%APP_BACKGROUND_COLOR%', paintColors.pwaBackground);
+
 function managerStory() {
   let outDir;
   return {
     name: 'managerstory',
     configResolved(config) { outDir = resolve(config.root, config.build.outDir); },
-    transformIndexHtml: html => html.replaceAll('%APP_VERSION%', version),
+    transformIndexHtml: brandAssets,
     // after everything is written (the bundle and public/): the manifest's name, then the worker and its list
     async closeBundle() {
       await buildLaboratory(outDir);
       stampLaboratoryAssets(outDir);
       const manifest = join(outDir, 'manifest.json');
-      writeFileSync(manifest, readFileSync(manifest, 'utf8').replaceAll('%APP_VERSION%', version));
+      writeFileSync(manifest, brandAssets(readFileSync(manifest, 'utf8')));
       writeFileSync(join(outDir, 'sw.js'), serviceWorker(outDir, readFileSync(join(ROOT, 'src/sw.js'), 'utf8')));
     },
   };

@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 // The stage a special move is shown on outside a match (the star transfer scene, "İzle"): a WebGL renderer of
 // its own for the scene (released when it ends: phones keep little GPU memory), the stadium and its crowd in
 // the club's colours, a ball, and the match view's footballer runtime with the director that plays the moves.
@@ -11,9 +12,9 @@ import { stageRoster } from '../match3d/newview/stage-roster.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
 import { showcaseStandPose, writeStandPose } from '../crowd/stand-pose.js';
 
-const SKY = '#9fb8cf';
+const SKY = paintColors.paletteSky_72;
 // the visitors on a show stage: plain colours, nobody's club
-export const SHOW_VISITORS = { name: 'Rakip', primaryColor: '#55646b', secondaryColor: '#d8dedc', shortName: 'RK' };
+export const SHOW_VISITORS = { name: 'Rakip', primaryColor: paintColors.paletteSky_38, secondaryColor: paintColors.paletteNeutral_86, shortName: 'RK' };
 
 let footballers = null;
 // the rigged footballer and his walking, running and sprinting gaits (loaded once)
@@ -28,7 +29,7 @@ export function loadFootballers() {
 
 function ballTexture() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#fbfbfb'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#16181d';
+  g.fillStyle = paintColors.paletteNeutral_98_3; g.fillRect(0, 0, 256, 128); g.fillStyle = paintColors.paletteNeutral_10;
   for (const [x, y] of [[32, 30], [96, 30], [160, 30], [224, 30], [0, 76], [64, 76], [128, 76], [192, 76], [256, 76], [32, 118], [160, 118]]) { g.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; g.lineTo(x + Math.cos(a) * 13, y + Math.sin(a) * 11); } g.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -37,7 +38,7 @@ function ballTexture() {
 export function makeBall(scene, stadium) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), new THREE.MeshToonMaterial({ map: ballTexture(), gradientMap: stadium.toonRamp }));
   mesh.castShadow = true; mesh.layers.enable(1); scene.add(mesh);
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), stadium.noOutline(new THREE.MeshBasicMaterial({ color: '#0b1a08', transparent: true, opacity: .45, depthWrite: false })));
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), stadium.noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteGreen_7, transparent: true, opacity: .45, depthWrite: false })));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   return { mesh, shadow };
 }

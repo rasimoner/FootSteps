@@ -1,3 +1,4 @@
+import { paintColors } from '../../../paint-colors.generated.js';
 // Plays a real MatchEngine event log on the pitch runtime.
 // The engine decides who does what and where; this file only decides how it looks.
 import { V, clamp, toWorld, GOAL_X, BALL_R, MOTIONS } from './runtime.js';
@@ -31,16 +32,16 @@ export function createDirector(rt, data, hooks, opts = {}) {
   const userClub = meta.teams[meta.userHome ? 'home' : 'away'], oppClub = meta.teams[meta.userHome ? 'away' : 'home'];
   const kitFrom = (club, alt) => ({
     shirt: club.primaryColor, stripe: club.secondaryColor, trim: club.secondaryColor, shorts: alt ? club.primaryColor : club.secondaryColor,
-    socks: club.primaryColor, sockTrim: club.secondaryColor, boot: '#15171c', sole: '#f2f2f2', stripes: 0,
-    number: '#ffffff', numberEdge: '#111111',
+    socks: club.primaryColor, sockTrim: club.secondaryColor, boot: paintColors.paletteNeutral_10_2, sole: paintColors.paletteNeutral_95_4, stripes: 0,
+    number: paintColors.paletteNeutral_100_8, numberEdge: paintColors.paletteNeutral_7,
   });
   const userKit = kitFrom(userClub), oppKit = kitFrom(oppClub);
   oppKit.stripes = 1;
-  const keeperKit = (shirt, glove) => ({ shirt, stripe: shirt, trim: '#111111', shorts: '#111111', socks: shirt, sockTrim: '#111111', boot: '#15171c', sole: '#f2f2f2', stripes: 0, number: '#111111', numberEdge: '#ffffff', glove });
+  const keeperKit = (shirt, glove) => ({ shirt, stripe: shirt, trim: paintColors.paletteNeutral_7, shorts: paintColors.paletteNeutral_7, socks: shirt, sockTrim: paintColors.paletteNeutral_7, boot: paintColors.paletteNeutral_10_2, sole: paintColors.paletteNeutral_95_4, stripes: 0, number: paintColors.paletteNeutral_7, numberEdge: paintColors.paletteNeutral_100_8, glove });
   const roster = [...meta.user.map((p, i) => ({ ...p, side: 'user', no: p.no ?? i + 1 })), ...meta.opp.map((p, i) => ({ ...p, side: 'opp', no: i + 1 }))];
   function addFromRoster(r) {
     const gk = r.role === 'GK';
-    const kit = gk ? (r.side === 'user' ? keeperKit('#ff7a1a', '#f2f2f2') : keeperKit('#7c4dff', '#2a7de1')) : (r.side === 'user' ? userKit : oppKit);
+    const kit = gk ? (r.side === 'user' ? keeperKit(paintColors.paletteCoral_55_2, paintColors.paletteNeutral_95_4) : keeperKit(paintColors.paletteViolet_65, paintColors.paletteSky_52)) : (r.side === 'user' ? userKit : oppKit);
     const p = rt.addPlayer({ key: key(r.side, r.id), id: r.id, side: r.side, team: r.side, name: r.name, role: r.role, no: r.no, kit, keeper: gk, moves: r.moves || [], stars: r.stars || 1 });
     by.set(key(r.side, r.id), p);
     return p;

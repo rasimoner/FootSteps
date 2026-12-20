@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { labShotMapMarkup } from './shot-map.js';
 import { labShootingMarkup, labGoalSignalMarkup } from './shot-layers.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
@@ -20,7 +21,7 @@ export function renderLaboratoryField(view, snapshot, layers) {
   const height = simulation.ball.height ?? 0;
   const overlays = labInteractionOverlays(simulation, layers);
   const shotMap = laboratoryShotMap(snapshot, layers);
-  view.field.innerHTML = laboratoryPitchMarkup() + shotMap + passes + flight + overlays.shooting + labGoalSignalMarkup(simulation, snapshot.recentEvents ?? []) + overlays.decisions + teams + overlays.contact + `<g data-ball="true" data-ball-owner="${simulation.ball.ownerId ?? ''}" pointer-events="none"><circle cx="${ball.x}" cy="${ball.y}" r="2.1" fill="none" stroke="#fff" opacity=".25" stroke-width=".2"/><circle cx="${ball.x}" cy="${ball.y}" r="${.85 + height * MATCH_SIM_DATA.lab.ballHeightScale}" fill="#fff" stroke="#102b28" stroke-width=".25"/>${height > 0 ? `<text x="${ball.x + 2}" y="${ball.y}" fill="#fff" font-size="1.7">${height.toFixed(1)} m</text>` : ''}</g>`;
+  view.field.innerHTML = laboratoryPitchMarkup() + shotMap + passes + flight + overlays.shooting + labGoalSignalMarkup(simulation, snapshot.recentEvents ?? []) + overlays.decisions + teams + overlays.contact + `<g data-ball="true" data-ball-owner="${simulation.ball.ownerId ?? ''}" pointer-events="none"><circle cx="${ball.x}" cy="${ball.y}" r="2.1" fill="none" stroke="${paintColors.paletteNeutral_100_39}" opacity=".25" stroke-width=".2"/><circle cx="${ball.x}" cy="${ball.y}" r="${.85 + height * MATCH_SIM_DATA.lab.ballHeightScale}" fill="${paintColors.paletteNeutral_100_39}" stroke="${paintColors.paletteCyan_12_3}" stroke-width=".25"/>${height > 0 ? `<text x="${ball.x + 2}" y="${ball.y}" fill="${paintColors.paletteNeutral_100_39}" font-size="1.7">${height.toFixed(1)} m</text>` : ''}</g>`;
   view.metrics.innerHTML = simulation.teams.map((team, index) => teamMetricMarkup(simulation, team, MATCH_SIM_DATA.lab.teams[index])).join('');
   view.stats.innerHTML = labStatisticsMarkup(snapshot.metrics) + labRefereeSignalMarkup(simulation, snapshot.recentEvents ?? []);
   if (view.events) view.events.innerHTML = labRecentEventsMarkup(snapshot.recentEvents ?? []);
@@ -40,7 +41,7 @@ function labPlayerMarkup(player, layers, color) {
   const role = layers.roles ? `<text data-role="${player.role}" y="-3" text-anchor="middle" fill="${color}" font-size="1.9" font-weight="700">${MATCH_SIM_DATA.lab.roleLabels[player.role]}</text>` : '';
   const velocity = layers.velocity ? labVelocityMarkup(player) : '';
   const duel = layers.duels ? labDuelStateMarkup(player) : '';
-  return `${velocity}<g data-player="${player.id}" transform="translate(${point.x},${point.y})">${ring}<circle r="1.65" fill="${color}" stroke="#092128" stroke-width=".35"/><text y=".76" text-anchor="middle" fill="#10252a" font-size="2.15" font-weight="800">${player.number}</text>${role}${duel}</g>`;
+  return `${velocity}<g data-player="${player.id}" transform="translate(${point.x},${point.y})">${ring}<circle r="1.65" fill="${color}" stroke="${paintColors.paletteCyan_10_2}" stroke-width=".35"/><text y=".76" text-anchor="middle" fill="${paintColors.paletteCyan_11_4}" font-size="2.15" font-weight="800">${player.number}</text>${role}${duel}</g>`;
 }
 
 function teamMetricMarkup(simulation, team, appearance) {

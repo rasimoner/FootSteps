@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { AnimationMixer, CanvasTexture, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, TorusGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { footballerBody } from '../santra/footballer-body.js';
@@ -5,10 +6,10 @@ import { introArrivalWalker } from './match-intro-direction.js';
 import { syncCareerPose } from './career-footballer.js';
 
 const wardrobe = [
-  { trousers: '#313e50', shoes: '#777d86', jacket: '#272f3e', pattern: 'panels' },
-  { trousers: '#354458', shoes: '#d3cbb9', jacket: '#212633', pattern: 'scarf' },
-  { trousers: '#263044', shoes: '#b4b9ac', jacket: '#586758', pattern: 'stripes' },
-  { trousers: '#394755', shoes: '#958577', jacket: '#25374b', pattern: 'panels' },
+  { trousers: paintColors.paletteSky_25, shoes: paintColors.paletteSky_50, jacket: paintColors.paletteSky_20_3, pattern: 'panels' },
+  { trousers: paintColors.paletteSky_28, shoes: paintColors.paletteCoral_78, jacket: paintColors.paletteSky_16_3, pattern: 'scarf' },
+  { trousers: paintColors.paletteSky_21_3, shoes: paintColors.paletteLime_70, jacket: paintColors.paletteGreen_37, pattern: 'stripes' },
+  { trousers: paintColors.paletteSky_28_2, shoes: paintColors.paletteCoral_53, jacket: paintColors.paletteSky_22_2, pattern: 'panels' },
 ];
 const scarfGeometry = new TorusGeometry(.088, .021, 7, 18);
 const bagGeometry = new RoundedBoxGeometry(.278, .342, .16, 2, .048);
@@ -34,7 +35,7 @@ function dressSupporter(body, index) {
   scarf.rotation.x = Math.PI / 2;
   if (index % 3 !== 0) return { scarf };
   const bag = accessory(torso, bagGeometry, [0, .224, -.167]);
-  bag.material.color.set('#222732');
+  bag.material.color.set(paintColors.paletteSky_16_4);
   return { scarf, bag };
 }
 
@@ -70,7 +71,7 @@ function paintCloth(paint, outfit, team) {
   if (outfit.pattern === 'panels') jacketPanels(paint, team.main);
   if (outfit.pattern === 'scarf') shoulderScarf(paint, team);
   for (let y = 2; y < 245; y += 4) {
-    paint.fillStyle = y % 12 === 2 ? '#00000019' : '#ffffff0d';
+    paint.fillStyle = y % 12 === 2 ? paintColors.paletteNeutral_0_20 : paintColors.paletteNeutral_100_37;
     paint.fillRect(0, y, 256, 1);
   }
 }
@@ -83,8 +84,8 @@ function teamStripes(paint, team) {
 
 function jacketPanels(paint, color) {
   paint.fillStyle = color; paint.fillRect(0, 27, 256, 69);
-  paint.fillStyle = '#00000035'; paint.fillRect(0, 96, 256, 5);
-  paint.fillStyle = '#ffffff52'; paint.fillRect(0, 33, 256, 2);
+  paint.fillStyle = paintColors.paletteNeutral_0_21; paint.fillRect(0, 96, 256, 5);
+  paint.fillStyle = paintColors.paletteNeutral_100_38; paint.fillRect(0, 33, 256, 2);
 }
 
 function shoulderScarf(paint, team) {
