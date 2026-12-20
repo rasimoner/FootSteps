@@ -4,6 +4,8 @@ import { paintColors } from '../../core/paint-colors.generated.js';
    "▶ İzle" on the staff's new-move note, and "İzle" itself (scenes/highlight-scene.js, loaded when first
    watched). The recipes are core's (core/highlights.js). */
 import MOVE_DATA from '../../data/moves.json';
+import { validStarRecording } from '../../core/match/star-recording-format.js';
+import { showRecordedHighlight } from './recorded-highlight.js';
 import { S } from '../../core/state.js';
 import { HIGHLIGHT_RULES, archiveView, stageKindFor } from '../../core/highlights.js';
 import { resolveClubIdentity } from '../../core/clubs/clubs.js';
@@ -26,8 +28,12 @@ export function highlightLine(h) {
   return `${h.season} • ${h.week}. hafta${match}`;
 }
 
+function highlightSourceLabel(h) {
+  return h.recording ? 'Gerçek maç kaydı · 2D' : ['skillMove', 'keeperSave'].includes(h.type) ? 'Eski sahne tarifi · canlandırma' : 'Hareket gösterimi';
+}
+
 export function highlightRow(h) {
-  return `<div class="card hlrow"><div class="row between"><div><small class=hltype>${HIGHLIGHT_TYPE_LABELS[h.type]}</small><h3>${escapeHTML(highlightMoveName(h.move))}</h3><small>${escapeHTML(h.playerName)} • ${escapeHTML(highlightLine(h))}</small></div><button class="goldbtn hlwatch" data-action="watchHighlight" data-id="${h.id}">▶ İzle</button></div></div>`;
+  return `<div class="card hlrow"><div class="row between"><div><small class=hltype>${HIGHLIGHT_TYPE_LABELS[h.type]} · ${highlightSourceLabel(h)}</small><h3>${escapeHTML(highlightMoveName(h.move))}</h3><small>${escapeHTML(h.playerName)} • ${escapeHTML(highlightLine(h))}</small></div><button class="goldbtn hlwatch" data-action="watchHighlight" data-id="${h.id}">▶ İzle</button></div></div>`;
 }
 
 // ---- the archive screen ----
@@ -75,7 +81,7 @@ export function profileHighlights(p) {
   const mine = archiveView(list(), { playerId: p.id });
   if (!mine.length) return `<div class="card hlprofile"><h3>Highlight'lar</h3><p class=muted>Henüz highlight yok.</p></div>`;
   const more = mine.length > PROFILE_SHOWS ? `<button class=ghost data-action="showHighlights" data-player="${p.id}">Tümü (${mine.length})</button>` : '';
-  return `<div class="card hlprofile"><h3>Highlight'lar</h3>${mine.slice(0, PROFILE_SHOWS).map(h => `<div class="row between hlmini"><div><b>${escapeHTML(highlightMoveName(h.move))}</b><br><small>${HIGHLIGHT_TYPE_LABELS[h.type]} • ${escapeHTML(highlightLine(h))}</small></div><button class=ghost data-action="watchHighlight" data-id="${h.id}">▶ İzle</button></div>`).join('')}${more}</div>`;
+  return `<div class="card hlprofile"><h3>Highlight'lar</h3>${mine.slice(0, PROFILE_SHOWS).map(h => `<div class="row between hlmini"><div><b>${escapeHTML(highlightMoveName(h.move))}</b><br><small>${HIGHLIGHT_TYPE_LABELS[h.type]} • ${highlightSourceLabel(h)} • ${escapeHTML(highlightLine(h))}</small></div><button class=ghost data-action="watchHighlight" data-id="${h.id}">▶ İzle</button></div>`).join('')}${more}</div>`;
 }
 
 // ---- the staff's note of a new move ----
@@ -99,6 +105,11 @@ export function watchOptions(h) {
 export function watchHighlight(id) {
   const h = list().find(x => x.id === id);
   if (!h) return Promise.resolve(null);
+  if (h.recording !== undefined) {
+    if (!validStarRecording(h.recording)) { alert('Bu maç kaydı okunamadı.'); return Promise.resolve(null); }
+    showRecordedHighlight(h, { move: highlightMoveName(h.move), line: highlightLine(h) });
+    return Promise.resolve(h);
+  }
   return (sceneModule ??= import('../../core/presentation/scenes/highlight-scene.js'))
     .then(m => m.playHighlightScene(watchOptions(h)))
     .then(r => { if (!r) alert('Bu cihazda 3D sahne açılamadı.'); return r; })

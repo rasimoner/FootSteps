@@ -1,4 +1,7 @@
 import { careerDriver } from '../match/team-control.js';
+import { runHooks } from '../hooks.js';
+import { save } from '../save.js';
+import { observeStarRecording, discardStarRecording } from '../match/star-recordings.js';
 import { M } from '../state.js';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -44,16 +47,25 @@ export function advanceExperimentalPlayback(seconds, options = {}) {
 
 export function advanceExperimentalSimulation(seconds, options = {}) {
   if (!experimentalCanAdvance()) return null;
-  return advanceSimulationPlayback(M.simulationPlayback, M.simulation, { seconds, speed: M.speed, drive: careerDriver(M),
+  const simulation = M.simulation;
+  if (M.skipExperimental) discardStarRecording(simulation);
+  const recordings = M.skipExperimental ? [] : observeStarRecording(simulation);
+  const observe = M.skipExperimental ? undefined : state => recordings.push(...observeStarRecording(state));
+  const view = advanceSimulationPlayback(M.simulationPlayback, simulation, { seconds, speed: M.speed, drive: careerDriver(M), observe,
     maxSteps: options.maxSteps ?? CAREER_SIM_DATA.playback.maxSteps, skip: M.skipExperimental === true });
+  return { ...view, recordings };
 }
 
 export function projectExperimentalPlayback(view) {
   if (!view) return 0;
+  const recorded = view.recordings?.map(keepRecordedStar).some(Boolean);
   synchronizeExperimentalMatch(view);
+  if (recorded) save({ automatic: true });
   releaseSkippedHalf();
   return view.steps;
 }
+
+function keepRecordedStar(recording) { return runHooks('recordedStarMoment', recording).some(Boolean); }
 
 export function synchronizeExperimentalMatch(input = {}) {
   let view = input.frame ? input : readSimulationPlayback(M.simulationPlayback);

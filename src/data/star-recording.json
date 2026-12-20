@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "coordinateScale": 100,
+  "coordinateLimit": 12000,
+  "maximumPlayers": 22,
+  "preTicks": 16,
+  "postTicks": 12,
+  "minimumFrames": 17,
+  "maximumFrames": 40,
+  "maximumPending": 8,
+  "maximumClipCharacters": 20000,
+  "maximumClips": 20,
+  "maximumTotalCharacters": 240000
+}

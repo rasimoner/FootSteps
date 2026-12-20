@@ -6,6 +6,8 @@ import { S, M } from '../../core/state.js';
 import { onHook } from '../../core/hooks.js';
 import { pushInbox } from '../../core/inbox.js';
 import { addHighlight, isKeeperSave } from '../../core/highlights.js';
+import { starRecordingEventKind, starRecordingPlayer } from '../../core/match/star-recordings.js';
+import { validStarRecording } from '../../core/match/star-recording-format.js';
 import { SKILL_NAMES } from '../../core/players/move-names.js';
 import { ensureHighlights, starShowRating } from './star-transfer.js';
 
@@ -22,6 +24,24 @@ export function recordStarMoment({ move, playerId, seed, minute }) {
   if (!p) return null;
   const type = isKeeperSave(move) ? 'keeperSave' : 'skillMove';
   return addHighlight(ensureHighlights(), { type, ...playerPart(p), move, ...when(), opponent: opponentName(), minute, seed: seed ?? NO_EVENT });
+}
+
+// A recording is always a completed, actual V2 frame clip, not a stage recipe.
+export function recordCareerStarRecording(recording) {
+  if (!M?.experimental || !validStarRecording(recording)) return null;
+  const event = recording.event, source = M.simulation.events[event.index];
+  if (!source || !matchesRecordedEvent(source, event)) return null;
+  const player = S?.players.find(candidate => candidate.id === event.playerId);
+  if (!player || M.simulationTeams[player.id] !== 'user') return null;
+  const move = event.kind, type = isKeeperSave(move) ? 'keeperSave' : 'skillMove';
+  return addHighlight(ensureHighlights(), { type, ...playerPart(player), move, ...when(), opponent: opponentName(),
+    minute: Math.floor(event.matchTime / 60), seed: event.index, recording });
+}
+
+function matchesRecordedEvent(source, event) {
+  return starRecordingPlayer(source) === event.playerId && source.time === event.time && source.tick === event.tick
+    && source.matchTime === event.matchTime && starRecordingEventKind(M.simulation, event.index) === event.kind
+    && (!source.teamId || source.teamId === event.teamId);
 }
 
 // the moves he has just learnt; returns the first one the archive keeps (or null)
@@ -43,5 +63,6 @@ export function announceNewMoves(p, moves) {
 
 export function installHighlightRecorder() {
   onHook('starMoment', recordStarMoment);
+  onHook('recordedStarMoment', recordCareerStarRecording);
   onHook('movesLearned', recordNewMoves);
 }

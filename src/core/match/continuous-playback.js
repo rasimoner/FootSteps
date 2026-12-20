@@ -37,7 +37,7 @@ function simulationPlaybackSeconds(playback, simulation, input) {
   return integrateSimulationViewRate(playback, { seconds: input.seconds, targetRate: input.tempo.rate * input.speed });
 }
 
-function advanceVisibleSimulation(playback, simulation, { maxSteps, drive }) {
+function advanceVisibleSimulation(playback, simulation, { maxSteps, drive, observe }) {
   const stepSeconds = MATCH_SIM_DATA.clock.stepSeconds, half = simulation.match.half;
   let steps = 0;
   while (playback.accumulatorSeconds + CAREER_SIM_DATA.epsilon >= stepSeconds && steps < maxSteps && !simulation.paused && simulation.match.phase !== 'ended') {
@@ -48,6 +48,7 @@ function advanceVisibleSimulation(playback, simulation, { maxSteps, drive }) {
     if (tick === simulation.tick) { settleWaitingFrame(playback, simulation.tick); break; }
     playback.accumulatorSeconds = Math.max(0, playback.accumulatorSeconds - stepSeconds);
     collectContinuousViewEvents(playback, simulation);
+    observe?.(simulation);
     steps++;
     if (simulation.match.half !== half) break;
   }

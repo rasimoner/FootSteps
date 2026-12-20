@@ -187,3 +187,17 @@ Bu teslimde şema 10 son formattır. Servis (8), carry.skill (9) ve özel pas du
 Kayıt şeması değişmedi. Kumanda seçimi, dokunuşlar ve bekleyen komutlar kayıt dışında tutulur. Yeniden açılan maç kayıtlı konum ve zamanda Menajer biçiminde devam eder.
 
 **10 → 11:** Devam eden V2 kariyer maçında önceden seçilmiş hücum yaklaşımı eksikse takım taktiğine aktarılır. Ham ve sıkıştırılmış kayıtlar korunur; saat, skor, top, oyuncu konumları ve RNG değişmez. Yeni bir yaklaşım etkinleştiğinde yalnız türetilmiş pas tarama önbelleği geçersiz kılınır. Oyuncunun isteğe bağlı `coachResponse` alanı tepki adımı farkı ve bitiş maç saniyesini saklar. Alan olmayan eski kayıt tarafsız tepkiyle devam eder; moral cevabı yüklemede yeniden uygulanmaz.
+
+## Biçim 12: gerçek V2 yıldız anı kaydı (11 → 12)
+
+Eski highlight tarifleri, transfer sahneleri ve antrenmanda öğrenilen hareketlerin
+canlandırmaları aynen kalır; geçmiş maç tarifleri gerçek kayıtmış gibi gösterilmez.
+Yeni V2 maçlarında tamamlanmış bir özel hareket veya gerçek kaleci kurtarışının
+öncesi ve sonrasındaki motor kareleri kısa bir `recording` nesnesinde saklanabilir.
+
+* `version:1`, `event:{index,kind,playerId,teamId,tick,time,matchTime}`: kaynak olay günlüğündeki sıra, gerçek temas/hareket zamanı ve kariyer maç dakikası.
+* `roster:[[id,teamId,number],…]`: olay sırasındaki saha kadrosu. Oyuncu daha sonra transfer olsa da değişmez.
+* `frames:[[tick,ballX,ballY,ballHeight,p0x,p0y,…],…]`: 10 Hz motor kareleri, santimetreye yuvarlanmış konumlar ve top yüksekliği. Her karenin oyuncu sırası aynı `roster` ile eşleşir. Olaydan 16 adım önce ve 12 adım sonra; kesintisiz 29 kare.
+* Kayıt kapısı: kullanıcı takımından tamamlanmış isimli hareket, özel pas/şut/kontrol veya gerçek hedefe giden şutta yıldız/penaltı kurtarışı. Gözlem amaçlı genel çalım etiketleri kaydedilmez. Kamera, kontrol modu ve 2D/3D seçimi çekirdeğin gözlenmesini değiştirmez. Atlanan maç, eksik ön/son kare, yarı/kadro değişimi veya ara yükleme olduğunda eksik klip üretilmez.
+* `data/star-recording.json`: en çok 20 gerçek klip, ayrıca 240.000 JSON karakteri toplam bütçe; oyuncu başına 10 an kuralı devam eder. Eski tarifler toplam klip kotası nedeniyle silinmez. Yeni olayların eklenmesinde eski gerçek klipler elenir; geçersiz/ileriki biçimdeki klip eski tarif olarak açılmaz. Aktif tampon geçicidir, tamamlanmış klip kariyer kaydını izler.
+* Arşiv izleyicisi gerçek koordinatların 2D tekrarını, saniye seçimini ve top yüksekliğini gösterir. Bu biçim kemik/rig animasyonu kaydetmez; 3D koreografi veya video değildir. Canlı otomatik 3D tekrar tamponu değişmedi.
