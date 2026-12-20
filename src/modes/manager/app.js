@@ -56,7 +56,7 @@ export const $=q=>document.querySelector(q), money=n=>"₺"+(n/1e6).toFixed(1)+"
 function renderActiveMatch(root){
  ensureMatchState();ensureLiveState();
  if(!M.experimental&&presentation.live3d&&!presentation.live3d.enabled){presentation.live3d.enable();presentation.live3d.setTempo(1);}
- root.innerHTML=matchUI();save(M.experimental?{automatic:true}:undefined);
+ root.innerHTML=matchUI();runHooks('screenDrawn');save(M.experimental?{automatic:true}:undefined);
  if(M.experimental)presentation.simulation3d?.mount();else presentation.career3d?.mount();
  ensureLiveLoop();paintLivePitch();
 }
@@ -582,7 +582,7 @@ export function halfTimeUI(){
  const tired=S.players.filter(p=>M.active.includes(p.id)).sort((a,b)=>a.fitness-b.fitness).slice(0,3);
  const choices=[['stats','İstatistik'],['analysis','Analiz'],['players','Oyuncular'],['tactics','Taktik']];M.halfTab??='analysis';
  const body=M.halfTab==='stats'?matchStatsUI():M.halfTab==='players'?`<div class=card>${tired.map(p=>`<p>${escapeHTML(p.name)} • Fitness %${Math.round(p.fitness)} • Puan ${finite(M.playerStats[p.id]?.rating,6.5).toFixed(1)}</p>`).join('')}<button data-action="subUI">🔄 Değişiklik</button></div>`:M.halfTab==='tactics'?`<div class=card>${tacticsControls()}</div>`:`<div class=card><h3>Yardımcı Antrenör</h3><p>${escapeHTML(halfTimeAdvice())}</p><p>Şut ${M.shots[userSide()]}–${M.shots[1-userSide()]} • xG ${M.stats.xg[userSide()].toFixed(2)}–${M.stats.xg[1-userSide()].toFixed(2)}</p></div>`;
- return `<div class="halftime"><h2>DEVRE ARASI</h2><p>${escapeHTML(M.home)} <b>${M.hg}–${M.ag}</b> ${escapeHTML(M.away)}</p><div class=half-tabs>${choices.map(([key,label])=>`<button class="${M.halfTab===key?'active':'secondary'}" data-action="halfTab" data-key="${key}">${label}</button>`).join('')}</div>${body}<div class="card half-talk"><h3>Soyunma Odası</h3><button data-action="teamTalk" data-tone="belief">Takımı öv</button><button data-action="teamTalk" data-tone="demand">Daha fazlasını iste</button><button data-action="teamTalk" data-tone="calm">Sakinleştir</button><button data-action="teamTalk" data-tone="angry">Sert konuş</button></div><button class=secondary data-action="subUI">🔄 Oyuncu Değişikliği</button></div>`;
+ return `<div class="halftime"><h2>DEVRE ARASI</h2><p>${escapeHTML(M.home)} <b>${M.hg}–${M.ag}</b> ${escapeHTML(M.away)}</p><div class=half-tabs>${choices.map(([key,label])=>`<button class="${M.halfTab===key?'active':'secondary'}" data-action="halfTab" data-key="${key}">${label}</button>`).join('')}</div><div class=halftime-content>${body}</div><div class="card half-talk"><h3>Soyunma Odası</h3><button data-action="teamTalk" data-tone="belief">Takımı öv</button><button data-action="teamTalk" data-tone="demand">Daha fazlasını iste</button><button data-action="teamTalk" data-tone="calm">Sakinleştir</button><button data-action="teamTalk" data-tone="angry">Sert konuş</button></div><button class=secondary data-action="subUI">🔄 Oyuncu Değişikliği</button></div>`;
 }
 function enableLegacyView(){
  presentation.live3d?.enable();
@@ -671,8 +671,9 @@ export function doSub(id, approvedOutId){
  if(!incoming||M.active.includes(id)||M.out.includes(id)||M.sentOff.includes(id)||['Kirada','Transfer oldu'].includes(incoming.status)||incoming.injury>0)return false;
  const role=M.matchRoles[out.id],pen=positionPenalty(incoming,role);
  if (pen < 1 && approvedOutId !== out.id) {
+  const message = `${incoming.name} (${incoming.pos}), ${role} rolüne tam uyumlu değil. Tahmini performans etkisi -%${Math.round((1-pen)*100)}.`;
   return confirmGameDialog({
-   title: 'Pozisyon uyumu', message: `${incoming.name} (${incoming.pos}), ${role} rolüne tam uyumlu değil. Tahmini performans etkisi -%${Math.round((1-pen)*100)}.`, action: 'Yine de oynat',
+   title: 'Pozisyon uyumu', message, action: 'Yine de oynat', fallbackMessage: `${message} YİNE DE OYNAT?`,
   }, () => doSub(id, out.id));
  }
  if(M.experimental)return doExperimentalSubstitution(out.id,id);

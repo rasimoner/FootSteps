@@ -2,6 +2,8 @@
   --glass-surface: var(--glass-career-surface);
   --glass-solid: var(--career-surface-raised);
   --glass-edge: var(--glass-career-edge);
+  --glass-lens-highlight: var(--glass-career-highlight);
+  --glass-lens-depth: var(--glass-career-depth);
   --glass-easing: cubic-bezier(.22,.78,.26,1);
 }
 
@@ -9,12 +11,14 @@
   --glass-surface: var(--glass-match-surface);
   --glass-solid: var(--glass-match-solid);
   --glass-edge: var(--glass-match-edge);
+  --glass-lens-highlight: var(--glass-match-highlight);
+  --glass-lens-depth: var(--glass-match-depth);
 }
 
 .career-theme :is(.hisarhead, .decisiontray, .updatenotice),
 .career-theme .bottomnav,
 .game-glass-dialog,
-.in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead) {
+.in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead, .matchtabs) {
   background: var(--glass-solid);
   border-color: var(--glass-edge);
   box-shadow: inset 0 1px var(--glass-rim), 0 8px 22px var(--glass-shadow);
@@ -24,7 +28,7 @@
   .career-theme :is(.hisarhead, .decisiontray, .updatenotice),
   .career-theme .bottomnav,
   .game-glass-dialog,
-  .in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead) {
+  .in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead, .matchtabs) {
     background: var(--glass-surface);
     -webkit-backdrop-filter: blur(15px) saturate(145%);
     backdrop-filter: blur(15px) saturate(145%);
@@ -63,14 +67,14 @@
   left: 0;
   width: var(--glass-lens-width, 0px);
   transform: translateX(var(--glass-lens-offset, 0px)) scale(var(--glass-lens-scale, 1));
-  background: linear-gradient(155deg, var(--glass-career-highlight), var(--glass-career-depth));
+  background: linear-gradient(155deg, var(--glass-lens-highlight), var(--glass-lens-depth));
   border: 1px solid var(--glass-edge);
   border-radius: 20px;
   box-shadow: inset 0 1px var(--glass-rim);
   transition: transform 260ms var(--glass-easing), width 220ms var(--glass-easing);
 }
 
-.bottomnav[data-glass-press] .glass-nav-lens {
+[data-glass-ready][data-glass-press] .glass-nav-lens {
   --glass-lens-scale: 1.12;
   transition: transform 90ms ease-out;
 }
@@ -100,15 +104,86 @@
 
 @media (prefers-reduced-motion: reduce) {
   :is(.game-glass-dialog, .sim-pause-menu)[open] { animation: none; }
-  .glass-nav-lens, .bottomnav[data-glass-press] .glass-nav-lens { transition: none; --glass-lens-scale: 1; }
+  .glass-nav-lens, [data-glass-ready][data-glass-press] .glass-nav-lens { transition: none; --glass-lens-scale: 1; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .career-theme :is(.hisarhead, .decisiontray, .updatenotice, .bottomnav),
   .game-glass-dialog,
-  .in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead) {
+  .in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead, .matchtabs) {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Keep the match's controls on the same glass surface, outside the pitch. */
+.in-match :is(.matchtabs, .half-tabs, .speed-options, .field-view-options)[data-glass-ready] {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.in-match .matchtabs[data-glass-ready] {
+  padding-inline: 4px;
+  gap: 2px;
+}
+
+.in-match .matchscreen .match-playback-options { gap: 6px; }
+
+.in-match .matchscreen .match-playback-options :is(.speed-options, .field-view-options)[data-glass-ready] {
+  padding: 2px;
+  margin: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 15px;
+  background: var(--glass-match-control);
+}
+
+.in-match .matchscreen .match-playback-options .field-view-options[data-glass-ready]::before { content: none; }
+
+.in-match [data-glass-ready] .glass-nav-lens {
+  top: 3px;
+  bottom: 3px;
+  height: auto;
+  padding: 0;
+  border-radius: 12px;
+}
+
+.in-match .matchscreen :is(.matchtabs, .half-tabs, .speed-options, .field-view-options)[data-glass-ready] button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--brand-ivory);
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.in-match .matchscreen .matchtabs[data-glass-ready] button:is([aria-selected="true"], [data-glass-hover]) {
+  border-bottom-color: transparent;
+  color: var(--brand-ivory) !important;
+}
+
+.in-match .matchcontrols > button,
+.in-match .liveactions button {
+  background: var(--glass-match-control);
+  border: 1px solid var(--glass-edge);
+  border-radius: 13px;
+  color: var(--brand-ivory);
+  box-shadow: inset 0 1px var(--glass-rim);
+  transition: transform 150ms var(--glass-easing);
+}
+
+.in-match .matchcontrols > button:not(.secondary) {
+  background: linear-gradient(150deg, var(--glass-match-cta), var(--glass-match-cta-depth));
+}
+
+.in-match :is(.matchcontrols > button, .liveactions button):active:not(:disabled) { transform: scale(1.035); }
+
+@media (prefers-reduced-motion: reduce) {
+  .in-match :is(.matchcontrols > button, .liveactions button) { transition: none; }
+  .in-match :is(.matchcontrols > button, .liveactions button):active:not(:disabled) { transform: none; }
 }

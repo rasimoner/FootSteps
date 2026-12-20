@@ -35,9 +35,9 @@ function presentDialog(dialog, onClose) {
   dialog.showModal();
 }
 
-export function confirmGameDialog({ title, message, action = 'Onayla' }, onAccept, onCancel = () => false) {
+export function confirmGameDialog({ title, message, action = 'Onayla', fallbackMessage = message }, onAccept, onCancel = () => false) {
   const dialog = makeDialog({ title, message, action });
-  if (!dialog) return confirm(message) ? onAccept() : onCancel();
+  if (!dialog) return confirm(fallbackMessage) ? onAccept() : onCancel();
   presentDialog(dialog, accepted => accepted ? onAccept() : onCancel());
 }
 

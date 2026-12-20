@@ -363,5 +363,5 @@ Kulüp ve forma renkleri, model malzemeleri, fotoğraflar ve bağımsız görsel
 ### Cam arayüz
 
 - `src/ui/glass-interface.css` ortak cam yüzeyleri, açılış hareketini ve azaltılmış hareket/saydamlık seçeneklerini tanımlar. Renkler `src/ui/color.css` içindedir: kariyer mor, maç arayüzü yeşil kalır.
-- `src/ui/glass-navigation.js` kariyer alt menüsünün kapsülünü ve dokunma hareketini yönetir. Sekme sadece bırakınca değişir; iptal hareketi seçimi değiştirmez. Aynı sekmeye tekrar dokunma ve klavye davranışları mevcut navigasyon üzerinden işler.
+- `src/ui/glass-navigation.js` kariyer alt menüsünde, maç ve devre arası sekmelerinde, hız ve 2D/3D gruplarında aynı kapsülü ve dokunma hareketini yönetir. Maç sekmelerinde yalnızca seçilen panel hafifçe belirir; kumandalara ve maç durumuna dokunulmaz. Sekme sadece bırakınca değişir; iptal hareketi seçimi değiştirmez. Aynı sekmeye tekrar dokunma ve klavye davranışları mevcut navigasyon üzerinden işler.
 - `src/ui/game-dialog.js` bildirim, onay ve güvenli geri dönüşü yönetir. Maçın duraklatma ve taktik ekranları aynı görünümü kullanır, saha ve oyuncu kumandaları cam filtresinin dışındadır.

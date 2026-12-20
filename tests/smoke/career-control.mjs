@@ -32,6 +32,56 @@ async function touchControls() {
   await touch('touchEnd',[]);
 }
 
+const matchTabs = page.locator('.matchtabs');
+const selectedMatchTab = key => matchTabs.locator(`[data-key="${key}"][aria-selected=true]`);
+
+async function checkMatchTabDrag() {
+  await matchTabs.locator('.glass-nav-lens').waitFor({ timeout: 5000 });
+  const touchClient = await context.newCDPSession(page);
+  const touch = (type, touchPoints) => touchClient.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const detailBox = await matchTabs.getByRole('tab', { name: 'Detaylar' }).boundingBox();
+  const pitchBox = await matchTabs.getByRole('tab', { name: 'Saha' }).boundingBox();
+  const center = box => ({ id: 1, x: box.x + box.width / 2, y: box.y + box.height / 2 });
+
+  await touch('touchStart', [center(pitchBox)]);
+  await touch('touchMove', [center(detailBox)]);
+  assert.ok(await selectedMatchTab('pitch').count(), 'selection waits for pointer release');
+  await matchTabs.locator('[data-key=details][data-glass-hover]').waitFor({ timeout: 3000 });
+  await touch('touchCancel', []);
+  assert.ok(await selectedMatchTab('pitch').count(), 'cancel keeps selection');
+  await touch('touchStart', [center(pitchBox)]);
+  await touch('touchMove', [center(detailBox)]);
+  await touch('touchEnd', []);
+  await selectedMatchTab('details').waitFor();
+}
+
+async function checkMatchTabContent() {
+  await matchTabs.getByRole('tab', { name: 'İstatistik' }).press('Enter');
+  await selectedMatchTab('stats').waitFor();
+  await page.getByRole('heading', { name: 'Maç İstatistikleri' }).waitFor();
+
+  await matchTabs.getByRole('tab', { name: 'Taktik' }).tap();
+  await selectedMatchTab('tactics').waitFor();
+  await page.getByRole('heading', { name: 'Maç İçi Taktik' }).waitFor();
+  await matchTabs.getByRole('tab', { name: 'Saha' }).tap();
+  await selectedMatchTab('pitch').waitFor();
+}
+
+async function checkMatchPlayback() {
+  const speeds = page.getByRole('group', { name: 'Maç hızı' });
+  const views = page.getByRole('group', { name: 'Saha görünümü' });
+  await speeds.locator('.glass-nav-lens').waitFor();
+  await views.locator('.glass-nav-lens').waitFor();
+  for (const speed of ['0.5×', '2×', '1×']) {
+    await speeds.getByRole('button', { name: speed, exact: true }).tap();
+    await speeds.getByRole('button', { name: speed, exact: true, pressed: true }).waitFor();
+  }
+  await views.getByRole('button', { name: '2D', exact: true }).tap();
+  await page.waitForSelector('[data-sim-pitch]');
+  await views.getByRole('button', { name: '3D', exact: true }).tap();
+  await page.waitForSelector('[data-sim-scene][data-sim-players="22"]');
+}
+
 try {
   await page.goto(server.url);
   await page.getByRole('button',{name:'▶ Maçı başlat'}).tap({timeout:7000});
@@ -79,6 +129,17 @@ try {
   assert.equal(await read('mode'),'manager');
   await scene.locator('[data-scene-flat]').tap();
   await page.waitForSelector('[data-sim-pitch]');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await matchTabs.getByRole('tab', { name: 'Taktik' }).tap();
+  await selectedMatchTab('tactics').waitFor();
+  await matchTabs.getByRole('tab', { name: 'Saha' }).tap();
+  await selectedMatchTab('pitch').waitFor();
+  await checkMatchTabDrag();
+  await checkMatchTabContent();
+  await checkMatchPlayback();
+  await page.waitForFunction(() => [...document.querySelectorAll('.matchscreen .glass-nav-lens')]
+    .every(lens => lens.getBoundingClientRect().width > 30));
+  if (process.env.MATCH_GLASS_SHOT) await page.screenshot({ path: process.env.MATCH_GLASS_SHOT });
   assert.deepEqual(errors,[]);
   console.log('ok   844x390 saved career, away XI, TV, live and paused modes, joystick + sprint, 2D');
 } finally {

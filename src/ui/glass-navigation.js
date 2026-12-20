@@ -1,4 +1,10 @@
-const selector = '.bottomnav';
+const tabGroups = [
+  { selector: '.bottomnav', key: 'tab', selected: '.active', content: '#app' },
+  { selector: '.matchtabs', key: 'key', selected: '[aria-selected="true"]', content: '#match-panel' },
+  { selector: '.half-tabs', key: 'key', selected: '.active', content: '.halftime-content' },
+  { selector: '.match-playback-options .speed-options', key: 'value', selected: '[aria-pressed="true"]' },
+  { selector: '.match-playback-options .field-view-options', key: 'view', selected: '[aria-pressed="true"]' },
+];
 
 function center(rect) { return rect.left + rect.width / 2; }
 
@@ -43,7 +49,8 @@ function dockDrag(dock, buttons, selected) {
   }
 
   dock.addEventListener('pointerdown', event => {
-    if (gesture || event.button !== 0 || !event.target.closest('button[data-tab]')) return;
+    const button = event.target.closest('button');
+    if (gesture !== null || event.button !== 0 || !buttons.includes(button) || button.disabled) return;
     gesture = event.pointerId;
     dock.setPointerCapture(gesture);
     dock.dataset.glassPress = '';
@@ -65,36 +72,44 @@ function dockDrag(dock, buttons, selected) {
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) dock.addEventListener(name, finish);
 }
 
-export function createGlassNavigation() {
+function animateContent(selector) {
+  if (!selector || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelector(selector)?.animate?.([{ opacity: 0.9 }, { opacity: 1 }], { duration: 170 });
+}
+
+function glassTabGroup(config) {
   let dock;
   let lastTab;
+  let selected;
   function measure() {
-    if (!dock?.isConnected || dock.hasAttribute('data-glass-press')) return;
-    const button = dock.querySelector('button.active');
-    if (button) positionLens(dock, button);
+    if (dock?.isConnected && selected && !dock.hasAttribute('data-glass-press')) positionLens(dock, selected);
   }
 
   function synchronize() {
-    const next = document.querySelector(selector);
+    const next = document.querySelector(config.selector);
     if (next === dock) return;
     dock = next;
     if (!dock) { lastTab = null; return; }
-    const buttons = Array.from(dock.querySelectorAll('button[data-tab]'));
-    const selected = buttons.find(button => button.classList.contains('active'));
+    const buttons = Array.from(dock.querySelectorAll(`button[data-${config.key}]`));
+    selected = buttons.find(button => button.matches(config.selected));
     if (!selected) return;
-    const previous = buttons.find(button => button.dataset.tab === lastTab) ?? selected;
-    newLens(dock);
-    positionLens(dock, previous);
+    const previous = buttons.find(button => button.dataset[config.key] === lastTab) ?? selected;
     dock.dataset.glassReady = '';
+    positionLens(dock, previous);
+    newLens(dock);
     dockDrag(dock, buttons, selected);
-    if (previous !== selected) {
-      const content = document.querySelector('#app');
-      content.animate?.([{ opacity: 0.88 }, { opacity: 1 }],
-        { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 170 });
-    }
-    lastTab = selected.dataset.tab;
-    window.requestAnimationFrame(measure);
+    if (previous !== selected) animateContent(config.content);
+    lastTab = selected.dataset[config.key];
+    if (previous !== selected) requestAnimationFrame(() => requestAnimationFrame(measure));
   }
 
   return { measure, synchronize };
+}
+
+export function createGlassNavigation() {
+  const groups = tabGroups.map(glassTabGroup);
+  return {
+    measure: () => groups.forEach(group => group.measure()),
+    synchronize: () => groups.forEach(group => group.synchronize()),
+  };
 }
