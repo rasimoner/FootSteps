@@ -33,16 +33,20 @@ async function verifyControlSeparation(page) {
  assert.ok(camera.y+camera.height<=controls.y,'camera buttons must not intercept playback controls');
 }
 
-// Software WebGL on a shared runner needs about 30 s for the chip scenario, so the default 30 s wait is a coin toss.
+// Wait for live controls after an automatic replay rather than pausing through the replay overlay.
 async function advanceAndPause(page,request) {
  await page.locator('[data-scene-pause]').click();
  await page.waitForFunction(target=>{
   const scene=document.querySelector('[data-sim-scene]');
-  const reached=['freeKick','panenka'].includes(target.kind)?document.querySelector('.sim-scene-caption')?.textContent==='Şut':Number(scene?.dataset.simTick)>=target.tick;
-  if(!reached)return false;
-  document.querySelector('[data-scene-pause]').click();return true;
+  const pause=scene.querySelector('[data-scene-pause]:not(:disabled)');
+  const menu=scene.querySelector('[data-scene-pause-menu]');
+  const reached=['freeKick','panenka'].includes(target.kind)?scene.querySelector('.sim-scene-caption').textContent==='Şut':Number(scene.dataset.simTick)>=target.tick;
+  if(!menu.open && reached && scene.dataset.simReplaying!=='true' && pause?.textContent==='Duraklat')pause.click();
+  return menu.open;
  },request,{timeout:90000});
- await page.locator('[data-pause-look]').click();
+ const menu=page.locator('[data-scene-pause-menu][open]');
+ await menu.locator('[data-pause-look]').click();
+ assert.equal(await page.locator('[data-scene-pause]').textContent(),'Devam et');
 }
 
 async function verifyReplay(page) {
