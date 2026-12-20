@@ -71,6 +71,19 @@
     "volleyMinimumHeight": 0.4,
     "volleyMaximumHeight": 0.95,
     "volleyTechnique": 80,
+    "bicycle": {
+      "minimumLeadSeconds": 0.30,
+      "maximumLeadSeconds": 0.55,
+      "contactToleranceSeconds": 0.11,
+      "recoverySeconds": 1.4,
+      "minimumHeight": 1.45,
+      "minimumBackwardAlignment": 0.75,
+      "maximumLateralMetres": 0.22,
+      "minimumOpponentDistance": 2.2,
+      "maximumPlayerSpeed": 0.65,
+      "maximumShotDistance": 15,
+      "powerFactor": 0.75
+    },
     "maximumShotDistance": 18,
     "maximumTurn": 0.3,
     "powerFactors": {

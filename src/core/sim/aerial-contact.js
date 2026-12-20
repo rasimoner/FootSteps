@@ -1,5 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
+import { recoverBicyclePlayer } from './bicycle.js';
 import { chooseSimulationAerial } from './aerial-choice.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { releaseSimulationShot } from './shot-execution.js';
@@ -11,7 +12,7 @@ import { drawSimulationRandom } from './simulation-runtime.js';
 export function redirectSimulationAerial(simulation, player, { touching, time }) {
   if (!simulation.clock.pauseHalfPreparation || !simulation.ball.flight?.cross || player.slot === 'GK') return false;
   Object.assign(simulation.ball, touching);
-  const choice = chooseSimulationAerial(simulation, player, touching);
+  const choice = chooseSimulationAerial(simulation, player, { touching, time });
   if (!choice) return false;
   settleSimulationPass(simulation, { position: touching.position, controlled: true, playerId: player.id, teamId: player.teamId, time });
   const index = emitSimulationEvent(simulation, { type: 'aerialContact', time, kind: choice.kind, result: choice.result,
@@ -20,8 +21,13 @@ export function redirectSimulationAerial(simulation, player, { touching, time })
   else if (choice.result === 'pass') releaseHeadPass(simulation, player, { ...choice.option, startHeight: touching.height, contactTime: time, style: choice.kind });
   else releaseAerialClearance(simulation, player, { touching, time });
   simulation.events[index].toPos = { ...simulation.ball.position };
-  Object.assign(simulation.ball, predictSimulationBall(simulation.ball, Math.max(0, simulation.time - time)));
+  completeAerialContact(simulation, player, { kind: choice.kind, time });
   return true;
+}
+
+function completeAerialContact(simulation, player, { kind, time }) {
+  Object.assign(simulation.ball, predictSimulationBall(simulation.ball, Math.max(0, simulation.time - time)));
+  if (kind === 'bicycle') recoverBicyclePlayer(simulation, player, time);
 }
 
 function releaseHeadPass(simulation, player, option) {

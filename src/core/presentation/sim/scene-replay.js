@@ -196,7 +196,7 @@ function automaticStar(event) {
 }
 
 function replayKind(event) {
-  if (event.type === 'shot' && ['chip', 'panenka'].includes(event.style)) return event.style;
+  if (event.type === 'shot' && ['chip', 'panenka', 'bicycle'].includes(event.style)) return event.style;
   const skill = recordedStarKind(event);
   if (skill) return skill;
   if (event.type === 'save' && event.success) return 'starsave';

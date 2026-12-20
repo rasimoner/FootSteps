@@ -4,7 +4,11 @@ const EVENT_LABELS = { goal: 'GOOOL!', save: 'Kurtarış', shot: 'Şut', tackle:
 export function simulationSceneCaption(frame) {
   const event = frame.contacts.findLast(contact => contact.time <= frame.physicsTime && (EVENT_LABELS[contact.type] || contact.type === 'skill' || isManualShoulder(contact)));
   if (event?.type === 'goal' && frame.phase != null && frame.phase !== 'goal') return { text: '' };
-  return { event, text: sceneEventLabel(event) };
+  return { event, text: specialShotLabel(event) ?? sceneEventLabel(event) };
+}
+
+function specialShotLabel(event) {
+  return event?.type === 'shot' && event.style === 'bicycle' ? 'Röveşata' : null;
 }
 
 function sceneEventLabel(event) {

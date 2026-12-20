@@ -1,3 +1,4 @@
+import RESTART_DATA from '../../data/match-sim-restarts.json';
 import SIM_VIEW_DATA from '../../data/match-sim-view.json';
 
 const cameraHistory = new WeakMap();
@@ -30,7 +31,7 @@ function updateCameraHistory(simulation) {
 }
 
 function retainImportantContact(history, event) {
-  if (['goal', 'keeperClaim'].includes(event.type)) history.retained.add(history.cursor);
+  if (['goal', 'keeperClaim', 'bicyclePreparation'].includes(event.type) || event.kind === 'bicycle') history.retained.add(history.cursor);
 }
 
 function trimPresentationHistory(simulation, history) {
@@ -72,6 +73,7 @@ function duelPresentation(event) {
 }
 
 function contactHistorySeconds(event) {
+  if (event.type === 'bicyclePreparation') return RESTART_DATA.aerial.bicycle.maximumLeadSeconds + RESTART_DATA.aerial.bicycle.recoverySeconds;
   if (event.type === 'goal') return SIM_VIEW_DATA.atmosphere.goalSeconds;
   if (event.type === 'offside') return SIM_VIEW_DATA.offside.seconds;
   return event.type === 'keeperClaim' ? SIM_VIEW_DATA.pose.handHistorySeconds : SIM_VIEW_DATA.contacts.seconds;

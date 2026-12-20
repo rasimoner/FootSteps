@@ -7,6 +7,7 @@ import { poseStandingPokeFeet } from './scene-standing-poke.js';
 import { observedOpenPlayStrike, poseOpenPlayStrike } from './scene-strike.js';
 
 export function poseSimulationContactFoot(runtime, actor, context) {
+  if (actor.sceneBicycle) { actor.scenePlants = {}; return; }
   const contact = freeKickStrike(actor, context);
   if (contact) return poseFreeKickContact(runtime, actor, { contact, time: context.frame.physicsTime });
   plantSimulationFeet(runtime, actor, context.seconds);

@@ -25,6 +25,7 @@ import { prepareSimulationOwner, finishSimulationOwnerStep } from './owner-decis
 import { advanceSimulationFreeBall, recordSimulationPossessionTime } from './ball-step.js';
 import { simulationOffsideInterference } from './offside.js';
 import { clearSimulationShotLane } from './shot-spacing.js';
+import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function stepSimulation(simulation, replayBall, control) {
@@ -54,6 +55,7 @@ function prepareBallMovement(simulation, owned, control) {
   if (!sharedRules) prepareSimulationShoulders(simulation);
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
+  prepareSimulationBicycle(simulation, control);
   if (!owned) {
     captureSimulationPlayerPositions(simulation);
     return clearSimulationShotLane(simulation, control);
