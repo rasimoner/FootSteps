@@ -112,9 +112,10 @@ async function rainbow(page) {
   await page.keyboard.press('x');
   await page.clock.fastForward(110);
   const sim = await checkpoint(page);
-  assert.equal(sim.ball.carry.skill.kind,'sombrero');
+  assert.equal(sim.ball.carry.skill.kind,'rainbow');
   assert.equal(sim.teams[0].players.find(p=>p.id===sim.ball.carry.playerId).gait,'walk');
-  assert.equal(sim.events.filter(event=>event.type==='skill').length,1);
+  assert.equal(sim.ball.carry.skill.phase,1,'the first roll has happened; the rear heel flick is still pending');
+  assert.equal(sim.events.filter(event=>event.type==='skill' && event.kind==='rainbow').length,0);
 }
 
 const scene = '[data-sim-scene]';

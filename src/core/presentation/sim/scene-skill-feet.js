@@ -6,6 +6,7 @@ import { cruyffFeet, rouletteFeet } from '../match3d/newview/beats/turns.js';
 import { simulationNutmegFeet } from '../../sim/nutmeg-geometry.js';
 import { nutmegFeet } from '../match3d/newview/beats/through-the-legs.js';
 import { sombreroFeet } from '../match3d/newview/beats/over-the-top.js';
+import { usesMultiAirPose, multiAirSkillFeet, heelToeTarget } from './scene-multi-air-feet.js';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 
 const paths = { stepover: stepoverFeet, elastico: elasticoFeet, cruyff: cruyffFeet };
@@ -42,6 +43,7 @@ function createSkillFeet(runtime, actor, skill) {
 }
 
 function skillFeetFor(context, actor, { skill, m }) {
+  if (usesMultiAirPose(skill.kind)) return multiAirSkillFeet(context, actor, { skill, m });
   if (skill.kind === 'croqueta') return croquetaFeet(context, actor, m);
   if (skill.kind === 'roulette') return rouletteFeet(context, actor, m);
   if (skill.kind === 'nutmeg') return nutmegFeet(context, { ...m, tc: SKILL_DATA.ground.nutmeg.contacts[0].at });
@@ -55,7 +57,9 @@ export function poseSimulationSkillContact(runtime, actor, { sample, frame }) {
   const { skill, elapsed } = contact;
   let side = simulationCarrySkillData(skill.kind).feet[skill.phase - 1];
   if (skill.side < 0) side = side === 'Right' ? 'Left' : 'Right';
-  const target = new THREE.Vector3().copy(frame.ball.position); target.y -= MATCH_SIM_DATA.ball.radius;
+  if (usesMultiAirPose(skill.kind) && elapsed > SKILL_DATA.multiAirPose.exactContactSeconds) return;
+  const target = skill.kind === 'rainbow' && skill.phase === 3
+    ? heelToeTarget(actor, side, frame.ball.position) : new THREE.Vector3().copy(frame.ball.position).add(new THREE.Vector3(0, -MATCH_SIM_DATA.ball.radius, 0));
   if (skill.kind === 'croqueta') plantCroquetaSupport(runtime, actor, { target, side });
   runtime.footIK(actor, side, target, 1 - elapsed / SKILL_DATA.contactSeconds);
 }

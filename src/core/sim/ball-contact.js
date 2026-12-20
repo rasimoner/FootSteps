@@ -6,6 +6,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
 import { simulationTrapContactMotion } from './first-touch-technique.js';
+import { pendingFreeSkillContact, freeSkillContactFraction } from './multi-air-contact.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 const { max, min, sqrt } = Math;
@@ -26,9 +27,10 @@ export function earliestSimulationBallContact(simulation, motion) {
     if (!canTouchSimulationBall(simulation, player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
     const reach = yieldingShotContactMotion(player, contactMotion);
-    const fraction = simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
+    const skill = pendingFreeSkillContact(simulation.ball, player);
+    const fraction = skill ? freeSkillContactFraction(simulation, player, motion) : simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
     if (fraction === null) return;
-    const candidate = { player, fraction, previous };
+    const candidate = { player, fraction, previous, ...(skill ? { freeSkill: skill } : {}) };
     if (contactPrecedes(simulation, candidate, earliest)) earliest = candidate;
   });
   return earliest;
@@ -66,6 +68,7 @@ function contactPrecedes(simulation, candidate, earliest) {
   const difference = candidate.fraction - earliest.fraction;
   if (difference < -MATCH_SIM_DATA.clock.epsilon) return true;
   if (difference > MATCH_SIM_DATA.clock.epsilon) return false;
+  if (candidate.freeSkill || earliest.freeSkill) return !candidate.freeSkill;
   const passingTeam = simulation.ball.flight?.teamId;
   // Equal-time contested contacts belong to the defender; a planned receiver gets no priority.
   return passingTeam != null && candidate.player.teamId !== passingTeam && earliest.player.teamId === passingTeam;

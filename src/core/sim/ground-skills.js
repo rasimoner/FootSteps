@@ -9,6 +9,7 @@ import { pointDistance } from './geometry.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { simulationCarrySkillData } from './carry-skill-data.js';
+import { canStartMultiAirSkill, missedFreeSkillContact, pendingFreeSkillContact } from './multi-air-contact.js';
 import { chooseSimulationAirSkill, simulationSkillLandingTarget } from './air-skills.js';
 
 export function beginSimulationGroundSkill(simulation, owner, choice) {
@@ -19,6 +20,7 @@ export function beginSimulationCarrySkill(simulation, owner, choice) {
   const pattern = simulationCarrySkillData(choice.kind), defender = simulationRuntime(simulation).byId.get(choice.defenderId);
   if (!pattern || !defender || defender.teamId === owner.teamId || simulation.ball.ownerId !== owner.id) return false;
   if (simulation.ball.height > SKILL_DATA.maximumBallHeight || pointDistance(owner.position, defender.position) > SKILL_DATA.maximumDefenderDistance) return false;
+  if (!canStartMultiAirSkill(simulation, owner, pattern)) return false;
   if (!simulation.ball.carry) startCarry(simulation, owner);
   const lateral = (defender.position.y - owner.position.y) * Math.cos(owner.heading) - (defender.position.x - owner.position.x) * Math.sin(owner.heading);
   simulation.ball.carry.skill = { kind: choice.kind, defenderId: defender.id, startedAt: simulation.time, heading: owner.heading,
@@ -31,10 +33,11 @@ export function prepareSimulationCarrySkill(simulation, owner) {
   const skill = simulation.ball.carry?.skill;
   if (!skill) return false;
   const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
-  if (elapsed >= pattern.duration) { simulation.ball.carry.skill = null; simulation.passing.nextEvaluationTick = simulation.tick; return false; }
+  if (elapsed >= pattern.duration || missedFreeSkillContact(simulation, owner)) { simulation.ball.carry.skill = null; simulation.passing.nextEvaluationTick = simulation.tick; return false; }
   owner.role = 'holder'; owner.gait = 'walk'; owner.motionMode = 'jockey';
   owner.target = simulation.ball.ownerId == null ? simulation.ball.position : { ...owner.position };
-  prepareSimulationAirSkillTarget(simulation, owner, pattern);
+  if (pendingFreeSkillContact(simulation.ball, owner)) owner.target = { ...owner.position };
+  else prepareSimulationAirSkillTarget(simulation, owner, pattern);
   prepareSimulationNutmegRoute(simulation, owner, { skill, pattern });
   const heading = skill.heading + (pattern.spin ?? 0) * Math.min(1, elapsed / (pattern.spinSeconds ?? pattern.duration));
   owner.facingTarget = { x: owner.position.x + Math.cos(heading), y: owner.position.y + Math.sin(heading) };
@@ -61,7 +64,11 @@ export function simulationCarrySkillTouch(simulation, owner) {
     skill = simulation.ball.carry.skill;
   }
   const pattern = simulationCarrySkillData(skill.kind), phase = pattern.contacts[skill.phase];
-  if (!phase || simulation.time - skill.startedAt + MATCH_SIM_DATA.clock.epsilon < phase.at) return false;
+  if (!phase || phase.freeContact || simulation.time - skill.startedAt + MATCH_SIM_DATA.clock.epsilon < phase.at) return false;
+  return simulationSkillRelease(simulation, { skill, phase });
+}
+
+export function simulationSkillRelease(simulation, { skill, phase }) {
   const angle = skill.heading + phase.angle * skill.side;
   return { angle, distance: phase.distance, duration: phase.seconds, speed: phase.speed, height: simulation.ball.height, verticalVelocity: phase.verticalVelocity };
 }

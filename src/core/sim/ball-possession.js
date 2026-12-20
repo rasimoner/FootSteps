@@ -5,7 +5,7 @@ import { clampSimValue } from './geometry.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
 import { beginSimTransition } from './simulation-phases.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
-import { endSimulationCarry } from './dribbling.js';
+import { endSimulationCarry, releaseSimulationFreeSkillContact } from './dribbling.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { beginSimulationControl, followSimulationControl, simulationControlKind, usesContinuousSimulationControl } from './first-control.js';
 import { penalizeSimulationOffsideTouch, clearSimulationOffsideOnControl, simulationDeliberateOpponentPlay, captureSimulationOffside } from './offside.js';
@@ -22,7 +22,7 @@ export function controlSimulationBall(simulation, contact, motion) {
   const time = (motion.startTime ?? simulation.time - seconds) + contact.fraction * seconds;
   if (penalizeSimulationOffsideTouch(simulation, contact.player, { position: contact.player.position, time })) return null;
   if (simulationDeliberateOpponentPlay(simulation, contact.player, { touching, time })) simulation.offside = null;
-  if (redirectSimulationAerial(simulation, contact.player, { touching, time })) return null;
+  if (redirectSimulationContact(simulation, contact, { touching, time })) return null;
   if (keeperCanHandleSimulationBall(simulation, contact.player, touching)) {
     Object.assign(simulation.ball, touching);
     claimSimulationKeeperBall(simulation, contact.player, { time });
@@ -35,6 +35,12 @@ export function controlSimulationBall(simulation, contact, motion) {
   const remaining = (1 - contact.fraction) * seconds;
   const deflected = deflectSimulationBall(simulation, contact.player, { touching, remaining, time });
   return { before: deflected, seconds: remaining, startTime: time };
+}
+
+function redirectSimulationContact(simulation, contact, result) {
+  if (!contact.freeSkill) return redirectSimulationAerial(simulation, contact.player, result);
+  releaseSimulationFreeSkillContact(simulation, contact, result.touching);
+  return true;
 }
 
 function completeSimulationControl(simulation, contact, result) {

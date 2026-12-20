@@ -4,7 +4,7 @@ import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js
 import { planningDistance } from './geometry.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { simulationDurationTicks } from './duel-state.js';
-import { simulationCarrySkillTouch, recordSimulationSkillTouch } from './ground-skills.js';
+import { simulationCarrySkillTouch, recordSimulationSkillTouch, simulationSkillRelease } from './ground-skills.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
 
@@ -31,6 +31,11 @@ export function pushSimulationBallAhead(simulation, owner, stick) {
   const angle = stick.strength ? Math.atan2(stick.y,stick.x) : owner.heading;
   const duration = SANTRA_DATA.derby.chargeMs / 1000;
   releaseCarryTouch(simulation,owner,{ angle, duration, distance:SANTRA_DATA.derby.dashDistance });
+}
+
+export function releaseSimulationFreeSkillContact(simulation, contact, touching) {
+  Object.assign(simulation.ball, touching);
+  releaseCarryTouch(simulation, contact.player, simulationSkillRelease(simulation, contact.freeSkill));
 }
 
 function releaseCarryTouch(simulation, owner, special) {

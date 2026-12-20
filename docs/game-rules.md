@@ -18,6 +18,8 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 | D | Aşırtma | Sert şut | Plase şut | Şut çalımı |
 | E | Gökkuşağı | Topu öne açıp depar | Makas (step-over) | Dönüş (roulette) |
 
+Kariyer Oyuncu modundaki E + üst (mobil Koşu butonunu yukarı kaydırma) artık gerçek gökkuşağı hareketini ister: top önde kontrol edilebilir yakınlıkta ve oyuncu yavaşken üç ayrı ayak temasıyla arkadan havalandırılır. Rakip her aşamada topu kazanabilir. Yüksek teknikli otonom oyuncular uygun konumda iki ayrı havalandırma temasından oluşan sektirme veya mevcut sombrero hareketini de seçebilir. Ayrı derbi demosunun eski sombrero kontrolü değiştirilmemiştir.
+
 E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
 
 Savunmada S basılıyken oyuncu topa baskıya gider, kendi kendine ayakla müdahale etmez. D’ye bir kez basmak yakın mesafeden ayakta müdahale, A’ya bir kez basmak kayarak müdahale, Q oyuncu değişimi, E basılıyken depar verir. W savunmada aksiyon başlatmaz. Telefonda Şut düğmesi savunmada Müdahale olur; kaymak için ayrı Topa Kay düğmesi çıkar. Müdahale menzil dışındaysa kaymaya dönüşmez. Top kaybedilir veya kazanılırken anlamı değişen basılı tuşlar iptal edilir; yeni komut için tuşu bırakıp yeniden basmak gerekir. Duran toplarda ekrandaki etkin komutlar kullanılır. S pas veya taç atışı, D izin verilen vuruşlarda şuttur. Sağ analog tuşları tek başına bir hareket başlatmaz.

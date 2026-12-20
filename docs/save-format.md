@@ -180,6 +180,8 @@ PR #16 sonrası: mevcut `ball.carry.touchTick` henüz topa dokunulmamış taşı
 
 **9 → 10:** `passing.technique` isteğe bağlı özel pas hazırlığıdır: kind, ownerId/toId, gerçek sabit top noktası, gerçek yaklaşma/ayak duruşu, yüz yönü, hedef ve readyAt. Eski ham/sıkıştırılmış checkpoint null alır; fizik, olaylar, saat ve RNG değişmez. Hazırlığın ortasında kayıt aynı duruştan ve ayak temasından devam eder. Çizimdeki saf ayak eğrileri kayda girmez.
 
+Gökkuşağı ve sektirmenin ayrı serbest temasları, aynı isteğe bağlı carry.skill kind/phase/startedAt alanını ve mevcut top konum/hızını kullanır. Yeni kayıt alanı ya da şema artışı gerekmez; hareket ortası JSON checkpoint testi temasları ve RNG durumunu korur.
+
 Bu teslimde şema 10 son formattır. Servis (8), carry.skill (9) ve özel pas duruşu (10) göçleri ham/sıkıştırılmış testlerle korunur. Nutmeg ilerlemesi yeni kalıcı previousGap alanı yerine mevcut phase ve gerçek adım segmentini okur; trapIntent karede türetilir. Otomatik tekrar RAM'dedir, arşiv için yeni kalıcı kayıt alanı yoktur. Başarısız adaylar kayda alınmaz.
 
 ### 3D kumanda geçişi
