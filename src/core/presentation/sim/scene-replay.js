@@ -2,6 +2,7 @@ import { poseRecordedReplayCamera, REPLAY_CAMERA_MODES } from './recorded-replay
 import { STAR_MOVES, createReplay } from '../match3d/newview/replay.js';
 import { simulationWorldPoint } from './scene-frame.js';
 import { chooseKeeperSaveArm, poseKeeperReplayContact } from './keeper-replay-contact.js';
+import { recordScorpionContactPose } from './keeper-scorpion-pose.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function createSimulationReplay(runtime, ball, camera) { return new RecordedSimulationReplay(runtime, ball, camera); }
@@ -62,7 +63,10 @@ class RecordedSimulationReplay {
     const save = frame.contacts.findLast(event => event.type === 'save' && event.success && event.time <= frame.physicsTime);
     if (!save?.toPos || save.height == null || save.time <= this.lastSaveTime) return;
     this.lastSaveTime = save.time;
-    this.recordBallContact(save, save.toPos, save.height);
+    const actor = this.source.players.find(player => player.id === save.fromId);
+    const record = () => this.recordBallContact(save, save.toPos, save.height);
+    if (actor && save.kind === 'scorpion') recordScorpionContactPose(actor, save.time, record);
+    else record();
   }
 
   recordGoalCrossing(frame) {
@@ -171,7 +175,7 @@ function replayContact(frame) {
   if (!event) return null;
   return { type: event.type, kind: replayKind(event), eventTime: event.time, key: `${event.teamId}:${event.fromId}`,
     fromId: event.fromId, direction: replayEventDirection(event, frame.players),
-    ...(event.type === 'save' && event.toPos && event.height != null ? { saveContact: { point:simulationWorldPoint(event.toPos,event.height),
+    ...(event.type === 'save' && event.kind !== 'scorpion' && event.toPos && event.height != null ? { saveContact: { point:simulationWorldPoint(event.toPos,event.height),
       kind:event.kind, reactionAt:event.reactionAt } } : {}) };
 }
 
@@ -191,7 +195,7 @@ function automaticReplayContact(frame) {
 }
 
 function automaticStar(event) {
-  if (event.type === 'save') return event.success && (event.lastMoment || event.reachDifficulty >= SIM_VIEW_DATA.replay.automaticSaveDifficulty);
+  if (event.type === 'save') return event.success && (event.kind === 'scorpion' || event.lastMoment || event.reachDifficulty >= SIM_VIEW_DATA.replay.automaticSaveDifficulty);
   return !!replayKind(event);
 }
 
@@ -199,7 +203,7 @@ function replayKind(event) {
   if (event.type === 'shot' && ['chip', 'panenka'].includes(event.style)) return event.style;
   const skill = recordedStarKind(event);
   if (skill) return skill;
-  if (event.type === 'save' && event.success) return 'starsave';
+  if (event.type === 'save' && event.success) return event.kind === 'scorpion' ? 'scorpion' : 'starsave';
   return event.type === 'goal' ? 'goal' : null;
 }
 

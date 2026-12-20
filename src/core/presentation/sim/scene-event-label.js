@@ -8,6 +8,7 @@ export function simulationSceneCaption(frame) {
 }
 
 function sceneEventLabel(event) {
+  if (event?.type === 'save' && event.kind === 'scorpion') return 'Akrep kurtarışı';
   if (isManualShoulder(event)) return event.success ? 'Omuz omuza · Top kazanıldı' : 'Omuz omuza';
   const skill = { cut: 'Yön değiştirme', bodyFeint: 'Vücut çalımı', turn: 'Dönüş' };
   if (event?.type === 'skill') return skill[event.kind] ?? '';
