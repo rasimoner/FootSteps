@@ -30,9 +30,9 @@ function hasTargetInstruction(tactic, attacking) {
 }
 
 export function instructedPassBonus(passer, progress) {
-  return Math.max(0, progress) * (individualTactic(passer)?.progressWeight ?? 0);
+  return passer.instruction === 'riskPass' ? Math.max(0, progress) * MATCH_SIM_DATA.instructions.riskPass.progressWeight : 0;
 }
 
 export function instructedPassPreference(player, option) {
-  return option ? individualTactic(player)?.passPreference ?? 0 : 0;
+  return option && player.instruction === 'riskPass' ? MATCH_SIM_DATA.instructions.riskPass.passPreference : 0;
 }

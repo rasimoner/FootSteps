@@ -16,14 +16,15 @@ export function simTeamShape(simulation, team) {
   const localBall = simulation.ball.position.x * team.direction;
   const shift = MATCH_SIM_DATA.tactics.lineShift[team.tactics.line];
   const center = {
-    x: (attacking ? localBall + settings.ballAheadCenter : localBall - settings.ballBehindCenter + shift - teamApproach(team).defensiveDepth) * team.direction,
+    x: (attacking ? localBall + settings.ballAheadCenter : localBall - settings.ballBehindCenter + shift - (team.tactics.approach === 'Kontra' ? teamApproach(team).defensiveDepth : 0)) * team.direction,
     y: simulation.ball.position.y * settings.ballSideShift,
   };
   return { ...settings, center: fitShapeCenter(center, settings) };
 }
 
 function scaleSimulationWidth(shape, team, attacking) {
-  const approachWidth = attacking ? teamApproach(team).attackWidthScale : 1;
+  const approach = team.tactics.approach;
+  const approachWidth = attacking && approach && approach !== 'Dengeli' ? teamApproach(team).attackWidthScale : 1;
   const scale = MATCH_SIM_DATA.tactics.widthScale[team.tactics.width ?? 'Normal'] * approachWidth;
   return scale === 1 ? shape : { ...shape, width: shape.width * scale, envelopeWidth: Math.min(MATCH_SIM_DATA.pitch.width - 2 * MATCH_SIM_DATA.pitch.targetMargin, shape.envelopeWidth * scale) };
 }

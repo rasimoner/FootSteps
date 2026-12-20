@@ -77,7 +77,7 @@ function refreshSimulationOwnerPlan(simulation, owner) {
     if (forced === owner.id) simulation.ownerDecision.selected = 'dribble';
     simulation.passing.selected = simulation.ownerDecision.selected === 'pass' ? options.pass.option : null;
   }
-  simulation.passing.nextEvaluationTick = simulation.tick + motivatedReactionTicks(simulation, owner);
+  simulation.passing.nextEvaluationTick = simulation.tick + (owner.coachResponse ? motivatedReactionTicks(simulation, owner) : owner.limits.reactionTicks);
 }
 
 export function finishSimulationOwnerStep(simulation, control) {

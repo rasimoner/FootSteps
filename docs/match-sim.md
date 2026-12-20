@@ -531,3 +531,13 @@ Oyuncu kontrolü yalnızca eylemin seçimini ve şiddetini belirler; Menajer ve 
 Gol kararı top yüksekliğini motorun duraklama durumunda sıfırlasa da 3D örnekleme gol çizgisindeki gerçek konum ve yüksekliği kullanır. Tekrar, şutun çıkışını ve gol çizgisinin geçişini ayrı hassas kareler olarak kaydeder; böylece iki fizik karesi arasındaki erken kalkış veya golde düşüp tekrar yukarı sıçrama görünmez. Canlı gol sonrası top ağ içinde görsel olarak yavaşça çöker. Açık oyundaki normal ayak vuruşunun hazırlığı yalnızca motorun kaydetmiş olduğu şut olayıyla eşleşir; vurucu ayak gerçek çıkış noktasına ulaşır, topu uçuşta takip etmez. Duran top ve hava vuruşu klipleri ayrı kalır. Oyuncu ve Menajer ortak sunumu kullanır; motor fiziği, kararları, skor ve saat değişmez.
 
 Geniş ekranlı kariyer maçında (telefon yatay veya tablet) ana ekran, Saha/Detaylar/İstatistik/Taktik ve devre arası aynı tam genişlikli kabuğu kullanır. Saha sekmesinde gömülü çizim kullanılabilir yüksekliği doldurur; yorum/fitness bölümü kaydırarak erişilebilir. Geniş ekranda alt kontroller tek satır, saha dışı sekmelerde yorum sağ sütunda, müdahale/oyuncu talimatı/değişiklik panelleri güvenli alanlara uyan tam genişliktedir. Cam duraklatma penceresi ve gerçek 3D tam ekranın davranışı değişmez.
+
+### Kariyer V2 topsuz konum alma
+
+V1'deki akıllı saha yerleşiminin başarılı tarafları, kişiye sabit LEASH kutusu geri getirilmeden
+V2'nin ortak hareketli takım zarfına taşınır. Kariyerin iki kontrol modu aynı topsuz planı kullanır.
+Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikinci-son savunmacı/top
+çizgisine göre planlanır; pozisyon alma özelliği küçük zamanlama sapmasını belirler. Derin koşu hedefi
+yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
+topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
+Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.

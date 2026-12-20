@@ -32,3 +32,27 @@ V1'deki davranış bu kapsamda referanstır; onaylanmış V2 Oyuncu kontrolü, f
   ayrıca dengelenmeli. iPhone için hazır pozisyonlu özel önizleme sunulmalı.
 
 Maç öncesi eski Türkçe etiketler (`Ceza sahasında kal`, `Merkeze yaklaş ve oyunu kur`, `Daha ileri çık`, `Pozisyonunu kor`) daha önce Dengeli'ye düşebiliyordu; V2 komutuna açık eşleme sağlandı. Hızlı kararların ortak taktik komutundan geçmesi skor, saat, top ve seçili kontrol durumunu korur. V1'in çizici silme adımı ayrı bekletilir.
+
+## V1 topsuz yerleşim incelemesi
+
+V7.6.0 raporu: takım bloğu topa göre kaydırılmış, kısaltılmış; ortalama pas 31,4 → 24,9 m, takım derinliği 56 → 51 m. V1 ayrıca oyuncu mevki çapası etrafında kişisel sınır, rakibin boş koridorlarını arama ve ofsayt çizgisinde bekleme hedefi uygular. V2'nin ortak dinamik zarfı, pas destekleri, baskı/örtme/markaj ve ivmeli fizik daha gelişmiş; kişisel sabit kafes yerine bu hareketli zarf korunur.
+
+Kontrollü sahne: rakip çizgisi yaklaşık 10,1 m iken eski V2 derin koşu hedefi 21 m; Menajer ve Oyuncu'da aynı. Yeni ortak V2 kariyer planında rakip ikinci-son oyuncusu/top çizgisi fiziksel ofsayt kararında kullanılan hesapla aynı; yüksek pozisyon alma özelliği çizgiye kadar bekler, düşük özellik küçük zamanlama hatası yapabilir. Pas bırakıldıktan sonra gerçek kovalama devam eder. Derin koşu için yakın üç koridor taranır, rakipten açık alan ve mevki sapması birlikte değerlendirilir. Manüel oyuncunun yönlendirmesi değişmez. Altı hedef/hareket testi geçti; denge ve performans ayrıca doğrulanacak.
+
+Arşiv görsel referansı: 6 Ekim tarihli ManagerStory Oyuncu denemesi (koşu, top sürme, pas; motor bağımsız) ve Yeni Oyuncu Modeli Önizleme. Eski sayfa açıldı, bulut tarayıcı 3D gösteremedi; başarılı hareketlerin görsel doğrulaması donanım destekli tarayıcıda ayrıca yapılmalı.
+
+## Sonraki inceleme: sunum ve ortak görünüm
+
+- 2D ve 3D aynı V2 maç nesnesini okur; görünüm değiştirildiğinde top, saat, skor, seçili taktik ve
+  çekirdek değişmez. 2D'de manuel oyuncu kontrolü kapatılır. Uçtan uca motor testi eklendi.
+- Mevcut Maç Laboratuvarı (`/FootSteps/lab.html`) hız okları, mevkilerin çapaları ve takım bloklarını
+  görünür kılar. 90 dakikalık referans profili kariyerin doğal saat/iş yükü kurallarını otomatik açmaz.
+  Bu yüzden tek başına V1/V2 eşitlik kanıtı değildir; aynı tohum ve başlangıç şartlarıyla ölçüm aracıdır.
+- Akrep ve röveşata koreografileri `newview/beats` içinde korunur. Eski maç yönetmeni bu hareketleri
+  üretebiliyor; V2'nin canlı olay akışında fiziksel karşılıkları ayrıca incelenecek.
+- V2 kaynakları doğrudan eski koreografileri kullandığı için `newview` klasörünün tamamını V1 sayarak
+  silmek hatalıdır. Öncelik gerçek animasyon/fizik eşitliği; ardından yalnız kullanılmayan V1 girişlerini kaldırmak.
+- Eski yıldız hareketleri kataloğunda ayrıca Flair bacak arası, Gökkuşağı, Sektirip geçme ve Bergkamp dönüşü
+  bulunur. Yeni motorun zemin/hava beceri sözlüğü ile hareket bazında karşılaştırılmalıdır; yalnız arşiv
+  sahnesinin varlığı gerçek maçta çalıştığının kanıtı değildir. Bu adaylar gerçek top-temas kuralı ve
+  kullanıcı kontrolüyle ayrı doğrulanır; kararı olmayan eski görsel animasyon motora dayatılmaz.

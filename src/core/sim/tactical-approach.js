@@ -6,6 +6,7 @@ export function teamApproach(team) {
 }
 
 export function tacticalPassBonus(team, target, progress) {
+  if (!team.tactics.approach || team.tactics.approach === 'Dengeli') return 0;
   const approach = teamApproach(team);
   const wide = Math.abs(target.y) / (MATCH_SIM_DATA.pitch.width / 2);
   const transition = team.phase === 'winning' ? Math.max(0, progress) * approach.transitionProgressWeight : 0;

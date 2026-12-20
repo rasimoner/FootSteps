@@ -1,3 +1,4 @@
+import { attackingOffsideLine } from './offside-line.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
@@ -7,9 +8,7 @@ export function captureSimulationOffside(simulation, kicker, restartKind) {
   if (!simulation.clock.pauseHalfPreparation) return;
   if (['throwIn', 'goalKick', 'corner'].includes(restartKind)) { simulation.offside = null; return; }
   const team = simulation.teams.find(team => team.id === kicker.teamId), direction = team.direction;
-  const defenders = simulation.teams.find(candidate => candidate.id !== team.id).players.filter(player => !player.sentOff);
-  const line = defenders.map(player => player.position.x * direction).sort((left, right) => right - left)[1] ?? MATCH_SIM_DATA.pitch.length / 2;
-  const threshold = Math.max(0, line, simulation.ball.position.x * direction);
+  const { line, threshold } = attackingOffsideLine(simulation, team);
   const candidates = team.players.filter(player => player.id !== kicker.id && !player.sentOff
     && player.position.x * direction > threshold + MATCH_SIM_DATA.clock.epsilon).map(player => player.id);
   simulation.offside = { teamId: team.id, fromId: kicker.id, tick: simulation.tick, lineX: line * direction, candidates };

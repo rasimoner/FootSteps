@@ -112,3 +112,16 @@ test('coach response survives a checkpoint and ends after ten match minutes', ()
   reopened.run('M.simulation.matchTime='+response.untilMatchSecond);
   assert.equal(reopened.run('(()=>{const p=M.simulation.teams.find(t=>t.id==="user").players.find(p=>p.coachResponse);return motivatedReactionTicks(M.simulation,p)===p.limits.reactionTicks})()'), true);
 });
+
+test('2D and 3D read one V2 match, tactics are shared and changing view does not restart football', () => {
+  const game = career();
+  game.run('startMatch();advanceExperimentalSeconds(30);pauseLive();const original=M.simulation;const originalTick=original.tick;const originalScore=[M.hg,M.ag];const originalBall=JSON.stringify(original.ball);setMatchView("2d")');
+  assert.match(game.html(), /data-sim-pitch /);
+  assert.equal(game.run('M.experimental && M.simulation===original'), true);
+  game.run('setMatchTactic("approach","Merkez");setMatchView("3d")');
+  assert.equal(game.run('M.simulation===original && M.simulation.tick===originalTick'), true);
+  assert.deepEqual(game.json('[M.hg,M.ag]'), game.json('originalScore'));
+  assert.equal(game.run('JSON.stringify(original.ball)===originalBall'), true);
+  assert.equal(game.run('M.simulation.teams.find(t=>t.id==="user").tactics.approach'), 'Merkez');
+  assert.match(game.html(), /id="sim-3d-host"/);
+});

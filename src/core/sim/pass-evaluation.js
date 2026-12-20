@@ -103,7 +103,13 @@ function scoreSimulationPass({ passer, team }, option) {
   option.visible = option.distance <= visionRange;
   const distanceCost = abs(option.distance - style.preferredDistance) * style.distanceWeight;
   const safety = clampSimValue(option.minimumMargin, -settings.chaseHorizonSeconds, settings.chaseHorizonSeconds) * settings.safetyWeight;
-  return instructedPassBonus(passer, progress) + tacticalPassBonus(team, option.target, progress) + progress * style.progressWeight + option.space * style.spaceWeight + safety - distanceCost - (option.lofted ? settings.lobPenalty : 0);
+  return tacticalDecisionBonus(team, passer, { target: option.target, progress }) + progress * style.progressWeight + option.space * style.spaceWeight + safety - distanceCost - (option.lofted ? settings.lobPenalty : 0);
+}
+
+function tacticalDecisionBonus(team, passer, { target, progress }) {
+  const approach = team.tactics.approach;
+  const teamBonus = approach && approach !== 'Dengeli' ? tacticalPassBonus(team, target, progress) : 0;
+  return teamBonus + (passer.instruction === 'riskPass' ? instructedPassBonus(passer, progress) : 0);
 }
 
 export function evaluateSimulationPassOptions(simulation) {

@@ -466,6 +466,7 @@
   },
   "workload": {"minimumFitness": 20, "perSecond": 0.0006, "perMetre": 0.0008, "sprintPerMetre": 0.00035, "perContact": 0.0175, "staminaBase": 0.7, "staminaRange": 0.8, "keeperPerSecond": 0.0032},
   "injuries": {"checkSeconds": 60, "perPlayerSecond": 1.2e-06, "fatigueMultiplier": 3, "hardContactSpeed": 6, "hardContactRisk": 0.002, "careerWeeks": 1},
+  "careerPositioning": {"poorTimingAllowance":1.2,"offsideBuffer":0.65,"laneOffset":4,"laneDeviationCost":0.3,"laneImprovement":0.5,"spaceCap":12},
   "coachResponse": {"durationMatchSeconds":600,"maximumReactionTicks":2,"pointsPerTick":2},
   "instructions": {
     "balanced":{"effective":true}, "runBehind":{"effective":true,"attackForward":8}, "holdUp":{"effective":true,"shieldBonus":6},
