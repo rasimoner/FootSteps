@@ -4,7 +4,7 @@ const { loadGame } = require('./support/game.cjs');
 
 function goalLane(direction, option) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();startMatch();setMatchView("3d")');
   const { api } = game, sim = api.M.simulation, session = api.careerControl(api.M);
   const defense = sim.teams.find(team => team !== session.team);
   session.team.direction = direction;

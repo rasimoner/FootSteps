@@ -4,7 +4,7 @@ const { loadGame } = require('./support/game.cjs');
 
 function preparePass() {
   const game = loadGame({ quiet: true });
-  game.run("S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView('3d')");
+  game.run("S=fresh();init();startMatch();setMatchView('3d')");
   const { api } = game, sim = api.M.simulation, session = api.careerControl(api.M);
   const passer = session.team.players.at(-1), receiver = session.team.players.at(-2);
   for (const player of sim.teams.flatMap(team => team.players)) {

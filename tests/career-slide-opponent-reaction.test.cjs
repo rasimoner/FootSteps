@@ -5,7 +5,7 @@ const { sceneFixture } = require('./support/simulation-scene.cjs');
 
 function scenario(details) {
   const { api, run } = loadGame({ quiet: true });
-  run("S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView('3d');");
+  run("S=fresh();init();startMatch();setMatchView('3d');");
   const sim = api.M.simulation, [home, away] = sim.teams;
   const tackler = home.players.at(-1), opponent = away.players.at(-1);
   const event = { type: 'tackle', kind: 'sliding', time: sim.time, fromId: tackler.id, toId: opponent.id, ...details };

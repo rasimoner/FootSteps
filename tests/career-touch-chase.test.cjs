@@ -9,7 +9,7 @@ const directions = [[-7,38],[-11,46],[-30,46],[-43,34],[-48,25],[-53,16],[-54,6]
 
 function pursuit(loose) {
   const {api,run} = loadGame({quiet:true});
-  run("S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView('3d')");
+  run("S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d')");
   const sim=api.M.simulation, game=api.careerControl(api.M);
   const [us,them]=sim.teams, player=us.players.find(a=>a.slot==='LCM'), carrier=them.players.at(-1);
   for (const [side,team] of sim.teams.entries()) {

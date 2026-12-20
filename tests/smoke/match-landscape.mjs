@@ -6,7 +6,7 @@ import breakpoints from '../../src/ui/responsive-breakpoints.json' with { type: 
 
 const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
 const game = loadGame({ quiet:true });
-game.run('S=fresh();init();S.matchSalt=73;startMatch(true);setMatchView("2d");pauseLive();M.activeTab="stats";save()');
+game.run('S=fresh();init();S.matchSalt=73;startMatch();setMatchView("2d");pauseLive();M.activeTab="stats";save()');
 const fixture=game.storage.get('msv4');
 const server=await pagesServer(process.argv[2] || 'dist',{port:0});
 const browser=await chromium.launch({executablePath:process.env.SMOKE_CHROMIUM||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});

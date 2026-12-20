@@ -22,7 +22,7 @@ test('an intro holds the live simulation and skips back without accumulating ela
   const game = loadGame({ quiet: true });
   game.ctx.requestAnimationFrame = () => 1;
   game.ctx.performance = { now: () => 0 };
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();resumeLive();liveFrameStep(0)');
+  game.run('S=fresh();init();startMatch();resumeLive();liveFrameStep(0)');
   const frozen = game.json('snapshotSimulation(M.simulation)');
   game.run('presentation.simulation3d={blocksLive:()=>true,paint(){}};liveFrameStep(7000)');
   assert.deepEqual(game.json('snapshotSimulation(M.simulation)'), frozen);
@@ -56,7 +56,7 @@ test('lineup cards sort numerically without changing the captain-first acting or
 
 test('opening kickoff uses the actual ready formation without stepping the engine', () => {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();resumeLive()');
+  game.run('S=fresh();init();startMatch();resumeLive()');
   const initial = game.json('snapshotSimulation(M.simulation)');
   assert.equal(game.run('prepareExperimentalOpening(M)'), true);
   const ready = game.json('snapshotSimulation(M.simulation)');

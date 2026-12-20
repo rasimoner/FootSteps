@@ -4,7 +4,7 @@ const { loadGame } = require('./support/game.cjs');
 
 function duel() {
   const game = loadGame({ quiet: true });
-  game.run(`S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView('3d');
+  game.run(`S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d');
     for(let i=0;i<30;i++)advanceExperimentalPlayback(.1,{maxSteps:1})`);
   const api = game.api, sim = api.M.simulation;
   const control = api.careerControl(api.M);

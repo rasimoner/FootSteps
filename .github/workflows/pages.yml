@@ -83,7 +83,7 @@ jobs:
           path: dist
   publish:
     # Do not deploy the new path until the repository has actually moved.
-    if: ${{ github.event.repository.name == 'FootSteps' }}
+    if: ${{ success() && github.event.repository.name == 'FootSteps' }}
     needs: [verify, legacy-compatibility, build]
     runs-on: ubuntu-latest
     environment:

@@ -4,7 +4,7 @@ const { loadGame } = require('./support/game.cjs');
 
 function challenge({ speed = 4, angle = 'side', strength = 99 } = {}) {
   const { api, run } = loadGame({ quiet: true });
-  run("S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView('3d');");
+  run("S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d');");
   const sim = api.M.simulation;
   for (let tick = 0; tick < 30; tick++) api.advanceExperimentalPlayback(.1,{ maxSteps: 1 });
   spreadPlayers(sim);

@@ -5,7 +5,7 @@ const { loadScene } = require('./support/simulation-scene.cjs');
 
 function careerRestart(kind, direction) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();startMatch();setMatchView("3d")');
   const { api } = game, sim = api.M.simulation, session = api.careerControl(api.M);
   sim.teams.forEach((team, index) => { team.direction = index ? -direction : direction; });
   const taker = session.team.players.at(-1);

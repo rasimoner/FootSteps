@@ -5,7 +5,7 @@ const { loadScene } = require('./support/simulation-scene.cjs');
 
 function career() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch()');
+  game.run('S=fresh();init();startMatch()');
   return game;
 }
 

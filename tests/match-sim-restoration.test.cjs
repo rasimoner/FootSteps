@@ -12,7 +12,7 @@ function scene() {
 
 function gameMatch() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch()');
+  game.run('S=fresh();init();startMatch()');
   return game;
 }
 

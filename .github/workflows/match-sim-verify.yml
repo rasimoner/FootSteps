@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   # The current and legacy suites partition all ordinary tests. Performance gates run in current, once.
-  verify:
+  current-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -192,3 +192,19 @@ jobs:
           name: feature-parity-mobile
           path: test-results/feature-parity/
           if-no-files-found: ignore
+
+  # Preserve the existing check name as the merge barrier; failure or cancellation cannot look green.
+  verify:
+    if: ${{ always() }}
+    needs: [current-tests, legacy-compatibility, browser-smoke, simulation-balance, simulation-duration, continuous-mobile, simulation-3d-mobile]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require every independent verification job
+        run: node tools/ci/require-success.cjs
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}

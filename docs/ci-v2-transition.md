@@ -4,7 +4,7 @@
 
 Kullanıcı arayüzü zaten yeni kariyer maçlarını V2 ile açıyordu. Ancak eski testler, `startMatch()` fonksiyonunun kayıt içindeki tarihî `experimentalMatchEngine` tercihine göre V1 başlatabilmesinden yararlanıyordu. Bu durum yeni testlerin yanlışlıkla eski motorda çalışmasına neden olabilirdi.
 
-Yeni kariyer maçının tek giriş noktası `startMatch()` artık her zaman V2'dir. `startLegacyMatch()` yalnız tarihî V1 regresyon senaryolarına açıkça isimlendirilmiş giriş olarak ayrıldı; menü/aksiyon kullanmaz. V1 aktif maç kayıtlarını okuyan uyumluluk yoluna, fizik kurallarına ve kayıt şemasına bu aşamada dokunulmadı. Ayarlar V2'yi doğru adıyla gösterir.
+Yeni kariyer maçının tek giriş noktası `startMatch()` artık her zaman V2'dir. `startLegacyMatch()` yalnız tarihî V1 regresyon senaryolarına açıkça isimlendirilmiş giriş olarak ayrıldı; menü/aksiyon kullanmaz. V1 aktif maç kayıtlarını okuyan uyumluluk yoluna, fizik kurallarına ve kayıt şemasına bu aşamada dokunulmadı. Ayarlar V2'yi doğru adıyla gösterir; artık işlevsiz olan motor seçme setter'ı kaldırıldı. V1'in 3D görünümü sadece eski aktif maçta 3D istendiğinde yüklenir; V2 maçında bu modül istenmez. Tarihî saat ve kayıt adaptörleri şimdilik korunur.
 
 ## V1 testlerinin ayrıştırılması
 
@@ -28,7 +28,7 @@ PR #38, 0.29.0 onaylı temel çalışma (run 50680978889):
 | Beş süre için 50 maç ölçümleri | 1 dk 22 sn |
 | Toplam verify işi (kurulumlar dahil) | 26 dk 31 sn |
 
-Yeni PR iş akışında güncel test, tarihî V1 test, tarayıcı smoke, denge, süre, gerçek zamanlı 7 dakikalık maç ve WebGL animasyon işleri bağımsız runner'larda paraleldir. Denge karşılaştırması, gerçek zamanlı maç ve tüm tarayıcı kontrolleri korunur. Önceki özel dal istisnaları yeni işler için gerekli değildir. PR süresi kabaca en uzun işin süresine yaklaşacaktır; GitHub kuyruk ve runner sürelerine bağlıdır. 9–12 dakika bir tahmindir, hedef dalda yeni CI ölçümü gerekir.
+Yeni PR iş akışında güncel test, tarihî V1 test, tarayıcı smoke, denge, süre, gerçek zamanlı 7 dakikalık maç ve WebGL animasyon işleri bağımsız runner'larda paraleldir. Denge karşılaştırması, gerçek zamanlı maç ve tüm tarayıcı kontrolleri korunur. Önceki özel dal istisnaları yeni işler için gerekli değildir. Eski `verify` onay adı, bütün bağımsız işlerin sonucunu denetleyen son birleşme bariyeri olarak korunur; bir iptal, hata veya eksik sonuç başarılı sayılmaz (taslak PR gerçek süre izlemesinin tek istisnasıdır). PR süresi kabaca en uzun işin süresine yaklaşacaktır; GitHub kuyruk ve runner sürelerine bağlıdır. 9–12 dakika bir tahmindir, hedef dalda yeni CI ölçümü gerekir.
 
 Pages de güncel test, tarihî test ve smoke ile doğrulanan build işlerini paralel yapar. Yayın yalnızca üçünün başarısından sonra açılır. Ana dalın tam doğrulaması kaldırılmadı.
 

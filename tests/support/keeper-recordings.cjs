@@ -42,7 +42,7 @@ function recordKeeperScenario(options) {
 
 function ordinaryKeeperCareer() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch();setMatchView("3d")');
   const observed = observeOrdinarySave(game), frames = observed.frames;
   for (let tick = 0; tick < 45; tick++) {
     game.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });

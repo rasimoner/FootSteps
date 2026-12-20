@@ -39,7 +39,7 @@ test('automatic replay has a physical-time cadence and rejects observed generic 
 
 test('the career live clock freezes the full real checkpoint through replay and resumes with no catch-up', () => {
   const game = loadGame({ quiet: true }); game.ctx.requestAnimationFrame = () => 1; game.ctx.performance = { now: () => 0 };
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();resumeLive();liveFrameStep(0)');
+  game.run('S=fresh();init();startMatch();resumeLive();liveFrameStep(0)');
   const before = game.json('snapshotSimulation(M.simulation)'), tick = game.run('M.simulation.tick');
   game.run('presentation.simulation3d={replaying:true,paint(){}};liveFrameStep(1000);liveFrameStep(900000)');
   assert.deepEqual(game.json('snapshotSimulation(M.simulation)'), before);

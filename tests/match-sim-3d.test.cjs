@@ -4,7 +4,7 @@ const { loadGame } = require('./support/game.cjs');
 
 function match() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch()');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch()');
   return game;
 }
 
@@ -137,7 +137,7 @@ test('pause/resume cannot send the interpolated drawing clock backwards', () => 
 test('a 3D chunk failure before a career starts is remembered when the player later selects 3D', () => {
   const game = loadGame({ quiet: true });
   game.api.fallbackSimulationView(new Error('Chunk download failed'));
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();startMatch();setMatchView("3d")');
   assert.equal(game.api.M.fieldView, '2d');
   assert.match(game.html(), /3D.*2D.*devam/s);
 });
