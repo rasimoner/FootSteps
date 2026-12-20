@@ -50,9 +50,11 @@ async function open(context) {
 const clean = page => { check(page.problems.length === 0, page.problems.join('\n')); };
 const text = async page => (await page.textContent('#app')).replace(/\s+/g, ' ');
 async function loadSave(page, url, save) {
-  await page.goto(url);
+  // Leave the running game before injecting a fixture: its background-pause autosave can otherwise overwrite it.
+  // The same-origin manifest is cached for offline tests and has no game scripts.
+  await page.goto(url + 'manifest.json');
   await page.evaluate(value => { localStorage.clear(); localStorage.setItem('msv4', value); }, save);
-  await page.reload();
+  await page.goto(url);
   await page.waitForSelector('#app *');
 }
 const TABS = ['league', 'squad', 'plan', 'transfer', 'academy', 'home'];

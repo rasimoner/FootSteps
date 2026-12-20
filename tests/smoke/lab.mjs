@@ -30,8 +30,19 @@ async function openFromControlledGame() {
   assert.deepEqual(cached, []);
 }
 
+async function clickStablePlayLabel() {
+  const play = page.locator('[data-command="play"]');
+  const labelSurvivesFrames = await play.evaluate(async button => {
+    const label = button.querySelector('span');
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return label.isConnected && label === button.querySelector('span');
+  });
+  assert.ok(labelSurvivesFrames, 'play-button label remains stable between frames');
+  await play.locator('span').click({ delay: 80 });
+}
+
 async function pauseAndPlaceBall() {
-  await page.locator('[data-command="play"]').click();
+  await clickStablePlayLabel();
   await page.waitForFunction(() => document.querySelector('#lab-status').textContent === 'DURAKLATILDI');
   const tick = await page.locator('#lab-clock').getAttribute('data-tick');
   await page.waitForTimeout(250);
@@ -45,7 +56,7 @@ async function pauseAndPlaceBall() {
   await page.locator('[data-team="away"]').click();
   await page.waitForFunction(() => document.querySelector('[data-team="away"]').getAttribute('aria-pressed') === 'true');
   assert.equal(await ball(), position, 'ownership preserves a manually placed ball while paused');
-  await page.locator('[data-command="play"]').click();
+  await clickStablePlayLabel();
   await page.waitForFunction(before => Number(document.querySelector('#lab-clock').dataset.tick) > Number(before) + 6, tick);
   await page.locator('[data-speed="2"]').click();
   await page.waitForFunction(() => document.querySelector('[data-speed="2"]').getAttribute('aria-pressed') === 'true');

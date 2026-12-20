@@ -43,9 +43,7 @@ function fillSelect(root, selector, options) {
 
 export function showLaboratoryControls(view, snapshot) {
   const { root } = view;
-  const play = root.querySelector('[data-command="play"]');
-  play.innerHTML = snapshot.running ? 'Ⅱ <span>Duraklat</span>' : '▶ <span>Devam et</span>';
-  play.setAttribute('aria-label', snapshot.running ? 'Simülasyonu durdur' : 'Simülasyonu başlat');
+  updatePlayButton(root.querySelector('[data-command="play"]'), snapshot.running);
   root.querySelector('#lab-status').textContent = snapshot.simulation.match.phase === 'ended' ? 'MAÇ BİTTİ' : snapshot.running ? 'ÇALIŞIYOR' : 'DURAKLATILDI';
   showLaboratoryScore(root, snapshot.simulation);
   root.querySelector('#lab-auto').checked = snapshot.automatic;
@@ -57,6 +55,14 @@ export function showLaboratoryControls(view, snapshot) {
   clock.textContent = formatLabClock(snapshot.simulation.matchTime);
   clock.dataset.tick = String(snapshot.simulation.tick);
   clock.dataset.matchSeconds = String(snapshot.simulation.matchTime);
+}
+
+// Preserve the pressed label between animation frames; replacing its node can swallow a click.
+function updatePlayButton(button, running) {
+  const label = running ? 'Simülasyonu durdur' : 'Simülasyonu başlat';
+  if (button.getAttribute('aria-label') === label) return;
+  button.innerHTML = running ? 'Ⅱ <span>Duraklat</span>' : '▶ <span>Devam et</span>';
+  button.setAttribute('aria-label', label);
 }
 
 function formatLabClock(seconds) {
