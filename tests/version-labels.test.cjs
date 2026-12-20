@@ -16,7 +16,7 @@ test('package.json, the lock file and the README say one version', () => {
   const lock = JSON.parse(read('package-lock.json'));
   assert.equal(lock.version, v, 'package-lock.json');
   if (lock.packages?.['']) assert.equal(lock.packages[''].version, v, 'package-lock.json packages[""]');
-  assert.equal(read('README.md').split('\n')[0], `# ManagerStory V${v}`, 'README title');
+  assert.equal(read('README.md').split('\n')[0], `# FootSteps V${v}`, 'README title');
 });
 
 test('the game reads its version from package.json and shows it', () => {
@@ -24,7 +24,7 @@ test('the game reads its version from package.json and shows it', () => {
   assert.equal(g.run('GAME_VERSION'), v, 'GAME_VERSION');
   assert.ok(g.html().includes(`V${v} • Hisar Matchday`), 'start screen');
   g.run('S=fresh();S.matchSalt=newMatchSalt();init();showSettings()');
-  assert.ok(g.html().includes(`ManagerStory • V${v} • MatchEngine`), 'settings');
+  assert.ok(g.html().includes(`FootSteps • V${v} • MatchEngine`), 'settings');
   // nowhere else in the code: this release's number is not written by hand (older ones name old saves)
   const written = gameSources({ layers: ['clock', 'view', '3d'] }).filter(s => s.code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').includes(v));
   assert.deepEqual(written.map(s => s.file), [], 'a version written in code');
@@ -32,8 +32,8 @@ test('the game reads its version from package.json and shows it', () => {
 
 test('the build puts it in the page title, the web manifest and the service worker', () => {
   const b = build();
-  assert.ok(b.read('index.html').includes(`<title>ManagerStory V${v} `), 'page title');
-  assert.match(JSON.parse(b.read('manifest.json')).name, new RegExp(`^ManagerStory V${v.replace(/\./g, '\\.')} `), 'manifest name');
+  assert.ok(b.read('index.html').includes(`<title>FootSteps V${v} `), 'page title');
+  assert.match(JSON.parse(b.read('manifest.json')).name, new RegExp(`^FootSteps V${v.replace(/\./g, '\\.')} `), 'manifest name');
   assert.match(b.read('sw.js'), new RegExp(`^const RELEASE = "${v.replace(/\./g, '\\.')}";`, 'm'), 'service worker');
   assert.doesNotMatch(b.read('index.html') + b.read('manifest.json'), /%APP_VERSION%/, 'no placeholder left');
 });

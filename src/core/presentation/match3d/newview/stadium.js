@@ -92,7 +92,7 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
   const boardClones = [];
   function drawBoards() {
     const c = boardCanvas, g = c.getContext('2d');
-    const blocks = [[paintColors.paletteSky_48, 'MANAGERSTORY'], [paintColors.paletteSky_74_2, boardName], [paintColors.paletteCoral_54_2, 'HİSAR ENERJİ'], [paintColors.paletteMagenta_59, 'KULÜP TV'], [paintColors.paletteSky_12_7, 'MANAGERSTORY']];
+    const blocks = [[paintColors.paletteSky_48, 'FOOTSTEPS'], [paintColors.paletteSky_74_2, boardName], [paintColors.paletteCoral_54_2, 'HİSAR ENERJİ'], [paintColors.paletteMagenta_59, 'KULÜP TV'], [paintColors.paletteSky_12_7, 'FOOTSTEPS']];
     const w = c.width / blocks.length;
     blocks.forEach(([col, txt], i) => {
       g.fillStyle = col; g.fillRect(i * w, 0, w, 64);

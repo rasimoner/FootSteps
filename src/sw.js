@@ -5,9 +5,11 @@
      ASSETS   every file the build published, but the worker itself and the few on purpose not cached
               (vite.config.js NOT_CACHED), as addresses relative to the worker; "./" first (the page)
    So the list is never written by hand (V7.9.13: newview/replay.js was missing from it, and the 3D match could
-   not load offline), and every build has its own cache (managerstory-v<RELEASE>-<BUILD>). */
+   not load offline), and every build has its own cache (footsteps-v<RELEASE>-<BUILD>). */
 /* global RELEASE, BUILD, ASSETS */
-const CACHE = `managerstory-v${RELEASE}-${BUILD}`;
+const CACHE_PREFIX = "footsteps-";
+const LEGACY_CACHE_PREFIX = "managerstory-";
+const CACHE = `${CACHE_PREFIX}v${RELEASE}-${BUILD}`;
 
 // V7.10.0: fetch the list past the browser's HTTP cache. GitHub Pages lets the browser keep a file ~10 minutes,
 // so right after a release a plain addAll could store the old index.html (or another old file) under the new
@@ -18,7 +20,7 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith("managerstory-") && key !== CACHE).map(key => caches.delete(key))
+    keys.filter(key => key !== CACHE && [CACHE_PREFIX, LEGACY_CACHE_PREFIX].some(prefix => key.startsWith(prefix))).map(key => caches.delete(key))
   )).then(() => self.clients.claim()));
 });
 

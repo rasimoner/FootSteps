@@ -8,8 +8,8 @@ export function installWebMcp() {
   addEventListener("pagehide", () => lifecycle.abort(), { once: true });
   try {
     Promise.resolve(context.registerTool({
-      name: "read_managerstory_game_state",
-      title: "ManagerStory kariyer durumunu oku",
+      name: "read_footsteps_game_state",
+      title: "FootSteps kariyer durumunu oku",
       description: "Mevcut yerel kariyeri, kadroyu ve canlı maç durumunu değiştirmeden okur.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       annotations: { readOnlyHint: true, untrustedContentHint: false },

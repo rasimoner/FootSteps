@@ -9,7 +9,7 @@ test('the opening belongs to the app shell, not a standalone interactive demo', 
   const html = read('src/index.html');
   const opening = html.match(/<div class="brand-opening" aria-hidden="true">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(opening);
-  assert.match(opening, /FUTBOL STORY/);
+  assert.match(opening, /FOOTSTEPS/);
   assert.doesNotMatch(opening, /<button|\sonclick=/i);
   assert.match(html, /<div id="app"><\/div><script type="module" src="main\.js"><\/script>/);
 });
@@ -35,4 +35,20 @@ test('the opening keeps both fill and stroke on the same element', () => {
   const html = read('src/index.html');
   assert.match(html, /style="fill:var\(--brand-violet\);stroke:var\(--brand-ivory\)"/);
   assert.doesNotMatch(html, /<[^>]+\sstyle="[^"]+"[^>]+\sstyle="/);
+});
+
+test('the browser and install surfaces share the approved FootSteps identity', () => {
+  const html = read('src/index.html');
+  const manifest = JSON.parse(read('public/manifest.json'));
+  assert.match(html, /name="apple-mobile-web-app-title" content="FootSteps"/);
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/career-welcome-mark\.svg"/);
+  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+  assert.equal(manifest.short_name, 'FootSteps');
+  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.scope, './');
+  for (const [path, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
+    const png = readFileSync(join(__dirname, '..', 'public', path));
+    assert.equal(png.readUInt32BE(16), size, path);
+    assert.equal(png.readUInt32BE(20), size, path);
+  }
 });

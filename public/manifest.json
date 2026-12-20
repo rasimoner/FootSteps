@@ -1,6 +1,6 @@
 {
-  "name": "ManagerStory V%APP_VERSION% — MatchEngine V2",
-  "short_name": "ManagerStory",
+  "name": "FootSteps V%APP_VERSION% — MatchEngine V2",
+  "short_name": "FootSteps",
   "start_url": "./",
   "scope": "./",
   "lang": "tr",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds src/assets/models/footballer-rig.json: ManagerStory's own footballer skeleton plus
+// Builds src/assets/models/footballer-rig.json: FootSteps's own footballer skeleton plus
 // motion clips retargeted from Quaternius' Universal Animation Library 1 and 2 (CC0 1.0,
 // models and animations by Quaternius, https://quaternius.com).
 //

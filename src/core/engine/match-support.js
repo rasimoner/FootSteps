@@ -1,4 +1,4 @@
-/* ManagerStory: shared match state, match events and the in-match panel. (Saves: save.js.) */
+/* FootSteps: shared match state, match events and the in-match panel. (Saves: save.js.) */
 import { R, newMatchSalt } from '../random.js';
 import { M, S, setMatch } from '../state.js';
 import { presentation } from '../presentation/registry.js';

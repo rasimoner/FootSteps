@@ -240,7 +240,7 @@ export function exportCareer() {
   save();
   const blob = new Blob([JSON.stringify(packSimulationHistory(S), null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = `ManagerStory-V7.3-Hafta-${S.week}.json`; a.click();
+  a.href = url; a.download = `FootSteps-Hafta-${S.week}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function validateCareerImport(data) {
@@ -248,8 +248,8 @@ export function validateCareerImport(data) {
       !Array.isArray(data.table) || data.table.length !== 18 || !Number.isFinite(data.budget) ||
       !Number.isInteger(data.fixture) || data.fixture < 0 || data.fixture > 33 ||
       !data.players.every(p => Number.isInteger(p.id) && typeof p.name === 'string' && typeof p.pos === 'string') ||
-      !data.xi.every(id => data.players.some(p => p.id === id))) throw new Error("Geçerli bir ManagerStory kariyer yedeği seç.");
-  if (data.schemaVersion != null && !(Number.isInteger(data.schemaVersion) && data.schemaVersion >= 0)) throw new Error("Geçerli bir ManagerStory kariyer yedeği seç.");
+      !data.xi.every(id => data.players.some(p => p.id === id))) throw new Error("Geçerli bir FootSteps kariyer yedeği seç.");
+  if (data.schemaVersion != null && !(Number.isInteger(data.schemaVersion) && data.schemaVersion >= 0)) throw new Error("Geçerli bir FootSteps kariyer yedeği seç.");
   if (data.schemaVersion > SAVE_SCHEMA) throw new Error("Bu kariyer yedeği oyunun daha yeni bir sürümünden. Oyunu güncelleyip tekrar dene.");
   // Imported saves are data, never a source of HTML or inline event handlers.
   if (/[<>]/.test(JSON.stringify(data)) ||

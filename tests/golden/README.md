@@ -24,3 +24,5 @@ Yenilemeler:
 - Satır içi `onclick`'ler `data-action`'a çevrilirken: `GOLDEN_SCREENS=structure` ekranları olay öznitelikleri olmadan karşılaştırır.
 - Tek fikstür denemek için: `GOLDEN_FIXTURES=3,7 node --test tests/characterization-matches.test.cjs`.
 - Kayıt örnekleri `node tests/support/make-saves.cjs` ile üretilir (eski sürümler git geçmişinden alınır).
+
+- V7.28.0: Yalnızca Ayarlar ekranındaki marka adı FootSteps oldu. Maç, sezon, kayıt ve animasyon referansları değişmedi.

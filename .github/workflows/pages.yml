@@ -1,4 +1,4 @@
-name: Publish ManagerStory
+name: Publish FootSteps
 # lint the sources against the baseline → test them → build → smoke-test the build in a browser → publish the build to GitHub Pages
 on:
   push:
@@ -53,6 +53,8 @@ jobs:
         with:
           path: dist
   publish:
+    # Do not deploy the new path until the repository has actually moved.
+    if: ${{ github.event.repository.name == 'FootSteps' }}
     needs: build
     runs-on: ubuntu-latest
     environment:

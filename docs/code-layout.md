@@ -18,7 +18,7 @@ Kural: çekirdek modları tanımaz; bağımlılık sadece moddan çekirdeğe aka
 | Dosya | Önceki yer | Ne | Neden burada |
 |---|---|---|---|
 | `core/state.js` | (yeni, C3) | Paylaşılan durum: `S` (kariyer), `M` (canlı maç), `modal` (açık ekran), `loadError`; sadece `setCareer`/`setMatch`/`setModal`/`setLoadError` ile değişir | Herkesin okuduğu durum tek yerde |
-| `core/presentation/registry.js` | (yeni, C3) | Sunum parçaları için yuvalar: `presentation.live3d`, `.view`, `.newView`, `.career3d`, `.starScene` (eskiden `window.ManagerStory…`) | Oyun sunuma `window` yerine buradan ulaşır |
+| `core/presentation/registry.js` | (yeni, C3) | Sunum parçaları için yuvalar: `presentation.live3d`, `.view`, `.newView`, `.career3d`, `.starScene` (eskiden `window.FootSteps…`) | Oyun sunuma `window` yerine buradan ulaşır |
 | `core/hooks.js` | (yeni, C3) | Genişletme noktaları: `onHook`/`runHooks`; D4'ten beri çekirdeğin moda söyledikleri de (`changed`, `careerOpened`, `seasonStarted`…) | Ortak altyapı; çekirdek modu çağırmaz, söyler |
 | `core/random.js` | `random.js` | Tohumlanabilir tek rastgele üretici (`R`) | Motorun ve kariyerin tek rastgelelik kaynağı |
 | `core/save.js` | `save.js` | Kayıt yükleme/kaydetme, dışa/içe aktarma, taşıma zinciri; `save()` (D4.1, `app.js`'ten) | Kayıt ortak; mod alanları zamanla ayrı bölüme |
@@ -154,7 +154,7 @@ Genişletme noktaları (`core/hooks.js`):
 - `npm run build`: Vite `src/`'i `dist/`'e paketler. Base `/ManagerStory/` (GitHub Pages yolu, büyük-küçük harf duyarlı). Betikler, stiller ve 3D model `dist/app/<ad>-<hash>.<uzantı>`: içerik değişince ad değişir, tarayıcı eski bir dosyayı yenisiyle karıştıramaz. Bu, D'deki `?v=<sürüm>` damgasının (`tools/stamp-version.cjs`) yerini aldı.
 - Parçalar: oyun tek giriş betiği (`index-<hash>.js`; sayfanın dört modül girişi aynı sırayla tek girişte); gerektiğinde gelen 3D maç (`match3d-newview`), yıldız sahnesi (`star-transfer-scene`), "İzle" sahnesi (`highlight-scene`), paylaştıkları 3D görünüm (`newview`) ve three.js (`three`).
 - Sürüm sadece `package.json`'da: oyun `core/version.js` ile alır; build sayfa başlığındaki ve manifestteki `%APP_VERSION%`'ı ve `sw.js`'in `RELEASE`'ini doldurur.
-- `dist/sw.js` = `RELEASE`, `BUILD` (listenin hash'i), `ASSETS` (build'in yayınladığı her dosya, `NOT_CACHED` ve noktalı dosyalar hariç) + `src/sw.js`. Önbellek adı `managerstory-v<RELEASE>-<BUILD>`. Listede olmayan bir betik isteği (eski sürümün sekmesinden) başarısız sayılır. Test: `tests/service-worker.test.cjs` (gerçek bir build üzerinde).
+- `dist/sw.js` = `RELEASE`, `BUILD` (listenin hash'i), `ASSETS` (build'in yayınladığı her dosya, `NOT_CACHED` ve noktalı dosyalar hariç) + `src/sw.js`. Önbellek adı `footsteps-v<RELEASE>-<BUILD>`. Listede olmayan bir betik isteği (eski sürümün sekmesinden) başarısız sayılır. Test: `tests/service-worker.test.cjs` (gerçek bir build üzerinde).
 - Stil sayfaları `public/` resimlerini kökten anar (`url('/assets/…')`): build onları base'in altına koyar. Göreli yazılsa build'deki stil sayfasının yanına (`app/`) çözülürdü. Aynı sebeple CSS değişkenine konan resim (`--fan-photo`, `--office-photo`) tam adresle verilir (`cssPicture`).
 
 ## Yolları etkileyen kurallar

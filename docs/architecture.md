@@ -1,4 +1,4 @@
-# ManagerStory mimarisi
+# FootSteps mimarisi
 
 Ortak saat `core/sim/simulation-clock.js` içinde, saf çekirdek seçeneğidir. Yeni deneysel kariyer maçları doğal 3/5/7/10 dakika kullanır; fizik 0,1 sn adımla, maç saati tam adım oranıyla ilerler. `core/match/duration-setting.js` tercih doğrulamasını; biçim 5 göçü varsayılanı tutar. Aktif checkpoint süresi kariyer tercihinden bağımsızdır. Önceki yarım deneysel maçın referans modeli ve eski motor/3D korunur. Dakika/kondisyon/sakatlık zaman tabanları ve 3D'nin okuyacağı sözleşme `docs/match-sim.md` içindedir.
 
@@ -97,7 +97,7 @@ Modüller yüklenirken sadece tanımlar ve kaydeder; hiçbir şey çalışmaz:
 
 **Build ve yayın (E2–E6)**: Vite `src/`'i `dist/`'e paketler. Oyun tek giriş betiği (`app/index-<hash>.js`) olarak açılır; 3D maç ile yıldız sahnesi (three.js ve ortak 3D görünüm) ayrı parçalar halinde, gerektiğinde gelir. Her betik, stil ve 3D model adında içeriğinin hash'ini taşır: tarayıcı eski bir dosyayı yenisiyle karıştıramaz (eski `?v=<sürüm>` damgasının yerini aldı). Sürüm sadece `package.json`'da yazılı: oyun onu import eder, build sayfa başlığına, manifeste ve service worker'a koyar.
 
-**Önbellek**: build `dist/sw.js`'i `src/sw.js`'ten, yayınladığı her dosyanın listesiyle yazar (iş görmeyen birkaç resim hariç: `vite.config.js` `NOT_CACHED`). Önbellek adı `managerstory-v<sürüm>-<build hash'i>`; dosyalar HTTP önbelleğinin ötesinden alınır (`cache: "reload"`). Service worker sadece bu build'in betiklerini verir: listede olmayan bir betik isteği (V7.10.0'ın yalın yolları, V7.11.0/V7.12.0'ın `?v=` adresleri, eski bir build'in parçaları) ancak açık kalmış eski bir sürüm sekmesinden gelir ve başarısız sayılır, böylece iki sürüm karışmaz. Yeni sürümün worker'ı açık sayfayı devralınca sayfa "Yeni sürüm hazır" der; "Yenile" kariyeri kaydedip yeni sürümü açar (`ui/updates.js`).
+**Önbellek**: build `dist/sw.js`'i `src/sw.js`'ten, yayınladığı her dosyanın listesiyle yazar (iş görmeyen birkaç resim hariç: `vite.config.js` `NOT_CACHED`). Önbellek adı `footsteps-v<sürüm>-<build hash'i>`; dosyalar HTTP önbelleğinin ötesinden alınır (`cache: "reload"`). Service worker sadece bu build'in betiklerini verir: listede olmayan bir betik isteği (V7.10.0'ın yalın yolları, V7.11.0/V7.12.0'ın `?v=` adresleri, eski bir build'in parçaları) ancak açık kalmış eski bir sürüm sekmesinden gelir ve başarısız sayılır, böylece iki sürüm karışmaz. Yeni sürümün worker'ı açık sayfayı devralınca sayfa "Yeni sürüm hazır" der; "Yenile" kariyeri kaydedip yeni sürümü açar (`ui/updates.js`).
 
 ## Testler
 
@@ -194,13 +194,13 @@ Otomatik yıldız tekrarı aynı sınırlı body/ball tamponunu kullanır. prese
 
 ## Ayrı derbi ekranı
 
-Derbi, kariyerden bağımsız tek bir deneysel simülasyon oluşturur. Santra'nın sahasını, TV takibini, formalarını ve kaydırmalı tuşlarını kullanır. Hareketleri ManagerStory'nin konum ve temas kayıtlarından alır. Maç döngüsü yalnızca `stepSimulation` ile ilerler. Fizik adımı 100 ms'dir. Kamera ve eklem ara değerleri motora geri yazılmaz. Taç ve kaleci için eldeki topun görüntüsü iskeleti takip eder.
+Derbi, kariyerden bağımsız tek bir deneysel simülasyon oluşturur. Santra'nın sahasını, TV takibini, formalarını ve kaydırmalı tuşlarını kullanır. Hareketleri FootSteps'nin konum ve temas kayıtlarından alır. Maç döngüsü yalnızca `stepSimulation` ile ilerler. Fizik adımı 100 ms'dir. Kamera ve eklem ara değerleri motora geri yazılmaz. Taç ve kaleci için eldeki topun görüntüsü iskeleti takip eder.
 
 Kumanda katmanı, Oyuncu modunda seçili futbolcu için isteğe bağlı komut yollar. Menajer modunda bu komut yoktur. Mod geçişi bekleyen tuşları temizler. Boş topun son temas bilgisi hücum ve savunma düzenini değiştirmez. Yeni takım kontrolü kesinleştiğinde panel yerinde kalır. İşlevi değişen tuşların basışları iptal edilir, joystick ve devam eden depar korunur. Motorda başlamış pas, şut, vuruşa koşu veya müdahale korunur. Taktik değişikliği iki modda da aynı takım komutuna gider. Gol tekrarı sırasında son yedi saniyeden alınan kareler okunur, canlı durum ilerlemez. Bu giriş ekranı kayıt alanlarını okumaz ve değiştirmez.
 
 ## Ortak tribün ve maç zamanı
 
-ManagerStory stadyumu ile Santra yayın sahnesi kendi ölçülerini ve o maçın iki forma kimliğini ortak tribün çizimine verir. Kariyer sahnesinde mevcut kale arkası misafir sınırı korunur. Santra için ayrı bir deplasman planı yoktu. Üç cepheli düzende sol kale arkasının bir bölümü misafirlere ayrılır. Santra'nın forma renklerini oyuncularla tribün aynı veriden okur.
+FootSteps stadyumu ile Santra yayın sahnesi kendi ölçülerini ve o maçın iki forma kimliğini ortak tribün çizimine verir. Kariyer sahnesinde mevcut kale arkası misafir sınırı korunur. Santra için ayrı bir deplasman planı yoktu. Üç cepheli düzende sol kale arkasının bir bölümü misafirlere ayrılır. Santra'nın forma renklerini oyuncularla tribün aynı veriden okur.
 
 Oturma planı ayrı bir tohum kullanır. Görünür bölümlerin ilk sıraları yakında eklemli modellere geçer. Uzaktaki seyircilerin pozları aynı bölümün tek çiziminde birleştirilir. Poz ve atkı hareketi görünen maç zamanından hesaplanır. Gol anından itibaren topun girdiği kale ile koltuk arasındaki mesafe ve sıra yüksekliği tepkiyi geciktirir. Tekrar geri sarıldığında gelecek olaylar görünmez. Bu katman maç veya kayıt durumuna yazmaz.
 

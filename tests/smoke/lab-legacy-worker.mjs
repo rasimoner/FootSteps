@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 
 function legacyWorkerBuild(source) {
-  const folder = mkdtempSync(join(tmpdir(), 'managerstory-legacy-worker-'));
+  const folder = mkdtempSync(join(tmpdir(), 'footsteps-legacy-worker-'));
   cpSync(resolve(source), folder, { recursive: true });
   const worker = readFileSync(join(folder, 'sw.js'), 'utf8');
   const definitions = worker.slice(0, worker.indexOf('/*'));
