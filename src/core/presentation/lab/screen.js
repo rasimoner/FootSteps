@@ -8,7 +8,7 @@ export function createLaboratoryView(root) {
 }
 
 function laboratoryMarkup() {
-  return `<header class="lab-header"><div><p class="eyebrow"><span class="live-dot"></span> MANAGERSTORY / R&D</p><h1>Maç laboratuvarı<span>04 / 04</span></h1></div><span class="phase-badge">DENGE 1</span></header>
+  return `<header class="lab-header"><div><p class="eyebrow"><span class="live-dot"></span> FOOTSTEPS / R&D</p><h1>Maç laboratuvarı<span>04 / 04</span></h1></div><span class="phase-badge">DENGE 1</span></header>
     <section class="lab-intro"><p>Bir top, yirmi iki karar.</p><span>Bir takım arkadaşına dokun, pası dene. Top sahibine iki kez dokun: hemen şut. Oyuncuya uzun bas: topu alınca sürsün. Boş sahaya dokunarak topu yerleştir.</span></section>
     <section id="lab-metrics" class="metrics" aria-label="Takım ölçümleri"></section>
     <section class="field-card" aria-label="Deney sahası"><div class="field-toolbar"><span><i class="status-dot"></i><b id="lab-status">ÇALIŞIYOR</b></span><output id="lab-clock" data-tick="0">00:00.0</output><strong id="lab-score" aria-label="Maç skoru">Sarı 0 – 0 Mavi</strong></div>

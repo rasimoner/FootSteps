@@ -1,4 +1,4 @@
-# ManagerStory oyun kuralları ve maç motoru
+# FootSteps oyun kuralları ve maç motoru
 
 Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç motoruyla açılır. Diğer lig karşılaşmalarını mevcut lig simülasyonu hesaplar. Kayıtlı bir maç başladığı motorla tamamlanır.
 

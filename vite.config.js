@@ -70,10 +70,10 @@ const brandAssets = text => text.replaceAll('%APP_VERSION%', version)
   .replaceAll('%APP_THEME_COLOR%', paintColors.pwaTheme)
   .replaceAll('%APP_BACKGROUND_COLOR%', paintColors.pwaBackground);
 
-function managerStory() {
+function footSteps() {
   let outDir;
   return {
-    name: 'managerstory',
+    name: 'footsteps',
     configResolved(config) { outDir = resolve(config.root, config.build.outDir); },
     transformIndexHtml: brandAssets,
     // after everything is written (the bundle and public/): the manifest's name, then the worker and its list
@@ -91,7 +91,7 @@ export default defineConfig({
   root: 'src',
   base: BASE,
   publicDir: '../public',
-  plugins: [managerStory()],
+  plugins: [footSteps()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,

@@ -5,7 +5,7 @@ Bunlar mevcut görevde yeniden çalıştırılmadı. Her blok ayrı bir yeni gö
 ## P1 — Tekrarlı dönüş
 
 ```text
-ManagerStory — P1 — Tekrarlı dönüş
+FootSteps — P1 — Tekrarlı dönüş
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -16,7 +16,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P3a — Korner ve servis uçuşu
 
 ```text
-ManagerStory — P3a — Korner ve servis uçuşu
+FootSteps — P3a — Korner ve servis uçuşu
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -27,7 +27,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P3b — Kafa şutu, pası ve uzaklaştırma
 
 ```text
-ManagerStory — P3b — Kafa şutu, pası ve uzaklaştırma
+FootSteps — P3b — Kafa şutu, pası ve uzaklaştırma
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -38,7 +38,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P3c — Vole
 
 ```text
-ManagerStory — P3c — Vole
+FootSteps — P3c — Vole
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -49,7 +49,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P3d — Röveşata
 
 ```text
-ManagerStory — P3d — Röveşata
+FootSteps — P3d — Röveşata
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -60,7 +60,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Stepover
 
 ```text
-ManagerStory — P4 — Stepover
+FootSteps — P4 — Stepover
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -71,7 +71,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Nutmeg
 
 ```text
-ManagerStory — P4 — Nutmeg
+FootSteps — P4 — Nutmeg
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -82,7 +82,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Elastico
 
 ```text
-ManagerStory — P4 — Elastico
+FootSteps — P4 — Elastico
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -93,7 +93,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Cruyff
 
 ```text
-ManagerStory — P4 — Cruyff
+FootSteps — P4 — Cruyff
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -104,7 +104,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Croqueta
 
 ```text
-ManagerStory — P4 — Croqueta
+FootSteps — P4 — Croqueta
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -115,7 +115,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Roulette
 
 ```text
-ManagerStory — P4 — Roulette
+FootSteps — P4 — Roulette
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -126,7 +126,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Flair nutmeg
 
 ```text
-ManagerStory — P4 — Flair nutmeg
+FootSteps — P4 — Flair nutmeg
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -137,7 +137,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Rainbow
 
 ```text
-ManagerStory — P4 — Rainbow
+FootSteps — P4 — Rainbow
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -148,7 +148,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Sombrero
 
 ```text
-ManagerStory — P4 — Sombrero
+FootSteps — P4 — Sombrero
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -159,7 +159,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Juggling
 
 ```text
-ManagerStory — P4 — Juggling
+FootSteps — P4 — Juggling
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -170,7 +170,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P4 — Drag-back
 
 ```text
-ManagerStory — P4 — Drag-back
+FootSteps — P4 — Drag-back
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -181,7 +181,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P5 — Backheel
 
 ```text
-ManagerStory — P5 — Backheel
+FootSteps — P5 — Backheel
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -192,7 +192,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P5 — Rabona
 
 ```text
-ManagerStory — P5 — Rabona
+FootSteps — P5 — Rabona
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -203,7 +203,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P5 — No-look
 
 ```text
-ManagerStory — P5 — No-look
+FootSteps — P5 — No-look
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -214,7 +214,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P5 — Bergkamp ve özel kontrol
 
 ```text
-ManagerStory — P5 — Bergkamp ve özel kontrol
+FootSteps — P5 — Bergkamp ve özel kontrol
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -225,7 +225,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P6 — Scorpion
 
 ```text
-ManagerStory — P6 — Scorpion
+FootSteps — P6 — Scorpion
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -236,7 +236,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P9 — Otomatik gerçek yıldız tekrarı
 
 ```text
-ManagerStory — P9 — Otomatik gerçek yıldız tekrarı
+FootSteps — P9 — Otomatik gerçek yıldız tekrarı
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -247,7 +247,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P9 — Arşivdeki İzle gerçeği
 
 ```text
-ManagerStory — P9 — Arşivdeki İzle gerçeği
+FootSteps — P9 — Arşivdeki İzle gerçeği
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.
@@ -258,7 +258,7 @@ Bu ayrı görev için en fazla iki çözüm yaklaşımı uygula. Başarısız ü
 ## P7 — Ofsayt modelinin kalan sınırları
 
 ```text
-ManagerStory — P7 — Ofsayt modelinin kalan sınırları
+FootSteps — P7 — Ofsayt modelinin kalan sınırları
 Depo: https://github.com/rasimoner/ManagerStory
 Bu teslimin ürün commit’i: 0546542776959202a5d1546a7a4447c02c91dd76; önce güncel main ve fix/3d-complete-feature-parity dalını doğrula, daha yeni işleri koru.
 AGENTS.md, docs/match-sim.md, docs/3d-feature-parity-report.md ve ilerleme belgesini oku. Benimle Türkçe konuş.

@@ -105,11 +105,12 @@ const fsBtn = surface.querySelector('.nv-fs'), hud = surface.querySelector('.nv-
 // ---------- temporary speed tuning (V7.8 dev; the user sets the real speeds on the phone) ----------
 // Saved on this device only. Defaults are the current game: the buttons play at 0.5, 1 and 2,
 // players and the ball at their normal pace, the camera at its normal easing, a shot in 0.45 slow motion.
-const TUNE_KEY = 'managerstory-nv-tune-v1';
+const TUNE_KEY = 'footsteps-nv-tune-v1';
+const LEGACY_TUNE_KEY = 'managerstory-nv-tune-v1';
 const TUNE_DEF = { s05: 0.5, s1: 1, s2: 2, player: 1, ball: 1, cam: 1, slowmo: 0.45, replay: 0.35 };
 const TUNE_ROWS = [['s05', '0.5× tuşu = oyun hızı', 0.05], ['s1', '1× tuşu = oyun hızı', 0.05], ['s2', '2× tuşu = oyun hızı', 0.05], ['player', 'Oyuncu koşu hızı', 0.05], ['ball', 'Top hızı (pas ve şut)', 0.05], ['cam', 'Kamera takip hızı', 0.1], ['slowmo', 'Şut anı ağır çekim', 0.05], ['replay', 'Yıldız tekrarı hızı (0 = kapalı)', 0.05]];
 const tune = { ...TUNE_DEF };
-try { const saved = JSON.parse(localStorage.getItem(TUNE_KEY) || '{}'); for (const k of Object.keys(TUNE_DEF)) if (Number.isFinite(saved[k])) tune[k] = saved[k]; } catch (e) { /* storage unavailable: defaults */ }
+try { const saved = JSON.parse(localStorage.getItem(TUNE_KEY) ?? localStorage.getItem(LEGACY_TUNE_KEY) ?? '{}'); for (const k of Object.keys(TUNE_DEF)) if (Number.isFinite(saved[k])) tune[k] = saved[k]; } catch (e) { /* storage unavailable: defaults */ }
 const tuneBtn = surface.querySelector('.nv-tbtn'), tuneEl = surface.querySelector('.nv-tune');
 function realSpeed() { const s = M?.speed || 1; return s === 0.5 ? tune.s05 : s === 2 ? tune.s2 : s === 1 ? tune.s1 : s; }
 function paintTune() {

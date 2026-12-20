@@ -68,7 +68,7 @@ const page = await open(context);
 await step('opens: start screen, title, no error', async () => {
   await page.goto(server.url);
   await page.waitForSelector('[data-action="newCareer"]');
-  check((await page.title()).startsWith(`ManagerStory V${version} `), `title: ${await page.title()}`);
+  check((await page.title()).startsWith(`FootSteps V${version} `), `title: ${await page.title()}`);
   check((await text(page)).includes(`V${version} • Hisar Matchday`), 'start screen label');
   clean(page);
 });
@@ -101,7 +101,7 @@ await step('a new career: the main screens and the settings draw', async () => {
     check((await text(page)).length > 100, `${tab} drew nothing`);
   }
   await page.click('[data-action="showSettings"]');
-  check((await text(page)).includes(`ManagerStory • V${version} • MatchEngine`), 'settings show the release');
+  check((await text(page)).includes(`FootSteps • V${version} • MatchEngine`), 'settings show the release');
   clean(page);
 });
 
@@ -110,11 +110,11 @@ await step('the service worker caches the release', async () => {
     const registration = await navigator.serviceWorker.ready;
     for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise(r => setTimeout(r, 100));
     const keys = await caches.keys();
-    const cache = await caches.open(keys.find(k => k.startsWith('managerstory-v')));
+    const cache = await caches.open(keys.find(k => k.startsWith('footsteps-v')));
     return { scope: registration.scope, keys, entries: (await cache.keys()).length, controlled: !!navigator.serviceWorker.controller };
   });
   check(cached.controlled, 'the page is controlled by the worker');
-  check(cached.keys.length === 1 && cached.keys[0].startsWith(`managerstory-v${version}-`), `caches: ${cached.keys}`);
+  check(cached.keys.length === 1 && cached.keys[0].startsWith(`footsteps-v${version}-`), `caches: ${cached.keys}`);
   check(cached.entries > 50, `${cached.entries} files cached`);
   check(!(await page.$('.updatenotice')), 'no "new release" notice on a first visit');
   clean(page);

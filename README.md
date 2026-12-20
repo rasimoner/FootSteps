@@ -1,9 +1,9 @@
-# ManagerStory V7.27.0
+# FootSteps V7.28.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/ManagerStory/
 
-V7.27.0: Animated Football Story opening, a violet career theme, and a shared color palette while match screens retain their green look. [Release note](docs/v7.27.0-release.md).
+V7.27.0: Animated FootSteps opening, a violet career theme, and a shared color palette while match screens retain their green look. [Release note](docs/v7.27.0-release.md).
 
 V7.26.0: Aiming and curl for close free kicks, three replay cameras with scrubbing, and more responsive 3D career controls. [Release note](docs/v7.26.0-release.md).
 
@@ -86,7 +86,7 @@ about what is published (the service worker's list, the page title, the manifest
 1. `npm version <x.y.z> --no-git-tag-version` (package.json and the lock file; the game, page title, manifest and service
    worker take the version from package.json), and the README title.
 2. Write `docs/v<version>-release.md`.
-3. `npm run lint`, `npm test`, `npm run build`, `npm run smoke`, then merge to `main`. The Publish ManagerStory workflow lints
+3. `npm run lint`, `npm test`, `npm run build`, `npm run smoke`, then merge to `main`. The Publish FootSteps workflow lints
    and tests the sources, builds, smoke-tests the build and publishes `dist` to GitHub Pages (Settings → Pages → source: GitHub Actions).
 
 ## Documents

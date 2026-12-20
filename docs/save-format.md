@@ -1,4 +1,4 @@
-# ManagerStory kayıt biçimi
+# FootSteps kayıt biçimi
 
 Kod: `src/core/save.js` (yükleme, kaydetme, dışa/içe aktarma, taşıma zinciri); kayda yazılan oyun sürümü `src/core/version.js` (`GAME_VERSION`). Testler: `tests/save-format.test.cjs`, `tests/saves.test.cjs`.
 

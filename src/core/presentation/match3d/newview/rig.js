@@ -1,4 +1,4 @@
-// ManagerStory's own footballer skeleton and its locomotion clips.
+// FootSteps's own footballer skeleton and its locomotion clips.
 // Data: assets/models/footballer-rig.json, built by tools/build-rig.mjs from Quaternius'
 // Universal Animation Library (CC0 1.0). No third-party model files are loaded at runtime.
 import * as THREE from 'three';

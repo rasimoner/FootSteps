@@ -1,4 +1,4 @@
-# ManagerStory — Yeniden yapılanma analizi ve planı
+# FootSteps — Yeniden yapılanma analizi ve planı
 
 Dal: `chore/refactor-analysis` · Temel: `main` @ `b463a92` (V7.9.12) · Tarih: 26 Ekim 2026
 Bu belge sadece analiz ve plandır. Kodda, testlerde ve `dist` içinde hiçbir şey değişmedi.
@@ -166,7 +166,7 @@ Ayrıca `.openai/hosting.json` da `dist`'i statik site olarak gösteriyor (başk
 - Global durum:
   - `S`: kariyer kaydının tamamı (45 üst alan). `app.js:26` `let S=loadCareer()`.
   - `M`: aktif maç. `modal`: açık ekran. `$`, `money`, `R` (tohumlu rastgele sayı üreticisi).
-  - `window` üzerinde: `__cinematicNext` (iki dosya yazıyor), `OUT`, `MatchView`, `ManagerStoryNewView`, `ManagerStoryLive3D`, `ManagerStoryNav`, `ManagerStoryStarScene`, `ManagerStoryCareer3D`, `navBack`, `goMain`.
+  - `window` üzerinde: `__cinematicNext` (iki dosya yazıyor), `OUT`, `MatchView`, `FootStepsNewView`, `FootStepsLive3D`, `FootStepsNav`, `FootStepsStarScene`, `FootStepsCareer3D`, `navBack`, `goMain`.
 - **Yükleme sırası zorunlu ve kırılgan:** `app.js` son satırında `render()` çağırıyor; ardından yüklenen `nav.js` ve `star-transfer.js` zaten çizilmiş ekrana sonradan ekleme yapıyor (`star-transfer.js:202` yorumu bunu açıkça anlatıyor).
 - **Çalışma anında fonksiyon değiştirme (maymun yaması):**
   - `star-transfer.js:194` → `app.js`'teki `v6Sign`'ı sarıyor.
@@ -294,13 +294,13 @@ Oyunda hiçbir yerden çağrılmayan fonksiyonlar:
   - Eski kayıt göçü: V7.1, V7.2, V7.3, V7.3.1, V7.3.2.
 
 ### 5.2 Yeniden yapılanmayı zorlaştıran test alışkanlıkları
-- **Script listesi 6 yerde kopya:** `tests/engine-harness.cjs:7`, `managerstory.test.cjs:7`, `navigation.test.cjs:9`, `season-transition.test.cjs`, `star-transfer.test.cjs`, `matchengine-phase1/3`. Her dosya taşımada hepsi değişmeli.
+- **Script listesi 6 yerde kopya:** `tests/engine-harness.cjs:7`, `footsteps.test.cjs:7`, `navigation.test.cjs:9`, `season-transition.test.cjs`, `star-transfer.test.cjs`, `matchengine-phase1/3`. Her dosya taşımada hepsi değişmeli.
 - **Kaynak metnine bakan testler** (davranış değil dosya içeriği):
   - `matchengine-phase1.test.cjs:305`: belirli fonksiyonların belirli 5 dosyada en fazla bir kez tanımlandığını sayıyor.
   - `matchengine-phase3.test.cjs:63` ve `:493`, `matchengine-phase2.test.cjs:268`: belirli dosyalarda `Math.random` ve `M.press` geçmediğini kontrol ediyor.
   - `star-transfer.test.cjs:37`, `outline-scale.test.cjs:31`, `footballer-mesh.test.cjs:61`, `version-labels.test.cjs`.
   - Bu kurallar değerli; ama dosya adına bağlı. Klasör bazlı kurala çevrilmeli (ör. "`src/core/engine/**` içinde `Math.random` yok").
-- **Görsel testi kullanılmayan dosyaları zorunlu kılıyor:** `managerstory.test.cjs:146` eski 7 webp'in ve eski gif'lerin varlığını bekliyor (CI'daki Pillow bağımlılığı da bu yüzden).
+- **Görsel testi kullanılmayan dosyaları zorunlu kılıyor:** `footsteps.test.cjs:146` eski 7 webp'in ve eski gif'lerin varlığını bekliyor (CI'daki Pillow bağımlılığı da bu yüzden).
 - **Tam test 15 dakika.** Küçük adımlarla ilerlemek için hızlı bir alt küme gerekli.
 
 ### 5.3 Boşluklar

@@ -1,4 +1,4 @@
-# ManagerStory: yapay zeka ajanları için çalışma kuralları
+# FootSteps: yapay zeka ajanları için çalışma kuralları
 
 Bu projede her değişiklik Robert C. Martin'in (Uncle Bob) Clean Code ilkelerine göre yapılır. Kuralların tek kaynağı bu dosya.
 

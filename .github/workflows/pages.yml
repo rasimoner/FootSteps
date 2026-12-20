@@ -1,4 +1,4 @@
-name: Publish ManagerStory
+name: Publish FootSteps
 # lint the sources against the baseline → test them → build → smoke-test the build in a browser → publish the build to GitHub Pages
 on:
   push:

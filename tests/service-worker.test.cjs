@@ -68,7 +68,7 @@ test('the service worker fills its cache past the HTTP cache, under a name of th
   assert.match(install, /addAll\(ASSETS\.map\(url => new Request\(url, \{ cache: "reload" \}\)\)\)/);
   assert.doesNotMatch(install, /addAll\(ASSETS\)/);
   const { CACHE } = worker();
-  assert.match(CACHE, new RegExp(`^managerstory-v${release.replace(/\./g, '\\.')}-[0-9a-f]{10}$`), CACHE);
+  assert.match(CACHE, new RegExp(`^footsteps-v${release.replace(/\./g, '\\.')}-[0-9a-f]{10}$`), CACHE);
 });
 
 /* The built worker in a vm, at the live address, with a cache that holds everything. */
