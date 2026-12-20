@@ -35,12 +35,12 @@ function assertCareerStorageBudget(game, completed) {
   assert.ok(game.storage.get('msv4').length * 2 < 5 * 1024 * 1024, '33 archived matches plus a complete active match fit the mobile UTF-16 quota');
 }
 
-test('format 3 migrates to the current format with the experiment disabled, and the setting survives reopening', () => {
+test('format 3 migrates the historical engine preference without changing the new V2 entry', () => {
   const game = career();
   game.run('S.schemaVersion=3;delete S.experimentalMatchEngine;migrateSave(S)');
   assert.equal(game.run('S.schemaVersion'), game.run('SAVE_SCHEMA'));
   assert.equal(game.run('S.experimentalMatchEngine'), false);
-  game.run('setExperimentalMatchEngine(true);save()');
+  game.run('S.experimentalMatchEngine=true;save()');
   const reopened = loadGame({ storage: game.storage });
   assert.equal(reopened.run('S.experimentalMatchEngine'), true);
 });
@@ -51,16 +51,15 @@ test('the legacy golden comparison excludes only the new default-off metadata an
   assert.equal(versionless('<p>Legacy</p><section class=card data-experimental-setting>New switch</section>'), '<p>Legacy</p>');
 });
 
-test('career matches need no engine switch and an active match locks the legacy preference', () => {
+test('career matches use V2 regardless of old preference and offer no engine switch', () => {
   const game = career();
   game.run('showSettings()');
-  assert.match(game.html(), /Deneysel maç motoru/);
+  assert.match(game.html(), /MatchEngine V2/);
   assert.doesNotMatch(game.html(), /data-action="setExperimentalMatchEngine"/);
-  assert.equal(game.run('setExperimentalMatchEngine(true)'), true);
+  assert.equal(game.api.setExperimentalMatchEngine, undefined);
   game.run('startMatch()');
-  assert.equal(game.run('setExperimentalMatchEngine(false)'), false);
   assert.equal(game.run('M.experimental'), true);
-  assert.equal(game.run('S.experimentalMatchEngine'), true);
+  assert.equal(game.run('S.experimentalMatchEngine'), false);
   game.run('setMatchView("3d")');
   assert.equal(game.run('M.fieldView'), '3d');
   assert.match(game.html(), /id="sim-3d-host"/);
@@ -69,7 +68,7 @@ test('career matches need no engine switch and an active match locks the legacy 
 
 test('the adapter reads the actual first eleven, opponent identities, fitness and goalkeeper attributes', () => {
   const game = career();
-  game.run('setExperimentalMatchEngine(true);startMatch()');
+  game.run('startMatch()');
   assert.deepEqual(game.json('M.simulation.teams.find(t=>t.id==="user").players.map(p=>p.id).sort((a,b)=>a-b)'), game.json('[...S.xi].sort((a,b)=>a-b)'));
   assert.deepEqual(game.json('M.simulation.teams.find(t=>t.id==="opponent").players.map(p=>p.id)'), game.json('M.oppIds'));
   assert.equal(game.run('new Set(M.simulation.teams.find(t=>t.id==="opponent").players.map(p=>p.number)).size'), 11);
@@ -80,7 +79,7 @@ test('the adapter reads the actual first eleven, opponent identities, fitness an
 
 test('existing tactic controls affect only our team and an injury uses the required-substitution flow', () => {
   const game = career();
-  game.run('setExperimentalMatchEngine(true);startMatch();advanceExperimentalSeconds(120)');
+  game.run('startMatch();advanceExperimentalSeconds(120)');
   const opponent = game.json('M.simulation.teams.find(t=>t.id==="opponent").tactics');
   game.run('setMatchTactic("press","Yüksek")');
   assert.equal(game.run('M.simulation.teams.find(t=>t.id==="user").tactics.press'), 'Yüksek');
@@ -95,7 +94,7 @@ test('existing tactic controls affect only our team and an injury uses the requi
 
 test('repeating a pending substitution through the match screen keeps one request and explains the wait', () => {
   const game = career();
-  game.run('setExperimentalMatchEngine(true);startMatch();advanceExperimentalSeconds(120)');
+  game.run('startMatch();advanceExperimentalSeconds(120)');
   // Attack decisions change when stoppages occur; this scenario requires actual live football.
   for (let tick = 0; tick < 200 && game.api.simulationFootballStopped(game.api.M.simulation); tick++) game.api.advanceExperimentalSeconds(.1);
   assert.equal(game.api.simulationFootballStopped(game.api.M.simulation), false);
@@ -110,7 +109,7 @@ test('repeating a pending substitution through the match screen keeps one reques
 
 test('an automatic opponent injury replacement appears in the same displayed frame', () => {
   const game = career();
-  game.run('setExperimentalMatchEngine(true);startMatch();advanceExperimentalSeconds(120)');
+  game.run('startMatch();advanceExperimentalSeconds(120)');
   game.run('injureSimulationPlayer(M.simulation,{playerId:M.oppIds.at(-1),cause:"contact"});synchronizeExperimentalMatch()');
   assert.deepEqual(game.json('M.simulationDisplayFrame.players.filter(p=>!p.sentOff).map(p=>p.id).sort()'),
     game.json('M.simulation.teams.flatMap(t=>t.players.filter(p=>!p.sentOff).map(p=>p.id)).sort()'));
@@ -119,7 +118,7 @@ test('an automatic opponent injury replacement appears in the same displayed fra
 
 test('a complete experimental match writes goals, cards, minutes, fitness, table, summary and season records through career hooks', () => {
   const game = career();
-  game.run('setExperimentalMatchEngine(true);startMatch();completeExperimentalMatchForTest()');
+  game.run('startMatch();completeExperimentalMatchForTest()');
   assert.equal(game.run('M.finished'), true);
   assert.equal(game.run('M.hg+M.ag'), game.run('M.events.filter(e=>e.type==="goal").length'));
   assert.equal(game.run('Object.values(M.playerStats).reduce((n,p)=>n+p.goals,0)'), game.run('userSide()===0?M.hg:M.ag'));
@@ -138,7 +137,7 @@ test('a complete experimental match writes goals, cards, minutes, fitness, table
 
 test('saving and reopening an experimental match resumes the same result without duplicating career events', () => {
   const game = career();
-  game.run('setExperimentalMatchEngine(true);startMatch();advanceExperimentalSeconds(130);save()');
+  game.run('startMatch();advanceExperimentalSeconds(130);save()');
   const saved = new Map(game.storage);
   game.run('completeExperimentalMatchForTest()');
   const restored = loadGame({ storage: saved });

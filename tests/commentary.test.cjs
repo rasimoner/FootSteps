@@ -6,7 +6,7 @@ const { harness, playToEnd } = require('./engine-harness.cjs');
 
 for (const fixture of [0, 5]) {
   test(`fixture ${fixture}: every commentary line is a complete sentence`, () => {
-    const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startMatch();resumeLive()`); playToEnd(h);
+    const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();resumeLive()`); playToEnd(h);
     const lines = h.run('M.events.flatMap(e=>[e.text,presentationEvent(e).text]).filter(Boolean)');
     const broken = lines.filter(t => /undefined|null|NaN|\[object/.test(t));
     assert.equal(broken.length, 0, broken.slice(0, 3).join(' | '));

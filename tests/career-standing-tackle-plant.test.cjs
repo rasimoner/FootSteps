@@ -5,7 +5,7 @@ const { sceneFixture } = require('./support/simulation-scene.cjs');
 
 test('manual standing tackle plants briefly and does not restart at contact', async () => {
   const { api, run } = loadGame({ quiet:true });
-  run("S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView('3d');");
+  run("S=fresh();init();startMatch();setMatchView('3d');");
   const sim = api.M.simulation, player = sim.teams[0].players.at(-1), frame = api.captureSimulationFrame(sim);
   const scene = await sceneFixture(), time = (sim.tick + 3) * .1;
   const pose = (clock, offset) => renderPoke({api,scene,frame},{id:player.id,time},{clock,offset});

@@ -13,7 +13,7 @@ function career() {
 
 test('a star moment of one of ours in a match: a skill move or a keeper save, with the opponent, the minute and the seed', () => {
   const g = career();
-  g.run('startMatch()');
+  g.run('startLegacyMatch()');
   const opp = g.run('M.userHome?M.away:M.home'), star = g.json('S.players.find(p=>p.pos!=="GK")'), gk = g.json('S.players.find(p=>p.pos==="GK")');
   g.run(`starMoment({move:'elastico',playerId:${star.id},seed:41,minute:23})`);
   g.run(`starMoment({move:'pensave',playerId:${gk.id},seed:88,minute:67})`);

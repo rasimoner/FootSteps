@@ -14,7 +14,7 @@ function play(fixture, setup = '') {
   const h = harness();
   h.run(`S=fresh();init();S.fixture=${fixture};${setup}`);
   const before = JSON.parse(h.run(`JSON.stringify(${SEASON})`));
-  h.run('startMatch();resumeLive()');
+  h.run('startLegacyMatch();resumeLive()');
   playToEnd(h);
   const after = JSON.parse(h.run(`JSON.stringify(${SEASON})`));
   const events = JSON.parse(h.run('JSON.stringify(M.events)'));
@@ -47,7 +47,7 @@ test('a first professional match: the debut is marked once and lifts morale', ()
   h.run('S=fresh();init()');
   const id = h.run('S.xi[3]');
   h.run(`(()=>{const p=S.players.find(x=>x.id===${id});p.debutDone=false;p.morale=60})()`);
-  h.run('startMatch();tick()'); // the first minute: the debut
+  h.run('startLegacyMatch();tick()'); // the first minute: the debut
   assert.equal(h.run(`S.players.find(x=>x.id===${id}).debutDone`), true);
   assert.equal(h.run(`S.players.find(x=>x.id===${id}).morale`), 65);
   h.run('resumeLive()');

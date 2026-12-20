@@ -4,7 +4,7 @@ const { loadGame } = require('./support/game.cjs');
 
 function exitFrom(position, velocity) {
   const game = loadGame({ quiet: true });
-  game.run("S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView('3d')");
+  game.run("S=fresh();init();startMatch();setMatchView('3d')");
   const { api } = game, simulation = api.M.simulation;
   api.placeSimulationBall(simulation, { position, velocity, teamId: 'user' });
   const previousFrame = api.captureSimulationFrame(simulation);

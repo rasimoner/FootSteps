@@ -7,7 +7,7 @@ const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
 
 function savedPenalty() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();startMatch();setMatchView("3d")');
   const { api } = game, sim = api.M.simulation, attack = sim.teams.find(team => team.id === 'user');
   const taker = attack.players.find(player => player.slot === 'ST');
   const position = { x: 41.5 * attack.direction, y: 0 };

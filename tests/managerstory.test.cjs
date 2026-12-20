@@ -40,7 +40,7 @@ test('career, press, tactical tabs, instruction, substitution, two league rounds
  assert.equal(h.run('S.event.kind'),'press');assert.ok(h.run('S.event.choices.length')>=3);
  const firstQuestion=h.run('S.event.questionId');chooseCurrent(h);
  assert.equal(h.run('S.event.kind'),'matchday');h.run("modal='formation';render()");assert.match(h.app.innerHTML,/Maça Geç/);
- h.run('startMatch()');assert.equal(h.run('M.min'),0);
+ h.run('startLegacyMatch()');assert.equal(h.run('M.min'),0);
  for(const [key,title] of [['details','Detaylar'],['pitch','Saha'],['stats','İstatistik'],['tactics','Taktik']]){
   h.run(`switchMatchTab('${key}')`);assert.match(h.app.innerHTML,new RegExp('aria-selected="true"[^>]*>'+title));assert.equal(h.run('M.min'),0);
  }
@@ -59,7 +59,7 @@ test('career, press, tactical tabs, instruction, substitution, two league rounds
  chooseCurrent(reloaded);assert.equal(reloaded.run('S.day'),3);assert.equal(reloaded.run('S.event.kind'),'press');assert.notEqual(reloaded.run('S.event.questionId'),firstQuestion);
  chooseCurrent(reloaded);assert.equal(reloaded.run('S.event.kind'),'matchday');
  const nextOpponent=reloaded.run('currentOpponent()[0]');assert.notEqual(nextOpponent,'Ormanşehir');
- reloaded.run('startMatch()');finishLiveGame(reloaded);assert.equal(reloaded.run('S.results.length'),2);assert.equal(reloaded.run('S.table.reduce((n,x)=>n+x.p,0)'),36);
+ reloaded.run('startLegacyMatch()');finishLiveGame(reloaded);assert.equal(reloaded.run('S.results.length'),2);assert.equal(reloaded.run('S.table.reduce((n,x)=>n+x.p,0)'),36);
  assert.notEqual(reloaded.run('S.event.questionId'),post1);
  for(const [name,fn] of [['Lig','showLeague()'],['Kadro',"modal='squad';render()"],['Taktik',"modal='plan';render()"],['Transfer','showTransferList()'],['Akademi','showAcademy()']]){
   reloaded.run(fn);assert.match(reloaded.app.innerHTML,new RegExp('Ana navigasyon|bottomnav'));assert.ok(reloaded.app.innerHTML.includes(name));
@@ -77,7 +77,7 @@ test('old W/D/L saves migrate without losing fixtures, budgets, players, or arch
  migrated.run('showLeague()');assert.doesNotMatch(migrated.app.innerHTML,/\b[WDL]\b/);
 });
 test('goal, card, tactical and fitness events are tied to the running match',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run('M.min=66;S.players.find(p=>p.id===12).fitness=43;render()');assert.match(h.app.innerHTML,/fitness yüzde 43, kritik/);
  h.run("recordMatchCard(userSide(),12)");assert.equal(h.run('M.stats.yellow[userSide()]'),1);
  h.run("recordMatchCard(userSide(),12)");assert.equal(h.run('M.stats.red[userSide()]'),1);assert.equal(h.run('M.active.includes(12)'),false);
@@ -140,7 +140,7 @@ test('every offline asset exists',()=>{
  assert.ok(!fs.existsSync(path.join(assetsDir,'cinematics')));
 });
 test('live clock runs 45 minutes unaided, stops at half, resumes to exact 90:00',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  assert.equal(h.run('M.pause'),false);assert.equal(h.run('matchClock()'),'00:00');
  h.run('advanceLive(12.345)');assert.match(h.run('matchClock()'),/^18:/);
  assert.ok(h.run('M.events.some(e=>e.type==="pass" && e.fromId!=null && e.toId!=null)'));
@@ -154,7 +154,7 @@ test('live clock runs 45 minutes unaided, stops at half, resumes to exact 90:00'
  assert.doesNotMatch(h.app.innerHTML,/(?:NaN|undefined)/);
 });
 test('pause, touch and substitution freeze simulation and preserve position and event history',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();advanceLive(8)');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();advanceLive(8)');
  const sec=h.run('M.clockSeconds'),before=h.run('M.events.length');
  h.run('openMatchPlayer(12)');assert.equal(h.run('M.pause'),true);assert.match(h.app.innerHTML,/Topla buluşma/);
  h.run('advanceLive(100)');assert.equal(h.run('M.clockSeconds'),sec);assert.equal(h.run('M.events.length'),before);
@@ -170,7 +170,7 @@ test('pause, touch and substitution freeze simulation and preserve position and 
 test('playback speeds change wall time only, while seeded MatchEvents remain identical',()=>{
  const signatures=[];
  for(const speed of [.5,1,2]){
-  const h=harness();h.run('S=fresh();init();startMatch()');h.run(`setMatchSpeed(${speed});advanceLive(${30/speed})`);
+  const h=harness();h.run('S=fresh();init();startLegacyMatch()');h.run(`setMatchSpeed(${speed});advanceLive(${30/speed})`);
   assert.equal(h.run('M.min'),45);assert.equal(h.run('M.reason'),'half');
   signatures.push(JSON.stringify(h.run('({score:[M.hg,M.ag],stats:M.stats,events:M.events.map(e=>[e.type,e.fromId,e.toId,e.playerId,e.text])})')));
  }
@@ -180,7 +180,7 @@ test('live save resumes at the same second and V7.1 career is backed up without 
  const h=harness();h.run('S=fresh();init();S.version="7.1";delete S.v72;delete S.schemaVersion;S.budget=7234567;save()');
  const old=h.storage.get('msv4');const migrated=harness(h.storage);
  assert.equal(migrated.storage.get('msv4-v71-backup'),old);assert.equal(migrated.run('S.budget'),7234567);
- migrated.run('startMatch();advanceLive(9.18);pauseLive()');const snap=migrated.storage.get('msv4');
+ migrated.run('startLegacyMatch();advanceLive(9.18);pauseLive()');const snap=migrated.storage.get('msv4');
  const reopened=harness(new Map([['msv4',snap]]));
  assert.equal(reopened.run('M.clockSeconds'),migrated.run('M.clockSeconds'));
  assert.equal(reopened.run('M.events.length'),migrated.run('M.events.length'));
@@ -195,7 +195,7 @@ test('live save resumes at the same second and V7.1 career is backed up without 
  reopened.run('resumeLive();advanceLive(1)');assert.ok(reopened.run('M.clockSeconds')>migrated.run('M.clockSeconds'));
 });
 test('shouts have a ten-minute effect cooldown and tactical state survives pause',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();advanceLive(6);pauseLive()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();advanceLive(6);pauseLive()');
  h.run("shoutLive('press');setMatchTactic('press','Yüksek')");
  assert.equal(h.run('M.press'),'Yüksek');assert.equal(h.run('M.pause'),true);
  const morale=h.run('S.players.find(p=>p.id===6).morale');h.run("shoutLive('press')");
@@ -203,7 +203,7 @@ test('shouts have a ten-minute effect cooldown and tactical state survives pause
  h.run('resumeLive();advanceLive(8)');assert.ok(h.run('M.events.some(e=>e.type==="shout")'));
 });
 test('horizontal goals, keeper placement, halftime reversal and instruction offsets are physical coordinates',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');assert.equal(h.run('M.fieldView'),'3d');h.run('setMatchView("2d")');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');assert.equal(h.run('M.fieldView'),'3d');h.run('setMatchView("2d")');
  assert.match(h.app.innerHTML,/pitch-goal-left.*pitch-goal-right/);
  assert.ok(h.run("basePitchPosition(0,'user')[0]")<15);
  assert.ok(h.run("basePitchPosition('o0','opp')[0]")>85);
@@ -219,7 +219,7 @@ test('horizontal goals, keeper placement, halftime reversal and instruction offs
  assert.match(h.run('matchPitch()'),/← ANADOLU HİSARI HÜCUMU/);
 });
 test('readable ball timing varies by distance, pass skill and viewing speed without RNG changes',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  const short=h.run("eventAnimationTime({type:'pass',fromId:10,fromSide:'user',fromPos:[25,50],toPos:[30,50]})");
  const long=h.run("eventAnimationTime({type:'pass',fromId:10,fromSide:'user',fromPos:[25,50],toPos:[65,50]})");
  assert.ok(long>short+.4);
@@ -228,7 +228,7 @@ test('readable ball timing varies by distance, pass skill and viewing speed with
  h.run('S.players.find(p=>p.id===12).fitness=35');assert.ok(h.run('playerMoveRate(12,\'user\')')<quick*.85);
 });
 test('generated match events include carrying, off ball runs, pressure, tackles and restarts',()=>{
- const h=harness();h.run("S=fresh();init();startMatch();M.orderKeys[12]='runBehind';advanceLive(25)");
+ const h=harness();h.run("S=fresh();init();startLegacyMatch();M.orderKeys[12]='runBehind';advanceLive(25)");
  const types=h.run('new Set(M.events.map(e=>e.type))');
  for(const type of ['kickoff','pass','ballCarry','offBallRun','press','tackle','shot'])assert.ok(types.has(type),type);
  assert.ok(h.run('M.playerStats[12].runs')>0);
@@ -245,7 +245,7 @@ test('V7.2 career save is preserved and upgraded on load',()=>{
  assert.equal(restored.run('S.version'),restored.run('GAME_VERSION'));assert.equal(restored.run('S.v73.schema'),1);
 });
 test('goal kick begins in six-yard area and cannot fall back to kickoff',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');const before=h.run('M.events.filter(e=>e.type==="kickoff").length');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');const before=h.run('M.events.filter(e=>e.type==="kickoff").length');
  h.run('startPitchRestart("GOAL_KICK","opp",[102,27])');
  assert.equal(h.run('M.restart.restartType'),'GOAL_KICK');
  assert.equal(h.run('M.restart.restartPhase'),'LIVE');
@@ -256,7 +256,7 @@ test('goal kick begins in six-yard area and cannot fall back to kickoff',()=>{
  assert.match(h.run('matchPitch()'),/pitch-goal-area-left.*pitch-goal-area-right/);
 });
 test('corner and throw-in use their own touchline coordinates and ordered restart phases',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run('startPitchRestart("CORNER","user",[102,-3])');
  const corner=h.run('M.events.findLast(e=>e.type==="corner")');
  assert.deepEqual(Array.from(corner.fromPos),[98,2]);assert.ok(corner.toPos[0]>80);
@@ -272,16 +272,16 @@ test('corner and throw-in use their own touchline coordinates and ordered restar
 test('goal alone restarts at the centre and a missed shot performs a goal kick',()=>{
  // V7.6: chances are shot from realistic positions, so the carrier starts at the edge of the box
  const edge="M.dynamicPositions[String(M.ballOwner)]=[userDirection()>0?86:14,50];";
- const goal=harness();goal.run('S=fresh();init();startMatch();'+edge+'M.rand=()=>0;playChance(true)');
+ const goal=harness();goal.run('S=fresh();init();startLegacyMatch();'+edge+'M.rand=()=>0;playChance(true)');
  assert.ok(goal.run('M.events.some(e=>e.type==="goal")'));
  assert.equal(goal.run('M.events.at(-1).type'),'kickoff');
  assert.deepEqual(Array.from(goal.run('M.events.at(-1).fromPos')),[50,50]);
- const wide=harness();wide.run('S=fresh();init();startMatch();'+edge+'M.rand=()=>.99;playChance(true)');
+ const wide=harness();wide.run('S=fresh();init();startLegacyMatch();'+edge+'M.rand=()=>.99;playChance(true)');
  assert.equal(wide.run('M.events.findLast(e=>e.type==="goalKick").restartType'),'GOAL_KICK');
  assert.equal(wide.run('M.events.filter(e=>e.type==="kickoff").length'),1);
 });
 test('long passes rise with a shadow; short passes stay on the ground and travel through intermediate positions',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run('M.speed=.5');
  const duration=h.run('eventAnimationTime({type:"pass",passKind:"long",fromPos:[15,27],toPos:[72,48]})');
  assert.ok(duration>=.55&&duration<=.9);
@@ -292,7 +292,7 @@ test('long passes rise with a shadow; short passes stay on the ground and travel
  assert.ok(h.run('eventAnimationTime({type:"pass",fromPos:[15,27],toPos:[20,27]})')<duration);
 });
 test('keeper and striker separate gently; corner crowd does not collapse to one point',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run('pitchState.positions={"0":[10,50],"12":[10,50],"o0":[10,50]};softenPlayerOverlap(pitchState.positions)');
  assert.notDeepEqual(Array.from(h.run('pitchState.positions["0"]')),Array.from(h.run('pitchState.positions["12"]')));
  h.run('startPitchRestart("CORNER","user",[102,-3])');
@@ -301,7 +301,7 @@ test('keeper and striker separate gently; corner crowd does not collapse to one 
  assert.ok(new Set(coords).size>=16);
 });
 test('save variations and rebounds produce loose ball events before a new owner is selected',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  const events=[];
  for(let i=0;i<120;i++){
   h.run(`M.rand=R(${123456+i});M.dynamicPositions[12]=[82,50];setUserOwner(12);playChance(true)`);
@@ -318,7 +318,7 @@ test('opponent roster identities, attributes, fatigue, evolution and V7.3 migrat
  const h=harness();h.run('S=fresh();init()');
  assert.equal(h.run('Object.keys(S.opponentSquads).length'),17);
  assert.ok(h.run('Object.values(S.opponentSquads).every(team=>team.length>=16&&team.every(p=>p.id&&p.name&&p.pace&&p.gk!==undefined))'));
- h.run('startMatch()');const first=h.run('M.oppLineup.o9');
+ h.run('startLegacyMatch()');const first=h.run('M.oppLineup.o9');
  assert.equal(h.run('opponentPlayer("o9").id'),first);
  const other=h.run('S.opponentSquads[currentOpponent()[0]][9]');
  assert.equal(h.run('baseAttribute("o9","opp","pace",0)'),other.pace);
@@ -333,7 +333,7 @@ test('opponent roster identities, attributes, fatigue, evolution and V7.3 migrat
  assert.equal(reopened.run('M.oppLineup.o9'),first);
 });
 test('one ball state tracks owners and restarts without extra kickoffs',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  assert.equal(h.run('M.ballState.ownerId'),h.run('M.ballOwner'));
  h.run('startPitchRestart("FREE_KICK","user",[46,28])');
  assert.equal(h.run('M.restart.restartType'),'FREE_KICK');
@@ -353,7 +353,7 @@ test('return fixture uses identical opponent identities after growth and save',(
  assert.deepEqual(Array.from(reopened.run(`S.opponentSquads[${JSON.stringify(name)}].map(p=>p.id)`)),Array.from(identities));
 });
 test('forced injury substitution follows player ID and permits out-of-position CAM to CB',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();S.players[11].injury=1;M.requiredSubstitution={playerId:11,reason:"injury",state:"SUBSTITUTION_REQUIRED"};M.pause=true;M.reason="injury";M.lifecycle="PAUSED";subUI()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();S.players[11].injury=1;M.requiredSubstitution={playerId:11,reason:"injury",state:"SUBSTITUTION_REQUIRED"};M.pause=true;M.reason="injury";M.lifecycle="PAUSED";subUI()');
  assert.equal(h.run('subOut'),11);
  assert.equal(h.run('doSub(4)'),true);
  assert.equal(h.run('M.active.includes(11)'),false);
@@ -366,7 +366,7 @@ test('forced injury substitution follows player ID and permits out-of-position C
 });
 test('forced injury resolves by injured player ID for natural, CM and ST replacements only after commit',()=>{
  const scenario=(replacementId,natural=false)=>{
-  const h=harness();h.run('S=fresh();init();startMatch();S.players[11].injury=1;M.requiredSubstitution={playerId:11,reason:"injury",state:"SUBSTITUTION_REQUIRED"};M.pause=true;M.reason="injury";M.lifecycle="PAUSED"');
+  const h=harness();h.run('S=fresh();init();startLegacyMatch();S.players[11].injury=1;M.requiredSubstitution={playerId:11,reason:"injury",state:"SUBSTITUTION_REQUIRED"};M.pause=true;M.reason="injury";M.lifecycle="PAUSED"');
   if(natural)h.run(`S.players[${replacementId}].pos="CAM"`);
   h.run('resumeLive()');assert.equal(h.run('M.pause'),true);assert.ok(h.alerts.at(-1).includes('Sakatlanan'));
   h.run('subUI()');assert.equal(h.run('M.requiredSubstitution.playerId'),11);assert.ok(h.run('M.active.includes(11)'));
@@ -378,7 +378,7 @@ test('forced injury resolves by injured player ID for natural, CM and ST replace
  scenario(4,true);scenario(8);scenario(13);
 });
 test('90:00 finalization stops event production, animation queue and result can settle once',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();M.min=89;M.clockSeconds=5340;M.pause=false;M.reason="";M.lifecycle="RUNNING_SECOND_HALF";advanceLive(1)');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();M.min=89;M.clockSeconds=5340;M.pause=false;M.reason="";M.lifecycle="RUNNING_SECOND_HALF";advanceLive(1)');
  assert.equal(h.run('M.clockSeconds'),5400);assert.equal(h.run('M.lifecycle'),'FINISHED');
  assert.equal(h.run('M.finished'),true);assert.equal(h.run('pitchState.queue.length'),0);
  const before=h.run('M.events.length'),score=h.run('[M.hg,M.ag]'),ball=h.run('JSON.stringify(pitchState.ball)'),positions=h.run('JSON.stringify(pitchState.positions)');
@@ -387,7 +387,7 @@ test('90:00 finalization stops event production, animation queue and result can 
  h.run('finishMatch();finishMatch()');assert.equal(h.run('S.results.length'),1);assert.equal(h.run('S.table.reduce((n,x)=>n+x.p,0)'),18);
 });
 test('team tactics change pitch positions, pressure and seeded engine effects immediately',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  const normal=h.run('pitchInstructionTarget(11,"user",[55,50],"user")[0]');
  h.run('setMatchTactic("mentality","Cesur")');const forward=h.run('pitchInstructionTarget(11,"user",[55,50],"user")[0]');
  assert.ok(forward>normal+4);assert.ok(h.run('tacticalEffects().attack')>1);assert.ok(h.run('tacticalEffects().frequency')>1);
@@ -420,14 +420,14 @@ test('conversation response changes trust and happiness with personality, then p
  assert.ok(reopened.storage.get('msv4-v731-backup'));
 });
 test('injury at halftime remains resolvable without skipping halftime side switch',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();M.min=45;M.clockSeconds=2700;M.pause=true;M.reason="half";M.lifecycle="HALF_TIME";S.players[11].injury=1;M.requiredSubstitution={playerId:11,reason:"injury",state:"SUBSTITUTION_REQUIRED"}');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();M.min=45;M.clockSeconds=2700;M.pause=true;M.reason="half";M.lifecycle="HALF_TIME";S.players[11].injury=1;M.requiredSubstitution={playerId:11,reason:"injury",state:"SUBSTITUTION_REQUIRED"}');
  h.run('startSecondHalf()');assert.equal(h.run('M.reason'),'half');assert.match(h.alerts.at(-1),/Sakatlanan/);
  h.run('setSubOut(11);doSub(4)');assert.equal(h.run('M.reason'),'half');assert.equal(h.run('M.requiredSubstitution'),null);
  h.run('startSecondHalf()');assert.equal(h.run('M.secondHalf'),true);assert.equal(h.run('M.lifecycle'),'RUNNING_SECOND_HALF');
 });
 test('authoritative second stamps events; stale 02:00 animation cannot replay under 07:56',()=>{
  // the test wipes M.events, so it needs a fixture that is still goalless at 07:56 (otherwise score and goal events legitimately disagree)
- let h;for(let fixture=0;fixture<34;fixture++){h=harness();h.run(`S=fresh();init();S.fixture=${fixture};startMatch();advanceLive(476/90)`);if(h.run('M.hg+M.ag')===0&&h.run('M.min>=7'))break;}   // (and it must have reached 07:56: an early injury pause stops the clock)
+ let h;for(let fixture=0;fixture<34;fixture++){h=harness();h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();advanceLive(476/90)`);if(h.run('M.hg+M.ag')===0&&h.run('M.min>=7'))break;}   // (and it must have reached 07:56: an early injury pause stops the clock)
  assert.equal(h.run('matchClock()'),'07:56');
  h.run('M.events=[];M.story=[];matchEvent("pass","Eski etiket",{gameSecond:120,minute:2})');
  assert.equal(h.run('M.events.at(-1).gameSecond'),476);
@@ -438,7 +438,7 @@ test('authoritative second stamps events; stale 02:00 animation cannot replay un
  assert.equal(h.run('matchSyncDebug().invariant'),true);
 });
 test('presentation catch-up and GOAL never snap an in-flight ball to its destination',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();M.pause=false;M.reason="";M.lifecycle="RUNNING"');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();M.pause=false;M.reason="";M.lifecycle="RUNNING"');
  h.run('const s=currentPitchState();s.ball=[10,40];s.ballState.position=[10,40];s.active={type:"pass",eventId:50,gameSecond:0,fromPos:[10,40],toPos:[70,60]};s.progress=.35;s.eventStartBall=[10,40];matchEvent("goal","⚽ GOL!",{side:0,scorer:"Aras",toPos:[98,50]})');
  assert.deepEqual(Array.from(h.run('pitchState.ball')),[10,40]);
  assert.equal(h.run('pitchState.active.type'),'pass');
@@ -449,7 +449,7 @@ test('presentation catch-up and GOAL never snap an in-flight ball to its destina
  assert.notDeepEqual(middle,start);assert.notDeepEqual(middle,Array.from(h.run('M.ballState.position')));
 });
 test('pass, long ball, shot and dribble presentation durations stay visible at every speed',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  for(const speed of [.5,1,2]){
   h.run(`M.speed=${speed}`);
   const short=h.run('eventAnimationTime({type:"pass",fromPos:[20,50],toPos:[28,50],fromId:11,fromSide:"user"})');
@@ -463,7 +463,7 @@ test('pass, long ball, shot and dribble presentation durations stay visible at e
  assert.ok(carryGap<4,`dribble gap ${carryGap}`);
 });
 test('GOAL event changes score and commentary atomically, independent of presentation queue',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();advanceLive(2)');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();advanceLive(2)');
  h.run('const state=currentPitchState();state.queue=[{type:"pass",gameSecond:0}];matchEvent("goal","⚽ GOL!",{side:0,scorer:"Aras",toPos:[98,50]});render()');
  assert.equal(h.run('M.hg'),1);assert.equal(h.run('M.events.at(-1).homeGoals'),1);
  assert.equal(h.run('M.events.at(-1).gameSecond'),180);
@@ -474,7 +474,7 @@ test('GOAL event changes score and commentary atomically, independent of present
 test('0.5×, 1× and 2× produce identical gameSecond timeline and scores with one seed',()=>{
  const signatures=[];
  for(const speed of [.5,1,2]){
-  const h=harness();h.run('S=fresh();init();startMatch()');h.run(`setMatchSpeed(${speed});advanceLive(${30/speed})`);
+  const h=harness();h.run('S=fresh();init();startLegacyMatch()');h.run(`setMatchSpeed(${speed});advanceLive(${30/speed})`);
   assert.equal(h.run('M.matchElapsedSeconds'),2700);
   signatures.push(JSON.stringify(h.run('({score:[M.hg,M.ag],events:M.events.map(e=>[e.type,e.gameSecond,e.homeGoals,e.awayGoals])})')));
   assert.ok(h.run('M.events.every(e=>e.gameSecond<=M.matchElapsedSeconds)'));
@@ -482,7 +482,7 @@ test('0.5×, 1× and 2× produce identical gameSecond timeline and scores with o
  assert.equal(signatures[0],signatures[1]);assert.equal(signatures[1],signatures[2]);
 });
 test('pause at 23:41, injury and position warning never accumulate wall-time or advance visual action',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();advanceLive(1421/90);pauseLive()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();advanceLive(1421/90);pauseLive()');
  const before=h.run('M.matchElapsedSeconds'),eventCount=h.run('M.events.length');
  h.run('const state=currentPitchState();state.active={type:"pass",gameSecond:1421,fromPos:[35,45],toPos:[55,45]};state.progress=.3');
  h.run('advanceLive(10);pitchFrameState(10)');
@@ -496,7 +496,7 @@ test('pause at 23:41, injury and position warning never accumulate wall-time or 
  h.run('advanceLive(1/90)');assert.ok(h.run('M.matchElapsedSeconds')>before);
 });
 test('halftime and fulltime lock the single clock and stop all later football events',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();advanceLive(30)');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();advanceLive(30)');
  assert.equal(h.run('M.matchElapsedSeconds'),2700);assert.equal(h.run('M.lifecycle'),'HALF_TIME');
  const halfCount=h.run('M.events.length');h.run('advanceLive(40)');assert.equal(h.run('M.events.length'),halfCount);
  h.run('startSecondHalf();advanceLive(30)');
@@ -508,7 +508,7 @@ test('halftime and fulltime lock the single clock and stop all later football ev
  assert.equal(h.run('matchSyncDebug().invariant'),true);
 });
 test('legacy V7.3.2 match clock migrates without a second serialized clock',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();advanceLive(2.61);pauseLive();save()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();advanceLive(2.61);pauseLive();save()');
  const legacy=JSON.parse(h.storage.get('msv4'));legacy.activeMatchV71.clockSeconds=legacy.activeMatchV71.matchElapsedSeconds;delete legacy.activeMatchV71.matchElapsedSeconds;
  h.storage.set('msv4',JSON.stringify(legacy));const loaded=harness(h.storage);
  assert.equal(loaded.run('M.matchElapsedSeconds'),legacy.activeMatchV71.clockSeconds);
@@ -517,7 +517,7 @@ test('legacy V7.3.2 match clock migrates without a second serialized clock',()=>
  assert.equal(Object.hasOwn(snapshot,'clockSeconds'),false);
 });
 test('background frame pauses match and resumed delta starts fresh',()=>{
- const h=harness();h.run('window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};S=fresh();init();startMatch();advanceLive(2)');
+ const h=harness();h.run('window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};S=fresh();init();startLegacyMatch();advanceLive(2)');
  h.run('document.hidden=true;liveFrameStep(300000)');
  assert.equal(h.run('M.reason'),'background');assert.equal(h.run('M.pause'),true);
  const before=h.run('M.matchElapsedSeconds');h.run('document.hidden=false;resumeLive();liveFrameStep(999999)');
@@ -556,7 +556,7 @@ test('club atmosphere: career, stadium and scoring identities resolve independen
  assert.equal(restored.run('Object.keys(CLUBSTYLE).length'),18);
 });
 test('goal presentation takes scoring side and deterministic scene without recoloring the photo',()=>{
- const h=harness();h.run('S=fresh();init();startMatch();M.home="Ormanşehir";M.away="Anadolu Hisarı";M.userHome=false');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch();M.home="Ormanşehir";M.away="Anadolu Hisarı";M.userHome=false');
  h.run('enqueuePitchEvent({type:"goal",side:0,gameSecond:123,minute:2,scorer:"Kaya"})');
  assert.equal(h.run('pitchState.goalTeam'),'Ormanşehir');assert.equal(h.run('pitchState.goalColors[0]'),'#235c2b');
  assert.equal(h.run('pitchState.goalVariant'),3);
@@ -588,7 +588,7 @@ assert sum(abs(x-y) for x,y in zip(c.getpixel((700,175)),d.getpixel((700,175))))
   assert.ok(fs.existsSync(path.join(pub,'assets/atmosphere',name+'.webp')),name);
 });
 test('carried positions survive turnovers, committed overlap and recovery use movement bounds',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run(`window.RB=M.active.find(id=>M.matchRoles[id]==='RB');M.orderKeys[RB]='overlap';
  M.dynamicPositions[String(RB)]=[60,85];M.pitchMotion={};M.min=15;
  M.ballSide='user';M.ballOwner=RB;setBallState([60,85],RB);evolvePitchPositions();`);
@@ -603,7 +603,7 @@ test('carried positions survive turnovers, committed overlap and recovery use mo
  assert.notEqual(JSON.stringify(recovered),JSON.stringify(h.run('basePitchPosition(RB,"user")')));
 });
 test('1v1 uses real defender position and leaves loser at the duel location',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run(`M.dynamicPositions[12]=[65,50];M.oppIds.forEach(id=>M.dynamicPositions[id]=[15,15]);
  M.dynamicPositions.o2=[72,50];setUserOwner(12);M.rand=()=>.99;
  window.start=eventPoint(12,'user');pitchDribble(12,'user');`);
@@ -616,7 +616,7 @@ test('1v1 uses real defender position and leaves loser at the duel location',()=
  assert.ok(Math.abs(h.run('eventPoint(12,"user")[0]')-end[0])<15,'loser recovers from current position');
 });
 test('pass lanes, roles and opponent score change the same engine decisions',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  const defaultOptions=h.run('passOptions("user",M.ballOwner,M.passingStyle).map(x=>[x.id,x.weight])');
  assert.ok(defaultOptions.length>=8);
  h.run('M.width="Geniş"');
@@ -629,7 +629,7 @@ test('pass lanes, roles and opponent score change the same engine decisions',()=
  assert.ok(h.run('opponentAttitude().risk')<1);
 });
 test('club imagery chooses photographed shirts and scarves by scoring team',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  assert.notEqual(h.run('fanPhoto(M.home)'),h.run('fanPhoto(M.away)'));
  assert.match(h.run('fanPhoto(M.away)'),/goal-club-\d+\.webp$/);
  assert.match(h.run('officePhoto(managedClubName())'),/office-club-\d+\.webp$/);
@@ -637,7 +637,7 @@ test('club imagery chooses photographed shirts and scarves by scoring team',()=>
  assert.equal(h.run('currentPitchState().goalTeam'),h.run('M.userHome?M.away:M.home'));
 });
 test('same duel roll separates skilled and tired dribbler against positioned defender',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run(`window.p=S.players.find(p=>p.id===12);window.d=opponentPlayer('o2');
  M.oppIds.forEach(id=>M.dynamicPositions[id]=[15,15]);M.dynamicPositions.o2=[72,50];
  M.dynamicPositions[12]=[65,50];p.dribbling=95;p.technique=95;p.acceleration=90;p.fitness=100;
@@ -649,7 +649,7 @@ test('same duel roll separates skilled and tired dribbler against positioned def
  assert.equal(h.run('weak'),false);
 });
 test('press and individual instruction tradeoffs alter positions and fatigue',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  const player=h.run('M.active.find(id=>M.matchRoles[id]==="RB")');
  h.run(`window.RB=${player};M.ballSide='user';M.ballOwner=RB;setBallState([60,85],RB);
  M.dynamicPositions[RB]=[60,85];M.min=13;M.orderKeys[RB]='overlap';evolvePitchPositions();`);
@@ -661,7 +661,7 @@ test('press and individual instruction tradeoffs alter positions and fatigue',()
 });
 test('a scoreless twenty minute period still has coherent movement, pressure and ball ownership',()=>{
  // the seeded fixture must stay goalless for 20 minutes (a goal legitimately resets shape via kickoff)
- let h;for(let fixture=0;fixture<34;fixture++){h=harness();h.run(`S=fresh();init();S.fixture=${fixture};startMatch();advanceLive(13.35)`);if(h.run('M.hg+M.ag')===0&&h.run('M.min>=20'))break;}   // (an early injury pause is not a 20 minute period)
+ let h;for(let fixture=0;fixture<34;fixture++){h=harness();h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();advanceLive(13.35)`);if(h.run('M.hg+M.ag')===0&&h.run('M.min>=20'))break;}   // (an early injury pause is not a 20 minute period)
  assert.ok(h.run('M.min>=20'));
  assert.equal(h.run('M.hg+M.ag'),0);
  assert.ok(h.run('Object.keys(M.dynamicPositions).length>=20'));
@@ -674,7 +674,7 @@ test('a scoreless twenty minute period still has coherent movement, pressure and
  assert.ok(new Set(positions.map(q=>Math.round(q[0])+":"+Math.round(q[1]))).size>7);
 });
 test('a successful first duel can continue against a different defender',()=>{
- const h=harness();h.run('S=fresh();init();startMatch()');
+ const h=harness();h.run('S=fresh();init();startLegacyMatch()');
  h.run(`M.oppIds.forEach(id=>M.dynamicPositions[id]=[12,12]);
  M.dynamicPositions.o2=[70,50];M.dynamicPositions.o3=[84,38];
  M.dynamicPositions.o4=[84,50];M.dynamicPositions.o5=[84,62];M.dynamicPositions[12]=[65,50];

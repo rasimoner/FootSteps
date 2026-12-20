@@ -8,7 +8,7 @@ const ENGINE = 'JSON.stringify([M.events,M.hg,M.ag,M.stats])';
 
 function engineOnly(fixture) {
   const h = harness();
-  h.run(`S=fresh();init();S.fixture=${fixture};startMatch();resumeLive()`);
+  h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();resumeLive()`);
   playToEnd(h);
   return h.run(ENGINE);
 }
@@ -17,7 +17,7 @@ function withClock(fixture, { failPhotoEvery = 0 } = {}) {
   const h = harness(undefined, { layers: ['clock', 'view'] });
   // as in a browser: the goal graphic loads the team photo (node has no Image, the clock would skip the wait)
   h.run('if(typeof Image!=="function")globalThis.Image=function(){}');
-  h.run(`S=fresh();init();S.fixture=${fixture};presentation.live3d.enable();startMatch();resumeLive()`);
+  h.run(`S=fresh();init();S.fixture=${fixture};presentation.live3d.enable();startLegacyMatch();resumeLive()`);
   const seen = { minutesMixed: 0, halfEvents: 0, goals: 0, photoWaits: 0, jumps: [], steps: 0, speedRestarts: 0 };
   let prev = null, goalsAcked = 0;
   for (let i = 0; i < 400000 && !(h.run('M.finished') && !h.run('presentation.live3d.finishing')); i++) {

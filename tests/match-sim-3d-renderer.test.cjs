@@ -5,7 +5,7 @@ const { sceneFixture } = require('./support/simulation-scene.cjs');
 
 function match() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch()');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch()');
   return game;
 }
 

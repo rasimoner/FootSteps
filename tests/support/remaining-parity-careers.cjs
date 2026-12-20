@@ -3,7 +3,7 @@ const groundMoves = new Set(['stepover', 'nutmeg', 'elastico', 'cruyff', 'croque
 
 function remainingParityCareer(kind, direction = 1, { contact = false } = {}) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch();setMatchView("3d")');
   const api = game.api, sim = api.M.simulation, attack = sim.teams.find(t => t.id === 'user'), defense = sim.teams.find(t => t.id !== 'user');
   const context = { api, sim, attack, defense, direction, kind };
   if (kind === 'normalCareer') api.advanceExperimentalSeconds(60); else prepareRemainingCase(context);

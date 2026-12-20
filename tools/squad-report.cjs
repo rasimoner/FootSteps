@@ -28,7 +28,7 @@ for (let i = FIRST; i < FIRST + N; i++) {
   const h = harness();
   // matches past the first 34 replay the fixtures with another fixed salt (deterministic, but new matches)
   const salt = Math.floor(i / 34) * 100003;
-  h.run(`S=fresh();init();S.fixture=${i % 34};${salt ? `newMatchSalt=()=>${salt};S.matchSalt=${salt};` : ''}startMatch();`);
+  h.run(`S=fresh();init();S.fixture=${i % 34};${salt ? `newMatchSalt=()=>${salt};S.matchSalt=${salt};` : ''}startLegacyMatch();`);
   playToEnd(h);
   rows.push(JSON.parse(h.run(PROBE)));
 }

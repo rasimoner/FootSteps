@@ -26,7 +26,7 @@ const READ = `({
 
 function recordMatch(fixture) {
   const h = harness();
-  h.run(`S=fresh();init();S.fixture=${fixture};startMatch();resumeLive()`);
+  h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();resumeLive()`);
   const teams = h.run("({home:resolveClubIdentity('goal',{teamId:M.home}),away:resolveClubIdentity('goal',{teamId:M.away})})");
   const userHome = h.run('M.userHome');
   const first = h.run(READ), snaps = [{ n: first.n, pl: first.pl, roster: first.roster }];

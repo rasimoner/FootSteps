@@ -6,7 +6,7 @@ import { pagesServer } from './pages-server.mjs';
 const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
 const game = loadGame({ quiet: true });
 game.run(`
-  S=fresh();init();S.matchSalt=73;startMatch(true);setMatchView("3d");
+  S=fresh();init();S.matchSalt=73;startMatch();setMatchView("3d");
   for(let guard=0;guard<2400 && !M.pause && (M.matchElapsedSeconds<2650 || M.simulation.ball.restart);guard++)
     advanceExperimentalPlayback(.1,{maxSteps:1});
   pauseLive();save();

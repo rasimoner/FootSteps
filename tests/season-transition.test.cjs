@@ -206,7 +206,7 @@ test('season 2: a real live match plays to the end; assists come from its events
   h.run('S.event=null;S.day=4;nextEvent();render()');
   assert.equal(h.run('S.event.kind'), 'matchday');
   h.run("modal='formation';render()");
-  h.run('startMatch()');
+  h.run('startLegacyMatch()');
   assert.equal(h.run('M.min'), 0);
   h.run('resumeLive();advanceLive(30)');
   for (let tries = 0; h.run('M.reason') === 'injury' && tries < 6; tries++) {

@@ -2,7 +2,7 @@ const {loadGame}=require('./game.cjs');
 
 function parityCareer(kind,direction=1) {
  const game=loadGame({quiet:true});
- game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+ game.run('S=fresh();init();S.matchSalt=73;startMatch();setMatchView("3d")');
  const api=game.api,sim=api.M.simulation,attack=sim.teams.find(t=>t.id==='user'),defense=sim.teams.find(t=>t.id!=='user');
  for(const team of sim.teams){team.direction*=direction;for(const p of team.players){p.position.x*=direction;p.heading=team.direction>0?0:Math.PI;}}
  api.placeSimulationBall(sim,{teamId:'user',position:{x:0,y:0}});

@@ -33,7 +33,7 @@ function generated() {
   write('generated', 'after-three-seasons', saved(g));
 
   g = start(4444);
-  g.run('for(let i=0;i<6;i++)fastRound();S.event=null;nextEvent();startMatch();resumeLive();advanceLive(20);pauseLive()');
+  g.run('for(let i=0;i<6;i++)fastRound();S.event=null;nextEvent();startLegacyMatch();resumeLive();advanceLive(20);pauseLive()');
   write('generated', 'mid-match', saved(g));
 }
 

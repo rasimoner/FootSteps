@@ -74,7 +74,7 @@ function plantedStep(player, side, previous) {
 test('career scene preserves planted steps on both feet through live poses', async () => {
   const { loadGame } = require('./support/game.cjs');
   const game = loadGame({quiet:true});
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch()');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch()');
   const frame = game.api.sampleSimulationScene(game.api.M.simulationPlayback,{immediate:true});
   const sample = frame.players.find(p => p.slot !== 'GK');
   frame.players = [sample];

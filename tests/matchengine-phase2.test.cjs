@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { harness, PROBES, playToEnd, SUBSTITUTE } = require('./engine-harness.cjs');
 
-const fresh = (fixture = 0) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startMatch();resumeLive()`); return h; };
+const fresh = (fixture = 0) => { const h = harness(); h.run(`S=fresh();init();S.fixture=${fixture};startLegacyMatch();resumeLive()`); return h; };
 const same = (a, b, msg) => assert.equal(JSON.stringify(a), JSON.stringify(b), msg);
 
 /* Neutral baseline for a user outfielder: everything 65, fully fit, prime age, playing his natural role. */

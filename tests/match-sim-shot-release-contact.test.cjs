@@ -6,7 +6,7 @@ const { plain }=require('./support/lab.cjs');
 
 function shotFrames(direction,manual=false){
   const game=loadGame({quiet:true});
-  game.run("S=fresh();init();setExperimentalMatchEngine(true);startMatch();setMatchView('3d')");
+  game.run("S=fresh();init();startMatch();setMatchView('3d')");
   const {api}=game, sim=api.M.simulation;
   sim.teams.forEach((team,index)=>{team.direction=index?-direction:direction;for(const [slot,p] of team.players.entries())p.position={x:-22*direction,y:-26+slot*4};});
   const owner=sim.teams[0].players.at(-1);

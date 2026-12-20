@@ -69,6 +69,8 @@ Node.js 22. `npm ci` once (Vite, three.js, Playwright for the smoke test).
 | `npm run lint` | ESLint (`eslint.config.js`) held to `lint-baseline.json`: a new violation fails; fewer violations tighten the baseline (commit it). In CI a baseline that could be tighter fails. |
 | `npm test` | Every test file, as many at a time as there are cores. It plays complete matches: about 12 minutes on 2 cores, less on more. Run it at the end of a piece of work and before main. |
 | `npm run test:fast` | The quick check for each commit (under a minute): everything but the long whole-match engine, clock and 3D-director files, and the golden master on four fixtures. |
+| `npm run test:current` | Current and shared regressions, including isolated V2 performance tests. |
+| `npm run test:legacy` | Explicit V1 compatibility regressions. The two suites together equal the full test run. |
 | `npm run smoke` | After `npm run build`: 12 legacy checks, laboratory checks, experimental career decisions/reload/skip and a complete real-time 1× mobile watch (6–10 minute target). `CAREER_CONTROLS_ONLY=1` omits the complete watch when another CI job already verifies it. `SMOKE_CHROMIUM=<path>` uses another Chromium; `npx playwright install chromium` gets Playwright's. |
 | `npm run sim:report` | Replay 50 laboratory seeds, including the high-score tail diagnosis; `-- --strength` also runs the attribute experiments. |
 | `npm run sim:career-report` | Play all 34 user fixtures through the actual career, repeat with +10 attributes, and record season outcomes, fitness, ratings and storage size. |

@@ -14,7 +14,7 @@ const errors = [];
 // Play the opening pass and let the nearest opponent approach the receiver.
 function savedPossession(fixture = game) {
   const { api } = fixture;
-  fixture.run('S=fresh();init();S.matchSalt=73;startMatch(true)');
+  fixture.run('S=fresh();init();S.matchSalt=73;startMatch()');
   const session = api.careerControl(api.M);
   api.setCareerControl(api.M,true,()=>session.waiting ? {action:'pass',power:.18} : {});
   for(let i=0;i<150;i++) {

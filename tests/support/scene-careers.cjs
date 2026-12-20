@@ -3,7 +3,7 @@ const { loadGame } = require('./game.cjs');
 
 function startSceneCareer(kind = 'league') {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true)');
+  game.run('S=fresh();init();S.matchSalt=73');
   if (kind === 'derby') game.run(`S.fixture = S.leagueSchedule.findIndex(round => round.some(game =>
     [game.home, game.away].includes('Anadolu Hisarı') && [game.home, game.away].includes('Boğaz Yıldızı')))`);
   game.run('startMatch();setMatchView("3d")');

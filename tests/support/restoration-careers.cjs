@@ -5,7 +5,7 @@ const SKILL_SEARCH_TICKS = 4500;
 
 function career() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;setExperimentalMatchEngine(true);startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch();setMatchView("3d")');
   return game;
 }
 

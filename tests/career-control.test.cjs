@@ -43,7 +43,7 @@ test('the saved away lineup uses career identities and attributes even when the 
 
 function manualKickoff() {
   const game = loadGame({quiet:true});
-  game.run('S=fresh();init();S.matchSalt=73;startMatch(true)');
+  game.run('S=fresh();init();S.matchSalt=73;startMatch()');
   const {M,careerControl,advanceExperimentalPlayback} = game.api;
   let next = {};
   const read = () => { const value=next;next={};return value; };

@@ -420,7 +420,7 @@ export function chooseBase(x){let e=S.event;if(e?.kind==='meeting'&&x.startsWith
  if(x=="pressTrust"){S.players.forEach(p=>p.morale=Math.min(100,p.morale+2));S.clubMood.dressing="Hocanın güvenini hissediyor";S.history.push("Oyuncularına kamuoyu önünde güvendin.");advance();return}
  if(x=="pressDemand"){S.players.forEach(p=>{p.form=Math.min(100,p.form+1);p.morale=Math.max(45,p.morale-1)});S.history.push("Basın önünde takımdan daha fazlasını istedin.");advance();return}
  if(x=="formation"){setModal("formation");render();return}
- if(x=="match"){startMatch(true);return}
+ if(x=="match"){startMatch();return}
  if(x=="rest"){S.players.forEach(p=>p.fitness=Math.min(100,p.fitness+12));S.history.push("Maçın ertesi günü takımı dinlendirdin.");advance();return}
  if(x=="review"){S.players.forEach(p=>p.form=Math.min(100,p.form+1));S.history.push("Teknik ekiple maç analizini tamamladın.");advance();return}
  save();advance()}
@@ -550,7 +550,7 @@ export function setInstruction(id,text){S.instructions[id]=text;let p=S.players.
 export function planUI(){return `${header()}<h1>Maç Planı</h1><div class=card>${tacticsControls("career")}</div><div class=career-plan-aside><button class=secondary data-action="goMain" data-section="formation">Saha & Diziliş</button><div class=card><h2>Maç İçi Planlar</h2><button data-action="schedulePlan">+ Gelecek talimatı ekle</button>${S.scheduled.filter(x=>!x.done).map((x,i)=>`<div class="row between player"><span>⏱ ${x.min}' • ${escapeHTML(x.text)}</span><button class=ghost data-action="deletePlan" data-index="${i}">Sil</button></div>`).join("")||"<p class=muted>Aktif plan yok.</p>"}</div></div>`}
 /* Refactor C2: line-up, formation, instructions and the match plan */
 defineActions({
- startMatch:()=>startMatch(true),
+ startMatch:()=>startMatch(),
  replacementList:d=>replacementList(+d.id),
  fieldAction:d=>fieldAction(+d.id),
  replaceStarter:d=>replaceStarter(+d.out,+d.id),
@@ -574,8 +574,11 @@ function invalidMatchLineup(){
  };
  if(S.xi.some(departed))return "İlk 11 içindeki ayrılmış oyuncuları değiştir.";
 }
-export function startMatch(interactive=S.experimentalMatchEngine){if(M)return render();if(currentFixture().game.played)return alert("Bu fikstürün maçı zaten tamamlandı.");const problem=invalidMatchLineup();if(problem)return alert(problem);
+function startCareerMatch(interactive){if(M)return render();if(currentFixture().game.played)return alert("Bu fikstürün maçı zaten tamamlandı.");const problem=invalidMatchLineup();if(problem)return alert(problem);
  let r=currentOpponent(),f=currentFixture(),h=f.home;let oppIds=Array.from({length:11},(_,i)=>"o"+i);setMatch({fieldView:"3d",min:0,matchElapsedSeconds:0,speed:1,pitchSchema:731,secondHalf:false,dynamicPositions:{},hg:0,ag:0,home:h?managedClubName():r[0],away:h?r[0]:managedClubName(),userHome:h,active:[...S.xi],oppIds,out:[],story:["Takımlar tünelden çıkıyor. Tribünler ayağa kalktı.",`${playerById(STARTING_SQUAD.captain).name} oyuncuları orta yuvarlakta topladı. Son sözlerini söylüyor.`],shots:[0,0],ont:[0,0],rand:R(interactive?matchSeed():kickoffSeed()),finished:false,pause:false,reason:"",focus:"balanced",mentality:S.plan.mentality,press:S.plan.press,lastStop:0,ballOwner:null,ballSide:"none",ballX:50,ballY:50,commentaryOpen:false,userPossTicks:0,oppPossTicks:0,matchPositions:structuredClone(S.positions),debutShown:[],playerOrders:{}});prepareCareerMatchEngine(interactive);M.startingXI=[...M.active];M.baselineMinutes=Object.fromEntries(S.players.map(p=>[p.id,p.minutes]));if(M.experimental&&simulationViewFailure())fallbackSimulationView(simulationViewFailure());save();render()}
+export function startMatch(){return startCareerMatch(true)}
+// Explicit historical fixture entry; no normal career action uses this.
+export function startLegacyMatch(){return startCareerMatch(false)}
 export function radarUserPos(p){let q=S.positions[p.id]||[50,50];return [q[0],100-q[1]]}
 export function matchPitch(){
  const dots=S.players.filter(p=>M.active.includes(p.id)).map(p=>{const q=basePitchPosition(p.id,'user'),ins=M.playerOrders?.[p.id];return `<button class="matchdot userdot clickable" data-side="user" data-player="${p.id}" style="--initial-x:${q[0]}%;--initial-y:${q[1]}%" data-action="openMatchPlayer" data-id="${p.id}"><span>${escapeHTML(p.name.slice(0,3).toUpperCase())}</span>${ins?'<em>◆</em>':''}</button>`}).join('');
