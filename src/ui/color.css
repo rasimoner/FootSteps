@@ -1,0 +1,799 @@
+:root {
+  --brand-violet: #6512f0;
+  --brand-ivory: #f8f1e4;
+  --brand-background: #14121c;
+  --brand-shadow: #6512f048;
+
+  --career-background-deep: #100e17;
+  --career-background-glow: #271740;
+  --career-surface: #201829;
+  --career-surface-raised: #2b2038;
+  --career-surface-sunken: #17111f;
+  --career-surface-active: #39234f;
+  --career-surface-bar: #17111ff5;
+  --career-line: #463754;
+  --career-line-strong: #645078;
+  --career-muted: #c6b8d7;
+  --career-subtle: #a99abb;
+  --career-accent-light: #d5bfff;
+  --career-accent-soft: #ad7fff26;
+  --career-info: #a9cafa;
+  --career-positive: #b9cdfa;
+  --career-warning: #f3c674;
+  --career-danger: #ffa1ad;
+  --career-tone-light: #20182970;
+  --career-tone-deep: #16101fe8;
+  --career-glow: #9d68ff22;
+
+  /* Luminance mask values are structural, not theme shades. */
+  --svg-mask-show: #ffffff;
+  --svg-mask-hide: #000000;
+
+  /* Platform chrome keeps the existing installed-app appearance. */
+  --pwa-background: #06100c; /* paint */
+  --pwa-theme: #07120d; /* paint */
+
+  /* Fixed shades inherited from the game, match scenes and tools. */
+  --palette-amber-6: #14120a;
+  --palette-amber-6-2: #181506;
+  --palette-amber-7: #1b180a;
+  --palette-amber-7-2: #1b170b;
+  --palette-amber-33: #6a623d; /* paint */
+  --palette-amber-50: #ffd400; /* paint */
+  --palette-amber-54: #edc327;
+  --palette-amber-55: #f3c623;
+  --palette-amber-55-2: #f3c62312;
+  --palette-amber-55-3: #d9b33e;
+  --palette-amber-55-4: #d9b33e18;
+  --palette-amber-55-5: #f3c62388;
+  --palette-amber-55-6: #f3c62313;
+  --palette-amber-55-7: #f3c62366;
+  --palette-amber-55-8: #ffdc1a; /* paint */
+  --palette-amber-56: #caad54;
+  --palette-amber-57: #f2c23022;
+  --palette-amber-57-2: #f2c230;
+  --palette-amber-57-3: #f4c430; /* paint */
+  --palette-amber-57-4: #f4c43022;
+  --palette-amber-57-5: #f4c43055;
+  --palette-amber-57-6: #ffe226;
+  --palette-amber-57-7: #f4c43066; /* paint */
+  --palette-amber-57-8: #f4c43088; /* paint */
+  --palette-amber-57-9: #fdd928; /* paint */
+  --palette-amber-58: #f4ce33;
+  --palette-amber-59: #f5cb36;
+  --palette-amber-60: #c9b66a;
+  --palette-amber-60-2: #ffe034;
+  --palette-amber-60-3: #ffcf32;
+  --palette-amber-61: #ffd239;
+  --palette-amber-61-2: #ffdf39;
+  --palette-amber-62: #ffd83e;
+  --palette-amber-62-2: #ffd43c;
+  --palette-amber-62-3: #ffe23f;
+  --palette-amber-62-4: #f2c94c; /* paint */
+  --palette-amber-62-5: rgba(242,201,76,.18); /* paint */
+  --palette-amber-63: #ffd644;
+  --palette-amber-64: #ffda4680;
+  --palette-amber-64-2: #ffda46;
+  --palette-amber-64-3: #ffdb4980;
+  --palette-amber-64-4: #ffd546;
+  --palette-amber-65: #ffd34e;
+  --palette-amber-66: #f3d35c;
+  --palette-amber-66-2: #ffe150; /* paint */
+  --palette-amber-67: #ffe655;
+  --palette-amber-67-2: #ffe159;
+  --palette-amber-68: #f4d267;
+  --palette-amber-69: #f4d26b;
+  --palette-amber-70: #d9c98b;
+  --palette-amber-70-2: #ffdf68;
+  --palette-amber-71: #ffda69;
+  --palette-amber-73: #ffe873;
+  --palette-amber-74: #ffe07a;
+  --palette-amber-74-2: #c7c2b24b; /* paint */
+  --palette-amber-79: #e7ddac; /* paint */
+  --palette-amber-82: #ffe9a3d9;
+  --palette-amber-82-2: #f8e9ac; /* paint */
+  --palette-amber-83: #f5e7b2; /* paint */
+  --palette-amber-85: #f7edba73;
+  --palette-amber-86: #fff1b7;
+  --palette-amber-87: #fff1bc; /* paint */
+  --palette-amber-88: #fff3c0;
+  --palette-amber-90: #fff5cb;
+  --palette-amber-90-2: #fff5ce;
+  --palette-amber-90-3: #fff4ca; /* paint */
+  --palette-amber-91: #f4f1dc;
+  --palette-amber-92: #fff6d4;
+  --palette-amber-94: #fff8df; /* paint */
+  --palette-blue-17: #172042; /* paint */
+  --palette-blue-68: #a7aab4; /* paint */
+  --palette-blue-89: #c9d5ff;
+  --palette-coral-5: #180e02;
+  --palette-coral-5-2: #151007;
+  --palette-coral-5-3: #140f04;
+  --palette-coral-6: #1a0c0666;
+  --palette-coral-6-2: #14110a;
+  --palette-coral-10: #1f1712; /* paint */
+  --palette-coral-12: #2a1d14; /* paint */
+  --palette-coral-13: #312511;
+  --palette-coral-16: #3b2416; /* paint */
+  --palette-coral-22: #54451e; /* paint */
+  --palette-coral-23: #5b321c;
+  --palette-coral-29: #6b4a2b; /* paint */
+  --palette-coral-30: #6b4430; /* paint */
+  --palette-coral-31: #6a5a32;
+  --palette-coral-33: #655343; /* paint */
+  --palette-coral-39: #b48713;
+  --palette-coral-39-2: #8d5a3b; /* paint */
+  --palette-coral-44: #b38f2e;
+  --palette-coral-48: #d39d24;
+  --palette-coral-48-2: #a8714b; /* paint */
+  --palette-coral-49: #c79031;
+  --palette-coral-50: #ffaf00;
+  --palette-coral-51: #e6aa20; /* paint */
+  --palette-coral-53: #958577; /* paint */
+  --palette-coral-54: #ffad13; /* paint */
+  --palette-coral-54-2: #f39a1e; /* paint */
+  --palette-coral-55: #ffb319; /* paint */
+  --palette-coral-55-2: #ff7a1a; /* paint */
+  --palette-coral-56: #ffc21d;
+  --palette-coral-57: #e0a044;
+  --palette-coral-58: #ffc928;
+  --palette-coral-58-2: #c58c64; /* paint */
+  --palette-coral-59: #c9a165; /* paint */
+  --palette-coral-61: #d5ac62; /* paint */
+  --palette-coral-62: #c9aa7544;
+  --palette-coral-62-2: #ff8a3d;
+  --palette-coral-64: #ffbe49;
+  --palette-coral-64-2: #d2a77324;
+  --palette-coral-66: #e6c56d;
+  --palette-coral-68: #ffb15b;
+  --palette-coral-68-2: #f7c266;
+  --palette-coral-68-3: #ffd45c;
+  --palette-coral-68-4: #eccc6d;
+  --palette-coral-68-5: #f5ce66; /* paint */
+  --palette-coral-69: #ffca63;
+  --palette-coral-69-2: #f2cf6d;
+  --palette-coral-71: #ffd96b;
+  --palette-coral-71-2: #ffb46d; /* paint */
+  --palette-coral-72: #e0b08f; /* paint */
+  --palette-coral-75: #efc9917a; /* paint */
+  --palette-coral-75-2: #efd08f; /* paint */
+  --palette-coral-75-3: #f5d28a; /* paint */
+  --palette-coral-76: #ffcb84; /* paint */
+  --palette-coral-77: #ffe189;
+  --palette-coral-78: #d3cbb9; /* paint */
+  --palette-coral-79: #ffe294;
+  --palette-coral-80: #f0c8a8; /* paint */
+  --palette-coral-81: #ffe09d; /* paint */
+  --palette-coral-87: rgba(255,236,190,.55); /* paint */
+  --palette-coral-87-2: rgba(255,236,190,0); /* paint */
+  --palette-coral-89: rgba(255,238,200,.35); /* paint */
+  --palette-coral-89-2: rgba(255,238,200,0); /* paint */
+  --palette-coral-89-3: #ffe6c9; /* paint */
+  --palette-coral-90: rgba(255,240,205,.32); /* paint */
+  --palette-coral-90-2: rgba(255,240,205,0); /* paint */
+  --palette-coral-91: #fff3d2; /* paint */
+  --palette-coral-92: #fff4d8; /* paint */
+  --palette-coral-94: #fff5df; /* paint */
+  --palette-coral-94-2: #fff4e0; /* paint */
+  --palette-cyan-6: #081917cc;
+  --palette-cyan-6-2: #081917c9;
+  --palette-cyan-7: #0a1b18;
+  --palette-cyan-7-2: #071d192b;
+  --palette-cyan-7-3: #041e2288;
+  --palette-cyan-8: #0b1d19;
+  --palette-cyan-8-2: #0b1d19f2;
+  --palette-cyan-9: #082226df;
+  --palette-cyan-9-2: #06242921;
+  --palette-cyan-10: #0c2227;
+  --palette-cyan-10-2: #092128; /* paint */
+  --palette-cyan-11: #082e2550;
+  --palette-cyan-11-2: #11262759;
+  --palette-cyan-11-3: #09282f; /* paint */
+  --palette-cyan-11-4: #10252a; /* paint */
+  --palette-cyan-12: #10262d;
+  --palette-cyan-12-2: #10262b;
+  --palette-cyan-12-3: #102b28; /* paint */
+  --palette-cyan-12-4: #10272b; /* paint */
+  --palette-cyan-12-5: #102c28; /* paint */
+  --palette-cyan-13: #102d30;
+  --palette-cyan-14: #13362f; /* paint */
+  --palette-cyan-14-2: #12332d; /* paint */
+  --palette-cyan-15: #163439;
+  --palette-cyan-15-2: #152f37;
+  --palette-cyan-16: #173a33ee; /* paint */
+  --palette-cyan-17: #173e35; /* paint */
+  --palette-cyan-18: #203d3c;
+  --palette-cyan-18-2: #1a443a; /* paint */
+  --palette-cyan-19: #213d3e;
+  --palette-cyan-20: #233c43;
+  --palette-cyan-21: #294343;
+  --palette-cyan-22: #264048;
+  --palette-cyan-22-2: #284249;
+  --palette-cyan-24: #2d474c;
+  --palette-cyan-26: #31554e;
+  --palette-cyan-26-2: #34534d;
+  --palette-cyan-27: #38534e;
+  --palette-cyan-27-2: #345157;
+  --palette-cyan-30: #3f5c5b;
+  --palette-cyan-35: #4b696452;
+  --palette-cyan-42: #557f77;
+  --palette-cyan-43: #5f7c7e;
+  --palette-cyan-50: #6f928b;
+  --palette-cyan-51: #72928e;
+  --palette-cyan-52: #749494;
+  --palette-cyan-53: #789895;
+  --palette-cyan-59: #85aaa2;
+  --palette-cyan-60: #8ca5a7;
+  --palette-cyan-61: #60d8bb;
+  --palette-cyan-61-2: #8ca9a9;
+  --palette-cyan-62: #90a7aa;
+  --palette-cyan-64: #94b3ad;
+  --palette-cyan-64-2: #94b1ad;
+  --palette-cyan-65: #9db0b1;
+  --palette-cyan-65-2: #99afb1;
+  --palette-cyan-65-3: #9caeaf; /* paint */
+  --palette-cyan-66: #9cb2b6;
+  --palette-cyan-66-2: #9cb7b2;
+  --palette-cyan-66-3: #54ffee;
+  --palette-cyan-71: #acbebd;
+  --palette-cyan-79: #bfd4d0;
+  --palette-cyan-95: #edf7f5;
+  --palette-green-5: #07140a77;
+  --palette-green-5-2: #07140aee;
+  --palette-green-5-3: #07150add;
+  --palette-green-5-4: #07150ae4;
+  --palette-green-5-5: #07150ac0;
+  --palette-green-7: #0b1a08; /* paint */
+  --palette-green-8: #08200a66;
+  --palette-green-11: #162218;
+  --palette-green-18: #263527;
+  --palette-green-27: #2a61368f;
+  --palette-green-27-2: #2a6136aa;
+  --palette-green-29: #2f6b2a; /* paint */
+  --palette-green-33: #486047;
+  --palette-green-37: #586758; /* paint */
+  --palette-green-39: #3f8f36; /* paint */
+  --palette-green-43: #4a9b3f; /* paint */
+  --palette-green-59: #89ab827f;
+  --palette-green-59-2: #89ab828f;
+  --palette-green-62: #8cae94; /* paint */
+  --palette-green-72: #8be28b;
+  --palette-green-72-2: #8be28b33;
+  --palette-green-72-3: #8be28b77;
+  --palette-green-74: #b4c6b4; /* paint */
+  --palette-green-84: #c9e6c7;
+  --palette-green-85: #cfe0d3; /* paint */
+  --palette-green-90: #d9f0dd; /* paint */
+  --palette-green-91: #e6eee4;
+  --palette-green-93: #e4f4e4bd;
+  --palette-green-95: #e9f9ec;
+  --palette-green-95-2: #edf9e994;
+  --palette-green-95-3: #edf7ebad;
+  --palette-lime-26: #3d5a2c; /* paint */
+  --palette-lime-70: #b4b9ac; /* paint */
+  --palette-lime-83: #dae8bf;
+  --palette-lime-85: #d5e2cd; /* paint */
+  --palette-magenta-15: #311b24;
+  --palette-magenta-59: #e8467c; /* paint */
+  --palette-magenta-77: #ff8ca9;
+  --palette-mint-4: #06100c;
+  --palette-mint-4-2: #031009;
+  --palette-mint-4-3: #03110a;
+  --palette-mint-4-4: #04110b;
+  --palette-mint-4-5: #04110bf5;
+  --palette-mint-4-6: #04100c;
+  --palette-mint-4-7: #03120de0;
+  --palette-mint-4-8: #03100adf; /* paint */
+  --palette-mint-4-9: #03100a00; /* paint */
+  --palette-mint-5: #07120d;
+  --palette-mint-5-2: #07140ef2;
+  --palette-mint-5-3: #07110ded;
+  --palette-mint-5-4: #07110df5;
+  --palette-mint-5-5: #06130a44;
+  --palette-mint-5-6: #06130add;
+  --palette-mint-5-7: #07130ddd;
+  --palette-mint-5-8: #06130df2;
+  --palette-mint-5-9: #06130d99;
+  --palette-mint-5-10: #06110d;
+  --palette-mint-5-11: #06110d22;
+  --palette-mint-5-12: #06110df5;
+  --palette-mint-5-13: #07130ff5;
+  --palette-mint-5-14: #07130ff2;
+  --palette-mint-5-15: #07120bf0;
+  --palette-mint-5-16: #07130a70;
+  --palette-mint-5-17: #06120e;
+  --palette-mint-5-18: #001811b8;
+  --palette-mint-5-19: #07120bb8;
+  --palette-mint-5-20: #07130a33;
+  --palette-mint-5-21: #09130d88;
+  --palette-mint-6: #091710;
+  --palette-mint-6-2: #08160e;
+  --palette-mint-6-3: #081813;
+  --palette-mint-6-4: #081713;
+  --palette-mint-6-5: #061a13dd;
+  --palette-mint-6-6: #061a12bd;
+  --palette-mint-6-7: #071711d9;
+  --palette-mint-7: #0b1812;
+  --palette-mint-7-2: #081a12;
+  --palette-mint-7-3: #091a12;
+  --palette-mint-7-4: #091b12;
+  --palette-mint-7-5: #061e16;
+  --palette-mint-7-6: #091c16a1;
+  --palette-mint-7-7: #062012; /* paint */
+  --palette-mint-8: #0d1c15;
+  --palette-mint-8-2: #0b2016dd;
+  --palette-mint-8-3: #092015e0;
+  --palette-mint-9: #0d2117;
+  --palette-mint-9-2: #0c201a;
+  --palette-mint-9-3: #09271df0;
+  --palette-mint-9-4: #0c211b;
+  --palette-mint-10: #11231a;
+  --palette-mint-10-2: #10241d;
+  --palette-mint-10-3: #10221a;
+  --palette-mint-10-4: #0d2419f7;
+  --palette-mint-10-5: #10251a; /* paint */
+  --palette-mint-10-6: #10251a77;
+  --palette-mint-10-7: #10251ae6;
+  --palette-mint-11: #10291d;
+  --palette-mint-11-2: #10271b;
+  --palette-mint-11-3: #0d2b1b;
+  --palette-mint-11-4: #0d2a1c;
+  --palette-mint-11-5: #12261b;
+  --palette-mint-11-6: #13241e;
+  --palette-mint-11-7: #12241b;
+  --palette-mint-11-8: #14251d;
+  --palette-mint-11-9: #10291ee8;
+  --palette-mint-11-10: #10291eb0;
+  --palette-mint-11-11: #102720;
+  --palette-mint-12: #14271b;
+  --palette-mint-12-2: #102b22c7;
+  --palette-mint-12-3: #0c301c99;
+  --palette-mint-12-4: #17271d;
+  --palette-mint-14: #173024;
+  --palette-mint-14-2: #123321;
+  --palette-mint-14-3: #083d23ef;
+  --palette-mint-14-4: #11361e38;
+  --palette-mint-15: #193126;
+  --palette-mint-15-2: #11392d;
+  --palette-mint-16: #183c29;
+  --palette-mint-16-2: #203427;
+  --palette-mint-16-3: #183b30;
+  --palette-mint-16-4: #1a372cd9;
+  --palette-mint-16-5: #1a382f;
+  --palette-mint-17: #20392d;
+  --palette-mint-17-2: #20352f;
+  --palette-mint-17-3: #203932;
+  --palette-mint-17-4: #173e2299;
+  --palette-mint-17-5: #173e22aa;
+  --palette-mint-18: #213b2e;
+  --palette-mint-18-2: #203b2e;
+  --palette-mint-20: #273d32;
+  --palette-mint-21: #254536;
+  --palette-mint-21-2: #284436;
+  --palette-mint-21-3: #28423b;
+  --palette-mint-21-4: #294239;
+  --palette-mint-22: #29483a;
+  --palette-mint-22-2: #274a38;
+  --palette-mint-22-3: #125c31;
+  --palette-mint-22-4: #214d36;
+  --palette-mint-22-5: #284637;
+  --palette-mint-22-6: #2a453a;
+  --palette-mint-23: #155f31;
+  --palette-mint-23-2: #34433e;
+  --palette-mint-23-3: #2e453b;
+  --palette-mint-23-4: #2c4a3d;
+  --palette-mint-24: #156637;
+  --palette-mint-24-2: #30483f;
+  --palette-mint-24-3: #33483f;
+  --palette-mint-24-4: #32493f;
+  --palette-mint-24-5: #195f38;
+  --palette-mint-24-6: #235745;
+  --palette-mint-24-7: #245432; /* paint */
+  --palette-mint-25: #2c5140;
+  --palette-mint-25-2: #344a40;
+  --palette-mint-25-3: #354c41; /* paint */
+  --palette-mint-26: #176d3a;
+  --palette-mint-26-2: #2c5843;
+  --palette-mint-26-3: #355247;
+  --palette-mint-26-4: #3c4b45;
+  --palette-mint-26-5: #1d6a3f;
+  --palette-mint-27: #14743b;
+  --palette-mint-27-2: #315741;
+  --palette-mint-27-3: #24673a;
+  --palette-mint-30: #2a7141;
+  --palette-mint-30-2: #3b5d54;
+  --palette-mint-33: #278046;
+  --palette-mint-33-2: #496154;
+  --palette-mint-33-3: #456152;
+  --palette-mint-34: #3d7055;
+  --palette-mint-35: #3c7657;
+  --palette-mint-41: #2fa36b; /* paint */
+  --palette-mint-42: #0bc991; /* paint */
+  --palette-mint-43: #20b96b;
+  --palette-mint-49: #20d87912;
+  --palette-mint-49-2: #19e397; /* paint */
+  --palette-mint-50: #778a82;
+  --palette-mint-50-2: #2fd17a; /* paint */
+  --palette-mint-51: #3acb82;
+  --palette-mint-51-2: #729181;
+  --palette-mint-54: #32df87;
+  --palette-mint-54-2: #35df8b33;
+  --palette-mint-55: #35e18a;
+  --palette-mint-55-2: #35e18a1a;
+  --palette-mint-55-3: #7f9a8b;
+  --palette-mint-56: #38e68d;
+  --palette-mint-56-2: #3be28d88;
+  --palette-mint-56-3: #39e68d;
+  --palette-mint-57: #3ce890;
+  --palette-mint-57-2: #7fa38f;
+  --palette-mint-58: #4fdb8e;
+  --palette-mint-59: #4de28c;
+  --palette-mint-60: #4ee59b;
+  --palette-mint-61: #91a59a;
+  --palette-mint-61-2: #8fa79a;
+  --palette-mint-61-3: #91a79a;
+  --palette-mint-61-4: #91a49d;
+  --palette-mint-62: #53e99a;
+  --palette-mint-62-2: #4af09a;
+  --palette-mint-62-3: #91a99b;
+  --palette-mint-62-4: #8cb09c;
+  --palette-mint-62-5: #93aaa4;
+  --palette-mint-62-6: #8faea6;
+  --palette-mint-64: #9ca8a2;
+  --palette-mint-64-2: #9eaaa5;
+  --palette-mint-65: #9ab0a4;
+  --palette-mint-65-2: #9bb2a5;
+  --palette-mint-65-3: #91b99c;
+  --palette-mint-65-4: #94b5ac;
+  --palette-mint-66: #62eea2;
+  --palette-mint-67: #9fb8aa;
+  --palette-mint-67-2: #8ec9b8;
+  --palette-mint-67-3: #78dfb9;
+  --palette-mint-68: #78e3a4;
+  --palette-mint-68-2: #77e3bd;
+  --palette-mint-68-3: #74e9b6;
+  --palette-mint-69: #aab8b0;
+  --palette-mint-69-2: #7fe3b0;
+  --palette-mint-71: #6dffad;
+  --palette-mint-71-2: #6dffa6;
+  --palette-mint-72: #72ffb3;
+  --palette-mint-72-2: #acc5bb;
+  --palette-mint-73: #75ffb3;
+  --palette-mint-73-2: #a0d2bf55;
+  --palette-mint-74: #86f3b3; /* paint */
+  --palette-mint-75: #7dffb5;
+  --palette-mint-75-2: #b8c9bf;
+  --palette-mint-75-3: #b5cac4;
+  --palette-mint-75-4: #b8c9c3; /* paint */
+  --palette-mint-76: #b7cbbd;
+  --palette-mint-76-2: #90f5ba; /* paint */
+  --palette-mint-77: #becdc3;
+  --palette-mint-77-2: #b7d1c8;
+  --palette-mint-77-3: #b9cec0;
+  --palette-mint-78: #8fffc0;
+  --palette-mint-81: #b8e6cb;
+  --palette-mint-81-2: #bee1d4;
+  --palette-mint-82: #bce8d7;
+  --palette-mint-83: #a8ffe2;
+  --palette-mint-84: #d0ddd4;
+  --palette-mint-84-2: #c4e9d9;
+  --palette-mint-84-3: #c8e4d7; /* paint */
+  --palette-mint-85: #bdf3db;
+  --palette-mint-86: #d3e6e1;
+  --palette-mint-86-2: #c4f3df20;
+  --palette-mint-86-3: #c4f3df40;
+  --palette-mint-87: #d8e3dc;
+  --palette-mint-87-2: #d8e6dd;
+  --palette-mint-87-3: #d3e8e1;
+  --palette-mint-88: #dae9df;
+  --palette-mint-88-2: #d4eee3;
+  --palette-mint-88-3: #d3eee0;
+  --palette-mint-93: #e8f4ef;
+  --palette-mint-94: #e9f6ed99;
+  --palette-mint-94-2: #e8f7ed;
+  --palette-mint-94-3: #e7f6f0;
+  --palette-mint-96: #effaf4;
+  --palette-neutral-0: #00000044;
+  --palette-neutral-0-2: #00000088;
+  --palette-neutral-0-3: #000000; /* paint */
+  --palette-neutral-0-4: #00000055;
+  --palette-neutral-0-5: #00000033;
+  --palette-neutral-0-6: #000000bb;
+  --palette-neutral-0-7: #000000dd;
+  --palette-neutral-0-8: #00000066;
+  --palette-neutral-0-9: #00000022;
+  --palette-neutral-0-10: #00000011;
+  --palette-neutral-0-11: #00000099;
+  --palette-neutral-0-12: #00000008;
+  --palette-neutral-0-13: #000000aa;
+  --palette-neutral-0-14: #00000077;
+  --palette-neutral-0-15: rgba(0,0,0,.28); /* paint */
+  --palette-neutral-0-16: #000000cc;
+  --palette-neutral-0-17: rgba(0,0,0,0); /* paint */
+  --palette-neutral-0-18: rgba(0,0,0,.35); /* paint */
+  --palette-neutral-0-19: rgba(0,0,0,.3); /* paint */
+  --palette-neutral-0-20: #00000019; /* paint */
+  --palette-neutral-0-21: #00000035; /* paint */
+  --palette-neutral-0-22: #000a; /* paint */
+  --palette-neutral-0-23: #0006; /* paint */
+  --palette-neutral-0-24: #0005; /* paint */
+  --palette-neutral-0-25: #000c; /* paint */
+  --palette-neutral-0-26: #000b; /* paint */
+  --palette-neutral-0-27: #0008; /* paint */
+  --palette-neutral-0-28: #0009; /* paint */
+  --palette-neutral-0-29: #000; /* paint */
+  --palette-neutral-2: #020604ee;
+  --palette-neutral-2-2: #020806ed;
+  --palette-neutral-3: #050907;
+  --palette-neutral-3-2: #050806aa;
+  --palette-neutral-3-3: #030a08;
+  --palette-neutral-3-4: #050807ed;
+  --palette-neutral-3-5: #04090caa;
+  --palette-neutral-4: #080d0bd9;
+  --palette-neutral-4-2: #080d0b66;
+  --palette-neutral-4-3: #070f0ab0;
+  --palette-neutral-4-4: #070f0a66;
+  --palette-neutral-6: #0b0f14; /* paint */
+  --palette-neutral-6-2: #0f0f10; /* paint */
+  --palette-neutral-7: #111111; /* paint */
+  --palette-neutral-7-2: #16120f; /* paint */
+  --palette-neutral-10: #16181d; /* paint */
+  --palette-neutral-10-2: #15171c; /* paint */
+  --palette-neutral-11: #1d1d1d; /* paint */
+  --palette-neutral-13: #222222;
+  --palette-neutral-13-2: #222222bb;
+  --palette-neutral-13-3: #222222ee;
+  --palette-neutral-13-4: #222; /* paint */
+  --palette-neutral-48: #777b7d; /* paint */
+  --palette-neutral-50: rgba(127,127,127,.16); /* paint */
+  --palette-neutral-50-2: rgba(127,127,127,.12); /* paint */
+  --palette-neutral-50-3: rgba(127,127,127,.18); /* paint */
+  --palette-neutral-65: #a5a5a5;
+  --palette-neutral-78: #c5c7c9; /* paint */
+  --palette-neutral-84: #d2d8d5;
+  --palette-neutral-85: #d6ddd9;
+  --palette-neutral-86: #d8dedc; /* paint */
+  --palette-neutral-87: #dddddd;
+  --palette-neutral-87-2: #ddd; /* paint */
+  --palette-neutral-94: #eef3ef;
+  --palette-neutral-95: #eef7f2;
+  --palette-neutral-95-2: #f6f5ee;
+  --palette-neutral-95-3: #f4f7ee;
+  --palette-neutral-95-4: #f2f2f2; /* paint */
+  --palette-neutral-96: #f3f8f5;
+  --palette-neutral-96-2: #f1f7f3;
+  --palette-neutral-96-3: #f4f8f1;
+  --palette-neutral-96-4: #f3f5f7; /* paint */
+  --palette-neutral-96-5: #faf7f1; /* paint */
+  --palette-neutral-96-6: #f7f7f2; /* paint */
+  --palette-neutral-97: #f5f9f4b9;
+  --palette-neutral-97-2: #f6f7f8;
+  --palette-neutral-98: #f6fbff;
+  --palette-neutral-98-2: #f6f8fd;
+  --palette-neutral-98-3: #fbfbfb; /* paint */
+  --palette-neutral-98-4: #fafafa; /* paint */
+  --palette-neutral-99: #f8faff47;
+  --palette-neutral-99-2: #f9fffcd9;
+  --palette-neutral-99-3: #fffaff; /* paint */
+  --palette-neutral-100: #ffffff0e;
+  --palette-neutral-100-2: #ffffff10;
+  --palette-neutral-100-3: #ffffffaa;
+  --palette-neutral-100-4: #ffffff55; /* paint */
+  --palette-neutral-100-5: #ffffff16;
+  --palette-neutral-100-6: #ffffff99;
+  --palette-neutral-100-7: #ffffff66;
+  --palette-neutral-100-8: #ffffff; /* paint */
+  --palette-neutral-100-9: #ffffff0b;
+  --palette-neutral-100-10: #ffffff11;
+  --palette-neutral-100-11: #ffffff20;
+  --palette-neutral-100-12: #ffffff22; /* paint */
+  --palette-neutral-100-13: #ffffff1c;
+  --palette-neutral-100-14: #ffffff24; /* paint */
+  --palette-neutral-100-15: #ffffff12;
+  --palette-neutral-100-16: #ffffff0a;
+  --palette-neutral-100-17: #ffffff33;
+  --palette-neutral-100-18: #ffffff1a;
+  --palette-neutral-100-19: #ffffff44;
+  --palette-neutral-100-20: #ffffffe0;
+  --palette-neutral-100-21: #ffffff28;
+  --palette-neutral-100-22: #ffffffd9;
+  --palette-neutral-100-23: #ffffff9c;
+  --palette-neutral-100-24: #ffffff85;
+  --palette-neutral-100-25: #ffffffde;
+  --palette-neutral-100-26: #ffffffc2;
+  --palette-neutral-100-27: #ffffff35;
+  --palette-neutral-100-28: #ffffff60;
+  --palette-neutral-100-29: #ffffff77;
+  --palette-neutral-100-30: #ffffff06;
+  --palette-neutral-100-31: #ffffff30; /* paint */
+  --palette-neutral-100-32: #ffffff38; /* paint */
+  --palette-neutral-100-33: #ffffff14; /* paint */
+  --palette-neutral-100-34: #ffffff40; /* paint */
+  --palette-neutral-100-35: #ffffffbd; /* paint */
+  --palette-neutral-100-36: #ffffff26; /* paint */
+  --palette-neutral-100-37: #ffffff0d; /* paint */
+  --palette-neutral-100-38: #ffffff52; /* paint */
+  --palette-neutral-100-39: #fff; /* paint */
+  --palette-rose-6: #16070a55;
+  --palette-rose-13: rgba(45,22,20,.54); /* paint */
+  --palette-rose-14: #3b0d13;
+  --palette-rose-16: #371b1c;
+  --palette-rose-21: #5b101b;
+  --palette-rose-21-2: #422b2b;
+  --palette-rose-22: #5a1717;
+  --palette-rose-33: #94142c; /* paint */
+  --palette-rose-38: #b40f28;
+  --palette-rose-39: #b3132b;
+  --palette-rose-40: #c20927; /* paint */
+  --palette-rose-41: #8a5146;
+  --palette-rose-42: #c8102e; /* paint */
+  --palette-rose-42-2: #c51226; /* paint */
+  --palette-rose-42-3: #c21431; /* paint */
+  --palette-rose-45: #d21126; /* paint */
+  --palette-rose-47: #db1630;
+  --palette-rose-49: #e0182d; /* paint */
+  --palette-rose-51: #d72d38;
+  --palette-rose-53: #d53a43;
+  --palette-rose-56: #d65a4a; /* paint */
+  --palette-rose-57: #ff263d;
+  --palette-rose-61: #e55262;
+  --palette-rose-61-2: #ff4738;
+  --palette-rose-63: #e15f5f;
+  --palette-rose-67: #ff5558; /* paint */
+  --palette-rose-68: #ee6b72;
+  --palette-rose-69: #fb6666;
+  --palette-rose-72: #ff7070;
+  --palette-rose-73: #f47e7e; /* paint */
+  --palette-rose-75: #ff7d84; /* paint */
+  --palette-rose-76: #ff8585;
+  --palette-rose-77: #ff8a8a; /* paint */
+  --palette-rose-82: #ffb5a5;
+  --palette-sky-5: #02091924;
+  --palette-sky-5-2: #00101b42;
+  --palette-sky-5-3: #050a14dc;
+  --palette-sky-5-4: #050a14d9;
+  --palette-sky-6: #07131a;
+  --palette-sky-7: #07141c;
+  --palette-sky-7-2: #05112148;
+  --palette-sky-7-3: #04101f42;
+  --palette-sky-7-4: #0d1117; /* paint */
+  --palette-sky-7-5: #0d1117c8; /* paint */
+  --palette-sky-7-6: #0d1117b0; /* paint */
+  --palette-sky-7-7: #0d1117d9; /* paint */
+  --palette-sky-7-8: #0d1117b8; /* paint */
+  --palette-sky-7-9: #0d1117c4; /* paint */
+  --palette-sky-7-10: #0d1117ee; /* paint */
+  --palette-sky-7-11: #0d1117e0; /* paint */
+  --palette-sky-8: #06182152;
+  --palette-sky-8-2: #031528ad;
+  --palette-sky-8-3: #07102333;
+  --palette-sky-8-4: #061325c9;
+  --palette-sky-8-5: #051525dd;
+  --palette-sky-8-6: #06192138;
+  --palette-sky-8-7: #06162529;
+  --palette-sky-8-8: #0b111ddf;
+  --palette-sky-9: #071628;
+  --palette-sky-9-2: #06142983;
+  --palette-sky-9-3: #071627fc;
+  --palette-sky-9-4: #0b1523;
+  --palette-sky-9-5: #081727f5;
+  --palette-sky-9-6: #071a29a8;
+  --palette-sky-9-7: #02182b;
+  --palette-sky-9-8: #06172ad9;
+  --palette-sky-9-9: #071929ed;
+  --palette-sky-9-10: #0c1420; /* paint */
+  --palette-sky-10: #0b1928;
+  --palette-sky-10-2: #05192cc4;
+  --palette-sky-10-3: #101722e9;
+  --palette-sky-10-4: #0a132b; /* paint */
+  --palette-sky-11: #08192ee0;
+  --palette-sky-11-2: #07192fb0;
+  --palette-sky-11-3: #0b192b;
+  --palette-sky-11-4: #091a30;
+  --palette-sky-12: #10242c;
+  --palette-sky-12-2: #05273972;
+  --palette-sky-12-3: #111e2a;
+  --palette-sky-12-4: #141b28; /* paint */
+  --palette-sky-12-5: #111e2ccc; /* paint */
+  --palette-sky-12-6: #10212d; /* paint */
+  --palette-sky-12-7: #0f1830; /* paint */
+  --palette-sky-13: #13232ded;
+  --palette-sky-13-2: #112032;
+  --palette-sky-14: #11253538;
+  --palette-sky-14-2: #0c233d5c;
+  --palette-sky-14-3: #18232e; /* paint */
+  --palette-sky-14-4: #19202c; /* paint */
+  --palette-sky-15: #152735b5;
+  --palette-sky-15-2: #15293883;
+  --palette-sky-15-3: #1d222e; /* paint */
+  --palette-sky-15-4: #11243c; /* paint */
+  --palette-sky-15-5: #20252d; /* paint */
+  --palette-sky-16: #193139;
+  --palette-sky-16-2: #1f2731; /* paint */
+  --palette-sky-16-3: #212633; /* paint */
+  --palette-sky-16-4: #222732; /* paint */
+  --palette-sky-17: #102c46;
+  --palette-sky-17-2: #222a34; /* paint */
+  --palette-sky-17-3: #212834; /* paint */
+  --palette-sky-17-4: #232a36; /* paint */
+  --palette-sky-17-5: #132145; /* paint */
+  --palette-sky-17-6: #22283365; /* paint */
+  --palette-sky-17-7: #222b36; /* paint */
+  --palette-sky-18: #14264a;
+  --palette-sky-18-2: #142f46fc;
+  --palette-sky-18-3: #142448; /* paint */
+  --palette-sky-18-4: #262c35; /* paint */
+  --palette-sky-19: #17384b91;
+  --palette-sky-19-2: #112450; /* paint */
+  --palette-sky-19-3: #2a3039; /* paint */
+  --palette-sky-19-4: #2b3038; /* paint */
+  --palette-sky-20: #1d2d49; /* paint */
+  --palette-sky-20-2: #132852; /* paint */
+  --palette-sky-20-3: #272f3e; /* paint */
+  --palette-sky-21: #263a47; /* paint */
+  --palette-sky-21-2: #263643; /* paint */
+  --palette-sky-21-3: #263044; /* paint */
+  --palette-sky-22: #203550; /* paint */
+  --palette-sky-22-2: #25374b; /* paint */
+  --palette-sky-25: #313e50; /* paint */
+  --palette-sky-26: #3a414c; /* paint */
+  --palette-sky-26-2: #344052; /* paint */
+  --palette-sky-27: #3b434f; /* paint */
+  --palette-sky-28: #354458; /* paint */
+  --palette-sky-28-2: #394755; /* paint */
+  --palette-sky-29: #254c70;
+  --palette-sky-29-2: #414651; /* paint */
+  --palette-sky-29-3: #3c4856; /* paint */
+  --palette-sky-30: #444b53; /* paint */
+  --palette-sky-31: #444c58; /* paint */
+  --palette-sky-32: #46505e; /* paint */
+  --palette-sky-32-2: #46505f; /* paint */
+  --palette-sky-34: #193d94;
+  --palette-sky-34-2: #0752a5; /* paint */
+  --palette-sky-38: #55646b; /* paint */
+  --palette-sky-38-2: #596168; /* paint */
+  --palette-sky-38-3: #4f5f71; /* paint */
+  --palette-sky-39: #506d79; /* paint */
+  --palette-sky-39-2: #4d6d7b; /* paint */
+  --palette-sky-40: #5b6472; /* paint */
+  --palette-sky-43: #597080;
+  --palette-sky-46: #247ac5;
+  --palette-sky-48: #1f5fd6; /* paint */
+  --palette-sky-49: #747986; /* paint */
+  --palette-sky-49-2: #647f97; /* paint */
+  --palette-sky-50: #777d86; /* paint */
+  --palette-sky-51: #777f8d; /* paint */
+  --palette-sky-52: #2a7de1; /* paint */
+  --palette-sky-53: #7d8893; /* paint */
+  --palette-sky-57: #8295a1; /* paint */
+  --palette-sky-64: #9da1ab; /* paint */
+  --palette-sky-69: #8bbfd7;
+  --palette-sky-70: #65beff;
+  --palette-sky-70-2: #65b5ff;
+  --palette-sky-71: #aab4bf; /* paint */
+  --palette-sky-72: #9fb8cf; /* paint */
+  --palette-sky-74: #b1bdc6; /* paint */
+  --palette-sky-74-2: #7cc4ff; /* paint */
+  --palette-sky-75: #80d6ff22; /* paint */
+  --palette-sky-78: #b9ccd72e; /* paint */
+  --palette-sky-79: #96ddff;
+  --palette-sky-79-2: #93ddff; /* paint */
+  --palette-sky-80: #c3ccd6; /* paint */
+  --palette-sky-81: #9fd3ff;
+  --palette-sky-81-2: #9fd3ff55;
+  --palette-sky-85: #cfd8e2; /* paint */
+  --palette-sky-86: #b7ebff; /* paint */
+  --palette-sky-86-2: #b7dcff; /* paint */
+  --palette-sky-88: #d7e0e9;
+  --palette-sky-88-2: #d5dfeb;
+  --palette-sky-88-3: #d9e3e9; /* paint */
+  --palette-sky-88-4: #c2eaff; /* paint */
+  --palette-sky-88-5: #c8ddf7; /* paint */
+  --palette-sky-90: #cce5ff;
+  --palette-sky-90-2: #dfe6ee; /* paint */
+  --palette-sky-93: #e8edf2; /* paint */
+  --palette-sky-94: #e9f0f7ab;
+  --palette-sky-95: #e7f8ff; /* paint */
+  --palette-sky-95-2: #e8f1ff; /* paint */
+  --palette-violet-65: #7c4dff; /* paint */
+}

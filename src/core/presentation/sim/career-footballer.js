@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { CanvasTexture, SRGBColorSpace, Quaternion, Vector3 } from 'three';
 import { footballerBody, kitSlots } from '../santra/footballer-body.js';
 import { transferFootballerPose } from '../santra/footballer-pose.js';
@@ -31,7 +32,7 @@ function paintLettering(paint, { kit, no, name }) {
   paint.font = 'bold 28px sans-serif';
   paint.fillText(name, 384, 90, 130);
   paint.shadowBlur = 0;
-  paint.fillStyle = '#fff';
+  paint.fillStyle = paintColors.paletteNeutral_100_39;
   paint.fillRect(0, 309, 512, 11);
   kitSlots.forEach((key, index) => {
     paint.fillStyle = kit[key];

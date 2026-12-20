@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import * as T from 'three';
 
@@ -48,7 +49,7 @@ function head(c, kit) {
   oval(c,shade(c,skin,6),[tilt,-7,5.5,7]);
   oval(c,variant % 6 ? hair : primary,[0,-12,5.9,3.8]);
   if (variant % 6 === 0) line(c,primary,2)(-6,-10,7,-10);
-  line(c,'rgba(45,22,20,.54)',1.2)(tilt-3,-7,tilt+3,-7);
+  line(c,paintColors.paletteRose_13,1.2)(tilt-3,-7,tilt+3,-7);
   if (variant % 4 === 1) line(c,hair,2.3)(tilt-4,-4,tilt,-1,tilt+4,-4);
 }
 
@@ -58,12 +59,12 @@ function torso(c, kit, seated) {
   for (const side of [-1,1]) {
     const x = side * (seated ? 8 : 5);
     line(c,trousers,9)(side * 4,hip,x,hip + 6,x + side, seated ? 43 : 68);
-    line(c,'#a7aab4',4)(x,seated ? 44 : 69,x + 3*side,seated ? 44 : 69);
+    line(c,paintColors.paletteBlue_68,4)(x,seated ? 44 : 69,x + 3*side,seated ? 44 : 69);
   }
   line(c,shade(c,shirt,11),20)(0,10,0,hip-5);
   if (variant % 3 === 0) line(c,trim,4)(-4,3,-4,hip);
   if (variant % 4 === 1) line(c,trim,5)(-8,13,8,13);
-  line(c,'rgba(0,0,0,.28)',2)(-8,hip-6,6,hip-4);
+  line(c,paintColors.paletteNeutral_0_15,2)(-8,hip-6,6,hip-4);
   line(c,trim,2)(-5,1,0,4,5,1);
   if (variant % 2 === 0) line(c,kit.primary,4)(-6,1,4,4,6,21);
 }

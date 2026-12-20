@@ -1,8 +1,9 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { CanvasTexture, DoubleSide, Mesh, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
 
 export function plazaPavers() {
   const { canvas, context } = textureCanvas();
-  context.fillStyle = '#777b7d'; context.fillRect(0, 0, 256, 256);
+  context.fillStyle = paintColors.paletteNeutral_48; context.fillRect(0, 0, 256, 256);
   for (let row = 0; row < 8; row++) for (let col = -1; col < 8; col++) paver(context, [row, col]);
   return repeatTexture(canvas, 12, 24);
 }
@@ -12,22 +13,22 @@ function paver(context, [row, col]) {
   const shade = 99 + (row * 13 + col * 17 + 44) % 23;
   context.fillStyle = `rgb(${shade}, ${shade + 3}, ${shade + 5})`;
   context.fillRect(x + 1, y + 1, 30, 30);
-  context.fillStyle = '#c7c2b24b'; context.fillRect(x + 1, y + 1, 30, 1);
-  context.fillStyle = '#22283365'; context.fillRect(x + 1, y + 30, 30, 1);
+  context.fillStyle = paintColors.paletteAmber_74_2; context.fillRect(x + 1, y + 1, 30, 1);
+  context.fillStyle = paintColors.paletteSky_17_6; context.fillRect(x + 1, y + 30, 30, 1);
 }
 
 export function gateGlass() {
   const { canvas, context } = textureCanvas(), gradient = context.createLinearGradient(0, 0, 0, 256);
-  gradient.addColorStop(0, '#8295a1'); gradient.addColorStop(.19, '#506d79');
-  gradient.addColorStop(.55, '#263a47'); gradient.addColorStop(1, '#18232e');
+  gradient.addColorStop(0, paintColors.paletteSky_57); gradient.addColorStop(.19, paintColors.paletteSky_39);
+  gradient.addColorStop(.55, paintColors.paletteSky_21); gradient.addColorStop(1, paintColors.paletteSky_14_3);
   context.fillStyle = gradient; context.fillRect(0, 0, 256, 256);
-  context.fillStyle = '#b9ccd72e';
+  context.fillStyle = paintColors.paletteSky_78;
   for (let index = 0; index < 4; index++) {
     context.fillRect(15 + index * 59, 22, 1, 195);
     context.fillRect(29 + index * 59, 79, 9, 3);
   }
-  context.fillStyle = '#efc9917a'; context.fillRect(0, 39, 256, 2);
-  context.fillStyle = '#111e2ccc'; context.fillRect(0, 232, 256, 24);
+  context.fillStyle = paintColors.paletteCoral_75; context.fillRect(0, 39, 256, 2);
+  context.fillStyle = paintColors.paletteSky_12_5; context.fillRect(0, 232, 256, 24);
   return repeatTexture(canvas, 1, 1);
 }
 
@@ -47,7 +48,7 @@ function repeatTexture(canvas, x, y) {
 
 export function arrivalBanner(at, side) {
   const geometry = new PlaneGeometry(.91, 1.63, 12, 16);
-  const material = new MeshStandardMaterial({ color: '#efd08f', roughness: .92, side: DoubleSide });
+  const material = new MeshStandardMaterial({ color: paintColors.paletteCoral_75_2, roughness: .92, side: DoubleSide });
   const mesh = new Mesh(geometry, material);
   mesh.position.set(...at);
   mesh.castShadow = true;

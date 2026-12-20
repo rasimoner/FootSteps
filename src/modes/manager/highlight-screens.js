@@ -1,3 +1,4 @@
+import { paintColors } from '../../core/paint-colors.generated.js';
 /* The manager's highlight archive on screen: the archive (a detail screen of the squad tab: every highlight of
    the career, newest first, by player, type and season), a player's "Highlight'lar" on his profile, the
    "▶ İzle" on the staff's new-move note, and "İzle" itself (scenes/highlight-scene.js, loaded when first
@@ -91,7 +92,7 @@ export function watchOptions(h) {
   return {
     player: { id: typeof h.playerId === 'number' && h.playerId > 0 ? h.playerId : 990001, name: h.playerName, no: p?.number ?? 10, pos: h.pos, keeper: isKeeperPos(h.pos) },
     kind: stageKindFor(h), seed: h.seed, moveName: highlightMoveName(h.move), line: highlightLine(h), excite: 0.8,
-    club: { name: club.name, primaryColor: clubColor(club.primaryColor) || '#c8102e', secondaryColor: clubColor(club.secondaryColor) || '#ffffff', shortName: club.shortName },
+    club: { name: club.name, primaryColor: clubColor(club.primaryColor) || paintColors.paletteRose_42, secondaryColor: clubColor(club.secondaryColor) || paintColors.paletteNeutral_100_8, shortName: club.shortName },
   };
 }
 

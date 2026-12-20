@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 // "İzle": a highlight played again outside the match, on the star transfer scene's stage (show-stage.js). The
 // recipe's move is staged by the director exactly as the match plays it (newview/beats/staging.js), with the
 // recipe's seed. The simulation runs on a fixed step whatever the phone's frame rate (two steps of 1/120 s,
@@ -12,17 +13,17 @@ import { aimSun, drawBall, fitCanvas, loadFootballers, openShowStage, releaseSho
 export const WATCH_TIMES = { showMax: 11, after: 1.2, cap: 16 };
 const TICK = 1 / 60, STEPS = 2, MAX_TICKS_A_FRAME = 4;
 
-const css = `.hls{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none}
+const css = `.hls{position:fixed;inset:0;z-index:1200;background:${paintColors.paletteNeutral_6};overflow:hidden;touch-action:none}
 .hls canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hls-vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 12px #000a}
-.hls-top{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;border-radius:5px;overflow:hidden;font:800 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;box-shadow:0 2px 8px #0008}
-.hls-top span{background:#f4c430;color:#0d1117;padding:6px 9px}.hls-top b{background:#0d1117e0;color:#f4c430;padding:6px 8px}
-.hls-close{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 8px);min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff55;background:#0d1117d9;color:#fff;font:700 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;touch-action:manipulation}
-.hls-card{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 7%);transform:translateX(-50%);width:min(400px,calc(100% - 24px));text-align:center;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none}
-.hls-card strong{display:inline-block;transform:skewX(-8deg);background:#f4c430;color:#0d1117;font-weight:900;font-size:clamp(20px,7vw,30px);letter-spacing:.05em;padding:2px 14px;box-shadow:0 3px 12px #0009;text-transform:uppercase}
-.hls-card em{display:block;margin-top:7px;font-style:normal;font-weight:800;font-size:15px;letter-spacing:.06em;text-shadow:0 1px 4px #000}
-.hls-card span{display:block;margin-top:4px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #000;color:#e8edf2}
-.hls-load{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0d3;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;background:#10251a}`;
+.hls-vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 12px ${paintColors.paletteNeutral_0_22}}
+.hls-top{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;border-radius:5px;overflow:hidden;font:800 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;box-shadow:0 2px 8px ${paintColors.paletteNeutral_0_27}}
+.hls-top span{background:${paintColors.paletteAmber_57_3};color:${paintColors.paletteSky_7_4};padding:6px 9px}.hls-top b{background:${paintColors.paletteSky_7_11};color:${paintColors.paletteAmber_57_3};padding:6px 8px}
+.hls-close{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 8px);min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid ${paintColors.paletteNeutral_100_4};background:${paintColors.paletteSky_7_7};color:${paintColors.paletteNeutral_100_39};font:700 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;touch-action:manipulation}
+.hls-card{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 7%);transform:translateX(-50%);width:min(400px,calc(100% - 24px));text-align:center;color:${paintColors.paletteNeutral_100_39};font-family:-apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none}
+.hls-card strong{display:inline-block;transform:skewX(-8deg);background:${paintColors.paletteAmber_57_3};color:${paintColors.paletteSky_7_4};font-weight:900;font-size:clamp(20px,7vw,30px);letter-spacing:.05em;padding:2px 14px;box-shadow:0 3px 12px ${paintColors.paletteNeutral_0_28};text-transform:uppercase}
+.hls-card em{display:block;margin-top:7px;font-style:normal;font-weight:800;font-size:15px;letter-spacing:.06em;text-shadow:0 1px 4px ${paintColors.paletteNeutral_0_29}}
+.hls-card span{display:block;margin-top:4px;font-size:14px;font-weight:500;text-shadow:0 1px 4px ${paintColors.paletteNeutral_0_29};color:${paintColors.paletteSky_93}}
+.hls-load{position:absolute;inset:0;display:grid;place-items:center;color:${paintColors.paletteGreen_85};font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;background:${paintColors.paletteMint_10_5}}`;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

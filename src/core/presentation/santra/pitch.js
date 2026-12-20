@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { layBroadcastGrass } from './grass.js';
 import * as T from 'three';
 
@@ -25,9 +26,9 @@ function advertising(c, w, h) {
   const labels = ['RAMS', 'SANTRA 26', 'GALATASARAY', '1905'];
   c.font = '84px Narrow'; c.textAlign = 'center';
   labels.forEach((text, i) => {
-    c.fillStyle = ['#11243c', '#0752a5', '#c21431', '#e6aa20'][i];
+    c.fillStyle = [paintColors.paletteSky_15_4, paintColors.paletteSky_34_2, paintColors.paletteRose_42_3, paintColors.paletteCoral_51][i];
     c.fillRect(i * w / 4, 0, w / 4, h);
-    c.fillStyle = '#fff'; c.fillText(text, (i + .5) * w / 4, .76 * h, w / 5);
+    c.fillStyle = paintColors.paletteNeutral_100_39; c.fillText(text, (i + .5) * w / 4, .76 * h, w / 5);
   });
 }
 
@@ -44,14 +45,14 @@ function stands(scene, full) {
 }
 
 function netting(c) {
-  c.strokeStyle = '#ffffffbd'; c.lineWidth = 2;
+  c.strokeStyle = paintColors.paletteNeutral_100_35; c.lineWidth = 2;
   for (let i = 0; i <= 512; i += 16) {
     c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 512); c.moveTo(0, i); c.lineTo(512, i); c.stroke();
   }
 }
 
 function goal(scene) {
-  const mat = new T.MeshPhongMaterial({ color: 0xffffff });
+  const mat = new T.MeshPhongMaterial({ color: paintColors.paletteNeutral_100_8 });
   const net = { map: paint(512, 512, netting), transparent: true, depthWrite: false };
   const bar = new T.Mesh(new T.CylinderGeometry(.065, .065, 7.32, 12), mat);
   bar.position.set(52.5, 2.44, 0); bar.rotation.x = Math.PI / 2;
@@ -91,7 +92,7 @@ function oppositeGoal(scene) {
 export function buildPitch(scene, full = false) {
   layBroadcastGrass(scene,document.getElementById('turf'),full);
   if (full) oppositeGoal(scene);
-  const ground = plane(scene, [230, 200], { color: '#245432' });
+  const ground = plane(scene, [230, 200], { color: paintColors.paletteMint_24_7 });
   ground.rotation.x = -Math.PI / 2; ground.position.y = -.023;
   stands(scene, full); goal(scene);
   const ball = new T.Mesh(new T.SphereGeometry(.135, 24, 16), new T.MeshPhongMaterial({ map: paint(256, 128, ballTexture) }));
@@ -102,7 +103,7 @@ export function buildPitch(scene, full = false) {
 export function buildShadows(scene) {
   const map = paint(128, 128, c => {
     const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, '#03100adf'); gradient.addColorStop(1, '#03100a00');
+    gradient.addColorStop(0, paintColors.paletteMint_4_8); gradient.addColorStop(1, paintColors.paletteMint_4_9);
     c.fillStyle = gradient; c.fillRect(0, 0, 128, 128);
   });
   const mat = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: .76 });

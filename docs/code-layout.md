@@ -344,3 +344,18 @@ Kariyer 3D maçının başında `match-intro-player.js` tünelden çıkışı, i
 Kariyer 3D mobil savunmada Yakından Takip Et ayrı, basılı tutulan bir tuştur.
 Yakındaki top taşıyıcısına dönük kontrollü adımlar atılır; nötr kolda kale
 tarafındaki hat tutulur. Depar ve Baskı, müdahale ve klavye düzeni değişmez.
+
+### Futbol Story açılış animasyonu
+
+`src/index.html` simgeyi doğrudan içerir; `src/ui/brand-opening.css` sola vuruşu ve menüye geçişi yönetir.
+Açılış yalnızca belge ilk açıldığında oynar, uygulamanın yüklenmesini bekletmez ve girdi yakalamaz.
+Hareketi azaltma tercihi etkinse gösterilmez. Topun simge sınırından çıkabilmesi için SVG belge içinde kalır.
+Uygulama kimliği, kayıtlar ve PWA simgeleri bu sunum katmanından bağımsızdır.
+
+### Kariyer arayüzü renkleri
+
+Marka ve kariyer renkleri `src/ui/color.css` içinde kullanım amacına göre tanımlanır. Açılış, giriş ve kariyer stilleri bu renkleri paylaşır.
+`career-theme` yalnızca kayıtlı kariyerin maç dışı ekranlarında açıktır; 2D/3D maç, maç içi düğmeler ve takım renkleri kendi paletini korur.
+
+Sabit arayüz ve çizim renklerinin kaynağı `src/ui/color.css` dosyasıdır. CSS bileşenleri değişkenleri doğrudan kullanır. SVG şablonları, Canvas, Three.js ve PWA üst verisi için `npm run colors:sync` komutu aynı dosyadaki `/* paint */` işaretli değerlerden JavaScript tablosunu üretir. Geliştirme sunucusu ve derleme tabloyu başlangıçta yeniler; açık geliştirme sunucusunda palet değiştiğinde komutu yeniden çalıştır. Üretilen tablo elle düzenlenmez.
+Kulüp ve forma renkleri, model malzemeleri, fotoğraflar ve bağımsız görsel dosyalar kendi veri kaynaklarında kalır; bu, palet değişikliklerinin takım kimliğini veya maç içi dokuları istemeden değiştirmesini önler.

@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import { anticipation } from '../crowd/reaction.js';
 import { createMatchBall } from './newview/ball.js';
 // New 3D match view (since V7.5.0).
@@ -25,62 +26,62 @@ import { CLUBSTYLE } from '../../clubs/club-style.js';
 
 const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('./match3d-career.css', import.meta.url); document.head.append(link);
 const css = document.createElement('style');
-css.textContent = `.nv-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) skewX(-8deg);font:800 clamp(22px,8vw,40px)/1.1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;color:#0d1117;background:#f4c430;padding:2px 16px;opacity:0;transition:opacity .25s;pointer-events:none}
+css.textContent = `.nv-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) skewX(-8deg);font:800 clamp(22px,8vw,40px)/1.1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;color:${paintColors.paletteSky_7_4};background:${paintColors.paletteAmber_57_3};padding:2px 16px;opacity:0;transition:opacity .25s;pointer-events:none}
 .nv-banner.on{opacity:1}
-.nv-who{position:absolute;left:8px;bottom:8px;display:flex;font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;overflow:hidden;pointer-events:none;box-shadow:0 2px 8px #0006}
-.nv-who b{padding:4px 6px;color:#fff;font-variant-numeric:tabular-nums}
-.nv-dir{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#0d1117b8;color:#f3f5f7;font:700 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.04em;pointer-events:none;box-shadow:0 2px 8px #0005}
+.nv-who{position:absolute;left:8px;bottom:8px;display:flex;font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;overflow:hidden;pointer-events:none;box-shadow:0 2px 8px ${paintColors.paletteNeutral_0_23}}
+.nv-who b{padding:4px 6px;color:${paintColors.paletteNeutral_100_39};font-variant-numeric:tabular-nums}
+.nv-dir{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:${paintColors.paletteSky_7_8};color:${paintColors.paletteNeutral_96_4};font:700 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.04em;pointer-events:none;box-shadow:0 2px 8px ${paintColors.paletteNeutral_0_24}}
 .nv-dir b{padding:3px 6px;border-radius:999px}
 .nv-dir i{font-style:normal;font-size:15px;display:inline-block;transition:transform .35s ease}
-.nv-who span{padding:4px 8px;background:#0d1117c8;color:#f3f5f7}
-.nv-loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0d3;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;background:#10251a}
-.nv-fs{position:absolute;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff38;border-radius:9px;background:#0d1117b0;color:#f3f5f7;font:700 18px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:0;cursor:pointer;touch-action:manipulation;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.nv-fs:focus-visible,.nv-hud button:focus-visible{outline:2px solid #f4c430;outline-offset:2px}
+.nv-who span{padding:4px 8px;background:${paintColors.paletteSky_7_5};color:${paintColors.paletteNeutral_96_4}}
+.nv-loading{position:absolute;inset:0;display:grid;place-items:center;color:${paintColors.paletteGreen_85};font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;background:${paintColors.paletteMint_10_5}}
+.nv-fs{position:absolute;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border:1px solid ${paintColors.paletteNeutral_100_32};border-radius:9px;background:${paintColors.paletteSky_7_6};color:${paintColors.paletteNeutral_96_4};font:700 18px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:0;cursor:pointer;touch-action:manipulation;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nv-fs:focus-visible,.nv-hud button:focus-visible{outline:2px solid ${paintColors.paletteAmber_57_3};outline-offset:2px}
 .nv-hud{display:none}
 html.nv-lock,html.nv-lock body{overflow:hidden!important;overscroll-behavior:none}
-.career3d.nv-full{position:fixed;inset:0;z-index:1000;width:100%;height:100%;border-radius:0;background:#0d1117}
+.career3d.nv-full{position:fixed;inset:0;z-index:1000;width:100%;height:100%;border-radius:0;background:${paintColors.paletteSky_7_4}}
 .nv-full .nv-fs{top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);width:44px;height:44px;font-size:20px}
 .nv-full .nv-hud{display:flex;flex-direction:column;justify-content:space-between;position:absolute;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 10px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(10px,env(safe-area-inset-left,0px));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
-.nv-bug{display:flex;align-self:flex-start;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px #0006;font-weight:800;letter-spacing:.02em}
+.nv-bug{display:flex;align-self:flex-start;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px ${paintColors.paletteNeutral_0_23};font-weight:800;letter-spacing:.02em}
 .nv-bug span{display:flex;align-items:center;padding:6px 9px;font-size:16px;line-height:1}
-.nv-bug .sc{background:#fff;color:#0d1117;font-variant-numeric:tabular-nums}
-.nv-bug .clk{background:#0d1117;color:#f3f5f7;font-weight:600;font-variant-numeric:tabular-nums}
+.nv-bug .sc{background:${paintColors.paletteNeutral_100_39};color:${paintColors.paletteSky_7_4};font-variant-numeric:tabular-nums}
+.nv-bug .clk{background:${paintColors.paletteSky_7_4};color:${paintColors.paletteNeutral_96_4};font-weight:600;font-variant-numeric:tabular-nums}
 .nv-bottom{display:flex;flex-direction:column;align-items:center;gap:8px}
-.nv-comm{max-width:min(560px,100%);text-align:center;color:#f3f5f7;font-size:15px;font-weight:500;line-height:1.35;text-shadow:0 1px 3px #000c;min-height:1.35em}
+.nv-comm{max-width:min(560px,100%);text-align:center;color:${paintColors.paletteNeutral_96_4};font-size:15px;font-weight:500;line-height:1.35;text-shadow:0 1px 3px ${paintColors.paletteNeutral_0_25};min-height:1.35em}
 .nv-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%}
-.nv-seg{display:flex;background:#0d1117c4;border:1px solid #ffffff24;border-radius:10px;padding:3px;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.nv-seg button,.nv-pill{font:700 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.03em;color:#c3ccd6;background:transparent;border:0;border-radius:7px;padding:10px 11px;min-height:40px;cursor:pointer;touch-action:manipulation}
-.nv-seg button[aria-pressed=true]{background:#fff;color:#0d1117}
-.nv-pill{pointer-events:auto;background:#0d1117c4;border:1px solid #ffffff24;color:#f3f5f7;border-radius:10px;padding:10px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.nv-pill.go{background:#2fd17a;border-color:#2fd17a;color:#062012}
+.nv-seg{display:flex;background:${paintColors.paletteSky_7_9};border:1px solid ${paintColors.paletteNeutral_100_14};border-radius:10px;padding:3px;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.nv-seg button,.nv-pill{font:700 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.03em;color:${paintColors.paletteSky_80};background:transparent;border:0;border-radius:7px;padding:10px 11px;min-height:40px;cursor:pointer;touch-action:manipulation}
+.nv-seg button[aria-pressed=true]{background:${paintColors.paletteNeutral_100_39};color:${paintColors.paletteSky_7_4}}
+.nv-pill{pointer-events:auto;background:${paintColors.paletteSky_7_9};border:1px solid ${paintColors.paletteNeutral_100_14};color:${paintColors.paletteNeutral_96_4};border-radius:10px;padding:10px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.nv-pill.go{background:${paintColors.paletteMint_50_2};border-color:${paintColors.paletteMint_50_2};color:${paintColors.paletteMint_7_7}}
 .nv-full .career3d-radar{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right,0px));transform:none;width:110px;height:72px}
 .nv-full .nv-who{left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 50px);bottom:auto}
 .nv-full .nv-banner{top:34%}
 @media (orientation:landscape) and (max-height:520px){.nv-bottom{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}.nv-comm{flex-basis:100%;font-size:14px}.nv-row{flex-wrap:nowrap}.nv-seg button,.nv-pill{min-height:36px;padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){.nv-banner{transition:none}}
-.nv-tbtn{position:absolute;top:8px;right:52px;height:36px;padding:0 10px;display:grid;place-items:center;border:1px solid #f4c43088;border-radius:9px;background:#0d1117b0;color:#f4c430;font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;touch-action:manipulation;z-index:3}
+.nv-tbtn{position:absolute;top:8px;right:52px;height:36px;padding:0 10px;display:grid;place-items:center;border:1px solid ${paintColors.paletteAmber_57_8};border-radius:9px;background:${paintColors.paletteSky_7_6};color:${paintColors.paletteAmber_57_3};font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;touch-action:manipulation;z-index:3}
 .nv-full .nv-tbtn{top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 62px);height:44px}
-.nv-tune{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:min(340px,calc(100% - 20px));max-height:calc(100% - 64px);overflow:auto;z-index:4;background:#0d1117ee;border:1px solid #f4c43066;border-radius:12px;padding:10px 12px;color:#f3f5f7;font:500 14px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 24px #000a}
+.nv-tune{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:min(340px,calc(100% - 20px));max-height:calc(100% - 64px);overflow:auto;z-index:4;background:${paintColors.paletteSky_7_10};border:1px solid ${paintColors.paletteAmber_57_7};border-radius:12px;padding:10px 12px;color:${paintColors.paletteNeutral_96_4};font:500 14px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 24px ${paintColors.paletteNeutral_0_22}}
 .nv-full .nv-tune{top:calc(env(safe-area-inset-top,0px) + 62px)}
-.nv-tune h4{margin:0 0 4px;font-size:14px;color:#f4c430}.nv-tune p{margin:0 0 8px;font-size:12px;color:#aab4bf}
-.nv-tune .r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #ffffff14}
+.nv-tune h4{margin:0 0 4px;font-size:14px;color:${paintColors.paletteAmber_57_3}}.nv-tune p{margin:0 0 8px;font-size:12px;color:${paintColors.paletteSky_71}}
+.nv-tune .r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid ${paintColors.paletteNeutral_100_33}}
 .nv-tune .r span{flex:1}.nv-tune .r b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
-.nv-tune button{font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif;min-width:40px;min-height:36px;border:1px solid #ffffff30;border-radius:8px;background:#1f2731;color:#f3f5f7;cursor:pointer;touch-action:manipulation}
-.nv-rp{position:absolute;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 90px 10px #000b}
+.nv-tune button{font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif;min-width:40px;min-height:36px;border:1px solid ${paintColors.paletteNeutral_100_31};border-radius:8px;background:${paintColors.paletteSky_16_2};color:${paintColors.paletteNeutral_96_4};cursor:pointer;touch-action:manipulation}
+.nv-rp{position:absolute;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 90px 10px ${paintColors.paletteNeutral_0_26}}
 .nv-rp-top{position:absolute;top:8px;left:8px;right:56px;max-width:340px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .nv-full .nv-rp-top{top:calc(env(safe-area-inset-top,0px) + 14px);left:max(10px,env(safe-area-inset-left,0px));right:calc(env(safe-area-inset-right,0px) + 66px)}
-.nv-rp-tag{display:flex;border-radius:5px;overflow:hidden;font:800 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.07em;box-shadow:0 2px 8px #0008;white-space:nowrap;max-width:100%}
-.nv-rp-tag span{background:#f4c430;color:#0d1117;padding:5px 8px}.nv-rp-tag b{background:#0d1117e0;color:#f4c430;padding:5px 7px;font-variant-numeric:tabular-nums}
-.nv-rp-bar{width:100%;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}.nv-rp-bar i{display:block;height:100%;width:0;background:#f4c430}
-.nv-rp-card{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:min(380px,calc(100% - 24px));text-align:center;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+.nv-rp-tag{display:flex;border-radius:5px;overflow:hidden;font:800 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.07em;box-shadow:0 2px 8px ${paintColors.paletteNeutral_0_27};white-space:nowrap;max-width:100%}
+.nv-rp-tag span{background:${paintColors.paletteAmber_57_3};color:${paintColors.paletteSky_7_4};padding:5px 8px}.nv-rp-tag b{background:${paintColors.paletteSky_7_11};color:${paintColors.paletteAmber_57_3};padding:5px 7px;font-variant-numeric:tabular-nums}
+.nv-rp-bar{width:100%;height:3px;border-radius:2px;background:${paintColors.paletteNeutral_100_34};overflow:hidden}.nv-rp-bar i{display:block;height:100%;width:0;background:${paintColors.paletteAmber_57_3}}
+.nv-rp-card{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:min(380px,calc(100% - 24px));text-align:center;color:${paintColors.paletteNeutral_100_39};font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 .nv-full .nv-rp-card{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
-.nv-rp-card strong{display:inline-block;transform:skewX(-8deg);background:#f4c430;color:#0d1117;font-weight:900;font-size:clamp(20px,7vw,30px);letter-spacing:.06em;padding:2px 14px;box-shadow:0 3px 12px #0009}
-.nv-rp-card em{display:block;margin-top:7px;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 4px #000}
-.nv-rp-card span{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.35;text-shadow:0 1px 4px #000;color:#e8edf2}
-.nv-rp-skip{position:absolute;right:10px;bottom:10px;pointer-events:auto;font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:#f3f5f7;background:#0d1117c4;border:1px solid #ffffff30;border-radius:9px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+.nv-rp-card strong{display:inline-block;transform:skewX(-8deg);background:${paintColors.paletteAmber_57_3};color:${paintColors.paletteSky_7_4};font-weight:900;font-size:clamp(20px,7vw,30px);letter-spacing:.06em;padding:2px 14px;box-shadow:0 3px 12px ${paintColors.paletteNeutral_0_28}}
+.nv-rp-card em{display:block;margin-top:7px;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 4px ${paintColors.paletteNeutral_0_29}}
+.nv-rp-card span{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.35;text-shadow:0 1px 4px ${paintColors.paletteNeutral_0_29};color:${paintColors.paletteSky_93}}
+.nv-rp-skip{position:absolute;right:10px;bottom:10px;pointer-events:auto;font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:${paintColors.paletteNeutral_96_4};background:${paintColors.paletteSky_7_9};border:1px solid ${paintColors.paletteNeutral_100_31};border-radius:9px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
 .nv-full .nv-rp-skip{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);right:max(10px,env(safe-area-inset-right,0px))}
 .nv-replaying .nv-dir,.nv-replaying .nv-who,.nv-replaying .nv-banner,.nv-replaying .career3d-radar,.nv-replaying .nv-bug,.nv-replaying .nv-bottom,.nv-replaying .nv-tbtn,.nv-replaying .nv-tune{visibility:hidden}
-.nv-tune .now{color:#2fd17a;font-weight:700}.nv-tune .end{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.nv-tune .end button{font-size:14px;padding:0 12px}
+.nv-tune .now{color:${paintColors.paletteMint_50_2};font-weight:700}.nv-tune .end{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.nv-tune .end button{font-size:14px;padding:0 12px}
 /* V7.9.12 phone on its side: the picture is short, so the banner (GOL, KORNER…) and the replay's move card sat
    on the action. The banner becomes one small line at the top, the card goes to the bottom-left corner. */
 @media (orientation:landscape) and (max-height:520px){
@@ -202,7 +203,7 @@ function initRenderer() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   outline = new OutlineEffect(renderer, { defaultThickness: 0.0042, defaultColor: [0.05, 0.06, 0.08] });
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#9fb8cf'); scene.fog = new THREE.Fog('#9fb8cf', 90, 220);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(paintColors.paletteSky_72); scene.fog = new THREE.Fog(paintColors.paletteSky_72, 90, 220);
   camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400); camera.layers.enable(1);
   stadium = buildStadium({ scene, renderer });
 }
@@ -277,7 +278,7 @@ function startMatchView() {
     flash: text => banner(text, 1100),
     // a yellow line across the pitch at the offside line for a couple of seconds
     offsideLine: x => {
-      if (!offLine) { offLine = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 68), stadium.noOutline(new THREE.MeshBasicMaterial({ color: '#ffd400', transparent: true, opacity: .9, depthWrite: false }))); offLine.rotation.x = -Math.PI / 2; offLine.position.y = 0.03; scene.add(offLine); }
+      if (!offLine) { offLine = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 68), stadium.noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteAmber_50, transparent: true, opacity: .9, depthWrite: false }))); offLine.rotation.x = -Math.PI / 2; offLine.position.y = 0.03; scene.add(offLine); }
       offLine.position.x = x; offLine.visible = true; clearTimeout(offLineTimer); offLineTimer = setTimeout(() => { offLine.visible = false; }, 2600);
     }, excite: (v, team) => {
       // V7.9.10 a goal: that team's fans go up and the other end falls quiet (team: 'home' | 'away'; none: both)
@@ -341,13 +342,13 @@ function paintDirection() {
 }
 function drawRadar() {
   const c = radar.getContext('2d'), w = 200, h = 130, t = teams();
-  c.clearRect(0, 0, w, h); c.strokeStyle = '#d5e2cd'; c.strokeRect(5, 5, w - 10, h - 10); c.beginPath(); c.moveTo(w / 2, 5); c.lineTo(w / 2, h - 5); c.stroke();
+  c.clearRect(0, 0, w, h); c.strokeStyle = paintColors.paletteLime_85; c.strokeRect(5, 5, w - 10, h - 10); c.beginPath(); c.moveTo(w / 2, 5); c.lineTo(w / 2, h - 5); c.stroke();
   const userTeam = M.userHome ? t.home : t.away, oppTeam = M.userHome ? t.away : t.home;
   const X = x => 5 + (x / 105 + .5) * 190, Y = z => 5 + (z / 68 + .5) * 120;
   for (const p of rt.players) { if (p.offPitch) continue; c.fillStyle = (p.side === 'user' ? userTeam : oppTeam).primaryColor; c.beginPath(); c.arc(X(p.pos.x), Y(p.pos.z), 2.5, 0, Math.PI * 2); c.fill(); c.stroke(); }
   c.fillStyle = 'white'; c.beginPath(); c.arc(X(rt.ball.p.x), Y(rt.ball.p.z), 2, 0, Math.PI * 2); c.fill();
   // our attacking direction: an arrow in our colour along the top edge
-  const s = userAttackSign(), cx = w / 2, y = 11; c.fillStyle = userTeam.primaryColor; c.strokeStyle = '#0d1117';
+  const s = userAttackSign(), cx = w / 2, y = 11; c.fillStyle = userTeam.primaryColor; c.strokeStyle = paintColors.paletteSky_7_4;
   c.beginPath(); c.moveTo(cx - s * 16, y - 2.5); c.lineTo(cx + s * 8, y - 2.5); c.lineTo(cx + s * 8, y - 6); c.lineTo(cx + s * 17, y); c.lineTo(cx + s * 8, y + 6); c.lineTo(cx + s * 8, y + 2.5); c.lineTo(cx - s * 16, y + 2.5); c.closePath(); c.fill(); c.stroke();
 }
 

@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 // Yıldız transfer sahnesi (3D): out of the tunnel in front of a full stand, then his best special move.
 // A small stage of its own (show-stage.js, shared with "İzle"): the stadium, a full crowd, the star, one
 // team-mate, one opponent and the keepers, and the director that plays the special moves.
@@ -13,24 +14,24 @@ export const TIMES = { walk: 6.2, cheer: 2.2, fade: 0.35, showMax: 12, after: 1.
 // doorway at the far end) instead of a black hole: the stand's backing is clipped where it would cut through it
 const TUNNEL_Z = 37.4, TUNNEL_END = 44.9, TUNNEL_W = 4.4, TUNNEL_H = 3.0, WALK_FROM = 42.6, WALK_TO = 31;
 
-const css = `.sts{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none}
+const css = `.sts{position:fixed;inset:0;z-index:1200;background:${paintColors.paletteNeutral_6};overflow:hidden;touch-action:none}
 .sts canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sts-fade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .35s;pointer-events:none}
+.sts-fade{position:absolute;inset:0;background:${paintColors.paletteNeutral_0_29};opacity:1;transition:opacity .35s;pointer-events:none}
 .sts-fade.off{opacity:0}
-.sts-vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 12px #000a}
-.sts-top{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;border-radius:5px;overflow:hidden;font:800 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;box-shadow:0 2px 8px #0008}
-.sts-top span{background:#f4c430;color:#0d1117;padding:6px 9px}.sts-top b{background:#0d1117e0;color:#f4c430;padding:6px 8px}
-.sts-card{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9%);transform:translateX(-50%);width:min(400px,calc(100% - 24px));text-align:center;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
+.sts-vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 12px ${paintColors.paletteNeutral_0_22}}
+.sts-top{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;border-radius:5px;overflow:hidden;font:800 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;box-shadow:0 2px 8px ${paintColors.paletteNeutral_0_27}}
+.sts-top span{background:${paintColors.paletteAmber_57_3};color:${paintColors.paletteSky_7_4};padding:6px 9px}.sts-top b{background:${paintColors.paletteSky_7_11};color:${paintColors.paletteAmber_57_3};padding:6px 8px}
+.sts-card{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9%);transform:translateX(-50%);width:min(400px,calc(100% - 24px));text-align:center;color:${paintColors.paletteNeutral_100_39};font-family:-apple-system,BlinkMacSystemFont,sans-serif;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
 .sts-card.on{opacity:1}
-.sts-card strong{display:inline-block;transform:skewX(-8deg);background:#f4c430;color:#0d1117;font-weight:900;font-size:clamp(20px,7vw,30px);letter-spacing:.05em;padding:2px 14px;box-shadow:0 3px 12px #0009;text-transform:uppercase}
-.sts-card em{display:block;margin-top:7px;font-style:normal;font-weight:800;font-size:15px;letter-spacing:.06em;text-shadow:0 1px 4px #000}
-.sts-card em i{font-style:normal;color:#f4c430}
-.sts-card span{display:block;margin-top:4px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #000;color:#e8edf2}
-.sts-close{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:#0d1117ee;border:1px solid #f4c43088;border-radius:14px;padding:16px;color:#f3f5f7;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 30px #000b}
-.sts-close small{color:#f4c430;font-weight:800;letter-spacing:.1em}.sts-close h3{margin:6px 0 4px;font-size:19px}.sts-close p{margin:0 0 12px;color:#aab4bf;font-size:13px}
-.sts-close button{font:700 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #ffffff30;background:#1f2731;color:#f3f5f7;cursor:pointer;touch-action:manipulation}
-.sts-close i{display:block;height:3px;margin-top:12px;border-radius:2px;background:#ffffff26;overflow:hidden}.sts-close i b{display:block;height:100%;width:100%;background:#f4c430;transform-origin:left;transition:transform linear}
-.sts-load{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0d3;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;background:#10251a}
+.sts-card strong{display:inline-block;transform:skewX(-8deg);background:${paintColors.paletteAmber_57_3};color:${paintColors.paletteSky_7_4};font-weight:900;font-size:clamp(20px,7vw,30px);letter-spacing:.05em;padding:2px 14px;box-shadow:0 3px 12px ${paintColors.paletteNeutral_0_28};text-transform:uppercase}
+.sts-card em{display:block;margin-top:7px;font-style:normal;font-weight:800;font-size:15px;letter-spacing:.06em;text-shadow:0 1px 4px ${paintColors.paletteNeutral_0_29}}
+.sts-card em i{font-style:normal;color:${paintColors.paletteAmber_57_3}}
+.sts-card span{display:block;margin-top:4px;font-size:14px;font-weight:500;text-shadow:0 1px 4px ${paintColors.paletteNeutral_0_29};color:${paintColors.paletteSky_93}}
+.sts-close{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:${paintColors.paletteSky_7_10};border:1px solid ${paintColors.paletteAmber_57_8};border-radius:14px;padding:16px;color:${paintColors.paletteNeutral_96_4};text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 30px ${paintColors.paletteNeutral_0_26}}
+.sts-close small{color:${paintColors.paletteAmber_57_3};font-weight:800;letter-spacing:.1em}.sts-close h3{margin:6px 0 4px;font-size:19px}.sts-close p{margin:0 0 12px;color:${paintColors.paletteSky_71};font-size:13px}
+.sts-close button{font:700 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid ${paintColors.paletteNeutral_100_31};background:${paintColors.paletteSky_16_2};color:${paintColors.paletteNeutral_96_4};cursor:pointer;touch-action:manipulation}
+.sts-close i{display:block;height:3px;margin-top:12px;border-radius:2px;background:${paintColors.paletteNeutral_100_36};overflow:hidden}.sts-close i b{display:block;height:100%;width:100%;background:${paintColors.paletteAmber_57_3};transform-origin:left;transition:transform linear}
+.sts-load{position:absolute;inset:0;display:grid;place-items:center;color:${paintColors.paletteGreen_85};font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;background:${paintColors.paletteMint_10_5}}
 @media (prefers-reduced-motion:reduce){.sts-fade,.sts-card{transition:none}}`;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,16 +74,16 @@ function buildTunnel(scene, stadium, club) {
   const lamps = Math.round(depth / 1.25);
   // walls: panels, the club's stripe at hip height, light falling off with depth (u runs from the mouth inwards)
   const wallTex = tunnelTexture(512, 192, (x, w, h) => {
-    const grad = x.createLinearGradient(0, 0, w, 0); grad.addColorStop(0, '#5b6472'); grad.addColorStop(0.55, '#3b434f'); grad.addColorStop(1, '#2a3039');
+    const grad = x.createLinearGradient(0, 0, w, 0); grad.addColorStop(0, paintColors.paletteSky_40); grad.addColorStop(0.55, paintColors.paletteSky_27); grad.addColorStop(1, paintColors.paletteSky_19_3);
     x.fillStyle = grad; x.fillRect(0, 0, w, h);
     for (let i = 0; i < lamps; i++) {           // a pool of light on the wall under each ceiling lamp
       const cx = (i + 0.5) / lamps * w, r = x.createRadialGradient(cx, 0, 4, cx, 0, h * 0.75);
-      r.addColorStop(0, 'rgba(255,240,205,.32)'); r.addColorStop(1, 'rgba(255,240,205,0)'); x.fillStyle = r; x.fillRect(cx - h, 0, h * 2, h);
+      r.addColorStop(0, paintColors.paletteCoral_90); r.addColorStop(1, paintColors.paletteCoral_90_2); x.fillStyle = r; x.fillRect(cx - h, 0, h * 2, h);
     }
     x.fillStyle = club.primaryColor; x.fillRect(0, h * 0.56, w, h * 0.12);
     x.fillStyle = club.secondaryColor; x.fillRect(0, h * 0.68, w, h * 0.03);
-    x.fillStyle = 'rgba(0,0,0,.28)'; for (let i = 1; i < 8; i++) x.fillRect(i / 8 * w - 1, 0, 2, h * 0.56);
-    const fall = x.createLinearGradient(0, 0, w, 0); fall.addColorStop(0, 'rgba(0,0,0,0)'); fall.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = fall; x.fillRect(0, 0, w, h);
+    x.fillStyle = paintColors.paletteNeutral_0_15; for (let i = 1; i < 8; i++) x.fillRect(i / 8 * w - 1, 0, 2, h * 0.56);
+    const fall = x.createLinearGradient(0, 0, w, 0); fall.addColorStop(0, paintColors.paletteNeutral_0_17); fall.addColorStop(1, paintColors.paletteNeutral_0_18); x.fillStyle = fall; x.fillRect(0, 0, w, h);
   });
   for (const sx of [-1, 1]) {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(depth, H), basic({ map: wallTex, side: THREE.DoubleSide }));
@@ -91,36 +92,36 @@ function buildTunnel(scene, stadium, club) {
     g.add(wall);
   }
   // ceiling with a row of lamps, floor with a runner and the lamps' light pools
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, depth), basic({ color: '#20252d' })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, mid); g.add(ceil);
-  const lampMat = basic({ color: '#fff4d8' });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, depth), basic({ color: paintColors.paletteSky_15_5 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, mid); g.add(ceil);
+  const lampMat = basic({ color: paintColors.paletteCoral_92 });
   for (let i = 0; i < lamps; i++) {
     const lamp = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.22), lampMat); lamp.rotation.x = Math.PI / 2;
     lamp.position.set(0, H - 0.01, TUNNEL_Z + (i + 0.5) / lamps * depth); g.add(lamp);
   }
   const floorTex = tunnelTexture(128, 512, (x, w, h) => {
-    x.fillStyle = '#2b3038'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#3a414c'; x.fillRect(w * 0.22, 0, w * 0.56, h);
+    x.fillStyle = paintColors.paletteSky_19_4; x.fillRect(0, 0, w, h);
+    x.fillStyle = paintColors.paletteSky_26; x.fillRect(w * 0.22, 0, w * 0.56, h);
     for (let i = 0; i < lamps; i++) {
       const cy = (i + 0.5) / lamps * h, r = x.createRadialGradient(w / 2, cy, 2, w / 2, cy, w * 0.6);
-      r.addColorStop(0, 'rgba(255,238,200,.35)'); r.addColorStop(1, 'rgba(255,238,200,0)'); x.fillStyle = r; x.fillRect(0, cy - w, w, w * 2);
+      r.addColorStop(0, paintColors.paletteCoral_89); r.addColorStop(1, paintColors.paletteCoral_89_2); x.fillStyle = r; x.fillRect(0, cy - w, w, w * 2);
     }
-    const fall = x.createLinearGradient(0, 0, 0, h); fall.addColorStop(0, 'rgba(0,0,0,0)'); fall.addColorStop(1, 'rgba(0,0,0,.3)'); x.fillStyle = fall; x.fillRect(0, 0, w, h);
+    const fall = x.createLinearGradient(0, 0, 0, h); fall.addColorStop(0, paintColors.paletteNeutral_0_17); fall.addColorStop(1, paintColors.paletteNeutral_0_19); x.fillStyle = fall; x.fillRect(0, 0, w, h);
   });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, depth + 0.1), basic({ map: floorTex })); floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0.015, mid); g.add(floor);
   // the far end: a lit doorway to the dressing rooms
   const backTex = tunnelTexture(256, 192, (x, w, h) => {
-    x.fillStyle = '#262c35'; x.fillRect(0, 0, w, h);
-    const glow = x.createRadialGradient(w / 2, h * 0.6, 8, w / 2, h * 0.6, w * 0.55); glow.addColorStop(0, 'rgba(255,236,190,.55)'); glow.addColorStop(1, 'rgba(255,236,190,0)');
+    x.fillStyle = paintColors.paletteSky_18_4; x.fillRect(0, 0, w, h);
+    const glow = x.createRadialGradient(w / 2, h * 0.6, 8, w / 2, h * 0.6, w * 0.55); glow.addColorStop(0, paintColors.paletteCoral_87); glow.addColorStop(1, paintColors.paletteCoral_87_2);
     x.fillStyle = glow; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#fff3d2'; x.fillRect(w * 0.36, h * 0.2, w * 0.28, h * 0.8);
+    x.fillStyle = paintColors.paletteCoral_91; x.fillRect(w * 0.36, h * 0.2, w * 0.28, h * 0.8);
     x.fillStyle = club.primaryColor; x.fillRect(w * 0.33, h * 0.14, w * 0.34, h * 0.06);
   });
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), basic({ map: backTex })); back.rotation.y = Math.PI; back.position.set(0, H / 2, TUNNEL_END); g.add(back);
   // the mouth: the stand's face round it, the club's posts and its name above
   // (a concrete face, not a black slab when the camera turns round him; its inner sides sit just behind the
   // corridor's walls, where they used to flicker against them)
-  const wallMat = stadium.noOutline(new THREE.MeshToonMaterial({ color: '#46505f', gradientMap: stadium.toonRamp }));
+  const wallMat = stadium.noOutline(new THREE.MeshToonMaterial({ color: paintColors.paletteSky_32_2, gradientMap: stadium.toonRamp }));
   for (const [w, h, x, y] of [[6, 4.6, -5.25, 2.3], [6, 4.6, 5.25, 2.3], [4.6, 1.6, 0, 3.85]]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.2), wallMat); b.position.set(x, y, TUNNEL_Z + 0.6); b.receiveShadow = true; g.add(b);
   }

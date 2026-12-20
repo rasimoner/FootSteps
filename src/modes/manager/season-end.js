@@ -1,3 +1,4 @@
+import { paintColors } from '../../core/paint-colors.generated.js';
 /* The manager's season end (refactor D5). The pipeline, the rules (ageing, retirement, development), the
    league's renewal and the new season are core (core/season/season.js); here is the manager's part of it:
    his steps, slotted into the pipeline by id (what the summer did, the expiring contracts, the academy's
@@ -194,27 +195,27 @@ export function seasonFillXI() {
 /* ---------- screens ---------- */
 export const SEASON_CSS = `<style>
 .seasonend .seasonsteps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
-.seasonend .seasonsteps span{font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(127,127,127,.16);opacity:.7}
-.seasonend .seasonsteps span.on{background:#f2c94c;color:#1d1d1d;opacity:1;font-weight:700}
+.seasonend .seasonsteps span{font-size:12px;padding:4px 9px;border-radius:999px;background:${paintColors.paletteNeutral_50};opacity:.7}
+.seasonend .seasonsteps span.on{background:${paintColors.paletteAmber_62_4};color:${paintColors.paletteNeutral_11};opacity:1;font-weight:700}
 .seasonend .seasonsteps span.ok{opacity:.95}
 .seasonend .champion{display:flex;align-items:center;gap:12px}
 .seasonend .champion h2{margin:2px 0}
 .seasonend .seasonkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.seasonend .seasonkpis div{background:rgba(127,127,127,.12);border-radius:10px;padding:8px;text-align:center}
+.seasonend .seasonkpis div{background:${paintColors.paletteNeutral_50_2};border-radius:10px;padding:8px;text-align:center}
 .seasonend .seasonkpis b{display:block;font-size:20px}
 .seasonend .seasonkpis small{font-size:11px;opacity:.75}
-.seasonend .toprow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18);font-size:14px}
+.seasonend .toprow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid ${paintColors.paletteNeutral_50_3};font-size:14px}
 .seasonend .toprow:last-child{border-bottom:0}
-.seasonend .leaguerow.me{background:rgba(242,201,76,.18);border-radius:6px}
+.seasonend .leaguerow.me{background:${paintColors.paletteAmber_62_5};border-radius:6px}
 .seasonend .delta{font-weight:700;min-width:46px;text-align:right}
-.seasonend .delta.up{color:#2fa36b}.seasonend .delta.down{color:#d65a4a}
-.seasonend .contract{padding:10px 0;border-bottom:1px solid rgba(127,127,127,.18)}
+.seasonend .delta.up{color:${paintColors.paletteMint_41}}.seasonend .delta.down{color:${paintColors.paletteRose_56}}
+.seasonend .contract{padding:10px 0;border-bottom:1px solid ${paintColors.paletteNeutral_50_3}}
 .seasonend .contract:last-child{border-bottom:0}
 .seasonend .contract .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .seasonend .contract .choices button{min-height:40px;padding:6px 4px;font-size:13px}
-.seasonend .contract .choices button.on{background:#f2c94c;color:#1d1d1d;border-color:#f2c94c;font-weight:700}
-.seasonend .contract .choices button.release.on{background:#d65a4a;color:#fff;border-color:#d65a4a}
-.seasonend .warn{color:#d65a4a;font-weight:600}
+.seasonend .contract .choices button.on{background:${paintColors.paletteAmber_62_4};color:${paintColors.paletteNeutral_11};border-color:${paintColors.paletteAmber_62_4};font-weight:700}
+.seasonend .contract .choices button.release.on{background:${paintColors.paletteRose_56};color:${paintColors.paletteNeutral_100_39};border-color:${paintColors.paletteRose_56}}
+.seasonend .warn{color:${paintColors.paletteRose_56};font-weight:600}
 .seasonend .stickycta{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3;margin-top:12px;padding-right:58px}
 .seasonend .stickycta button{width:100%}
 </style>`;

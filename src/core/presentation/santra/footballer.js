@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import * as T from 'three';
 import RIG from './rig.json';
 import SANTRA_DEMO from '../../../data/santra-demo.json';
@@ -6,16 +7,16 @@ import { footballerBody } from './footballer-body.js';
 const { sin, cos, PI } = Math;
 
 function paintKit(c, home, keeper) {
-  c.fillStyle = keeper ? '#0bc991' : home ? '#c20927' : '#112450';
+  c.fillStyle = keeper ? paintColors.paletteMint_42 : home ? paintColors.paletteRose_40 : paintColors.paletteSky_19_2;
   c.fillRect(0, 0, 512, 320);
-  c.fillStyle = keeper ? '#19e397' : home ? '#ffad13' : '#fdd928';
+  c.fillStyle = keeper ? paintColors.paletteMint_49_2 : home ? paintColors.paletteCoral_54 : paintColors.paletteAmber_57_9;
   if (home) c.fillRect(128, 0, 256, 320);
   else if (!keeper) for (let i = 0; i < 512; i += 64) c.fillRect(i + 16, 0, 32, 320);
   if (!home && !keeper) {
-    c.fillStyle = '#112450';
+    c.fillStyle = paintColors.paletteSky_19_2;
     c.fillRect(304, 54, 160, 190);
   }
-  c.fillStyle = '#fff'; c.fillRect(0, 310, 16, 10);
+  c.fillStyle = paintColors.paletteNeutral_100_39; c.fillRect(0, 310, 16, 10);
 }
 
 function shirt(player, name) {
@@ -33,7 +34,7 @@ function shirt(player, name) {
 
 function lettering(c, { number, teamId }, name) {
   c.textAlign = 'center';
-  c.shadowColor = '#0a132b'; c.shadowBlur = 5;
+  c.shadowColor = paintColors.paletteSky_10_4; c.shadowBlur = 5;
   c.font = '150px Narrow'; c.fillText(number, 384, 228, 125);
   c.font = '28px Sans'; c.fillText(name, 384, 90, 130);
   c.font = '34px Narrow'; c.fillText(teamId === 'away' ? 'FENER' : 'RAMS', 128, 154, 142);

@@ -1,3 +1,4 @@
+import { paintColors } from '../../../paint-colors.generated.js';
 import { layBroadcastGrass } from '../../santra/grass.js';
 import { createTerraces } from '../../crowd/supporters.js';
 // Toon stadium for the new match view: pitch, goals, flags, boards, stands and an animated crowd.
@@ -6,8 +7,8 @@ import SIM_VIEW_DATA from '../../../../data/match-sim-view.json';
 
 export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
   // ---------- lighting ----------
-  scene.add(new THREE.HemisphereLight('#e8f1ff', '#3d5a2c', 1.25));
-  const sun = new THREE.DirectionalLight('#fff4e0', 2.2);
+  scene.add(new THREE.HemisphereLight(paintColors.paletteSky_95_2, paintColors.paletteLime_26, 1.25));
+  const sun = new THREE.DirectionalLight(paintColors.paletteCoral_94_2, 2.2);
   sun.position.set(-30, 60, 40);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -27,9 +28,9 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     const W = 2048, H = 1440, sx = W / 120, sz = H / 84;     // texture covers 120 x 84 m
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? '#4a9b3f' : '#3f8f36'; g.fillRect(i * 5 * sx, 0, 5 * sx + 1, H); }
+    for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? paintColors.paletteGreen_43 : paintColors.paletteGreen_39; g.fillRect(i * 5 * sx, 0, 5 * sx + 1, H); }
     const X = x => (x + 60) * sx, Z = z => (z + 42) * sz;
-    g.strokeStyle = '#f7f7f2'; g.lineWidth = 0.13 * sx; g.fillStyle = '#f7f7f2';
+    g.strokeStyle = paintColors.paletteNeutral_96_6; g.lineWidth = 0.13 * sx; g.fillStyle = paintColors.paletteNeutral_96_6;
     g.strokeRect(X(-52.5), Z(-34), PL * sx, PW * sz);
     g.beginPath(); g.moveTo(X(0), Z(-34)); g.lineTo(X(0), Z(34)); g.stroke();
     const ell = (x, z, r, a0 = 0, a1 = Math.PI * 2) => { g.beginPath(); g.ellipse(X(x), Z(z), r * sx, r * sz, 0, a0, a1); g.stroke(); };
@@ -58,21 +59,21 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
   }
   addPlayingSurface();
-  const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), noOutline(new THREE.MeshBasicMaterial({ color: '#2f6b2a' })));
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteGreen_29 })));
   apron.rotation.x = -Math.PI / 2; apron.position.y = -0.02; scene.add(apron);
 
   // corner flags
   for (const xs of [-1, 1]) for (const zs of [-1, 1]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), new THREE.MeshToonMaterial({ color: '#fafafa', gradientMap: toonRamp }));
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), new THREE.MeshToonMaterial({ color: paintColors.paletteNeutral_98_4, gradientMap: toonRamp }));
     pole.position.set(52.5 * xs, 0.75, 34 * zs); pole.layers.enable(1); scene.add(pole);
-    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.32), noOutline(new THREE.MeshBasicMaterial({ color: '#ffd400', side: THREE.DoubleSide })));
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.32), noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteAmber_50, side: THREE.DoubleSide })));
     flag.position.set(52.5 * xs + 0.22, 1.33, 34 * zs); scene.add(flag);
   }
 
   // goal at x = +52.5
   const nets = [];
   for (const GS of [1, -1]) {
-    const m = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: toonRamp });
+    const m = new THREE.MeshToonMaterial({ color: paintColors.paletteNeutral_100_8, gradientMap: toonRamp });
     const post = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.layers.enable(1); scene.add(b); };
     post(0.12, 2.44, 0.12, GS * 52.56, 1.22, -3.66); post(0.12, 2.44, 0.12, GS * 52.56, 1.22, 3.66); post(0.12, 0.12, 7.44, GS * 52.56, 2.44, 0);
     const pts = [], X0 = GS * 52.6, X1 = GS * 54.6;
@@ -81,7 +82,7 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     // a finer mesh than before so a ball can bulge it
     for (let z = -3.66; z <= 3.661; z += 0.3) for (let y = 0; y < 1.6; y += 0.2) pts.push(X1, y, z, X1, y + 0.2, z);
     const net = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)),
-      new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 }));
+      new THREE.LineBasicMaterial({ color: paintColors.paletteNeutral_100_8, transparent: true, opacity: .55 }));
     net.userData = { GS, rest: Float32Array.from(pts) };
     nets.push(net); scene.add(net);
   }
@@ -91,11 +92,11 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
   const boardClones = [];
   function drawBoards() {
     const c = boardCanvas, g = c.getContext('2d');
-    const blocks = [['#1f5fd6', 'MANAGERSTORY'], ['#7cc4ff', boardName], ['#f39a1e', 'HİSAR ENERJİ'], ['#e8467c', 'KULÜP TV'], ['#0f1830', 'MANAGERSTORY']];
+    const blocks = [[paintColors.paletteSky_48, 'MANAGERSTORY'], [paintColors.paletteSky_74_2, boardName], [paintColors.paletteCoral_54_2, 'HİSAR ENERJİ'], [paintColors.paletteMagenta_59, 'KULÜP TV'], [paintColors.paletteSky_12_7, 'MANAGERSTORY']];
     const w = c.width / blocks.length;
     blocks.forEach(([col, txt], i) => {
       g.fillStyle = col; g.fillRect(i * w, 0, w, 64);
-      g.fillStyle = col === '#7cc4ff' ? '#0f1830' : '#ffffff';
+      g.fillStyle = col === paintColors.paletteSky_74_2 ? paintColors.paletteSky_12_7 : paintColors.paletteNeutral_100_8;
       g.font = '800 38px "Arial Narrow", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(txt, i * w + w / 2, 34);
     });

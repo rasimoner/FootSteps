@@ -1,3 +1,4 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import SANTRA_DATA from '../../../data/santra.json';
 import { followBall } from './tv-camera.js';
 import { createTerraces } from '../crowd/supporters.js';
@@ -10,12 +11,12 @@ import { makeFootballer, poseFootballer } from './footballer.js';
 const settings = SANTRA_DATA.camera;
 
 function lighting(scene) {
-  scene.background = new T.Color('#1d2d49');
-  scene.fog = new T.FogExp2('#203550', .0052);
-  scene.add(new T.HemisphereLight(0xfffaff, 0xb8c9c3, 1.42));
-  const key = new T.DirectionalLight(0xfff8df, 2.02);
+  scene.background = new T.Color(paintColors.paletteSky_20);
+  scene.fog = new T.FogExp2(paintColors.paletteSky_22, .0052);
+  scene.add(new T.HemisphereLight(paintColors.paletteNeutral_99_3, paintColors.paletteMint_75_4, 1.42));
+  const key = new T.DirectionalLight(paintColors.paletteAmber_94, 2.02);
   key.position.set(21, 40, 25); key.target.position.set(32, 0, 1);
-  const fill = new T.DirectionalLight(0xb7dcff, 2.45);
+  const fill = new T.DirectionalLight(paintColors.paletteSky_86_2, 2.45);
   fill.position.set(4, 6, -13);
   scene.add(key, key.target, fill);
 }

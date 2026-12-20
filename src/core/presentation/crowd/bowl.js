@@ -1,9 +1,10 @@
+import { paintColors } from '../../paint-colors.generated.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import * as T from 'three';
 import { stands } from './terraces.js';
 
 function surface(color) {
-  const material = new T.MeshBasicMaterial({ color: color ?? 0xffffff, vertexColors: !color });
+  const material = new T.MeshBasicMaterial({ color: color ?? paintColors.paletteNeutral_100_8, vertexColors: !color });
   material.userData.outlineParameters = { visible: false };
   return material;
 }
@@ -35,24 +36,24 @@ function step(model, stand, row) {
   const reach = stand.reach+row*SIM_VIEW_DATA.crowd.rowDepth;
   const z = -row*SIM_VIEW_DATA.crowd.rowDepth+.41, y = SIM_VIEW_DATA.crowd.platform+row*stand.rise;
   const bottom = row ? y-stand.rise : 0;
-  strip(model,[-reach,reach,bottom,z,y,z],['#141b28','#444c58']);
-  strip(model,[-reach,reach,y,z,y,z-.82],['#747986','#1d222e']);
-  strip(model,[-reach,reach,y-.045,z+.01,y,z+.01],['#414651','#9da1ab']);
+  strip(model,[-reach,reach,bottom,z,y,z],[paintColors.paletteSky_12_4,paintColors.paletteSky_31]);
+  strip(model,[-reach,reach,y,z,y,z-.82],[paintColors.paletteSky_49,paintColors.paletteSky_15_3]);
+  strip(model,[-reach,reach,y-.045,z+.01,y,z+.01],[paintColors.paletteSky_29_2,paintColors.paletteSky_64]);
   const interval = stand.aisle * SIM_VIEW_DATA.crowd.seatWidth;
   for (let center = 0; center < reach; center += interval) {
     const half = interval/2-.62, right = Math.min(reach,center+half);
-    strip(model,[center-half,right,y+.34,z-.52,y+.45,z-.52],['#0c1420','#46505e']);
-    if (center) strip(model,[-right,-center+half,y+.34,z-.52,y+.45,z-.52],['#0c1420','#46505e']);
+    strip(model,[center-half,right,y+.34,z-.52,y+.45,z-.52],[paintColors.paletteSky_9_10,paintColors.paletteSky_32]);
+    if (center) strip(model,[-right,-center+half,y+.34,z-.52,y+.45,z-.52],[paintColors.paletteSky_9_10,paintColors.paletteSky_32]);
   }
 }
 
 function rail(model, stand) {
   const edge = stand.reach, y = SIM_VIEW_DATA.crowd.platform;
   for (const height of [.12,.5,.92]) {
-    strip(model,[-edge,edge,y+height,.51,y+height+.047,.51],['#222a34','#b1bdc6']);
+    strip(model,[-edge,edge,y+height,.51,y+height+.047,.51],[paintColors.paletteSky_17_2,paintColors.paletteSky_74]);
   }
   for (let x = -edge; x < edge; x+=2.55) {
-    strip(model,[x,x+.064,y,.5,y+.95,.5],['#212834','#777f8d']);
+    strip(model,[x,x+.064,y,.5,y+.95,.5],[paintColors.paletteSky_17_3,paintColors.paletteSky_51]);
   }
 }
 
@@ -68,7 +69,7 @@ function tiers(stand) {
 }
 
 export function buildBowl(scene, name) {
-  const concrete = surface('#232a36');
+  const concrete = surface(paintColors.paletteSky_17_4);
   return stands(name).map(stand => {
     const group = new T.Group();
     group.rotation.y = stand.yaw;

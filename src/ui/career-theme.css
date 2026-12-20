@@ -1,0 +1,126 @@
+html:has(body.career-theme, .career-welcome) { background-color: var(--career-background-deep); }
+
+body.career-theme {
+  --text: var(--brand-ivory);
+  --muted: var(--career-muted);
+  --panel: var(--career-surface);
+  --line: var(--career-line);
+  --ink: var(--career-surface-sunken);
+  --gold: var(--career-warning);
+  background: radial-gradient(ellipse at 50% 0%, var(--career-background-glow), var(--brand-background) 40%, var(--career-background-deep) 90%);
+  color: var(--text);
+}
+
+.career-theme :is(.hisarhead, .bottomnav, .decisiontray, .updatenotice) {
+  background: var(--career-surface-bar);
+  border-color: var(--career-line);
+}
+
+.career-theme :is(.card, .dashboardhero, .transferhero, .playerhero, .decision) {
+  background: linear-gradient(145deg, var(--career-surface-raised), var(--career-surface));
+  border-color: var(--career-line);
+}
+
+.career-theme :is(.clubpulse div, .stat, .badge, .pill, .tacticfields select, .typefilter select) {
+  background: var(--career-surface-sunken);
+  border-color: var(--career-line);
+  color: var(--brand-ivory);
+}
+
+.career-theme .story { border-left-color: var(--career-accent-light); }
+.career-theme .focuscard { box-shadow: 0 12px 38px var(--career-glow); }
+.career-theme :is(.timeline, .statrow) { border-color: var(--career-line); }
+
+.career-theme :is(.muted, small, .dashboardhero p, .statrow span, .hisarbrand small, .minimsg span,
+.leaguehead, .hero-note, .tacticfields label, .typefilter span, .decisiontray .traytoggle i) {
+  color: var(--career-muted);
+}
+
+.career-theme :is(.build-version, .liststars small, .leaguerow small, .hotplayers small) {
+  color: var(--career-subtle);
+}
+
+.career-theme button:not(.secondary,.warn,.ghost,:disabled),
+.career-theme :is(.goldbtn, .updatenotice button) {
+  background: var(--brand-violet);
+  color: var(--brand-ivory);
+}
+.career-theme .goldbtn { color: var(--brand-ivory) !important; }
+
+.career-theme :is(button.secondary, button.ghost, .decision.actions .secondary, .sortbar button, .filters button,
+.iconbtn, .navtop, .importlabel) {
+  background: var(--career-surface-raised);
+  border-color: var(--career-line-strong);
+  color: var(--brand-ivory);
+}
+
+.career-theme .shortcutgrid button {
+  background: var(--career-surface-raised) !important;
+  border-color: var(--career-line-strong);
+}
+.career-theme .shortcutgrid button:is(:active,:focus-visible) {
+  background: var(--career-surface-active) !important;
+  border-color: var(--career-accent-light);
+}
+
+.career-theme .bottomnav button { background: transparent; color: var(--career-muted); }
+.career-theme :is(.bottomnav button.active, .sortbar button.on, .filters button.on, .actions button.selected,
+.teamorders button.selected, .weekday.done span) {
+  background: var(--career-accent-soft);
+  border-color: var(--career-line-strong);
+  color: var(--career-accent-light);
+}
+.career-theme .actions button.selected { outline-color: var(--career-accent-light); }
+.career-theme :is(.shortcutgrid b, .hisarhead .navback, .transferhero small, .decisiontray .traytoggle small) {
+  color: var(--career-accent-light);
+}
+
+.career-theme .weekstrip::before { background: var(--career-line); }
+.career-theme .weekday span {
+  background: var(--career-surface);
+  border-color: var(--career-line);
+  color: var(--career-muted);
+}
+.career-theme .weekday.now span {
+  background: var(--brand-violet);
+  border-color: var(--career-line-strong);
+  color: var(--brand-ivory);
+  box-shadow: 0 0 0 5px var(--career-accent-soft);
+}
+.career-theme .weekday.now small { color: var(--brand-ivory); }
+
+.career-theme :is(.green, .pfocus, .attr em small) { color: var(--career-positive); }
+.career-theme :is(.orange, .hltype, .skillstars, .skillmove, .cinematiccopy small, .heroclub small, .newspaper small) { color: var(--career-warning); }
+.career-theme .red { color: var(--career-danger); }
+.career-theme .ptype { color: var(--career-info); border-color: var(--career-info); }
+.career-theme .formdots i { background: var(--career-line-strong); }
+.career-theme .formdots .w { background: var(--career-positive); }
+.career-theme .formdots .d { background: var(--career-warning); }
+.career-theme .formdots .l { background: var(--career-danger); }
+.career-theme :is(.skillmove.newmove, .tacticfields .assist, .teamorders .assist) {
+  background: var(--career-accent-soft);
+  border-color: var(--career-line-strong);
+  color: var(--career-accent-light);
+}
+.career-theme .attr i b { background: linear-gradient(90deg, var(--brand-violet), var(--career-accent-light)); }
+.career-theme :is(.iconbtn, .decisiontray .traytoggle) { box-shadow: none; }
+.career-theme .decisiontray.actions button.traytoggle {
+  background: transparent;
+  color: var(--brand-ivory);
+}
+.career-theme .decision.actions button:not(.secondary),
+.career-theme .decisiontray.actions .traychoices button {
+  background: var(--career-surface-active);
+  color: var(--brand-ivory);
+  border: 1px solid var(--career-line-strong);
+}
+.career-theme :focus-visible { outline: 2px solid var(--career-accent-light); outline-offset: 3px; }
+
+.career-theme :is(.stadiumhero, .clubidentity, .newspaper, .negotiationhero) {
+  border-color: var(--career-line);
+}
+.career-theme .stadiumshade {
+  background: linear-gradient(var(--career-tone-light), transparent 35%, var(--career-tone-deep) 85%);
+}
+.career-theme :is(.vscene, .cinematic, .cinematicticker) { background-color: var(--career-surface-sunken); }
+.career-theme .pitch { background: linear-gradient(160deg, var(--career-surface-active), var(--career-surface-sunken)); }
