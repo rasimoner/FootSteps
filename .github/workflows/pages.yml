@@ -53,6 +53,8 @@ jobs:
         with:
           path: dist
   publish:
+    # Do not deploy the new path until the repository has actually moved.
+    if: ${{ github.event.repository.name == 'FootSteps' }}
     needs: build
     runs-on: ubuntu-latest
     environment:

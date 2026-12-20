@@ -1,5 +1,5 @@
 /* A small static server that serves a build the way GitHub Pages does, for the smoke test and release trials:
-   the folder at /ManagerStory/ (the base), files with Cache-Control: max-age=600 (Pages lets a browser keep a file
+   the folder at /FootSteps/ (the base), files with Cache-Control: max-age=600 (Pages lets a browser keep a file
    ~10 minutes), index.html for a folder, 404 otherwise. The folder can be changed while it runs (setRoot), to
    publish a new release under an open browser.
    node tests/smoke/pages-server.mjs [folder=dist] [port=4173] */
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
-export const BASE = '/ManagerStory/';
+export const BASE = '/FootSteps/';
 
 export function pagesServer(folder, { port = 4173, log = null } = {}) {
   let root = resolve(folder);

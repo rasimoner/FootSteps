@@ -1,7 +1,7 @@
 /* The build (refactor E2–E6). Sources in src/ (the page, the game's ES modules, its JSON data, the service-worker
    template), files published as they are in public/ (pictures, icons, the web manifest). `npm run build` writes
    dist/, which is what GitHub Pages serves and is not in the repository.
-   - base: the game lives at https://rasimoner.github.io/ManagerStory/ (the path is case-sensitive).
+   - base: the game lives at https://rasimoner.github.io/FootSteps/ (the path is case-sensitive).
    - Every built script, stylesheet and model carries a hash of its content in its name (dist/app/), so a browser
      can never mix a file it kept from an older release with the new ones (this replaced the ?v=<release> stamp).
    - package.json's version is the one place a release is written: the game reads it (src/core/version.js), the
@@ -16,7 +16,7 @@ import { paintColors } from './src/core/paint-colors.generated.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-export const BASE = '/ManagerStory/';
+export const BASE = '/FootSteps/';
 
 // published but not cached for offline play: the worker itself, and the crowd pictures kept for weather and night
 // matches, not used yet (tests/assets.test.cjs). Dotfiles (.nojekyll, .gitkeep) are never cached.

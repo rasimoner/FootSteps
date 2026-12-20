@@ -34,7 +34,7 @@ test('every file the page can load is in the list: its entry, every chunk it imp
   const b = build();
   const list = new Set(offlineList(b));
   const html = b.read('index.html');
-  const base = '/ManagerStory/';
+  const base = '/FootSteps/';
   // the page's own addresses (scripts, stylesheets, manifest, icons), under the base
   const pageRefs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => u.startsWith(base)).map(u => u.slice(base.length));
   assert.ok(pageRefs.some(f => /^app\/index-[\w-]+\.js$/.test(f)), 'the page loads one built entry script');
@@ -57,7 +57,7 @@ test('every file the page can load is in the list: its entry, every chunk it imp
   }
   // the pictures the page names by path (screens, the stylesheet) are files of the build, all cached
   const css = pageRefs.filter(f => f.endsWith('.css')).map(f => b.read(f)).join('\n');
-  for (const [, picture] of css.matchAll(/url\(\/ManagerStory\/(assets\/[^)]+)\)/g)) assert.ok(list.has(picture), `${picture} (style sheet) is cached`);
+  for (const [, picture] of css.matchAll(/url\(\/FootSteps\/(assets\/[^)]+)\)/g)) assert.ok(list.has(picture), `${picture} (style sheet) is cached`);
 });
 
 // V7.10.0: the install step fetches past the browser's HTTP cache, so a release can never store an old file
@@ -72,7 +72,7 @@ test('the service worker fills its cache past the HTTP cache, under a name of th
 });
 
 /* The built worker in a vm, at the live address, with a cache that holds everything. */
-const scope = 'https://rasimoner.github.io/ManagerStory/';
+const scope = 'https://rasimoner.github.io/FootSteps/';
 function worker() {
   const listeners = {}, opened = [];
   const self = {
