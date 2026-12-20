@@ -4,6 +4,8 @@ Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç 
 
 3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği tam ekranda joystick ve top durumuna göre değişen tuşları açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. Menajere geçmek, tam ekrandan çıkmak veya 2D seçmek el kumandasını bırakır. Skor, saat ve konumlar aynı kalır.
 
+Maç içi Taktik ve kadro panelinde 4-2-3-1 veya 4-4-2 seçilerek mevcut takım düzeni değiştirilebilir. Oyuncular koşarak yeni hedeflere yerleşir; maçın durumu, kariyer ilk 11 planı ve bireysel talimatlar korunur. Devre arasında da uygulanabilir. Menajer, Oyuncu ve 2D ortak motoru kullanır.
+
 Bu belge, oyunu başka bir motorda (Godot: GDScript/C#) yeniden yazacak birinin neyi aynen koruması gerektiğini anlatır. JS kodu taşınmaz; taşınan şey veri (`src/data/*.json`), bu kurallar ve testlerdir. Kaynak her bölümde yazılı; sayıların kesin hali kodda ve `data/balance.jsonon`'da.
 
 **Doğruluk ölçütü**: aynı tohumla aynı olay günlüğü. `tests/golden/matches.json` 34 fikstürün her biri için olay günlüğünün hash'ini, skoru, istatistikleri ve maç özetini tutar; `seasons.json` üç sezonluk kariyeri. Hash: anahtarları sıralanmış JSON'un SHA-256'sının ilk 24 onaltılık karakteri (`tests/support/golden.cjs`). Yeni motor bu kayıtları üretebiliyorsa kuralları doğru taşımıştır. Bunun için rastgele sayıların **aynı sırayla** çekilmesi gerekir: aşağıdaki "dakika" sırası bu yüzden önemlidir.

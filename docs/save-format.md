@@ -11,6 +11,8 @@ Yeniden yapılanma C, D ve E kayıt biçimini değiştirmedi (biçim 1). V7.13.2
   - `msv4-before-import`: içe aktarmadan önce açık olan kariyer.
 - Maç ortasında kaydedilirse maç da kayıttadır: `activeMatchV71` (maç durumu ve zarın konumu `rngState`).
 
+V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvası/çapası ve bekleyen değişiklik kuyruğunda saklanır. Kariyerin başlangıç dizilişi değişmez. Mevcut maç içi rol/konum alanları aynalanır; yeni kayıt alanı veya biçim göçü gerektirmez.
+
 ## İki farklı sürüm alanı
 | Alan | Ne | Ne zaman değişir |
 |---|---|---|

@@ -5,6 +5,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { commandSimulationTactics, commandSimulationInstruction, commandSimulationMotivation } from '../sim/team-commands.js';
 import { mapCareerSimulationTactics } from '../match/career-input.js';
+import { projectCareerFormation } from '../match/career-formation.js';
 import { simulationPitchPercent } from '../match/career-events.js';
 import { requestSimulationSubstitution, applySimulationCommands } from '../sim/substitutions.js';
 import { pauseSimulation, resumeSimulation } from '../sim/simulation-checkpoint.js';
@@ -138,7 +139,10 @@ export function applyExperimentalDecision(type, _text, data) {
   handlers[type]?.(data, type);
 }
 
-function applyExperimentalTactic() { commandSimulationTactics(M.simulation, { teamId: 'user', tactics: mapCareerSimulationTactics(M) }); }
+function applyExperimentalTactic(data) {
+  commandSimulationTactics(M.simulation, { teamId: 'user', tactics: mapCareerSimulationTactics(M), formation: data.formation });
+  if (data.formation) projectCareerFormation(M, userSquad());
+}
 function applyExperimentalOrder(data) {
   if (data.playerId != null) commandSimulationInstruction(M.simulation, { teamId: 'user', playerId: data.playerId, key: M.orderKeys[data.playerId] ?? 'balanced' });
 }
