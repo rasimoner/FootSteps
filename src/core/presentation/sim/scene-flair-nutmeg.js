@@ -1,0 +1,26 @@
+import * as THREE from 'three';
+import SKILL_DATA from '../../../data/match-sim-skills.json';
+
+// The ankle is behind the toe. Aim the actual heel at the fixed side of the
+// ball, rather than the generic toe IK target which contacts the wrong face.
+export function poseFlairNutmegHeel(runtime, actor, { sample, frame }) {
+  const skill = contactSkill(sample, frame);
+  if (!skill) return;
+  const settings = SKILL_DATA.flairNutmeg;
+  const phase = SKILL_DATA.ground.flairnutmeg.contacts[0];
+  const since = skill.phase ? frame.physicsTime - skill.lastTouch : frame.physicsTime - skill.startedAt - phase.at;
+  if (since < -settings.poseLead || since >= SKILL_DATA.contactSeconds) return;
+  const side = skill.side < 0 ? 'Left' : 'Right';
+  const forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading));
+  const point = skill.phase ? new THREE.Vector3(skill.position.x, settings.heelHeight, skill.position.y) : new THREE.Vector3(frame.ball.position.x, settings.heelHeight, frame.ball.position.z);
+  const ankle = point.addScaledVector(forward, settings.heelContactRadius);
+  const toeOffset = actor.bones[side + 'ToeBase'].position.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), actor.heading);
+  const weight = since < 0 ? 1 + since / settings.poseLead : 1 - since / SKILL_DATA.contactSeconds;
+  runtime.footIK(actor, side, ankle.add(toeOffset), weight);
+}
+
+function contactSkill(sample, frame) {
+  const carry = frame.ball.carry;
+  const skill = carry?.playerId === sample.id ? carry.skill : null;
+  return skill?.kind === 'flairnutmeg' && skill.phase <= 1 ? skill : null;
+}

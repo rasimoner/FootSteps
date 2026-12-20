@@ -158,6 +158,27 @@
           "speed": 5.2
         }
       ]
+    },
+    "flairnutmeg": {
+      "duration": 3.2,
+      "preferredTurn": 0,
+      "exitAngle": 0,
+      "throughLegs": true,
+      "action": "pass",
+      "spin": 3.141592653589793,
+      "spinSeconds": 0.6,
+      "feet": [
+        "Right"
+      ],
+      "contacts": [
+        {
+          "at": 0.7,
+          "angle": 0,
+          "distance": 2,
+          "seconds": 0.4,
+          "speed": 4.2
+        }
+      ]
     }
   },
   "contactSeconds": 0.18,
@@ -259,5 +280,20 @@
     "minimumAhead": 1.1,
     "maximumLateral": 0.15,
     "maximumCarryTurn": 0.7
+  },
+  "flairNutmeg": {
+    "minimumDistance": 2.4,
+    "maximumFacingCosine": -0.9,
+    "minimumBallBehind": 0.15,
+    "maximumBallBehind": 0.55,
+    "maximumBallLateral": 0.2,
+    "maximumReleaseDelay": 0.2,
+    "poseLead": 0.15,
+    "heelHeight": 0.08,
+    "heelContactRadius": 0.11,
+    "routeForward": 0.6,
+    "routeSide": 1.4,
+    "clearanceArrival": 0.5,
+    "maximumTurnSpeed": 0.5
   }
 }

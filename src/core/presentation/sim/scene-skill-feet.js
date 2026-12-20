@@ -1,3 +1,4 @@
+import { poseFlairNutmegHeel } from './scene-flair-nutmeg.js';
 import * as THREE from 'three';
 import SKILL_DATA from '../../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
@@ -51,6 +52,7 @@ function skillFeetFor(context, actor, { skill, m }) {
 
 export function poseSimulationSkillContact(runtime, actor, { sample, frame }) {
   const contact = activeSkillContact(sample, frame);
+  if (frame.ball.carry?.skill?.kind === 'flairnutmeg') return poseFlairNutmegHeel(runtime, actor, { sample, frame });
   if (!contact) return;
   const { skill, elapsed } = contact;
   let side = simulationCarrySkillData(skill.kind).feet[skill.phase - 1];

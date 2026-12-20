@@ -48,6 +48,7 @@ function pendingFlairPassAnimation(sample, frame) {
 
 function pendingSkillAnimation(sample, frame) {
   const skill = frame.ball.carry?.playerId === sample.id ? frame.ball.carry.skill : null;
+  if (skill?.kind === 'flairnutmeg' && skill.phase > 1) return null;
   return skill ? { act: { name: simulationCarrySkillData(skill.kind).action, t0: skill.startedAt } } : null;
 }
 
