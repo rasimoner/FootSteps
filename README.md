@@ -3,6 +3,14 @@
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
+## FootSteps sürümleri
+
+- [0.28.0](docs/v0.28.0-release.md): FootSteps adıyla başlayan geliştirme serisinin ilk sürümü. İlk resmî sürüm için **1.0.0** ayrılmıştır.
+
+## Yeniden adlandırma öncesi sürümler
+
+Bu bölüm önceki numaralandırmayı olduğu gibi korur. Eski sürüm numaraları, not dosyaları ve bağlantılar güncellenmez.
+
 V7.27.0: Animated FootSteps opening, a violet career theme, and a shared color palette while match screens retain their green look. [Release note](docs/v7.27.0-release.md).
 
 V7.26.0: Aiming and curl for close free kicks, three replay cameras with scrubbing, and more responsive 3D career controls. [Release note](docs/v7.26.0-release.md).
@@ -85,7 +93,8 @@ about what is published (the service worker's list, the page title, the manifest
 
 1. `npm version <x.y.z> --no-git-tag-version` (package.json and the lock file; the game, page title, manifest and service
    worker take the version from package.json), and the README title.
-2. Write `docs/v<version>-release.md`.
+2. Write `docs/v<version>-release.md`. If that number already has a pre-rename note, keep the original URL and write the new note under `docs/footsteps/v<version>-release.md`. If a tag is needed and the old tag already exists, use `footsteps-v<version>` rather than moving the original.
+   Keep the app release number separate from the career save schema; never reset the schema just because a release number changes.
 3. `npm run lint`, `npm test`, `npm run build`, `npm run smoke`, then merge to `main`. The Publish FootSteps workflow lints
    and tests the sources, builds, smoke-tests the build and publishes `dist` to GitHub Pages (Settings → Pages → source: GitHub Actions).
 
