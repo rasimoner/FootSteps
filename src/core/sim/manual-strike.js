@@ -65,12 +65,6 @@ export function manualPassFactor(input) {
   return settings.minPass + settings.passGain * powerOf(input);
 }
 
-export function careerGroundPassSpeed(distance, input) {
-  const { tapRunoutMetres, chargedRunoutMetres } = SANTRA_DATA.careerGroundPass;
-  const runout = tapRunoutMetres + (chargedRunoutMetres - tapRunoutMetres) * powerOf(input);
-  return Math.sqrt(2 * MATCH_SIM_DATA.ball.rollingDeceleration * (distance + runout));
-}
-
 function restartDirection(restart, input, fallback) {
   let x = input.x ?? 0, y = input.y ?? 0;
   if (Math.hypot(x,y) < SANTRA_DATA.stick.deadZone) {
@@ -94,7 +88,7 @@ export function manualRestartPass(simulation, restart, input) {
   const nearest = candidates.sort((a,b)=>pointDistance(a.position,target)-pointDistance(b.position,target))[0];
   const assisted = !Math.hypot(input.x ?? 0,input.y ?? 0) && restart.kind === 'kickoff';
   return { toId: assisted ? restart.receiverId : nearest.id, target: assisted ? { ...fallback } : target,
-    lofted: loftedRestart(restart.kind,input), powerFactor: manualPassFactor(input), restartKind: restart.kind };
+    lofted: loftedRestart(restart.kind,input), powerFactor: manualPassFactor(input), charge: powerOf(input), restartKind: restart.kind };
 }
 
 function loftedRestart(kind,input) {

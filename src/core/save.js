@@ -14,7 +14,7 @@ import CLUB_DATA from '../data/clubs.json';
 import { newMatchSalt } from './random.js';
 import { M, S, setCareer, setLoadError, setMatch, setModal } from './state.js';
 import { restoreActiveMatch } from './engine/match-support.js';
-import { careerOpened, changed } from './hooks.js';
+import { careerOpened, changed, runHooks } from './hooks.js';
 import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';
 import { numberSquadKeepingShown } from './players/shirt-numbers.js';
@@ -259,15 +259,22 @@ export function validateCareerImport(data) {
   }
   return data;
 }
+function confirmCareerImport() {
+  const message = 'Bu yedek mevcut kariyerin yerine yüklensin mi? Mevcut kayıt ayrıca yedeklenecek.';
+  return runHooks('careerImportConfirm', message)[0] ?? confirm(message);
+}
 export async function importCareer(file) {
   if (!file) return;
   try {
     if (file.size > 8 * 1024 * 1024) throw new Error("Yedek dosyası çok büyük.");
     const data = validateCareerImport(JSON.parse(await file.text()));
-    if (S && !confirm("Bu yedek mevcut kariyerin yerine yüklensin mi? Mevcut kayıt ayrıca yedeklenecek.")) return;
+    if (S && !await confirmCareerImport()) return;
     if (S) localStorage.setItem("msv4-before-import", JSON.stringify(S));
     setCareer(migrateSave(data)); setMatch(null); setModal(null); setLoadError(""); careerOpened(); restoreActiveMatch(); save(); changed();
-  } catch (error) { alert(error.message || "Kariyer yedeği yüklenemedi. Mevcut kayıt korundu."); }
+  } catch (error) {
+    const message = error.message || 'Kariyer yedeği yüklenemedi. Mevcut kayıt korundu.';
+    if (!runHooks('careerImportNotice', message).includes(true)) alert(message);
+  }
 }
 // the game keeps the career after every change it makes (D4: moved from app.js; core no longer asks the mode to save)
 export function save(options){persistCareer(options)}

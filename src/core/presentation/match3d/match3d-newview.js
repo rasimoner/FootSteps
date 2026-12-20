@@ -1,3 +1,5 @@
+import breakpoints from '../../../ui/responsive-breakpoints.json';
+import './match3d-career.css';
 import { paintColors } from '../../paint-colors.generated.js';
 import { anticipation } from '../crowd/reaction.js';
 import { createMatchBall } from './newview/ball.js';
@@ -24,7 +26,6 @@ import { resolveClubIdentity } from '../../clubs/clubs.js';
 import { changed, decisionsRequested, starMoment } from '../../hooks.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
 
-const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('./match3d-career.css', import.meta.url); document.head.append(link);
 const css = document.createElement('style');
 css.textContent = `.nv-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) skewX(-8deg);font:800 clamp(22px,8vw,40px)/1.1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;color:${paintColors.paletteSky_7_4};background:${paintColors.paletteAmber_57_3};padding:2px 16px;opacity:0;transition:opacity .25s;pointer-events:none}
 .nv-banner.on{opacity:1}
@@ -57,7 +58,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden!important;overscroll-behavior:non
 .nv-full .career3d-radar{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right,0px));transform:none;width:110px;height:72px}
 .nv-full .nv-who{left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 50px);bottom:auto}
 .nv-full .nv-banner{top:34%}
-@media (orientation:landscape) and (max-height:520px){.nv-bottom{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}.nv-comm{flex-basis:100%;font-size:14px}.nv-row{flex-wrap:nowrap}.nv-seg button,.nv-pill{min-height:36px;padding:8px 10px}}
+@media (orientation:landscape) and ${breakpoints.media['--legacy-view-short-height']}{.nv-bottom{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}.nv-comm{flex-basis:100%;font-size:14px}.nv-row{flex-wrap:nowrap}.nv-seg button,.nv-pill{min-height:36px;padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){.nv-banner{transition:none}}
 .nv-tbtn{position:absolute;top:8px;right:52px;height:36px;padding:0 10px;display:grid;place-items:center;border:1px solid ${paintColors.paletteAmber_57_8};border-radius:9px;background:${paintColors.paletteSky_7_6};color:${paintColors.paletteAmber_57_3};font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;touch-action:manipulation;z-index:3}
 .nv-full .nv-tbtn{top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 62px);height:44px}
@@ -84,7 +85,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden!important;overscroll-behavior:non
 .nv-tune .now{color:${paintColors.paletteMint_50_2};font-weight:700}.nv-tune .end{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.nv-tune .end button{font-size:14px;padding:0 12px}
 /* V7.9.12 phone on its side: the picture is short, so the banner (GOL, KORNER…) and the replay's move card sat
    on the action. The banner becomes one small line at the top, the card goes to the bottom-left corner. */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and ${breakpoints.media['--legacy-view-short-height']}{
 .nv-banner{top:calc(env(safe-area-inset-top,0px) + 34px);transform:translate(-50%,0) skewX(-8deg);font-size:20px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;padding:2px 12px}
 .nv-full .nv-banner{top:calc(env(safe-area-inset-top,0px) + 66px)}
 .nv-rp-card,.nv-full .nv-rp-card{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:none;width:min(320px,38vw);text-align:left}

@@ -1,5 +1,6 @@
 {
   "historySeconds": 3,
+  "replayContact": { "leadSeconds": 0.30, "releaseSeconds": 0.55, "armMarginMetres": 0.02, "gloveSurfaceMetres": 0.15, "maximumLiftMetres": 1.25 },
   "timing": { "transfer": 0.12, "extend": 0.30, "land": 0.30, "settle": 0.14, "tuck": 0.36, "push": 0.42, "stand": 0.68, "release": 0.20, "interrupt": 0.18 },
   "pose": { "readyWeight": 0.55, "nearRoll": 0.13, "lowRoll": 1.45, "highRoll": 1.12, "landRoll": 1.45, "forwardPitch": 0.10,
     "lowHeight": 0.3, "highHeight": 2.3, "lowLift": 0.04, "highLift": 0.38, "transferMetres": 0.07, "tuckPitch": 1.25, "crouchTime": 0.86,

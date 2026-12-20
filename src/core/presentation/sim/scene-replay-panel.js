@@ -24,7 +24,7 @@ class SimulationReplayPanel {
       <div class=sim-replay-card><strong></strong><span></span></div><input class=sim-replay-track type=range min=0 max=100 step=1 value=0 aria-label="Tekrarı ileri geri sar">`;
     this.timeline = bindReplayTimeline(this.panel.querySelector('input'));
     surface.append(this.panel);
-    this.panel.querySelector('[data-replay-skip]').addEventListener('click', () => this.stop());
+    this.panel.querySelector('[data-replay-skip]').addEventListener('click', () => this.stop(this.manualReview));
     this.bindCameraControls();
     this.animation = null;
   }
@@ -36,7 +36,10 @@ class SimulationReplayPanel {
 
   chooseCamera(mode) {
     const canvas = this.stage.renderer.domElement;
-    if (this.replay.selectCamera(mode, canvas.clientWidth / canvas.clientHeight)) this.paintCameraChoice(mode);
+    if (this.replay.selectCamera(mode, canvas.clientWidth / canvas.clientHeight)) {
+      this.paintCameraChoice(mode);
+      this.repaintRequested = true;
+    }
   }
 
   paintCameraChoice(mode) {
@@ -71,9 +74,9 @@ class SimulationReplayPanel {
     if (this.replay.startAutomatic(frame.physicsTime, automatic)) this.show();
   }
 
-  start(paused) {
+  start(paused, manualReview = false) {
     if (!paused || !this.replay.start()) return;
-    this.show();
+    this.show(manualReview);
   }
 
   startGoal(goal) {
@@ -83,12 +86,17 @@ class SimulationReplayPanel {
     return true;
   }
 
-  show() {
+  show(manualReview = false) {
+    this.manualReview = manualReview;
+    this.repaintRequested = true;
     const event = this.replay.metadata;
     this.callbacks.opened();
     this.paintCameraChoice(event.view);
     this.panel.querySelector('.sim-replay-heading b').textContent = event.type === 'goal' ? 'GOL TEKRARI' : 'TEKRAR · YILDIZ KAMERASI';
     this.panel.querySelector('.sim-replay-heading span').textContent = `${String(replaySpeed(event)).replace('.', ',')}×`;
+    const closeButton = this.panel.querySelector('[data-replay-skip]');
+    closeButton.textContent = manualReview ? 'Geri' : 'Atla';
+    closeButton.setAttribute('aria-label', manualReview ? 'Geri' : 'Tekrarı atla');
     this.panel.querySelector('strong').textContent = STAR_MOVES[event.kind]?.name ?? 'GOL';
     this.panel.querySelector('.sim-replay-card span').textContent = this.callbacks.name(event.fromId);
     this.panel.hidden = false; this.surface.dataset.simReplaying = 'true';
@@ -100,24 +108,33 @@ class SimulationReplayPanel {
     const canvas = this.stage.renderer.domElement;
     const seconds = Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - this.previous) / 1000);
     this.previous = now;
-    this.drawReplayFrame(seconds, canvas.clientWidth / canvas.clientHeight);
-    this.stage.shadow.position.x = this.stage.ball.position.x; this.stage.shadow.position.z = this.stage.ball.position.z;
-    this.stage.outline.render(this.stage.scene, this.stage.camera);
-    if (this.replay.complete && !this.timeline.dragging) this.stop();
+    if (this.drawReplayFrame(seconds, canvas.clientWidth / canvas.clientHeight)) this.renderFrame();
+    if (this.replay.complete && !this.timeline.dragging && !this.manualReview) this.stop();
     else this.animation = requestAnimationFrame(time => this.draw(time));
+  }
+
+  renderFrame() {
+    this.stage.shadow.position.x = this.stage.ball.position.x;
+    this.stage.shadow.position.z = this.stage.ball.position.z;
+    this.stage.outline.render(this.stage.scene, this.stage.camera);
   }
 
   drawReplayFrame(seconds, aspect) {
     const seek = this.timeline.takeSeek();
+    const heldFinalFrame = this.manualReview && this.replay.complete && seek == null;
+    if (heldFinalFrame && !this.repaintRequested && aspect === this.lastAspect) return false;
     if (seek != null) this.replay.seek(seek, aspect);
     else if (!this.timeline.dragging) this.replay.advance(seconds, aspect);
     this.timeline.paint(this.replay.metadata);
+    this.lastAspect = aspect;
+    this.repaintRequested = false;
+    return true;
   }
 
-  stop() {
+  stop(returnToMenu = false) {
     if (this.animation != null) cancelAnimationFrame(this.animation);
     this.animation = null; this.timeline.reset(); this.replay.stop(); this.panel.hidden = true;
-    this.surface.dataset.simReplaying = 'false'; this.callbacks.closed();
+    this.surface.dataset.simReplaying = 'false'; this.callbacks.closed(returnToMenu);
   }
 
   dispose() {

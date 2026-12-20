@@ -1,21 +1,20 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import SANTRA_DATA from '../../data/santra.json';
 
-export function simulationTackleContact({ from, to, ball, victim, careerSlide }) {
+export function simulationTackleContact({ from, to, ball, victim, slidingLegContact }) {
   const settings = MATCH_SIM_DATA.duels;
   const ballFraction = ball.height <= settings.footRadius ? segmentCircleEntry({ from, to, center: ball.position, radius: settings.footRadius }) : Infinity;
-  const playerFraction = playerLegEntry({ from, to }, victim, careerSlide);
+  const playerFraction = playerLegEntry({ from, to }, victim, slidingLegContact);
   const fraction = Math.min(ballFraction, playerFraction);
   const contact = Number.isFinite(fraction) ? ballFraction <= playerFraction ? 'ball' : 'player' : 'none';
   const along = Number.isFinite(fraction) ? fraction : 1;
   return { contact, fraction, bodyFraction: playerFraction, position: { x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along } };
 }
 
-function playerLegEntry(segment, victim, careerSlide) {
+function playerLegEntry(segment, victim, slidingLegContact) {
   const radius = MATCH_SIM_DATA.duels.legRadius;
-  if (!careerSlide) return segmentCircleEntry({ ...segment, center: victim.position, radius });
+  if (!slidingLegContact) return segmentCircleEntry({ ...segment, center: victim.position, radius });
   const axes = { cos: Math.cos(victim.heading), sin: Math.sin(victim.heading),
-    lateralScale: radius / SANTRA_DATA.careerSlideContact.lateralRadius };
+    lateralScale: radius / MATCH_SIM_DATA.duels.slidingLegLateralRadius };
   return segmentCircleEntry({ from: legSpace(segment.from, victim.position, axes),
     to: legSpace(segment.to, victim.position, axes), center: { x: 0, y: 0 }, radius });
 }

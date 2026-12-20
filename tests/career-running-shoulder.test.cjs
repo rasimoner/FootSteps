@@ -15,7 +15,7 @@ function challenge({ speed = 4, angle = 'side', strength = 99 } = {}) {
   api.placeSimulationBall(sim, { position: { x: 5.1, y: -9 }, teamId: away.id, ownerId: carrier.id });
   const game = api.careerControl(api.M);
   Object.assign(game, { manual: true, defending: true, selectedId: defender.id, switchAt: sim.time + 2 });
-  return { sim, defender, carrier, step: (action, run = false, footOnly = false) => api.stepDerby(game, { action, x: 1, run, footOnly }) };
+  return { api, sim, defender, carrier, step: (action, run = false, footOnly = false) => api.stepDerby(game, { action, x: 1, run, footOnly }) };
 }
 
 function spreadPlayers(sim) {
@@ -86,4 +86,14 @@ test('a short mobile defense tap uses the foot even when already running', () =>
   fixture.step('tackle', false, true);
   assert.equal(shoulder(fixture), undefined);
   assert.equal(fixture.defender.duel.tackle?.kind, 'standing');
+});
+
+test('an autonomous defender can use the same side-by-side shoulder challenge', () => {
+  const fixture = challenge(), { api, sim, defender } = fixture;
+  for (const player of sim.teams.flatMap(team=>team.players)) player.nextDecisionTick=Infinity;
+  defender.role='press'; defender.duel.nextPlanTick=0; defender.duel.nextTackleTick=0;
+  api.stepSimulation(sim);
+  assert.equal(shoulder(fixture)?.success,true);
+  assert.equal(sim.ball.ownerId,defender.id);
+  assert.equal(sim.events.some(e=>e.type==='foul'),false);
 });

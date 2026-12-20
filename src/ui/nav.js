@@ -8,8 +8,10 @@
    It works through extension points (core/hooks.js): goMain, navBack and screenDrawn. */
 import { S } from '../core/state.js';
 import { onHook } from '../core/hooks.js';
+import { createGlassNavigation } from './glass-navigation.js';
 export function installNavigation() {
   if (typeof document === 'undefined' || !document.addEventListener) return;
+  const glass = createGlassNavigation();
   const NAV = { key: null, y: 0, saved: {}, back: false, queued: false };
   const inMatch = () => document.body.classList.contains('in-match');
   const careerOpen = () => typeof S !== 'undefined' && !!S;
@@ -44,6 +46,7 @@ export function installNavigation() {
 
   function settle() {
     NAV.queued = false;
+    glass.synchronize();
     if (inMatch() || !careerOpen()) { NAV.key = null; NAV.back = false; placeTop(); return; }
     const key = screenKey();
     if (key !== NAV.key) {
@@ -79,7 +82,7 @@ export function installNavigation() {
   });
 
   window.addEventListener('scroll', () => { NAV.y = window.scrollY; placeTop(); }, { passive: true });
-  window.addEventListener('resize', placeTop, { passive: true });
+  window.addEventListener('resize', () => { placeTop(); glass.measure(); }, { passive: true });
   onHook('screenDrawn', queue);
   queue();
 }

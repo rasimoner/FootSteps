@@ -5,6 +5,7 @@ import { simulationBallTravelSeconds } from './ball-physics.js';
 import { simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
 import { simulationPlayerArrival, simulationOpponentArrival } from './player-arrival.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
 
 const { min, max, abs, hypot } = Math;
 
@@ -12,6 +13,8 @@ export function evaluateSimulationPass(simulation, request, prepared) {
   const context = prepared ?? preparePassEvaluation(simulation, request);
   const { passer, receiver, fromPos, target, distance, receiverSeconds, opponentSeconds, space } = context;
   const flight = simulationDeliveryFlight(simulation, passer, { ...request, target });
+  const pace = simulationPassPace(simulation, { ...request, target });
+  capGroundPassSpeed(flight.velocity, pace.speedLimit);
   const ballSeconds = simulationBallTravelSeconds(flight, distance);
   const reachable = receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds;
   const route = reachable ? evaluatePassRoute({ flight, ballSeconds, opponents: context.opponents, launchChecked: context.launchChecked })

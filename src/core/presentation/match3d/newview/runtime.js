@@ -743,7 +743,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       const a = ACTIONS[p.act.name], el = S.t - p.act.t0;
       if (el >= 0) {
         if (el > a.dur) p.act = null;
-        else { const w = envelope(a, el); applyAction(p.bones, p.act.name, el / a.dur, w); if (a.mask === 'all') groundW = Math.max(groundW, w); }
+        else { const w = envelope(a, el) * (p.act.weight ?? 1); applyAction(p.bones, p.act.name, el / a.dur, w); if (a.mask === 'all') groundW = Math.max(groundW, w); }
       }
     }
     p.model.position.copy(p.pos); p.model.position.y += lift;

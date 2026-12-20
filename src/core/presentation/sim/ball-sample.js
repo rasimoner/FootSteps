@@ -1,14 +1,43 @@
 import { simulationWorldPoint } from './scene-frame.js';
+import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
-// Interpolate through the observed contact, rather than flattening a high ball before it arrives.
+// Interpolate through observed contacts in time order. Goal bookkeeping clears height immediately,
+// but the picture must still reach the measured crossing before settling inside the goal.
 export function sampleSceneBall(previous, current, time) {
   const from = { time: previous.physicsTime, position: previous.ball.position, height: previous.ball.height };
   const to = { time: current.physicsTime, position: current.ball.position, height: current.ball.height };
-  const contact = current.contacts.findLast(event => ['firstTouch', 'aerialContact'].includes(event.type) && event.height != null && event.fromPos
-    && event.time > from.time && event.time < to.time);
-  if (!contact) return interpolateBallPoints(from, to, time);
-  const touch = { time: contact.time, position: contact.fromPos, height: contact.height };
-  return time <= touch.time ? interpolateBallPoints(from, touch, time) : interpolateBallPoints(touch, to, time);
+  const goal = current.phase === 'goal' && current.contacts.findLast(event => event.type === 'goal' && event.toPos && event.height != null);
+  if (goal && time >= goal.time) return settleGoalBall(goal, time);
+  const anchors = current.contacts.map(event => contactAnchor(event, from.height))
+    .filter(anchor => anchor && anchor.time > from.time && anchor.time <= to.time)
+    .sort((left, right) => left.time - right.time);
+  let start = from;
+  for (const anchor of anchors) {
+    if (time <= anchor.time) return interpolateBallPoints(start, anchor, time);
+    start = anchor;
+  }
+  return interpolateBallPoints(start, to, time);
+}
+
+function contactAnchor(event, previousHeight) {
+  const position = ballContactPosition(event);
+  const height = event.height ?? (event.type === 'shot' ? previousHeight : null);
+  return position && height != null ? { time: event.time, position, height } : null;
+}
+
+function ballContactPosition(event) {
+  // A save's fromPos is the keeper's root; toPos is the actual ball/glove contact.
+  if (event.type === 'goal' || event.type === 'save' && event.success) return event.toPos;
+  return ['firstTouch', 'aerialContact', 'shot'].includes(event.type) ? event.fromPos : null;
+}
+
+function settleGoalBall(goal, time) {
+  const age = Math.max(0, time - goal.time), settings = SIM_VIEW_DATA.goalCelebration;
+  const progress = 1 - (1 - Math.min(1, age / settings.ballSettleSeconds)) ** 2;
+  const x = goal.toPos.x + Math.sign(goal.toPos.x) * settings.netDepth * progress;
+  const height = Math.max(0, goal.height - MATCH_SIM_DATA.ball.gravity * age ** 2 / 2);
+  return simulationWorldPoint({ x, y: goal.toPos.y }, height);
 }
 
 function interpolateBallPoints(from, to, time) {

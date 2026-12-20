@@ -26,3 +26,13 @@ Yenilemeler:
 - Kayıt örnekleri `node tests/support/make-saves.cjs` ile üretilir (eski sürümler git geçmişinden alınır).
 
 - V0.28.0: Yalnızca Ayarlar ekranındaki marka adı FootSteps oldu. Maç, sezon, kayıt ve animasyon referansları değişmedi.
+
+- Yatay kariyer iletişim sütunu: yalnızca `screens/home.html` ve `screens/season-start.html` yeniden üretildi. Karar paneli, takım tepkisi ve gelen kutusu aynı iletişim grubuna taşındı; veri, eylemler, maç ve kayıt referansları değişmedi.
+
+- Kompakt kariyer tasarımı: ana sayfa ve sezon başlangıcı ekranlarında maç gününe kalan kariyer günü etiketi eklendi. Yalnızca bu iki HTML referansı yenilendi; motor ve kayıt referansları değişmedi.
+
+- Kompakt kariyer alt ekranları: kadro özet ve kısayolları, taktik plan alanı ve diziliş/yedekler için yalnız sunum grupları eklendi. `screens/squad.html`, `screens/plan.html`, `screens/formation.html` bu bilinçli HTML kapsayıcı değişikliğini yansıtır; oyun durumu ve simülasyon referansları değişmedi.
+
+- Kariyer başlığı: mevcut hafta çubuğu, ayrı panel yerine aynı `.hisarhead` içine taşındı. Ana kariyer ve sezon sonu ekranlarının HTML referansları yalnız bu bilinçli yerleşim değişimini kaydeder; maç ekranı ve kayıt verisi değişmez.
+
+- Ana sayfa sadeleştirmesi: yinelenen menü kısayolları kaldırıldı ve Gündem düğmesi gazetenin üst satırına taşındı. Yalnızca ana sayfa ve sezon başlangıcı HTML referansları değişti.

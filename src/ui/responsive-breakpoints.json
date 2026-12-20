@@ -1,0 +1,33 @@
+{
+  "screen": {
+    "sm": 540,
+    "md": 740,
+    "lg": 1024,
+    "xl": 1280
+  },
+  "media": {
+    "--compact-phone": "(max-width: 360px)",
+    "--pilot-tiny-width": "(max-width: 365px)",
+    "--hud-tiny-width": "(max-width: 370px)",
+    "--pause-narrow-width": "(max-width: 480px)",
+    "--hud-narrow-width": "(max-width: 520px)",
+    "--intro-narrow-width": "(max-width: 550px)",
+    "--pad-compact-width": "(max-width: 640px)",
+    "--pilot-portrait-width": "(max-width: 650px)",
+    "--lab-wide-width": "(min-width: 650px)",
+    "--derby-compact-landscape-width": "(max-width: 680px)",
+    "--derby-compact-width": "(max-width: 740px)",
+    "--hud-compact-width": "(max-width: 760px)",
+    "--pause-short-height": "(max-height: 350px)",
+    "--intro-short-height": "(max-height: 430px)",
+    "--welcome-short-height": "(max-height: 490px)",
+    "--pilot-short-height": "(max-height: 500px)",
+    "--legacy-view-short-height": "(max-height: 520px)",
+    "--match-short-height": "(max-height: 650px)",
+    "--pitch-short-height": "(max-height: 690px)",
+    "--career-short-height": "(max-height: 700px)"
+  },
+  "container": {
+    "--career-header-compact": "(max-width: 690px)"
+  }
+}

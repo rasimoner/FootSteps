@@ -17,6 +17,7 @@ Bu projede her değişiklik Robert C. Martin'in (Uncle Bob) Clean Code ilkelerin
 - Oyun mantığı (`src/core`, `presentation/` hariç) saftır: DOM, tarayıcı API'si, three.js yok. Paylaşılan durum sadece `core/state.js`'te, ayarlayıcılarla değişir; `window`'a oyuna ait bir şey konmaz.
 - Rastgelelik yalnızca seed'li üreteçten (`core/random.js`); `Math.random` kullanılmaz.
 - Motor kariyere yazmaz, olayları söyler; sunum olay günlüğünü okur, simülasyonu ilerletmez.
+- Kariyer maçında Oyuncu ve Menajer aynı fizik, temas, faul, top kazanma ve sunum kurallarını kullanır. Mod farkı sadece eylem kararı/nişan/giriş kontrolüdür. Ortak bir hatanın düzeltmesi iki modda ve rakip takımda test edilir; onaylanmış Oyuncu davranışı referanstır.
 - Kayıt formatı sürümlüdür: alan değişikliği = `SAVE_MIGRATIONS`'a (`core/save.js`) yeni adım + `docs/save-format.md`.
 - Bilinen borçlar `docs/architecture.md` "Kalan borçlar"da; yeni borç eklenirse oraya yazılır.
 
@@ -31,4 +32,6 @@ Bu projede her değişiklik Robert C. Martin'in (Uncle Bob) Clean Code ilkelerin
 - Birleşen dallar silinmez; hangilerinin silinebileceği raporlanır.
 - Sürüm `package.json`'da (`npm version <x.y.z> --no-git-tag-version`) ve README başlığında; oyun kodu değişmiyorsa sürüm artmaz. Her yayına `docs/v<x.y.z>-release.md`.
 - Değişiklikle ilgili belgeler (code-layout, architecture, game-rules, save-format) aynı işte güncellenir.
+- Yeni normal arayüz butonu `data-size="sm|md|lg|xl"` ile `src/ui/button-sizes.css` ölçeğini kullanır; kariyer içi varsayılan SM, giriş/ana ilerleme ve navigasyon MD. Yeni bağımsız piksel yükseklikleri ve font boyutları belirleme. Saha joystick/analog düğmeleri ve dar maç kontrollerinin kendine özel ölçülerini koru.
+- Responsive arayüz mobile-first: küçük ekran temel, genişleme için `@media (--bp-sm)`, `(--bp-md)`, `(--bp-lg)`, `(--bp-xl)`. Tek kaynak `src/ui/responsive-breakpoints.json`; CSS derlemesi takma adları standart sorgulara çevirir. Ekran eşiği ile buton boyutu bağımsızdır. Yön, yükseklik ve panel genişliği ayrı ihtiyaçtır; yeni keyfi piksel eşikleri ekleme. [Responsive tasarım sistemi](docs/responsive-design-system.md).
 - Bir kuraldan sapmak gerekiyorsa gerekçesi yazılır: kodda `// eslint-disable-next-line <kural> -- <gerekçe>`, değilse commit mesajında.

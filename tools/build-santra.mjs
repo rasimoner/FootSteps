@@ -1,4 +1,6 @@
 import { build } from 'vite';
+import postcss from 'postcss';
+import { responsiveBreakpoints } from './styles/responsive-breakpoints.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +15,8 @@ function inlineAsset(file) {
   const type = file.endsWith('.woff') ? 'font/woff' : 'image/webp';
   return 'data:' + type + ';base64,' + readFileSync(resolve(root, folder, file)).toString('base64');
 }
-const css = file => readFileSync(resolve(root, folder, file), 'utf8')
+const css = file => postcss([responsiveBreakpoints()])
+  .process(readFileSync(resolve(root, folder, file), 'utf8'), { from: resolve(root, folder, file) }).css
   .replace(/url\(([a-z]+\.woff)\)/g, (_, name) => 'url(' + inlineAsset(name) + ')');
 const script = (Array.isArray(bundle) ? bundle[0] : bundle).output.find(item => item.isEntry).code;
 const html = readFileSync(resolve(root, derby ? 'derbi.html' : 'santra.html'), 'utf8')

@@ -54,14 +54,6 @@ body.career-theme {
   color: var(--brand-ivory);
 }
 
-.career-theme .shortcutgrid button {
-  background: var(--career-surface-raised) !important;
-  border-color: var(--career-line-strong);
-}
-.career-theme .shortcutgrid button:is(:active,:focus-visible) {
-  background: var(--career-surface-active) !important;
-  border-color: var(--career-accent-light);
-}
 
 .career-theme .bottomnav button { background: transparent; color: var(--career-muted); }
 .career-theme :is(.bottomnav button.active, .sortbar button.on, .filters button.on, .actions button.selected,
@@ -71,7 +63,7 @@ body.career-theme {
   color: var(--career-accent-light);
 }
 .career-theme .actions button.selected { outline-color: var(--career-accent-light); }
-.career-theme :is(.shortcutgrid b, .hisarhead .navback, .transferhero small, .decisiontray .traytoggle small) {
+.career-theme :is(.hisarhead .navback, .transferhero small, .decisiontray .traytoggle small) {
   color: var(--career-accent-light);
 }
 

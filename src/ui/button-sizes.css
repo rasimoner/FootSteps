@@ -1,0 +1,65 @@
+/* Common button scale. Career actions default to SM; navigation and match entry retain MD.
+   Match HUD and gesture controls keep their role-specific geometry. */
+:root {
+  --button-sm-height: 36px;
+  --button-sm-text: 13px;
+  --button-sm-block: 6px;
+  --button-sm-inline: 10px;
+  --button-md-height: 44px;
+  --button-md-text: 14px;
+  --button-md-block: 8px;
+  --button-md-inline: 12px;
+  --button-lg-height: 48px;
+  --button-lg-text: 15px;
+  --button-lg-block: 10px;
+  --button-lg-inline: 16px;
+  --button-xl-height: 56px;
+  --button-xl-text: 16px;
+  --button-xl-block: 12px;
+  --button-xl-inline: 20px;
+  --button-line-height: 1.2;
+
+  /* Screen-space constrained controls are not regular menu buttons. */
+  --button-hud-segment-height: 30px;
+  --button-hud-compact-height: 32px;
+  --button-hud-pause-height: 34px;
+  --button-hud-camera-height: 38px;
+  --button-hud-tool-height: 40px;
+  --button-hud-icon-height: 42px;
+}
+
+button {
+  --button-height: var(--button-md-height);
+  --button-text: var(--button-md-text);
+  --button-block: var(--button-md-block);
+  --button-inline: var(--button-md-inline);
+}
+
+/* Career menus are compact; keep navigation and progression actions full size. */
+button[data-size="sm"],
+:where(.career-theme button:not(.hisarhead button, .bottomnav button,
+  [data-action=completeOfficeDay], [data-choice=match],
+  [data-action=openFormation], [data-action=startMatch])):not([data-size]) {
+  --button-height: var(--button-sm-height);
+  --button-text: var(--button-sm-text);
+  --button-block: var(--button-sm-block);
+  --button-inline: var(--button-sm-inline);
+}
+button[data-size="lg"] {
+  --button-height: var(--button-lg-height);
+  --button-text: var(--button-lg-text);
+  --button-block: var(--button-lg-block);
+  --button-inline: var(--button-lg-inline);
+}
+button[data-size="xl"] {
+  --button-height: var(--button-xl-height);
+  --button-text: var(--button-xl-text);
+  --button-block: var(--button-xl-block);
+  --button-inline: var(--button-xl-inline);
+}
+button[data-size] {
+  min-height: var(--button-height);
+  padding: var(--button-block) var(--button-inline);
+  font-size: var(--button-text);
+  line-height: var(--button-line-height);
+}

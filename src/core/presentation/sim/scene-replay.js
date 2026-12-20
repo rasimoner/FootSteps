@@ -1,6 +1,7 @@
 import { poseRecordedReplayCamera, REPLAY_CAMERA_MODES } from './recorded-replay-camera.js';
 import { STAR_MOVES, createReplay } from '../match3d/newview/replay.js';
 import { simulationWorldPoint } from './scene-frame.js';
+import { chooseKeeperSaveArm, poseKeeperReplayContact } from './keeper-replay-contact.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function createSimulationReplay(runtime, ball, camera) { return new RecordedSimulationReplay(runtime, ball, camera); }
@@ -14,6 +15,8 @@ class RecordedSimulationReplay {
     this.source = { S: runtime.S, players: runtime.players, ball: { p: ball.position } };
     this.roster = ''; this.latest = null; this.playback = null;
     this.lastGoalTime = -Infinity;
+    this.lastSaveTime = -Infinity;
+    this.lastShotTime = -Infinity;
     this.automatic = null; this.lastAutomaticAt = -Infinity; this.lastStarTime = -Infinity;
   }
 
@@ -22,7 +25,7 @@ class RecordedSimulationReplay {
     this.source.players = this.runtime.players.filter(player => !player.offPitch);
     const key = this.source.players.map(player => player.key).join(':');
     if (this.roster !== key) { this.buffer.clear(); this.latest = null; this.automatic = null; this.roster = key; }
-    this.recordGoalCrossing(frame);
+    this.recordObservedContacts(frame);
     this.buffer.record(this.source, this.ball);
     const event = replayContact(frame);
     if (event) {
@@ -36,12 +39,37 @@ class RecordedSimulationReplay {
     }
   }
 
+  recordObservedContacts(frame) {
+    this.recordShotRelease(frame);
+    this.recordSaveCrossing(frame);
+    this.recordGoalCrossing(frame);
+  }
+
+  recordShotRelease(frame) {
+    const shot = frame.contacts.findLast(event => event.type === 'shot' && event.time <= frame.physicsTime);
+    if (!shot?.fromPos || shot.time <= this.lastShotTime) return;
+    this.lastShotTime = shot.time;
+    this.recordBallContact(shot, shot.fromPos, shot.height ?? 0);
+  }
+
+  recordBallContact(event, position, height) {
+    // A real contact can fall between two ordinary rendered samples.
+    const crossing = { ...this.source, S: { t: event.time }, ball: { p: simulationWorldPoint(position, height) } };
+    this.buffer.record(crossing, this.ball, true);
+  }
+
+  recordSaveCrossing(frame) {
+    const save = frame.contacts.findLast(event => event.type === 'save' && event.success && event.time <= frame.physicsTime);
+    if (!save?.toPos || save.height == null || save.time <= this.lastSaveTime) return;
+    this.lastSaveTime = save.time;
+    this.recordBallContact(save, save.toPos, save.height);
+  }
+
   recordGoalCrossing(frame) {
     const goal = frame.contacts.findLast(event => event.type === 'goal' && event.time <= frame.physicsTime);
     if (!goal?.toPos || goal.time <= this.lastGoalTime) return;
     this.lastGoalTime = goal.time;
-    const crossing = { ...this.source, S: { t: goal.time }, ball: { p: simulationWorldPoint(goal.toPos, goal.height ?? 0) } };
-    this.buffer.record(crossing, this.ball, true);
+    this.recordBallContact(goal, goal.toPos, goal.height ?? 0);
   }
 
   canStartGoal(goal) {
@@ -52,7 +80,7 @@ class RecordedSimulationReplay {
 
   goalEvent(goal) {
     const key = this.source.players.find(player => player.id === goal.fromId)?.key ?? `${goal.teamId}:${goal.fromId}`;
-    return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId, direction: Math.sign(goal.toPos?.x) || 1 };
+    return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId, direction: replayEventDirection(goal) };
   }
 
   start(event = this.latest) {
@@ -62,7 +90,19 @@ class RecordedSimulationReplay {
     this.savedCamera = { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov };
     const range = replayRange(this.buffer, event);
     this.playback = { ...event, ...range, time: range.start, view: 'broadcast' };
+    this.selectSaveArm();
     return true;
+  }
+
+  selectSaveArm() {
+    const playback = this.playback;
+    if (!playback.saveContact || playback.saveContact.kind === 'catch') return;
+    const actor = this.source.players.find(player => player.key === playback.key);
+    if (!actor) return;
+    // Select the contacting arm once from the actual recorded contact pose, not once per frame.
+    this.buffer.apply(this.runtime,this.ball,playback.eventTime);
+    playback.saveContact = { ...playback.saveContact, side:chooseKeeperSaveArm(actor,playback.saveContact.point) };
+    this.live.apply(this.runtime,this.ball,0);
   }
 
   startAutomatic(physicsTime, allowed) {
@@ -90,6 +130,7 @@ class RecordedSimulationReplay {
   applyPlayback(aspect) {
     const playback = this.playback;
     this.buffer.apply(this.runtime, this.ball, playback.time);
+    if (playback.saveContact) poseKeeperReplayContact(this.runtime,this.source.players.find(player=>player.key===playback.key),{ playback, ball:this.ball });
     for (const player of this.source.players) player.syncBody?.(player);
     this.applyCamera(aspect);
   }
@@ -128,9 +169,20 @@ class RecordedSimulationReplay {
 function replayContact(frame) {
   const event = frame.contacts.findLast(event => event.time <= frame.physicsTime && replayKind(event));
   if (!event) return null;
-  const direction = frame.players?.find(player => player.teamId === event.teamId)?.direction ?? 1;
   return { type: event.type, kind: replayKind(event), eventTime: event.time, key: `${event.teamId}:${event.fromId}`,
-    fromId: event.fromId, direction: event.type === 'save' ? -direction : direction };
+    fromId: event.fromId, direction: replayEventDirection(event, frame.players),
+    ...(event.type === 'save' && event.toPos && event.height != null ? { saveContact: { point:simulationWorldPoint(event.toPos,event.height),
+      kind:event.kind, reactionAt:event.reactionAt } } : {}) };
+}
+
+function replayEventDirection(event, players = []) {
+  // Saves have no teamId in the engine log; the contact location identifies the defended goal.
+  // A recorded crossing also remains correct if the teams have changed ends since the goal.
+  const recordedEnd = ['goal', 'save'].includes(event.type) && Math.sign(event.toPos?.x);
+  if (recordedEnd) return recordedEnd;
+  const direction = players.find(player => player.id === event.fromId)?.direction
+    ?? players.find(player => player.teamId === event.teamId)?.direction ?? 1;
+  return event.type === 'save' ? -direction : direction;
 }
 
 function automaticReplayContact(frame) {

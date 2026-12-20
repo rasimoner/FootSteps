@@ -49,6 +49,7 @@ let offsideLine;
 let replayPanel, celebration, opening;
 const matchesWithOpening = new WeakSet();
 const playerHalfBreaks = new WeakSet();
+const pausePanels = new WeakMap();
 let openingLoadTime;
 let crowd = [], cameraMode = 'tv';
 const stadiumAudio = createStadiumAudio(surface.querySelector('[data-scene-audio]'));
@@ -61,7 +62,8 @@ const pad = createCareerPad(surface, () => {
 const pauseMenu = createScenePause(surface, {
   enabled: () => sceneActive() && !opening?.active && !replayPanel?.active,
   clear: pad.clear,
-  replay: () => replayPanel?.start(M.pause || M.finished),
+  replay: () => replayPanel?.start(M.pause || M.finished, true),
+  panel: openPausePanel,
 });
 let sceneWasSkipped = false;
 let cameraAnimation = null;
@@ -73,13 +75,30 @@ function mount() {
   if (!host && !fullscreen) { sceneWasSkipped = true; return; }
   if (!fullscreen) host.replaceChildren(surface);
   if (!stage) { loadCareerStage(); return; }
-  if (!restorePlayerAfterHalf(host)) paintCurrentFrame();
+  if (!restorePlayerFullscreen(host)) paintCurrentFrame();
 }
 
-function restorePlayerAfterHalf(host) {
-  if (!host || !playerHalfBreaks.delete(M) || !careerControl(M).manual || M.finished || M.requiredSubstitution) return false;
+function restorePlayerFullscreen(host) {
+  if (!host) return false;
+  const afterHalf = playerHalfBreaks.delete(M), previousFullscreen = pausePanels.get(M);
+  pausePanels.delete(M);
+  if (!(previousFullscreen || (afterHalf && careerControl(M).manual)) || M.finished || M.requiredSubstitution) return false;
   setFullscreen(true);
   return true;
+}
+
+function openPausePanel(tab) {
+  const wasFullscreen = fullscreen;
+  if (fullscreen) setFullscreen(false, { keepPlayer: true });
+  pausePanels.set(M, wasFullscreen);
+  M.activeTab = tab;
+  changed();
+}
+
+function returnFromPausePanel() {
+  if (!M || !pausePanels.has(M)) return;
+  M.activeTab = 'pitch';
+  changed();
 }
 
 function loadCareerStage() {
@@ -118,7 +137,7 @@ function startSceneMatch() {
   celebration = createGoalCelebration();
   replayPanel = createSimulationReplayPanel(stage, surface, {
     opened: clearSceneForReplay,
-    closed: () => { resetLiveFrame(); paintCurrentFrame(); },
+    closed: returnToMenu => { resetLiveFrame(); paintCurrentFrame(); if (returnToMenu) pauseMenu.reopen(); },
     name: id => M.simulationNames[id] ?? '',
   });
   lastPaint = null;
@@ -416,6 +435,6 @@ function pauseFromMatchControls() {
   return true;
 }
 
-presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
+presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, returnFromPausePanel, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
   get celebrating() { return Boolean(opening?.active || surface.dataset.simGoalCelebration || surface.dataset.simCrowdCutaway); } };
 mount();

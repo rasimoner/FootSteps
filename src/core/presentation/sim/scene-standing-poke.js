@@ -8,7 +8,7 @@ export function poseStandingPokeFeet(runtime, actor, { sample, frame }) {
   const elapsed = frame.physicsTime - actor.act.t0;
   if (elapsed < settings.plantStart) return;
   plantSupportBoot(runtime, actor, elapsed);
-  const hit = frame.contacts.findLast(event => event.type === 'tackle' && event.manualStanding && event.fromId === sample.id
+  const hit = frame.contacts.findLast(event => event.type === 'tackle' && event.kind === 'standing' && event.fromId === sample.id
     && event.contact === 'ball' && event.time <= frame.physicsTime);
   if (hit) alignContactBoot(runtime, actor, { hit, time: frame.physicsTime });
 }

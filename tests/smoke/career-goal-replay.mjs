@@ -21,6 +21,35 @@ async function openMatch(context) {
   return page;
 }
 
+async function checkCameraPlacement(page) {
+  // Hold the recorded frame just as a user holds the timeline during inspection.
+  const track=page.locator('.sim-replay-track');
+  const start=await track.boundingBox();
+  await page.mouse.move(start.x+start.width*.1,start.y+start.height/2);
+  await page.mouse.down();
+  await page.waitForFunction(()=>Number(document.querySelector('.sim-replay-track').value)===10);
+  for (const viewport of [{width:844,height:390},{width:568,height:320},{width:390,height:844}]) {
+    await page.setViewportSize(viewport);
+    assert.ok(await track.isVisible(),'replay remains open during layout inspection');
+    const layout = await page.locator('[data-sim-scene]').evaluate(scene => {
+      const box = selector => {
+        const {left, right, top, bottom} = scene.querySelector(selector).getBoundingClientRect();
+        return {left, right, top, bottom};
+      };
+      return {scene:box('canvas.career3d-scene'), angles:box('.sim-replay-angles'),
+        score:box('.sim-scene-score'), title:box('.sim-replay-heading b'), skip:box('[data-replay-skip]')};
+    });
+    const {scene, angles, score, title, skip} = layout;
+    const overlaps = (a,b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    assert.ok(angles.top-scene.top <= (viewport.width<=520 ? 56 : 16),'camera choices stay at the top');
+    assert.ok(angles.left >= scene.left && angles.right <= scene.right,'camera choices fit the scene');
+    for (const control of [score,title,skip]) assert.ok(!overlaps(angles,control),'camera choices do not cover replay controls');
+    if (process.env.REPLAY_LAYOUT_SHOT) await page.screenshot({path:`${process.env.REPLAY_LAYOUT_SHOT}-${viewport.width}.png`});
+  }
+  await page.setViewportSize({width:844,height:390});
+  await page.mouse.up();
+}
+
 async function scrubReplay(page) {
   const slider = page.getByRole('slider', { name:'Tekrarı ileri geri sar' });
   const rect = await slider.boundingBox();
@@ -63,7 +92,7 @@ async function assertReplay(page, skipCelebration) {
   assert.equal(await root.getAttribute('data-sim-crowd-cutaway'), '');
   assert.equal(await root.getAttribute('data-sim-replaying'), 'true');
   await page.waitForFunction(() => Number(document.querySelector('.sim-replay-track').value) > 5);
-  if (skipCelebration) await scrubReplay(page);
+  if (skipCelebration) { await checkCameraPlacement(page); await scrubReplay(page); }
   assert.equal(Number(await root.getAttribute('data-sim-tick')), tick);
   assert.equal(await root.locator('[data-scene-score]').textContent(), score);
   assert.equal(await root.locator('[data-scene-clock]').textContent(), clock);
@@ -74,6 +103,42 @@ async function assertReplay(page, skipCelebration) {
   assert.equal(await root.getAttribute('data-sim-crowd-cutaway'), '');
 }
 
+async function replayMatchSnapshot(root) {
+  return {tick:await root.getAttribute('data-sim-tick'),clock:await root.locator('[data-scene-clock]').textContent(),
+    score:await root.locator('[data-scene-score]').textContent()};
+}
+
+async function reviewFromPauseMenu(page) {
+  const root=page.locator('[data-sim-scene]');
+  const menu=root.locator('[data-scene-pause-menu]');
+  await root.locator('[data-scene-pause]').tap();
+  await menu.waitFor();
+  const before=await replayMatchSnapshot(root);
+  await menu.locator('[data-pause-replay]').tap();
+  const slider=page.getByRole('slider',{name:'Tekrarı ileri geri sar'});
+  await slider.waitFor();
+  await slider.press('End');
+  await page.waitForFunction(()=>Number(document.querySelector('.sim-replay-track').value)===100);
+  await page.waitForTimeout(400);
+  assert.ok(await slider.isVisible(),'manual review stays open at its final frame');
+  await rewindReview(page,slider);
+  await page.getByRole('button',{name:'Geri',exact:true}).tap();
+  await menu.waitFor();
+  assert.deepEqual(await replayMatchSnapshot(root),before);
+  assert.equal(await root.locator('[data-scene-pause]').textContent(),'Devam et');
+}
+
+async function rewindReview(page,slider) {
+  await slider.press('Home');
+  await page.waitForFunction(()=>Number(document.querySelector('.sim-replay-track').value)<90);
+  await page.waitForFunction(()=>Number(document.querySelector('.sim-replay-track').value)>5);
+  await slider.press('End');
+  await page.waitForFunction(()=>Number(document.querySelector('.sim-replay-track').value)===100);
+  await page.getByRole('button',{name:'Kale Arkası',exact:true}).tap();
+  assert.equal(await slider.inputValue(),'100');
+  assert.ok(await slider.isVisible(),'rewatching and changing cameras at the end work');
+}
+
 async function replayScenario(skipCelebration) {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
     storageState: { cookies: [], origins: [{ origin: new URL(server.url).origin, localStorage: [{ name: 'msv4', value: fixture }] }] } });
@@ -81,6 +146,7 @@ async function replayScenario(skipCelebration) {
     const page = await openMatch(context);
     if (skipCelebration) await page.getByRole('button', { name: 'Gol ve tribün sevincini atla' }).tap({ timeout: 45000 });
     await assertReplay(page, skipCelebration);
+    if(skipCelebration) await reviewFromPauseMenu(page);
     console.log(`ok: ${skipCelebration ? 'separate touch skip buttons' : 'automatic replay and natural return'}`);
   } finally {
     await context.close();

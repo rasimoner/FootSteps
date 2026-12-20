@@ -4,6 +4,7 @@ import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { plantSimulationFeet } from './scene-footwork.js';
 import { poseFreeKickApproach, poseFreeKickFeet } from './scene-free-kick-feet.js';
 import { poseStandingPokeFeet } from './scene-standing-poke.js';
+import { observedOpenPlayStrike, poseOpenPlayStrike } from './scene-strike.js';
 
 export function poseSimulationContactFoot(runtime, actor, context) {
   const contact = freeKickStrike(actor, context);
@@ -11,10 +12,16 @@ export function poseSimulationContactFoot(runtime, actor, context) {
   plantSimulationFeet(runtime, actor, context.seconds);
   if (actor.keeper) return;
   poseFreeKickApproach(runtime, actor, context);
+  const strike = openPlayStrikeContact(actor, context);
+  if (strike) return poseOpenPlayStrike(runtime, actor, { contact: strike, time: context.frame.physicsTime });
   if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, context);
   actor.scenePokePlant = null;
   if (actor.motion?.name === 'tackle') return poseSlideContact(runtime, actor, context);
   if (!actor.motion) return poseGroundContact(runtime, actor, context);
+}
+
+function openPlayStrikeContact(actor, { sample, frame }) {
+  return ['shot', 'pass'].includes(actor.act?.name) ? observedOpenPlayStrike(sample, frame) : null;
 }
 
 function freeKickStrike(actor, { sample, frame }) {

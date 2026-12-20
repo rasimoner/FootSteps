@@ -7,19 +7,21 @@ import { acquireSimulationBall } from './ball-possession.js';
 import { recordSimulationFoul } from './refereeing.js';
 import { endSimulationCarry } from './dribbling.js';
 import { simulationDurationTicks } from './duel-state.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function resolveSimulationTackle(simulation, attempt) {
   if (simulation.ball.heldBy != null) return null;
   const players = simulationRuntime(simulation).byId;
   const defender = players.get(attempt.defenderId), victim = players.get(attempt.victimId);
-  const contact = simulationTackleContact({ ...attempt, ball: simulation.ball, victim });
+  const modern = usesCareerGameplayRules(simulation);
+  const contact = simulationTackleContact({ ...attempt, slidingLegContact: modern && attempt.kind === 'sliding', ball: simulation.ball, victim });
   const secondContact = hitsPlayerAfterBall(contact);
   const reckless = secondContact && isRecklessSpeed(attempt);
   const result = tackleResult(simulation.ball, defender, { kind: attempt.kind, contact });
   logTackle(simulation, attempt, { contact, victim, secondContact, reckless, result });
   recordTackleStatistics(simulation, defender, result);
   simulation.defending.lastContact = { ...contact, time: simulation.time, defenderId: defender.id, victimId: victim.id };
-  if (attempt.interactive && result === 'loose') {
+  if ((modern || attempt.interactive) && result === 'loose') {
     simulation.defending.lastContact.recoverTick = simulation.tick + victim.limits.reactionTicks;
   }
   finishTackleRecovery(simulation, defender, attempt.kind);
@@ -39,7 +41,7 @@ function logTackle(simulation, attempt, { contact, victim, secondContact, reckle
     fromPos: { ...attempt.from }, toPos: { ...contact.position }, kind: attempt.kind, result, contact: contact.contact,
     ...(attempt.kind === 'standing' && attempt.interactive ? { manualStanding: true } : {}),
     ...(attempt.kind === 'sliding' ? { victimHeading: victim.heading } : {}),
-    ...(attempt.derby ? { followThroughContact: secondContact } : {}),
+    ...(attempt.modern ? { followThroughContact: secondContact } : {}),
     bodyContact: reckless, speed: attempt.speed, success: contact.contact === 'ball',
     ballPosition: { ...simulation.ball.position }, victimPosition: { ...victim.position }, victimSpeed: attempt.victimSpeed,
     preparationSeconds: attempt.preparationSeconds, distance: attempt.distance });

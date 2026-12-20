@@ -7,13 +7,12 @@ import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { finishManualShot, manualPassFactor, careerGroundPassSpeed } from './manual-strike.js';
+import { finishManualShot, manualPassFactor } from './manual-strike.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
 import { prepareCareerCloseMark } from './career-close-mark.js';
-import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
-import { prepareManualShoulder, runningAtChallengeSpeed } from './manual-shoulder.js';
+import { prepareOwnedBallShoulder, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
@@ -63,13 +62,8 @@ function finishManualPass(simulation, owner, control) {
   const option = evaluateSimulationPass(simulation, { toId: receiver.id, target, cross, lofted: cross || request?.kind === 'loft' });
   if (cross) option.cross = true;
   if (request) option.powerFactor = manualPassFactor(request);
-  if (control.career) tuneCareerPass(option, simulation.ball.position, request);
+  option.charge = request?.power;
   releaseSimulationPass(simulation, owner, option);
-}
-
-function tuneCareerPass(option, position, request) {
-  if (option.lofted) option.landingSpeedFactor = SANTRA_DATA.careerLoftLandingSpeedFactor;
-  else option.speedLimit = careerGroundPassSpeed(pointDistance(position, option.target), request);
 }
 
 function startManualSkill(simulation, owner, request) {
@@ -90,7 +84,6 @@ export function finishManualAction(simulation, owner, control) {
 
 function finishManualCarry(simulation, owner, control) {
   const skill = !!simulation.ball.carry?.skill;
-  if (!skill && keepTackleFirstTouchClose(simulation, owner, control)) return;
   kickSimulationDribble(simulation, owner, skill);
   // A standing touch estimates travel at walking speed. Recheck contact as the carrier accelerates.
   const ball = simulation.ball;
@@ -133,7 +126,7 @@ function defendBall(simulation, player, request) {
   }
   if (request.action === 'press' || request.action === 'track') return trackBall(simulation, player, request);
   if (usesManualShoulder(player,request)) {
-    prepareManualShoulder(simulation, player, request.victim);
+    prepareOwnedBallShoulder(simulation, player, request.victim);
     return false;
   }
   if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);

@@ -8,7 +8,7 @@ export function prepareSimulationShoulders(simulation) {
   const runtime = simulationRuntime(simulation);
   runtime.shoulders ??= [];
   runtime.shoulders.length = 0;
-  runtime.manualShoulder = null;
+  runtime.ownedBallShoulder = null;
   for (const player of runtime.players) player.shoulderSpeedRatio = 1;
   if (simulation.ball.ownerId != null) return;
   const near = runtime.players.filter(player => simulationPlayerAvailable(player) && pointSquaredDistance(player.position, simulation.ball.position) < MATCH_SIM_DATA.duels.shoulderBallDistance ** 2);

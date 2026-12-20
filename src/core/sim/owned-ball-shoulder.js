@@ -1,4 +1,3 @@
-import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
@@ -7,19 +6,20 @@ import { shoulderForce } from './shoulder-duels.js';
 import { acquireSimulationBall } from './ball-possession.js';
 import { emitSimulationEvent } from './ball-events.js';
 
-const settings = SANTRA_DATA.careerShoulder;
+const settings = MATCH_SIM_DATA.duels.ownedBallShoulder;
 
 export function runningAtChallengeSpeed(player) {
   return speed(player) >= settings.runningSpeed;
 }
 
-export function prepareManualShoulder(simulation, defender, carrier) {
-  if (!canShoulder(simulation, defender, carrier) || !runningSideBySide(defender, carrier)) return;
+export function prepareOwnedBallShoulder(simulation, defender, carrier) {
+  if (!runningAtChallengeSpeed(defender) || !canShoulder(simulation, defender, carrier) || !runningSideBySide(defender, carrier)) return false;
   const gain = shoulderForce(defender) - shoulderForce(carrier);
   const slowed = gain >= 0 ? carrier : defender;
   slowed.shoulderSpeedRatio = MATCH_SIM_DATA.duels.shoulderSpeedRatio;
   defender.shoulderAfterTick = carrier.shoulderAfterTick = simulation.tick + simulationDurationTicks(MATCH_SIM_DATA.duels.shoulderCooldownSeconds);
-  simulationRuntime(simulation).manualShoulder = { defender, carrier, slowed, gain };
+  simulationRuntime(simulation).ownedBallShoulder = { defender, carrier, slowed, gain };
+  return true;
 }
 
 function canShoulder(simulation, defender, carrier) {
@@ -38,14 +38,14 @@ function runningSideBySide(defender, carrier) {
   return alignment >= settings.minimumAlignment && Math.abs(dot(gap,direction)) <= settings.maximumForeAft && sideways >= settings.minimumSideGap;
 }
 
-export function finishManualShoulder(simulation) {
-  const runtime = simulationRuntime(simulation), contact = runtime.manualShoulder;
+export function finishOwnedBallShoulder(simulation) {
+  const runtime = simulationRuntime(simulation), contact = runtime.ownedBallShoulder;
   if (!contact) return;
-  runtime.manualShoulder = null;
+  runtime.ownedBallShoulder = null;
   const { defender, carrier, slowed, gain } = contact;
   const won = gain >= settings.forceMargin && ballWithinReach(simulation.ball, defender, carrier);
   if (won) acquireSimulationBall(simulation, defender);
-  emitSimulationEvent(simulation, { type: 'duel', kind: 'shoulder', manual: true, fromId: defender.id, toId: carrier.id,
+  emitSimulationEvent(simulation, { type: 'duel', kind: 'shoulder', fromId: defender.id, toId: carrier.id,
     fromPos: { ...defender.position }, toPos: { ...carrier.position }, slowedId: slowed.id, success: won });
   for (const player of [defender, carrier]) simulation.statistics.teams[player.teamId].duels++;
 }

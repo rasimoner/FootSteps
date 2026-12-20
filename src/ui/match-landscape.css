@@ -1,0 +1,137 @@
+/* The career match workspace must not inherit the portrait shell's 520px cap.
+   Full-screen 3D and centred glass dialogs keep their own geometry. */
+.statteamnames b:last-child { grid-column: 3; }
+.in-match #app.match-mode,
+.in-match :is(.decisionoverlay, .playerorderoverlay) { width: 100%; max-width: none; margin: 0; }
+
+@media (--bp-sm) {
+  .in-match #app.match-mode {
+    --match-safe-left: max(var(--space-md), env(safe-area-inset-left, 0px));
+    --match-safe-right: max(var(--space-md), env(safe-area-inset-right, 0px));
+  }
+
+  .in-match .matchscore {
+    min-height: calc(48px + env(safe-area-inset-top, 0px));
+    padding: calc(var(--space-xs) + env(safe-area-inset-top, 0px)) var(--match-safe-right) var(--space-xs) var(--match-safe-left);
+  }
+  .in-match .matchtabs {
+    height: var(--button-hud-camera-height);
+    padding-inline: var(--match-safe-left) var(--match-safe-right);
+  }
+  .in-match .matchtabs button {
+    padding-block: var(--space-xs);
+  }
+  .in-match .matchbody {
+    padding: var(--space-xs) var(--match-safe-right) var(--space-sm) var(--match-safe-left);
+  }
+  .in-match .v72 .matchcontrols {
+    align-items: stretch;
+    padding: var(--space-xs) var(--match-safe-right) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px)) var(--match-safe-left);
+  }
+  .in-match .v72 .matchcontrols > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--button-md-block) var(--button-sm-inline);
+    font-size: var(--button-sm-text);
+    line-height: var(--button-line-height);
+  }
+  .in-match .v72 .matchcontrols :is(.speed-options, .field-view-options) button {
+    font-size: var(--button-sm-text);
+    white-space: nowrap;
+  }
+
+  /* Keep the pitch as the primary surface. Commentary and fitness can still
+     be reached by scrolling the match body, not by squeezing the pitch. */
+  .in-match .field-active .matchbody {
+    display: flex;
+    padding: var(--space-xs) var(--match-safe-right) var(--space-xs) var(--match-safe-left);
+  }
+  .in-match .field-active #match-panel {
+    flex: 0 0 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+  .in-match .field-active #match-panel :is(.career3d, .livepitch):not(.sim-scene-full) {
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+  .in-match .field-active .sim-scene:not(.sim-scene-full) .sim-scene-score {
+    flex: none;
+    white-space: nowrap;
+  }
+  .in-match .field-active .sim-scene:not(.sim-scene-full) .sim-scene-direction {
+    top: calc(var(--button-hud-tool-height) + var(--space-md));
+    left: auto;
+    right: var(--space-sm);
+    transform: none;
+  }
+
+  .in-match :is(.decisionoverlay, .playerorderoverlay) {
+    padding: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--match-safe-right) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)) var(--match-safe-left);
+  }
+  .in-match .decisiontop {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    padding-block: var(--space-xs);
+    text-align: center;
+  }
+  .in-match .decisiontop span { white-space: normal; }
+  .in-match .decisionoverlay .decision.actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .in-match .decisionoverlay .decision.actions :is(h2,h3,p, [data-action=resumeLive]) { grid-column: 1 / -1; }
+  .in-match .decisionoverlay .decision.actions button { margin: 0; min-width: 0; }
+  .in-match .playerorderoverlay:has(.subplayers) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    align-items: start;
+    gap: var(--space-sm);
+  }
+  .in-match .playerorderoverlay:has(.subplayers) > :not(.card:has(.subplayers)) { grid-column: 1 / -1; }
+  .in-match .playerorderoverlay:has(.subplayers) > .card { margin: 0; }
+  .in-match .playerorderoverlay:not(:has(.subplayers)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: var(--space-sm);
+  }
+  .in-match .playerorderoverlay:not(:has(.subplayers)) > .playerorderhead { grid-column: 1 / -1; }
+}
+
+@media (--bp-md) {
+  .in-match .v72 .matchcontrols {
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+  }
+  .in-match #app.match-mode .v72 .match-playback-options {
+    flex: 0 1 clamp(220px, 33vw, 300px);
+    min-width: 0;
+  }
+  .in-match .v72 .matchcontrols > [data-action=openDecisionSheet] { flex-grow: 1.35; }
+  .in-match .matchscreen:not(.field-active) .matchbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-sm);
+  }
+  .in-match .matchscreen:not(.field-active) #match-panel {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    min-width: 0;
+  }
+  .in-match .matchscreen:not(.field-active) .matchbody > :not(#match-panel) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .in-match .matchscreen:not(.field-active) .matchbody .commentarybox { margin: 0 !important; }
+}
+
+@media (--bp-sm) and (--bp-below-md) {
+  /* The outer match header already displays the score. Keep the actual scene
+     controls accessible in a narrow landscape viewport without two scoreboards competing. */
+  .in-match .field-active .sim-scene:not(.sim-scene-full) .sim-scene-score { display: none; }
+  .in-match .field-active .sim-scene:not(.sim-scene-full) .sim-scene-tools { justify-content: flex-end; }
+}
