@@ -1,10 +1,11 @@
-# FootSteps V0.28.0
+# FootSteps V0.29.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
 
+- [0.29.0](docs/v0.29.0-release.md): Cam arayüz, ortak responsive tasarım, maç merkezi ve Oyuncu/Menajer ortak oynanış iyileştirmeleri.
 - [0.28.0](docs/v0.28.0-release.md): FootSteps adıyla başlayan geliştirme serisinin ilk sürümü. İlk resmî sürüm için **1.0.0** ayrılmıştır.
 
 ## Yeniden adlandırma öncesi sürümler
