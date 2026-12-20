@@ -24,7 +24,7 @@ import { packSimulationHistory, restoreSimulationHistory } from './match/history
 import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 10;
+export const SAVE_SCHEMA = 11;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -149,7 +149,26 @@ export const SAVE_MIGRATIONS = [
       state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
     },
   },
+  {
+    from: 10, to: 11,
+    about: 'V2 attacking approach is carried into ongoing career checkpoints; temporary coach response is optional',
+    run(state) {
+      const stored = state.activeMatchV71;
+      if (!stored?.experimental) return;
+      const active = unpackMatchSnapshot(stored);
+      if (!restoreCareerApproach(active.simulationCheckpoint, active.approach)) return;
+      state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
+    },
+  },
 ];
+
+function restoreCareerApproach(checkpoint, approach) {
+  const team = checkpoint?.state?.teams?.find(candidate => candidate.id === 'user');
+  if (!team || team.tactics.approach !== undefined) return false;
+  team.tactics.approach = MATCH_TACTICS.approach.includes(approach) ? approach : 'Dengeli';
+  if (team.tactics.approach !== 'Dengeli' && checkpoint.runtime) checkpoint.runtime.ownerPassScan = null;
+  return true;
+}
 
 /* Bring a save (or a new career) up to the current format. Changes and returns the same object. */
 export function migrateSave(state) {

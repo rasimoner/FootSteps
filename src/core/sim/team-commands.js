@@ -1,3 +1,4 @@
+import { applyCoachResponse } from './coach-response.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimulationTactics } from './tactic-settings.js';
 import { emitSimulationEvent } from './ball-events.js';
@@ -33,12 +34,20 @@ export function commandSimulationInstruction(simulation, command) {
   const player = team?.players.find(candidate => candidate.id === command.playerId && !candidate.sentOff);
   const instruction = MATCH_SIM_DATA.instructions[command.key];
   if (!player || !instruction) throw new TypeError('Unknown instruction or player.');
+  if ((player.instruction ?? 'balanced') !== command.key) {
+    player.nextDecisionTick = simulation.tick;
+    invalidateSimulationPlanning(team);
+    invalidateSimulationRuntime(simulation);
+  }
   player.instruction = command.key;
   emitSimulationEvent(simulation, { type: 'instruction', tick: simulation.tick, teamId: team.id, fromId: player.id,
     key: command.key, effective: instruction.effective, success: true });
 }
 
 export function commandSimulationMotivation(simulation, command) {
-  if (!simulation.teams.some(team => team.id === command.teamId)) throw new TypeError('Unknown motivation team.');
-  emitSimulationEvent(simulation, { type: 'motivation', tick: simulation.tick, teamId: command.teamId, kind: command.kind, effective: false, success: true });
+  const team = simulation.teams.find(candidate => candidate.id === command.teamId);
+  if (!team) throw new TypeError('Unknown motivation team.');
+  const effective = applyCoachResponse(simulation, team, command.changes);
+  if (effective) invalidateSimulationRuntime(simulation);
+  emitSimulationEvent(simulation, { type: 'motivation', tick: simulation.tick, teamId: command.teamId, kind: command.kind, effective, success: true });
 }

@@ -6,7 +6,8 @@ import { runHooks } from '../hooks.js';
 import { ensureLiveState, livePresentationPending, matchSecond, resetLiveFrame } from './live-match.js';
 import { opponentLineup } from '../league/opponents-v731.js';
 import { currentPitchState, enqueuePitchEvent, eventPoint, nearestMarker } from './pitch-v73.js';
-import { attackDirection, isKeeper, playerAtMarker, startPitchRestart } from './pitch-v731.js';
+import { attackDirection, startPitchRestart } from './pitch-v731.js';
+import { isKeeper, playerAtMarker } from '../match/match-roster.js';
 import { save } from '../save.js';
 import { userOpponent, userSquad } from './user-team.js';
 import { restoreSimulation } from '../sim/simulation-checkpoint.js';
@@ -232,9 +233,16 @@ export function matchSummary(match = M) {
     userGoals: side === 0 ? match.hg : match.ag, opponentGoals: side === 0 ? match.ag : match.hg
   };
 }
+const CAREER_ORDER_ALIASES = {
+  'Ceza sahasında kal': 'box',
+  'Merkeze yaklaş ve oyunu kur': 'creator',
+  'Daha ileri çık': 'step',
+  'Pozisyonunu kor': 'stay',
+};
 export function orderKey(p) {
   if (M.orderKeys[p.id]) return M.orderKeys[p.id];
   const label = M.playerOrders[p.id] || S.instructions[p.id] || "Dengeli";
+  if (M.experimental && Object.hasOwn(CAREER_ORDER_ALIASES, label)) return CAREER_ORDER_ALIASES[label];
   return matchOrderOptions(p, M.matchRoles[p.id] || p.pos.split("/")[0]).find(x => x.label === label)?.key || "balanced";
 }
 export function tacticalEffects() {
@@ -289,6 +297,14 @@ export function matchPossession() {
 export function beginMatchOverlay() { if (M && !M.finished) { if(livePresentationPending())presentation.live3d.setTerminalPaused(true);else{M.pause = true; M.reason ||= 'manual';} resetLiveFrame(); save(); } }
 export function matchOrderOptions(p,role){
  const items={balanced:["Dengeli","Mevcut rolünü koru."],runBehind:["Savunma arkasına koş","Hızına göre boşluğa koş; yorgunluk artar."],holdUp:["Topu sakla","Fiziğinle pas bağlantısını koru."],box:["Ceza sahasında kal","Bitiriş pozisyonlarını daha sık ara."],shoot:["Daha fazla şut","Şut tercihini artır."],press:["Presi artır","Top kazanma isteği ve yorgunluk artar."],creator:["Merkeze yaklaş","Pas bağlantılarını güçlendir."],riskPass:["Daha riskli pas","Fırsat kalitesini artır; pas kaybı riski yükselir."],free:["Serbest rol","Hatlar arasında boşluk ara."],wide:["Geniş oyna","Kanatta bire bir ara."],inside:["İçe kat et","Bitiriş bölgesine yaklaş."],overlap:["Bindirme yap","Hücuma destek ver; arkanda alan bırakabilirsin."],stay:["Geride kal","Savunma güvenliğini koru."],step:["Öne çık","Rakibi erken karşıla."],shortGK:["Kısa kullan","Pasla çıkışı artır."],longGK:["Uzun kullan","Hızlı hücuma çık; pas isabeti azalabilir."],sweeper:["Süpürücü kaleci","Öndeki savunmanın arkasını kapat."]};
- const keys=role==='GK'?['shortGK','longGK','sweeper']:role==='ST'?['runBehind','holdUp','shoot','press']:role==='CAM'?['creator','riskPass','free','shoot']:role==='CM'?['creator','riskPass','stay','press']:['LW','RW'].includes(role)?['wide','inside','runBehind','press']:['LB','RB'].includes(role)?['overlap','stay','press']:['stay','step','press'];
+ const keys=matchInstructionKeys(role);
  return ['balanced',...keys].map(key=>({key,label:items[key][0],desc:items[key][1]}));
+}
+
+function matchInstructionKeys(role) {
+ const wing=['wide','inside','runBehind','press'], fullback=['overlap','stay','press'];
+ const keys={GK:['shortGK','longGK','sweeper'],ST:['runBehind','holdUp','shoot','press'],CAM:['creator','riskPass','free','shoot'],CM:['creator','riskPass','stay','press'],LW:wing,RW:wing,LB:fullback,RB:fullback}[role]||['stay','step','press'];
+ if(M?.experimental&&role==='ST')keys.push('box');
+ if(M?.experimental&&['CM','CAM'].includes(role))keys.push('step');
+ return keys;
 }

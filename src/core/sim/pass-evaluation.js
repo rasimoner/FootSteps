@@ -5,6 +5,8 @@ import { simulationBallTravelSeconds } from './ball-physics.js';
 import { simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
 import { simulationPlayerArrival, simulationOpponentArrival } from './player-arrival.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { instructedPassBonus } from './individual-tactics.js';
+import { tacticalPassBonus } from './tactical-approach.js';
 import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
 
 const { min, max, abs, hypot } = Math;
@@ -101,7 +103,7 @@ function scoreSimulationPass({ passer, team }, option) {
   option.visible = option.distance <= visionRange;
   const distanceCost = abs(option.distance - style.preferredDistance) * style.distanceWeight;
   const safety = clampSimValue(option.minimumMargin, -settings.chaseHorizonSeconds, settings.chaseHorizonSeconds) * settings.safetyWeight;
-  return progress * style.progressWeight + option.space * style.spaceWeight + safety - distanceCost - (option.lofted ? settings.lobPenalty : 0);
+  return instructedPassBonus(passer, progress) + tacticalPassBonus(team, option.target, progress) + progress * style.progressWeight + option.space * style.spaceWeight + safety - distanceCost - (option.lofted ? settings.lobPenalty : 0);
 }
 
 export function evaluateSimulationPassOptions(simulation) {

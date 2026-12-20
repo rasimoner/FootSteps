@@ -47,14 +47,14 @@ test('pause freezes every step, and resume is an explicit logged command', () =>
   assert.ok(simulation.events.some(event => event.type === 'pause'));
 });
 
-test('individual instructions name their player and unsupported behaviour is explicitly logged as inactive', () => {
+test('individual instructions name their player and implemented behaviour is explicitly logged as effective', () => {
   const { api, simulation } = labFixture();
   const player = simulation.teams[0].players.at(-1);
   api.commandSimulationInstruction(simulation, { teamId: 'home', playerId: player.id, key: 'shoot' });
   assert.equal(player.instruction, 'shoot');
   assert.equal(simulation.events.at(-1).effective, true);
   api.commandSimulationInstruction(simulation, { teamId: 'home', playerId: player.id, key: 'overlap' });
-  assert.equal(simulation.events.at(-1).effective, false);
+  assert.equal(simulation.events.at(-1).effective, true);
 });
 
 test('contact injuries withdraw the victim and stop play; a replacement restores only that missing slot', () => {

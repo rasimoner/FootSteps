@@ -25,12 +25,14 @@ import { PLAYER_TYPES, TRAINING_CAP, TRAINING_FOCUS, WONDER_TYPES, assignPlayerP
 import { ensureOpponentSquads, evolveOpponentSquads, opponentLineup, opponentPlayer } from '../../core/league/opponents-v731.js';
 import { captainName, ensureSeasonState, nextPlayerId, seasonEndCheck, seasonRecordMatch, youngestTalentName } from '../../core/season/season.js';
 import { basePitchPosition, currentPitchState, emitPitchKickoff, paintLivePitch, resetPitchHalf } from '../../core/engine/pitch-v73.js';
-import { openOpponentPlayer, resolveUnfillableSubstitution, skillMoves } from '../../core/engine/pitch-v731.js';
+import { openOpponentPlayer, resolveUnfillableSubstitution } from '../../core/engine/pitch-v731.js';
+import { skillMoves } from '../../core/players/match-player-skills.js';
 import { starFlashCard } from './star-transfer.js';
 import { allTeams, applyTableGame, currentFixture, currentOpponent, ensureLeague, makeSchedule, recordForm, simulateRoundOthers } from '../../core/league/league.js';
 import { crest, fanPhoto, managedClubName, resolveClubIdentity } from '../../core/clubs/clubs.js';
-import { positionPenalty, setUserOwner } from '../../core/engine/match-minute.js';
-import { closeMatchOverlay, matchDetailsUI, matchFitnessUI, matchStatsUI, shoutLive, tacticsControls } from './match-panel.js';
+import { setUserOwner } from '../../core/engine/match-minute.js';
+import { positionPenalty } from '../../core/match/lineup-geometry.js';
+import { closeMatchOverlay, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, tacticsControls } from './match-panel.js';
 import { movesNow } from '../../core/players/moves.js';
 import { pushInbox } from '../../core/inbox.js';
 import { seasonEndUI } from './season-end.js';
@@ -656,8 +658,37 @@ export function managerDecisionCard(){const due=S.scheduled.find(x=>!x.done&&M.m
 export function matchDecision(){if(M.reason=="half")return `<div class="card decision actions"><small>SOYUNMA ODASI</small><h2>Devre Arası Konuşması</h2><button data-action="teamTalk" data-tone="belief">Bu maçı kazanabiliriz, kendinize güvenin.</button><button data-action="teamTalk" data-tone="calm">Sakin kalın, planımıza devam edin.</button><button data-action="teamTalk" data-tone="angry">Daha fazlasını bekliyorum!</button><button class=secondary data-action="subUI">🔄 Oyuncu değişikliği</button></div>`;if(M.reason=="kickoff")return `<div class="card decision actions"><h2>Son Talimat</h2><button data-action="resume" data-mode="normal">Planı uygula</button><button data-action="resume" data-mode="safe">Risk yok, sakin başlayın</button><button data-action="resume" data-mode="press">İlk dakikadan önde basın</button></div>`;let due=S.scheduled.find(x=>!x.done&&M.min>=x.min),actions=dynamicMatchActions();return `<div class="card decision actions"><h2>${due?"📋 Planladığın talimat":"🧠 Menajer Kararı"}</h2>${due?`<p><b>${due.text}</b> • ${due.min}' civarı</p><button data-action="applyScheduled">Şimdi uygula</button><button data-action="delayScheduled">5 dakika ertele</button>`:""}<button data-action="resume" data-mode="continue">Böyle devam</button>${actions.map(a=>`<button data-action="playerInstruction" data-key="${a.key}" data-id="${a.id}">${a.label}</button>`).join("")}<button data-action="resume" data-mode="attack">Daha cesur oyna</button><button data-action="resume" data-mode="safe">Risk alma</button><button data-action="subUI">🔄 Oyuncu değişikliği</button></div>`}
 export function dynamicMatchActions(){let ps=S.players.filter(p=>M.active.includes(p.id)),a=[];let strikers=ps.filter(p=>p.pos.split("/").includes("ST"));for(let p of strikers){if(p.pace>=80)a.push({key:"runBehind",id:p.id,label:`${p.name} savunma arkasına koşsun`});if(p.physical>=78)a.push({key:"holdUp",id:p.id,label:`${p.name} topu saklasın`});if(p.finishing>=75)a.push({key:"box",id:p.id,label:`${p.name} ceza sahasında kalsın`})}let creators=ps.filter(p=>["CAM","CM"].some(q=>p.pos.split("/").includes(q))&&p.passing>=74);for(let p of creators.slice(0,2))a.push({key:"central",id:p.id,label:`${p.name} merkeze yaklaşıp oyunu kursun`});let wings=ps.filter(p=>["RW","LW"].some(q=>p.pos.split("/").includes(q))&&p.pace>=80);if(wings[0])a.push({key:"wide",id:wings[0].id,label:`${wings[0].name} geniş oynayıp bire bir arasın`});return a.slice(0,5)}
 export function playerInstruction(key,id){const p=S.players.find(x=>x.id===id);if(!p||!M.active.includes(id))return;key=key==='central'?'creator':key;const opt=matchOrderOptions(p,M.matchRoles[id]).find(o=>o.key===key);if(opt){M.orderKeys[id]=key;M.playerOrders[id]=opt.label;matchEvent('order',`🧠 ${M.min}' ${p.name}: ${opt.label}.`,{playerId:id});}save();render()}
-export function teamTalk(t){if(M.experimental)matchEvent("teamTalk",`${M.min}' Devre arası konuşması.`,{tone:t});applyConversationEffect("halfTime",t,S.players.filter(p=>M.active.includes(p.id)));if(t=="demand"){S.players.filter(p=>M.active.includes(p.id)).forEach(p=>p.morale=Math.min(100,p.morale+1));M.story.push("🗣 Takımdan daha fazlasını istedin.")}if(t=="belief"){S.players.filter(p=>M.active.includes(p.id)).forEach(p=>p.morale=Math.min(100,p.morale+2));M.story.push("🗣 Devre arasında takıma güven aşıladın.")}if(t=="calm"){M.story.push("🗣 Takımdan sakin kalıp plana bağlı kalmasını istedin.")}if(t=="angry"){S.players.filter(p=>M.active.includes(p.id)).forEach(p=>{p.form+=1;p.morale-=1});M.story.push("🗣 Soyunma odasında daha fazlasını talep ettin.")}save();render()}
-export function resume(x){if(!M||M.finished)return;if(x==="safe")M.mentality="Temkinli";if(x==="press")M.press="Yüksek";if(x==="attack")M.mentality="Cesur";resumeLive()}
+function teamTalkScore(player) { return player.morale + (player.motivation ?? 50); }
+function applyTeamTalkTone(players, tone) {
+ const effects={
+  demand:{morale:1,story:"🗣 Takımdan daha fazlasını istedin."},
+  belief:{morale:2,story:"🗣 Devre arasında takıma güven aşıladın."},
+  calm:{morale:0,story:"🗣 Takımdan sakin kalıp plana bağlı kalmasını istedin."},
+  angry:{morale:-1,story:"🗣 Soyunma odasında daha fazlasını talep ettin."},
+ };
+ const effect=effects[tone];
+ if(!effect)return;
+ for(const player of players){player.morale=Math.min(100,player.morale+effect.morale);if(tone==='angry')player.form+=1;}
+ M.story.push(effect.story);
+}
+export function teamTalk(tone) {
+ const players=S.players.filter(player=>M.active.includes(player.id));
+ const previous=new Map(players.map(player=>[player.id,teamTalkScore(player)]));
+ applyConversationEffect("halfTime",tone,players);
+ applyTeamTalkTone(players,tone);
+ if(M.experimental)matchEvent("teamTalk",`${M.min}' Devre arası konuşması.`,{tone,moraleChanges:players.map(player=>({id:player.id,delta:teamTalkScore(player)-previous.get(player.id)}))});
+ save();render();
+}
+const QUICK_MATCH_DECISIONS = { safe: ['mentality', 'Temkinli'], press: ['press', 'Yüksek'], attack: ['mentality', 'Cesur'] };
+export function resume(decision) {
+  if (!M || M.finished) return;
+  const tactic = QUICK_MATCH_DECISIONS[decision];
+  if (tactic) {
+    if (M.experimental) setMatchTactic(...tactic);
+    else M[tactic[0]] = tactic[1];
+  }
+  resumeLive();
+}
 export function flow(){if(!M||M.pause)return;advanceLive(1);render()}
 export function stopCheck(){return false}
 export function applyScheduled(){const d=S.scheduled.find(x=>!x.done&&M.min>=x.min);if(!d)return;const low=d.text.toLocaleLowerCase('tr'),incoming=S.players.find(p=>low.includes(p.name.toLocaleLowerCase('tr'))&&!M.active.includes(p.id)&&!M.out.includes(p.id)&&!M.sentOff.includes(p.id)&&!['Transfer oldu','Kirada'].includes(p.status));if(incoming){const options=S.players.filter(p=>M.active.includes(p.id)&&positionPenalty(incoming,M.matchRoles[p.id])>=.7).sort((a,b)=>a.fitness-b.fitness);if(!options.length){alert('Plan için uygun pozisyonda oyuncu bulunamadı. Değişikliği kendin seç.');return subUI()}subOut=options[0].id;if(!doSub(incoming.id))return;}d.done=true;matchEvent('order',`✅ ${M.min}' Plan uygulandı: ${d.text}`);save();render()}

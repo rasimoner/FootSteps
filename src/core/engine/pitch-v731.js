@@ -1,4 +1,5 @@
-import { movesFor } from '../players/move-eligibility.js';
+import { isKeeper, playerAtMarker, playerRecord } from '../match/match-roster.js';
+import { recordAttribute } from '../players/match-player-skills.js';
 /* Additive V7.3.1 football events. The seeded match engine remains authoritative. */
 
 /* ===== V7.3.6.1 Phase 2: one attribute model =====================================================
@@ -7,7 +8,6 @@ import { movesFor } from '../players/move-eligibility.js';
      -> current fitness (physical > technical > mental sensitivity)
      -> age (small, bounded, match-only)
      = effective attribute.   Base player records are never written to by any of this.            */
-import MOVE_DATA from '../../data/moves.json';
 import BALANCE from '../../data/balance.json';
 import { M } from '../state.js';
 import { presentation } from '../presentation/registry.js';
@@ -15,37 +15,14 @@ import { beginMatchOverlay, clamp, escapeHTML, finite, lineVariant, matchEvent, 
 import { matchClock } from './live-match.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
 import { basePitchPosition, eventPoint, limitPitch, moveTowards, nearestMarker, opponentAttitude, passLanePressure, pitchDistance, pitchSpace, resolveShot, switchPitchOwner } from './pitch-v73.js';
-import { positionPenalty, setOppOwner, setUserOwner } from './match-minute.js';
+import { setOppOwner, setUserOwner } from './match-minute.js';
+import { positionPenalty } from '../match/lineup-geometry.js';
 import { userOpponent, userSquad } from './user-team.js';
-export function playerRecord(id,side){return side==='user'?userSquad().find(x=>x.id===Number(id)):opponentPlayer(id);}
 export const normalizeAttribute=v=>clamp((finite(v,60)-35)/65,0,1);            // 35→0, 100→1
 export const attributeEdge=v=>normalizeAttribute(v)-.5;                         // centred: average player ≈ +0.05
 export const contestProbability=(a,b,scale=16)=>1/(1+Math.exp(-(a-b)/scale));   // smooth, never 0 or 1
 export function baseAttribute(id,side,name,fallback){return recordAttribute(playerRecord(id,side),name,fallback);}
 // an attribute of a player record (a squad player, an opponent, a market player)
-export function recordAttribute(p,name,fallback){
- if(!p)return fallback;
- const ovr=finite(p.overall,65),pos=String(p.pos||p.position||'CM').split('/')[0];
- const pace=finite(p.pace,fallback??68),drib=finite(p.dribbling,ovr),pass=finite(p.passing,ovr),stam=finite(p.stamina,70);
- const tackling=finite(p.tackling,finite(p.defending,ovr));
- switch(name){
-  case 'pace':return pace;
-  case 'acceleration':return finite(p.acceleration,pace*.68+drib*.22+stam*.1);
-  case 'finishing':return finite(p.finishing,finite(p.shooting,fallback??65));
-  case 'passing':return pass;
-  case 'dribbling':return finite(p.dribbling,fallback??65);
-  case 'technique':return finite(p.technique,(drib+pass)/2);
-  case 'tackling':return tackling;
-  case 'positioning':return finite(p.positioning,(tackling+ovr)/2);
-  case 'vision':return finite(p.vision,ovr*.5+pass*.3+finite(p.technique,drib)*.2);
-  case 'offBall':return finite(p.offBall,finite(p.positioning,ovr));
-  case 'composure':return finite(p.composure,finite(p.technique,(drib+pass)/2));
-  case 'stamina':return stam;
-  case 'strength':case 'physical':
-   return finite(p.strength,finite(p.physical,ovr*.6+stam*.2+({CB:6,ST:6,GK:6,LW:-5,RW:-5,CAM:-5}[pos]||0)+8));
-  default:return finite(p[name],fallback);
- }
-}
 // how much tiredness weighs on each kind of attribute (data/balance.json engine)
 export const ATTR_KIND=BALANCE.engine.attributeKind;
 export const FITNESS_SENSITIVITY=BALANCE.engine.fitnessSensitivity;
@@ -91,13 +68,6 @@ export function playerAttribute(id,side,name,fallback){return effectiveAttribute
    Step-over and nutmeg need a good dribbler, the elastico is for the rare few, the no-look pass for a
    technician who sees the pass. */
 // rec: the player record, when it is not one of the match's (a market or academy player: recordMoves)
-export function skillMoves(id,side,rec=playerRecord(id,side)){
- const live=typeof M!=='undefined'&&M;
- const role=(side==='user'?(live?M.matchRoles?.[id]:null):(live?playerAtMarker(id,side)?.position:null))||String(rec?.pos||rec?.position||'').split('/')[0];
- // a keeper's one special is Higuita's scorpion, for a good keeper; the others' moves follow data/moves.json
- if(role==='GK'||(live&&isKeeper(side,id))){const K=MOVE_DATA.keeper;return {stars:K.stars,moves:(rec?.overall??0)>=K.minOverall?[...K.moves]:[]};}
- return movesFor(n=>recordAttribute(rec,n,MOVE_DATA.rating.defaultAttribute),role);
-}
 // an outfield player's skill stars and special moves from his attributes and position (data/moves.json):
 // stars from the weighted flair against the thresholds; a move is his when any of its alternatives holds
 
@@ -274,12 +244,10 @@ export function keeperId(side){
  return pool.slice().sort((a,b)=>{const pa=eventPoint(a,side)[0],pb=eventPoint(b,side)[0];
    return attackDirection(side)>0?pa-pb:pb-pa})[0];
 }
-export function isKeeper(side,id){return side==='user'?M.matchRoles[id]==='GK':id==='o0';}
 export function setBallState(position,ownerId,state='LIVE',target=null,travelType='ground',travelDuration=0){
  M.ballState={position:[...position],ownerId:ownerId??null,state,target:target?[...target]:null,
   travelType,travelDuration,height:0};
 }
-export function playerAtMarker(id,side){return side==='user'?userSquad().find(p=>p.id===id):opponentPlayer(id);}
 export function opponentName(id){return opponentPlayer(id)?.name||'Rakip';}
 export function occupant(side,preferred){
  const pool=side==='user'?M.active:M.oppIds;

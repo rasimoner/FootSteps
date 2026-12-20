@@ -96,12 +96,15 @@ export function shoutLive(type, id = null) {
   if (M.min - (M.shoutLast[key] ?? -100) < 10) { alert('Bu seslenişin etkisi için yaklaşık 10 oyun dakikası bekle.'); return; }
   M.shoutLast[key] = M.min;
   const targets = id == null ? userSquad().filter(p => M.active.includes(p.id)) : userSquad().filter(p => p.id === id && M.active.includes(id));
+  const moraleChanges = [];
   for (const p of targets) {
+    const previous = p.morale;
     const temperament = p.age >= 29 || p.personality === 'Lider' ? 1 : p.age < 21 ? .5 : .8;
     const response = (p.form || 70) >= 55 ? 1 : -1;
     const delta = Math.round((type === 'calm' || type === 'hold' ? 1 : 2) * temperament * response);
     p.morale = clamp(p.morale + delta, 25, 100);
+    moraleChanges.push({ id: p.id, delta: p.morale - previous });
   }
-  matchEvent('shout', `📣 ${M.min}' ${id == null ? 'Takıma' : targets[0]?.name + ' oyuncusuna'}: ${labels[type]}`, { playerId:id });
+  matchEvent('shout', `📣 ${M.min}' ${id == null ? 'Takıma' : targets[0]?.name + ' oyuncusuna'}: ${labels[type]}`, { playerId:id, ...(M.experimental ? { moraleChanges } : {}) });
   save(); render();
 }

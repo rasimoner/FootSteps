@@ -1,5 +1,6 @@
 import { simulationPassChanceValue } from './shot-pass-value.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
+import { instructedPassPreference } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import BALANCE from '../../data/balance.json';
 import { usesNaturalMatchClock } from './simulation-clock.js';
@@ -25,7 +26,7 @@ export function evaluateSimulationOwnerOptions(simulation, owner) {
   const perception = (owner.attributes.vision + owner.attributes.composure) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const shot = evaluateSimulationShot(simulation, owner);
   shot.score *= MATCH_SIM_DATA.instructions[owner.instruction]?.shotScoreScale ?? 1;
-  const passScore = (pass ? pass.decisionScore - (1 - perception) * weights.perceptionErrorCost : -Infinity) + simulationPassChanceValue(simulation, pass, shot);
+  const passScore = (pass ? pass.decisionScore - (1 - perception) * weights.perceptionErrorCost : -Infinity) + simulationPassChanceValue(simulation, pass, shot) + instructedPassPreference(owner, pass);
   const choice = { pass: passScore, dribble: dribble.score, shield: shield.score, shot: shot.score };
   const selected = Object.keys(choice).reduce((best, key) => choice[key] > choice[best] ? key : best);
   return { selected, shot, pass: { score: passScore, option: pass }, dribble, shield, pressure, passOptions: scan.visibleOptions };

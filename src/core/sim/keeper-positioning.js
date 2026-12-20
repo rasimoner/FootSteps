@@ -1,3 +1,4 @@
+import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -14,7 +15,7 @@ export function simulationKeeperTarget(simulation, team) {
   const goalX = -MATCH_SIM_DATA.pitch.length / 2 * team.direction;
   const ball = simulation.ball.position;
   const distance = Math.abs(ball.x - goalX);
-  const depth = keeperRushDepth(simulation, team) ?? clampSimValue(settings.minimumDepth + distance * settings.distanceDepthFactor, settings.minimumDepth, settings.maximumDepth);
+  const depth = keeperRushDepth(simulation, team) ?? normalKeeperDepth(simulation, team, distance);
   const half = MATCH_SIM_DATA.pitch.goalWidth / 2;
   const upper = { x: ball.x - goalX, y: ball.y - half }, lower = { x: ball.x - goalX, y: ball.y + half };
   const upperLength = Math.hypot(upper.x, upper.y) || 1, lowerLength = Math.hypot(lower.x, lower.y) || 1;
@@ -22,6 +23,14 @@ export function simulationKeeperTarget(simulation, team) {
   const bisectorY = upper.y / upperLength + lower.y / lowerLength;
   const side = Math.abs(bisectorX) > MATCH_SIM_DATA.clock.epsilon ? Math.abs(depth / bisectorX) * bisectorY : 0;
   return { x: goalX + depth * team.direction, y: clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit) };
+}
+
+function normalKeeperDepth(simulation, team, distance) {
+  const settings = MATCH_SIM_DATA.goalkeeper;
+  const keeper = team.players.find(player => player.slot === 'GK');
+  const bonus = simulation.ball.teamId === team.id ? individualTactic(keeper ?? {})?.keeperDepth ?? 0 : 0;
+  const depth = clampSimValue(settings.minimumDepth + distance * settings.distanceDepthFactor, settings.minimumDepth, settings.maximumDepth);
+  return Math.min(depth + bonus, settings.maximumDepth + bonus);
 }
 
 export function keeperRushDepth(simulation, team) {

@@ -185,3 +185,5 @@ Bu teslimde şema 10 son formattır. Servis (8), carry.skill (9) ve özel pas du
 ### 3D kumanda geçişi
 
 Kayıt şeması değişmedi. Kumanda seçimi, dokunuşlar ve bekleyen komutlar kayıt dışında tutulur. Yeniden açılan maç kayıtlı konum ve zamanda Menajer biçiminde devam eder.
+
+**10 → 11:** Devam eden V2 kariyer maçında önceden seçilmiş hücum yaklaşımı eksikse takım taktiğine aktarılır. Ham ve sıkıştırılmış kayıtlar korunur; saat, skor, top, oyuncu konumları ve RNG değişmez. Yeni bir yaklaşım etkinleştiğinde yalnız türetilmiş pas tarama önbelleği geçersiz kılınır. Oyuncunun isteğe bağlı `coachResponse` alanı tepki adımı farkı ve bitiş maç saniyesini saklar. Alan olmayan eski kayıt tarafsız tepkiyle devam eder; moral cevabı yüklemede yeniden uygulanmaz.

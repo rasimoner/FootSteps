@@ -189,7 +189,8 @@
     "mentality": "Dengeli",
     "tempo": "Normal",
     "passingStyle": "Dengeli",
-    "width": "Normal"
+    "width": "Normal",
+    "approach": "Dengeli"
   },
   "teamOrders": {
     "compact": {
@@ -203,32 +204,6 @@
       "tempo": "Yüksek",
       "passingStyle": "Direkt"
     }
-  },
-  "ineffective": {
-    "approach": [
-      "Dengeli",
-      "Kanatlar",
-      "Merkez",
-      "Kontra"
-    ],
-    "instructions": [
-      "runBehind",
-      "box",
-      "press",
-      "creator",
-      "riskPass",
-      "free",
-      "wide",
-      "inside",
-      "overlap",
-      "stay",
-      "step",
-      "sweeper"
-    ],
-    "motivation": [
-      "teamTalk",
-      "shout"
-    ]
   },
   "rating": {
     "base": 6.5,

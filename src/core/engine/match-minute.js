@@ -1,3 +1,4 @@
+import { positionPenalty } from '../match/lineup-geometry.js';
 /* The heart of the match engine (refactor D1): one minute of a match (tick), the attack it may bring
    (chance: who carries it, how it is built up, the shot), the strength of a side on the pitch, who gets
    the chance, who has the ball, and how well a player fits the role he plays. Moved from app.js with their
@@ -11,7 +12,6 @@ import { opponentPlayer } from '../league/opponents-v731.js';
 import { styleEdge } from '../players/player-profiles.js';
 import { userOpponent, userSquad } from './user-team.js';
 import { minutePlayed } from '../hooks.js';
-export function oppRadarPos(i){let pos=[[50,8],[15,25],[38,25],[62,25],[85,25],[30,45],[70,45],[15,65],[50,62],[85,65],[50,82]][i];return pos}
 export function setUserOwner(id){M.ballSide="user";M.ballOwner=id;if(typeof setBallState==="function")setBallState(eventPoint(id,"user"),id);M.playerTouches[id]=(M.playerTouches[id]||0)+1;M.playerStats[id]&&(M.playerStats[id].touches=(M.playerStats[id].touches||0)+1)}
 export function setOppOwner(i){M.ballSide="opp";M.ballOwner="o"+i;if(typeof setBallState==="function")setBallState(eventPoint("o"+i,"opp"),"o"+i)}
 export function tick(){
@@ -35,7 +35,6 @@ export function tick(){
  if(M.min===45){matchEvent('half',"⏸ 45' Devre sona erdi. Oyuncular soyunma odasına yöneliyor.");M.pause=true;M.reason='half';M.lifecycle='HALF_TIME'}
  if(M.min>=90)finalizeMatch();
 }
-export function positionPenalty(p,role){if(role=="GK")return p.pos=="GK"?1:.12;if(p.pos=="GK")return .22;if(p.pos.split("/").includes(role))return 1;let near={ST:["LW","RW","CAM"],CAM:["CM","LW","RW"],CM:["CAM"],CB:["LB","RB"],LW:["RW","CAM"],RW:["LW","CAM"],LB:["CB"],RB:["CB"]};return (near[p.pos.split("/")[0]]||[]).includes(role)?.72:.45}
 export function strength(){
  const players=userSquad().filter(p=>M.active.includes(p.id));if(!players.length)return 30;
  const strength=players.reduce((sum,p)=>{let bonus=1,ins=M.playerOrders[p.id]||S.instructions[p.id]||"";

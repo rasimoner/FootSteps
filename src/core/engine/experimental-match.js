@@ -142,4 +142,4 @@ function applyExperimentalTactic() { commandSimulationTactics(M.simulation, { te
 function applyExperimentalOrder(data) {
   if (data.playerId != null) commandSimulationInstruction(M.simulation, { teamId: 'user', playerId: data.playerId, key: M.orderKeys[data.playerId] ?? 'balanced' });
 }
-function applyExperimentalMotivation(_data, kind) { commandSimulationMotivation(M.simulation, { teamId: 'user', kind }); }
+function applyExperimentalMotivation(data, kind) { commandSimulationMotivation(M.simulation, { teamId: 'user', kind, changes: data.moraleChanges }); }

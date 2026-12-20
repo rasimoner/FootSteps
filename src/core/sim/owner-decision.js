@@ -1,3 +1,4 @@
+import { motivatedReactionTicks } from './coach-response.js';
 import { stabilizeSimulationOwnerPlan } from './owner-continuity.js';
 import { prepareManualOwner, finishManualAction } from './manual-owner.js';
 import { releaseSimulationShot } from './shot-execution.js';
@@ -76,7 +77,7 @@ function refreshSimulationOwnerPlan(simulation, owner) {
     if (forced === owner.id) simulation.ownerDecision.selected = 'dribble';
     simulation.passing.selected = simulation.ownerDecision.selected === 'pass' ? options.pass.option : null;
   }
-  simulation.passing.nextEvaluationTick = simulation.tick + owner.limits.reactionTicks;
+  simulation.passing.nextEvaluationTick = simulation.tick + motivatedReactionTicks(simulation, owner);
 }
 
 export function finishSimulationOwnerStep(simulation, control) {
