@@ -16,6 +16,7 @@ import { presentation } from '../../core/presentation/registry.js';
 import { exportCareer, importCareer, migrateSave, save } from '../../core/save.js';
 import { GAME_VERSION } from '../../core/version.js';
 import { actionData, defineActions, runAction } from '../../ui/actions.js';
+import { confirmGameDialog, showGameNotice as alert } from '../../ui/game-dialog.js';
 import { runHooks } from '../../core/hooks.js';
 import { FORM_TR, beginMatchOverlay, clamp, ensureMatchState, escapeHTML, finite, kickoffSeed, matchSeed, liveCommentaryLines, matchEvent, matchOrderOptions, matchPossession, matchSummary, restoreActiveMatch, userSide } from '../../core/engine/match-support.js';
 import { applyConversationEffect, buildPlayerMeeting, createPostMatchPress, createPreMatchPress, resolvePlayerMeeting, settlePlayerPromises } from './career-events.js';
@@ -359,7 +360,11 @@ export function syncDecisionTray(){
 
 export function showInbox(){setModal(null);$("#app").innerHTML=`${header(['Ana Sayfa','redraw'])}<div class="row between"><h1>Gelen Kutusu</h1>${S.inbox.length?`<button class=warn data-action="clearInbox">Tümünü Sil</button>`:""}</div>${S.inbox.length?S.inbox.map((m,i)=>`<div class="card inboxmsg ${m.tone}"><small>${m.time} • HAFTA ${m.week}</small><h3>${m.from} — ${m.title}</h3><p>${m.text}</p>${inboxHighlightButton(m)}<button class=ghost data-action="deleteInbox" data-index="${i}">Sil</button></div>`).join(""):"<div class=card><p>Gelen kutusu boş.</p></div>"}`;decorateMainScreen("home");}
 export function deleteInbox(i){S.inbox.splice(i,1);save();showInbox()}
-export function clearInbox(){if(confirm("Tüm mesajlar silinsin mi?")){S.inbox=[];save();showInbox()}}
+export function clearInbox() {
+ return confirmGameDialog({ title: 'Gelen kutusu', message: 'Tüm mesajlar silinsin mi?', action: 'Tümünü sil' }, () => {
+  S.inbox = []; save(); showInbox();
+ });
+}
 export function completeOfficeDay(){S.history.push("Teknik ekip toplantısını tamamladın. Maç planı artık hafta boyunca güncellenebilir.");save();advance()}
 export function showWorld(){setModal(null);let table=[...S.table].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)),leader=table[0],formTeam=Object.entries(S.form).sort((a,b)=>b[1].slice(-5).filter(x=>x=="G").length-a[1].slice(-5).filter(x=>x=="G").length)[0];$("#app").innerHTML=`${header(['Ana Sayfa','redraw'])}<h1>Kupa & Gündem</h1><div class=card><h2>Türkiye Kupası</h2><p>${S.v6.cup.alive?S.v6.cup.round:"Elendi"} • ${S.v6.cup.wins} tur galibiyeti</p></div><div class="card story"><h2>📰 Haftanın Manşetleri</h2><p>${leader.n}, ${leader.pts} puanla zirvede.</p><p>${formTeam?formTeam[0]:"Lig"} son haftalarda dikkat çekiyor.</p><p>${currentOpponent()[0]}: ${currentOpponent()[9]}.</p></div><div class=card><h3>${escapeHTML(managedClubName())}</h3>${S.players.slice().sort((a,b)=>b.goals-a.goals).slice(0,5).map(p=>`<div class="row between player"><span>${p.name}</span><span>⚽ ${p.goals} • ${p.minutes}'</span></div>`).join("")}</div>`;decorateMainScreen("league");}
 export function showLeague(){setModal(null);ensureLeague();let t=[...S.table].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf),round=Math.max(0,S.fixture-1),games=S.leagueSchedule[round]||[];$("#app").innerHTML=`${header()}<h1>Lig Tablosu</h1><div class=card><div class="leaguehead"><span>Takım</span><span>O</span><span>AV</span><span>P</span></div>${t.map((x,i)=>`<div class=leaguerow><span>${i+1}. ${x.n}${formDots(x.n)}</span><span>${x.p}</span><span>${x.gf-x.ga}</span><b>${x.pts}</b></div>`).join("")}</div><div class=card><h3>${round+1}. Hafta Sonuçları</h3>${games.map(g=>`<div class="row between player"><span>${g.home} – ${g.away}</span><b>${g.played?g.hg+"–"+g.ag:"-"}</b></div>`).join("")}</div>`;decorateMainScreen("league");}
@@ -371,7 +376,12 @@ defineActions({
  confirmResetCareer:()=>confirmResetCareer(),
  exportCareer:()=>exportCareer(),
 });
-export function confirmResetCareer(){let ok=confirm("Kariyeri sıfırlamak istediğine emin misin?\\n\\nTüm ilerleme kalıcı olarak silinecek.");if(!ok)return;localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);subOut=null;render()}
+export function confirmResetCareer(){
+ return confirmGameDialog({ title: 'Kariyeri sıfırla', message: 'Tüm kariyer ilerlemesi bu cihazdan kalıcı olarak silinecek.', action: 'Kariyeri sıfırla' }, resetCareer);
+}
+function resetCareer(){
+ localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);subOut=null;render();
+}
 export function contextCards(e){if(e.kind=="matchday"){let r=currentOpponent();return `<div class=card><b>Rakip Analizi</b><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span><span class=pill>${playerById(STORY_DATA.playmaker.playerId)?.name}: ${S.plan.aras}</span></div>`}if(e.kind=="transfer"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>${p.name}</b><p>OVR ${p.overall} • ${p.age} yaş • Değer ${money(p.value)} • Moral ${p.morale}</p></div>`}if(e.kind=="player"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>Oyuncu ilişkisi ${p.relation}/100</b><p>Moral ${p.morale} • Form ${p.form} • Potansiyel ${p.potential}</p></div>`}if(e.kind=="office"){let r=currentOpponent();return `<div class=card><small>BU HAFTAKİ RAKİP</small><h3>${r[0]}</h3><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span></div>`}return ""}
 export function analysis(r){let base=r[9]+`. Hücum ${r[3]}, orta saha ${r[4]}, savunma ${r[5]}, kaleci ${r[6]}.`;if(r[2]=="high")return base+" Savunma çizgisi önde; hızlı koşular arkadaki alanı tehdit edebilir.";if(r[2]=="deep")return base+" Derin blok kuruyor; fiziksel santrfor ve ikinci koşular değerli olabilir.";if(r[2]=="physical")return base+" İkili mücadele ve duran toplarda dikkatli olmak gerekiyor.";return base+" Orta saha üstünlüğü maçın yönünü belirleyebilir."}
 export function chooseBase(x){let e=S.event;if(e?.kind==='meeting'&&x.startsWith('meeting:')){const [,id,response]=x.split(':');resolvePlayerMeeting(Number(id),response);return}
@@ -492,8 +502,36 @@ defineActions({
  listPlayer:d=>listPlayer(+d.id),
  loanPlayer:d=>loanPlayer(+d.id),
 });
-export function listPlayer(id){let p=S.players.find(x=>x.id==id);if(p.academyLocked)return alert("Altyapıdan yeni çıktı. Bir dönem dolmadan kalıcı olarak satılamaz; kiralayabilirsin.");let factor=.72+(p.happiness||70)/250,fee=Math.round(p.value*factor*(.9+sessionRandom()*.35));if(!confirm(`${p.name} için yaklaşık ${money(fee)} seviyesinde alıcı bulunabilir. Satışı tamamla?`))return;S.budget+=fee;p.status="Transfer oldu";S.xi=S.xi.filter(x=>x!=id);delete S.positions[id];pushInbox("Sportif Direktör",`${p.name} satıldı`,`${money(fee)} bonservis geliri transfer bütçesine eklendi.`,"board");save();render()}
-export function loanPlayer(id){let p=S.players.find(x=>x.id==id);if(!confirm(`${p.name} sezon sonuna kadar kiralansın mı? Kiralayan kulüp maaşının %70'ini karşılayacak.`))return;p.status="Kirada";S.xi=S.xi.filter(x=>x!=id);p.happiness=Math.min(100,(p.happiness||70)+4);pushInbox("Sportif Direktör",`${p.name} kiralandı`,`Oyuncunun maaş yükünün %70'i kiralayan kulübe geçti.`,"board");save();render()}
+export function listPlayer(id) {
+ const player = playerById(id);
+ if (player.academyLocked) return alert('Altyapıdan yeni çıktı. Bir dönem dolmadan kalıcı olarak satılamaz; kiralayabilirsin.');
+ const factor = .72 + (player.happiness || 70) / 250;
+ const fee = Math.round(player.value * factor * (.9 + sessionRandom() * .35));
+ return confirmGameDialog({
+  title: 'Oyuncuyu sat', message: `${player.name} için yaklaşık ${money(fee)} seviyesinde alıcı bulunabilir.`, action: 'Satışı tamamla',
+ }, () => completePlayerSale(player, fee));
+}
+
+function completePlayerSale(player, fee) {
+ S.budget += fee; player.status = 'Transfer oldu';
+ S.xi = S.xi.filter(id => id !== player.id); delete S.positions[player.id];
+ pushInbox('Sportif Direktör', `${player.name} satıldı`, `${money(fee)} bonservis geliri transfer bütçesine eklendi.`, 'board');
+ save(); render();
+}
+
+export function loanPlayer(id) {
+ const player = playerById(id);
+ return confirmGameDialog({
+  title: 'Oyuncuyu kirala', message: `${player.name} sezon sonuna kadar kiralanacak. Maaşının %70’ini kiralayan kulüp karşılayacak.`, action: 'Kirala',
+ }, () => completePlayerLoan(player));
+}
+
+function completePlayerLoan(player) {
+ player.status = 'Kirada'; S.xi = S.xi.filter(id => id !== player.id);
+ player.happiness = Math.min(100, (player.happiness || 70) + 4);
+ pushInbox('Sportif Direktör', `${player.name} kiralandı`, 'Oyuncunun maaş yükünün %70’i kiralayan kulübe geçti.', 'board');
+ save(); render();
+}
 export function requestBoardBudget(){if(S.week-S.v6.boardBudgetAskedWeek<4)return alert("Başkan kısa süre önce bütçe talebini değerlendirdi. Birkaç hafta beklemelisin.");S.v6.boardBudgetAskedWeek=S.week;let chance=(S.board||50)/100,ok=sessionRandom()<chance;if(ok){let add=Math.round(S.budget*.10);S.budget+=add;S.board=Math.max(20,S.board-2);pushInbox("Başkan","Ek bütçe onaylandı",`Yönetim güveni sayesinde transfer bütçesine ${money(add)} (%10) ekledik. Doğru kullanmanı bekliyorum.`,"board");alert(`Başkan kabul etti: +${money(add)}`)}else{S.board=Math.max(20,S.board-1);pushInbox("Başkan","Bütçe talebi reddedildi","Mevcut kaynakları kullanmanı ve oyuncu satışlarını değerlendirmeni istiyoruz.","board");alert("Başkan bu kez ek bütçeyi onaylamadı.")}save();render()}
 export function talk(id,t){let p=S.players.find(x=>x.id==id);if(t=="praise"){p.morale=Math.min(100,p.morale+4);p.relation+=2;alert(`${p.name}: “Teşekkürler hocam.”`)}if(t=="demand"){p.form+=2;p.morale-=1;alert(`${p.name}: “Mesajı aldım hocam.”`)}if(t=="minutes"){p.relation+=2;S.promises.push({type:"minutes",player:id,due:S.week+3,atMinutes:p.minutes});alert(`${p.name}: “Sözünüze güveniyorum hocam.”`)}save();render()}
 export function formationUI(){let cards=S.xi.map(id=>{let p=S.players.find(x=>x.id==id);if(!p)return"";let q=S.positions[id]||[50,50];return `<div class=pc style="left:${q[0]}%;top:${q[1]}%" data-action="lineupPlayer" data-id="${id}"><b>${p.name}</b><br>${p.pos} ${Math.round(p.fitness)}%${S.instructions[id]?`<br><i>${S.instructions[id]}</i>`:""}</div>`}).join("");let bench=S.players.filter(p=>!S.xi.includes(p.id)&&p.status!="Transfer oldu");return `${header(['Ana Sayfa','openHome'])}<h1>Saha & Diziliş</h1>${S.event?.kind=="matchday"?`<button class=goldbtn data-action="startMatch">Maça Geç</button>`:""}<p class=muted>Maçtan önce sahadaki oyuncuya dokun → Değiştir. Oyuncu değişince saha ve maç talimatları otomatik güncellenir.</p><div class=pitch>${cards}</div><div class=card><h3>Yedekler</h3>${bench.map(p=>`<span class=pill>${p.name} • ${p.pos}</span>`).join("")}</div><div class=card><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span></div>`}
@@ -626,13 +664,17 @@ export function subUI(){
  if(!out)subOut=null;
  $("#app").innerHTML=`<section class=playerorderoverlay role=dialog aria-modal=true aria-label="Oyuncu değişikliği"><div class=playerorderhead><button class=ghost data-action="closeMatchOverlay">‹ Maça dön</button><span>⏸ ${matchClock()} • ${M.hg}–${M.ag}</span></div><h1>Oyuncu Değişikliği</h1>${out?`<div class="card decision"><small>ÇIKAN</small><h2>${out.name} • ${out.pos}</h2><p>Rol: ${M.matchRoles[out.id]} • Fitness %${Math.round(out.fitness)}</p></div>`:`<p>Önce çıkacak oyuncuyu seç.</p>`}<div class=card><h3>Sahadakiler</h3><div class=subplayers>${on.map(p=>`<button class="${p.id===subOut?'selected':'secondary'}" data-action="subOut" data-id="${p.id}"><b>${p.name}</b><span>${p.pos} · Fitness %${Math.round(p.fitness)}</span></button>`).join('')}</div></div><div class=card><h3>GİREN</h3><div class=subplayers>${bench.map(p=>`<button ${out?'':'disabled'} class=secondary data-action="doSub" data-id="${p.id}"><b>${p.name}</b><span>${p.pos} · Fitness %${Math.round(p.fitness)}</span>${out&&positionPenalty(p,M.matchRoles[out.id])<1?'<small>⚠ Pozisyon uyumsuzluğu</small>':''}</button>`).join('')||'<p>Uygun yedek oyuncu yok.</p>'}</div></div></section>`;save();
 }
-export function doSub(id){
+export function doSub(id, approvedOutId){
  if(!M||M.finished)return false;
  const out=S.players.find(p=>p.id===subOut),incoming=S.players.find(p=>p.id===id);
  if(!out||!M.active.includes(out.id)){alert("Önce çıkacak oyuncuyu seç.");return false}
  if(!incoming||M.active.includes(id)||M.out.includes(id)||M.sentOff.includes(id)||['Kirada','Transfer oldu'].includes(incoming.status)||incoming.injury>0)return false;
  const role=M.matchRoles[out.id],pen=positionPenalty(incoming,role);
- if(pen<1&&!confirm(`${incoming.name} (${incoming.pos}), ${role} rolüne tam uyumlu değil. Tahmini performans etkisi -%${Math.round((1-pen)*100)}. YİNE DE OYNAT?`))return false;
+ if (pen < 1 && approvedOutId !== out.id) {
+  return confirmGameDialog({
+   title: 'Pozisyon uyumu', message: `${incoming.name} (${incoming.pos}), ${role} rolüne tam uyumlu değil. Tahmini performans etkisi -%${Math.round((1-pen)*100)}.`, action: 'Yine de oynat',
+  }, () => doSub(id, out.id));
+ }
  if(M.experimental)return doExperimentalSubstitution(out.id,id);
  const index=M.active.indexOf(out.id);M.active[index]=id;M.out.push(out.id);M.matchPositions[id]=[...(M.matchPositions[out.id]||S.positions[out.id]||[50,50])];M.matchRoles[id]=role;
  M.positionSuitability[id]=pen;

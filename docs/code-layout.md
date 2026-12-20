@@ -359,3 +359,9 @@ Marka ve kariyer renkleri `src/ui/color.css` içinde kullanım amacına göre ta
 
 Sabit arayüz ve çizim renklerinin kaynağı `src/ui/color.css` dosyasıdır. CSS bileşenleri değişkenleri doğrudan kullanır. SVG şablonları, Canvas, Three.js ve PWA üst verisi için `npm run colors:sync` komutu aynı dosyadaki `/* paint */` işaretli değerlerden JavaScript tablosunu üretir. Geliştirme sunucusu ve derleme tabloyu başlangıçta yeniler; açık geliştirme sunucusunda palet değiştiğinde komutu yeniden çalıştır. Üretilen tablo elle düzenlenmez.
 Kulüp ve forma renkleri, model malzemeleri, fotoğraflar ve bağımsız görsel dosyalar kendi veri kaynaklarında kalır; bu, palet değişikliklerinin takım kimliğini veya maç içi dokuları istemeden değiştirmesini önler.
+
+### Cam arayüz
+
+- `src/ui/glass-interface.css` ortak cam yüzeyleri, açılış hareketini ve azaltılmış hareket/saydamlık seçeneklerini tanımlar. Renkler `src/ui/color.css` içindedir: kariyer mor, maç arayüzü yeşil kalır.
+- `src/ui/glass-navigation.js` kariyer alt menüsünün kapsülünü ve dokunma hareketini yönetir. Sekme sadece bırakınca değişir; iptal hareketi seçimi değiştirmez. Aynı sekmeye tekrar dokunma ve klavye davranışları mevcut navigasyon üzerinden işler.
+- `src/ui/game-dialog.js` bildirim, onay ve güvenli geri dönüşü yönetir. Maçın duraklatma ve taktik ekranları aynı görünümü kullanır, saha ve oyuncu kumandaları cam filtresinin dışındadır.

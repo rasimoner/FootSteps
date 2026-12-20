@@ -48,6 +48,7 @@ try {
     const menu=scene.locator('[data-scene-pause-menu]');
     await menu.waitFor();
     assert.match(await menu.innerText(),/Maç duraklatıldı/);
+    assert.equal(await menu.evaluate(node => getComputedStyle(node).backdropFilter), 'blur(15px) saturate(1.45)');
     const stoppedTick=await read('sim-tick');
     await page.waitForTimeout(250);
     assert.equal(await read('sim-tick'),stoppedTick);

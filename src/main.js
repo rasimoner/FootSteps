@@ -42,6 +42,7 @@ import { installActions } from './ui/actions.js';
 import { installBackgroundPause } from './core/engine/live-match.js';
 import { init, openDecisionSheet, render, syncWonderOffers } from './modes/manager/app.js';
 import { installNavigation } from './ui/nav.js';
+import { askGameDialog, showGameNotice } from './ui/game-dialog.js';
 import { installStarTransfer } from './modes/manager/star-transfer.js';
 import { installHighlightRecorder } from './modes/manager/highlight-recorder.js';
 import { recordMatchEvent, recordMinutePlayed } from './modes/manager/match-career.js';
@@ -54,6 +55,8 @@ import { installSimulationArchiveWorker } from './core/presentation/sim/archive-
 // the manager mode is the one playing: core tells it when to redraw and when a career has been put in place
 onHook('changed', render);
 onHook('careerOpened', init);
+onHook('careerImportConfirm', message => askGameDialog({ title: 'Kariyer yedeği', message, action: 'Yedeği yükle' }));
+onHook('careerImportNotice', message => { showGameNotice(message, 'Kariyer yedeği'); return true; });
 onHook('decisionsRequested', openDecisionSheet);
 onHook('opponentsEvolved', syncWonderOffers);
 onHook('matchEvent', recordMatchEvent);

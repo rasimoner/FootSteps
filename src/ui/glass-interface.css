@@ -1,0 +1,114 @@
+:root {
+  --glass-surface: var(--glass-career-surface);
+  --glass-solid: var(--career-surface-raised);
+  --glass-edge: var(--glass-career-edge);
+  --glass-easing: cubic-bezier(.22,.78,.26,1);
+}
+
+.in-match {
+  --glass-surface: var(--glass-match-surface);
+  --glass-solid: var(--glass-match-solid);
+  --glass-edge: var(--glass-match-edge);
+}
+
+.career-theme :is(.hisarhead, .decisiontray, .updatenotice),
+.career-theme .bottomnav,
+.game-glass-dialog,
+.in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead) {
+  background: var(--glass-solid);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px var(--glass-rim), 0 8px 22px var(--glass-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .career-theme :is(.hisarhead, .decisiontray, .updatenotice),
+  .career-theme .bottomnav,
+  .game-glass-dialog,
+  .in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead) {
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: blur(15px) saturate(145%);
+    backdrop-filter: blur(15px) saturate(145%);
+  }
+}
+
+.career-theme .bottomnav {
+  width: min(calc(100% - 14px), 520px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 25px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  isolation: isolate;
+}
+
+.career-theme .bottomnav button {
+  position: relative;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.career-theme .bottomnav[data-glass-ready] button.active,
+.career-theme .bottomnav button[data-glass-hover] {
+  background: transparent;
+  color: var(--brand-ivory);
+}
+
+.glass-nav-lens {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 5px;
+  bottom: calc(5px + env(safe-area-inset-bottom));
+  left: 0;
+  width: var(--glass-lens-width, 0px);
+  transform: translateX(var(--glass-lens-offset, 0px)) scale(var(--glass-lens-scale, 1));
+  background: linear-gradient(155deg, var(--glass-career-highlight), var(--glass-career-depth));
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: inset 0 1px var(--glass-rim);
+  transition: transform 260ms var(--glass-easing), width 220ms var(--glass-easing);
+}
+
+.bottomnav[data-glass-press] .glass-nav-lens {
+  --glass-lens-scale: 1.12;
+  transition: transform 90ms ease-out;
+}
+
+.game-glass-dialog {
+  box-sizing: border-box;
+  width: min(calc(100vw - 30px), 410px);
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  color: var(--brand-ivory);
+  border: 1px solid var(--glass-edge);
+  border-radius: 25px;
+  padding: 21px;
+}
+.game-glass-dialog p { line-height: 1.5; white-space: pre-line; }
+.game-glass-dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.game-glass-dialog button { min-height: 44px; }
+:is(.game-glass-dialog, .sim-pause-menu)::backdrop { background: var(--glass-scrim); }
+:is(.game-glass-dialog, .sim-pause-menu)[open] { animation: glass-dialog-in 200ms var(--glass-easing); }
+.in-match .sim-pause-copy { background: linear-gradient(150deg, var(--palette-mint-24-6), transparent); }
+.in-match :is(.decisionoverlay, .playerorderoverlay) { background: linear-gradient(160deg, var(--glass-match-solid), var(--palette-mint-4)); }
+
+@keyframes glass-dialog-in {
+  from { opacity: 0; transform: translateY(7px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.game-glass-dialog, .sim-pause-menu)[open] { animation: none; }
+  .glass-nav-lens, .bottomnav[data-glass-press] .glass-nav-lens { transition: none; --glass-lens-scale: 1; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .career-theme :is(.hisarhead, .decisiontray, .updatenotice, .bottomnav),
+  .game-glass-dialog,
+  .in-match :is(.sim-pause-menu, .matchcontrols, .matchscore, .matchsticky, .decisiontop, .playerorderhead) {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

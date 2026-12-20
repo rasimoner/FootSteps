@@ -25,6 +25,17 @@
   --career-tone-deep: #16101fe8;
   --career-glow: #9d68ff22;
 
+  --glass-career-surface: #39274cd9;
+  --glass-career-edge: #d3b4ff64;
+  --glass-career-highlight: #bc9cff68;
+  --glass-career-depth: #7e51b35c;
+  --glass-match-surface: #152d24e6;
+  --glass-match-solid: #19342a;
+  --glass-match-edge: #a4dfc46b;
+  --glass-rim: #fff5;
+  --glass-shadow: #08051170;
+  --glass-scrim: #0b071b82;
+
   /* Luminance mask values are structural, not theme shades. */
   --svg-mask-show: #ffffff;
   --svg-mask-hide: #000000;
