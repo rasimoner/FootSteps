@@ -10,7 +10,7 @@ export function simulationPlayerRatings(simulation, input = {}) {
   const players = [...simulation.teams.flatMap(team => team.players), ...simulation.departed].filter(player => (player.enteredSeconds ?? 0) <= untilTime);
   const frames = new Map((input.frame?.players ?? []).map(player => [player.id, player]));
   const careerRules = usesCareerGameplayRules(simulation);
-  const exposure = { rate: simulationExposureRate(simulation), maximumSeconds: careerRules ? MATCH_SIM_DATA.match.fullSeconds : Infinity };
+  const exposure = ratingExposure(simulation, careerRules);
   const rows = Object.fromEntries(players.map(player => [player.id, createPlayerRow(player, frames.get(player.id), exposure)]));
   const outcomes = careerShotRatingOutcomes(simulation, untilTime);
   for (const [index, event] of simulation.events.entries()) {
@@ -23,6 +23,10 @@ export function simulationPlayerRatings(simulation, input = {}) {
   }
   for (const row of Object.values(rows)) row.rating = Math.max(CAREER_SIM_DATA.rating.minimum, Math.min(CAREER_SIM_DATA.rating.maximum, row.rating));
   return rows;
+}
+
+function ratingExposure(simulation, careerRules) {
+  return { rate: simulationExposureRate(simulation), maximumSeconds: careerRules ? MATCH_SIM_DATA.match.fullSeconds : Infinity };
 }
 
 function createPlayerRow(player, frame, exposure) {
