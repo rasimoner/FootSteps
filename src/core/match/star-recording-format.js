@@ -2,6 +2,10 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import MOVE_DATA from '../../data/moves.json';
 import STAR_RECORDING_DATA from '../../data/star-recording.json';
 
+import { trimStarScenes } from './star-scene-format.js';
+
+const recordingCharacters = clip => JSON.stringify({ version: clip.version, event: clip.event, roster: clip.roster, frames: clip.frames }).length;
+const clipKeys = new Set(['version', 'event', 'roster', 'frames', 'scene']);
 const names = new Set([...MOVE_DATA.moves.map(move => move.id), ...MOVE_DATA.keeperSaves]);
 const roles = new Set(['user', 'opponent']);
 const validId = value => Number.isSafeInteger(value) || typeof value === 'string' && /^[a-zA-Z0-9-]{1,32}$/.test(value);
@@ -35,9 +39,9 @@ function validFrame(frame, players, nextTick) {
 }
 
 export function validStarRecording(clip) {
-  return !!clip && clip.version === STAR_RECORDING_DATA.version && validEvent(clip.event)
+  return !!clip && clip.version === STAR_RECORDING_DATA.version && Object.keys(clip).every(key => clipKeys.has(key)) && validEvent(clip.event)
     && validRoster(clip.roster, clip.event) && validFrames(clip.frames, clip.roster, clip.event)
-    && JSON.stringify(clip).length <= STAR_RECORDING_DATA.maximumClipCharacters;
+    && recordingCharacters(clip) <= STAR_RECORDING_DATA.maximumClipCharacters;
 }
 
 export function trimStarRecordings(list) {
@@ -45,8 +49,9 @@ export function trimStarRecordings(list) {
   for (let index = list.length - 1; index >= 0; index--) {
     const clip = list[index]?.recording;
     if (clip === undefined) continue;
-    if (validStarRecording(clip) && count < STAR_RECORDING_DATA.maximumClips && characters + JSON.stringify(clip).length <= STAR_RECORDING_DATA.maximumTotalCharacters) {
-      count++; characters += JSON.stringify(clip).length;
+    if (validStarRecording(clip) && count < STAR_RECORDING_DATA.maximumClips && characters + recordingCharacters(clip) <= STAR_RECORDING_DATA.maximumTotalCharacters) {
+      count++; characters += recordingCharacters(clip);
     } else list.splice(index, 1);
   }
+  trimStarScenes(list);
 }

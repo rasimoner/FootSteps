@@ -33,9 +33,17 @@ export function recordCareerStarRecording(recording) {
   if (!source || !matchesRecordedEvent(source, event)) return null;
   const player = S?.players.find(candidate => candidate.id === event.playerId);
   if (!player || M.simulationTeams[player.id] !== 'user') return null;
+  recording = withSceneClubs(recording);
   const move = event.kind, type = isKeeperSave(move) ? 'keeperSave' : 'skillMove';
   return addHighlight(ensureHighlights(), { type, ...playerPart(player), move, ...when(), opponent: opponentName(),
     minute: Math.floor(event.matchTime / 60), seed: event.index, recording });
+}
+
+function withSceneClubs(recording) {
+  if (!recording.scene) return recording;
+  const simulationNames = Object.fromEntries(recording.roster.map(row => [row[0], M.simulationNames[row[0]] ?? '']));
+  const match = { home: M.home, away: M.away, userHome: M.userHome, simulationNames };
+  return { ...recording, scene: { ...recording.scene, match } };
 }
 
 function matchesRecordedEvent(source, event) {

@@ -29,7 +29,7 @@ export function highlightLine(h) {
 }
 
 function highlightSourceLabel(h) {
-  return h.recording ? 'Gerçek maç kaydı · 2D' : ['skillMove', 'keeperSave'].includes(h.type) ? 'Eski sahne tarifi · canlandırma' : 'Hareket gösterimi';
+  return h.recording ? (h.recording.scene?.match ? 'Gerçek maç kaydı · 2D / 3D' : 'Gerçek maç kaydı · 2D') : ['skillMove', 'keeperSave'].includes(h.type) ? 'Eski sahne tarifi · canlandırma' : 'Hareket gösterimi';
 }
 
 export function highlightRow(h) {

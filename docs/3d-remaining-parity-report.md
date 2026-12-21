@@ -186,3 +186,13 @@ ayrılır. İleri/geri seçim ve oynat/duraklat bulunur. Skor/saat/RNG ve mevcut
 3D otomatik tekrarı bu arşiv tarafından değiştirilmez. Tam 3D iskelet/poz kaydı
 bu aşamada yoktur; 2D kayıt gerçek sahayı gösterir, gösteri sahnesi değildir.
 Biçim ve kota ayrıntısı: [save-format.md](save-format.md).
+
+### R28 devamı: kaydedilmiş gerçek motor karelerinden 3D tekrar
+
+R28'in koordinat arşivine isteğe bağlı zengin sunum kareleri eklendi (biçim 13).
+Aynı gerçek temaslar ve V2 oyuncu/top durumu 3D olarak canlı sahnenin rig ve
+tekrar tamponuyla yeniden çizilir; simülasyon yeniden oynatılmaz ve bir
+yıldız tarifi kurgulanmaz. Orijinal ekranda çizilmiş her kemik/piksel geçmişi
+olarak adlandırılmaz; 2D'de gerçekleşen anlar da gerçek motor girdisiyle
+3D olarak izlenebilir. Düşük kota veya WebGL başarısızlığında gerçek 2D
+kaydı, eski tarifler ve canlı otomatik tekrarlar korunur.

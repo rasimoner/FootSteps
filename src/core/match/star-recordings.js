@@ -1,6 +1,8 @@
 import MOVE_DATA from '../../data/moves.json';
 import STAR_RECORDING_DATA from '../../data/star-recording.json';
 import SIM_VIEW_DATA from '../../data/match-sim-view.json';
+import { captureSimulationFrame } from './playback-frames.js';
+import { packStarSceneFrames } from './star-scene-format.js';
 import { validStarRecording } from './star-recording-format.js';
 
 const states = new WeakMap();
@@ -8,7 +10,7 @@ const repertoire = new Set(MOVE_DATA.moves.filter(move => !move.keeper).map(move
 const point = position => [Math.round(position.x * STAR_RECORDING_DATA.coordinateScale), Math.round(position.y * STAR_RECORDING_DATA.coordinateScale)];
 
 function createState(simulation) {
-  return { cursor: simulation.events.length, tick: -1, frames: [], pending: [], roster: [] };
+  return { cursor: simulation.events.length, tick: -1, frames: [], sceneFrames: [], pending: [], roster: [] };
 }
 
 export function discardStarRecording(simulation) { states.delete(simulation); }
@@ -25,10 +27,18 @@ function frameOf(simulation) {
 function observeFrame(state, simulation) {
   const roster = rosterOf(simulation);
   const continuous = state.tick + 1 === simulation.tick && state.half === simulation.match.half && JSON.stringify(roster) === JSON.stringify(state.roster);
-  if (!continuous) { state.frames = []; state.pending = []; }
+  if (!continuous) { state.frames = []; state.sceneFrames = []; state.pending = []; }
   state.roster = roster; state.half = simulation.match.half; state.tick = simulation.tick;
   state.frames.push(frameOf(simulation));
-  if (state.frames.length > STAR_RECORDING_DATA.maximumFrames) state.frames.shift();
+  state.sceneFrames.push(sceneFrameOf(simulation));
+  if (state.frames.length > STAR_RECORDING_DATA.maximumFrames) { state.frames.shift(); state.sceneFrames.shift(); }
+}
+
+function sceneFrameOf(simulation) {
+  const frame = captureSimulationFrame(simulation);
+  delete frame.statistics;
+  frame.players = frame.players.filter(player => !player.sentOff);
+  return frame;
 }
 
 export const starRecordingPlayer = event => event.type === 'firstTouch' ? event.toId : event.fromId;
@@ -77,7 +87,11 @@ function collectReady(state) {
     if (state.tick < event.tick + STAR_RECORDING_DATA.postTicks) return true;
     const frames = state.frames.filter(frame => frame[0] >= event.tick - STAR_RECORDING_DATA.preTicks && frame[0] <= event.tick + STAR_RECORDING_DATA.postTicks);
     const recording = { version: STAR_RECORDING_DATA.version, event, roster: state.roster, frames };
-    if (validStarRecording(recording)) ready.push(recording);
+    if (validStarRecording(recording)) {
+      const scene = packStarSceneFrames(state.sceneFrames.filter(frame => frame.tick >= frames[0][0] && frame.tick <= frames.at(-1)[0]));
+      if (scene) recording.scene = scene;
+      ready.push(recording);
+    }
     return false;
   });
   return ready;

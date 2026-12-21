@@ -201,3 +201,20 @@ Yeni V2 maçlarında tamamlanmış bir özel hareket veya gerçek kaleci kurtar�
 * Kayıt kapısı: kullanıcı takımından tamamlanmış isimli hareket, özel pas/şut/kontrol veya gerçek hedefe giden şutta yıldız/penaltı kurtarışı. Gözlem amaçlı genel çalım etiketleri kaydedilmez. Kamera, kontrol modu ve 2D/3D seçimi çekirdeğin gözlenmesini değiştirmez. Atlanan maç, eksik ön/son kare, yarı/kadro değişimi veya ara yükleme olduğunda eksik klip üretilmez.
 * `data/star-recording.json`: en çok 20 gerçek klip, ayrıca 240.000 JSON karakteri toplam bütçe; oyuncu başına 10 an kuralı devam eder. Eski tarifler toplam klip kotası nedeniyle silinmez. Yeni olayların eklenmesinde eski gerçek klipler elenir; geçersiz/ileriki biçimdeki klip eski tarif olarak açılmaz. Aktif tampon geçicidir, tamamlanmış klip kariyer kaydını izler.
 * Arşiv izleyicisi gerçek koordinatların 2D tekrarını, saniye seçimini ve top yüksekliğini gösterir. Bu biçim kemik/rig animasyonu kaydetmez; 3D koreografi veya video değildir. Canlı otomatik 3D tekrar tamponu değişmedi.
+
+## Biçim 13: gerçek V2 yıldız anının 3D motor kaynağı (12 → 13)
+
+Biçim 12'nin tüm kayıtları okunur. Yeni kayıtların isteğe bağlı `recording.scene`
+alanı, aynı 29 motor karesinin yön, hız, rol, kaleci/temas/ayak hareketi verileriyle
+birlikte gerçek V2 sunum girdisini LZW sıkıştırmasıyla saklar. Giriş verisi
+`captureSimulationFrame` çağrısı ile gerçek motordan alınır; tekrar anında motor
+çalıştırılmaz. Gerçek temas olayları ve kesirli temas zamanları kaynakta korunur.
+Saha, top ve oyuncu rig'i canlı maçın mevcut sunum kodundan yeniden çizilir;
+bu, geçmiş bir 3D görüntünün piksel/kemik kaydı değildir. Aynı motor kareleriyle
+oluşturulan rig tamponu ileri-geri sarılır ve üç kamera seçilebilir.
+
+Klip başına en çok 140.000 sıkıştırılmış karakter, açılmış veri için 1.000.000
+karakter sınırı, toplam 560.000 sıkıştırılmış karakterlik 3D bütçesi vardır.
+Kota dolarsa en eski 3D yan veri elenir, gerçek 2D klibi silinmez. Geçersiz/eksik
+3D yan veri veya WebGL hatasında gerçek 2D tekrar kalır. Kulüp ve forma adları
+olayın gerçekleştiği maçtan saklanır. Eski canlandırma tarifleri değişmez.

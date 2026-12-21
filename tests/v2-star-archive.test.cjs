@@ -44,7 +44,7 @@ test('actual numbered frame clip follows a completed user event, never an oppone
   assert.equal(g.run('S.highlights[0].minute'), Math.floor(event.matchTime / 60));
   g.api.save();
   const loaded = loadGame({ quiet: true, storage: g.storage });
-  assert.deepEqual(plain(loaded.api.S.highlights[0].recording), clip);
+  assert.deepEqual(plain(loaded.api.S.highlights[0].recording), plain(g.api.S.highlights[0].recording));
 });
 
 function assertRecording(clip, event, { star, g }) {
@@ -85,7 +85,8 @@ test('replay archive preserves stage recipes and validates bounded real clip dat
   g.api.showHighlightArchive({});
   assert.match(g.html(), /Gerçek maç kaydı/);
   g.api.watchHighlight(h.id);
-  assert.match(g.html(), /Kaydedilmiş 2D maç tekrarı/);
+  assert.match(g.html(), /Kaydedilmiş maç tekrarı/);
+  assert.match(g.html(), /3D tekrar/);
   assert.match(g.html(), /data-recorded-pitch/);
   assert.equal(g.api.validStarRecording({ ...clip, frames: [clip.frames[0]] }), false);
   assert.equal(g.api.validStarRecording({ ...clip, version: 100 }), false);
@@ -161,4 +162,78 @@ test('observing a physical frame does not change simulation state', () => {
   const before = JSON.stringify(sim);
   g.api.observeStarRecording(sim);
   assert.equal(JSON.stringify(sim), before);
+});
+
+test('the 3D source contains the exact recorded physics frames and authoritative contact data after reload', () => {
+  const g = setup(), state = fixture(g);
+  for (let n = 0; n < 25; n++) g.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  prepareRealSkill(g, state);
+  for (let n = 0; n < 65; n++) g.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  const highlight = g.api.S.highlights.find(h => h.recording?.event.kind === 'stepover');
+  assert.ok(highlight?.recording.scene, 'real 3D source');
+  const frames = plain(g.api.readStarSceneFrames(highlight.recording));
+  assert.equal(frames.length, highlight.recording.frames.length);
+  const source = frames.find(f => f.tick === highlight.recording.event.tick);
+  assert.ok(source.contacts.some(e => e.kind === 'stepover' && e.fromId === state.star.id && !e.observed));
+  assert.ok(source.players.every(p => Number.isFinite(p.heading) && p.velocity && p.duel && p.keeper));
+  g.api.save();
+  const loaded = loadGame({ quiet: true, storage: g.storage });
+  assert.deepEqual(plain(loaded.api.readStarSceneFrames(loaded.api.S.highlights.find(h => h.recording?.event.kind === 'stepover').recording)), frames);
+});
+
+test('missing or corrupt optional 3D source preserves the valid 2D archive', () => {
+  const g = setup(), { sim, star } = fixture(g), records = [];
+  g.api.observeStarRecording(sim);
+  advance({g, sim, records},20);
+  advance({g, sim, records},1,() => g.api.emitSimulationEvent(sim,{type:'skill',kind:'stepover',observed:false,teamId:'user',fromId:star.id}));
+  advance({g, sim, records},14);
+  const recording = plain(records[0]);
+  recording.scene = { version: 99, data: 'invalid' };
+  assert.equal(g.api.validStarRecording(recording), true);
+  const list = [{ id:'hl1', recording }];
+  g.api.trimStarRecordings(list);
+  assert.equal(list.length,1);
+  assert.equal(list[0].recording.scene,undefined);
+});
+
+test('the regular 3D rig replays the actual stored skill and scrubs to the same pose', async () => {
+  const { sceneFixture } = require('./support/simulation-scene.cjs');
+  const g = setup(), state = fixture(g);
+  for (let n = 0; n < 25; n++) g.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  prepareRealSkill(g, state);
+  for (let n = 0; n < 65; n++) g.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  const recording = g.api.S.highlights.find(h => h.recording?.event.kind === 'stepover').recording;
+  const frames = plain(g.api.readStarSceneFrames(recording));
+  const scene = await sceneFixture(), ball = new scene.THREE.Object3D(), camera = new scene.THREE.PerspectiveCamera();
+  const stage = { runtime: scene.runtime, ball, camera };
+  const archive = scene.api.createArchivedStarPlayback(stage, {
+    frames, event: plain(recording.event), actors: scene.actors, ballView: { apply: frame => ball.position.copy(frame.ball.position) },
+  });
+  for (let i = 0; i < frames.length; i++) archive.record(i);
+  assert.equal(archive.start(), true);
+  const replay = archive.replay;
+  assertDeterministicPose(replay, scene.runtime.players.find(player => player.id === state.star.id));
+  assert.equal(replay.selectCamera('goal', 390/844), true);
+  assert.equal(replay.metadata.kind, 'stepover');
+});
+
+
+function assertDeterministicPose(replay, actor) {
+  replay.seek(.4,844/390);
+  const pose = actor.bones.LeftLeg.quaternion.toArray(), position = actor.model.position.toArray();
+  replay.seek(.9,844/390);
+  replay.seek(.4,844/390);
+  assert.deepEqual(actor.bones.LeftLeg.quaternion.toArray(),pose);
+  assert.deepEqual(actor.model.position.toArray(),position);
+}
+
+test('bounded decompression rejects an oversized source and the 3D budget drops only old sidecars', () => {
+  const g = setup();
+  const compressed = g.api.compressSimulationArchive('x'.repeat(10000));
+  assert.throws(() => g.api.decompressSimulationArchive(compressed, g.api.SIMULATION_ARCHIVE_ENCODING, 100));
+  const list = Array.from({length:5}, (_,i)=>({id:i,recording:{scene:{version:1,data:'Ā'.repeat(140000)}}}));
+  g.api.trimStarScenes(list);
+  assert.equal(list.length,5);
+  assert.equal(list[0].recording.scene,undefined);
+  assert.ok(list.at(-1).recording.scene);
 });

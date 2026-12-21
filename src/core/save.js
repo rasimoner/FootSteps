@@ -25,7 +25,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 12;
+export const SAVE_SCHEMA = 13;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -166,6 +166,8 @@ export const SAVE_MIGRATIONS = [
     about: 'optional versioned real star-moment clips; legacy staged recipes remain unchanged',
     run(state) { if (Array.isArray(state.highlights)) trimStarRecordings(state.highlights); },
   },
+  { from: 12, to: 13, about: 'optional versioned 3D engine frame source for real star clips',
+    run(state) { if (Array.isArray(state.highlights)) trimStarRecordings(state.highlights); }, },
 ];
 
 function restoreCareerApproach(checkpoint, approach) {

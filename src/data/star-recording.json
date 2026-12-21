@@ -10,5 +10,11 @@
   "maximumPending": 8,
   "maximumClipCharacters": 20000,
   "maximumClips": 20,
-  "maximumTotalCharacters": 240000
+  "maximumTotalCharacters": 240000,
+  "sceneVersion": 1,
+  "maximumSceneCharacters": 140000,
+  "maximumDecodedSceneCharacters": 1000000,
+  "maximumTotalSceneCharacters": 560000,
+  "sceneSubsteps": 2,
+  "maximumSceneMetadataCharacters": 5000
 }
