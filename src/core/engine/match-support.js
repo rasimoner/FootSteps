@@ -15,6 +15,7 @@ import { createSimulationPlayback } from '../match/continuous-playback.js';
 import { unpackMatchSnapshot } from '../match/match-storage.js';
 import { refreshPlaybackFrame } from '../match/playback-frames.js';
 import { projectCareerEventStatistics } from '../match/career-statistics.js';
+import { syncCareerTeamOrders } from '../match/career-input.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 export const FORM_TR = { W: "G", D: "B", L: "M", G: "G", B: "B", M: "M" };
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -34,7 +35,10 @@ export function restoreActiveMatch() {
   delete M.uiOverlay;
   ensureMatchState();
   ensureLiveState();
-  if (M.experimental) projectCareerEventStatistics(M, M.simulationPlayback.displaySeconds ?? M.simulation.time);
+  if (M.experimental) {
+    syncCareerTeamOrders(M.simulation, M);
+    projectCareerEventStatistics(M, M.simulationPlayback.displaySeconds ?? M.simulation.time);
+  }
 }
 function restoreExperimentalCheckpoint() {
   M.simulation = restoreSimulation(M.simulationCheckpoint);

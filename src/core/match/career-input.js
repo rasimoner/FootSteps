@@ -3,13 +3,23 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { createSimulation } from '../sim/simulation-state.js';
 import { createPositionProfile } from '../sim/position-suitability.js';
 
+import { setSimulationTeamOrders } from '../sim/team-orders.js';
+import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 import { careerTraitProfile } from '../sim/career-attributes.js';
 
 export function createCareerSimulation(input) {
   const user = createCareerSimulationTeam({ ...input.user, id: 'user', direction: 1 });
   const opponent = createCareerSimulationTeam({ ...input.opponent, id: 'opponent', direction: -1 });
   const teams = input.userHome ? [user, opponent] : [opponent, user];
-  return createSimulation({ seed: input.seed, durationSeconds: input.durationSeconds, teams, workload: true, match: true, ball: { position: { x: 0, y: 0 }, teamId: teams[0].id } });
+  const simulation = createSimulation({ seed: input.seed, durationSeconds: input.durationSeconds, teams, workload: true, match: true, ball: { position: { x: 0, y: 0 }, teamId: teams[0].id } });
+  syncCareerTeamOrders(simulation, input.user.tactics);
+  return simulation;
+}
+
+export function syncCareerTeamOrders(simulation, plan) {
+  if (!usesCareerGameplayRules(simulation)) return;
+  const user = simulation.teams.find(team => team.id === 'user');
+  setSimulationTeamOrders(user, plan?.teamInstructions);
 }
 
 function createCareerSimulationTeam(input) {
