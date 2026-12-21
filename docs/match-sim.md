@@ -545,3 +545,7 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Kariyer kale vuruşu çeşitliliği (V1 eşitliği)
+
+Doğal saatli kariyerin otomatik kale vuruşlarında, kalecinin kısa/uzun kullanma talimatı ve takımın pas tarzı kısa, orta veya uzun kullanımın ağırlığını belirler. Seçim hazırlıkta bir kez çekilir ve mevcut `ball.restart.delivery` planında saklanır. Savunma (8–22 m), orta saha (23–38 m) ve hücum hattı (39–65 m) uygun hedefleri mevcut hareket sistemiyle alır; kısa ve orta yerden, uzun havadan çıkar. Pas hatası, rakip müdahalesi ve ilk kontrol ortak V2 fizik zincirinde kalır. Oyuncu modundaki kendi vuruşu otomatik planla zorlanmaz. Kalecinin açık oyunda elinden dağıtımı ve laboratuvar/işlevsel V1 referansları değişmez. Ayrıntı ve ölçümler: [v2-goal-kick-variety.md](v2-goal-kick-variety.md).

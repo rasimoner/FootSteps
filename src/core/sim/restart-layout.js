@@ -9,6 +9,7 @@ export function simulationRestartLayout(simulation, restart) {
   for (const team of simulation.teams) for (const player of team.players) {
     targets[player.id] = restartPlayerTarget({ simulation, restart, team, clearTeammates }, player);
   }
+  if (restart.kind === 'goalKick' && restart.delivery?.receiverId) targets[restart.delivery.receiverId] = { ...restart.delivery.target };
   if (restart.kind === 'freeKick') placeFreeKickWall(simulation, restart, targets);
   arrangeSimulationCross(simulation, restart, targets);
   return targets;

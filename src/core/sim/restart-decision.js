@@ -4,9 +4,12 @@ import { evaluateSimulationShot } from './shot-evaluation.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
 import { planSimulationCross } from './cross-delivery.js';
+import { planSimulationGoalKick } from './goal-kick-delivery.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function planSimulationRestart(simulation, restart) {
   const taker = simulationRuntime(simulation).byId.get(restart.takerId);
+  if (restart.kind === 'goalKick' && usesCareerGameplayRules(simulation)) return planSimulationGoalKick(simulation, taker, restart);
   const shot = evaluateSimulationShot(simulation, taker);
   if (restart.kind === 'penalty') return { kind: 'direct', target: shot.target };
   if (restart.kind === 'corner') return planSimulationCross(simulation, taker);

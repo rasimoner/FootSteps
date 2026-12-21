@@ -169,3 +169,7 @@ Oyuncu modunda kaleye giden temiz şutta yapay zekâ takım arkadaşları topa d
 Hücumda dört tuş ve yön kaydırmaları aynıdır: Ara Pası, Şut, Pas ve Depar. Mobil savunmada sağ üstte Topa Kay, sol altta Değiştir ve sağ altta Depar ve Baskı kullanılır. Depar ve Baskı'ya kısa dokunuş yalnız rakip yakındaysa ayakta müdahale dener. Basılı tutunca joystick nötrse baskı yapar; yön varsa o yöne depar atar. Basılı tutup bırakınca, dokunma iptalinde veya top diğer tarafa geçince müdahale tetiklenmez. Masaüstünde S baskı, D müdahale, A kayma, Q oyuncu değişimi, E depar olarak kalır. Duran top tuşları ve ayrı Santra gösterimi değişmez.
 
 V2 doğal saatli maçlarda uygun yıldızlı çalımcı, durağan ve geniş ayak duruşundaki rakibe karşı gerçek Flair bacak arasını deneyebilir. Yarım dönüş, gerideki gerçek topa topuk, rakibin ayak boşluğundan sekmeden geçiş, açık taraftan koşu ve topu yeniden kazanma ayrı fizik adımlarıdır; rakip müdahaleyle kazanabilir. Başarı, topu yeniden almadan yazılmaz.
+
+### Kariyerde kale vuruşu çeşitliliği
+
+Menajer modunda ve rakip takımlarda kale vuruşunun kısa, orta veya uzun kullanılması takımın pas tarzı ve kaleci talimatına bağlıdır. Kısa ve orta vuruş yerden, uzun vuruş havadan yapılır; oyuncular gerçek pası almak veya kesmek için normal hareket eder. Oyuncu modunda kendi kale vuruşunun yönü, gücü ve türü kullanıcıya aittir. Kalecinin topu elinden dağıtması ayrı bir eylemdir.

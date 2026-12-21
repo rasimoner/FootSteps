@@ -15,7 +15,7 @@ export function preparePositionedSimulationRestart(simulation, control) {
   if (!restart || !usesPositionedSimulationRestarts(simulation)) return false;
   prepareRestartParticipants(simulation, restart);
   if (restart.takerId == null) return true;
-  prepareRestartDelivery(simulation, restart);
+  prepareRestartDelivery(simulation, restart, control);
   acceptRestartInput(restart, control);
   restart.targets ??= simulationRestartLayout(simulation, restart);
   positionRestartPlayers(simulation, restart, control);
@@ -25,11 +25,30 @@ export function preparePositionedSimulationRestart(simulation, control) {
   return true;
 }
 
-function prepareRestartDelivery(simulation, restart) {
+function prepareRestartDelivery(simulation, restart, control) {
+  if (isManualGoalKick(restart, control)) {
+    prepareManualGoalKick(simulation, restart);
+    return;
+  }
   const id = restart.delivery?.receiverId, player = simulationRuntime(simulation).byId.get(id);
   if (id && (!player || player.sentOff)) { restart.delivery = null; restart.targets = null; restart.stage = 'positioning'; }
   restart.delivery ??= planSimulationRestart(simulation, restart);
   if (restart.delivery.receiverId) restart.receiverId = restart.delivery.receiverId;
+}
+
+function isManualGoalKick(restart, control) {
+  return restart.kind === 'goalKick' && control?.derby && restart.takerId === control.playerId;
+}
+
+function prepareManualGoalKick(simulation, restart) {
+  if (restart.delivery?.receiverId) {
+    const team = simulation.teams.find(candidate => candidate.id === restart.teamId);
+    const nearest = nearestSimulationRestartPlayer(team.players.filter(player => player.id !== restart.takerId && player.slot !== 'GK'), restart.position);
+    if (nearest) restart.receiverId = nearest.id;
+    restart.targets = null;
+    restart.stage = 'positioning';
+  }
+  restart.delivery = { kind: 'short' };
 }
 
 function prepareRestartParticipants(simulation, restart) {
