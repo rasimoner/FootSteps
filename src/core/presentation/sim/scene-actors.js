@@ -32,6 +32,13 @@ export function createSimulationActors(runtime, describe, dress) {
   };
 }
 
+// Observed on the rendered rig, not inferred from a motor event or caption.
+export function paintSimulationBicycleStatus(surface, runtime) {
+  const actor = runtime.players.find(player => !player.offPitch && player.sceneBicycle);
+  surface.dataset.simBicycleActor = actor ? String(actor.id) : '';
+  surface.dataset.simBicycleBootHeight = actor ? actor.bones.RightToeBase.matrixWorld.elements[13].toFixed(3) : '';
+}
+
 function synchronizeSceneRoster(runtime, actors, { frame, describe, dress }) {
   for (const actor of actors.values()) { actor.offPitch = true; actor.model.visible = false; }
   for (const sample of frame.players) {
@@ -107,7 +114,7 @@ function sameActorPose(actor, sample, frame) {
 }
 
 function actorPoseKey(sample, frame) {
-  return `${sample.motionMode}:${sample.keeper.mode}:${frame.ball.heldBy}:${frame.contacts.length}:${frame.contacts.at(-1)?.time}:${sample.celebration?.action}:${frame.goalScene}`;
+  return `${sample.motionMode}:${sample.keeper.mode}:${frame.ball.heldBy}:${frame.contacts.length}:${frame.contacts.at(-1)?.time}:${sample.celebration?.action}:${frame.goalScene}:${frame.goalCelebrationActive}`;
 }
 
 function sampleActorVelocity(actor, sample, seconds) {

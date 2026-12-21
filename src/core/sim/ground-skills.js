@@ -11,7 +11,7 @@ import { pointDistance } from './geometry.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { simulationCarrySkillData } from './carry-skill-data.js';
-import { canStartMultiAirSkill, missedFreeSkillContact, pendingFreeSkillContact } from './multi-air-contact.js';
+import { canStartMultiAirSkill, missedFreeSkillContact, pendingFreeSkillContact, completedMultiAirSkill, multiAirReleasePattern } from './multi-air-contact.js';
 import { chooseSimulationAirSkill, simulationSkillLandingTarget } from './air-skills.js';
 
 export function beginSimulationGroundSkill(simulation, owner, choice) {
@@ -40,7 +40,7 @@ export function prepareSimulationCarrySkill(simulation, owner) {
   const skill = simulation.ball.carry?.skill;
   if (!skill) return false;
   const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
-  if (elapsed >= pattern.duration || missedFreeSkillContact(simulation, owner)) { expireSimulationSkill(simulation, pattern); return false; }
+  if (elapsed >= pattern.duration || missedFreeSkillContact(simulation, owner) || collectedMultiAirBall(simulation, owner)) { expireSimulationSkill(simulation, pattern); return false; }
   prepareSkillMovement(simulation, owner, pattern);
   if (isSpecialExit(skill, pattern)) return prepareSpecialExit(simulation, owner, skill);
   prepareSimulationNutmegRoute(simulation, owner, { skill, pattern });
@@ -48,6 +48,10 @@ export function prepareSimulationCarrySkill(simulation, owner) {
   owner.facingTarget = { x: owner.position.x + Math.cos(heading), y: owner.position.y + Math.sin(heading) };
   if (pointDistance(owner.position, owner.target) <= MATCH_SIM_DATA.movement.arrivalRadius) faceSimulationPlayer(owner, owner.facingTarget);
   return true;
+}
+
+function collectedMultiAirBall(simulation, owner) {
+  return simulation.ball.ownerId === owner.id && completedMultiAirSkill(simulation.ball);
 }
 
 function prepareSkillMovement(simulation, owner, pattern) {
@@ -86,7 +90,8 @@ function prepareSimulationNutmegRoute(simulation, owner, { skill, pattern }) {
 
 function prepareSimulationAirSkillTarget(simulation, owner, pattern) {
   if (!pattern.air || simulation.ball.ownerId != null || simulation.ball.height <= 0) return;
-  owner.target = simulationSkillLandingTarget(simulation.ball); owner.gait = 'sprint'; owner.motionMode = 'dribble';
+  owner.target = simulationSkillLandingTarget(simulation.ball); owner.gait = 'sprint';
+  owner.motionMode = completedMultiAirSkill(simulation.ball) ? null : 'dribble';
 }
 
 export function simulationCarrySkillTouch(simulation, owner) {
@@ -103,8 +108,10 @@ export function simulationCarrySkillTouch(simulation, owner) {
   return simulationSkillRelease(simulation, { skill, phase, angle });
 }
 
-export function simulationSkillRelease(simulation, { skill, phase, angle = skill.heading + phase.angle * skill.side }) {
-  return { angle, distance: phase.distance, duration: phase.seconds, speed: phase.speed, height: simulation.ball.height, verticalVelocity: phase.verticalVelocity };
+export function simulationSkillRelease(simulation, { skill, phase, angle }) {
+  const release = multiAirReleasePattern(simulation, { skill, phase });
+  return { angle: angle ?? skill.heading + release.angle * skill.side, distance: release.distance,
+    duration: release.seconds, speed: release.speed, height: simulation.ball.height, verticalVelocity: release.verticalVelocity };
 }
 
 function skillContactAngle(simulation, owner, { skill, phase }) {

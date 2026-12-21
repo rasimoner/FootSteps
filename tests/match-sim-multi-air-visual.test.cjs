@@ -21,11 +21,11 @@ for (const direction of [-1, 1]) {
     const { samples, swing, support } = await animationSamples('juggle', direction);
     const at = time => samples.get(time);
     assert.ok(at(.2)[swing][1] > .25, 'first lift follows through');
-    assert.ok(at(.35)[swing][1] < .10, 'foot retracts before the next tap');
-    assert.ok(at(.6)[swing][1] > .55 && at(.7)[swing][1] > .50, 'second tap and follow-through');
-    assert.ok(at(.6)[support][1] < .08 && at(.7)[support][1] < .08, 'balanced on the other foot');
-    assert.ok(at(.9)[swing][1] < .24, 'second lift recovers into the running gait');
-    assert.ok(at(.6).spread > .90, 'counterbalance at the second tap');
+    assert.ok(at(.3)[swing][1] < .10, 'foot retracts before the next tap');
+    assert.ok(at(.5)[swing][1] > .55 && at(.6)[swing][1] > .50, 'second tap and follow-through');
+    assert.ok(at(.5)[support][1] < .08 && at(.6)[support][1] < .08, 'balanced on the other foot');
+    assert.ok(at(.8)[swing][1] < .24, 'second lift recovers into the running gait');
+    assert.ok(at(.5).spread > .90, 'counterbalance at the second tap');
   });
 }
 
@@ -36,7 +36,7 @@ async function animationSamples(kind, direction) {
   const swing = skill.side < 0 ? 'Left' : 'Right', support = swing === 'Left' ? 'Right' : 'Left';
   for (let i = 0; i <= 24; i++) {
     const time = i / 20, frame = interpolatedFrame(api, record, time);
-    scene.actors.apply(frame);
+    scene.actors.apply(api.careerScenePicture(frame, null));
     const actor = scene.runtime.players.find(item => item.id === record.keeperId);
     const source = frame.players.find(item => item.id === record.keeperId);
     assert.equal(actor.model.position.x, source.position.x);

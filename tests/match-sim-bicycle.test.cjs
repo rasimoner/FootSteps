@@ -164,3 +164,27 @@ for (const direction of [-1,1]) {
     assert.ok(pose(t+1.4).Hips.y>.85,'stood up again without a world-root jump');
   });
 }
+
+async function assertSavedCareerBicycle(direction) {
+  const { save, player } = bicycleCareer(direction);
+  const { api } = loadGame({ quiet: true, storage: new Map([['msv4',save]]) });
+  const simulation = api.M.simulation, scene = await sceneFixture();
+  assert.equal(api.M.fieldView,'3d');
+  assert.equal(api.M.pause,true);
+  api.resumeLive();
+  for(let tick=0;tick<5;tick++) api.advanceExperimentalPlayback(.1,{maxSteps:1});
+  const hit = simulation.events.find(event => event.type === 'aerialContact' && event.kind === 'bicycle');
+  assert.ok(hit,'the restored real match decided a bicycle kick');
+  // The live career painter suppresses the legacy default goal celebration on
+  // all frames, not just frames occupied by the separate goal director.
+  const frame = api.sampleSimulationScene(api.M.simulationPlayback,{immediate:true});
+  const picture = api.careerScenePicture(frame,null);
+  scene.actors.apply(picture);
+  const actor = scene.runtime.players.find(candidate=>candidate.id===player.id);
+  assert.ok(actor.sceneBicycle, 'actual live career picture retains the bicycle cue');
+  assert.ok(actor.bones.RightToeBase.getWorldPosition(new scene.THREE.Vector3()).y > 1,'the striking boot is visibly airborne in the real career');
+  scene.actors.apply(api.careerScenePicture(frame,{frame}));
+  assert.equal(actor.sceneBicycle,null,'a real goal cutaway still suppresses the unrelated bicycle cue');
+}
+
+for(const direction of [-1,1]) test(`restored live career picture presents the bicycle, direction ${direction}`,()=>assertSavedCareerBicycle(direction));

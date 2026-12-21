@@ -34,3 +34,18 @@ bu iki hareket testi için başarısız, yeni görünüm başarılı.
 Gerçek WebGL2 temas kontrolü iki yönde 0,077 m en yakın ayak noktası,
 üç boyutlu burun–top merkezi 0,110 m (top yarıçapına eşit).
 Fiziksel iPhone Safari görünümü hâlâ kullanıcı doğrulaması gerektirir.
+
+## Canlı kariyer entegrasyon düzeltmesi
+
+Özel testte kayıttan açılan gerçek maç röveşata olayını doğru üretiyordu,
+fakat canlı kamera oyuncuyu sıradan vuruşla gösteriyordu. Neden:
+kariyer sunumu normal maç karelerine de `goalScene: true` işareti
+ekleyerek eski gol sevinci yöneticisini devre dışı bırakıyordu. Röveşata
+işareti ise bunun gerçek kutlama karesi olduğunu varsayarak tüm canlı
+animasyonu atlıyordu.
+
+Canlı kare ve gerçekten gösterilen kutlama artık ayrı işaretlenir.
+Sıradan kariyer karesinde röveşata mevcut kalır, gerçek kutlama karesinde
+bastırılır. Önceki gerçek kayıt açma testinde iki yön başarısızdı;
+düzeltmeden sonra ikisi de gerçek kariyer döngüsünden olay ve kemik
+konumunu doğrular. Vuruş ve fizik kuralları değiştirilmedi.

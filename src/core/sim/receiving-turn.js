@@ -70,6 +70,18 @@ export function receivingTurnBallFree(ball) {
   return ball.ownerId == null && ball.carry?.skill?.kind === 'pirouette';
 }
 
+// A marker closing on an incoming pass continues the committed plan for his
+// normal reaction time. A defender already reading the redirected ball can
+// replan immediately. Actual contact and all movement limits remain available.
+export function receivingTurnReadPending(simulation, player) {
+  const skill = simulation.ball.carry?.skill, velocity = simulation.ball.velocity;
+  if (!receivingTurnBallFree(simulation.ball) || skill.defenderId !== player.id) return false;
+  if (simulation.time - skill.startedAt >= player.limits.reactionSeconds) return false;
+  const direction = Math.cos(skill.heading);
+  return (player.target.x - player.position.x) * direction < -MATCH_SIM_DATA.movement.arrivalRadius &&
+    player.velocity.x * direction < 0 && velocity.x * Math.cos(player.heading) + velocity.y * Math.sin(player.heading) < 0;
+}
+
 export function prepareSimulationReceivingTurn(simulation, owner, skill) {
   const route = simulation.ownerDecision.dribble.target;
   const defender = simulationRuntime(simulation).byId.get(skill.defenderId);

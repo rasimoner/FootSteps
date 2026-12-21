@@ -9,7 +9,7 @@ const lerp = THREE.MathUtils.lerp;
 const axis = new THREE.Vector3(1, 0, 0);
 
 export function simulationBicycleCue(sample, frame) {
-  if (frame.goalScene || sample.celebration) return null;
+  if (frame.goalCelebrationActive || sample.celebration) return null;
   const prep = frame.contacts.findLast(event => event.type === 'bicyclePreparation'
     && event.fromId === sample.id && event.technique.half === frame.half && event.time <= frame.physicsTime);
   if (!prep) return null;

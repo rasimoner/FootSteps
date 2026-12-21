@@ -7,7 +7,8 @@ const { loadGame } = require('./support/game.cjs');
 function sceneFrame(record, time) {
   const index = record.frames.findIndex(frame => frame.physicsTime >= time);
   const current = record.frames[index], previous = record.frames[Math.max(0, index - 1)];
-  return loadGame({ quiet: true }).api.sampleSimulationScene({ frame: current, previousFrame: previous, accumulatorSeconds: time - previous.physicsTime });
+  const api = loadGame({ quiet: true }).api;
+  return api.careerScenePicture(api.sampleSimulationScene({ frame: current, previousFrame: previous, accumulatorSeconds: time - previous.physicsTime }), null);
 }
 
 async function poseTurn(record, scene, time) {

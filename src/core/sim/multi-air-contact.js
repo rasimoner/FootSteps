@@ -1,7 +1,27 @@
 // Additional aerial touches are real free-ball strikes, not ordinary control and repositioning.
 import SKILL_DATA from '../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import { pointDistance } from './geometry.js';
+import { simulationRuntime } from './simulation-runtime.js';
 import { simulationCarrySkillData } from './carry-skill-data.js';
+
+export function completedMultiAirSkill(ball) {
+  const skill = ball.carry?.skill, pattern = SKILL_DATA.air[skill?.kind];
+  return !!pattern?.contacts.some(phase => phase.freeContact) && skill.phase >= pattern.contacts.length;
+}
+
+export function multiAirBallFree(ball) {
+  return ball.ownerId == null && completedMultiAirSkill(ball);
+}
+
+// A close challenger needs a steeper, more lateral escape. The same physics
+// still decides who reaches the ball; the launch never excludes a defender.
+export function multiAirReleasePattern(simulation, { skill, phase }) {
+  if (!phase.pressured) return phase;
+  const defender = simulationRuntime(simulation).byId.get(skill.defenderId);
+  if (!defender || pointDistance(simulation.ball.position, defender.position) >= phase.pressured.distanceThreshold) return phase;
+  return { ...phase, ...phase.pressured };
+}
 
 export function pendingFreeSkillContact(ball, player) {
   const carry = ball.carry;

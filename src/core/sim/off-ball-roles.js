@@ -1,3 +1,4 @@
+import { receivingTurnReadPending } from './receiving-turn.js';
 import { planSimulationBoxDefence } from './box-defending.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -146,7 +147,7 @@ function planSimCover(context, presser, receiver) {
 
 function applyPlayerDecision(context, player) {
   const { simulation, team, plan } = context;
-  if (!simulationPlayerAvailable(player)) return;
+  if (!simulationPlayerAvailable(player) || receivingTurnReadPending(simulation, player)) return;
   const instruction = plan.instructions.get(player.id);
   const cancelled = exclusiveRoles.has(player.role) && player.role !== instruction.role;
   if (player.nextDecisionTick > simulation.tick && !cancelled) return;

@@ -11,6 +11,13 @@ export function beginSimulationAirSkill(simulation, owner, choice) {
   return !!SKILL_DATA.air[choice.kind] && beginSimulationCarrySkill(simulation, owner, choice);
 }
 
+export function prepareSimulationMultiAirChoice(simulation, owner) {
+  if (!usesNaturalMatchClock(simulation) || simulation.ball.ownerId !== owner.id) return false;
+  const choice = chooseSimulationAirSkill(simulation, owner);
+  const pattern = SKILL_DATA.air[choice?.kind];
+  return !!pattern?.contacts.some(phase => phase.freeContact) && beginSimulationAirSkill(simulation, owner, choice);
+}
+
 export function chooseSimulationAirSkill(simulation, owner) {
   if (!simulationSkillSituation(simulation, owner) || owner.attributes.technique < SKILL_DATA.airAbility) return null;
   if (Math.hypot(owner.velocity.x, owner.velocity.y) > SKILL_DATA.airMaximumSpeed) return null;

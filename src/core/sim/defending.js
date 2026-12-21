@@ -1,3 +1,4 @@
+import { multiAirBallFree } from './multi-air-contact.js';
 import { receivingTurnBallFree } from './receiving-turn.js';
 import SANTRA_DATA from '../../data/santra.json';
 import { faceSimulationPlayer } from './player-movement.js';
@@ -15,7 +16,7 @@ import { prepareOwnedBallShoulder } from './owned-ball-shoulder.js';
 
 export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
-  const victim = receivingTurnBallFree(simulation.ball) ? null : runtime.byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
+  const victim = simulationDuelVictim(simulation.ball, runtime);
   const manualId = control?.playerId;
   const direct = defendingManualRunner(control, victim);
   for (const player of runtime.players) {
@@ -27,6 +28,10 @@ export function prepareSimulationDefenders(simulation, control) {
     if (!['press', 'cover'].includes(player.role)) { player.duel.state = 'idle'; continue; }
     planDefenderMovement(simulation, player, { victim, direct });
   }
+}
+
+function simulationDuelVictim(ball, runtime) {
+  return receivingTurnBallFree(ball) || multiAirBallFree(ball) ? null : runtime.byId.get(ball.ownerId ?? ball.carry?.playerId);
 }
 
 function defenderAvailable(player, victim, manualId) {

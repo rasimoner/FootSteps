@@ -56,3 +56,35 @@ oyuncu kemiklerini ölçer; yalnız hareket etiketini kontrol etmez.
 SwiftShader yazılımsal WebGL 2 çizimi ile yan kamera üzerinden normal
 hızda aynı gerçek pozisyonun öncesi ve sonrası değerlendirildi.
 iPhone Safari fiziksel cihaz testi yine gereklidir.
+
+## Rakibi gerçekten geçme (üçüncü aday)
+
+Önceki gerçek kariyer kayıtlarında gökkuşağı vuruşu 0,70 s'de yapılıyor,
+ancak rakip topun önünde kalabiliyordu. Sektirmenin ikinci vuruşu 0,60 s'de
+olmasına rağmen rakip 0,718 s'de göğüsle kesiyordu. Bu, animasyondan bağımsız
+bir oyun sorunu olarak yeniden üretildi.
+
+Son fiziksel vuruş sonrası top artık diğer oyuncular için de serbest
+uçuş olarak ele alınıyor. Rakipler mevcut tepki süresi ve normal serbest
+top kestirme kararlarını kullanır; topa temas hakları bekletilmez. Çalımcı
+niyetini bildiğinden iniş noktasına topsuz sprintle koşar, gerçek kontrol
+sağlanınca özel harekete ait bekleme biter. Menajer modu, uygun isimli
+hava hareketini oyuncu hareket etmeden seçerek hazırlığı başlatır.
+
+Gökkuşağında ileri uçuş artırıldı ve hafif açık tarafa yöneltildi.
+Sektirmede ikinci ayak teması 0,50 s'deki gerçek düşüşe alındı; daha
+çapraz çıkış, yakındaki rakip için biraz daha dik ve yavaş bir havalandırma
+kullanır. Krampon animasyonu gerçek ikinci temas zamanına uyarlandı.
+Başarılı hareket otomatik olarak rakibi geçmiş sayılmaz: isimli skill
+olayı yalnız vuruşu bildirir, gerçek yeniden kontrol ve beat olayları
+normal motor kurallarıyla ayrı gözlenir. Rakip hâlâ kesebilir, faul yapabilir
+veya topu sonra geri kazanabilir.
+
+Yeni açık alan kariyer senaryolarında gerçek sağ stoper normal müdahale
+süresiyle sahadadır; kondisyon/iş yükü etkin, diğer oyuncular yerlerinde
+ve faal. İki yön ve iki kontrol modu için sekiz test, rakibin o anki
+konumunu havada aşmayı, aynı oyuncunun rakibin ilerisinde topu kontrol
+etmesini ve topun yere inmesini ölçer. İki ek test aynı akışı gerçek
+duraklatılmış kariyer kaydından açar. Sektirme için yeni kullanıcı tuşu
+eklenmedi; Oyuncu modu motor komutu yoluyla ve Menajer modu otonom
+seçim yoluyla test edildi.

@@ -301,10 +301,10 @@
         },
         {
           "at": 0.7,
-          "angle": 0,
-          "distance": 4,
+          "angle": 0.2,
+          "distance": 6.9,
           "seconds": 0.4,
-          "speed": 2.4,
+          "speed": 4.1,
           "verticalVelocity": 8.2,
           "freeContact": {
             "minimumHeight": 0.2,
@@ -330,17 +330,17 @@
           "at": 0.1,
           "angle": 0,
           "distance": 0.2,
-          "seconds": 0.5,
+          "seconds": 0.4,
           "speed": 0.25,
           "verticalVelocity": 3.8
         },
         {
-          "at": 0.6,
-          "angle": 0,
-          "distance": 4.5,
+          "at": 0.5,
+          "angle": 0.55,
+          "distance": 5.3,
           "seconds": 0.3,
-          "speed": 2.1,
-          "verticalVelocity": 6.8,
+          "speed": 3.4,
+          "verticalVelocity": 7.2,
           "freeContact": {
             "minimumHeight": 0.35,
             "maximumHeight": 0.8,
@@ -348,6 +348,13 @@
             "maximumForward": 0.6,
             "maximumLateral": 0.25,
             "descending": true
+          },
+          "pressured": {
+            "distanceThreshold": 2.15,
+            "angle": 0.65,
+            "speed": 3.1,
+            "verticalVelocity": 7.4,
+            "distance": 4.9
           }
         }
       ]
@@ -403,7 +410,7 @@
     "initialMinimumForward": 0.18,
     "initialMaximumForward": 0.48,
     "initialMaximumLateral": 0.2,
-    "juggleMinimumAhead": 0.6,
+    "juggleMinimumAhead": 2.0,
     "rainbowMaximumLateral": 1.15
   },
   "multiAirPose": {
@@ -523,23 +530,23 @@
       },
       "juggle": {
         "inSeconds": 0.08,
-        "outStart": 0.74,
-        "outEnd": 0.98,
-        "secondPrepare": 0.36,
+        "outStart": 0.64,
+        "outEnd": 0.88,
+        "secondPrepare": 0.31,
         "instepPitch": -22,
         "first": {
           "start": 0,
           "time": 0.1,
           "followTime": 0.2,
-          "end": 0.32,
+          "end": 0.3,
           "followForward": 0.32,
           "followHeight": 0.36
         },
         "second": {
-          "start": 0.38,
-          "time": 0.6,
-          "followTime": 0.7,
-          "end": 0.93,
+          "start": 0.32,
+          "time": 0.5,
+          "followTime": 0.6,
+          "end": 0.83,
           "followForward": 0.53,
           "followHeight": 0.72
         },
@@ -578,7 +585,7 @@
             "elbow": 42
           },
           {
-            "time": 0.38,
+            "time": 0.28,
             "drop": 0.02,
             "lean": 6,
             "tilt": 6,
@@ -589,7 +596,7 @@
             "elbow": 35
           },
           {
-            "time": 0.6,
+            "time": 0.5,
             "drop": 0.03,
             "lean": -4,
             "tilt": 10,
@@ -600,7 +607,7 @@
             "elbow": 40
           },
           {
-            "time": 0.72,
+            "time": 0.62,
             "drop": 0,
             "lean": 3,
             "tilt": 3,
@@ -611,7 +618,7 @@
             "elbow": 40
           },
           {
-            "time": 0.98,
+            "time": 0.88,
             "drop": 0,
             "lean": 5,
             "tilt": 0,
