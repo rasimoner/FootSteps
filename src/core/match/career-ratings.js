@@ -1,5 +1,7 @@
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import { simulationExposureRate } from '../sim/simulation-clock.js';
+import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
+import { careerShotRatingOutcomes } from './career-shot-ratings.js';
 import { careerKeyPassActor, isProgressiveCareerPass } from './career-statistics.js';
 
 export function simulationPlayerRatings(simulation, input = {}) {
@@ -7,9 +9,12 @@ export function simulationPlayerRatings(simulation, input = {}) {
   const players = [...simulation.teams.flatMap(team => team.players), ...simulation.departed].filter(player => (player.enteredSeconds ?? 0) <= untilTime);
   const frames = new Map((input.frame?.players ?? []).map(player => [player.id, player]));
   const rows = Object.fromEntries(players.map(player => [player.id, createPlayerRow(player, frames.get(player.id), simulationExposureRate(simulation))]));
-  for (const event of simulation.events) {
+  const outcomes = careerShotRatingOutcomes(simulation, untilTime);
+  const careerRules = usesCareerGameplayRules(simulation);
+  for (const [index, event] of simulation.events.entries()) {
     if (event.time <= untilTime) {
-      rateSimulationEvent(rows, event.resolvedAt > untilTime ? { ...event, success: null } : event, players);
+      rateSimulationEvent(rows, event.resolvedAt > untilTime ? { ...event, success: null } : event,
+        { players, shotOutcome: outcomes.get(index), careerRules });
       const keyPasser = careerKeyPassActor(event, simulation.events);
       if (rows[keyPasser]) rows[keyPasser].keyPasses++;
     }
@@ -25,13 +30,13 @@ function createPlayerRow(player, frame, exposureRate) {
     tacklesAttempted: 0, tackles: 0, runs: 0, distanceKm: (frame?.distanceMetres ?? player.workload.distanceMetres) / 1000 };
 }
 
-function rateSimulationEvent(rows, event, players) {
+function rateSimulationEvent(rows, event, context) {
   const row = rows[event.fromId], weights = CAREER_SIM_DATA.rating;
-  if (row) rateActor(row, event, weights);
+  if (row) rateActor(row, event, { ...context, weights });
   if (event.type === 'interception' && event.success && rows[event.toId]) rows[event.toId].rating += weights.ballWin;
   if (event.type === 'firstTouch' && rows[event.toId]) rows[event.toId].touches++;
   if (event.type !== 'goal') return;
-  rateGoalContributors(rows, event, players);
+  rateGoalContributors(rows, event, context.players);
 }
 
 function rateGoalContributors(rows, event, players) {
@@ -43,18 +48,31 @@ function rateGoalContributors(rows, event, players) {
   }
 }
 
-function rateActor(row, event, weights) {
+function rateActor(row, event, { weights, shotOutcome, careerRules }) {
   const actions = {
     goal: () => { row.goals++; row.rating += weights.goal; },
-    shot: () => { row.shots++; row.rating += weights.shot + (event.onTarget ? weights.onTarget : 0); },
+    shot: () => rateShot(row, event, { weights, outcome: shotOutcome }),
     save: () => { if (event.success && event.onTarget) { row.saves++; row.rating += weights.save; } },
     pass: () => ratePass(row, event, weights),
     tackle: () => rateTackle(row, event, weights),
     yellow: () => { row.rating += weights.yellow; }, red: () => { row.rating += weights.red; },
     looseBall: () => { row.rating += weights.error; },
-    dribble: () => { row.dribblesAttempted++; }, beat: () => { row.dribbles++; }, offBallRun: () => { row.runs++; },
+    dribble: () => { row.dribblesAttempted++; }, beat: () => rateBeat(row, event, { weights, careerRules }), offBallRun: () => { row.runs++; },
   };
   actions[event.type]?.();
+}
+
+function rateShot(row, event, { weights, outcome }) {
+  row.shots++;
+  if (outcome === 'miss') row.rating += weights.missedBigChance;
+  else if (outcome === 'goal' || outcome === 'saved') row.rating += weights.shot + weights.onTarget;
+  else if (!outcome) row.rating += weights.shot + (event.onTarget ? weights.onTarget : 0);
+}
+
+function rateBeat(row, event, { weights, careerRules }) {
+  if (careerRules && event.success !== true) return;
+  row.dribbles++;
+  if (careerRules) row.rating += weights.successfulDribble;
 }
 
 function ratePass(row, event, weights) {
