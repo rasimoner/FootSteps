@@ -20,18 +20,22 @@ class RecordedSimulationReplay {
     this.automatic = null; this.lastAutomaticAt = -Infinity; this.lastStarTime = -Infinity;
   }
 
-  record(frame) {
+  record(frame, forceSample = false) {
     if (this.playback) return;
     this.source.players = this.runtime.players.filter(player => !player.offPitch);
     const key = this.source.players.map(player => player.key).join(':');
     if (this.roster !== key) { this.buffer.clear(); this.latest = null; this.automatic = null; this.roster = key; }
     this.recordObservedContacts(frame);
-    this.buffer.record(this.source, this.ball);
+    this.buffer.record(this.source, this.ball, forceSample);
     const event = replayContact(frame);
     if (event) {
       event.key = this.source.players.find(player => player.id === event.fromId)?.key ?? event.key;
       this.latest = event;
     }
+    this.recordAutomaticContact(frame);
+  }
+
+  recordAutomaticContact(frame) {
     const star = automaticReplayContact(frame);
     if (star && star.eventTime > this.lastStarTime) {
       star.key = this.source.players.find(player => player.id === star.fromId)?.key ?? star.key;
@@ -83,12 +87,12 @@ class RecordedSimulationReplay {
     return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId, direction: replayEventDirection(goal) };
   }
 
-  start(event = this.latest) {
-    if (this.playback || !replayRange(this.buffer, event)) return false;
+  start(event = this.latest, archived = null) {
+    const range = archived ? archivedReplayRange(this.buffer, { event, archived }) : replayRange(this.buffer, event);
+    if (this.playback || !range) return false;
     this.live.clear(); this.live.record(this.source, this.ball);
     const camera = this.camera;
     this.savedCamera = { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov };
-    const range = replayRange(this.buffer, event);
     this.playback = { ...event, ...range, time: range.start, view: 'broadcast' };
     this.selectSaveArm();
     return true;
@@ -206,6 +210,13 @@ function replayKind(event) {
 function recordedStarKind(event) {
   if (event.type === 'skill' && !event.observed && STAR_MOVES[event.kind]) return event.kind;
   return event.type === 'pass' && STAR_MOVES[event.style] ? event.style : null;
+}
+
+function archivedReplayRange(record, { event, archived }) {
+  if (!event) return null;
+  const [first, last] = record.span(), { start, end } = archived;
+  return first <= start && end <= last && start <= event.eventTime && event.eventTime <= end && end - start >= SIM_VIEW_DATA.replay.minimumSpan
+    ? { start, end } : null;
 }
 
 function replayRange(record, event) {

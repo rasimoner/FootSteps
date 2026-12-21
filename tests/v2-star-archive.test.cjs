@@ -215,6 +215,8 @@ test('the regular 3D rig replays the actual stored skill and scrubs to the same 
   assertDeterministicPose(replay, scene.runtime.players.find(player => player.id === state.star.id));
   assert.equal(replay.selectCamera('goal', 390/844), true);
   assert.equal(replay.metadata.kind, 'stepover');
+  assert.equal(replay.metadata.start,frames[0].physicsTime);
+  assert.equal(replay.metadata.end,frames.at(-1).physicsTime);
 });
 
 
@@ -236,4 +238,67 @@ test('bounded decompression rejects an oversized source and the 3D budget drops 
   assert.equal(list.length,5);
   assert.equal(list[0].recording.scene,undefined);
   assert.ok(list.at(-1).recording.scene);
+});
+
+test('a successful initial Bergkamp touch is not a completed skill and is never archived by itself', () => {
+  const g = setup(), { sim, star } = fixture(g), records = [];
+  g.api.observeStarRecording(sim);
+  advance({g, sim, records}, 30);
+  advance({g, sim, records},1,()=>g.api.emitSimulationEvent(sim,{type:'firstTouch',style:'pirouette',success:true,toId:star.id}));
+  advance({g, sim, records},14);
+  assert.equal(records.length,0);
+});
+
+test('a completed long Bergkamp move includes its real start, post-roll and no duplicate first-touch candidate', () => {
+  const g = setup(), { sim, star } = fixture(g), records = [];
+  g.api.observeStarRecording(sim);
+  advance({g,sim,records},20);
+  const startedAt = sim.time;
+  advance({g,sim,records},1,()=>g.api.emitSimulationEvent(sim,{type:'firstTouch',style:'pirouette',success:true,toId:star.id}));
+  advance({g,sim,records},26);
+  advance({g,sim,records},1,()=>g.api.emitSimulationEvent(sim,{type:'skill',kind:'pirouette',observed:false,teamId:'user',fromId:star.id,startedAt}));
+  advance({g,sim,records},12);
+  assert.equal(records.length,1);
+  const clip = records[0], contact = clip.event;
+  assert.equal(contact.startedAt,startedAt);
+  assert.ok(clip.frames[0][0] * .1 < startedAt);
+  assert.ok(clip.frames.length > 29 && clip.frames.length <= 50);
+  assert.equal(clip.frames.at(-1)[0],contact.tick+12);
+  assert.equal(g.api.validStarRecording(clip),true);
+  assert.ok(g.api.recordCareerStarRecording(clip));
+  assert.equal(g.api.validStarRecording({...clip,frames:clip.frames.slice(-29)}),false,'a truncated beginning is invalid');
+});
+
+test('missing or out-of-budget real skill starts are not archived as complete', () => {
+  const g = setup(), { sim, star } = fixture(g), records = [];
+  g.api.observeStarRecording(sim);
+  advance({g,sim,records},80);
+  advance({g,sim,records},1,()=>g.api.emitSimulationEvent(sim,{type:'skill',kind:'pirouette',observed:false,teamId:'user',fromId:star.id,startedAt:sim.time-5}));
+  advance({g,sim,records},12);
+  assert.equal(records.length,0);
+  g.api.discardStarRecording(sim); g.api.observeStarRecording(sim);
+  advance({g,sim,records},20);
+  advance({g,sim,records},1,()=>g.api.emitSimulationEvent(sim,{type:'skill',kind:'flairnutmeg',observed:false,teamId:'user',fromId:star.id,startedAt:sim.time-2.7}));
+  advance({g,sim,records},12);
+  assert.equal(records.length,0);
+  advance({g,sim,records},1,()=>g.api.emitSimulationEvent(sim,{type:'skill',kind:'pirouette',observed:false,teamId:'user',fromId:star.id}));
+  advance({g,sim,records},12);
+  assert.equal(records.length,0);
+});
+
+test('old fixed-window clips remain valid and reloadable without a start-time field', () => {
+  const g = setup(), { sim, star } = fixture(g), records = [];
+  g.api.observeStarRecording(sim);
+  advance({g,sim,records},20);
+  advance({g,sim,records},1,()=>g.api.emitSimulationEvent(sim,{type:'skill',kind:'stepover',observed:false,teamId:'user',fromId:star.id}));
+  advance({g,sim,records},12);
+  const legacy = plain(records[0]); delete legacy.scene;
+  assert.equal(legacy.event.startedAt,undefined);
+  assert.equal(legacy.frames.length,29);
+  assert.equal(g.api.incompleteLegacyStar({...legacy,event:{...legacy.event,kind:'pirouette'}}),true);
+  assert.equal(g.api.validStarRecording(legacy),true);
+  assert.ok(g.api.recordCareerStarRecording(legacy));
+  g.api.save();
+  const loaded = loadGame({quiet:true,storage:g.storage});
+  assert.deepEqual(plain(loaded.api.S.highlights[0].recording),legacy);
 });

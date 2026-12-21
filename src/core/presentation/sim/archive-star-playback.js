@@ -16,7 +16,7 @@ export function createArchivedStarPlayback(stage, { frames, event, actors, ballV
         const scene = sampleSimulationScene({ frame, previousFrame, accumulatorSeconds });
         actors.apply(scene);
         ballView.apply(scene);
-        replay.record(scene);
+        replay.record({ ...scene, contacts: scene.contacts.filter(contact => contact.time >= frames[0].physicsTime) }, true);
       }
     },
     start() {
@@ -25,7 +25,7 @@ export function createArchivedStarPlayback(stage, { frames, event, actors, ballV
       const direction = frame.players.find(player => player.id === event.playerId)?.direction ?? 1;
       const contact = frame.contacts.find(candidate => candidate.index === event.index || candidate.id === event.index);
       return !!actor && replay.start({ type: contact?.type ?? 'skill', kind: event.kind, eventTime: event.time, key: actor.key,
-        fromId: event.playerId, direction: contact?.type === 'save' ? -direction : direction, ...saveContact(contact) });
+        fromId: event.playerId, direction: contact?.type === 'save' ? -direction : direction, ...saveContact(contact) }, { start: frames[0].physicsTime, end: frames.at(-1).physicsTime });
     },
     replay,
   };

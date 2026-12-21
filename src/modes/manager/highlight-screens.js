@@ -4,7 +4,7 @@ import { paintColors } from '../../core/paint-colors.generated.js';
    "▶ İzle" on the staff's new-move note, and "İzle" itself (scenes/highlight-scene.js, loaded when first
    watched). The recipes are core's (core/highlights.js). */
 import MOVE_DATA from '../../data/moves.json';
-import { validStarRecording } from '../../core/match/star-recording-format.js';
+import { validStarRecording, incompleteLegacyStar } from '../../core/match/star-recording-format.js';
 import { showRecordedHighlight } from './recorded-highlight.js';
 import { S } from '../../core/state.js';
 import { HIGHLIGHT_RULES, archiveView, stageKindFor } from '../../core/highlights.js';
@@ -29,6 +29,7 @@ export function highlightLine(h) {
 }
 
 function highlightSourceLabel(h) {
+  if (incompleteLegacyStar(h.recording)) return 'Gerçek ilk dokunuş kaydı · tamamlanma doğrulanmadı';
   return h.recording ? (h.recording.scene?.match ? 'Gerçek maç kaydı · 2D / 3D' : 'Gerçek maç kaydı · 2D') : ['skillMove', 'keeperSave'].includes(h.type) ? 'Eski sahne tarifi · canlandırma' : 'Hareket gösterimi';
 }
 

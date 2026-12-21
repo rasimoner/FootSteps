@@ -218,3 +218,11 @@ karakter sınırı, toplam 560.000 sıkıştırılmış karakterlik 3D bütçesi
 Kota dolarsa en eski 3D yan veri elenir, gerçek 2D klibi silinmez. Geçersiz/eksik
 3D yan veri veya WebGL hatasında gerçek 2D tekrar kalır. Kulüp ve forma adları
 olayın gerçekleştiği maçtan saklanır. Eski canlandırma tarifleri değişmez.
+
+Tamamlanmış uzun çalımlar için (ör. Bergkamp ve Flair bacak arası)
+`event.startedAt` varsa klip, olaydan 16 adım önceye ek olarak başlangıçtan
+iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve yine
+12 son kare saklanır; eski 29 karelik kayıtlar değişmeden geçerlidir. Başlangıç
+eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
+tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
+3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.

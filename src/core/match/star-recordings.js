@@ -3,7 +3,7 @@ import STAR_RECORDING_DATA from '../../data/star-recording.json';
 import SIM_VIEW_DATA from '../../data/match-sim-view.json';
 import { captureSimulationFrame } from './playback-frames.js';
 import { packStarSceneFrames } from './star-scene-format.js';
-import { validStarRecording } from './star-recording-format.js';
+import { validStarRecording, starRecordingRange } from './star-recording-format.js';
 
 const states = new WeakMap();
 const repertoire = new Set(MOVE_DATA.moves.filter(move => !move.keeper).map(move => move.id));
@@ -51,7 +51,7 @@ export function starRecordingMove(event, previousShot) {
   return saveHighlight(event, previousShot);
 }
 
-function receivingHighlight(event) { return event.success && ['trap', 'pirouette'].includes(event.style) ? event.style : null; }
+function receivingHighlight(event) { return event.success && event.style === 'trap' ? event.style : null; }
 
 function saveHighlight(event, previousShot) {
   if (isPenaltySave(event, previousShot)) return 'pensave';
@@ -77,15 +77,27 @@ function selectEvent(state, simulation, index) {
   const event = simulation.events[index], kind = starRecordingEventKind(simulation, index);
   if (!kind || event.teamId && event.teamId !== 'user') return;
   const player = state.roster.find(row => row[0] === starRecordingPlayer(event) && row[1] === 'user');
-  if (!player || state.frames[0][0] > event.tick - STAR_RECORDING_DATA.preTicks || state.pending.length >= STAR_RECORDING_DATA.maximumPending) return;
-  state.pending.push({ index, kind, playerId: player[0], teamId: player[1], tick: event.tick, time: event.time, matchTime: event.matchTime });
+  if (!player || state.pending.length >= STAR_RECORDING_DATA.maximumPending) return;
+  const candidate = recordedEvent(event, { index, kind, player });
+  const range = starRecordingRange(candidate);
+  if (range && state.frames[0][0] <= range.start) state.pending.push(candidate);
+}
+
+function recordedEvent(event, { index, kind, player }) {
+  const recording = { index, kind, playerId: player[0], teamId: player[1], tick: event.tick, time: event.time, matchTime: event.matchTime };
+  if (event.type === 'skill' && (event.startedAt !== undefined || ['pirouette', 'flairnutmeg'].includes(kind))) {
+    // Missing starts for these completed multi-step moves must not become short legacy clips.
+    recording.startedAt = event.startedAt ?? null;
+  }
+  return recording;
 }
 
 function collectReady(state) {
   const ready = [];
   state.pending = state.pending.filter(event => {
-    if (state.tick < event.tick + STAR_RECORDING_DATA.postTicks) return true;
-    const frames = state.frames.filter(frame => frame[0] >= event.tick - STAR_RECORDING_DATA.preTicks && frame[0] <= event.tick + STAR_RECORDING_DATA.postTicks);
+    const range = starRecordingRange(event);
+    if (state.tick < range.end) return true;
+    const frames = state.frames.filter(frame => frame[0] >= range.start && frame[0] <= range.end);
     const recording = { version: STAR_RECORDING_DATA.version, event, roster: state.roster, frames };
     if (validStarRecording(recording)) {
       const scene = packStarSceneFrames(state.sceneFrames.filter(frame => frame.tick >= frames[0][0] && frame.tick <= frames.at(-1)[0]));

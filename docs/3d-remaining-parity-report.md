@@ -196,3 +196,9 @@ yıldız tarifi kurgulanmaz. Orijinal ekranda çizilmiş her kemik/piksel geçmi
 olarak adlandırılmaz; 2D'de gerçekleşen anlar da gerçek motor girdisiyle
 3D olarak izlenebilir. Düşük kota veya WebGL başarısızlığında gerçek 2D
 kaydı, eski tarifler ve canlı otomatik tekrarlar korunur.
+
+Uzun hareketlerde R28 arşivinin başlangıç penceresi tamamlanma olayındaki gerçek
+`startedAt` alanıyla genişletilir. İlk Bergkamp dokunuşu arşiv adayı değildir;
+rakip daha sonra topu alırsa sahte başarı oluşmaz. Başlangıç verisi yoksa
+hareketin tamamı kaydedilmiş sayılmaz. 2D ve 3D arşiv, tamamlanan gerçek
+hareketin başlangıcı ve sonunu korur.

@@ -6,7 +6,7 @@
   "preTicks": 16,
   "postTicks": 12,
   "minimumFrames": 17,
-  "maximumFrames": 40,
+  "maximumFrames": 50,
   "maximumPending": 8,
   "maximumClipCharacters": 20000,
   "maximumClips": 20,
@@ -16,5 +16,6 @@
   "maximumDecodedSceneCharacters": 1000000,
   "maximumTotalSceneCharacters": 560000,
   "sceneSubsteps": 2,
-  "maximumSceneMetadataCharacters": 5000
+  "maximumSceneMetadataCharacters": 5000,
+  "skillStartLeadTicks": 2
 }

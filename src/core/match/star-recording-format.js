@@ -27,10 +27,24 @@ function validRoster(roster, event) {
     && roster.some(row => row[0] === event.playerId && row[1] === event.teamId);
 }
 
+export function starRecordingRange(event) {
+  const { stepSeconds, epsilon } = MATCH_SIM_DATA.clock;
+  const { preTicks, postTicks, maximumFrames, skillStartLeadTicks } = STAR_RECORDING_DATA;
+  let start = event.tick - preTicks;
+  if (event.startedAt !== undefined) {
+    if (!Number.isFinite(event.startedAt) || event.startedAt < 0 || event.startedAt > event.time) return null;
+    const lead = Math.max(0, Math.floor((event.startedAt + epsilon) / stepSeconds) - skillStartLeadTicks);
+    start = Math.min(start, lead);
+  }
+  const end = event.tick + postTicks;
+  return start >= 0 && end - start + 1 <= maximumFrames ? { start, end } : null;
+}
+
 function validFrames(frames, roster, event) {
   if (!Array.isArray(frames) || frames.length < STAR_RECORDING_DATA.minimumFrames || frames.length > STAR_RECORDING_DATA.maximumFrames) return false;
-  return frames.every((frame, index) => validFrame(frame, roster.length, index ? frames[index - 1][0] + 1 : null))
-    && frames[0][0] === event.tick - STAR_RECORDING_DATA.preTicks && frames.at(-1)[0] === event.tick + STAR_RECORDING_DATA.postTicks;
+  const range = starRecordingRange(event);
+  return !!range && frames.every((frame, index) => validFrame(frame, roster.length, index ? frames[index - 1][0] + 1 : null))
+    && frames[0][0] === range.start && frames.at(-1)[0] === range.end;
 }
 
 function validFrame(frame, players, nextTick) {
@@ -42,6 +56,10 @@ export function validStarRecording(clip) {
   return !!clip && clip.version === STAR_RECORDING_DATA.version && Object.keys(clip).every(key => clipKeys.has(key)) && validEvent(clip.event)
     && validRoster(clip.roster, clip.event) && validFrames(clip.frames, clip.roster, clip.event)
     && recordingCharacters(clip) <= STAR_RECORDING_DATA.maximumClipCharacters;
+}
+
+export function incompleteLegacyStar(recording) {
+  return recording?.event?.kind === 'pirouette' && recording.event.startedAt === undefined;
 }
 
 export function trimStarRecordings(list) {

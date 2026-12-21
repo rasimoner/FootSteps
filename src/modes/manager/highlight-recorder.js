@@ -48,8 +48,12 @@ function withSceneClubs(recording) {
 
 function matchesRecordedEvent(source, event) {
   return starRecordingPlayer(source) === event.playerId && source.time === event.time && source.tick === event.tick
-    && source.matchTime === event.matchTime && starRecordingEventKind(M.simulation, event.index) === event.kind
+    && source.matchTime === event.matchTime && matchesRecordedStart(source, event) && starRecordingEventKind(M.simulation, event.index) === event.kind
     && (!source.teamId || source.teamId === event.teamId);
+}
+
+function matchesRecordedStart(source, event) {
+  return event.startedAt === undefined || event.startedAt === source.startedAt;
 }
 
 // the moves he has just learnt; returns the first one the archive keeps (or null)

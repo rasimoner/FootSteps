@@ -1,5 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import STAR_RECORDING_DATA from '../../data/star-recording.json';
+import { incompleteLegacyStar } from '../../core/match/star-recording-format.js';
 import { paintColors } from '../../core/paint-colors.generated.js';
 import { escapeHTML } from '../../core/engine/match-support.js';
 import { $, header, decorateMainScreen } from './app.js';
@@ -48,7 +49,7 @@ function replayControls(recording) {
 export function showRecordedHighlight(highlight, labels) {
   const recording = highlight.recording;
   $('#app').innerHTML = `${header(['Highlight arşivi','showHighlights'])}<h1>${recording.scene?.match ? 'Kaydedilmiş maç tekrarı' : 'Kaydedilmiş 2D maç tekrarı'}</h1>
-  <p>${escapeHTML(labels.move)} • ${escapeHTML(highlight.playerName)} • ${escapeHTML(labels.line)}</p>${replayControls(recording)}`;
+  <p>${escapeHTML(labels.move)} • ${escapeHTML(highlight.playerName)} • ${escapeHTML(labels.line)}</p>${incompleteLegacyStar(recording) ? '<p class=muted>Eski ilk dokunuş kaydı; hareketin tamamlandığı doğrulanmadı.</p>' : ''}${replayControls(recording)}`;
   decorateMainScreen('squad');
   const svg = document.querySelector('[data-recorded-pitch]');
   if (svg) bindRecordedReplay(svg, recording);
@@ -67,7 +68,7 @@ function bindRecordedReplay(svg, recording) {
     lastFrame = frameIndex; svg.innerHTML = recordedPitchMarkup(recording, frameIndex);
     const frame = recording.frames[frameIndex], elapsed = (frame[0] - recording.frames[0][0]) * ticksToSeconds;
     const afterContact = frame[0] >= recording.event.tick;
-    status.textContent = `${elapsed.toFixed(1)} sn • Top yüksekliği ${metres(frame[3]).toFixed(2)} m • ${afterContact ? 'Hareket gerçekleşti' : 'Hareket öncesi'}`;
+    status.textContent = `${elapsed.toFixed(1)} sn • Top yüksekliği ${metres(frame[3]).toFixed(2)} m • ${afterContact ? 'Kayıtlı olay sonrası' : 'Kayıtlı olay öncesi'}`;
   }
   function stop() {
     if (timer != null) cancelAnimationFrame(timer);
