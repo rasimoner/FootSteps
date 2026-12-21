@@ -1,3 +1,4 @@
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { simulationPlayerAvailable } from './duel-state.js';
@@ -27,7 +28,7 @@ export function earliestSimulationBallContact(simulation, motion) {
   runtime.players.forEach((player, index) => {
     if (!canTouchSimulationBall(simulation, player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
-    const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, contactMotion));
+    const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, startingCarryContactMotion(simulation, player, contactMotion)));
     const skill = pendingFreeSkillContact(simulation.ball, player);
     const fraction = skill ? freeSkillContactFraction(simulation, player, motion) : simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
     if (fraction === null) return;
@@ -61,7 +62,35 @@ function canTouchSimulationBall(simulation, player) {
   if (ball.heldBy != null) return false;
   if (keeperAwaitsShotContact(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;
-  return ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick;
+  return ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick || canRecoverStartingCarry(simulation, player);
+}
+
+// The lock prevents immediate self-contact after a kick; it must not force
+// a runner to overrun a slow launch that is already under his stride.
+function canRecoverStartingCarry(simulation, player) {
+  const ball = simulation.ball, carry = ball.carry, settings = MATCH_SIM_DATA.dribbling;
+  if (!usesCareerGameplayRules(simulation) || carry?.playerId !== player.id || carry.skill || ball.height || ball.verticalVelocity) return false;
+  if (player.motionMode !== 'dribble' || simulation.events[carry.eventIndex].distance >= settings.startTouchDistance) return false;
+  const seconds = (ball.controlAfterTick - simulation.tick) * MATCH_SIM_DATA.clock.stepSeconds;
+  return closingStartingTouch(ball, player, seconds);
+}
+
+function startingCarryContactMotion(simulation, player, motion) {
+  const ball = simulation.ball;
+  if (ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick) return motion;
+  return { ...motion, radius: MATCH_SIM_DATA.ball.footOffset };
+}
+
+function closingStartingTouch(ball, player, seconds) {
+  const speed = Math.hypot(player.velocity.x, player.velocity.y);
+  if (speed <= Math.hypot(ball.velocity.x, ball.velocity.y)) return false;
+  const x = ball.position.x - player.position.x, y = ball.position.y - player.position.y;
+  const ahead = (x * player.velocity.x + y * player.velocity.y) / speed;
+  const reach = MATCH_SIM_DATA.ball.footOffset;
+  if (ahead < 0 || ahead > reach || Math.hypot(x, y) > reach) return false;
+  const ballSpeed = (ball.velocity.x * player.velocity.x + ball.velocity.y * player.velocity.y) / speed;
+  const remainingGap = ahead - (speed - ballSpeed) * seconds;
+  return remainingGap < -MATCH_SIM_DATA.ball.radius;
 }
 
 function contactPrecedes(simulation, candidate, earliest) {
