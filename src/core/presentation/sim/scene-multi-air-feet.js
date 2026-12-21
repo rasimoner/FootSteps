@@ -78,29 +78,42 @@ function planted(context, nominal) {
   return { point: supportPoint(context, actualSide(context.skill, nominal)), pitch: 0 };
 }
 
+// Neymar's rear ankle squeeze is one coordinated lift, not a toe-scoop
+// followed by a separate opposite-leg kick. Both boots surround the motor's ball.
 function rainbowBoot(context, nominal) {
-  const { actor, elapsed, ball, forward } = context, profile = tune.choreography.rainbow;
-  if (nominal === 'Left') return rainbowHeel(context);
-  if (elapsed > profile.scoopEnd) return planted(context, nominal);
-  // The first foot drags the top of the ball back, rotates beneath it, and lifts off the grass.
-  const transition = ease(elapsed, profile.rollEnd, profile.scoopTime);
-  const point = ball.clone().setY(Math.max(SKILL_DATA.pose.plantHeight, ball.y + mix(radius, -radius, transition)));
-  point.addScaledVector(forward, profile.scoopOffset * transition);
-  const lift = actor.pos.clone().addScaledVector(forward, profile.scoopFollowBack).setY(profile.scoopFollowHeight);
-  const release = ease(elapsed, profile.scoopTime, profile.scoopFollowTime), settle = ease(elapsed, profile.scoopFollowTime, profile.scoopEnd);
-  point.lerp(lift, release).lerp(planted(context, nominal).point, settle);
-  return { point, pitch: mix(profile.solePitch, profile.instepPitch, transition) * (1 - settle) };
+  const { elapsed } = context, profile = tune.choreography.rainbow;
+  const gathered = ease(elapsed, profile.pinchStart, profile.pinchTime);
+  const base = nominal === 'Right' ? rainbowRoll(context) : planted(context, nominal);
+  const squeeze = pinchingBoot(context, nominal);
+  const release = ease(elapsed, profile.heelTime, profile.releaseTime);
+  const settle = ease(elapsed, profile.landStart, nominal === 'Right' ? profile.rollerLand : profile.heelLand);
+  const target = squeeze.point.lerp(rainbowFollow(context, nominal), release);
+  const point = base.point.lerp(target, gathered).lerp(planted(context, nominal).point, settle);
+  const pitch = mix(base.pitch, squeeze.pitch, gathered) * (1 - settle);
+  return { point, pitch, heelBlend: squeeze.heelBlend * gathered * (1 - settle) };
 }
 
-function rainbowHeel(context) {
-  const { actor, elapsed, ball, forward } = context, profile = tune.choreography.rainbow;
-  const plant = planted(context, 'Left'), rise = ease(elapsed, profile.heelPrepare, profile.heelTime);
-  if (!rise) return plant;
-  const hit = ball.clone().addScaledVector(forward, radius + profile.heelDepth);
-  const follow = actor.pos.clone().addScaledVector(forward, profile.heelFollowBack).setY(profile.heelFollowHeight);
-  if (elapsed > profile.heelTime) hit.lerp(follow, ease(elapsed, profile.heelTime, profile.heelFollowTime));
-  const settle = ease(elapsed, profile.heelFollowTime, profile.outEnd);
-  return { point: plant.point.clone().lerp(hit, rise).lerp(plant.point, settle), pitch: profile.heelPitch * (1 - settle) * rise, heelBlend: rise * (1 - settle) };
+function rainbowRoll({ ball }) {
+  return { point: ball.clone().setY(ball.y + radius), pitch: tune.choreography.rainbow.solePitch };
+}
+
+function pinchingBoot({ skill, ball, forward }, nominal) {
+  const profile = tune.choreography.rainbow;
+  const receiver = nominal === 'Left';
+  const across = new THREE.Vector3(forward.z, 0, -forward.x);
+  const lateral = actualSide(skill, nominal) === 'Left' ? -1 : 1;
+  const point = ball.clone().addScaledVector(forward, receiver ? radius + profile.heelDepth : -profile.rearToeDepth);
+  point.addScaledVector(across, lateral * profile.ankleSide);
+  if (!receiver) point.y -= profile.rearToeBelow;
+  return { point, pitch: receiver ? profile.heelPitch : profile.rearPitch, heelBlend: Number(receiver) };
+}
+
+function rainbowFollow({ actor, skill, forward }, nominal) {
+  const profile = tune.choreography.rainbow, receiver = nominal === 'Left';
+  const across = new THREE.Vector3(forward.z, 0, -forward.x);
+  const lateral = actualSide(skill, nominal) === 'Left' ? -1 : 1;
+  return actor.pos.clone().addScaledVector(forward, receiver ? profile.heelFollowBack : profile.rearFollowBack)
+    .addScaledVector(across, lateral * profile.followSide).setY(receiver ? profile.heelFollowHeight : profile.rearFollowHeight);
 }
 
 function juggleBoot(context, nominal) {

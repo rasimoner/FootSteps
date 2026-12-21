@@ -64,3 +64,14 @@ export function airSkillRelativePoint(player, point, heading) {
   const dx = point.x - player.position.x, dy = point.y - player.position.y;
   return { forward: dx * Math.cos(heading) + dy * Math.sin(heading), lateral: dy * Math.cos(heading) - dx * Math.sin(heading) };
 }
+
+// The juggler deliberately lets the final loft descend into their running stride.
+export function recoveringJuggle(ball, player) {
+  return ball.carry?.playerId === player.id && ball.carry.skill?.kind === 'juggle' && completedMultiAirSkill(ball);
+}
+
+export function juggleRecoveryMotion(ball, player, motion) {
+  if (!recoveringJuggle(ball, player)) return motion;
+  const tune = SKILL_DATA.multiAirChoice;
+  return { ...motion, reachableHeight: tune.juggleRecoveryHeight, radius: tune.juggleRecoveryRadius };
+}

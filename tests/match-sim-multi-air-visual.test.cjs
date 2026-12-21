@@ -5,16 +5,17 @@ const { sceneFixture } = require('./support/simulation-scene.cjs');
 const { loadGame } = require('./support/game.cjs');
 
 for (const direction of [-1, 1]) {
-  test('rainbow rolls with its sole, scoops, flicks the heel and follows through: ' + direction, async () => {
+  test('rainbow gathers between opposite boots, lifts both heels together and releases from behind: ' + direction, async () => {
     const { samples, swing, support } = await animationSamples('rainbow', direction);
     const at = time => samples.get(time);
-    assert.ok(at(.1)[swing][1] > .16 && at(.2)[swing][1] > .16, 'sole above ball during roll');
-    assert.ok(at(.2)[support][1] < .08 && at(.4)[support][1] < .08, 'opposite foot supports the roll and lift');
-    assert.ok(at(.45)[swing][1] > .10, 'scooping foot follows the lift before it plants');
-    assert.ok(at(.7)[swing][1] < .08, 'first foot becomes the support');
-    assert.ok(at(.8)[support][1] > .30, 'heel remains raised through the release; no instant snap to ground');
+    assert.ok(at(.1)[swing][1] > .16 && at(.2)[swing][1] > .16, 'first sole gathers ball underfoot');
+    assert.ok(at(.2)[support][1] < .08, 'receiver heel is planted during the gather');
+    assertPinch(at(.55), { swing, support, direction });
+    assertPinch(at(.7), { swing, support, direction });
+    assert.ok(at(.7).hips > at(.4).hips + .12, 'both heels lift with a body hop rather than a planted wrong-foot kick');
+    assert.ok(at(.8)[swing][1] > .16 && at(.8)[support][1] > .23, 'both boots follow through after release');
     assert.ok(at(1.05)[support][1] < .24, 'heel recovers into the run');
-    assert.ok(at(.4).lean > .11 && at(.7).lean > .18, 'torso shifts and clearly leans over the roll');
+    assert.ok(at(.4).lean > .11 && at(.7).lean > .18, 'torso shifts and leans forward during the lift');
   });
 
   test('juggle visibly executes two independent upward taps and one smooth recovery: ' + direction, async () => {
@@ -41,7 +42,7 @@ async function animationSamples(kind, direction) {
     const source = frame.players.find(item => item.id === record.keeperId);
     assert.equal(actor.model.position.x, source.position.x);
     assert.equal(actor.model.position.z, source.position.z);
-    samples.set(time, measuredPose(scene, actor, direction));
+    samples.set(time, measuredPose(scene, actor, {direction, ball:frame.ball.position}));
   }
   return { samples, swing, support };
 }
@@ -52,8 +53,20 @@ function interpolatedFrame(api, record, time) {
   return api.sampleSimulationScene({ frame: current, previousFrame: previous, accumulatorSeconds: time - previous.physicsTime });
 }
 
-function measuredPose({ THREE }, actor, direction) {
+function assertPinch(sample, { swing, support, direction }) {
+  const front = sample[support + 'Heel'], back = sample[swing], ball = sample.ball;
+  // The pinching rear toe and the other heel must straddle the real ball,
+  // both raised. A single floating boot or a sequential toe scoop fails.
+  assert.ok(back[1] > .12 && front[1] > .12);
+  assert.ok((front[0] - ball[0]) * direction > .045 && (ball[0] - back[0]) * direction > .025);
+  assert.ok(Math.hypot(...front.map((value, index) => value - ball[index])) < .26);
+  assert.ok(Math.hypot(...back.map((value, index) => value - ball[index])) < .26);
+  assert.ok(Math.abs(front[2] - back[2]) < .28);
+}
+
+function measuredPose({ THREE }, actor, { direction, ball }) {
   const at = name => actor.bones[name].getWorldPosition(new THREE.Vector3());
-  return { Left: at('LeftToeBase').toArray(), Right: at('RightToeBase').toArray(),
+  return { Left: at('LeftToeBase').toArray(), Right: at('RightToeBase').toArray(), LeftHeel: at('LeftFoot').toArray(), RightHeel: at('RightFoot').toArray(),
+    ball: [ball.x, ball.y, ball.z], hips: at('Hips').y,
     lean: (at('Head').x - at('Hips').x) * direction, spread: at('LeftHand').distanceTo(at('RightHand')) };
 }

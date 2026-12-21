@@ -7,7 +7,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
 import { simulationTrapContactMotion } from './first-touch-technique.js';
-import { pendingFreeSkillContact, freeSkillContactFraction } from './multi-air-contact.js';
+import { pendingFreeSkillContact, freeSkillContactFraction, juggleRecoveryMotion } from './multi-air-contact.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 const { max, min, sqrt } = Math;
@@ -27,7 +27,7 @@ export function earliestSimulationBallContact(simulation, motion) {
   runtime.players.forEach((player, index) => {
     if (!canTouchSimulationBall(simulation, player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
-    const reach = yieldingShotContactMotion(player, contactMotion);
+    const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, contactMotion));
     const skill = pendingFreeSkillContact(simulation.ball, player);
     const fraction = skill ? freeSkillContactFraction(simulation, player, motion) : simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
     if (fraction === null) return;

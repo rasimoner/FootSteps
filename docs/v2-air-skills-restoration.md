@@ -88,3 +88,24 @@ etmesini ve topun yere inmesini ölçer. İki ek test aynı akışı gerçek
 duraklatılmış kariyer kaydından açar. Sektirme için yeni kullanıcı tuşu
 eklenmedi; Oyuncu modu motor komutu yoluyla ve Menajer modu otonom
 seçim yoluyla test edildi.
+
+## Neymar tipi iki bilekli gökkuşağı
+
+PR52'de topun fiziksel olarak rakibi geçtiği kabul düzeltmesi aynen
+korundu; fakat önce bir ayağın topu havalandırıp tekrar yere dönmesi,
+sonra öteki topuğun ayrı vuruşu kullanıcıya yanlış ayak tekniği gibi
+görünüyordu. [TNT Sports'un Santos–Corinthians klibi](https://www.tntsports.co.uk/football/neymar-magic-santos-stars-outrageous-rainbow-flick-against-corinthians_vid2321532/video.shtml)
+ve [Neymar'ın iki bacağı birlikte arkaya kaldırdığı varyasyonu açıklayan
+kaynak](https://www.planetfootball.com/lists-and-rankings/origin-skill-moves-originals-maradona-cruyff-neymar)
+referans alındı. Video oynatıcı ve ham video/GIF bağlantıları çalışma
+ortamında açılamadığından harici görüntüyü kare kare izlediğimiz iddia
+edilmez.
+
+Yeni sunumda taban topu iki bileğin arasına toplar, arka ayağın ucu ile
+diğer ayağın topuğu topun zıt yüzlerinde birlikte yükselir. Oyuncu
+öne eğilir ve iki ayağı kısa bir sıçramayla savurur, top ayrıldıktan
+sonra ayaklar farklı anlarda yere basıp koşuya döner. Her iki hücum
+yönünde gerçek topun iki ayağın arasında kaldığı ve her ikisinin de
+havalandığı rig ölçümleriyle doğrulanır. Önceki animasyonda bu testler
+başarısızdır. Topun gerçek üç temas zamanı, uçuşu, rakibi geçme
+kararı, oyuncunun saha kökü ve diğer hareketlerin fiziği değişmez.

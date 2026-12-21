@@ -68,7 +68,12 @@ function poseSlideContact(runtime, actor, { sample, frame }) {
 
 function observedFootContact(sample, frame) {
   const carry = frame.ball.carry;
-  if (carry?.playerId === sample.id) return carry.touchTick == null ? -Infinity : carry.touchTick * MATCH_SIM_DATA.clock.stepSeconds;
+  if (carry?.playerId === sample.id) {
+    const dribbleTime = carry.touchTick == null ? -Infinity : carry.touchTick * MATCH_SIM_DATA.clock.stepSeconds;
+    if (carry.skill?.kind !== 'juggle') return dribbleTime;
+    const recovery = frame.contacts.findLast(event => event.type === 'firstTouch' && isFootContact(event, sample.id) && event.time <= frame.physicsTime);
+    return Math.max(dribbleTime, recovery?.time ?? -Infinity);
+  }
   const contact = frame.contacts.findLast(event => isFootContact(event, sample.id) && event.time <= frame.physicsTime);
   return contact?.time ?? -Infinity;
 }

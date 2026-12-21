@@ -11,7 +11,7 @@ import { pointDistance } from './geometry.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { simulationCarrySkillData } from './carry-skill-data.js';
-import { canStartMultiAirSkill, missedFreeSkillContact, pendingFreeSkillContact, completedMultiAirSkill, multiAirReleasePattern } from './multi-air-contact.js';
+import { canStartMultiAirSkill, missedFreeSkillContact, pendingFreeSkillContact, completedMultiAirSkill, multiAirReleasePattern, recoveringJuggle } from './multi-air-contact.js';
 import { chooseSimulationAirSkill, simulationSkillLandingTarget } from './air-skills.js';
 
 export function beginSimulationGroundSkill(simulation, owner, choice) {
@@ -51,12 +51,17 @@ export function prepareSimulationCarrySkill(simulation, owner) {
 }
 
 function collectedMultiAirBall(simulation, owner) {
-  return simulation.ball.ownerId === owner.id && completedMultiAirSkill(simulation.ball);
+  return simulation.ball.ownerId === owner.id && completedMultiAirSkill(simulation.ball)
+    && (!recoveringJuggle(simulation.ball, owner) || simulation.ball.height === 0);
 }
 
 function prepareSkillMovement(simulation, owner, pattern) {
   owner.role = 'holder'; owner.gait = 'walk'; owner.motionMode = 'jockey';
   owner.target = simulation.ball.ownerId == null ? simulation.ball.position : { ...owner.position };
+  if (recoveringJuggle(simulation.ball, owner) && simulation.ball.ownerId === owner.id) {
+    owner.target = juggleRunningTarget(simulation.ball.position, owner.velocity); owner.gait = 'sprint'; owner.motionMode = null;
+    return;
+  }
   if (pendingFreeSkillContact(simulation.ball, owner)) owner.target = { ...owner.position };
   else prepareSimulationAirSkillTarget(simulation, owner, pattern);
 }
@@ -90,8 +95,17 @@ function prepareSimulationNutmegRoute(simulation, owner, { skill, pattern }) {
 
 function prepareSimulationAirSkillTarget(simulation, owner, pattern) {
   if (!pattern.air || simulation.ball.ownerId != null || simulation.ball.height <= 0) return;
-  owner.target = simulationSkillLandingTarget(simulation.ball); owner.gait = 'sprint';
+  const landing = simulationSkillLandingTarget(simulation.ball);
+  owner.target = recoveringJuggle(simulation.ball, owner) ? juggleRunningTarget(landing, simulation.ball.velocity) : landing;
+  owner.gait = 'sprint';
   owner.motionMode = completedMultiAirSkill(simulation.ball) ? null : 'dribble';
+}
+
+function juggleRunningTarget(point, velocity) {
+  const speed = Math.hypot(velocity.x, velocity.y);
+  if (speed === 0) return point;
+  const lead = SKILL_DATA.multiAirChoice.juggleRecoveryLead / speed;
+  return fitCarryTarget({ x: point.x + velocity.x * lead, y: point.y + velocity.y * lead });
 }
 
 export function simulationCarrySkillTouch(simulation, owner) {

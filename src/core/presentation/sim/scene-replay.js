@@ -3,6 +3,7 @@ import { STAR_MOVES, createReplay } from '../match3d/newview/replay.js';
 import { simulationWorldPoint } from './scene-frame.js';
 import { chooseKeeperSaveArm, poseKeeperReplayContact } from './keeper-replay-contact.js';
 import { recordScorpionContactPose } from './keeper-scorpion-pose.js';
+import SCORPION from '../../../data/match-sim-scorpion.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function createSimulationReplay(runtime, ball, camera) { return new RecordedSimulationReplay(runtime, ball, camera); }
@@ -194,8 +195,15 @@ function replayEventDirection(event, players = []) {
 }
 
 function automaticReplayContact(frame) {
-  const contacts = frame.contacts.filter(event => event.type !== 'goal' && automaticStar(event));
+  const contacts = frame.contacts.filter(event => event.type !== 'goal' && automaticStar(event) && !pendingScorpionContact(event, frame.physicsTime));
   return replayContact({ ...frame, contacts });
+}
+
+// A chip can produce an actual scorpion later than the usual chip cutaway.
+// Wait for its physical contact window, without changing ordinary or missed-shot replays.
+function pendingScorpionContact(event, time) {
+  return event.type === 'shot' && event.style === 'chip' && Number.isFinite(event.scorpionContactTime)
+    && time <= event.scorpionContactTime + SCORPION.eligibility.contactToleranceSeconds;
 }
 
 function automaticStar(event) {
