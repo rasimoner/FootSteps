@@ -311,6 +311,8 @@ Elde top `heldBy` ile görünür; mevcut kontrol sahibinin erişiminde taşını
 
 Saat 2.700 sn'de `half`, iki takımın yönünün tersine çevrilmesi ve ikinci yarı santrasını üretir. 5.400 sn'de `end` olur, adım/konum/olay/skor ilerlemesi durur. Uzatma yok; bu aşamada gol/devre/yeniden başlama beklemeleri 90 dakikalık sabit saatin içindedir. Sentetik sahneler için `match:false` saat akışını kapatır; golün skor kaydı yine gerçektir.
 
+Güncel kariyer motoru için [ortaya yumruk ve kaleci dağıtımı](v2-keeper-cross-distribution.md).
+
 **GEÇİCİ — 7. işe kadar:** kale çizgisi çıkışında son dokunan hücum takımıysa top ceza alanı/altıpas içindeki basit yeniden başlama noktasına alınır; kaleci oraya gerçekten gelir, elle alır ve dağıtır. Son dokunan savunmaysa hücum takımı en yakın köşeden en çok 8 m hedefli yerden kısa pasla başlar. Topun ayak çıkış hatası ve rakibin gerçek teması bu kısa pası da etkiler. Bunlar gerçek kale vuruşu/korner yerleşimi ve orta değildir. Taç çizgisinin önceki rakipten kısa yeniden başlama kuralı sürer.
 
 DOGSO'nun önceki kontrol/yön/mesafe/kalan saha savunmacısı koşulları korunur; artık kalecinin perspektifte iki köşeyi fiziksel olarak kapatabildiği durumlar net gol şansı adayı sayılmaz. Bu, özelliklerden tepki/erişim hesabıdır; kurtarış olasılığı zarı değildir. Ceza sahasında topa oynama indirimi ve avantajda kartın sonraki duruşa bırakılması gerçek duran top işine kalır.

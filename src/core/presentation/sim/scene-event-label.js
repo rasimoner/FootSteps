@@ -1,4 +1,4 @@
-const EVENT_LABELS = { goal: 'GOOOL!', save: 'Kurtarış', shot: 'Şut', tackle: 'Müdahale', block: 'Blok',
+const EVENT_LABELS = { goal: 'GOOOL!', save: 'Kurtarış', keeperPunch: 'Kaleci yumrukladı', shot: 'Şut', tackle: 'Müdahale', block: 'Blok',
   beat: 'Rakibini geçti', cross: 'Orta', offside: 'OFSAYT', throwIn: 'Taç', corner: 'Korner', freeKick: 'Serbest vuruş', penalty: 'Penaltı', goalKick: 'Aut' };
 
 export function simulationSceneCaption(frame) {

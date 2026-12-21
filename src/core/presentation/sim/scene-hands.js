@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { simulationKeeperGrip } from './scene-grip.js';
+import { simulationWorldPoint } from './scene-frame.js';
 
 // Observed possession closes the gloves around a reachable chest grip, through the existing recovery pose.
 export function poseSimulationHands(runtime, actor, frame) {
+  const punch = observedPunch(actor, frame);
+  if (punch) { reachWithBothHands(runtime, actor, punch); return; }
   const follow = actor.keeper ? null : throwFollowThrough(actor, frame);
   if (follow) { reachWithBothHands(runtime, actor, follow); return; }
   if (!actor.keeper && frame.ball.heldBy !== actor.id) return;
@@ -19,6 +22,25 @@ export function reachWithBothHands(runtime, actor, grip) {
     const target = grip.target.clone().addScaledVector(right, (grip.spread ?? SIM_VIEW_DATA.pose.gloveOffsetMetres) * (side === 'Left' ? -1 : 1));
     runtime.handIK(actor, side, target, grip.weight);
   }
+}
+
+// Animate only an observed glove contact. No ball or horizontal root movement belongs to the pose.
+function observedPunch(actor, frame) {
+  if (!actor.keeper || frame.ball.heldBy === actor.id) return null;
+  const settings = SIM_VIEW_DATA.pose.keeperPunch;
+  const contact = frame.contacts.findLast(event => event.type === 'keeperPunch' && event.fromId === actor.id
+    && event.time <= frame.physicsTime + settings.prepareSeconds);
+  if (!contact) return null;
+  const elapsed = frame.physicsTime - contact.time;
+  if (elapsed >= settings.recoverSeconds) return null;
+  const follow = THREE.MathUtils.smoothstep(elapsed, 0, settings.recoverSeconds);
+  const weight = THREE.MathUtils.smoothstep(elapsed, -settings.prepareSeconds, 0) * (1 - follow);
+  const point = simulationWorldPoint(contact.toPos, contact.height), target = new THREE.Vector3(point.x, point.y, point.z);
+  const direction = new THREE.Vector3(frame.ball.velocity.x, 0, frame.ball.velocity.z).normalize();
+  if (elapsed > 0) target.addScaledVector(direction, follow * settings.followMetres);
+  actor.bones.Hips.position.y += weight * settings.liftMetres * THREE.MathUtils.smoothstep(contact.height, ...settings.liftHeight);
+  actor.model.updateMatrixWorld(true);
+  return { target, weight, spread: settings.spreadMetres };
 }
 
 function observedGrip(actor, frame) {

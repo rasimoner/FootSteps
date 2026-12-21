@@ -10,7 +10,7 @@ import { requestSimulationSubstitution, applySimulationCommands } from '../sim/s
 import { experimentalSourcePlayer, experimentalOpponentBench, prepareExperimentalSubstitute } from './experimental-input.js';
 
 const narrated = new Set(['goal', 'shot', 'save', 'post', 'wide', 'yellow', 'red', 'injury', 'half', 'kickoff', 'substitution', 'substitutionRequested', 'foul', 'ballOut', 'pass', 'interception', 'tackle', 'throwIn', 'corner', 'goalKick', 'freeKick', 'penalty', 'skill', 'beat']);
-const additionalNarration = new Set(['cross', 'offside', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact']);
+const additionalNarration = new Set(['cross', 'offside', 'keeperPunch', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact']);
 
 export function consumeExperimentalEvents(untilTime = M.simulation.time) {
   while (experimentalEventDue(untilTime)) {
