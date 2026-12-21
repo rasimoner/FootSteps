@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationReceivingTurnIntent, releaseSimulationReceivingTurn } from './receiving-turn.js';
 import { prepareTemporaryCornerPass } from './goal-line-restart.js';
 import { keeperCanHandleSimulationBall, claimSimulationKeeperBall } from './keeper-possession.js';
@@ -63,7 +64,7 @@ function completeSimulationControl(simulation, contact, result) {
 function firstTouchRisk(player, ball) {
   const settings = MATCH_SIM_DATA.ball.firstTouch, scale = MATCH_SIM_DATA.attributes.maximum;
   const speed = hypot(ball.velocity.x, ball.velocity.y, ball.verticalVelocity);
-  const touchError = 1 - player.attributes.firstTouch / scale, techniqueError = 1 - player.attributes.technique / scale;
+  const touchError = 1 - effectiveCareerSkill(player, 'firstTouch') / scale, techniqueError = 1 - effectiveCareerSkill(player, 'technique') / scale;
   return clampSimValue(touchError * (settings.baseRisk + settings.speedRisk * speed / settings.referenceSpeed) + techniqueError * settings.techniqueRisk, 0, settings.maximumRisk);
 }
 

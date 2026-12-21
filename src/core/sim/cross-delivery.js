@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationPassFlight } from './ball-physics.js';
@@ -6,7 +7,7 @@ import { emitSimulationEvent } from './ball-events.js';
 
 export function planSimulationCross(simulation, taker) {
   const settings = RESTART_DATA.delivery;
-  const skill = (taker.attributes.passing + taker.attributes.technique) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(taker, 'passing') + effectiveCareerSkill(taker, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   if (skill < settings.minimumSkill) return { kind: 'short' };
   const team = simulation.teams.find(team => team.id === taker.teamId);
   return simulationBoxDelivery(team,taker.id);

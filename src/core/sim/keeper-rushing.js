@@ -1,3 +1,4 @@
+import { effectiveCareerKeeperSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
@@ -11,7 +12,7 @@ export function finishSimulationKeeperRush(simulation) {
   const defending = simulation.teams.find(team => team.id !== owner.teamId);
   const keeper = defending.players.find(player => player.slot === 'GK' && !player.sentOff);
   if (!keeper || keeper.keeper.mode !== 'rush' || !simulationPenaltyAreaContains(defending, ball.position)) return;
-  const skill = keeper.attributes.gk.oneOnOne / MATCH_SIM_DATA.attributes.maximum;
+  const skill = effectiveCareerKeeperSkill(keeper, 'oneOnOne') / MATCH_SIM_DATA.attributes.maximum;
   const reach = MATCH_SIM_DATA.goalkeeper.bodyReach + skill * MATCH_SIM_DATA.goalkeeper.handRadius;
   if (pointDistance(keeper.position, ball.position) <= reach) claimSimulationKeeperBall(simulation, keeper, { kind: 'oneOnOne' });
 }
@@ -25,7 +26,7 @@ export function keeperCoversClearChance(simulation, victim, defending) {
   const keeperDistance = (keeper.position.x - victim.position.x) * direction;
   if (keeperDistance < 0 || keeperDistance > goalDistance) return false;
   const settings = MATCH_SIM_DATA.goalkeeper;
-  const reaction = settings.reactionMinimum + (1 - keeper.attributes.gk.reflexes / MATCH_SIM_DATA.attributes.maximum) * settings.reactionSkillSeconds;
+  const reaction = settings.reactionMinimum + (1 - effectiveCareerKeeperSkill(keeper, 'reflexes') / MATCH_SIM_DATA.attributes.maximum) * settings.reactionSkillSeconds;
   const active = Math.max(0, keeperDistance / MATCH_SIM_DATA.shooting.minimumPower - reaction);
   const reach = settings.bodyReach + Math.min(settings.maximumDiveReach, active * settings.diveSpeed);
   const fraction = keeperDistance / goalDistance;

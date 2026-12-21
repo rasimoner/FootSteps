@@ -1,3 +1,4 @@
+import { careerAgeFactor } from './career-attributes.js';
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
@@ -13,8 +14,8 @@ export function playerMovementLimits(attributes) {
   const decisions = MATCH_SIM_DATA.decisions;
   const reaction = decisions.maximumSeconds - (decisions.maximumSeconds - decisions.minimumSeconds) * attributes.reactions / scale;
   const reactionTicks = ceil((reaction - MATCH_SIM_DATA.clock.epsilon) / MATCH_SIM_DATA.clock.stepSeconds);
-  const maxSpeed = (movement.baseSpeed + movement.paceSpeed * attributes.pace / scale) * fitness;
-  const acceleration = (movement.baseAcceleration + movement.attributeAcceleration * attributes.acceleration / scale) * fitness;
+  const maxSpeed = (movement.baseSpeed + movement.paceSpeed * attributes.pace * careerAgeFactor(attributes, 'pace') / scale) * fitness;
+  const acceleration = (movement.baseAcceleration + movement.attributeAcceleration * attributes.acceleration * careerAgeFactor(attributes, 'acceleration') / scale) * fitness;
   return {
     maxSpeed, acceleration,
     boundaryClearance: maxSpeed * maxSpeed / (2 * acceleration / SQRT2) + maxSpeed * MATCH_SIM_DATA.clock.stepSeconds,

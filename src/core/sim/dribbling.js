@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
@@ -41,7 +42,7 @@ export function releaseSimulationFreeSkillContact(simulation, contact, touching)
 function releaseCarryTouch(simulation, owner, special) {
   const ball = simulation.ball;
   const settings = MATCH_SIM_DATA.dribbling;
-  const skill = (owner.attributes.dribbling + owner.attributes.technique) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(owner, 'dribbling') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const speedRatio = Math.hypot(owner.velocity.x, owner.velocity.y) / owner.limits.maxSpeed;
   const pressure = simulation.ownerDecision.pressure ?? 0;
   const error = 1 - skill;

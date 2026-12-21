@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
@@ -56,7 +57,7 @@ function limitedLift(lift, speed, range) {
 
 function shotErrors(simulation, owner, option) {
   const settings = MATCH_SIM_DATA.shooting, scale = MATCH_SIM_DATA.attributes.maximum;
-  const skill = (owner.attributes.finishing + owner.attributes.technique + owner.attributes.composure) / (3 * scale);
+  const skill = (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique') + effectiveCareerSkill(owner, 'composure')) / (3 * scale);
   const angle = settings.minimumAngleError + (1 - skill) * settings.skillAngleError + option.pressure * settings.pressureAngleError
     + option.body.running * settings.runningAngleError + option.body.turn * settings.bodyAngleError;
   const power = settings.minimumPowerError + (1 - skill) * settings.skillPowerError + option.pressure * settings.pressurePowerError

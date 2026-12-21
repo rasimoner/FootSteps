@@ -173,6 +173,7 @@
       "positioning",
       "defending"
     ],
+    "offBall": ["offBall", "positioning", "defending"],
     "stamina": [
       "stamina",
       "physical"

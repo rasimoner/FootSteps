@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import { multiAirBallFree } from './multi-air-contact.js';
 import { receivingTurnBallFree } from './receiving-turn.js';
 import SANTRA_DATA from '../../data/santra.json';
@@ -86,7 +87,7 @@ function considerDefenderTackle(simulation, defender, victim) {
   const settings = MATCH_SIM_DATA.duels, scale = MATCH_SIM_DATA.attributes.maximum;
   const team = simulation.teams.find(candidate => candidate.id === defender.teamId);
   const aggression = settings.pressAggression[team.tactics.press];
-  const skill = (defender.attributes.tackling + defender.attributes.positioning + defender.attributes.composure) / (3 * scale);
+  const skill = (effectiveCareerSkill(defender, 'tackling') + effectiveCareerSkill(defender, 'positioning') + effectiveCareerSkill(defender, 'composure')) / (3 * scale);
   const exposed = planningDistance(victim.position, simulation.ball.position);
   const threshold = settings.opportunityDistance - skill * settings.opportunitySkillReduction - aggression * settings.opportunityPressureReduction
     + Number(defender.yellowCards > 0) * settings.bookedOpportunityAddition;
@@ -99,7 +100,7 @@ function considerDefenderTackle(simulation, defender, victim) {
 
 export function beginSimulationTackle(simulation, defender, { victim, kind, manual = false }) {
   const settings = MATCH_SIM_DATA.duels;
-  const error = 1 - defender.attributes.tackling / MATCH_SIM_DATA.attributes.maximum;
+  const error = 1 - effectiveCareerSkill(defender, 'tackling') / MATCH_SIM_DATA.attributes.maximum;
   const slide = usesCareerGameplayRules(simulation) || manual ? settings.controlledSlideSeconds : settings.slidingSeconds;
   const duration = (kind === 'sliding' ? slide : settings.standingSeconds)
     + drawSimulationRandom(simulation) * settings.timingErrorSeconds * error;
@@ -149,7 +150,7 @@ function canReachUnshieldedBall(simulation, defender, victim) {
   const bodyDistance = planningDistance(defender.position, victim.position);
   const ballDistance = planningDistance(defender.position, simulation.ball.position);
   const caution = defender.yellowCards > 0 ? settings.bookedOpportunityAddition : 0;
-  const skill = (defender.attributes.tackling + defender.attributes.positioning + defender.attributes.composure) / (3 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(defender, 'tackling') + effectiveCareerSkill(defender, 'positioning') + effectiveCareerSkill(defender, 'composure')) / (3 * MATCH_SIM_DATA.attributes.maximum);
   const margin = (1 - skill) * settings.controlledBodyMargin;
   return ballDistance + settings.legRadius + caution + margin < bodyDistance;
 }

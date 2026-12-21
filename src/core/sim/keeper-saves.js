@@ -1,3 +1,4 @@
+import { effectiveCareerKeeperSkill } from './career-attributes.js';
 import { simulationShotProjectsInsideGoal } from './shot-trajectory.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { drawSimulationRandom } from './simulation-runtime.js';
@@ -35,7 +36,7 @@ export function saveSimulationShot(simulation, contact, remaining) {
 
 function keeperSaveKind(simulation, { player, touching, difficulty }) {
   const settings = MATCH_SIM_DATA.goalkeeper;
-  const handling = player.attributes.gk.handling / MATCH_SIM_DATA.attributes.maximum;
+  const handling = effectiveCareerKeeperSkill(player, 'handling') / MATCH_SIM_DATA.attributes.maximum;
   const speed = Math.hypot(touching.velocity.x, touching.velocity.y, touching.verticalVelocity);
   const quality = settings.catchBase + handling * settings.handlingWeight - speed / MATCH_SIM_DATA.shooting.minimumPower * settings.speedHandlingCost - difficulty * settings.reachHandlingCost;
   const roll = drawSimulationRandom(simulation);
@@ -55,7 +56,7 @@ function parryKeeperShot(simulation, contact, { remaining, kind, team }) {
 
 function keeperSaveTiming({ player, touching, keeperPosition, time }) {
   const settings = MATCH_SIM_DATA.goalkeeper;
-  const skillSpeed = settings.diveSpeed + player.attributes.gk.reflexes / MATCH_SIM_DATA.attributes.maximum * settings.reflexDiveSpeed
+  const skillSpeed = settings.diveSpeed + effectiveCareerKeeperSkill(player, 'reflexes') / MATCH_SIM_DATA.attributes.maximum * settings.reflexDiveSpeed
     + player.attributes.acceleration / MATCH_SIM_DATA.attributes.maximum * settings.accelerationDiveSpeed;
   const extension = Math.max(0, Math.abs(touching.position.y - keeperPosition.y) - settings.bodyReach);
   const reactionMarginSeconds = time - player.keeper.reactionAt - extension / skillSpeed;

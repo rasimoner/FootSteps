@@ -545,3 +545,18 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Kariyer oyuncusunun yaş ve maç durumu
+
+V2 kariyer oyuncusunun yaşa bağlı fiziksel farkı sınırlıdır. V1'in yaş
+katsayıları hız/ivme, genç oyuncunun gücü, yaşlı kalecinin becerisi ve
+kondisyon tüketimine uyarlanır. V2'nin mevcut kondisyon-hareket ilişkisi
+korunur; tekrar bir fizik cezası verilmez. Teknik ve zihinsel icra
+becerilerinde V1 kondisyon hassasiyetinin yarısı, oyuncunun moral, özgüven, motivasyon
+ve baskısından türeyen en fazla ±%3,5 hazır olma etkisiyle birleşir.
+Ham kariyer ve motor becerileri değişmez; pas, şut, ilk kontrol, savunma ve
+kaleci kararında ortak etkin beceri okunur. Topsuz koşunun zamanlaması
+pozisyon alma (%75) ve topsuz oyun (%25) ile değerlendirilir. Özel hareket
+yetenek eşikleri, kontrol düzeni, animasyonlar ve top fiziği korunur.
+Hoca konuşmasının geçici tepki etkisi korunur; maç içi moral de sınırlı
+olarak güncellenir. Yeni kariyer maçı dışındaki mevcut senaryolar değişmez.

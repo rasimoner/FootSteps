@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import { prepareSimulationReceivingTurn } from './receiving-turn.js';
 import { canPrepareFlairNutmeg, flairNutmegContactAngle, flairNutmegRoute } from './flair-nutmeg.js';
 import { simulationNutmegRoute, simulationNutmegProgress } from './nutmeg-geometry.js';
@@ -185,7 +186,7 @@ export function simulationSkillDefenderTarget(simulation, defender, target) {
   const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
   if (pattern.throughLegs || pattern.receiving) return target;
   if (elapsed < SKILL_DATA.feintStartSeconds || elapsed > pattern.contacts[0].at) return target;
-  const error = 1 - (defender.attributes.positioning + defender.attributes.reactions) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const error = 1 - (effectiveCareerSkill(defender, 'positioning') + defender.attributes.reactions) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const side = skill.heading - skill.side * Math.PI / 2, distance = error * SKILL_DATA.feintReadDistance;
   return fitCarryTarget({ x: target.x + Math.cos(side) * distance, y: target.y + Math.sin(side) * distance });
 }

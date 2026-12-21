@@ -230,3 +230,11 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+## Biçim 14: V2 kariyer oyuncusu maç özellikleri (13 → 14)
+
+Yeni kariyer maçında `attributes.careerTraits` içinde yaş, moral, özgüven,
+motivasyon ve baskı; `attributes.offBall` içinde topsuz oyun yeteneği taşınır.
+Maç içi moral değişimi bu kopyadadır; kariyer kaydı doğrudan değiştirilmez.
+Önceki aktif kariyer maçlarında `careerTraits: null` ile eski fizik ve beceri
+davranışı aynen korunur. Laboratuvar ve V1 kayıtları değişmez.

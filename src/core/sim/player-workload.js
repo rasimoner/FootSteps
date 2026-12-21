@@ -1,3 +1,4 @@
+import { careerAgeFatigueFactor } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { playerMovementLimits } from './player-movement.js';
 import { drawSimulationRandom } from './simulation-runtime.js';
@@ -21,7 +22,7 @@ function consumePlayerFitness(player, exposureRate) {
   player.workload.sprintMetres += sprint;
   const stamina = player.attributes.stamina ?? MATCH_SIM_DATA.ball.defaultAttribute;
   const drain = seconds * (player.slot === 'GK' ? settings.keeperPerSecond : settings.perSecond) + distance * settings.perMetre + sprint * settings.sprintPerMetre;
-  drainPlayerFitness(player, drain * exposureRate * (settings.staminaBase + (1 - stamina / MATCH_SIM_DATA.attributes.maximum) * settings.staminaRange));
+  drainPlayerFitness(player, drain * careerAgeFatigueFactor(player.attributes) * exposureRate * (settings.staminaBase + (1 - stamina / MATCH_SIM_DATA.attributes.maximum) * settings.staminaRange));
 }
 
 function drainPlayerFitness(player, drain) {
