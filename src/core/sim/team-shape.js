@@ -2,6 +2,7 @@ import { simulationBoxDepth, simulationBoxShape } from './box-defending.js';
 import { simulationKeeperTarget } from './keeper-positioning.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
+import { compactDefensiveLength } from './team-orders.js';
 import { teamApproach } from './tactical-approach.js';
 
 export function teamOwnsSimBall(simulation, team) {
@@ -12,7 +13,8 @@ export function simTeamShape(simulation, team) {
   const attacking = teamOwnsSimBall(simulation, team);
   const base = attacking ? MATCH_SIM_DATA.shape.attacking : MATCH_SIM_DATA.shape.defending;
   const depth = simulationBoxDepth(simulation, team);
-  const settings = scaleSimulationWidth(depth ? simulationBoxShape(base, depth) : base, team, attacking);
+  const width = scaleSimulationWidth(depth ? simulationBoxShape(base, depth) : base, team, attacking);
+  const settings = attacking || depth ? width : compactDefensiveShape(width, team);
   const localBall = simulation.ball.position.x * team.direction;
   const shift = MATCH_SIM_DATA.tactics.lineShift[team.tactics.line];
   const center = {
@@ -20,6 +22,11 @@ export function simTeamShape(simulation, team) {
     y: simulation.ball.position.y * settings.ballSideShift,
   };
   return { ...settings, center: fitShapeCenter(center, settings) };
+}
+
+function compactDefensiveShape(shape, team) {
+  const lengthScale = compactDefensiveLength(team);
+  return lengthScale === 1 ? shape : { ...shape, length: shape.length * lengthScale };
 }
 
 function scaleSimulationWidth(shape, team, attacking) {

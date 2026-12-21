@@ -8,6 +8,7 @@ import { pauseExperimentalMatch } from '../../core/engine/experimental-match.js'
 import { resetLiveFrame } from '../../core/engine/live-match.js';
 import { M, S } from '../../core/state.js';
 import { clamp, escapeHTML, matchEvent, presentationEvent } from '../../core/engine/match-support.js';
+import { careerSkillLabel } from '../../core/match/career-skill-labels.js';
 import { matchStatisticsRows } from '../../core/presentation/match-statistics.js';
 import { assistantAdvice, matchTeamName } from '../../core/engine/pitch-v731.js';
 import { save } from '../../core/save.js';
@@ -29,8 +30,21 @@ export function matchStatsUI() {
 }
 export function matchDetailsUI() {
   const labels = { goal: "Gol", yellow: "Sarı kart", red: "Kırmızı kart", sub: "Değişiklik", chance: "Pozisyon", injury: "Sakatlık", half: "Devre arası", end: "Son düdük", tactic: "Taktik", order: "Talimat", corner: "Korner", penalty: "Penaltı", freeKick: "Serbest vuruş", offside:"Ofsayt",save: "Kurtarış", block: "Blok", post: "Direk", wide: "Aut", throwIn: "Taç", goalKick: "Kale vuruşu", tackle: "Müdahale" };
-  const events = M.events.filter(e => labels[e.type]).slice().reverse();
-  return `<section class="matchdetails"><h2>${M.min}' • ${M.home} ${M.hg}–${M.ag} ${M.away}</h2><ol>${events.map(e => `<li class="event-${e.type}"><span>${e.minute}' · ${presentationEvent(e).presentationLabel||labels[e.type]}</span><p>${escapeHTML(presentationEvent(e).text)}</p></li>`).join("") || "<li>Henüz önemli bir olay yaşanmadı.</li>"}</ol></section>`;
+  const events = M.events.map(event => ({ event, label: labels[event.type] ?? additionalMatchDetailLabel(event) })).filter(entry => entry.label).reverse();
+  return `<section class="matchdetails"><h2>${M.min}' • ${M.home} ${M.hg}–${M.ag} ${M.away}</h2><ol>${events.map(matchDetailRow).join("") || "<li>Henüz önemli bir olay yaşanmadı.</li>"}</ol></section>`;
+}
+
+function additionalMatchDetailLabel(event) {
+  if (!event.simulationDetails) return null;
+  if (event.type === 'advantage') return 'Avantaj';
+  if (event.type === 'restartPosition' && event.kind === 'penalty') return 'Penaltı kararı';
+  if (event.type === 'skill' && !['cut', 'bodyFeint', 'turn'].includes(event.kind)) return careerSkillLabel(event.kind);
+  return null;
+}
+
+function matchDetailRow({ event, label }) {
+  const presentation = presentationEvent(event);
+  return `<li class="event-${event.type}"><span>${event.minute}' · ${escapeHTML(presentation.presentationLabel || label)}</span><p>${escapeHTML(presentation.text)}</p></li>`;
 }
 export function assistHint(target, key) {
   if (target !== "match" || typeof assistantAdvice !== "function") return "";

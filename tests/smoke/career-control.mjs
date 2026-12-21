@@ -72,7 +72,7 @@ async function checkPauseScroll(menu, viewport) {
   assert.deepEqual(await backgroundScroll(),before,'scroll does not chain to the match behind the modal');
   assert.equal(await menu.evaluate(node=>node.scrollTop),0);
   const last=list.locator('[data-pause-stat]').last();
-  assert.match(await last.innerText(),/Kırmızı kart/);
+  assert.match(await last.innerText(),/İlerletici pas/);
   const endBox=await last.boundingBox(), listBox=await list.boundingBox();
   assert.ok(endBox.y+endBox.height<=listBox.y+listBox.height+2,'last statistic is reachable');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden');
@@ -160,7 +160,8 @@ try {
     assert.equal(await menu.locator('[data-pause-home] > span:last-child').innerText(),'Ormanşehir');
     assert.equal(await menu.locator('[data-pause-away] > span:last-child').innerText(),'Anadolu Hisarı');
     assert.equal(await menu.locator('.sim-pause-status time').innerText(),await scene.locator('[data-scene-clock]').innerText());
-    assert.equal(await menu.locator('[data-pause-stat]').count(),18);
+    assert.equal(await menu.locator('[data-pause-stat]').count(),19);
+    assert.match(await menu.innerText(), /Penaltı/);
     assert.match(await menu.innerText(), /Korner/);
     assert.match(await menu.innerText(), /Topsuz koşu/);
     assert.equal(await menu.locator('[data-pause-resume]').evaluate(node=>node.matches(':focus-visible')),false);

@@ -13,7 +13,11 @@ export function simulationShotGoalProjection(simulation, ball = simulation.ball)
 }
 
 export function simulationShotProjectsInsideGoal(simulation, ball) {
-  const projection = simulationShotGoalProjection(simulation, ball), pitch = MATCH_SIM_DATA.pitch;
+  return simulationProjectionInsideGoal(simulationShotGoalProjection(simulation, ball));
+}
+
+export function simulationProjectionInsideGoal(projection) {
+  const pitch = MATCH_SIM_DATA.pitch;
   return projection != null && Math.abs(projection.position.y) + MATCH_SIM_DATA.ball.radius < pitch.goalWidth / 2
     && projection.height + MATCH_SIM_DATA.ball.radius < pitch.goalHeight;
 }

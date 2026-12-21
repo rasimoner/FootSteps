@@ -7,7 +7,7 @@ import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { commandSimulationTactics, commandSimulationInstruction, commandSimulationMotivation } from '../sim/team-commands.js';
-import { mapCareerSimulationTactics } from '../match/career-input.js';
+import { mapCareerSimulationTactics, syncCareerTeamOrders } from '../match/career-input.js';
 import { projectCareerFormation } from '../match/career-formation.js';
 import { simulationPitchPercent } from '../match/career-events.js';
 import { requestSimulationSubstitution, applySimulationCommands } from '../sim/substitutions.js';
@@ -155,6 +155,7 @@ export function applyExperimentalDecision(type, _text, data) {
 
 function applyExperimentalTactic(data) {
   commandSimulationTactics(M.simulation, { teamId: 'user', tactics: mapCareerSimulationTactics(M), formation: data.formation });
+  syncCareerTeamOrders(M.simulation, M);
   if (data.formation) projectCareerFormation(M, userSquad());
 }
 function applyExperimentalOrder(data) {

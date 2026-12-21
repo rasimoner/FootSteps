@@ -8,6 +8,7 @@ import { integrateSimPlayer } from './player-movement.js';
 import { pointDistance } from './geometry.js';
 import { isPostGoalKickoff, usesNaturalMatchClock } from './simulation-clock.js';
 
+import { shouldDelayFinalWhistle } from './final-whistle.js';
 import { manualRestartPass } from './manual-strike.js';
 
 export function createSimulationMatch(input) {
@@ -179,9 +180,15 @@ function releaseSimulationKickoff(simulation, input) {
 function matchClockStopped(simulation) {
   const match = simulation.match;
   if (!match.enabled) return false;
-  if (simulation.matchTime >= MATCH_SIM_DATA.match.fullSeconds) { endSimulationMatch(simulation); return true; }
+  if (simulation.matchTime >= MATCH_SIM_DATA.match.fullSeconds) return prepareFullTime(simulation);
   if (simulation.matchTime >= MATCH_SIM_DATA.match.halfSeconds && match.half === 1) beginSimulationHalf(simulation);
   return false;
+}
+
+function prepareFullTime(simulation) {
+  if (shouldDelayFinalWhistle(simulation)) return simulation.match.phase === 'goal';
+  endSimulationMatch(simulation);
+  return true;
 }
 
 function undoUnsuccessfulSave(simulation, shot) {
