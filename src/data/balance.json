@@ -19,6 +19,19 @@
     "decline": [1,2], "declineStepYears": 2, "maxDecline": 5,
     "potentialLate": {"outfield":28,"keeper":31}
   },
+  "careerPassChoices": {
+    "exchangeSeconds": 5,
+    "maximumPressure": 0.22,
+    "retreatDistance": 12,
+    "forwardReturnDistance": 3,
+    "forwardOutletDistance": 4,
+    "shorterResetImprovement": 6,
+    "minimumAlternativeProgress": -2,
+    "maximumScoreGap": 4,
+    "minimumReceivingSpace": 4,
+    "safetyMarginCap": 0.45,
+    "maximumSafetyLoss": 0.15
+  },
   "retirement": {
     "keeperYearsYounger": 2,
     "chanceByAge": {"33":0.08,"34":0.2,"35":0.4,"36":0.6,"37":0.8}, "fromAge": 33, "certainAt": 38,
