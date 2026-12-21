@@ -230,3 +230,7 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+## Biçim 14: V2 maç istatistikleri
+
+Doğal saatli aktif kariyer checkpoint'indeki oyuncunun `workload.offBallRun` alanı isteğe bağlı koşu başlangıcı, son adım ve bir kez sayılmış olma bilgisidir. 13 → 14 geçişinde devam eden doğal kariyere boş gözlem eklenir; tarihî referans ve V1 kayıtları değişmez. `offBallRun` yalnız gözlem olayıdır. Yeni pas olayındaki `direction` ve şut olayındaki `assistId` gerçek ilerletici/kilit pası hesaplamak için kullanılır. Önceki şutlarda bu kaynak yoksa yalnız gerçek gol asistleri sayılır. Eski paslara yön/ilerleme uydurulmaz. Aktif kariyerde eski korner/orta/ofsayt toplamları saklanmış motor olaylarından yeniden hesaplanır; kaydedilmiş tarihî sonuçlar değiştirilmez. Yeni takım istatistikleri ve oyuncu `progressivePasses` değeri mevcut istatistik nesnesindedir; arşiv sıkıştırma biçimi korunur.

@@ -545,3 +545,9 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Gerçekte oluşan maç istatistikleri ve anlatım
+
+Doğal saatli V2 kariyerinde korner hakkı gerçek `restartPosition/corner` kararından (vuruşla ikinci kez sayılmaz), orta ve ofsayt kendi motor olaylarından türetilir. Topsuz koşu, takımın topu kontrol ettiği ya da arkadaşının pası uçuşta olduğu sırada uygun hücum rolündeki oyuncunun gerçek ileri hareketinde en az 5 m net ilerlemedir. Kesintisiz koşu bir kez sayılır; top sürüşü, duran top ve geri koşu sayılmaz. Yeni `offBallRun` gözlem olayı fizik veya karar üretmez ve 3D temas geçmişi bütçesinden yer kaplamaz.
+
+Kilit pas gerçek başarılı pasın alıcısının yarattığı şuta verilen son pas bağlantısıdır; gol olması gerekmez, asist aynı kilit pası tekrar saydırmaz. İlerletici pas ayrı istatistiktir: gerçek tamamlanmış alıcı konumu hücum yönünde en az 21 m ilerlemiş olmalıdır. Bekleyen/başarısız pas sayılmaz. Maç istatistikleri, duraklatma menüsü ve maç özeti aynı görünür motor olaylarını kullanır. Yeni anlatım pas, orta, ofsayt, kurtarış, müdahale ve koşuyu gerçek eyleme göre çeşitlendirir; ifade seçimi RNG tüketmez. Tarihî referans motor kayıtlarının eski anlatım ve sonuçları korunur.

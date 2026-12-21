@@ -2,12 +2,15 @@ import { M } from '../state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import { careerSimulationEvent } from '../match/career-events.js';
+import { projectCareerEventStatistics } from '../match/career-statistics.js';
+import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 import { matchEvent, userSide } from './match-support.js';
 import { pauseSimulation, resumeSimulation } from '../sim/simulation-checkpoint.js';
 import { requestSimulationSubstitution, applySimulationCommands } from '../sim/substitutions.js';
 import { experimentalSourcePlayer, experimentalOpponentBench, prepareExperimentalSubstitute } from './experimental-input.js';
 
 const narrated = new Set(['goal', 'shot', 'save', 'post', 'wide', 'yellow', 'red', 'injury', 'half', 'kickoff', 'substitution', 'substitutionRequested', 'foul', 'ballOut', 'pass', 'interception', 'tackle', 'throwIn', 'corner', 'goalKick', 'freeKick', 'penalty', 'skill', 'beat']);
+const additionalNarration = new Set(['cross', 'offside', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact']);
 
 export function consumeExperimentalEvents(untilTime = M.simulation.time) {
   while (experimentalEventDue(untilTime)) {
@@ -17,7 +20,7 @@ export function consumeExperimentalEvents(untilTime = M.simulation.time) {
     M.min = Math.floor(M.matchElapsedSeconds / CAREER_SIM_DATA.secondsPerMinute);
     applyExperimentalEventState(event);
     if (!shouldNarrateExperimentalEvent(event)) continue;
-    const converted = careerSimulationEvent(event, { names: M.simulationNames, teams: M.simulationTeams, userSide: userSide() });
+    const converted = careerSimulationEvent(event, { names: M.simulationNames, teams: M.simulationTeams, userSide: userSide(), enriched: usesCareerGameplayRules(M.simulation) });
     const recorded = matchEvent(converted.type, converted.text, converted.data);
     if (event.type === 'pass') {
       M.simulationPendingPasses ??= [];
@@ -25,9 +28,11 @@ export function consumeExperimentalEvents(untilTime = M.simulation.time) {
     }
   }
   settleExperimentalPassEvents(untilTime);
+  projectCareerEventStatistics(M, untilTime);
 }
 
 function shouldNarrateExperimentalEvent(event) {
+  if (usesCareerGameplayRules(M.simulation) && additionalNarration.has(event.type)) return true;
   return narrated.has(event.type) && (event.type !== 'beat' || M.simulation.clock.pauseHalfPreparation);
 }
 

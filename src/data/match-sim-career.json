@@ -223,6 +223,14 @@
     "yellow": -0.2,
     "red": -1.1
   },
+  "statistics": {
+    "runMinimumProgress": 5,
+    "runMinimumForwardSpeed": 2,
+    "progressivePassMinimum": 21,
+    "longPassDistance": 30,
+    "shortPassDistance": 18,
+    "backPassProgress": -5
+  },
   "bigChanceXg": 0.2,
   "secondsPerMinute": 60,
   "basicFastRate": 90,

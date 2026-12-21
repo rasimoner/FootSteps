@@ -6,6 +6,7 @@ import { emitSimulationEvent } from './ball-events.js';
 import { armSimulationKeepers } from './keeper-reaction.js';
 import { launchFreeKickCurve } from './free-kick-curve.js';
 import { captureSimulationOffside } from './offside.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function requestSimulationShot(simulation) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId);
@@ -23,6 +24,7 @@ export function releaseSimulationShot(simulation, owner, option) {
   const assistId = ball.assist?.teamId === owner.teamId && ball.assist.toId === owner.id ? ball.assist.fromId : null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'shot', fromId: owner.id, fromPos, toPos: { ...option.target },
     ...(option.contactTime != null ? { time: option.contactTime, height: ball.height } : {}),
+    ...(usesCareerGameplayRules(simulation) ? { assistId } : {}),
     teamId: owner.teamId, xg: option.xg, distance: option.distance, angle: option.angle, blocked: option.blocked, pressure: option.pressure,
     power: Math.hypot(flight.velocity.x, flight.velocity.y), target: { ...option.target }, style: option.style, onTarget: false });
   Object.assign(ball, flight, { ownerId: null, heldBy: null, flight: null, carry: null, restart: null, excludedId: owner.id,

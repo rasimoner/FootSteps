@@ -1,4 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import CAREER_SIM_DATA from '../../data/match-sim-career.json';
+import { legacyCareerSimulationCommentary } from './legacy-career-commentary.js';
 
 export function simulationPitchPercent(point) {
   if (!point) return null;
@@ -6,17 +8,37 @@ export function simulationPitchPercent(point) {
 }
 
 export function careerSimulationEvent(event, context) {
-  const teamId = eventTeam(event, context);
+  const enriched = context.enriched === true;
+  const teamId = enriched ? eventTeam(event, context) : legacyEventTeam(event, context);
   const side = teamId === 'user' ? context.userSide : 1 - context.userSide;
   const type = event.type === 'substitution' ? 'sub' : event.type === 'tactics' ? 'tactic' : event.type;
-  return { type, text: careerSimulationCommentary(event, context.names), data: {
+  const text = enriched ? careerSimulationCommentary(event, context.names) : legacyCareerSimulationCommentary(event, context.names);
+  return { type, text, data: careerEventData(event, context, { teamId, side, enriched }) };
+}
+
+function careerEventData(event, context, { teamId, side, enriched }) {
+  return {
     simulationEvent: true, simulationTime: event.time, side, fromId: event.fromId, toId: event.toId,
-    playerId: teamId === 'user' ? event.fromId : null, fromSide: actorSide(event.fromId, context), toSide: actorSide(event.toId, context),
+    playerId: teamId === 'user' ? actorId(event, enriched) : null, fromSide: actorSide(event.fromId, context), toSide: actorSide(event.toId, context),
     ballSide: teamId === 'user' ? 'user' : 'opp', fromPos: simulationPitchPercent(event.fromPos), toPos: simulationPitchPercent(event.toPos),
-    success: event.success, assistId: event.assistId ?? null, scorer: context.names[event.fromId], xg: event.xg,
+    success: event.success, assistId: event.assistId ?? null,
+    ...(enriched ? enhancedEventData(event) : {}), scorer: context.names[event.fromId], xg: event.xg,
     onTarget: event.onTarget, secondYellow: event.secondYellow, penaltyPending: event.penaltyPending,
     outId: event.type === 'substitution' ? event.fromId : undefined, inId: event.type === 'substitution' ? event.toId : undefined,
-  } };
+  };
+}
+
+function enhancedEventData(event) {
+  return { simulationDetails: true, kind: event.kind, result: event.result, lofted: event.lofted,
+    restartKind: event.restartKind, cross: event.cross, distance: event.distance };
+}
+
+function actorId(event, enriched) {
+  return enriched && event.type === 'interception' ? event.toId : event.fromId;
+}
+
+function legacyEventTeam(event, context) {
+  return context.teams[event.fromId] ?? event.teamId ?? 'user';
 }
 
 function actorSide(id, context) {
@@ -25,21 +47,26 @@ function actorSide(id, context) {
 }
 
 function eventTeam(event, context) {
-  return context.teams[event.fromId] ?? event.teamId ?? 'user';
+  return event.teamId ?? context.teams[event.type === 'interception' ? event.toId : event.fromId] ?? 'user';
 }
 
 export function careerSimulationCommentary(event, names) {
   const minute = Math.floor((event.matchTime ?? event.time) / 60), name = names[event.fromId] ?? 'Oyuncu';
+  const receiver = names[event.toId] ?? 'takım arkadaşı';
   const descriptions = {
-    goal: `${name} vurdu… GOL!`, shot: `${name} şut çekti.`, save: `${name} kurtardı.`, post: 'Top direkten döndü.', wide: 'Top dışarıda.',
+    goal: `${name} vurdu… GOL!`, shot: variant(event, [`${name} şut çekti.`, `${name} kaleyi yokladı.`, `${name} vuruşunu yaptı.`]),
+    save: saveCommentary(event, name), post: 'Top direkten döndü.', wide: 'Top dışarıda.',
     yellow: `${name} sarı kart gördü.`, red: `${name} ${event.secondYellow ? 'ikinci sarıdan' : 'doğrudan'} kırmızı kart gördü.`,
     injury: `${name} sakatlandı. Oyuncu değişikliği gerekiyor.`, half: 'Devre sona erdi.', kickoff: 'Santra pası verildi.',
-    substitution: `${name} çıktı, ${names[event.toId] ?? 'yedek oyuncu'} oyuna girdi.`, substitutionRequested: `${name} için değişiklik bir sonraki duruşta uygulanacak.`,
+    substitution: substitutionCommentary(event, name, names), substitutionRequested: `${name} için değişiklik bir sonraki duruşta uygulanacak.`,
     foul: `${name} faul yaptı.${event.penaltyPending ? event.positionedRestart ? ' Penaltı.' : ' Geçici ceza alanı duruşu.' : ''}`,
     ballOut: event.temporaryRestart ? 'Top dışarı çıktı; geçici yeniden başlama.' : 'Top dışarı çıktı.',
-    pass: `${name} pas verdi.`, interception: `${names[event.toId] ?? 'Rakip'} pası kesti.`, tackle: `${name} müdahale yaptı.`,
-    keeperDistribution: `${name} topu oyuna soktu.`, instruction: `${name}: bireysel talimat kaydedildi.`, tactics: 'Takımın taktiği güncellendi.',
-    throwIn: `${name} taç atışını kullandı.`, corner: `${name} korneri kullandı.`, goalKick: `${name} aut atışını kullandı.`,
+    pass: passCommentary(event, name, receiver), interception: `${names[event.toId] ?? 'Rakip'} pası kesti.`, tackle: tackleCommentary(event, name),
+    cross: variant(event, [`${name} ceza sahasına ortaladı.`, `${name} kanattan orta yaptı.`, `${name} topu içeri gönderdi.`]),
+    block: `${name} şutu engelledi.`, offBallRun: variant(event, [`${name} boş alana koştu.`, `${name} topsuz koşuyla ileri çıktı.`]),
+    aerialContact: aerialCommentary(event, name),
+    keeperDistribution: keeperDistributionCommentary(event, name), instruction: `${name}: bireysel talimat kaydedildi.`, tactics: 'Takımın taktiği güncellendi.',
+    throwIn: `${name} taç atışını kullandı.`, corner: `${name} korneri kullandı.`, goalKick: goalKickCommentary(event, name),
     freeKick: `${name} serbest vuruşu kullandı.`, penalty: `${name} penaltıyı kullandı.`,
     offside: `${name} ofsaytta; endirekt serbest vuruş.`,
     skill: `${name} ${simulationSkillDescription(event)}.`, beat: `${name} rakibini geçti.`,
@@ -49,4 +76,49 @@ export function careerSimulationCommentary(event, names) {
 
 function simulationSkillDescription(event) {
   return { cut: 'yön değiştirdi', bodyFeint: 'vücut çalımı yaptı', turn: 'dönerek çıktı' }[event.kind] ?? 'yön değiştirdi';
+}
+
+function variant(event, lines) {
+  return lines[((Math.imul((event.tick ?? 0) + 7, 2654435761) >>> 0) >>> 3) % lines.length];
+}
+
+function passCommentary(event, name, receiver) {
+  const settings = CAREER_SIM_DATA.statistics;
+  if (!event.toPos || !event.fromPos) return `${name} pas verdi.`;
+  const dx = event.toPos.x - event.fromPos.x, dy = event.toPos.y - event.fromPos.y;
+  const distance = Math.hypot(dx, dy);
+  if (event.lofted) return `${name} havadan ${receiver} yönüne gönderdi.`;
+  if (distance >= settings.longPassDistance) return `${name} uzun pasla ${receiver} yönüne oynadı.`;
+  if (event.direction != null && dx * event.direction < settings.backPassProgress) return `${name} geriye ${receiver} yönüne oynadı.`;
+  if (distance <= settings.shortPassDistance) return variant(event, [`${name} kısa pas verdi.`, `${name} ${receiver} yönüne oynadı.`]);
+  return variant(event, [`${name} pas verdi.`, `${name} ${receiver} yönüne oynadı.`, `${name} pas bağlantısı aradı.`]);
+}
+
+function tackleCommentary(event, name) {
+  if (event.contact === 'player' || event.bodyContact) return `${name} müdahalede rakibe temas etti.`;
+  if (event.result === 'won') return `${name} müdahaleyle topu kazandı.`;
+  if (event.result === 'loose') return `${name} müdahaleyle topu boşa çıkardı.`;
+  return `${name} müdahalede topa ulaşamadı.`;
+}
+
+function saveCommentary(event, name) {
+  const detail = { catch: 'topu kontrol etti', tip: 'topu çeldi', parry: 'topu sektirerek uzaklaştırdı', scorpion: 'akrep kurtarışı yaptı' }[event.kind];
+  return `${name} ${detail ?? 'kurtarış yaptı'}.`;
+}
+
+function aerialCommentary(event, name) {
+  const kind = { header: 'kafa vuruşuyla', volley: 'voleyle', bicycle: 'röveşatayla' }[event.kind] ?? 'havadan';
+  return `${name} ${kind} ${event.result === 'shot' ? 'şut çekti' : event.result === 'pass' ? 'pas verdi' : 'topu uzaklaştırdı'}.`;
+}
+
+function keeperDistributionCommentary(event, name) {
+  return event.kind === 'throw' ? `${name} topu eliyle oyuna soktu.` : `${name} topu elinden ileri vurdu.`;
+}
+
+function goalKickCommentary(event, name) {
+  return variant(event, [`${name} kale vuruşunu kullandı.`, `${name} topu kale vuruşuyla oyuna soktu.`]);
+}
+
+function substitutionCommentary(event, name, names) {
+  return `${name} çıktı, ${names[event.toId] ?? 'yedek oyuncu'} oyuna girdi.`;
 }
