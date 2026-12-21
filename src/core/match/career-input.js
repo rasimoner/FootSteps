@@ -1,6 +1,7 @@
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { createSimulation } from '../sim/simulation-state.js';
+import { createPositionProfile } from '../sim/position-suitability.js';
 
 export function createCareerSimulation(input) {
   const user = createCareerSimulationTeam({ ...input.user, id: 'user', direction: 1 });
@@ -48,7 +49,8 @@ function careerSimulationAnchor(player, anchor) {
 export function careerSimulationPlayer(player) {
   const attributes = Object.fromEntries(Object.entries(CAREER_SIM_DATA.attributes).map(([name, fields]) => [name, readCareerAttribute(player, fields)]));
   const gk = Object.fromEntries(['reflexes', 'handling', 'oneOnOne'].map(name => [name, readCareerAttribute(player.gk ?? {}, [name])]));
-  return { id: player.id, number: player.number ?? 1, attributes, gk };
+  const positionProfile = createPositionProfile(player.pos ?? player.position, attributes, gk);
+  return { id: player.id, number: player.number ?? 1, attributes, gk, ...(positionProfile ? { positionProfile } : {}) };
 }
 
 function readCareerAttribute(player, fields) {

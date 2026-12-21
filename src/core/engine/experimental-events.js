@@ -115,6 +115,8 @@ function recordExperimentalSubstitution(event) {
   M.out.push(event.fromId);
   M.matchPositions[event.toId] = [...M.matchPositions[event.fromId]];
   M.matchRoles[event.toId] = M.matchRoles[event.fromId];
+  const incoming = M.simulation.teams.find(team => team.id === event.teamId).players.find(player => player.id === event.toId);
+  if (incoming?.positionSuitability != null) M.positionSuitability[event.toId] = incoming.positionSuitability;
   M.substitutions.push({ minute: M.min, out: event.fromId, in: event.toId });
   if (M.requiredSubstitution?.playerId === event.fromId) M.requiredSubstitution = null;
 }

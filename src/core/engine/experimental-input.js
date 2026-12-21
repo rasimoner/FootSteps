@@ -20,6 +20,7 @@ export function initializeExperimentalMatch() {
   M.simulationTeams = Object.fromEntries([...own.map(player => [player.id, 'user']), ...opponent.map(player => [player.id, 'opponent'])]);
   M.simulation = createCareerSimulation({ seed: matchSeed(), durationSeconds: matchDurationSeconds(S.matchDurationMinutes),
     userHome: M.userHome, user: { players: own, tactics: M }, opponent: { players: opponent } });
+  for (const player of M.simulation.teams.find(team => team.id === 'user').players) M.positionSuitability[player.id] = player.positionSuitability ?? 1;
   for (const player of own) commandSimulationInstruction(M.simulation, { teamId: 'user', playerId: player.id, key: orderKey(player) });
   M.simulationPlayback = createSimulationPlayback(M.simulation);
 }

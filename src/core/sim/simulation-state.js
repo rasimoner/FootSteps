@@ -1,3 +1,4 @@
+import { applyPositionSuitability, simulationCarrySpeedRatio } from './position-suitability.js';
 import { createSimulationMatch } from './match-lifecycle.js';
 import { createSimulationClock } from './simulation-clock.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -36,7 +37,7 @@ function createSimTeam(input) {
 export function createSimulationPlayer(input, anchors) {
   const anchor = anchors.find(candidate => candidate.slot === input.slot);
   const limits = playerMovementLimits(input.attributes);
-  return {
+  const player = {
     id: input.id, teamId: input.teamId, number: input.number, slot: input.slot, line: anchor.line,
     anchor: { ...(input.anchor ?? { x: anchor.x, y: anchor.y }) }, attributes: simPlayerAttributes({ ...input.attributes, gk: input.gk ?? input.attributes.gk }), limits,
     position: input.position ? { ...input.position } : null, velocity: { x: 0, y: 0 }, heading: 0,
@@ -44,9 +45,12 @@ export function createSimulationPlayer(input, anchors) {
     motionMode: null, facingTarget: null, shoulderSpeedRatio: 1, shoulderAfterTick: 0,
     keeper: { setSeconds: 0, mode: 'positioning', reactionAt: null, target: null, shotIndex: null, lastSave: null },
     workload: { playedSeconds: 0, distanceMetres: 0, sprintMetres: 0, contacts: 0 },
-    duel: createSimulationDuelState(), yellowCards: 0, sentOff: false, carrySpeedRatio: carrySpeedRatio(input.attributes),
+    duel: createSimulationDuelState(), yellowCards: 0, sentOff: false, carrySpeedRatio: simulationCarrySpeedRatio(input.attributes),
     nextDecisionTick: limits.reactionTicks, coveringId: null, laneTargetId: null,
   };
+  if (input.positionProfile) player.positionProfile = structuredClone(input.positionProfile);
+  applyPositionSuitability(player);
+  return player;
 }
 
 function initializeTeamPositions(simulation, team) {
@@ -64,11 +68,6 @@ function simPlayerAttributes(input) {
   const attributes = { ...input, gk: { reflexes: MATCH_SIM_DATA.ball.defaultAttribute, handling: MATCH_SIM_DATA.ball.defaultAttribute, oneOnOne: MATCH_SIM_DATA.ball.defaultAttribute, ...input.gk } };
   for (const name of ['finishing', 'passing', 'vision', 'technique', 'firstTouch', 'dribbling', 'strength', 'composure', 'tackling', 'positioning']) attributes[name] ??= MATCH_SIM_DATA.ball.defaultAttribute;
   return attributes;
-}
-
-function carrySpeedRatio(attributes) {
-  const skill = ((attributes.dribbling ?? MATCH_SIM_DATA.ball.defaultAttribute) + (attributes.technique ?? MATCH_SIM_DATA.ball.defaultAttribute)) / (2 * MATCH_SIM_DATA.attributes.maximum);
-  return MATCH_SIM_DATA.dribbling.minimumSpeedRatio + skill * MATCH_SIM_DATA.dribbling.skillSpeedRatio;
 }
 
 export function readSimulation(simulation, options = {}) {

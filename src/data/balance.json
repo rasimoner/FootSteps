@@ -34,6 +34,7 @@
     "passBase": 0.935,
     "attributeKind": {"pace":"phys","acceleration":"phys","strength":"phys","physical":"phys","stamina":"phys","dribbling":"tech","passing":"tech","technique":"tech","finishing":"tech","tackling":"tech","composure":"mental","vision":"mental","positioning":"mental","offBall":"mental"},
     "fitnessSensitivity": {"phys":0.45,"tech":0.2,"mental":0.09},
+    "emergencyKeeperFactor": 0.3,
     "misfitWeight": {"def":{"tackling":0.6,"positioning":0.6,"composure":0.2,"vision":0.15,"offBall":0.1,"passing":0.1},"mid":{"passing":0.3,"vision":0.35,"positioning":0.3,"tackling":0.25,"technique":0.25,"offBall":0.25,"composure":0.2},"att":{"finishing":0.6,"offBall":0.55,"dribbling":0.3,"technique":0.25,"composure":0.25,"positioning":0.15,"vision":0.1},"gk":{}}
   },
   "market": {"positions":["GK","LB","CB","CB","RB","CM","CM","CAM","LW","RW","ST"]}

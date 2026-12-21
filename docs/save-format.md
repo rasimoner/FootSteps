@@ -230,3 +230,11 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+## Biçim 14: V2 doğal mevki profili (13 → 14)
+
+Yeni kariyer maçında her oyuncunun `positionProfile` alanı doğal mevkiyi,
+etkilenebilen temel becerileri ve kaleci değerlerini taşır. `positionSuitability`
+mevcut rolün uyumudur. Aktif maçta değişen kondisyon temel profile geri
+yazılmaz. Eski aktif checkpoint'teki profil bulunmadığında `null` ile
+göç edilir, mevcut fizik, RNG ve beceriler korunur. V1 kayıtları değişmez.

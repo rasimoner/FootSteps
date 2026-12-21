@@ -545,3 +545,13 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Doğal mevki ve fiziksel rol
+
+V2 kariyer oyuncusu doğal mevki bilgisini ve etkilenebilir temel becerilerini
+saklar. Oluşturulurken, maç içi diziliş değişiminde ve yedek girerken, V1'in
+`positionPenalty` ve `balance.json` ağırlıkları gerçek motor rolüne uygulanır.
+Hız, ivme, güç, dayanıklılık ve mevcut kondisyon değişmez; rol tekrar doğal
+mevkiye geldiğinde beceri kaybı birikmez. Kaleci olmayan birinin zorunlu
+kaleci rolünde normal kaleci varsayılanı yerine V1'deki 0,30 katsayısı uygulanır.
+Kariyer oyuncu kaydı değiştirilmez. V1 kaynakları ve laboratuvar senaryoları korunur.
