@@ -188,3 +188,53 @@ async function assertSavedCareerBicycle(direction) {
 }
 
 for(const direction of [-1,1]) test(`restored live career picture presents the bicycle, direction ${direction}`,()=>assertSavedCareerBicycle(direction));
+
+function restoredBicycleSequence(direction) {
+  const {game: prepared, player}=bicycleCareer(direction,.15);
+  prepared.api.M.speed=.5; prepared.api.save();
+  const {api}=loadGame({quiet:true,storage:new Map([['msv4',prepared.storage.get('msv4')]])});
+  const simulation=api.M.simulation, frames=[api.captureSimulationFrame(simulation)];
+  api.resumeLive();
+  for(let tick=0;tick<50;tick++){
+    api.advanceExperimentalPlayback(.1,{maxSteps:1});
+    frames.push(api.captureSimulationFrame(simulation));
+  }
+  const hit=simulation.events.find(e=>e.type==='aerialContact'&&e.kind==='bicycle');
+  assert.ok(hit);
+  return {api,frames,hit,id:player.id};
+}
+
+function liveLegQuaternions(sequence, scene, time) {
+  const {api,frames,id}=sequence, index=frames.findIndex(f=>f.physicsTime>=time);
+  const frame=frames[index], previousFrame=frames[Math.max(0,index-1)];
+  const sample=api.sampleSimulationScene({frame,previousFrame,accumulatorSeconds:time-previousFrame.physicsTime});
+  scene.actors.apply(api.careerScenePicture(sample,null));
+  const actor=scene.runtime.players.find(p=>p.id===id);
+  if(time < sequence.hit.time+1.30) assert.ok(actor.sceneBicycle,'the actual career presentation is the active overhead cue');
+  return Object.fromEntries(['LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'].map(name=>[name,actor.bones[name].quaternion.clone()]));
+}
+
+function hingeBounds(name, rotation) {
+  const twist=2*Math.asin(Math.min(1,Math.hypot(rotation.y,rotation.z)));
+  assert.ok(twist<.035,`${name} is a knee/ankle hinge, not a twist (${twist} radians)`);
+  const pitch=Math.atan2(2*rotation.x*rotation.w,1-2*rotation.x**2)*180/Math.PI;
+  if(name.endsWith('Foot')) assert.ok(pitch>=-33&&pitch<=42,`${name} ankle flexion ${pitch}°`);
+  else assert.ok(pitch>=-3&&pitch<=150,`${name} knee flexion ${pitch}°`);
+}
+
+function assertLiveBicycleAnatomy(previous, next, fullyWeighted) {
+  for(const [name,rotation] of Object.entries(next)){
+    if(fullyWeighted&&!name.endsWith('UpLeg')) hingeBounds(name,rotation);
+    if(previous) assert.ok(previous[name].angleTo(rotation)<.5,`${name} spun between 60 Hz samples`);
+  }
+}
+
+for (const direction of [-1,1]) test(`live career bicycle knees and boots stay anatomical across the complete reciprocal scissor, direction ${direction}`,async()=>{
+  const sequence=restoredBicycleSequence(direction), scene=await sceneFixture();
+  let previous;
+  for(let time=1/60;time<=sequence.hit.time+1.39;time+=1/60){
+    const next=liveLegQuaternions(sequence,scene,time);
+    assertLiveBicycleAnatomy(previous,next,time>=.13&&time<=sequence.hit.time+1.23);
+    previous=next;
+  }
+});

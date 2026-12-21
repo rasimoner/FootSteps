@@ -26,3 +26,10 @@ PR #52 ve bu düzeltmenin aynı tohumlarındaki tamamlanmış 7 dakikalık maçl
 Elit örnekte her iki adayda birer doğal sektirme gerçekleşti. Bu örnek doğal hareket sıklığının kalibrasyonu değildir; sonuçlar yalnızca eşlenmiş maçların dengesini kontrol eder.
 
 Arşivdeki doğal Okoro 23′ topuk pasının 29 tam kayıt karesi bağımsız motor gözlemiyle birebir eşleşti. Kayıt yüklenince aynı kalır. 390×844 ve 844×390 WebGL ekranları, tam ekran oynatma, sarma, kamera, kapat/aç ve WebGL yokken 2D geri dönüş yeniden doğrulandı. 51 hedefli test geçti; arşiv kodu değiştirilmedi.
+
+## Onaylı hareketlerin tekrar denetimi
+
+- Flair: aynı kullanıcı onaylı kontrollü kayıtta 2,5 s'de tamamlanır; topuk-top 0,114 m, iki yönde gerçek stoper ayağı arasından geçer. Görsel test için stoperin müdahale bekleme süresi uzatılmıştır. Kısıtsız rakipli ayrı senaryoda savunma topu kesebilir; doğal başarı sıklığı doğrulanmış değildir. Mevcut kabul edilen hareket değiştirilmedi.
+- Bergkamp: aynı iki gerçek kayıt 2,6 s'de tamamlanır, savunmacı 2,72 m / 3,11 m geride, vuruş ayağı-top 0,070 m, destek ayağı çime yakın. Mevcut animasyon ve fizik korunur.
+- Higuita: onaylı animasyon, fizik ve temas aynı. Ancak otomatik tekrar aşırtma şutunu önceden oynatıp gerçek akrep kurtarışını 30 saniyelik aralıkla bastırabiliyordu. Sadece bekleyen gerçek akrep temasının sunum önceliği düzeltildi. Boşa çıkan denemede normal aşırtma tekrarı yine gösterilir. İki yön, 0,5× / 1× / 2× hız ve kullanıcının daha önce açtığı gerçek kayıt doğrulandı; otomatik geri dönüş ve manuel Son pozisyonu izle çalışır.
+- Röveşata: eski gerçek 60 fps kaydında bir karelik ayak dönüşü 176 dereceye çıkıyordu. Çözüm ayrı anatomik diz ve ayak bileği menteşesi, kalça çevresinde makas yayı; ayrıntılar `docs/v2-bicycle.md` dosyasında. Motor şut sonucu değişmez.
