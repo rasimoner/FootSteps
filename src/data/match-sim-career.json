@@ -192,6 +192,19 @@
     "width": "Normal",
     "approach": "Dengeli"
   },
+  "opponentCoach": {
+    "styles": {
+      "high": { "press": "Yüksek", "line": "Önde" },
+      "deep": { "press": "Düşük", "line": "Geride" },
+      "possession": { "passingStyle": "Kısa" },
+      "physical": { "passingStyle": "Direkt" },
+      "attack": { "mentality": "Cesur" },
+      "youth": { "tempo": "Yüksek" }
+    },
+    "trailingPressMinute": 55,
+    "leadingPressMinute": 72,
+    "riskMinute": 70
+  },
   "teamOrders": {
     "compact": {
       "width": "Dar"

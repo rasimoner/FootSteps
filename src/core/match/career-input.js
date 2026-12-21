@@ -17,7 +17,9 @@ function createCareerSimulationTeam(input) {
     const player = takeCareerSlotPlayer(remaining, anchor.slot);
     return { ...careerSimulationPlayer(player), slot: anchor.slot, anchor: careerSimulationAnchor(player, anchor), line: anchor.line };
   });
-  return { id: input.id, direction: input.direction, formation, tactics: mapCareerSimulationTactics(input.tactics), players };
+  const style = input.coachStyle && CAREER_SIM_DATA.opponentCoach.styles[input.coachStyle];
+  const tactics = mapCareerSimulationTactics({ ...style, ...input.tactics });
+  return { id: input.id, direction: input.direction, formation, tactics, players, coachStyle: input.coachStyle };
 }
 
 function takeCareerSlotPlayer(players, slot) {

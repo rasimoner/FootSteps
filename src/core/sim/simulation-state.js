@@ -27,6 +27,7 @@ function createSimTeam(input) {
   const anchors = MATCH_SIM_DATA.formations[input.formation];
   return {
     id: input.id, direction: input.direction, formation: input.formation, tactics: { ...input.tactics },
+    ...(input.coachStyle ? { coachStyle: input.coachStyle } : {}),
     phase: 'defending', phaseSinceTick: 0, ownershipChangedTick: 0, pressReactionSeconds: null,
     pressTriggerDistance: MATCH_SIM_DATA.tactics.pressDistance[input.tactics.press],
     players: input.players.map(player => createSimulationPlayer({ ...player, teamId: input.id }, anchors)),

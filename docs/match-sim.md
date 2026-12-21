@@ -545,3 +545,13 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Rakibin taktik karakteri ve skor tepkisi
+
+Yeni V2 kariyer maçında gerçek rakip kulübün karakteri başlangıç taktiklerine
+aktarılır: önde baskı, derin savunma, kısa pas, direkt pas, cesur hücum veya
+yüksek tempo. Rakip gerideyken 55. dakikada baskıyı, 70. dakikada riski artırır;
+öndeyken 70. dakikada riski, 72. dakikada baskıyı azaltır. Skor eşitlenince
+başlangıç karakterine döner. Kullanıcının taktiği değişmez. Karar yalnızca
+değişen ayar için ortak motor komutuyla uygulanır; iki kontrol modu ve iki
+görünüm aynı simülasyonu okur. V1 dosyaları değişmez.

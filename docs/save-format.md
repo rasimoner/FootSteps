@@ -230,3 +230,11 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+## Biçim 14: rakip teknik direktör kimliği (13 → 14)
+
+Yeni V2 kariyer maçında rakip takımın `coachStyle` alanı, kulübün başlangıç
+taktik karakterini ve skor/dakika tepkisini taşır. Aktif maç checkpoint'inde
+kaydedilir. Önceki aktif maçlar `null` ile göç eder ve başladıkları taktik
+davranışı, skor, saat, fizik ve RNG durumunu korur. Yeni maçlarda etkinleşir;
+V1 kayıtları ve bağımsız laboratuvar senaryoları değişmez.

@@ -1,3 +1,4 @@
+import { updateOpponentCoach } from './opponent-coach.js';
 import { steerManualPlayer } from './manual-owner.js';
 import { finishSimulationKeeperRush } from './keeper-rushing.js';
 import { advanceSimulationClock, isNaturalGoalBreak } from './simulation-clock.js';
@@ -109,6 +110,7 @@ function simulationStepStopped(simulation, replayBall) {
 function prepareLiveSimulationStep(simulation, replayBall, control) {
   if (replayBall !== undefined) return false;
   applySimulationCommands(simulation);
+  updateOpponentCoach(simulation);
   simulation.liveBall = true;
   const preparingHalf = simulation.match.phase === 'half';
   const goalBreak = isNaturalGoalBreak(simulation);
