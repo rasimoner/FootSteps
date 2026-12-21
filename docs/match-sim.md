@@ -545,3 +545,7 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Yedek oyuncunun bireysel talimatı
+
+Kariyer oyuncu değişikliği isteği, mevcut `orderKey` dönüşümüyle yedeğin kendi etiketini gireceği rol için çözer. Motorun bekleyen oyuncu verisinde isteğe bağlı `instruction` taşınır; ilk futbol duruşunda yeni oyuncu oluşturulurken mevcut bireysel taktik anahtarına atanır. Çıkan oyuncunun talimatı kopyalanmaz. Talimatsız eski/normal komutun biçimi ve davranışı aynı kalır. Oyuncu ve Menajer aynı talimat mekanizmasını kullanır, manuel kontrol önceliği değişmez.

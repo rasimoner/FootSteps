@@ -230,3 +230,5 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+V2 yedek oyuncu talimatı: mevcut oyuncu `instruction` anahtarı, bekleyen oyuncu değişikliğinin oyuncu verisinde isteğe bağlı taşınır; ilk yasal duruşta sahadaki oyuncuya aktarılır. Komut ve oyuncu checkpoint'leri zaten düz nesne olarak saklanır. Talimatı olmayan veya eski bekleyen değişiklik dengeli davranışı korur; yeni zorunlu alan ya da şema göçü yoktur.

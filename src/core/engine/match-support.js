@@ -239,11 +239,11 @@ const CAREER_ORDER_ALIASES = {
   'Daha ileri çık': 'step',
   'Pozisyonunu kor': 'stay',
 };
-export function orderKey(p) {
+export function orderKey(p, role) {
   if (M.orderKeys[p.id]) return M.orderKeys[p.id];
   const label = M.playerOrders[p.id] || S.instructions[p.id] || "Dengeli";
   if (M.experimental && Object.hasOwn(CAREER_ORDER_ALIASES, label)) return CAREER_ORDER_ALIASES[label];
-  return matchOrderOptions(p, M.matchRoles[p.id] || p.pos.split("/")[0]).find(x => x.label === label)?.key || "balanced";
+  return matchOrderOptions(p, role ?? M.matchRoles[p.id] ?? p.pos.split("/")[0]).find(x => x.label === label)?.key || "balanced";
 }
 export function tacticalEffects() {
   const players = userSquad().filter(p => M.active.includes(p.id));

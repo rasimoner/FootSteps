@@ -37,10 +37,13 @@ function oppositeLineupPosition(id) {
   return [point[0], 100 - point[1]];
 }
 
-export function prepareExperimentalSubstitute(player, teamId) {
+export function prepareExperimentalSubstitute(player, teamId, role) {
   M.simulationNames[player.id] = player.name;
   M.simulationTeams[player.id] = teamId;
-  return careerSimulationPlayer(player);
+  const prepared = careerSimulationPlayer(player);
+  const instruction = teamId === 'user' ? orderKey(player, role) : M.oppOrders?.[player.id];
+  if (instruction && instruction !== 'balanced') prepared.instruction = instruction;
+  return prepared;
 }
 
 export function experimentalSourcePlayer(id) {

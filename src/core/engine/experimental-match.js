@@ -137,7 +137,7 @@ export function resumeExperimentalMatch() {
 
 export function queueExperimentalSubstitution(command) {
   const source = userSquad().find(player => player.id === command.inId);
-  const player = prepareExperimentalSubstitute(source, 'user');
+  const player = prepareExperimentalSubstitute(source, 'user', M.matchRoles[command.outId]);
   requestSimulationSubstitution(M.simulation, { teamId: 'user', outId: command.outId, player });
   applySimulationCommands(M.simulation);
   refreshPlaybackFrame(M.simulationPlayback, M.simulation);

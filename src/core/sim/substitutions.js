@@ -47,6 +47,7 @@ function applySubstitution(simulation, command) {
   const outgoing = findOutgoingPlayer(simulation, command);
   if (outgoing.sentOff) { emitSimulationEvent(simulation, { type: 'substitutionCancelled', fromId: outgoing.id, success: false }); return; }
   const incoming = createSimulationPlayer({ ...command.player, teamId: team.id, slot: command.slot }, MATCH_SIM_DATA.formations[team.formation]);
+  if (command.player.instruction != null) incoming.instruction = command.player.instruction;
   copySubstitutionSlot(incoming, outgoing);
   replaceTeamPlayer(simulation, { team, outgoing, incoming });
   invalidateSimulationRuntime(simulation);
