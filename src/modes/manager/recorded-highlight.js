@@ -3,7 +3,8 @@ import STAR_RECORDING_DATA from '../../data/star-recording.json';
 import { incompleteLegacyStar } from '../../core/match/star-recording-format.js';
 import { paintColors } from '../../core/paint-colors.generated.js';
 import { escapeHTML } from '../../core/engine/match-support.js';
-import { $, header, decorateMainScreen } from './app.js';
+import { $ } from './app.js';
+import SIM_VIEW_DATA from '../../data/match-sim-view.json';
 
 const pitch = MATCH_SIM_DATA.pitch;
 const ticksToSeconds = MATCH_SIM_DATA.clock.stepSeconds;
@@ -31,110 +32,157 @@ export function recordedPitchMarkup(recording, index) {
   return `${fieldLines()}${dots}<circle cx="${x(frame[1])}" cy="${y(frame[2])}" r=".9" fill="${paintColors.paletteNeutral_100_8}" stroke="${paintColors.paletteNeutral_13_4}" stroke-width=".3"/>`;
 }
 
+function hasScene(recording) { return !!recording.scene?.match; }
+
 function sceneControls(recording) {
-  if (!recording.scene?.match) return '';
-  return `<div class="row"><button data-recorded-3d data-size="md" class="secondary">3D tekrar</button><span data-recorded-scene-status role="status"></span></div>
-    <div data-recorded-scene-host hidden><canvas data-recorded-canvas aria-label="Kaydedilmiş motor kareleriyle 3D tekrar"></canvas>
-    <div class="row" role="group" aria-label="Kamera"><button data-recorded-camera="broadcast" data-size="sm" aria-pressed="true">Yayın</button>
-    <button data-recorded-camera="player" data-size="sm" aria-pressed="false">Oyuncu arkası</button><button data-recorded-camera="goal" data-size="sm" aria-pressed="false">Kale arkası</button></div></div>`;
+  if (!hasScene(recording)) return '';
+  return `<div class="hl-replay-cameras" role="group" aria-label="Tekrar kamerası">
+    <button data-recorded-camera="broadcast" data-size="sm" aria-pressed="true" disabled>Yayın</button>
+    <button data-recorded-camera="player" data-size="sm" aria-pressed="false" disabled>Oyuncu arkası</button>
+    <button data-recorded-camera="goal" data-size="sm" aria-pressed="false" disabled>Kale arkası</button></div>`;
 }
 
-function replayControls(recording) {
-  return `<div class="card hl-recording-controls"><svg data-recorded-pitch viewBox="0 0 ${pitch.length} ${pitch.width}" role="img" aria-label="Gerçek kaydedilmiş oyuncu ve top konumları">${recordedPitchMarkup(recording,0)}</svg>
-  ${sceneControls(recording)}<p data-recorded-time aria-live="polite"></p><label>Tekrar konumu <input data-recorded-seek type="range" min="0" max="${recording.frames.length-1}" value="0" step=".01" aria-label="Tekrar konumu"></label>
-  <div class="row"><button data-recorded-play data-size="md">▶ Oynat</button><button data-recorded-reset data-size="md" class="secondary">Başa al</button></div>
-  <p class="muted">Beyaz: takımımız • Turuncu: rakip • Sarı çerçeve: yıldız oyuncu. Gerçek motor kareleri; varsa 3D görünüm aynı kayıt verilerinden yeniden çizilir.</p></div>`;
+function replayPitch(recording) {
+  return `<div data-recorded-scene-host ${hasScene(recording) ? '' : 'hidden'}><canvas data-recorded-canvas aria-label="Kaydedilmiş motor kareleriyle 3D tekrar"></canvas></div>
+    <svg data-recorded-pitch viewBox="0 0 ${pitch.length} ${pitch.width}" role="img" aria-label="Gerçek kaydedilmiş oyuncu ve top konumları" ${hasScene(recording) ? 'hidden' : ''}>${recordedPitchMarkup(recording,0)}</svg>
+    <div class="hl-replay-loading" data-recorded-loading role="status" ${hasScene(recording) ? '' : 'hidden'}>Tekrar hazırlanıyor…</div>`;
+}
+
+function replayFooter(recording) {
+  return `<footer class="hl-replay-footer"><p data-recorded-scene-status role="status">${hasScene(recording) ? 'Gerçek motor kaydı' : 'Gerçek 2D konum kaydı'}</p>
+    <div class="hl-replay-progress"><span data-recorded-time></span><input data-recorded-seek type="range" min="0" max="${recording.frames.length-1}" value="0" step=".01" aria-label="Tekrarı ileri geri sar" ${hasScene(recording) ? 'disabled' : ''}></div>
+    <div class="hl-replay-actions"><button data-recorded-play data-size="md" ${hasScene(recording) ? 'disabled' : ''}>▶ Oynat</button>
+      <button data-recorded-reset data-size="md" class="secondary">Başa al</button>
+      <button data-recorded-speed data-size="sm" class="secondary" aria-label="Oynatma hızı">0,35×</button>
+      ${hasScene(recording) ? '<button data-recorded-3d data-size="sm" class="secondary">2D görünüm</button>' : ''}</div>
+    </footer>`;
 }
 
 export function showRecordedHighlight(highlight, labels) {
   const recording = highlight.recording;
-  $('#app').innerHTML = `${header(['Highlight arşivi','showHighlights'])}<h1>${recording.scene?.match ? 'Kaydedilmiş maç tekrarı' : 'Kaydedilmiş 2D maç tekrarı'}</h1>
-  <p>${escapeHTML(labels.move)} • ${escapeHTML(highlight.playerName)} • ${escapeHTML(labels.line)}</p>${incompleteLegacyStar(recording) ? '<p class=muted>Eski ilk dokunuş kaydı; hareketin tamamlandığı doğrulanmadı.</p>' : ''}${replayControls(recording)}`;
-  decorateMainScreen('squad');
-  const svg = document.querySelector('[data-recorded-pitch]');
-  if (svg) bindRecordedReplay(svg, recording);
+  $('#app').innerHTML = `<section class="hl-recording-controls" data-archive-view="${hasScene(recording) ? '3d' : '2d'}" aria-label="Kaydedilmiş maç tekrarı">
+    ${replayPitch(recording)}
+    <header class="hl-replay-header"><div class="hl-replay-title"><small>YILDIZ TEKRARI</small>
+    <h1>${escapeHTML(labels.move)} · ${escapeHTML(highlight.playerName)}</h1>
+    <p>${escapeHTML(labels.line)}</p>${incompleteLegacyStar(recording) ? '<p>İlk dokunuş; tamamlanma doğrulanmadı.</p>' : ''}</div>
+    <button data-recorded-close data-action="showHighlights" data-size="md" aria-label="Arşive dön">Geri</button>
+    ${sceneControls(recording)}</header>${replayFooter(recording)}</section>`;
+  const root = document.querySelector('[data-archive-view]');
+  if (root) bindRecordedReplay(root, recording);
 }
 
-function bindRecordedReplay(svg, recording) {
-  const seek = document.querySelector('[data-recorded-seek]'), play = document.querySelector('[data-recorded-play]');
-  const reset = document.querySelector('[data-recorded-reset]'), status = document.querySelector('[data-recorded-time]');
-  let index = 0, timer = null, lastTime = null, lastFrame = -1;
-  const scene = bindRecordedScene(svg, recording, () => draw(index));
-  function draw(value) {
-    index = value; seek.value = String(index);
-    scene?.draw(index / (recording.frames.length - 1));
-    const frameIndex = Math.floor(index);
-    if (frameIndex === lastFrame) return;
-    lastFrame = frameIndex; svg.innerHTML = recordedPitchMarkup(recording, frameIndex);
-    const frame = recording.frames[frameIndex], elapsed = (frame[0] - recording.frames[0][0]) * ticksToSeconds;
-    const afterContact = frame[0] >= recording.event.tick;
-    status.textContent = `${elapsed.toFixed(1)} sn • Top yüksekliği ${metres(frame[3]).toFixed(2)} m • ${afterContact ? 'Kayıtlı olay sonrası' : 'Kayıtlı olay öncesi'}`;
-  }
-  function stop() {
-    if (timer != null) cancelAnimationFrame(timer);
-    lastTime = null; timer = null; play.textContent = '▶ Oynat';
-  }
-  play.addEventListener('click', () => {
-    if (timer != null) { stop(); return; }
-    if (index === recording.frames.length - 1) draw(0);
-    play.textContent = 'Duraklat';
-    timer = requestAnimationFrame(animate);
+function bindRecordedReplay(root, recording) {
+  const controls = recordedControls(root), playback = { index: 0, timer: null, lastTime: null, lastFrame: -1, speed: SIM_VIEW_DATA.replay.speed };
+  const scene = bindRecordedScene(root, recording, {
+    ready: () => { enablePlayback(controls); draw(playback.index); startPlayback(); },
+    fallback: () => { enablePlayback(controls); draw(playback.index); },
+    repaint: () => draw(playback.index),
   });
-  function animate(now) {
-    if (!svg.isConnected || index >= recording.frames.length - 1) { stop(); return; }
-    const advance = lastTime == null ? 0 : (now - lastTime) / (ticksToSeconds * 1000);
-    lastTime = now;
-    draw(Math.min(recording.frames.length - 1, index + advance));
-    timer = requestAnimationFrame(animate);
+  function draw(value) { paintRecordedFrame({ root, controls, playback, scene }, recording, value); }
+  function stop() {
+    if (playback.timer != null) cancelAnimationFrame(playback.timer);
+    playback.lastTime = null; playback.timer = null; controls.play.textContent = '▶ Oynat';
   }
-  seek.addEventListener('input', () => { stop(); draw(Number(seek.value)); });
-  reset.addEventListener('click', () => { stop(); draw(0); });
+  function startPlayback() {
+    if (playback.timer != null || controls.play.disabled) return;
+    if (playback.index >= recording.frames.length - 1) draw(0);
+    controls.play.textContent = 'Duraklat'; playback.timer = requestAnimationFrame(animate);
+  }
+  function animate(now) {
+    if (!root.isConnected || playback.index >= recording.frames.length - 1) { stop(); return; }
+    const delta = playback.lastTime == null ? 0 : (now - playback.lastTime) * playback.speed / (ticksToSeconds * 1000);
+    playback.lastTime = now; draw(Math.min(recording.frames.length - 1, playback.index + delta));
+    playback.timer = requestAnimationFrame(animate);
+  }
+  bindReplayButtons(controls, { playback, draw, stop, startPlayback });
+  observeReplayRemoval(root, { close: () => { stop(); scene?.close(); }, repaint: () => draw(playback.index) });
   draw(0);
+  scene?.open();
 }
 
-function bindRecordedScene(svg, recording, repaint) {
-  const button = document.querySelector('[data-recorded-3d]');
+function recordedControls(root) {
+  return {
+    seek: root.querySelector('[data-recorded-seek]'), play: root.querySelector('[data-recorded-play]'),
+    reset: root.querySelector('[data-recorded-reset]'), speed: root.querySelector('[data-recorded-speed]'),
+    status: root.querySelector('[data-recorded-time]'), pitch: root.querySelector('[data-recorded-pitch]'),
+  };
+}
+
+function enablePlayback(controls) { controls.seek.disabled = false; controls.play.disabled = false; }
+
+function paintRecordedFrame({ root, controls, playback, scene }, recording, value) {
+  playback.index = value; controls.seek.value = String(value);
+  controls.seek.style.setProperty('--replay-progress', `${value / (recording.frames.length - 1) * 100}%`);
+  scene?.draw(value / (recording.frames.length - 1));
+  const frameIndex = Math.floor(value);
+  if (frameIndex === playback.lastFrame && root.dataset.archiveView === '3d') return;
+  playback.lastFrame = frameIndex;
+  if (root.dataset.archiveView === '2d') controls.pitch.innerHTML = recordedPitchMarkup(recording, frameIndex);
+  const elapsed = (recording.frames[frameIndex][0] - recording.frames[0][0]) * ticksToSeconds;
+  const duration = (recording.frames.at(-1)[0] - recording.frames[0][0]) * ticksToSeconds;
+  controls.status.textContent = `${elapsed.toFixed(1)} / ${duration.toFixed(1)} sn`;
+}
+
+function bindReplayButtons(controls, { playback, draw, stop, startPlayback }) {
+  controls.play.addEventListener('click', () => playback.timer == null ? startPlayback() : stop());
+  controls.seek.addEventListener('input', () => { stop(); draw(Number(controls.seek.value)); });
+  controls.reset.addEventListener('click', () => { stop(); draw(0); });
+  controls.speed.addEventListener('click', () => {
+    playback.speed = playback.speed === 1 ? SIM_VIEW_DATA.replay.speed : 1;
+    controls.speed.textContent = playback.speed === 1 ? '1×' : '0,35×';
+  });
+}
+
+function bindRecordedScene(root, recording, callbacks) {
+  const button = root.querySelector('[data-recorded-3d]');
   if (!button) return null;
-  const host = document.querySelector('[data-recorded-scene-host]'), canvas = host.querySelector('canvas');
-  const status = document.querySelector('[data-recorded-scene-status]'), cameras = [...host.querySelectorAll('[data-recorded-camera]')];
-  let controller = null, abort = null, mode = 'broadcast';
-  function close() {
-    abort?.abort(); abort = null;
-    controller?.dispose(); controller = null;
-    host.hidden = true; svg.style.display = ''; button.textContent = '3D tekrar';
-    status.textContent = '';
+  const ui = sceneElements(root), state = { controller: null, abort: null, mode: 'broadcast' };
+  function close() { releaseRecordedScene(state); showArchiveView(root, ui, false); }
+  function fallback(message) {
+    close(); ui.status.textContent = message; callbacks.fallback();
   }
   async function open() {
-    const current = new AbortController();
-    abort = current; button.textContent = '2D’ye dön'; status.textContent = '3D hazırlanıyor…';
+    const signal = new AbortController(); state.abort = signal;
+    showArchiveView(root, ui, true); ui.status.textContent = 'Gerçek motor kaydı';
     try {
       const module = await import('../../core/presentation/sim/archive-star-scene.js');
-      const opened = await module.openRecordedStarScene(canvas, recording, current.signal);
-      if (current.signal.aborted || !svg.isConnected) { opened.dispose(); return; }
-      controller = opened;
-      showRecordedScene({ host, svg, status });
-      repaint();
+      const opened = await module.openRecordedStarScene(ui.canvas, recording, signal.signal);
+      if (signal.signal.aborted || !root.isConnected) { opened.dispose(); return; }
+      state.controller = opened; ui.loading.hidden = true; setCameraAvailability(ui, true);
+      callbacks.ready();
     } catch (error) {
-      if (current.signal.aborted) return;
+      if (signal.signal.aborted) return;
       console.warn('Archived 3D replay unavailable', error);
-      close(); status.textContent = '3D açılamadı. Gerçek 2D kayıt korunuyor.';
+      fallback('3D açılamadı · gerçek 2D konum kaydı');
     }
   }
-  button.addEventListener('click', () => abort ? close() : open());
-  bindArchiveCameraButtons(cameras, next => { mode = next; repaint(); });
-  observeRecordedSceneRemoval(svg, { repaint, close });
-  return { draw(fraction) {
-    try { controller?.draw(fraction, mode); }
-    catch (error) {
-      console.warn('Archived 3D draw failed', error);
-      close(); status.textContent = '3D açılamadı. Gerçek 2D kayıt korunuyor.';
-    }
+  button.addEventListener('click', () => state.abort ? fallback('Gerçek 2D konum kaydı') : open());
+  bindArchiveCameraButtons(ui.cameras, mode => { state.mode = mode; callbacks.repaint(); });
+  return { open, close, draw(fraction) {
+    try { state.controller?.draw(fraction, state.mode); }
+    catch (error) { console.warn('Archived 3D draw failed', error); fallback('3D açılamadı · gerçek 2D konum kaydı'); }
   } };
 }
 
-function showRecordedScene({ host, svg, status }) {
-  host.hidden = false; svg.style.display = 'none';
-  status.textContent = 'Gerçek motor karelerinden 3D çizim';
+function sceneElements(root) {
+  return { button: root.querySelector('[data-recorded-3d]'), host: root.querySelector('[data-recorded-scene-host]'),
+    canvas: root.querySelector('[data-recorded-canvas]'), pitch: root.querySelector('[data-recorded-pitch]'),
+    loading: root.querySelector('[data-recorded-loading]'), status: root.querySelector('[data-recorded-scene-status]'),
+    cameras: [...root.querySelectorAll('[data-recorded-camera]')] };
+}
+
+function releaseRecordedScene(state) {
+  state.abort?.abort(); state.abort = null;
+  state.controller?.dispose(); state.controller = null;
+}
+
+function setCameraAvailability(ui, enabled) { for (const button of ui.cameras) button.disabled = !enabled; }
+
+function showArchiveView(root, ui, is3d) {
+  root.dataset.archiveView = is3d ? '3d' : '2d';
+  ui.host.hidden = !is3d; ui.pitch.toggleAttribute('hidden', is3d); ui.loading.hidden = !is3d;
+  ui.button.textContent = is3d ? '2D görünüm' : '3D tekrar';
+  setCameraAvailability(ui, false);
 }
 
 function bindArchiveCameraButtons(cameras, changed) {
@@ -144,10 +192,11 @@ function bindArchiveCameraButtons(cameras, changed) {
   });
 }
 
-function observeRecordedSceneRemoval(svg, { repaint, close }) {
+function observeReplayRemoval(root, { close, repaint }) {
+  document.documentElement.classList.add('hl-replay-lock');
   const observer = new MutationObserver(() => {
-    if (svg.isConnected) return;
-    observer.disconnect(); globalThis.removeEventListener('resize', repaint); close();
+    if (root.isConnected) return;
+    observer.disconnect(); globalThis.removeEventListener('resize', repaint); document.documentElement.classList.remove('hl-replay-lock'); close();
   });
   observer.observe(document.body, { childList: true, subtree: true });
   globalThis.addEventListener('resize', repaint);

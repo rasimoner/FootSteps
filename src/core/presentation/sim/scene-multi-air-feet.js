@@ -3,58 +3,126 @@ import SKILL_DATA from '../../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 
 const tune = SKILL_DATA.multiAirPose;
+const radius = MATCH_SIM_DATA.ball.radius;
+const ease = (value, start, end) => THREE.MathUtils.smoothstep(value, start, end);
+const mix = THREE.MathUtils.lerp;
 
 export function usesMultiAirPose(kind) {
   return SKILL_DATA.air[kind]?.contacts.some(phase => phase.freeContact);
 }
 
-export function multiAirSkillFeet({ ball }, actor, { skill, m }) {
-  const pattern = SKILL_DATA.air[skill.kind];
-  const context = { ball, actor, skill, m, pattern };
-  const foot = side => ({
-    w: t => motionWeight(context, side, t),
-    at: t => motionTarget(context, side, t),
-  });
-  return { Left:foot('Left'), Right:foot('Right') };
+export function poseMultiAirSkill(runtime, actor, frame) {
+  const skill = frame.ball.carry.skill, elapsed = frame.physicsTime - skill.startedAt;
+  const profile = tune.choreography[skill.kind], weight = poseEnvelope(profile, elapsed);
+  if (weight <= 0) return;
+  const forward = new THREE.Vector3(Math.cos(skill.heading), 0, Math.sin(skill.heading));
+  const context = { actor, skill, elapsed, forward, ball: new THREE.Vector3().copy(frame.ball.position), weight };
+  poseBalance(context, profile);
+  poseBoots(runtime, context);
+  actor.scenePlants = {};
 }
 
-function plannedContact({ pattern, m }, time) {
-  const elapsed = time - m.t0;
-  const index = pattern.contacts.findIndex(phase => elapsed <= phase.at + tune.retractSeconds);
-  return index < 0 ? null : { phase: pattern.contacts[index], index, elapsed, side: pattern.feet[index] };
+function poseEnvelope(profile, elapsed) {
+  return ease(elapsed, 0, profile.inSeconds) * (1 - ease(elapsed, profile.outStart, profile.outEnd));
 }
 
-function motionWeight(context, side, time) {
-  const contact = plannedContact(context, time);
-  if (!contact) return 0;
-  if (contact.side !== side) return supportWeight(context, contact);
-  const relative = contact.elapsed - contact.phase.at;
-  return Math.max(0, Math.min(1, 1 + relative / tune.prepareSeconds, 1 - relative / tune.retractSeconds));
+function poseBalance(context, profile) {
+  const { actor, skill, elapsed, weight } = context;
+  const pose = sampleBodyPose(elapsed, profile.body);
+  actor.bones.Hips.position.y -= pose.drop * weight;
+  setBone(actor, 'Spine', { angles: [pose.lean, 0, pose.tilt * skill.side], weight });
+  setBone(actor, 'Head', { angles: [pose.gaze, 0, 0], weight });
+  balanceArm(context, pose, 'Right');
+  balanceArm(context, pose, 'Left');
+  actor.model.updateMatrixWorld(true);
 }
 
-function supportWeight({ pattern }, { elapsed }) {
-  const final = pattern.contacts.at(-1).at;
-  return Math.max(0, Math.min(1, elapsed / tune.prepareSeconds, 1 - (elapsed - final) / tune.retractSeconds));
+function balanceArm({ actor, skill, weight }, pose, side) {
+  const kicking = side === actualSide(skill, 'Right'), sign = side === 'Right' ? 1 : -1;
+  setBone(actor, side + 'Arm', { angles: [kicking ? pose.kickArm : pose.supportArm, 0, sign * pose.armOut], weight });
+  setBone(actor, side + 'ForeArm', { angles: [0, sign * pose.elbow, 0], weight });
 }
 
-function motionTarget(context, side, time) {
-  const contact = plannedContact(context, time), { actor, ball, skill } = context;
-  if (!contact || contact.side !== side) return supportPoint(context, side);
-  // The boot prepares near the actual ball, then retracts; it does not follow a high free flight.
-  if (contact.elapsed > contact.phase.at + tune.exactContactSeconds) return supportPoint(context, side);
-  const target = ball.p.clone().setY(Math.min(tune.maximumTargetHeight, Math.max(SKILL_DATA.pose.plantHeight, ball.p.y - MATCH_SIM_DATA.ball.radius)));
-  if (skill.kind !== 'rainbow' || contact.index !== 2) return target;
-  const heelSide = skill.side < 0 ? 'Right' : 'Left';
-  return heelToeTarget(actor, heelSide, ball.p);
+function sampleBodyPose(time, frames) {
+  const next = frames.findIndex(frame => frame.time >= time);
+  if (next <= 0) return frames[next === 0 ? 0 : frames.length - 1];
+  const from = frames[next - 1], to = frames[next], progress = ease(time, from.time, to.time);
+  return Object.fromEntries(Object.keys(from).map(key => [key, mix(from[key], to[key], progress)]));
 }
 
-function supportPoint({ actor, m }, side) {
+function setBone(actor, name, { angles, weight }) {
+  const radians = angles.map(THREE.MathUtils.degToRad);
+  const orientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(...radians, 'XZY'));
+  actor.bones[name].quaternion.slerp(orientation, weight);
+}
+
+function actualSide(skill, side) {
+  return skill.side < 0 ? side === 'Right' ? 'Left' : 'Right' : side;
+}
+
+function poseBoots(runtime, context) {
+  const { skill, weight } = context;
+  for (const nominal of ['Left', 'Right']) {
+    const side = actualSide(skill, nominal), plan = skill.kind === 'rainbow' ? rainbowBoot(context, nominal) : juggleBoot(context, nominal);
+    poseBoot(runtime, context, { side, ...plan, weight });
+  }
+}
+
+function supportPoint({ actor, forward }, side) {
   const sign = side === 'Left' ? -1 : 1;
-  return actor.pos.clone().addScaledVector(m.f, tune.supportForward).addScaledVector(m.r, sign * tune.supportSide).setY(SKILL_DATA.pose.plantHeight);
+  const right = new THREE.Vector3(forward.z, 0, -forward.x);
+  return actor.pos.clone().addScaledVector(forward, tune.supportForward).addScaledVector(right, sign * tune.supportSide).setY(SKILL_DATA.pose.plantHeight);
 }
 
-// The rig's solver places its toe. The heel is the foot joint, so translate by its bind-local toe offset.
-export function heelToeTarget(actor, side, point) {
-  const offset = actor.bones[side + 'ToeBase'].position.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), actor.heading);
-  return new THREE.Vector3().copy(point).add(offset);
+function planted(context, nominal) {
+  return { point: supportPoint(context, actualSide(context.skill, nominal)), pitch: 0 };
+}
+
+function rainbowBoot(context, nominal) {
+  const { actor, elapsed, ball, forward } = context, profile = tune.choreography.rainbow;
+  if (nominal === 'Left') return rainbowHeel(context);
+  if (elapsed > profile.scoopEnd) return planted(context, nominal);
+  // The first foot drags the top of the ball back, rotates beneath it, and lifts off the grass.
+  const transition = ease(elapsed, profile.rollEnd, profile.scoopTime);
+  const point = ball.clone().setY(Math.max(SKILL_DATA.pose.plantHeight, ball.y + mix(radius, -radius, transition)));
+  point.addScaledVector(forward, profile.scoopOffset * transition);
+  const lift = actor.pos.clone().addScaledVector(forward, profile.scoopFollowBack).setY(profile.scoopFollowHeight);
+  const release = ease(elapsed, profile.scoopTime, profile.scoopFollowTime), settle = ease(elapsed, profile.scoopFollowTime, profile.scoopEnd);
+  point.lerp(lift, release).lerp(planted(context, nominal).point, settle);
+  return { point, pitch: mix(profile.solePitch, profile.instepPitch, transition) * (1 - settle) };
+}
+
+function rainbowHeel(context) {
+  const { actor, elapsed, ball, forward } = context, profile = tune.choreography.rainbow;
+  const plant = planted(context, 'Left'), rise = ease(elapsed, profile.heelPrepare, profile.heelTime);
+  if (!rise) return plant;
+  const hit = ball.clone().addScaledVector(forward, radius + profile.heelDepth);
+  const follow = actor.pos.clone().addScaledVector(forward, profile.heelFollowBack).setY(profile.heelFollowHeight);
+  if (elapsed > profile.heelTime) hit.lerp(follow, ease(elapsed, profile.heelTime, profile.heelFollowTime));
+  const settle = ease(elapsed, profile.heelFollowTime, profile.outEnd);
+  return { point: plant.point.clone().lerp(hit, rise).lerp(plant.point, settle), pitch: profile.heelPitch * (1 - settle) * rise, heelBlend: rise * (1 - settle) };
+}
+
+function juggleBoot(context, nominal) {
+  const { elapsed, ball, actor, forward } = context, profile = tune.choreography.juggle;
+  const plant = planted(context, nominal);
+  if (nominal === 'Left') return plant;
+  const tap = elapsed < profile.secondPrepare ? profile.first : profile.second;
+  const hit = ball.clone().setY(Math.max(SKILL_DATA.pose.plantHeight, ball.y - radius));
+  const rise = ease(elapsed, tap.start, tap.time), settle = ease(elapsed, tap.followTime, tap.end);
+  if (elapsed > tap.time) hit.lerp(actor.pos.clone().addScaledVector(forward, tap.followForward).setY(tap.followHeight), ease(elapsed, tap.time, tap.followTime));
+  return { point: plant.point.clone().lerp(hit, rise).lerp(plant.point, settle), pitch: profile.instepPitch * rise * (1 - settle) };
+}
+
+// Solve the foot for the intended pitch rather than forcing the boot flat at an elevated contact.
+function poseBoot(runtime, { actor }, { side, point, pitch, weight, heelBlend = 0 }) {
+  const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), actor.heading);
+  const tipped = yaw.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(pitch)));
+  const toe = actor.bones[side + 'ToeBase'], foot = actor.bones[side + 'Foot'];
+  const offset = toe.position.clone().applyQuaternion(yaw);
+  const target = point.clone().add(offset).addScaledVector(toe.position.clone().applyQuaternion(tipped), heelBlend - 1);
+  runtime.footIK(actor, side, target, weight);
+  const orientation = foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(tipped);
+  foot.quaternion.slerp(orientation, weight);
+  actor.model.updateMatrixWorld(true);
 }

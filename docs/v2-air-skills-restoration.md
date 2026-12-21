@@ -34,3 +34,25 @@ Testler gerçek çekirdek adımlarını ve Three.js oyuncu rig'ini iki yönde
 girişini iki modda kullanır, hareket ortası checkpoint ile devamı
 karşılaştırır. Fiziksel iPhone Safari'de ve çalışan WebGL tarayıcı smoke
 testinde doğrulanmamıştır; tarayıcı için beklenti testi güncellenmiştir.
+
+## Görsel inceleme (ikinci aday)
+
+Fiziksel temas ölçümleri yeterli olsa bile ilk adayda oyuncu tabanı topun
+üzerine koymuyor, gövde yeterince eğilmiyor ve vuruştan sonraki karede
+ayak birden yere dönüyordu. Bu nedenle iki hareket özellikle ilk
+dokunuştan sonra birbirine benziyordu.
+
+Yalnız sunum düzeltildi. Gökkuşağında tabanın topun üstündeki geri çekişi,
+alttan kaldıran ayağın devam hareketi, o ayağın yeniden destek oluşu,
+diğer topuğun arkadan yukarı vurması ve yere yumuşak dönüş ayrı pozlardır.
+Sektirmede aynı ayak iki bağımsız yukarı dokunuş yapar; arada yere iner,
+ikinci dokunuşun ardından yükselmeye devam eder. İki hareketin gövde
+eğimi, ağırlık aktarımı, kol dengesi ve baş yönü farklı zaman eğrilerinden
+gelir. Dünya kökü, gerçek temas zamanları ve topun fiziksel uçuşu aynı.
+
+İki yön için dört yeni animasyon testi ilk adayda başarısız olup bu
+adayda geçti. Doğrulama motorun kendi kaydını 20 kare/s örnekler ve gerçek
+oyuncu kemiklerini ölçer; yalnız hareket etiketini kontrol etmez.
+SwiftShader yazılımsal WebGL 2 çizimi ile yan kamera üzerinden normal
+hızda aynı gerçek pozisyonun öncesi ve sonrası değerlendirildi.
+iPhone Safari fiziksel cihaz testi yine gereklidir.

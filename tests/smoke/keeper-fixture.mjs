@@ -13,11 +13,17 @@ const rig = loadRig(rigData), gait = {};
 for (const name of ['walk', 'run', 'sprint']) gait[name] = analyseGait(rig.newInstance().group, rig.clips[name]);
 const canvas = document.querySelector('canvas'), stage = createSimulationStage(canvas, { rig, gait });
 const club = { primaryColor: '#e2bc12', secondaryColor: '#d72231' };
+const rivalClub = { primaryColor: '#203d8a', secondaryColor: '#fafafa' };
 const ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
 const actors = createSimulationActors(stage.runtime, player => ({ key: String(player.id), id: player.id, no: player.number,
-  keeper: player.slot === 'GK', role: player.slot, kit: simulationSceneKit(club, player) }));
+  keeper: player.slot === 'GK', role: player.slot, kit: simulationSceneKit(reviewClub(player), player) }));
 let recording;
 let cameraOffset;
+
+function reviewClub(player) {
+  const owner = recording?.frames[0].players.find(item => item.id === recording.keeperId);
+  return recording?.reviewSide && owner.teamId !== player.teamId ? rivalClub : club;
+}
 
 function install(value) {
   recording = value;
@@ -26,7 +32,7 @@ function install(value) {
   stage.renderer.setSize(innerWidth, innerHeight, false);
   stage.camera.aspect = innerWidth / innerHeight;
   stage.camera.fov = 42;
-  cameraOffset = new THREE.Vector3(-direction * distance, 3, 3);
+  cameraOffset = value.reviewSide ? new THREE.Vector3(-direction * 1.2, 2.4, 5.6 * direction) : new THREE.Vector3(-direction * distance, 3, 3);
   stage.camera.updateProjectionMatrix();
   drawAt(0);
 }
@@ -39,7 +45,8 @@ function drawAt(time) {
   ballView.apply(frame);
   const keeper = frame.players.find(player => player.id === recording.keeperId);
   stage.camera.position.copy(keeper.position).add(cameraOffset);
-  stage.camera.lookAt(keeper.position.x, .8, keeper.position.z);
+  const aimHeight = recording.reviewSide ? Math.max(.8, .8 + (frame.ball.position.y - .8) * .55) : .8;
+  stage.camera.lookAt(keeper.position.x, aimHeight, keeper.position.z);
   stage.outline.render(stage.scene, stage.camera);
   const event = frame.contacts.findLast(contact => contact.time <= frame.physicsTime && ['save', 'goal', 'keeperDistribution'].includes(contact.type));
   document.querySelector('output').textContent = `Yalıtılmış motor senaryosu · ${recording.label}\nFizik ${frame.physicsTime.toFixed(3)} sn · ${event ? `${event.type} ${event.kind ?? ''}` : 'tepki / uçuş'}`;
@@ -53,6 +60,7 @@ function keeperPoints(frame) {
   const bones = Object.fromEntries(Object.entries(actor.bones).map(([name, bone]) => [name, bone.getWorldPosition(new THREE.Vector3()).toArray()]));
   const grip = actor.bones.LeftHand.getWorldPosition(new THREE.Vector3()).add(actor.bones.RightHand.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5);
   return { time: frame.physicsTime, root: actor.model.position.toArray(), expectedRoot: [drawn.position.x, 0, drawn.position.z], bones,
+    ball: [frame.ball.position.x, frame.ball.position.y, frame.ball.position.z], skill: frame.ball.carry?.skill,
     held: frame.ball.heldBy === actor.id, gripGap: stage.ball.position.distanceTo(grip),
     webgl: stage.renderer.getContext().getParameter(stage.renderer.getContext().VERSION) };
 }

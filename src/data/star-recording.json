@@ -17,5 +17,13 @@
   "maximumTotalSceneCharacters": 560000,
   "sceneSubsteps": 2,
   "maximumSceneMetadataCharacters": 5000,
-  "skillStartLeadTicks": 2
+  "skillStartLeadTicks": 2,
+  "portraitCamera": {
+    "maximumNearbyDistance": 4,
+    "bodyHeight": 1.8,
+    "lookHeight": 0.9,
+    "horizontalMargin": 0.8,
+    "verticalMargin": 0.7,
+    "maximumPull": 1.6
+  }
 }

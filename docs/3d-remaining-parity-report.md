@@ -202,3 +202,19 @@ Uzun hareketlerde R28 arşivinin başlangıç penceresi tamamlanma olayındaki g
 rakip daha sonra topu alırsa sahte başarı oluşmaz. Başlangıç verisi yoksa
 hareketin tamamı kaydedilmiş sayılmaz. 2D ve 3D arşiv, tamamlanan gerçek
 hareketin başlangıcı ve sonunu korur.
+
+### R28 görsel kabul: tam sahne tekrar oynatıcısı
+
+Arşivde İzle, 3D kaynak varsa doğrudan tam ekran gerçek maç tekrarını hazırlar
+ve canlı yıldız tekrarının 0,35× hızında oynatır. Görünüm kare kaynağından
+yeniden çizilir; motor ilerletilmez. Normal hız, üç kamera, dokunarak ileri-geri
+sarma, başa alma ve geri eylemleri vardır. Kaynak yoksa veya WebGL açılamazsa
+açıkça etiketlenen gerçek 2D konum kaydı korunur. Yatay ve dik görünümün saha
+alanı ekranı doldurur; kariyer alt menüsü tekrarı örtmez. Arşivin dik yayın
+kamerası, olay anındaki gerçek yakın rakibi de çerçevelemeye çalışır. Canlı
+maç ve normal otomatik tekrar kameraları değiştirilmez.
+
+Görsel doğrulama için `tests/smoke/archive-real-replay.mjs` doğal kariyer
+maçından oluşan gerçek bir kaydı açar. Tam saha ölçüleri, otomatik oynatma,
+kamera seçimini, dokunmatik sarma, dönüş ve WebGL hata yolunu denetler:
+`node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/archive-real-replay.mjs`.

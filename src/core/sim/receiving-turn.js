@@ -4,7 +4,7 @@ import { simulationSkillSituation, nearestSimulationSkillDefender } from './grou
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { movesFor } from '../players/move-eligibility.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { predictSimulationBall } from './ball-physics.js';
+import { predictSimulationBall, simulationBallTravelSeconds } from './ball-physics.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { startCarry } from './dribbling.js';
@@ -106,4 +106,17 @@ function emitReceivingTurn(simulation, { owner, skill }) {
   emitSimulationEvent(simulation, { type: 'skill', kind: skill.kind, fromId: owner.id, toId: skill.defenderId,
     teamId: owner.teamId, fromPos: { ...skill.position }, toPos: { ...simulation.ball.position },
     startedAt: skill.startedAt, heading: skill.heading, side: skill.side, observed: false });
+}
+
+// A read-only pose cue for the approaching ball, not a promise that the move succeeds.
+export function captureSimulationReceivingTurnIntent(simulation) {
+  const ball = simulation.ball, player = simulationRuntime(simulation).byId.get(ball.flight?.toId);
+  if (!player || player.motionMode === 'manualSteering') return null;
+  const intent = simulationReceivingTurnIntent(simulation, player, ball);
+  if (!intent) return null;
+  const metres = Math.max(0, pointDistance(player.position, ball.position) - settings.contactReach);
+  const seconds = simulationBallTravelSeconds(ball, metres);
+  if (!Number.isFinite(seconds) || seconds > settings.poseAnticipationSeconds) return null;
+  return { playerId: player.id, defenderId: intent.defender.id, side: intent.side,
+    heading: intent.direction > 0 ? 0 : Math.PI, contactTime: simulation.time + seconds };
 }

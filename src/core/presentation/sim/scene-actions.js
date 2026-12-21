@@ -1,3 +1,4 @@
+import { technicalTurnAnimation } from './scene-turn-animation.js';
 import { ACTIONS } from '../match3d/newview/actions.js';
 import { MOTIONS } from '../match3d/newview/runtime.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -37,7 +38,7 @@ function actionAt(name, time) {
 }
 
 function pendingSimulationAnimation(sample, frame) {
-  return pendingRestartAnimation(sample, frame.ball.restart) ?? pendingFlairPassAnimation(sample, frame) ?? pendingSkillAnimation(sample, frame);
+  return pendingRestartAnimation(sample, frame.ball.restart) ?? pendingFlairPassAnimation(sample, frame) ?? technicalTurnAnimation(sample, frame) ?? pendingSkillAnimation(sample, frame);
 }
 
 function pendingFlairPassAnimation(sample, frame) {
@@ -48,7 +49,7 @@ function pendingFlairPassAnimation(sample, frame) {
 
 function pendingSkillAnimation(sample, frame) {
   const skill = frame.ball.carry?.playerId === sample.id ? frame.ball.carry.skill : null;
-  if (skill?.kind === 'pirouette' || skill?.kind === 'flairnutmeg' && skill.phase > 1) return null;
+  if (['pirouette', 'flairnutmeg'].includes(skill?.kind)) return null;
   return skill ? { act: { name: simulationCarrySkillData(skill.kind).action, t0: skill.startedAt } } : null;
 }
 
@@ -105,7 +106,7 @@ function shotAnimationName(contact) {
 function movementAnimationName(contact) {
   if (contact.type === 'aerialContact') return contact.kind === 'header' ? 'header' : 'shot';
   if (contact.type === 'beat') return 'cut';
-  return contact.type === 'skill' && contact.kind !== 'pirouette' ? skillAnimationName(contact) : null;
+  return contact.type === 'skill' && !['pirouette', 'flairnutmeg'].includes(contact.kind) ? skillAnimationName(contact) : null;
 }
 
 function skillAnimationName(contact) {

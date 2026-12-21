@@ -9,6 +9,7 @@ export function poseFlairNutmegHeel(runtime, actor, { sample, frame }) {
   const settings = SKILL_DATA.flairNutmeg;
   const phase = SKILL_DATA.ground.flairnutmeg.contacts[0];
   const since = skill.phase ? frame.physicsTime - skill.lastTouch : frame.physicsTime - skill.startedAt - phase.at;
+  if (since >= -settings.supportLead && since < SKILL_DATA.contactSeconds) poseFlairSupport(runtime, actor, { skill, since });
   if (since < -settings.poseLead || since >= SKILL_DATA.contactSeconds) return;
   const side = skill.side < 0 ? 'Left' : 'Right';
   const forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading));
@@ -23,4 +24,17 @@ function contactSkill(sample, frame) {
   const carry = frame.ball.carry;
   const skill = carry?.playerId === sample.id ? carry.skill : null;
   return skill?.kind === 'flairnutmeg' && skill.phase <= 1 ? skill : null;
+}
+
+// The stationary carrier loads the outside boot before flicking the heel back.
+// Anchor this target in the final facing, not on the moving ball.
+function poseFlairSupport(runtime, actor, { skill, since }) {
+  const config = SKILL_DATA.flairNutmeg;
+  const side = skill.side < 0 ? 'Right' : 'Left';
+  const forward = new THREE.Vector3(-Math.cos(skill.heading), 0, -Math.sin(skill.heading));
+  const right = new THREE.Vector3(forward.z, 0, -forward.x);
+  const point = actor.pos.clone().addScaledVector(forward, config.supportForward)
+    .addScaledVector(right, config.supportLateral * (side === 'Right' ? 1 : -1)).setY(SKILL_DATA.pose.plantHeight);
+  const weight = since < 0 ? Math.min(1, 1 + since / config.supportLead) : 1 - since / SKILL_DATA.contactSeconds;
+  runtime.footIK(actor, side, point, weight);
 }

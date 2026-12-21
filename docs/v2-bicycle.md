@@ -9,3 +9,28 @@ Eski R7 raporlarındaki 0,934 m krampon–top boşluğu, geriye dönen modelin k
 - Ölçümler özel, gerçek motorla yürüyen ortadan elde edilmiştir; doğal maçlardaki sıklık için bir iddia değildir. Three.js sahnesinde iskelet matrisleri ve gerçek kariyer girişi doğrulandı; fiziksel Safari ve gerçek GPU/WebGL görüntüsü henüz doğrulanmadı.
 
 Eski başarısız denemelerin tarihî raporları değiştirilmedi.
+
+## Görsel inceleme sonrası ikinci aday
+
+İlk özel önizlemede oyuncunun hareketi tamamlanmamış göründü. Bu sorun gerçek
+Chromium/SwiftShader WebGL2 kaydının tüm karelerinde görüldü: oyuncu erkenden
+yataylaşıyor, vuruş bacağı fazla bükülü kalıyor ve yerde düz bacaklı gövde
+yükselerek ayağa dönüyordu. Sadece topa temas ölçüsü yeterli değildi.
+
+Yeni yalnızca görsel profil, sırayla dizleri bükerek hazırlanma ve yere basma,
+sol dizin önden yükselmesi, sağ ayağın sol ayağı geçip gerçek topa vurması,
+vuruşun devamı, destekli ve dizleri bükülü iniş, gövdenin oturuşa doğru
+kıvrılması ve yerdeki ayaklardan güç alarak kalkmayı gösterir. Topun gerçek
+teması, motor durumu, kökün yatay koordinatları, gerçek şut ve toparlanma süresi
+değişmedi. Diğer becerilerin/kaleci kurtarışlarının animasyonları değiştirilmedi.
+
+Aynı gerçek kariyer uçuşunun 24 kare/saniye profilden WebGL2 karşılaştırması:
+0,083 s'de pelvis 0,874 m ve iki burun 0,034 m; 0,250 s'de sol burun sağdan
+0,842 m yukarıda; 0,375 s'de sağ vuruş diz açısı yaklaşık 85° yerine 123°.
+0,833 s'de iki el 0,090 m, iki ayak 0,070 m, pelvis 0,316 m.
+1,250 s'de ayaklar hâlâ yerdeyken baş 0,903 m'ye yükselmiştir.
+Yeni kabul testleri gerçek kariyer kaydını iki yönde örnekler. Önceki görünüm
+bu iki hareket testi için başarısız, yeni görünüm başarılı.
+Gerçek WebGL2 temas kontrolü iki yönde 0,077 m en yakın ayak noktası,
+üç boyutlu burun–top merkezi 0,110 m (top yarıçapına eşit).
+Fiziksel iPhone Safari görünümü hâlâ kullanıcı doğrulaması gerektirir.

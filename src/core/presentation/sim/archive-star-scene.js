@@ -4,7 +4,8 @@ import { createSimulationBallView } from './scene-ball.js';
 import { careerSceneClubs, describeCareerActor, buildCareerSceneCrowd } from './career-scene-teams.js';
 import { dressCareerPlayer } from './career-footballer.js';
 import { createArchivedStarPlayback } from './archive-star-playback.js';
-import { fitCanvas, releaseShowStage } from '../scenes/show-stage.js';
+import { archivedNearbyOpponent, fitArchivedPortraitDuel } from './archive-star-camera.js';
+import { aimSun, fitCanvas, releaseShowStage } from '../scenes/show-stage.js';
 import { readStarSceneFrames } from '../../match/star-scene-format.js';
 
 export async function openRecordedStarScene(canvas, recording, signal) {
@@ -33,14 +34,27 @@ async function prepareRecordedScene(stage, { frames, match, event, signal }) {
     await new Promise(resolve => requestAnimationFrame(resolve));
   }
   if (!archive.start()) throw new Error('Incomplete archive replay.');
-  return { draw: (fraction, mode) => drawArchive(stage, archive.replay, { fraction, mode }) };
+  const opponentId = archivedNearbyOpponent(frames.find(frame => frame.tick === event.tick), event.playerId);
+  return { draw: (fraction, mode) => drawArchive(stage, archive.replay, { fraction, mode, opponentId }) };
 }
 
-function drawArchive(stage, replay, { fraction, mode }) {
+function drawArchive(stage, replay, { fraction, mode, opponentId }) {
   const aspect = fitCanvas(stage);
   if (replay.metadata.view !== mode) replay.selectCamera(mode, aspect);
   replay.seek(fraction, aspect);
+  const star = stage.runtime.players.find(actor => actor.key === replay.metadata.key)?.model.position;
+  const opponent = stage.runtime.players.find(actor => actor.id === opponentId)?.model.position;
+  if (mode === 'broadcast') fitArchivedPortraitDuel(stage.camera, { star, opponent, ball: stage.ball.position, aspect });
+  paintArchiveLook(stage, { star, time: replay.metadata.time });
   stage.shadow.position.x = stage.ball.position.x;
   stage.shadow.position.z = stage.ball.position.z;
   stage.outline.render(stage.scene, stage.camera);
+}
+
+function paintArchiveLook(stage, { star, time }) {
+  const look = star ? star.clone().lerp(stage.ball.position, .35) : stage.ball.position;
+  aimSun(stage, look);
+  stage.stadium.crowdMat.uniforms.uTime.value = time;
+  stage.stadium.flagMat.uniforms.uTime.value = time;
+  stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
 }

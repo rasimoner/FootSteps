@@ -88,12 +88,21 @@ test('replay archive preserves stage recipes and validates bounded real clip dat
   assert.match(g.html(), /Kaydedilmiş maç tekrarı/);
   assert.match(g.html(), /3D tekrar/);
   assert.match(g.html(), /data-recorded-pitch/);
+  assertArchiveFullReplay(g.html());
   assert.equal(g.api.validStarRecording({ ...clip, frames: [clip.frames[0]] }), false);
   assert.equal(g.api.validStarRecording({ ...clip, version: 100 }), false);
   g.api.recordNewMoves(g.api.S.players[3], ['rainbow']);
   g.api.showHighlightArchive({});
   assert.match(g.html(), /Hareket gösterimi/);
 });
+
+function assertArchiveFullReplay(html) {
+  assert.match(html, /data-archive-view="3d"/);
+  assert.match(html, /data-recorded-pitch[^>]+hidden/);
+  assert.match(html, /data-recorded-loading/);
+  assert.match(html, /data-recorded-speed/);
+  assert.match(html, /data-recorded-close/);
+}
 
 test('receiving the ball identifies the receiver, and goalkeeper saves identify the keeper even without teamId', () => {
   const g = setup(), { sim, star, rival, user } = fixture(g), records = [];
@@ -313,4 +322,25 @@ test('old fixed-window clips remain valid and reloadable without a start-time fi
   g.api.save();
   const loaded = loadGame({quiet:true,storage:g.storage});
   assert.deepEqual(plain(loaded.api.S.highlights[0].recording),legacy);
+});
+
+test('archive portrait framing keeps the real nearby defender in view without moving recorded actors', async () => {
+  const { sceneFixture } = require('./support/simulation-scene.cjs');
+  const { api, THREE } = await sceneFixture();
+  const frame = { players: [
+    {id:1,teamId:'user',position:{x:0,y:0}},
+    {id:2,teamId:'opponent',position:{x:2.2,y:.4}},
+    {id:3,teamId:'opponent',position:{x:13,y:0}},
+  ] };
+  assert.equal(api.archivedNearbyOpponent(frame,1),2);
+  const camera = new THREE.PerspectiveCamera(50,390/844,.1,200);
+  camera.position.set(-1.7,3.6,5); camera.lookAt(0,.6,0); camera.updateMatrixWorld(true);
+  const star = new THREE.Vector3(0,0,0), opponent = new THREE.Vector3(2.2,0,.4), ball = new THREE.Vector3(.2,.11,0);
+  api.fitArchivedPortraitDuel(camera,{star,opponent,ball,aspect:390/844});
+  for (const player of [star,opponent]) {
+    const screen = player.clone().add(new THREE.Vector3(0,.9,0)).project(camera);
+    assert.ok(Math.abs(screen.x)<.95 && Math.abs(screen.y)<.95);
+  }
+  assert.deepEqual(star.toArray(),[0,0,0]);
+  assert.deepEqual(opponent.toArray(),[2.2,0,.4]);
 });

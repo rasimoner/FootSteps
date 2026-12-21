@@ -123,3 +123,44 @@ test('a defender arriving during take-off can intercept the same cross before th
   assert.ok(simulation.events.some(event => event.type === 'aerialContact' && event.fromId === defender.id
     || event.type === 'interception' && event.toId === defender.id), 'the defender really made contact first');
 });
+
+const { nightSkillRecording } = require('./support/night-skill-recordings.cjs');
+
+function bicyclePoseAt({api, scene, recording}, time) {
+  const index = recording.frames.findIndex(frame => frame.physicsTime >= time);
+  const frame = recording.frames[index], previousFrame = recording.frames[Math.max(0,index-1)];
+  const play = api.sampleSimulationScene({ frame, previousFrame, accumulatorSeconds: time - previousFrame.physicsTime });
+  scene.actors.apply(play);
+  const actor = scene.runtime.players.find(candidate => candidate.id === recording.keeperId);
+  const bones = Object.fromEntries(Object.entries(actor.bones).map(([name,bone])=>[name,bone.getWorldPosition(new scene.THREE.Vector3())]));
+  assert.deepEqual([actor.model.position.x, actor.model.position.z], [actor.pos.x, actor.pos.z]);
+  return bones;
+}
+
+function strikingKneeAngle(bones) {
+  const upper = bones.RightUpLeg.clone().sub(bones.RightLeg);
+  const lower = bones.RightFoot.clone().sub(bones.RightLeg);
+  return upper.angleTo(lower)*180/Math.PI;
+}
+
+for (const direction of [-1,1]) {
+  test(`recorded career bicycle has gather, knee swap, extension and supported get-up, direction ${direction}`,async()=>{
+    const recording = nightSkillRecording('bicycle',direction), scene=await sceneFixture();
+    const {api}=loadGame({quiet:true}), t=recording.contact.time;
+    const pose=time=>bicyclePoseAt({api,scene,recording},time);
+    const initial=pose(0), gathered=pose(t*.22);
+    assert.ok(gathered.Hips.y < initial.Hips.y-.05, 'knees flex in the gather');
+    assert.ok(Math.max(gathered.LeftToeBase.y,gathered.RightToeBase.y)<.1,'gather on both planted feet');
+    const drive=pose(t*.64);
+    assert.ok(drive.LeftToeBase.y-drive.RightToeBase.y>.4,'non-striking knee leads the takeoff');
+    const strike=pose(t);
+    assert.ok(strike.RightToeBase.y-strike.LeftToeBase.y>.4,'the striking leg overtakes the leading knee');
+    assert.ok(strikingKneeAngle(strike)>120,'striking knee extends rather than staying folded');
+    const landed=pose(t+.43);
+    assert.ok(Math.max(landed.LeftToeBase.y,landed.RightToeBase.y,landed.LeftHand.y,landed.RightHand.y)<.15,'feet and hands support the folded landing');
+    const seated=pose(t+.84);
+    assert.ok(seated.Head.y-landed.Head.y>.5 && seated.Hips.y<.65,'trunk rises before pelvis to reach a seated position');
+    assert.ok(Math.max(seated.LeftToeBase.y,seated.RightToeBase.y)<.15,'feet stay grounded during the rise');
+    assert.ok(pose(t+1.4).Hips.y>.85,'stood up again without a world-root jump');
+  });
+}
