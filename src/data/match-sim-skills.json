@@ -158,6 +158,37 @@
           "speed": 5.2
         }
       ]
+    },
+    "flairnutmeg": {
+      "duration": 3.2,
+      "preferredTurn": 0,
+      "exitAngle": 0,
+      "throughLegs": true,
+      "action": "pass",
+      "spin": 3.141592653589793,
+      "spinSeconds": 0.6,
+      "feet": [
+        "Right"
+      ],
+      "contacts": [
+        {
+          "at": 0.7,
+          "angle": 0,
+          "distance": 2,
+          "seconds": 0.4,
+          "speed": 4.2
+        }
+      ]
+    },
+    "pirouette": {
+      "duration": 3.2,
+      "receiving": true,
+      "action": "pass",
+      "contacts": [],
+      "feet": [
+        "Right"
+      ],
+      "exitAngle": 0
     }
   },
   "contactSeconds": 0.18,
@@ -233,6 +264,100 @@
           "verticalVelocity": 7.5
         }
       ]
+    },
+    "rainbow": {
+      "air": true,
+      "duration": 2.8,
+      "exitAngle": 0,
+      "action": "dragBack",
+      "feet": [
+        "Right",
+        "Right",
+        "Left"
+      ],
+      "contacts": [
+        {
+          "at": 0.1,
+          "angle": 3.141592653589793,
+          "distance": 0.7,
+          "seconds": 0.3,
+          "speed": 2.35,
+          "verticalVelocity": 0
+        },
+        {
+          "at": 0.4,
+          "angle": 3.141592653589793,
+          "distance": 0.07,
+          "seconds": 0.3,
+          "speed": 0.2,
+          "verticalVelocity": 2.7,
+          "freeContact": {
+            "minimumHeight": 0,
+            "maximumHeight": 0.12,
+            "minimumForward": -0.55,
+            "maximumForward": -0.12,
+            "maximumLateral": 0.25
+          }
+        },
+        {
+          "at": 0.7,
+          "angle": 0.2,
+          "distance": 6.9,
+          "seconds": 0.4,
+          "speed": 4.1,
+          "verticalVelocity": 8.2,
+          "freeContact": {
+            "minimumHeight": 0.2,
+            "maximumHeight": 0.65,
+            "minimumForward": -0.55,
+            "maximumForward": -0.12,
+            "maximumLateral": 0.25
+          }
+        }
+      ]
+    },
+    "juggle": {
+      "air": true,
+      "duration": 2.7,
+      "exitAngle": 0,
+      "action": "pass",
+      "feet": [
+        "Right",
+        "Right"
+      ],
+      "contacts": [
+        {
+          "at": 0.1,
+          "angle": 0,
+          "distance": 0.2,
+          "seconds": 0.4,
+          "speed": 0.25,
+          "verticalVelocity": 3.8
+        },
+        {
+          "at": 0.5,
+          "angle": 0.55,
+          "distance": 5.3,
+          "seconds": 0.3,
+          "speed": 3.4,
+          "verticalVelocity": 7.2,
+          "freeContact": {
+            "minimumHeight": 0.35,
+            "maximumHeight": 0.8,
+            "minimumForward": 0.1,
+            "maximumForward": 0.6,
+            "maximumLateral": 0.25,
+            "descending": true
+          },
+          "pressured": {
+            "distanceThreshold": 2.15,
+            "angle": 0.65,
+            "speed": 3.1,
+            "verticalVelocity": 7.4,
+            "distance": 4.9
+          }
+        }
+      ]
     }
   },
   "footTrap": {
@@ -259,5 +384,286 @@
     "minimumAhead": 1.1,
     "maximumLateral": 0.15,
     "maximumCarryTurn": 0.7
+  },
+  "flairNutmeg": {
+    "minimumDistance": 2.4,
+    "maximumFacingCosine": -0.9,
+    "minimumBallBehind": 0.15,
+    "maximumBallBehind": 0.55,
+    "maximumBallLateral": 0.2,
+    "maximumReleaseDelay": 0.2,
+    "poseLead": 0.15,
+    "heelHeight": 0.08,
+    "heelContactRadius": 0.11,
+    "routeForward": 0.6,
+    "routeSide": 1.4,
+    "clearanceArrival": 0.5,
+    "maximumTurnSpeed": 0.5,
+    "supportForward": 0.13,
+    "supportLateral": 0.21,
+    "supportLead": 0.27
+  },
+  "multiAirChoice": {
+    "rainbowMinimumAhead": 2.3,
+    "juggleMinimumLateral": 0.55,
+    "maximumSpeed": 0.65,
+    "initialMinimumForward": 0.18,
+    "initialMaximumForward": 0.48,
+    "initialMaximumLateral": 0.2,
+    "juggleMinimumAhead": 2.0,
+    "rainbowMaximumLateral": 1.15,
+    "juggleRecoveryHeight": 0.75,
+    "juggleRecoveryRadius": 0.85,
+    "juggleRecoveryLead": 2.0
+  },
+  "multiAirPose": {
+    "supportForward": 0.03,
+    "supportSide": 0.19,
+    "choreography": {
+      "rainbow": {
+        "inSeconds": 0.08,
+        "outStart": 0.8,
+        "outEnd": 1.05,
+        "solePitch": 18,
+        "heelTime": 0.7,
+        "heelDepth": 0.045,
+        "heelFollowBack": -0.43,
+        "heelFollowHeight": 0.65,
+        "heelPitch": 38,
+        "body": [
+          {
+            "time": 0,
+            "drop": 0,
+            "lean": 5,
+            "tilt": 0,
+            "gaze": 12,
+            "kickArm": 0,
+            "supportArm": 0,
+            "armOut": 76,
+            "elbow": 22
+          },
+          {
+            "time": 0.1,
+            "drop": 0.08,
+            "lean": 14,
+            "tilt": 8,
+            "gaze": 25,
+            "kickArm": -5,
+            "supportArm": -20,
+            "armOut": 54,
+            "elbow": 38
+          },
+          {
+            "time": 0.3,
+            "drop": 0.11,
+            "lean": 22,
+            "tilt": 7,
+            "gaze": 25,
+            "kickArm": 18,
+            "supportArm": -22,
+            "armOut": 46,
+            "elbow": 35
+          },
+          {
+            "time": 0.4,
+            "drop": 0.08,
+            "lean": 27,
+            "tilt": 2,
+            "gaze": 18,
+            "kickArm": 12,
+            "supportArm": -25,
+            "armOut": 43,
+            "elbow": 38
+          },
+          {
+            "time": 0.58,
+            "drop": -0.035,
+            "lean": 32,
+            "tilt": -2,
+            "gaze": 15,
+            "kickArm": 20,
+            "supportArm": -24,
+            "armOut": 32,
+            "elbow": 42
+          },
+          {
+            "time": 0.7,
+            "drop": -0.13,
+            "lean": 36,
+            "tilt": 0,
+            "gaze": -4,
+            "kickArm": 22,
+            "supportArm": -22,
+            "armOut": 24,
+            "elbow": 46
+          },
+          {
+            "time": 0.8,
+            "drop": -0.055,
+            "lean": 25,
+            "tilt": 0,
+            "gaze": -18,
+            "kickArm": -9,
+            "supportArm": 8,
+            "armOut": 38,
+            "elbow": 38
+          },
+          {
+            "time": 1.05,
+            "drop": 0,
+            "lean": 5,
+            "tilt": 0,
+            "gaze": -4,
+            "kickArm": 0,
+            "supportArm": 0,
+            "armOut": 76,
+            "elbow": 22
+          }
+        ],
+        "pinchStart": 0.2,
+        "pinchTime": 0.4,
+        "releaseTime": 0.76,
+        "landStart": 0.8,
+        "rollerLand": 0.94,
+        "heelLand": 1.0,
+        "rearToeDepth": 0.1,
+        "rearToeBelow": 0.035,
+        "ankleSide": 0.05,
+        "rearPitch": -20,
+        "rearFollowBack": -0.56,
+        "rearFollowHeight": 0.57,
+        "followSide": 0.1
+      },
+      "juggle": {
+        "inSeconds": 0.08,
+        "outStart": 0.64,
+        "outEnd": 0.88,
+        "secondPrepare": 0.31,
+        "instepPitch": -22,
+        "first": {
+          "start": 0,
+          "time": 0.1,
+          "followTime": 0.2,
+          "end": 0.3,
+          "followForward": 0.32,
+          "followHeight": 0.36
+        },
+        "second": {
+          "start": 0.32,
+          "time": 0.5,
+          "followTime": 0.6,
+          "end": 0.83,
+          "followForward": 0.53,
+          "followHeight": 0.72
+        },
+        "body": [
+          {
+            "time": 0,
+            "drop": 0,
+            "lean": 4,
+            "tilt": 0,
+            "gaze": 12,
+            "kickArm": 0,
+            "supportArm": 0,
+            "armOut": 76,
+            "elbow": 22
+          },
+          {
+            "time": 0.1,
+            "drop": 0.04,
+            "lean": 12,
+            "tilt": 8,
+            "gaze": 28,
+            "kickArm": -22,
+            "supportArm": 5,
+            "armOut": 48,
+            "elbow": 35
+          },
+          {
+            "time": 0.24,
+            "drop": 0.02,
+            "lean": 5,
+            "tilt": 8,
+            "gaze": 22,
+            "kickArm": -12,
+            "supportArm": -20,
+            "armOut": 43,
+            "elbow": 42
+          },
+          {
+            "time": 0.28,
+            "drop": 0.02,
+            "lean": 6,
+            "tilt": 6,
+            "gaze": 18,
+            "kickArm": 4,
+            "supportArm": -20,
+            "armOut": 48,
+            "elbow": 35
+          },
+          {
+            "time": 0.5,
+            "drop": 0.03,
+            "lean": -4,
+            "tilt": 10,
+            "gaze": 16,
+            "kickArm": -28,
+            "supportArm": 15,
+            "armOut": 35,
+            "elbow": 40
+          },
+          {
+            "time": 0.62,
+            "drop": 0,
+            "lean": 3,
+            "tilt": 3,
+            "gaze": -13,
+            "kickArm": -20,
+            "supportArm": 4,
+            "armOut": 42,
+            "elbow": 40
+          },
+          {
+            "time": 0.88,
+            "drop": 0,
+            "lean": 5,
+            "tilt": 0,
+            "gaze": -3,
+            "kickArm": 0,
+            "supportArm": 0,
+            "armOut": 76,
+            "elbow": 22
+          }
+        ]
+      }
+    }
+  },
+  "receivingTurn": {
+    "minimumFirstTouch": 85,
+    "facingCosine": 0.8,
+    "minimumApproachSpeed": 2,
+    "maximumApproachSide": 1,
+    "maximumBallSide": 0.25,
+    "minimumMarkerDistance": 1.45,
+    "maximumMarkerDistance": 2.1,
+    "minimumMarkerSide": 0.25,
+    "maximumMarkerSide": 0.8,
+    "minimumClosingSpeed": 0.8,
+    "minimumLateralSpeed": 1.3,
+    "contactReach": 0.35,
+    "routeForward": 1.2,
+    "routeSide": 0.5,
+    "routeArrival": 0.45,
+    "earlyRouteRatio": 0.3,
+    "earlyAhead": 0.2,
+    "outgoingSpeed": 5.5,
+    "exitAngle": 0.45,
+    "minimumRecoverySeconds": 0.4,
+    "clearance": 0.25,
+    "poseSeconds": 0.15,
+    "poseAnticipationSeconds": 0.22,
+    "supportForward": 0.08,
+    "supportLateral": 0.19,
+    "bootContactOffset": 0.075
   }
 }

@@ -1,3 +1,5 @@
+import { multiAirBallFree } from './multi-air-contact.js';
+import { receivingTurnBallFree, receivingTurnReadPending } from './receiving-turn.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointSquaredDistance, clampSimValue } from './geometry.js';
@@ -34,10 +36,14 @@ function nearestBallChasers(team, ball) {
   return selected;
 }
 
+function canChaseSimulationBall(simulation, player) {
+  return simulationPlayerAvailable(player) && !receivingTurnReadPending(simulation, player);
+}
+
 function chaseSimulationBall(simulation, player, role) {
-  if (!simulationPlayerAvailable(player)) return;
+  if (!canChaseSimulationBall(simulation, player)) return;
   const runtime = simulationRuntime(simulation), ball = simulation.ball;
-  const launchTick = ball.flight?.launchTick ?? ball.shot?.launchTick ?? 0;
+  const launchTick = ball.flight?.launchTick ?? ball.shot?.launchTick ?? (multiAirBallFree(ball) ? ball.carry.touchTick : 0);
   if (simulation.tick < launchTick + player.limits.reactionTicks) return;
   let chase = runtime.chaseTicks.get(player.id);
   if (!chase || simulation.tick >= chase.nextTick) {
@@ -76,5 +82,5 @@ function fitBallChaseTarget(position) {
 }
 
 function simulationNeedsBallChasers(ball) {
-  return ball.ownerId == null && !ball.carry;
+  return ball.ownerId == null && (!ball.carry || receivingTurnBallFree(ball) || multiAirBallFree(ball));
 }

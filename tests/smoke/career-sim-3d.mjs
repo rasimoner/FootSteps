@@ -8,6 +8,7 @@ import { pagesServer } from './pages-server.mjs';
 const require = createRequire(import.meta.url);
 const { loadGame } = require('../support/game.cjs');
 const { recordedSceneCareers } = require('../support/scene-careers.cjs');
+const { bicycleCareer } = require('../support/bicycle-career.cjs');
 const api = loadGame({ skip: ['main.js'], quiet: true }).api;
 const fixtures = recordedSceneCareers(), evidence = process.env.SIM_3D_EVIDENCE || 'test-results/sim-3d';
 mkdirSync(evidence, { recursive: true });
@@ -168,6 +169,30 @@ async function verifyRestoredPresentation() {
   console.log('ok   restored cameras, live scoring supporters and return to the selected field camera');
 }
 
+async function verifyLiveBicycle() {
+  const fixture = bicycleCareer();
+  fixtures.bicycle = fixture.save;
+  await loadScene('bicycle');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('[data-scene-full]').click();
+  await page.locator('[data-scene-camera=close]').click();
+  await page.locator('[data-scene-speed="0.5"]').click();
+  await page.locator('[data-scene-pause]').click();
+  const airborne = await page.waitForFunction(id => {
+    const scene = document.querySelector('[data-sim-scene]');
+    if (scene?.dataset.simBicycleActor !== id || Number(scene.dataset.simBicycleBootHeight) < 1.4) return false;
+    const gl = scene.querySelector('.career3d-scene').getContext('webgl2');
+    const result = { tick:Number(scene.dataset.simTick), height:Number(scene.dataset.simBicycleBootHeight), webgl:gl?.getParameter(gl.VERSION) };
+    document.querySelector('[data-action="pauseLive"]')?.click();
+    return result;
+  }, String(fixture.player.id), { timeout: 45000 });
+  const proof = await airborne.jsonValue();
+  assert.ok(proof.webgl.startsWith('WebGL 2.0'));
+  assert.ok(proof.tick <= 6, 'the first restored career cross, not a later action, visibly lifts the boot');
+  await page.screenshot({ path: `${evidence}/live-bicycle.png` });
+  writeFileSync(`${evidence}/live-bicycle.json`, JSON.stringify(proof,null,2));
+}
+
 async function verifyFallback() {
   await loadScene('passing');
   const before = await savedMatch();
@@ -188,6 +213,7 @@ try {
   await loadScene('passing');
   await verifySwitchAndControls();
   await verifyHalfAndEnd();
+  await verifyLiveBicycle();
   await verifyFallback();
   assert.deepEqual(problems, []);
   writeFileSync(`${evidence}/verification.json`, JSON.stringify({ commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), node: process.version, viewport: '390×844', captures,

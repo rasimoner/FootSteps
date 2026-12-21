@@ -11,6 +11,7 @@ import { prepareSimulationSkillFeet, poseSimulationSkillContact } from './scene-
 import { poseSimulationPassGaze } from './scene-pass-gaze.js';
 import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
+import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
 import { settleSlideVictimFall } from './scene-slide-fall.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
@@ -29,6 +30,13 @@ export function createSimulationActors(runtime, describe, dress) {
       for (const sample of frame.players) poseSimulationActor(runtime, actors.get(sample.id), { sample, frame, seconds });
     },
   };
+}
+
+// Observed on the rendered rig, not inferred from a motor event or caption.
+export function paintSimulationBicycleStatus(surface, runtime) {
+  const actor = runtime.players.find(player => !player.offPitch && player.sceneBicycle);
+  surface.dataset.simBicycleActor = actor ? String(actor.id) : '';
+  surface.dataset.simBicycleBootHeight = actor ? actor.bones.RightToeBase.matrixWorld.elements[13].toFixed(3) : '';
 }
 
 function synchronizeSceneRoster(runtime, actors, { frame, describe, dress }) {
@@ -59,6 +67,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
+  poseSimulationBicycle(runtime, actor, frame);
   finishActorPose(actor, sample, frame);
 }
 
@@ -82,15 +91,18 @@ function prepareActorPose(actor, sample, frame) {
   actor.sceneCelebrationAction = sample.celebration?.action;
   actor.scenePoseKey = actorPoseKey(sample, frame);
   actor.heading = sample.heading;
+  actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
   const shield = simulationShieldAnimation(actor, sample, frame);
-  actor.act = celebrationAction(sample.celebration) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
+  actor.act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
   actor.motion = !sample.celebration && animation.motion ? { ...animation.motion, dur: actor.A[animation.motion.name].getClip().duration } : null;
   actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
   actor.loopsWant.keeperReady = Number(sample.slot === 'GK' && ['set', 'reacting', 'step', 'dive'].includes(sample.keeper.mode));
   actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);
   if (firstSample) Object.assign(actor.loops, actor.loopsWant);
 }
+
+function bicycleAction(cue) { return cue ? { name: 'bicycle', t0: cue.prep.time } : null; }
 
 function defaultCelebration(sample, frame) { return frame.goalScene ? null : simulationCelebration(sample, frame); }
 
@@ -102,7 +114,7 @@ function sameActorPose(actor, sample, frame) {
 }
 
 function actorPoseKey(sample, frame) {
-  return `${sample.motionMode}:${sample.keeper.mode}:${frame.ball.heldBy}:${frame.contacts.length}:${frame.contacts.at(-1)?.time}:${sample.celebration?.action}:${frame.goalScene}`;
+  return `${sample.motionMode}:${sample.keeper.mode}:${frame.ball.heldBy}:${frame.contacts.length}:${frame.contacts.at(-1)?.time}:${sample.celebration?.action}:${frame.goalScene}:${frame.goalCelebrationActive}`;
 }
 
 function sampleActorVelocity(actor, sample, seconds) {

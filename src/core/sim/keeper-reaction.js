@@ -2,6 +2,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { simulationShotGoalProjection } from './shot-trajectory.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall } from './ball-physics.js';
+import { activeScorpionPlan, evaluateScorpionContact, planSimulationScorpion } from './keeper-scorpion.js';
 import { clampSimValue } from './geometry.js';
 
 export function armSimulationKeepers(simulation) {
@@ -14,6 +15,7 @@ export function armSimulationKeepers(simulation) {
 }
 
 function armKeeper(simulation, keeper) {
+  if (keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   const settings = MATCH_SIM_DATA.goalkeeper;
   const reflexes = keeper.attributes.gk.reflexes / MATCH_SIM_DATA.attributes.maximum;
   const delay = settings.reactionMinimum + (1 - reflexes) * settings.reactionSkillSeconds
@@ -25,6 +27,9 @@ function armKeeper(simulation, keeper) {
   simulation.events[ball.shot.eventIndex].keeper = { set: keeper.keeper.setSeconds >= settings.setSeconds, reactionSeconds: delay,
     distance: Math.hypot(ball.position.x - keeper.position.x, ball.position.y - keeper.position.y),
     lateralDistance: Math.abs(arrival.position.y - keeper.position.y), contact: false, saved: false };
+  const event = simulation.events[ball.shot.eventIndex];
+  const scorpion = planSimulationScorpion(simulation, keeper, event);
+  if (scorpion) event.keeper.scorpion = scorpion;
 }
 
 export function simulationKeeperReach(keeper, time) {
@@ -51,12 +56,19 @@ export function keeperShotContact(simulation, motion) {
   const time = motion.startTime + fraction * motion.seconds;
   const touching = predictSimulationBall(motion.before, fraction * motion.seconds);
   const position = { x: previous.x + (keeper.position.x - previous.x) * fraction, y: previous.y + (keeper.position.y - previous.y) * fraction };
-  const contact = evaluateKeeperReach(keeper, { touching, time, fraction, position });
+  const contact = evaluateKeeperContact(simulation, keeper, { touching, time, fraction: clampSimValue(fraction, 0, 1), position });
   const telemetry = simulation.events[shot.eventIndex].keeper;
   Object.assign(telemetry, { arrival: true, requiredExtension: Math.max(0, Math.abs(touching.position.y - position.y) - keeperBodyReach(keeper)),
     extension: simulationKeeperReach(keeper, time).horizontal - keeperBodyReach(keeper),
     availableReach: simulationKeeperReach(keeper, time).horizontal, timeToKeeper: time - simulation.events[shot.eventIndex].time });
   return contact;
+}
+
+function evaluateKeeperContact(simulation, keeper, geometry) {
+  const cue = activeScorpionPlan(simulation, keeper);
+  if (cue) return evaluateScorpionContact(cue, keeper, geometry);
+  if (keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return null;
+  return evaluateKeeperReach(keeper, geometry);
 }
 
 function evaluateKeeperReach(keeper, { touching, time, fraction, position }) {

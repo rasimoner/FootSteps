@@ -69,7 +69,12 @@ test('invalid loaded settings recover to seven minutes without changing an activ
 
 test('full-time players receive 90 career minutes; a player entering at 60 minutes receives 30', () => {
   const game = career(3);
-  game.run('advanceExperimentalSeconds(90);startSecondHalf();while(M.matchElapsedSeconds<3600)advanceExperimentalSeconds(.1)');
+  game.run(`(()=>{let guard=0;while(M.matchElapsedSeconds<3600&&guard++<2500){
+    if(M.reason==='half')startSecondHalf();
+    if(M.requiredSubstitution){const bench=eligibleSubstitutes()[0];if(bench)queueExperimentalSubstitution({outId:M.requiredSubstitution.playerId,inId:bench.id});resumeLive();}
+    if(M.pause&&M.reason!=='half')resumeLive();
+    advanceExperimentalSeconds(.1);
+  }if(M.matchElapsedSeconds!==3600)throw new Error('Match did not reach the substitution minute');})()`);
   assert.equal(game.run('M.matchElapsedSeconds'), 3600);
   game.run('M.simulation.referee.stoppage={kind:"test"};queueExperimentalSubstitution({outId:M.active.at(-1),inId:eligibleSubstitutes()[0].id});M.simulation.referee.stoppage=null');
   const incoming = game.run('M.active.at(-1)');

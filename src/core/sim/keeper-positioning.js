@@ -1,6 +1,8 @@
+import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { prepareScorpionKeeper } from './keeper-scorpion.js';
 import { simulationInterceptPlan } from './ball-chasing.js';
 
 export function simulationPenaltyAreaContains(team, point) {
@@ -9,12 +11,12 @@ export function simulationPenaltyAreaContains(team, point) {
   return depth >= 0 && depth <= pitch.penaltyDepth && Math.abs(point.y) <= pitch.penaltyWidth / 2;
 }
 
-export function simulationKeeperTarget(simulation, team) {
+export function simulationKeeperTarget(simulation, team, keeper) {
   const settings = MATCH_SIM_DATA.goalkeeper;
   const goalX = -MATCH_SIM_DATA.pitch.length / 2 * team.direction;
   const ball = simulation.ball.position;
   const distance = Math.abs(ball.x - goalX);
-  const depth = keeperRushDepth(simulation, team) ?? clampSimValue(settings.minimumDepth + distance * settings.distanceDepthFactor, settings.minimumDepth, settings.maximumDepth);
+  const depth = keeperRushDepth(simulation, team) ?? normalKeeperDepth({ simulation, team, keeper }, distance);
   const half = MATCH_SIM_DATA.pitch.goalWidth / 2;
   const upper = { x: ball.x - goalX, y: ball.y - half }, lower = { x: ball.x - goalX, y: ball.y + half };
   const upperLength = Math.hypot(upper.x, upper.y) || 1, lowerLength = Math.hypot(lower.x, lower.y) || 1;
@@ -22,6 +24,15 @@ export function simulationKeeperTarget(simulation, team) {
   const bisectorY = upper.y / upperLength + lower.y / lowerLength;
   const side = Math.abs(bisectorX) > MATCH_SIM_DATA.clock.epsilon ? Math.abs(depth / bisectorX) * bisectorY : 0;
   return { x: goalX + depth * team.direction, y: clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit) };
+}
+
+function normalKeeperDepth({ simulation, team, keeper }, distance) {
+  const settings = MATCH_SIM_DATA.goalkeeper;
+  const defending = simulation.ball.teamId !== team.id;
+  const actor = defending ? null : keeper ?? team.players.find(player => player.slot === 'GK');
+  const bonus = actor?.instruction === 'sweeper' ? individualTactic(actor).keeperDepth : 0;
+  const depth = clampSimValue(settings.minimumDepth + distance * settings.distanceDepthFactor, settings.minimumDepth, settings.maximumDepth);
+  return Math.min(depth + bonus, settings.maximumDepth + bonus);
 }
 
 export function keeperRushDepth(simulation, team) {
@@ -44,12 +55,13 @@ export function prepareSimulationKeepers(simulation) {
 function prepareTeamKeeper(simulation, team) {
   const keeper = team.players.find(player => player.slot === 'GK');
   if (keeperUnavailableForPositioning(simulation, keeper)) return;
+  if (prepareScorpionKeeper(simulation, keeper) || keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
   const state = keeper.keeper;
   keeper.role = 'keeper';
   if (state.shotIndex === simulation.ball.shot?.eventIndex && keeperShotActive(simulation.ball)) { prepareKeeperReaction(simulation, keeper); return; }
   state.shotIndex = null;
-  keeper.target = simulationKeeperTarget(simulation, team);
+  keeper.target = simulationKeeperTarget(simulation, team, keeper);
   keeper.gait = 'sprint';
   prepareKeeperSet(simulation, team, keeper);
 }

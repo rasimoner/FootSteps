@@ -1,7 +1,7 @@
 import { M, S } from '../state.js';
 import { createCareerSimulation, careerSimulationPlayer } from '../match/career-input.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
-import { oppRadarPos } from './match-minute.js';
+import { oppRadarPos } from '../match/lineup-geometry.js';
 import { matchSeed, orderKey } from './match-support.js';
 import { commandSimulationInstruction } from '../sim/team-commands.js';
 import { userSquad } from './user-team.js';

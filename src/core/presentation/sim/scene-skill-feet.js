@@ -1,3 +1,5 @@
+import { poseReceivingTurnBoot } from './scene-receiving-turn.js';
+import { poseFlairNutmegHeel } from './scene-flair-nutmeg.js';
 import * as THREE from 'three';
 import SKILL_DATA from '../../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
@@ -6,6 +8,7 @@ import { cruyffFeet, rouletteFeet } from '../match3d/newview/beats/turns.js';
 import { simulationNutmegFeet } from '../../sim/nutmeg-geometry.js';
 import { nutmegFeet } from '../match3d/newview/beats/through-the-legs.js';
 import { sombreroFeet } from '../match3d/newview/beats/over-the-top.js';
+import { usesMultiAirPose, poseMultiAirSkill } from './scene-multi-air-feet.js';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 
 const paths = { stepover: stepoverFeet, elastico: elasticoFeet, cruyff: cruyffFeet };
@@ -42,6 +45,7 @@ function createSkillFeet(runtime, actor, skill) {
 }
 
 function skillFeetFor(context, actor, { skill, m }) {
+  if (usesMultiAirPose(skill.kind)) return null;
   if (skill.kind === 'croqueta') return croquetaFeet(context, actor, m);
   if (skill.kind === 'roulette') return rouletteFeet(context, actor, m);
   if (skill.kind === 'nutmeg') return nutmegFeet(context, { ...m, tc: SKILL_DATA.ground.nutmeg.contacts[0].at });
@@ -50,14 +54,30 @@ function skillFeetFor(context, actor, { skill, m }) {
 }
 
 export function poseSimulationSkillContact(runtime, actor, { sample, frame }) {
+  if (frame.ball.carry?.playerId === sample.id && usesMultiAirPose(frame.ball.carry.skill?.kind)) return poseMultiAirSkill(runtime, actor, frame);
   const contact = activeSkillContact(sample, frame);
+  const special = specialContactPose(frame.ball.carry?.skill?.kind);
+  if (special) return special(runtime, actor, { sample, frame });
   if (!contact) return;
   const { skill, elapsed } = contact;
-  let side = simulationCarrySkillData(skill.kind).feet[skill.phase - 1];
-  if (skill.side < 0) side = side === 'Right' ? 'Left' : 'Right';
-  const target = new THREE.Vector3().copy(frame.ball.position); target.y -= MATCH_SIM_DATA.ball.radius;
+  const side = contactSide(skill);
+  const target = contactFootTarget(frame.ball.position);
   if (skill.kind === 'croqueta') plantCroquetaSupport(runtime, actor, { target, side });
   runtime.footIK(actor, side, target, 1 - elapsed / SKILL_DATA.contactSeconds);
+}
+
+function contactSide(skill) {
+  const side = simulationCarrySkillData(skill.kind).feet[skill.phase - 1];
+  return skill.side < 0 ? (side === 'Right' ? 'Left' : 'Right') : side;
+}
+
+function contactFootTarget(ball) {
+  return new THREE.Vector3().copy(ball).add(new THREE.Vector3(0, -MATCH_SIM_DATA.ball.radius, 0));
+}
+
+function specialContactPose(kind) {
+  if (kind === 'flairnutmeg') return poseFlairNutmegHeel;
+  return kind === 'pirouette' ? poseReceivingTurnBoot : null;
 }
 
 function activeSkillContact(sample, frame) {

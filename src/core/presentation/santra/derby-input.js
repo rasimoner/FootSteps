@@ -17,8 +17,12 @@ const kinds = {
 const labels = {
   chip:'Aşırtma', hard:'Sert şut', placed:'Plase', fake:'Şut çalımı',
   loft:'Havadan pas', through:'Ara pası', inside:'Ayak içi', oneTwo:'Verkaç',
-  sombrero:'Sombrero', dash:'Depar', stepover:'Makas', roulette:'Dönüş',
+  sombrero:'Sombrero', rainbow:'Gökkuşağı', dash:'Depar', stepover:'Makas', roulette:'Dönüş',
 };
+function gestureKind(context, id, direction) {
+  return context.career && id === 'run' && direction === 0 ? 'rainbow' : kinds[id][direction];
+}
+
 function gestureDirection({ x, y }) {
   if (Math.max(Math.abs(x), Math.abs(y)) < settings.swipe) return;
   return Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
@@ -131,7 +135,7 @@ function move(context, id, event) {
     drawGesture(context.el(id), displacement);
     rec.visualized = true;
   }
-  rec.kind = kinds[id][gestureDirection(displacement)];
+  rec.kind = gestureKind(context, id, gestureDirection(displacement));
   if (rec.kind) context.actions.signal(labels[rec.kind]);
 }
 
@@ -204,7 +208,7 @@ function swipeKey(context, direction) {
   if (!latest) return;
   const [id,rec] = latest;
   if (rec.kind || rec.cancelSwipe) return;
-  rec.kind = kinds[id][direction];
+  rec.kind = gestureKind(context, id, direction);
   context.actions.signal(labels[rec.kind]);
   if (id === 'run') release(context,id);
 }

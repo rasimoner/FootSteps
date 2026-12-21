@@ -6,6 +6,7 @@
 //   Arm z: Left −80 / Right +80 hangs the arm, Left +80 / Right −80 raises it · x: − swings forward
 //   ForeArm y: Left −, Right + bends the elbow · Head x: + look down
 import * as THREE from 'three';
+import TECHNICAL_TURN_ACTIONS from '../../../../assets/models/technical-turn-poses.json' with { type: 'json' };
 import CELEBRATION_ACTIONS from '../../../../assets/models/goal-celebration-poses.json' with { type: 'json' };
 
 const D2R = Math.PI / 180;
@@ -18,6 +19,7 @@ const BASE = {
 // t: normalised time · p: bone angles (degrees) · missing bones fall back to BASE
 export const ACTIONS = {
   ...CELEBRATION_ACTIONS,
+  ...TECHNICAL_TURN_ACTIONS,
   pass: {
     dur: 0.62, contact: 0.36, mask: 'all',
     keys: [
@@ -312,6 +314,8 @@ ACTIONS.passLeft = mirror(ACTIONS.pass);
 ACTIONS.lungeL = mirror(ACTIONS.lunge);
 ACTIONS.cutLeft = mirror(ACTIONS.cut);
 ACTIONS.feintLeft = mirror(ACTIONS.feint);
+ACTIONS.flairHeelPivotLeft = mirror(ACTIONS.flairHeelPivot);
+ACTIONS.receivingPivotLeft = mirror(ACTIONS.receivingPivot);
 
 // the keeper's hands in his set position (the legs come from the recorded crouch): up in front, palms out
 ACTIONS.keeperHands = { loop: true, mask: 'arms', keys: [{ t: 0, p: { LeftArm: [-62, 0, -60], RightArm: [-62, 0, 60], LeftForeArm: [0, -62, 0], RightForeArm: [0, 62, 0], Head: [-14, 0, 0] } }] };

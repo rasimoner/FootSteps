@@ -1,3 +1,4 @@
+import { endSimulationCarry } from './dribbling.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { createSimulationPlayer } from './simulation-state.js';
 import { validateSimulationReplacement } from './validation.js';
@@ -51,8 +52,19 @@ function applySubstitution(simulation, command) {
   invalidateSimulationRuntime(simulation);
   invalidateSimulationPlanning(team);
   repairSubstitutionRestart(simulation, { outgoing, incoming });
+  releaseReplacedBallOwner(simulation, outgoing);
   cancelPassToReplacedPlayer(simulation, outgoing);
   emitSimulationEvent(simulation, { type: 'substitution', tick: simulation.tick, teamId: team.id, fromId: outgoing.id, toId: incoming.id, slot: incoming.slot, success: true });
+}
+
+// Substitutions happen during a stoppage; a departing owner cannot remain in the live roster.
+function releaseReplacedBallOwner(simulation, outgoing) {
+  const ball = simulation.ball;
+  if (![ball.ownerId, ball.heldBy, ball.carry?.playerId].includes(outgoing.id)) return;
+  endSimulationCarry(simulation);
+  Object.assign(ball, { ownerId: null, heldBy: null, control: null, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0, excludedId: null });
+  simulation.ownerDecision = { selected: null, forcedPlayerId: null };
+  simulation.passing = { options: [], selected: null, requested: null, nextEvaluationTick: simulation.tick };
 }
 
 // A pass chosen for a man who has left the pitch must be chosen again.

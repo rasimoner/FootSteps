@@ -17,11 +17,11 @@ import { changed } from '../../hooks.js';
 import { pauseLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
 import { loadSimulationSceneAssets, createSimulationStage } from './scene-stage.js';
 import { createSimulationBallView } from './scene-ball.js';
-import { createSimulationActors } from './scene-actors.js';
+import { createSimulationActors, paintSimulationBicycleStatus } from './scene-actors.js';
 import { createSimulationCamera } from './scene-camera.js';
 import { paintSimulationRadar } from './scene-radar.js';
 import { careerSceneClubs, buildCareerSceneCrowd, describeCareerActor } from './career-scene-teams.js';
-import { sampleSimulationScene } from './scene-frame.js';
+import { sampleSimulationScene, careerScenePicture } from './scene-frame.js';
 import { fallbackSimulationView } from './view-status.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { simulationSceneStatus } from './scene-status.js';
@@ -238,8 +238,9 @@ function drawOpeningInterior(frame, beat, look) {
 
 function paintSceneActors(frame) {
   const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null;
-  const picture = { ...(show?.frame ?? frame), goalScene: true };
+  const picture = careerScenePicture(frame, show);
   actors.apply(picture);
+  paintSimulationBicycleStatus(surface, stage.runtime);
   ballView.apply(picture);
   presentGoalBall(show, stage);
   surface.dataset.simGoalCelebration = show?.kind ?? '';

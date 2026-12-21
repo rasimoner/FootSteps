@@ -1,3 +1,4 @@
+import { validateSimulationApproach } from './tactic-settings.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 
 const { isFinite, isSafeInteger, isInteger } = Number;
@@ -32,6 +33,7 @@ function validateSimTeam(team) {
   if (!formation.every(anchor => slots.has(anchor.slot))) throw new TypeError('Players must fill each formation slot once.');
   if (!(team.tactics.press in MATCH_SIM_DATA.tactics.pressDistance) || !(team.tactics.line in MATCH_SIM_DATA.tactics.lineShift)) throw new TypeError('Unknown team tactic.');
   validateInitialPassingStyle(team.tactics);
+  validateSimulationApproach(team.tactics);
   team.players.forEach(validateSimPlayer);
 }
 

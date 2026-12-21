@@ -1,3 +1,4 @@
+import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -6,6 +7,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
 import { simulationTrapContactMotion } from './first-touch-technique.js';
+import { pendingFreeSkillContact, freeSkillContactFraction, juggleRecoveryMotion } from './multi-air-contact.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 const { max, min, sqrt } = Math;
@@ -25,10 +27,11 @@ export function earliestSimulationBallContact(simulation, motion) {
   runtime.players.forEach((player, index) => {
     if (!canTouchSimulationBall(simulation, player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
-    const reach = yieldingShotContactMotion(player, contactMotion);
-    const fraction = simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
+    const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, contactMotion));
+    const skill = pendingFreeSkillContact(simulation.ball, player);
+    const fraction = skill ? freeSkillContactFraction(simulation, player, motion) : simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
     if (fraction === null) return;
-    const candidate = { player, fraction, previous };
+    const candidate = { player, fraction, previous, ...(skill ? { freeSkill: skill } : {}) };
     if (contactPrecedes(simulation, candidate, earliest)) earliest = candidate;
   });
   return earliest;
@@ -42,7 +45,7 @@ function yieldingShotContactMotion(player, motion) {
 }
 
 function simulationAerialContactMotion(simulation, player, motion) {
-  return simulation.ball.flight?.cross && player.slot !== 'GK' ? { ...motion, radius: RESTART_DATA.aerial.horizontalReach } : simulationTrapContactMotion(simulation, player, motion);
+  return simulation.ball.flight?.cross && player.slot !== 'GK' ? { ...motion, radius: RESTART_DATA.aerial.horizontalReach } : simulationTrapContactMotion(simulation, player, simulationReceivingTurnMotion(simulation, player, motion));
 }
 
 // The dispossessed foot already overlaps the ball. Allow time to react to the deflection.
@@ -66,6 +69,7 @@ function contactPrecedes(simulation, candidate, earliest) {
   const difference = candidate.fraction - earliest.fraction;
   if (difference < -MATCH_SIM_DATA.clock.epsilon) return true;
   if (difference > MATCH_SIM_DATA.clock.epsilon) return false;
+  if (candidate.freeSkill || earliest.freeSkill) return !candidate.freeSkill;
   const passingTeam = simulation.ball.flight?.teamId;
   // Equal-time contested contacts belong to the defender; a planned receiver gets no priority.
   return passingTeam != null && candidate.player.teamId !== passingTeam && earliest.player.teamId === passingTeam;

@@ -22,6 +22,11 @@ export function sampleSimulationScene(playback, options = {}) {
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
 
+// Career mode owns its goal celebration director even during ordinary play.
+export function careerScenePicture(frame, show) {
+  return { ...(show?.frame ?? frame), goalScene: true, goalCelebrationActive: !!show };
+}
+
 // No player runs this far between two frames, so a jump this large is a relocation and must not be drawn as a slide.
 function isRelocation(from, to) { return Math.hypot(to.x - from.x, to.y - from.y) > SIM_VIEW_DATA.relocationMetres; }
 

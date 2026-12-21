@@ -47,14 +47,14 @@ test('pause freezes every step, and resume is an explicit logged command', () =>
   assert.ok(simulation.events.some(event => event.type === 'pause'));
 });
 
-test('individual instructions name their player and unsupported behaviour is explicitly logged as inactive', () => {
+test('individual instructions name their player and implemented behaviour is explicitly logged as effective', () => {
   const { api, simulation } = labFixture();
   const player = simulation.teams[0].players.at(-1);
   api.commandSimulationInstruction(simulation, { teamId: 'home', playerId: player.id, key: 'shoot' });
   assert.equal(player.instruction, 'shoot');
   assert.equal(simulation.events.at(-1).effective, true);
   api.commandSimulationInstruction(simulation, { teamId: 'home', playerId: player.id, key: 'overlap' });
-  assert.equal(simulation.events.at(-1).effective, false);
+  assert.equal(simulation.events.at(-1).effective, true);
 });
 
 test('contact injuries withdraw the victim and stop play; a replacement restores only that missing slot', () => {
@@ -106,4 +106,16 @@ test('a substitution that removes the chosen pass receiver cancels the pass inst
   simulation.referee.stoppage = null;
   assert.notEqual(simulation.passing.selected?.toId, receiverId);
   for (let tick = 0; tick < 50; tick++) api.stepSimulation(simulation);
+});
+
+test('a ball owner replaced during a stoppage cannot leave an invalid live owner', () => {
+  const { api, input, simulation } = labFixture({ seed: 73 });
+  const team = simulation.teams[0], outgoing = team.players.at(-1);
+  api.placeSimulationBall(simulation, { position: { ...outgoing.position }, teamId: team.id, ownerId: outgoing.id });
+  simulation.referee.stoppage = { kind: 'test' };
+  api.requestSimulationSubstitution(simulation, { teamId: team.id, outId: outgoing.id, player: replacement(input) });
+  api.applySimulationCommands(simulation);
+  assert.equal(simulation.ball.ownerId, null);
+  simulation.referee.stoppage = null;
+  assert.doesNotThrow(() => api.stepSimulation(simulation));
 });

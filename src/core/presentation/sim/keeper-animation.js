@@ -3,6 +3,7 @@ import { ACTIONS, applyAction, envelope } from '../match3d/newview/actions.js';
 import { MOTIONS } from '../match3d/newview/runtime.js';
 import { sampleKeeperClip, blendKeeperPoses, mirrorKeeperPose, applyKeeperRigPose, applyKeeperAngles } from './keeper-rig-pose.js';
 import KEEPER_ANIMATION_DATA from '../../../data/match-sim-keeper-animation.json';
+import { poseScorpionSave } from './keeper-scorpion-pose.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 
 const { timing, pose: settings } = KEEPER_ANIMATION_DATA;
@@ -16,6 +17,11 @@ for (const name of ['transfer', 'extend', 'land', 'settle', 'tuck', 'push', 'sta
 export function poseSimulationKeeper(actor, sample, frame) {
   if (sample.slot !== 'GK') return;
   const base = keeperBasePose(actor, sample, frame);
+  const cue = sample.keeperPresentation?.scorpion;
+  if (cue) {
+    if (!poseScorpionSave(actor, base, { cue, time: frame.physicsTime })) applyKeeperRigPose(actor, base);
+    return;
+  }
   const attempt = keeperAttempt(sample, frame.physicsTime);
   const previous = previousKeeperAttempt(sample, frame.physicsTime);
   if (!attempt && !previous) { applyKeeperRigPose(actor, base); return; }

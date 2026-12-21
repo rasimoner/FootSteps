@@ -1,3 +1,4 @@
+import RESTART_DATA from '../../data/match-sim-restarts.json';
 import SIM_VIEW_DATA from '../../data/match-sim-view.json';
 
 const cameraHistory = new WeakMap();
@@ -30,7 +31,7 @@ function updateCameraHistory(simulation) {
 }
 
 function retainImportantContact(history, event) {
-  if (['goal', 'keeperClaim'].includes(event.type)) history.retained.add(history.cursor);
+  if (['goal', 'keeperClaim', 'bicyclePreparation'].includes(event.type) || event.kind === 'bicycle') history.retained.add(history.cursor);
 }
 
 function trimPresentationHistory(simulation, history) {
@@ -56,12 +57,18 @@ function copyPresentationContact(event, cue) {
     ...(event.gazeTarget ? { gazeTargetId: event.gazeTargetId, gazeTarget: { ...event.gazeTarget } } : {}),
     ...(event.technique ? { technique: structuredClone(event.technique) } : {}),
     ...(event.ballExit ? { ballExit: structuredClone(event.ballExit) } : {}),
-    ...(event.type === 'save' ? { onTarget: event.onTarget, reactionAt: event.reactionAt } : {}),
+    ...keeperContactPresentation(event),
     ...duelPresentation(event),
     ...(event.type === 'goal' ? { matchTime: event.matchTime, score: { ...event.score } } : {}),
     observed: event.observed, reachDifficulty: event.reachDifficulty, lastMoment: event.lastMoment,
     time: event.physicsTime ?? event.time, kind: event.kind, style: event.style, lineX: event.lineX, height: event.height, success: event.success, result: event.result, restartKind: event.restartKind, turn: event.turn,
     fromPos: event.fromPos ? { ...event.fromPos } : null, toPos: event.toPos ? { ...event.toPos } : null };
+}
+
+function keeperContactPresentation(event) {
+  if (event.type === 'save') return { onTarget: event.onTarget, reactionAt: event.reactionAt };
+  if (event.keeper?.scorpion) return { scorpionContactTime: event.keeper.scorpion.contactTime };
+  return {};
 }
 
 function duelPresentation(event) {
@@ -72,6 +79,7 @@ function duelPresentation(event) {
 }
 
 function contactHistorySeconds(event) {
+  if (event.type === 'bicyclePreparation') return RESTART_DATA.aerial.bicycle.maximumLeadSeconds + RESTART_DATA.aerial.bicycle.recoverySeconds;
   if (event.type === 'goal') return SIM_VIEW_DATA.atmosphere.goalSeconds;
   if (event.type === 'offside') return SIM_VIEW_DATA.offside.seconds;
   return event.type === 'keeperClaim' ? SIM_VIEW_DATA.pose.handHistorySeconds : SIM_VIEW_DATA.contacts.seconds;

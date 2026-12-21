@@ -1,9 +1,14 @@
+import { receivingTurnReadPending } from './receiving-turn.js';
 import { planSimulationBoxDefence } from './box-defending.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import BALANCE from '../../data/balance.json';
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { pointDistance, pointSquaredDistance } from './geometry.js';
+import { planCareerOffBallPositioning } from './career-offball-positioning.js';
+import { motivatedReactionTicks } from './coach-response.js';
+import { instructedOffBallTarget } from './individual-tactics.js';
+import { tacticalDepthBonus } from './tactical-approach.js';
 import { movementGait } from './player-movement.js';
 import { fitTeamTarget, simAnchorPosition, simKeeperTarget, simTeamShape, teamOwnsSimBall } from './team-shape.js';
 import { dangerousSimReceiver, simCoverTarget, simMarkTarget, simSupportTarget } from './off-ball-targets.js';
@@ -12,7 +17,11 @@ const { assign } = Object;
 const exclusiveRoles = new Set(['press', 'cover', 'mark', 'support', 'depth', 'rebound']);
 const planningStates = new WeakMap();
 function teamPlanningState(team) {
-  if (!planningStates.has(team)) planningStates.set(team, { players: team.players.filter(player => player.slot !== 'GK'), plan: new Map() });
+  if (!planningStates.has(team)) {
+    const players = team.players.filter(player => player.slot !== 'GK');
+    const instructed = players.filter(player => player.instruction && player.instruction !== 'balanced');
+    planningStates.set(team, { players, instructed, plan: new Map() });
+  }
   return planningStates.get(team);
 }
 const outfieldPlayers = team => teamPlanningState(team).players;
@@ -41,9 +50,21 @@ function createOffBallPlan(simulation, team) {
     coveringId: null, laneTargetId: null,
   });
   const context = { simulation, team, shape, plan, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
-  if (teamOwnsSimBall(simulation, team)) planAttackingRoles(context);
+  const attacking = teamOwnsSimBall(simulation, team);
+  if (attacking) planAttackingRoles(context);
   else planDefensiveRoles(context);
+  applyIndividualTargets(context, attacking);
+  if(attacking)planCareerOffBallPositioning(context);
   return { instructions: plan, shape };
+}
+
+function applyIndividualTargets(context, attacking) {
+  const { simulation, team, shape, plan } = context;
+  for (const player of teamPlanningState(team).instructed) {
+    const instruction = plan.get(player.id);
+    if (!instruction || ['press', 'cover', 'mark'].includes(instruction.role)) continue;
+    instruction.target = instructedOffBallTarget({ player, team, shape, ball: simulation.ball.position }, instruction.target, attacking);
+  }
 }
 
 function assignSimRole(context, player, instruction) {
@@ -59,7 +80,7 @@ function planAttackingRoles(context) {
   const runner = [...context.available].filter(player => player.line === 'attack').sort((left, right) => right.anchor.x - left.anchor.x)[0];
   if (runner) {
     const target = simAnchorPosition(team, runner, context.shape);
-    target.x += team.direction * MATCH_SIM_DATA.roles.depthRunDistance;
+    target.x += team.direction * (MATCH_SIM_DATA.roles.depthRunDistance + (team.tactics.approach === 'Kontra' ? tacticalDepthBonus(team) : 0));
     assignSimRole(context, runner, { role: 'depth', target });
   }
   for (let index = 0; index < MATCH_SIM_DATA.roles.supportCount; index++) {
@@ -126,7 +147,7 @@ function planSimCover(context, presser, receiver) {
 
 function applyPlayerDecision(context, player) {
   const { simulation, team, plan } = context;
-  if (!simulationPlayerAvailable(player)) return;
+  if (!simulationPlayerAvailable(player) || receivingTurnReadPending(simulation, player)) return;
   const instruction = plan.instructions.get(player.id);
   const cancelled = exclusiveRoles.has(player.role) && player.role !== instruction.role;
   if (player.nextDecisionTick > simulation.tick && !cancelled) return;
@@ -141,6 +162,6 @@ function applyPlayerDecision(context, player) {
   }
   assign(player, instruction);
   player.gait = movementGait(player.role, pointDistance(player.position, player.target));
-  player.nextDecisionTick = simulation.tick + player.limits.reactionTicks;
+  player.nextDecisionTick = simulation.tick + (player.coachResponse ? motivatedReactionTicks(simulation, player) : player.limits.reactionTicks);
   if (player.role === 'press' && team.pressReactionSeconds === null) team.pressReactionSeconds = (simulation.tick - team.ownershipChangedTick) * MATCH_SIM_DATA.clock.stepSeconds;
 }

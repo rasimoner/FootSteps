@@ -4,6 +4,8 @@ Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç 
 
 3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği tam ekranda joystick ve top durumuna göre değişen tuşları açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. Menajere geçmek, tam ekrandan çıkmak veya 2D seçmek el kumandasını bırakır. Skor, saat ve konumlar aynı kalır.
 
+Maç içi Taktik ve kadro panelinde 4-2-3-1 veya 4-4-2 seçilerek mevcut takım düzeni değiştirilebilir. Oyuncular koşarak yeni hedeflere yerleşir; maçın durumu, kariyer ilk 11 planı ve bireysel talimatlar korunur. Devre arasında da uygulanabilir. Menajer, Oyuncu ve 2D ortak motoru kullanır.
+
 Bu belge, oyunu başka bir motorda (Godot: GDScript/C#) yeniden yazacak birinin neyi aynen koruması gerektiğini anlatır. JS kodu taşınmaz; taşınan şey veri (`src/data/*.json`), bu kurallar ve testlerdir. Kaynak her bölümde yazılı; sayıların kesin hali kodda ve `data/balance.jsonon`'da.
 
 **Doğruluk ölçütü**: aynı tohumla aynı olay günlüğü. `tests/golden/matches.json` 34 fikstürün her biri için olay günlüğünün hash'ini, skoru, istatistikleri ve maç özetini tutar; `seasons.json` üç sezonluk kariyeri. Hash: anahtarları sıralanmış JSON'un SHA-256'sının ilk 24 onaltılık karakteri (`tests/support/golden.cjs`). Yeni motor bu kayıtları üretebiliyorsa kuralları doğru taşımıştır. Bunun için rastgele sayıların **aynı sırayla** çekilmesi gerekir: aşağıdaki "dakika" sırası bu yüzden önemlidir.
@@ -17,6 +19,8 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 | S | Havadan pas | Yerden ara pası | Ayak içi plase pas | Verkaç |
 | D | Aşırtma | Sert şut | Plase şut | Şut çalımı |
 | E | Gökkuşağı | Topu öne açıp depar | Makas (step-over) | Dönüş (roulette) |
+
+Kariyer Oyuncu modundaki E + üst (mobil Koşu butonunu yukarı kaydırma) artık gerçek gökkuşağı hareketini ister: top önde kontrol edilebilir yakınlıkta ve oyuncu yavaşken üç ayrı ayak temasıyla arkadan havalandırılır. Rakip her aşamada topu kazanabilir. Yüksek teknikli otonom oyuncular uygun konumda iki ayrı havalandırma temasından oluşan sektirme veya mevcut sombrero hareketini de seçebilir. Ayrı derbi demosunun eski sombrero kontrolü değiştirilmemiştir.
 
 E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
 
@@ -163,3 +167,5 @@ Oyuncu modunda kaleye giden temiz şutta yapay zekâ takım arkadaşları topa d
 ### 3D dokunmatik tuş dizilimi
 
 Hücumda dört tuş ve yön kaydırmaları aynıdır: Ara Pası, Şut, Pas ve Depar. Mobil savunmada sağ üstte Topa Kay, sol altta Değiştir ve sağ altta Depar ve Baskı kullanılır. Depar ve Baskı'ya kısa dokunuş yalnız rakip yakındaysa ayakta müdahale dener. Basılı tutunca joystick nötrse baskı yapar; yön varsa o yöne depar atar. Basılı tutup bırakınca, dokunma iptalinde veya top diğer tarafa geçince müdahale tetiklenmez. Masaüstünde S baskı, D müdahale, A kayma, Q oyuncu değişimi, E depar olarak kalır. Duran top tuşları ve ayrı Santra gösterimi değişmez.
+
+V2 doğal saatli maçlarda uygun yıldızlı çalımcı, durağan ve geniş ayak duruşundaki rakibe karşı gerçek Flair bacak arasını deneyebilir. Yarım dönüş, gerideki gerçek topa topuk, rakibin ayak boşluğundan sekmeden geçiş, açık taraftan koşu ve topu yeniden kazanma ayrı fizik adımlarıdır; rakip müdahaleyle kazanabilir. Başarı, topu yeniden almadan yazılmaz.

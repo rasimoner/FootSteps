@@ -23,8 +23,9 @@ import { packExperimentalMatch, prepareExperimentalMatchArchive, completeExperim
 import { packSimulationHistory, restoreSimulationHistory } from './match/history-storage.js';
 import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
+import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 10;
+export const SAVE_SCHEMA = 13;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -149,7 +150,33 @@ export const SAVE_MIGRATIONS = [
       state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
     },
   },
+  {
+    from: 10, to: 11,
+    about: 'V2 attacking approach is carried into ongoing career checkpoints; temporary coach response is optional',
+    run(state) {
+      const stored = state.activeMatchV71;
+      if (!stored?.experimental) return;
+      const active = unpackMatchSnapshot(stored);
+      if (!restoreCareerApproach(active.simulationCheckpoint, active.approach)) return;
+      state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
+    },
+  },
+  {
+    from: 11, to: 12,
+    about: 'optional versioned real star-moment clips; legacy staged recipes remain unchanged',
+    run(state) { if (Array.isArray(state.highlights)) trimStarRecordings(state.highlights); },
+  },
+  { from: 12, to: 13, about: 'optional versioned 3D engine frame source for real star clips',
+    run(state) { if (Array.isArray(state.highlights)) trimStarRecordings(state.highlights); }, },
 ];
+
+function restoreCareerApproach(checkpoint, approach) {
+  const team = checkpoint?.state?.teams?.find(candidate => candidate.id === 'user');
+  if (!team || team.tactics.approach !== undefined) return false;
+  team.tactics.approach = MATCH_TACTICS.approach.includes(approach) ? approach : 'Dengeli';
+  if (team.tactics.approach !== 'Dengeli' && checkpoint.runtime) checkpoint.runtime.ownerPassScan = null;
+  return true;
+}
 
 /* Bring a save (or a new career) up to the current format. Changes and returns the same object. */
 export function migrateSave(state) {
@@ -164,6 +191,7 @@ export function migrateSave(state) {
   state.version = GAME_VERSION;
   state.matchDurationMinutes = normalizeMatchDurationMinutes(state.matchDurationMinutes);
   restoreSimulationHistory(state);
+  if (Array.isArray(state.highlights)) trimStarRecordings(state.highlights);
   return state;
 }
 

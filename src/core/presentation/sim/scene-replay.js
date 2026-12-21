@@ -2,6 +2,8 @@ import { poseRecordedReplayCamera, REPLAY_CAMERA_MODES } from './recorded-replay
 import { STAR_MOVES, createReplay } from '../match3d/newview/replay.js';
 import { simulationWorldPoint } from './scene-frame.js';
 import { chooseKeeperSaveArm, poseKeeperReplayContact } from './keeper-replay-contact.js';
+import { recordScorpionContactPose } from './keeper-scorpion-pose.js';
+import SCORPION from '../../../data/match-sim-scorpion.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 export function createSimulationReplay(runtime, ball, camera) { return new RecordedSimulationReplay(runtime, ball, camera); }
@@ -20,18 +22,22 @@ class RecordedSimulationReplay {
     this.automatic = null; this.lastAutomaticAt = -Infinity; this.lastStarTime = -Infinity;
   }
 
-  record(frame) {
+  record(frame, forceSample = false) {
     if (this.playback) return;
     this.source.players = this.runtime.players.filter(player => !player.offPitch);
     const key = this.source.players.map(player => player.key).join(':');
     if (this.roster !== key) { this.buffer.clear(); this.latest = null; this.automatic = null; this.roster = key; }
     this.recordObservedContacts(frame);
-    this.buffer.record(this.source, this.ball);
+    this.buffer.record(this.source, this.ball, forceSample);
     const event = replayContact(frame);
     if (event) {
       event.key = this.source.players.find(player => player.id === event.fromId)?.key ?? event.key;
       this.latest = event;
     }
+    this.recordAutomaticContact(frame);
+  }
+
+  recordAutomaticContact(frame) {
     const star = automaticReplayContact(frame);
     if (star && star.eventTime > this.lastStarTime) {
       star.key = this.source.players.find(player => player.id === star.fromId)?.key ?? star.key;
@@ -62,7 +68,10 @@ class RecordedSimulationReplay {
     const save = frame.contacts.findLast(event => event.type === 'save' && event.success && event.time <= frame.physicsTime);
     if (!save?.toPos || save.height == null || save.time <= this.lastSaveTime) return;
     this.lastSaveTime = save.time;
-    this.recordBallContact(save, save.toPos, save.height);
+    const actor = this.source.players.find(player => player.id === save.fromId);
+    const record = () => this.recordBallContact(save, save.toPos, save.height);
+    if (actor && save.kind === 'scorpion') recordScorpionContactPose(actor, save.time, record);
+    else record();
   }
 
   recordGoalCrossing(frame) {
@@ -83,12 +92,12 @@ class RecordedSimulationReplay {
     return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId, direction: replayEventDirection(goal) };
   }
 
-  start(event = this.latest) {
-    if (this.playback || !replayRange(this.buffer, event)) return false;
+  start(event = this.latest, archived = null) {
+    const range = archived ? archivedReplayRange(this.buffer, { event, archived }) : replayRange(this.buffer, event);
+    if (this.playback || !range) return false;
     this.live.clear(); this.live.record(this.source, this.ball);
     const camera = this.camera;
     this.savedCamera = { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov };
-    const range = replayRange(this.buffer, event);
     this.playback = { ...event, ...range, time: range.start, view: 'broadcast' };
     this.selectSaveArm();
     return true;
@@ -171,7 +180,7 @@ function replayContact(frame) {
   if (!event) return null;
   return { type: event.type, kind: replayKind(event), eventTime: event.time, key: `${event.teamId}:${event.fromId}`,
     fromId: event.fromId, direction: replayEventDirection(event, frame.players),
-    ...(event.type === 'save' && event.toPos && event.height != null ? { saveContact: { point:simulationWorldPoint(event.toPos,event.height),
+    ...(event.type === 'save' && event.kind !== 'scorpion' && event.toPos && event.height != null ? { saveContact: { point:simulationWorldPoint(event.toPos,event.height),
       kind:event.kind, reactionAt:event.reactionAt } } : {}) };
 }
 
@@ -186,26 +195,40 @@ function replayEventDirection(event, players = []) {
 }
 
 function automaticReplayContact(frame) {
-  const contacts = frame.contacts.filter(event => event.type !== 'goal' && automaticStar(event));
+  const contacts = frame.contacts.filter(event => event.type !== 'goal' && automaticStar(event) && !pendingScorpionContact(event, frame.physicsTime));
   return replayContact({ ...frame, contacts });
 }
 
+// A chip can produce an actual scorpion later than the usual chip cutaway.
+// Wait for its physical contact window, without changing ordinary or missed-shot replays.
+function pendingScorpionContact(event, time) {
+  return event.type === 'shot' && event.style === 'chip' && Number.isFinite(event.scorpionContactTime)
+    && time <= event.scorpionContactTime + SCORPION.eligibility.contactToleranceSeconds;
+}
+
 function automaticStar(event) {
-  if (event.type === 'save') return event.success && (event.lastMoment || event.reachDifficulty >= SIM_VIEW_DATA.replay.automaticSaveDifficulty);
+  if (event.type === 'save') return event.success && (event.kind === 'scorpion' || event.lastMoment || event.reachDifficulty >= SIM_VIEW_DATA.replay.automaticSaveDifficulty);
   return !!replayKind(event);
 }
 
 function replayKind(event) {
-  if (event.type === 'shot' && ['chip', 'panenka'].includes(event.style)) return event.style;
+  if (event.type === 'shot' && ['chip', 'panenka', 'bicycle'].includes(event.style)) return event.style;
   const skill = recordedStarKind(event);
   if (skill) return skill;
-  if (event.type === 'save' && event.success) return 'starsave';
+  if (event.type === 'save' && event.success) return event.kind === 'scorpion' ? 'scorpion' : 'starsave';
   return event.type === 'goal' ? 'goal' : null;
 }
 
 function recordedStarKind(event) {
   if (event.type === 'skill' && !event.observed && STAR_MOVES[event.kind]) return event.kind;
   return event.type === 'pass' && STAR_MOVES[event.style] ? event.style : null;
+}
+
+function archivedReplayRange(record, { event, archived }) {
+  if (!event) return null;
+  const [first, last] = record.span(), { start, end } = archived;
+  return first <= start && end <= last && start <= event.eventTime && event.eventTime <= end && end - start >= SIM_VIEW_DATA.replay.minimumSpan
+    ? { start, end } : null;
 }
 
 function replayRange(record, event) {

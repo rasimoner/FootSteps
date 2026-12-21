@@ -177,3 +177,44 @@ Bu iki doğal kariyer fixture'ı aynı Node 22.23.4 ile ayrı, temiz d86ac72 mai
 FootSteps_3D_Kanit_Paketi.zip: 198 dosya / 97.781.924 bayt; SHA-256 80278d8fe61aaae3780f5ddf5558681dbdf84e40c02bf02f44302511ad33a581. Ham WebM/PNG, geçer ve başarısız görsel manifestler, taze main/adaya ait ham ölçümler, loglar ve her dosyanın SHA-256 indeksi birlikte korunur. Kanıt paketi bu oturumda kullanıcıya teslim edildi; ürün kaynakları/belgeleri GitHub dalındadır.
 
 FootSteps_3D_Kareler.jpg yalnız 6 örnek duraklatılmış izole kareyi gösterir; 34 asıl kare pakettedir. FootSteps_Kaleci_Izole.mp4, geçen gerçek çekirdek catch-low-right-portrait zincirinin tam 27 saniyelik kaydıdır. FootSteps_Normal_Kariyer_3D_Kismi.mp4, başarısız 45 saniye ilerleme kabulüne ait gerçek normal kariyer videosundan yalnız 12 saniyelik parçadır; tam 53,44 saniye WebM korunur. Videolar hızlandırılmadı veya üretilmiş görüntüyle değiştirilmedi. İki geçen normal kariyer kaleci penceresinin ham videoları ayrıca pakettedir. Fiziksel Safari onayı değildir.
+
+## R28 — V2 gerçek arşiv, dar aşama (21 Aralık)
+Canlı kariyerin 0,1 saniyelik fizik adımlarını salt okuyan ayrı gözlemci,
+kaynak olay kimliği ve gerçek saha koordinatlarını küçük sürümlü bir klibe alır.
+Kadro/Arşiv'de eski tarifler açıkça canlandırma, V2 gerçek kayıt 2D tekrar olarak
+ayrılır. İleri/geri seçim ve oynat/duraklat bulunur. Skor/saat/RNG ve mevcut
+3D otomatik tekrarı bu arşiv tarafından değiştirilmez. Tam 3D iskelet/poz kaydı
+bu aşamada yoktur; 2D kayıt gerçek sahayı gösterir, gösteri sahnesi değildir.
+Biçim ve kota ayrıntısı: [save-format.md](save-format.md).
+
+### R28 devamı: kaydedilmiş gerçek motor karelerinden 3D tekrar
+
+R28'in koordinat arşivine isteğe bağlı zengin sunum kareleri eklendi (biçim 13).
+Aynı gerçek temaslar ve V2 oyuncu/top durumu 3D olarak canlı sahnenin rig ve
+tekrar tamponuyla yeniden çizilir; simülasyon yeniden oynatılmaz ve bir
+yıldız tarifi kurgulanmaz. Orijinal ekranda çizilmiş her kemik/piksel geçmişi
+olarak adlandırılmaz; 2D'de gerçekleşen anlar da gerçek motor girdisiyle
+3D olarak izlenebilir. Düşük kota veya WebGL başarısızlığında gerçek 2D
+kaydı, eski tarifler ve canlı otomatik tekrarlar korunur.
+
+Uzun hareketlerde R28 arşivinin başlangıç penceresi tamamlanma olayındaki gerçek
+`startedAt` alanıyla genişletilir. İlk Bergkamp dokunuşu arşiv adayı değildir;
+rakip daha sonra topu alırsa sahte başarı oluşmaz. Başlangıç verisi yoksa
+hareketin tamamı kaydedilmiş sayılmaz. 2D ve 3D arşiv, tamamlanan gerçek
+hareketin başlangıcı ve sonunu korur.
+
+### R28 görsel kabul: tam sahne tekrar oynatıcısı
+
+Arşivde İzle, 3D kaynak varsa doğrudan tam ekran gerçek maç tekrarını hazırlar
+ve canlı yıldız tekrarının 0,35× hızında oynatır. Görünüm kare kaynağından
+yeniden çizilir; motor ilerletilmez. Normal hız, üç kamera, dokunarak ileri-geri
+sarma, başa alma ve geri eylemleri vardır. Kaynak yoksa veya WebGL açılamazsa
+açıkça etiketlenen gerçek 2D konum kaydı korunur. Yatay ve dik görünümün saha
+alanı ekranı doldurur; kariyer alt menüsü tekrarı örtmez. Arşivin dik yayın
+kamerası, olay anındaki gerçek yakın rakibi de çerçevelemeye çalışır. Canlı
+maç ve normal otomatik tekrar kameraları değiştirilmez.
+
+Görsel doğrulama için `tests/smoke/archive-real-replay.mjs` doğal kariyer
+maçından oluşan gerçek bir kaydı açar. Tam saha ölçüleri, otomatik oynatma,
+kamera seçimini, dokunmatik sarma, dönüş ve WebGL hata yolunu denetler:
+`node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/archive-real-replay.mjs`.

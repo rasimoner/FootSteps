@@ -2,6 +2,7 @@ import { simulationBoxDepth, simulationBoxShape } from './box-defending.js';
 import { simulationKeeperTarget } from './keeper-positioning.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
+import { teamApproach } from './tactical-approach.js';
 
 export function teamOwnsSimBall(simulation, team) {
   return simulation.ball.teamId === team.id;
@@ -11,18 +12,20 @@ export function simTeamShape(simulation, team) {
   const attacking = teamOwnsSimBall(simulation, team);
   const base = attacking ? MATCH_SIM_DATA.shape.attacking : MATCH_SIM_DATA.shape.defending;
   const depth = simulationBoxDepth(simulation, team);
-  const settings = scaleSimulationWidth(depth ? simulationBoxShape(base, depth) : base, team);
+  const settings = scaleSimulationWidth(depth ? simulationBoxShape(base, depth) : base, team, attacking);
   const localBall = simulation.ball.position.x * team.direction;
   const shift = MATCH_SIM_DATA.tactics.lineShift[team.tactics.line];
   const center = {
-    x: (attacking ? localBall + settings.ballAheadCenter : localBall - settings.ballBehindCenter + shift) * team.direction,
+    x: (attacking ? localBall + settings.ballAheadCenter : localBall - settings.ballBehindCenter + shift - (team.tactics.approach === 'Kontra' ? teamApproach(team).defensiveDepth : 0)) * team.direction,
     y: simulation.ball.position.y * settings.ballSideShift,
   };
   return { ...settings, center: fitShapeCenter(center, settings) };
 }
 
-function scaleSimulationWidth(shape, team) {
-  const scale = MATCH_SIM_DATA.tactics.widthScale[team.tactics.width ?? 'Normal'];
+function scaleSimulationWidth(shape, team, attacking) {
+  const approach = team.tactics.approach;
+  const approachWidth = attacking && approach && approach !== 'Dengeli' ? teamApproach(team).attackWidthScale : 1;
+  const scale = MATCH_SIM_DATA.tactics.widthScale[team.tactics.width ?? 'Normal'] * approachWidth;
   return scale === 1 ? shape : { ...shape, width: shape.width * scale, envelopeWidth: Math.min(MATCH_SIM_DATA.pitch.width - 2 * MATCH_SIM_DATA.pitch.targetMargin, shape.envelopeWidth * scale) };
 }
 

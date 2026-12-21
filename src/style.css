@@ -1,3 +1,4 @@
+@import './modes/manager/recorded-highlight.css';
 
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;color:var(--palette-neutral-96);background:var(--palette-mint-4)}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,var(--palette-mint-4),var(--palette-mint-7));min-height:100vh}

@@ -16,6 +16,7 @@ import { prepareOwnedBallShoulder, runningAtChallengeSpeed } from './owned-ball-
 
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
+  cancelReceivingTurn(simulation, control);
   if (control.action === 'skill') startManualSkill(simulation, owner, control.request);
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   const stick = carryDirection(owner,control);
@@ -30,6 +31,10 @@ export function prepareManualOwner(simulation, owner, control) {
   owner.motionMode = 'dribble';
   owner.gait = manualGait(control, settings);
   owner.target = recovering && !(control.career && stick.strength) ? { ...ball.position } : target;
+}
+
+function cancelReceivingTurn(simulation, control) {
+  if (simulation.ball.carry?.skill?.kind === 'pirouette' && (control.action || control.stick.strength)) endSimulationCarry(simulation);
 }
 
 function carryDirection(owner,control) {

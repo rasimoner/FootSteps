@@ -4,7 +4,8 @@ import { presentation } from '../registry.js';
 import { matchPossession, presentationEvent, shotInterventionActor } from '../../engine/match-support.js';
 import { advanceLive, matchPlaybackRate, matchSecond, pauseLive, resumeLive, setMatchSpeed } from '../../engine/live-match.js';
 import { animationPoint, currentPitchState, eventAnimationTime, eventPoint, finishPitchAction, limitPitch, pitchInstructionTarget, pitchState, preparePitchGoalPhotos } from '../../engine/pitch-v73.js';
-import { aerialHeight, attackDirection, playerAtMarker, topSpeed } from '../../engine/pitch-v731.js';
+import { aerialHeight, attackDirection, topSpeed } from '../../engine/pitch-v731.js';
+import { playerAtMarker } from '../../match/match-roster.js';
 import { resolveClubIdentity } from '../../clubs/clubs.js';
 import { changed } from '../../hooks.js';
 (() => {
