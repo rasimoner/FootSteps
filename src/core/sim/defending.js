@@ -1,3 +1,4 @@
+import { receivingTurnBallFree } from './receiving-turn.js';
 import SANTRA_DATA from '../../data/santra.json';
 import { faceSimulationPlayer } from './player-movement.js';
 import { predictSimulationPlayerPosition } from './player-arrival.js';
@@ -14,7 +15,7 @@ import { prepareOwnedBallShoulder } from './owned-ball-shoulder.js';
 
 export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
-  const victim = runtime.byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
+  const victim = receivingTurnBallFree(simulation.ball) ? null : runtime.byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   const manualId = control?.playerId;
   const direct = defendingManualRunner(control, victim);
   for (const player of runtime.players) {

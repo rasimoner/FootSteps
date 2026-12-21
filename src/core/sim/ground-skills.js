@@ -1,9 +1,10 @@
+import { prepareSimulationReceivingTurn } from './receiving-turn.js';
 import { canPrepareFlairNutmeg, flairNutmegContactAngle, flairNutmegRoute } from './flair-nutmeg.js';
 import { simulationNutmegRoute, simulationNutmegProgress } from './nutmeg-geometry.js';
 import SKILL_DATA from '../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { chooseSimulationGroundSkill } from './ground-skill-choice.js';
-import { startCarry } from './dribbling.js';
+import { startCarry, endSimulationCarry } from './dribbling.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
@@ -18,7 +19,7 @@ export function beginSimulationGroundSkill(simulation, owner, choice) {
 
 export function beginSimulationCarrySkill(simulation, owner, choice) {
   const pattern = simulationCarrySkillData(choice.kind), defender = simulationRuntime(simulation).byId.get(choice.defenderId);
-  if (!pattern || !defender || defender.teamId === owner.teamId || simulation.ball.ownerId !== owner.id) return false;
+  if (!pattern || pattern.receiving || !defender || defender.teamId === owner.teamId || simulation.ball.ownerId !== owner.id) return false;
   if (!skillPreparationAvailable(simulation, owner, { choice, defender })) return false;
   if (!simulation.ball.carry) startCarry(simulation, owner);
   const lateral = (defender.position.y - owner.position.y) * Math.cos(owner.heading) - (defender.position.x - owner.position.x) * Math.sin(owner.heading);
@@ -37,16 +38,28 @@ export function prepareSimulationCarrySkill(simulation, owner) {
   const skill = simulation.ball.carry?.skill;
   if (!skill) return false;
   const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
-  if (elapsed >= pattern.duration) { simulation.ball.carry.skill = null; simulation.passing.nextEvaluationTick = simulation.tick; return false; }
+  if (elapsed >= pattern.duration) { expireSimulationSkill(simulation, pattern); return false; }
   owner.role = 'holder'; owner.gait = 'walk'; owner.motionMode = 'jockey';
   owner.target = simulation.ball.ownerId == null ? simulation.ball.position : { ...owner.position };
   prepareSimulationAirSkillTarget(simulation, owner, pattern);
-  if (skill.kind === 'flairnutmeg' && skill.phase > 0) return prepareFlairExit(simulation, owner, skill);
+  if (isSpecialExit(skill, pattern)) return prepareSpecialExit(simulation, owner, skill);
   prepareSimulationNutmegRoute(simulation, owner, { skill, pattern });
   const heading = skill.heading + (pattern.spin ?? 0) * Math.min(1, elapsed / (pattern.spinSeconds ?? pattern.duration));
   owner.facingTarget = { x: owner.position.x + Math.cos(heading), y: owner.position.y + Math.sin(heading) };
   if (pointDistance(owner.position, owner.target) <= MATCH_SIM_DATA.movement.arrivalRadius) faceSimulationPlayer(owner, owner.facingTarget);
   return true;
+}
+
+function expireSimulationSkill(simulation, pattern) {
+  if (pattern.receiving) endSimulationCarry(simulation);
+  else simulation.ball.carry.skill = null;
+  simulation.passing.nextEvaluationTick = simulation.tick;
+}
+
+function isSpecialExit(skill, pattern) { return pattern.receiving || skill.kind === 'flairnutmeg' && skill.phase > 0; }
+
+function prepareSpecialExit(simulation, owner, skill) {
+  return skill.kind === 'pirouette' ? prepareSimulationReceivingTurn(simulation, owner, skill) : prepareFlairExit(simulation, owner, skill);
 }
 
 function prepareFlairExit(simulation, owner, skill) {
@@ -138,7 +151,7 @@ export function simulationSkillDefenderTarget(simulation, defender, target) {
   const skill = simulation.ball.carry?.skill;
   if (!skill || skill.defenderId !== defender.id) return target;
   const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
-  if (pattern.throughLegs) return target;
+  if (pattern.throughLegs || pattern.receiving) return target;
   if (elapsed < SKILL_DATA.feintStartSeconds || elapsed > pattern.contacts[0].at) return target;
   const error = 1 - (defender.attributes.positioning + defender.attributes.reactions) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const side = skill.heading - skill.side * Math.PI / 2, distance = error * SKILL_DATA.feintReadDistance;

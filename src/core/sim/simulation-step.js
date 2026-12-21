@@ -66,7 +66,7 @@ function finishBallMovement(simulation, owned, { control, yielding }) {
   if (simulation.ball.heldBy != null) { advanceSimulationKeeperPossession(simulation, control); recordSimulationPossessionTime(simulation); return; }
   recordSimulationCarryDistance(simulation);
   if (owned) finishSimulationOwnerStep(simulation, control);
-  else advanceSimulationFreeBall(simulation, yielding);
+  else advanceSimulationFreeBall(simulation, yielding, control);
   finishSimulationKeeperRush(simulation);
   recordSimulationShoulders(simulation);
   finishOwnedBallShoulder(simulation);

@@ -12,7 +12,7 @@ export function chooseSimulationGroundSkill(simulation, owner) {
   const turn = carryHeadingChange(simulation, owner);
   const nutmeg = chooseSimulationNutmeg(owner, defender, { rating, turn });
   if (nutmeg) return canPrepareFlairNutmeg(simulation, owner, defender) ? { ...nutmeg, kind: 'flairnutmeg' } : nutmeg;
-  const candidates = Object.entries(SKILL_DATA.ground).filter(([kind]) => !SKILL_DATA.ground[kind].throughLegs && (kind === 'dragBack' || rating.moves.includes(kind)));
+  const candidates = Object.entries(SKILL_DATA.ground).filter(([kind]) => !SKILL_DATA.ground[kind].throughLegs && !SKILL_DATA.ground[kind].receiving && (kind === 'dragBack' || rating.moves.includes(kind)));
   const preferred = candidates.sort((a, b) => Math.abs(Math.abs(turn) - a[1].preferredTurn) - Math.abs(Math.abs(turn) - b[1].preferredTurn))[0];
   return preferred ? { kind: preferred[0], defenderId: defender.id } : null;
 }

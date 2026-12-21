@@ -1,3 +1,4 @@
+import { receivingTurnBallFree } from './receiving-turn.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointSquaredDistance, clampSimValue } from './geometry.js';
@@ -76,5 +77,5 @@ function fitBallChaseTarget(position) {
 }
 
 function simulationNeedsBallChasers(ball) {
-  return ball.ownerId == null && !ball.carry;
+  return ball.ownerId == null && (!ball.carry || receivingTurnBallFree(ball));
 }
