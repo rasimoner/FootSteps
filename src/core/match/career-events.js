@@ -17,10 +17,11 @@ export function careerSimulationEvent(event, context) {
 }
 
 function careerEventData(event, context, { teamId, side, enriched }) {
+  const ballTeamId = enriched && isFoulOrCard(event) ? event.teamId ?? teamId : teamId;
   return {
     simulationEvent: true, simulationTime: event.time, side, fromId: event.fromId, toId: event.toId,
     playerId: teamId === 'user' ? actorId(event, enriched) : null, fromSide: actorSide(event.fromId, context), toSide: actorSide(event.toId, context),
-    ballSide: teamId === 'user' ? 'user' : 'opp', fromPos: simulationPitchPercent(event.fromPos), toPos: simulationPitchPercent(event.toPos),
+    ballSide: ballTeamId === 'user' ? 'user' : 'opp', fromPos: simulationPitchPercent(event.fromPos), toPos: simulationPitchPercent(event.toPos),
     success: event.success, assistId: event.assistId ?? null,
     ...(enriched ? enhancedEventData(event) : {}), scorer: context.names[event.fromId], xg: event.xg,
     onTarget: event.onTarget, secondYellow: event.secondYellow, penaltyPending: event.penaltyPending,
@@ -47,7 +48,13 @@ function actorSide(id, context) {
 }
 
 function eventTeam(event, context) {
-  return event.teamId ?? context.teams[event.type === 'interception' ? event.toId : event.fromId] ?? 'user';
+  // The referee stores the beneficiary on the raw event for advantage and the restart.
+  if (isFoulOrCard(event)) return legacyEventTeam(event, context);
+  return event.teamId ?? context.teams[actorId(event, true)] ?? 'user';
+}
+
+function isFoulOrCard(event) {
+  return event.type === 'foul' || event.type === 'yellow' || event.type === 'red';
 }
 
 export function careerSimulationCommentary(event, names) {
