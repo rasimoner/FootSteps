@@ -138,7 +138,7 @@ test('normal live play produces authentic off-ball runs rather than only scripte
   assert.ok(runs.length > 0);
   assert.ok(runs.every(e => e.distance >= 5 && e.fromId !== e.carrierId));
   assert.equal(api.M.stats.offBallRuns.reduce((a, b) => a + b), runs.length);
-  assert.equal(api.matchStatisticsRows().length, 18);
+  assert.equal(api.matchStatisticsRows().length, 19);
 });
 
 test('observational runs cannot evict a recent 3D contact or change the animation cue budget', () => {

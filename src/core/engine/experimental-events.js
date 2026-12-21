@@ -2,7 +2,7 @@ import { M } from '../state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import { careerSimulationEvent } from '../match/career-events.js';
-import { projectCareerEventStatistics } from '../match/career-statistics.js';
+import { isCareerPenaltyAward, projectCareerEventStatistics } from '../match/career-statistics.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 import { matchEvent, userSide } from './match-support.js';
 import { pauseSimulation, resumeSimulation } from '../sim/simulation-checkpoint.js';
@@ -10,7 +10,7 @@ import { requestSimulationSubstitution, applySimulationCommands } from '../sim/s
 import { experimentalSourcePlayer, experimentalOpponentBench, prepareExperimentalSubstitute } from './experimental-input.js';
 
 const narrated = new Set(['goal', 'shot', 'save', 'post', 'wide', 'yellow', 'red', 'injury', 'half', 'kickoff', 'substitution', 'substitutionRequested', 'foul', 'ballOut', 'pass', 'interception', 'tackle', 'throwIn', 'corner', 'goalKick', 'freeKick', 'penalty', 'skill', 'beat']);
-const additionalNarration = new Set(['cross', 'offside', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact']);
+const additionalNarration = new Set(['cross', 'offside', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact', 'advantage']);
 
 export function consumeExperimentalEvents(untilTime = M.simulation.time) {
   while (experimentalEventDue(untilTime)) {
@@ -36,7 +36,7 @@ function tracksDeliverySettlement(event) {
 }
 
 function shouldNarrateExperimentalEvent(event) {
-  if (usesCareerGameplayRules(M.simulation) && additionalNarration.has(event.type)) return true;
+  if (usesCareerGameplayRules(M.simulation) && (additionalNarration.has(event.type) || isCareerPenaltyAward(event))) return true;
   return narrated.has(event.type) && (event.type !== 'beat' || M.simulation.clock.pauseHalfPreparation);
 }
 
