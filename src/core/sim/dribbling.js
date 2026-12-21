@@ -6,6 +6,7 @@ import { emitSimulationEvent } from './ball-events.js';
 import { simulationDurationTicks } from './duel-state.js';
 import { simulationCarrySkillTouch, recordSimulationSkillTouch } from './ground-skills.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
 
 export function forceSimulationDribble(simulation, playerId) {
@@ -41,7 +42,8 @@ function releaseCarryTouch(simulation, owner, special) {
   const pressure = simulation.ownerDecision.pressure ?? 0;
   const error = 1 - skill;
   const lead = usesNaturalMatchClock(simulation) && !special ? 1 + settings.naturalTouchLead : 1;
-  const touch = carryTouchGeometry(owner, { settings, speedRatio, pressure, error, lead }, special);
+  const accelerating = usesAcceleratingTouch(simulation, owner, special);
+  const touch = carryTouchGeometry(owner, { settings, speedRatio, pressure, error, lead, accelerating }, special);
   const angle = touch.angle + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorAngle * error;
   const speed = touch.speed + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorDistance * error;
   const duration = touch.duration;
@@ -53,12 +55,29 @@ function releaseCarryTouch(simulation, owner, special) {
   if (special) recordSimulationSkillTouch(simulation, owner);
 }
 
+function usesAcceleratingTouch(simulation, owner, special) {
+  return usesCareerGameplayRules(simulation) && !special && owner.motionMode === 'dribble';
+}
+
 function carryTouchGeometry(owner, context, special) {
-  const { settings, speedRatio, pressure, error, lead } = context;
+  const { settings, speedRatio, pressure, error, lead, accelerating } = context;
   const distance = special?.distance ?? (settings.touchMinimum + speedRatio * settings.touchSpeedDistance + error * settings.touchSkillDistance) * (1 - pressure * settings.touchPressureFactor) * lead;
-  const duration = special?.duration ?? Math.max(settings.touchMinimumSeconds, distance / Math.max(1, Math.hypot(owner.velocity.x, owner.velocity.y)));
+  const speed = Math.hypot(owner.velocity.x, owner.velocity.y);
+  const duration = special?.duration ?? Math.max(settings.touchMinimumSeconds, accelerating ? acceleratingTouchDuration(owner, distance) : distance / Math.max(1, speed));
   return { angle: special?.angle ?? owner.heading, duration,
     speed: special?.speed ?? distance / duration + MATCH_SIM_DATA.ball.rollingDeceleration * duration / 2 };
+}
+
+// The runner accelerates while the ball is free. A lock based solely on his
+// current speed makes him overrun a slow first touch long before he can retake it.
+function acceleratingTouchDuration(owner, distance) {
+  const speed = Math.hypot(owner.velocity.x, owner.velocity.y);
+  const maximum = owner.limits.maxSpeed * owner.carrySpeedRatio * MATCH_SIM_DATA.movement.gaits[owner.gait];
+  const acceleration = owner.limits.acceleration;
+  if (speed >= maximum || acceleration <= 0) return distance / Math.max(1, speed);
+  const peak = Math.min(maximum, Math.sqrt(speed ** 2 + 2 * acceleration * distance));
+  const ramp = (peak - speed) / acceleration;
+  return ramp + Math.max(0, distance - (speed + peak) * ramp / 2) / Math.max(1, peak);
 }
 
 export function startCarry(simulation, owner) {
