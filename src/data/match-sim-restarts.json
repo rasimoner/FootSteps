@@ -1,4 +1,8 @@
 {
+  "specialists": {
+    "penalty": { "finishing": 0.6, "composure": 0.4 },
+    "freeKick": { "finishing": 0.5, "technique": 0.5 }
+  },
   "runup": {
     "distance": 2,
     "minimumSeconds": 0.5,

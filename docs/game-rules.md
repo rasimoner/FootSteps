@@ -148,6 +148,10 @@ Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, 
 
 Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.
 
+### Kariyer duran top uzmanları
+
+V2, iki takım için penaltılarda bitiricilik (%60) ve soğukkanlılığa (%40), şut mesafesindeki doğrudan frikiklerde bitiricilik ve tekniğe (eşit ağırlık) göre sahadaki uygun oyuncuyu seçer. Kırmızı kartlı, yerdeki ve kaleci rolündeki oyuncular uzman havuzuna girmez. Eşit puanlarda kadro sırası kullanılır; rastgele sayı tüketilmez. Uzak ve endirekt frikiklerde mevcut yakın oyuncu seçimi korunur. Vuruş sırasında oyuncu değişirse çıkan uzmanın yerine otomatik olarak yedek değil, kalan uygun uzman seçilir. 2D, 3D Menajer ve Oyuncu aynı kararı kullanır; manuel nişan ve vuruş komutları değişmez. Free-kick kararı oyuncunun düdük anındaki uzak konumundan değil, duran topun gerçek noktasından değerlendirilir.
+
 ### 3D kariyerde elle kullanılan duran toplar
 
 Oyuncu modunda takımın penaltı kazanırsa kamera vuruşu kullanacak oyuncunun arkasına geçer. Joystick veya yön tuşlarında sağ ve sol ekrana göredir; yön verilmezse hedef kalenin ortasıdır. Tam sağ ve tam sol direğin dışına nişan almaya izin verir. Vuruştan sonra seçili kamera geri gelir.

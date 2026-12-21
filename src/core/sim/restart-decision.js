@@ -3,11 +3,17 @@ import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { planSimulationCross } from './cross-delivery.js';
 
 export function planSimulationRestart(simulation, restart) {
   const taker = simulationRuntime(simulation).byId.get(restart.takerId);
-  const shot = evaluateSimulationShot(simulation, taker);
+  const team = simulation.teams.find(candidate => candidate.id === restart.teamId);
+  // The specialist can be far from the foul; judge the shot from its actual spot.
+  const shooter = usesCareerGameplayRules(simulation) && hasDirectFreeKickView(restart, team.direction)
+    ? { ...taker, position: restart.position } : taker;
+  const shot = evaluateSimulationShot(simulation, shooter);
   if (restart.kind === 'penalty') return { kind: 'direct', target: shot.target };
   if (restart.kind === 'corner') return planSimulationCross(simulation, taker);
   if (restart.kind !== 'freeKick') return { kind: 'short' };

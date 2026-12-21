@@ -4,6 +4,7 @@ import { createSimulationPlayer } from './simulation-state.js';
 import { validateSimulationReplacement } from './validation.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { invalidateSimulationRuntime } from './simulation-runtime.js';
+import { usesSimulationRestartSpecialist } from './restart-state.js';
 import { invalidateSimulationPlanning } from './off-ball-roles.js';
 
 export function requestSimulationSubstitution(simulation, command) {
@@ -92,6 +93,13 @@ function replaceTeamPlayer(simulation, { team, outgoing, incoming }) {
 
 function repairSubstitutionRestart(simulation, { outgoing, incoming }) {
   if (simulation.match.restart) simulation.match.restart = null;
+  const ballRestart = simulation.ball.restart;
+  const team = simulation.teams.find(candidate => candidate.id === outgoing.teamId);
+  if (ballRestart?.takerId === outgoing.id && usesSimulationRestartSpecialist(simulation, team, ballRestart)) {
+    // The incoming player is not necessarily the next best specialist.
+    ballRestart.takerId = null;
+    return;
+  }
   for (const restart of [simulation.ball.restart, simulation.referee.stoppage]) {
     if (restart?.takerId === outgoing.id) restart.takerId = incoming.id;
   }
