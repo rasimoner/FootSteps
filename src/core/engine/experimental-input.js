@@ -4,7 +4,7 @@ import { opponentPlayer } from '../league/opponents-v731.js';
 import { oppRadarPos } from '../match/lineup-geometry.js';
 import { matchSeed, orderKey } from './match-support.js';
 import { commandSimulationInstruction } from '../sim/team-commands.js';
-import { userSquad } from './user-team.js';
+import { userOpponent, userSquad } from './user-team.js';
 import { createSimulationPlayback } from '../match/continuous-playback.js';
 import { refreshPlaybackFrame } from '../match/playback-frames.js';
 import { relocateTeamsToKickoff } from '../sim/match-lifecycle.js';
@@ -19,7 +19,8 @@ export function initializeExperimentalMatch() {
   M.simulationNames = Object.fromEntries([...own, ...opponent].map(player => [player.id, player.name]));
   M.simulationTeams = Object.fromEntries([...own.map(player => [player.id, 'user']), ...opponent.map(player => [player.id, 'opponent'])]);
   M.simulation = createCareerSimulation({ seed: matchSeed(), durationSeconds: matchDurationSeconds(S.matchDurationMinutes),
-    userHome: M.userHome, user: { players: own, tactics: M }, opponent: { players: opponent } });
+    userHome: M.userHome, user: { players: own, tactics: M }, opponent: { players: opponent, coachStyle: userOpponent()?.[2] ?? 'balanced' } });
+  for (const player of M.simulation.teams.find(team => team.id === 'user').players) M.positionSuitability[player.id] = player.positionSuitability ?? 1;
   for (const player of own) commandSimulationInstruction(M.simulation, { teamId: 'user', playerId: player.id, key: orderKey(player) });
   M.simulationPlayback = createSimulationPlayback(M.simulation);
 }
@@ -37,10 +38,13 @@ function oppositeLineupPosition(id) {
   return [point[0], 100 - point[1]];
 }
 
-export function prepareExperimentalSubstitute(player, teamId) {
+export function prepareExperimentalSubstitute(player, teamId, role) {
   M.simulationNames[player.id] = player.name;
   M.simulationTeams[player.id] = teamId;
-  return careerSimulationPlayer(player);
+  const prepared = careerSimulationPlayer(player);
+  const instruction = teamId === 'user' ? orderKey(player, role) : M.oppOrders?.[player.id];
+  if (instruction && instruction !== 'balanced') prepared.instruction = instruction;
+  return prepared;
 }
 
 export function experimentalSourcePlayer(id) {

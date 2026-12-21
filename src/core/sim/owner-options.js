@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationPassChanceValue } from './shot-pass-value.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { instructedPassPreference } from './individual-tactics.js';
@@ -21,9 +22,9 @@ export function evaluateSimulationOwnerOptions(simulation, owner) {
   retainSimulationOwnerOutlet(simulation, pass);
   const dribble = evaluateSimulationDribble(simulation, owner);
   dribble.score += weights.styleCarry[team.tactics.passingStyle ?? MATCH_SIM_DATA.passing.defaultStyle] - pressure * weights.dribblePressureCost;
-  const skill = (owner.attributes.strength + owner.attributes.composure) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(owner, 'strength') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const shield = { score: weights.shieldBase + pressure * weights.shieldPressureWeight + skill * weights.shieldSkillWeight - shieldingWaitCost(simulation) + (MATCH_SIM_DATA.instructions[owner.instruction]?.shieldBonus ?? 0) };
-  const perception = (owner.attributes.vision + owner.attributes.composure) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const perception = (effectiveCareerSkill(owner, 'vision') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const shot = evaluateSimulationShot(simulation, owner);
   shot.score *= MATCH_SIM_DATA.instructions[owner.instruction]?.shotScoreScale ?? 1;
   const passScore = (pass ? pass.decisionScore - (1 - perception) * weights.perceptionErrorCost : -Infinity) + simulationPassChanceValue(simulation, pass, shot) + instructedPassPreference(owner, pass);

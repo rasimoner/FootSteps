@@ -153,6 +153,8 @@ function acceptKickoffInput(restart, control) {
 function stageKickoff(simulation, control) {
   const { takerId: taker, input } = simulation.match.restart;
   if (control?.derby && control.playerId === taker && !input) {
+    // A ready restart must stay settled while waiting for the player's input.
+    if (usesNaturalMatchClock(simulation)) relocateTeamsToKickoff(simulation);
     control.waiting = 'kickoff';
     return;
   }

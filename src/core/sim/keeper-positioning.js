@@ -1,3 +1,4 @@
+import { effectiveCareerSkill, effectiveCareerKeeperSkill } from './career-attributes.js';
 import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance } from './geometry.js';
@@ -44,7 +45,7 @@ export function keeperRushDepth(simulation, team) {
   const covering = team.players.some(player => player.slot !== 'GK' && !player.sentOff && player.position.x * team.direction < ball.position.x * team.direction && Math.abs(player.position.y - ball.position.y) < MATCH_SIM_DATA.ball.controlRadius * 2);
   if (covering) return null;
   const keeper = team.players.find(player => player.slot === 'GK');
-  const skill = (keeper.attributes.gk.oneOnOne + keeper.attributes.positioning) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerKeeperSkill(keeper, 'oneOnOne') + effectiveCareerSkill(keeper, 'positioning')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   return Math.min(settings.rushDepth, Math.max(settings.minimumDepth, distance - settings.rushBallOffset)) * (1 - settings.rushSkillWeight + skill * settings.rushSkillWeight);
 }
 

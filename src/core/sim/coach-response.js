@@ -1,3 +1,4 @@
+import { adjustCareerMorale } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 
 const settings = MATCH_SIM_DATA.coachResponse;
@@ -7,6 +8,7 @@ export function applyCoachResponse(simulation, team, changes = []) {
   for (const { id, delta } of changes) {
     const player = team.players.find(candidate => candidate.id === id && !candidate.sentOff);
     if (!player || !Number.isFinite(delta) || !delta) continue;
+    if (adjustCareerMorale(player, delta)) applied = true;
     const ticks = Math.min(settings.maximumReactionTicks, Math.round(Math.abs(delta) / settings.pointsPerTick));
     if (!ticks) continue;
     player.coachResponse = { reactionAdjustment: -Math.sign(delta) * ticks, untilMatchSecond: simulation.matchTime + settings.durationMatchSeconds };

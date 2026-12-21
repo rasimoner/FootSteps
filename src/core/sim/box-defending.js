@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointSquaredDistance } from './geometry.js';
 
@@ -42,7 +43,7 @@ function markBoxReceiver(context, { receiver, assignRole, goalX }) {
   const defender = nearestAvailable(candidates.length ? candidates : context.available, receiver.position);
   if (!defender) return;
   const settings = MATCH_SIM_DATA.boxDefending;
-  const gap = settings.markDistance + (1 - defender.attributes.positioning / MATCH_SIM_DATA.attributes.maximum) * settings.markSkillDistance;
+  const gap = settings.markDistance + (1 - effectiveCareerSkill(defender, 'positioning') / MATCH_SIM_DATA.attributes.maximum) * settings.markSkillDistance;
   const target = { x: receiver.position.x - context.team.direction * gap, y: receiver.position.y };
   target.x = context.team.direction > 0 ? Math.max(goalX + settings.goalMargin, target.x) : Math.min(goalX - settings.goalMargin, target.x);
   assignRole(context, defender, { role: 'mark', target, laneTargetId: receiver.id });

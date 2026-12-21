@@ -1,4 +1,8 @@
 {
+  "specialists": {
+    "penalty": { "finishing": 0.6, "composure": 0.4 },
+    "freeKick": { "finishing": 0.5, "technique": 0.5 }
+  },
   "runup": {
     "distance": 2,
     "minimumSeconds": 0.5,
@@ -93,5 +97,56 @@
     "maximumPassDistance": 30,
     "clearanceDistance": 25,
     "clearanceError": 6
+  },
+  "goalKick": {
+    "weights": {
+      "balanced": [
+        0.46,
+        0.33,
+        0.21
+      ],
+      "shortGK": [
+        0.78,
+        0.17,
+        0.05
+      ],
+      "longGK": [
+        0.12,
+        0.23,
+        0.65
+      ]
+    },
+    "passingAdjustments": {
+      "Kısa": [
+        0.12,
+        -0.04,
+        -0.08
+      ],
+      "Direkt": [
+        -0.12,
+        -0.04,
+        0.16
+      ]
+    },
+    "minimumWeight": 0.02,
+    "ranges": {
+      "short": {
+        "line": "defence",
+        "minimum": 8,
+        "maximum": 22
+      },
+      "medium": {
+        "line": "midfield",
+        "minimum": 23,
+        "maximum": 38
+      },
+      "long": {
+        "line": "attack",
+        "minimum": 39,
+        "maximum": 65
+      }
+    },
+    "minimumForwardRatio": 0.4,
+    "touchlineMargin": 2
   }
 }

@@ -37,6 +37,11 @@ function releaseFreeKick(simulation, taker) {
 }
 
 function releaseRestartPass(simulation, { taker, receiver, restart }) {
+  if (restart.kind === 'goalKick' && restart.delivery?.receiverId) {
+    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: restart.delivery.kind === 'long',
+      restartKind: restart.kind, target: { ...restart.delivery.target } });
+    return;
+  }
   if (restart.delivery?.kind === 'cross') {
     const lead = RESTART_DATA.delivery.leadSeconds;
     releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: true, cross: true, restartKind: restart.kind,

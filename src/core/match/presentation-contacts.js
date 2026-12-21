@@ -5,16 +5,24 @@ const cameraHistory = new WeakMap();
 
 // Keep the legacy alternate final-third close-up gate without writing to the simulation log.
 export function capturePresentationContacts(simulation) {
-  const history = updateCameraHistory(simulation);
-  const start = Math.max(0, simulation.events.length - SIM_VIEW_DATA.contacts.maximum);
+  const start = recentPresentationStart(simulation.events);
+  const history = updateCameraHistory(simulation, start);
   const retained = [...history.retained].filter(id => id < start).map(id => copyPresentationContact(simulation.events[id], { id }));
-  const recent = simulation.events.slice(start).map((event, offset) => copyPresentationContact(event, {
+  const recent = simulation.events.slice(start).flatMap((event, offset) => event.type === 'offBallRun' ? [] : copyPresentationContact(event, {
     id: start + offset, closeUp: history.closeUps.has(start + offset),
   }));
   return [...retained, ...recent].filter(event => simulation.time - event.time <= contactHistorySeconds(event));
 }
 
-function updateCameraHistory(simulation) {
+function recentPresentationStart(events) {
+  let start = events.length, count = 0;
+  while (start > 0 && count < SIM_VIEW_DATA.contacts.maximum) {
+    if (events[--start].type !== 'offBallRun') count++;
+  }
+  return start;
+}
+
+function updateCameraHistory(simulation, start) {
   if (!cameraHistory.has(simulation)) cameraHistory.set(simulation, { cursor: 0, challenges: 0, closeUps: new Set(), retained: new Set() });
   const history = cameraHistory.get(simulation);
   while (history.cursor < simulation.events.length) {
@@ -26,7 +34,7 @@ function updateCameraHistory(simulation) {
     if (earnsSkillCloseUp(event)) history.closeUps.add(history.cursor);
     history.cursor++;
   }
-  trimPresentationHistory(simulation, history);
+  trimPresentationHistory(simulation, history, start);
   return history;
 }
 
@@ -34,8 +42,8 @@ function retainImportantContact(history, event) {
   if (['goal', 'keeperClaim', 'bicyclePreparation'].includes(event.type) || event.kind === 'bicycle') history.retained.add(history.cursor);
 }
 
-function trimPresentationHistory(simulation, history) {
-  for (const id of history.closeUps) if (id < simulation.events.length - SIM_VIEW_DATA.contacts.maximum) history.closeUps.delete(id);
+function trimPresentationHistory(simulation, history, start) {
+  for (const id of history.closeUps) if (id < start) history.closeUps.delete(id);
   for (const id of history.retained) {
     const event = simulation.events[id];
     if (simulation.time - event.time > contactHistorySeconds(event)) history.retained.delete(id);

@@ -14,7 +14,7 @@ function projectPlayer(match, player, source) {
   const role = CAREER_SIM_DATA.slotRoles[player.slot][0];
   match.matchRoles[player.id] = role;
   if (player.slot !== 'GK') match.matchPositions[player.id] = relativeFormationPosition(player, match.simulation.teams.find(team => team.id === player.teamId).formation);
-  if (source) match.positionSuitability[player.id] = positionPenalty(source, role);
+  if (source) match.positionSuitability[player.id] = player.positionSuitability ?? positionPenalty(source, role);
 }
 
 export function projectCareerFormation(match, squad) {

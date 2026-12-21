@@ -160,7 +160,9 @@ try {
     assert.equal(await menu.locator('[data-pause-home] > span:last-child').innerText(),'Ormanşehir');
     assert.equal(await menu.locator('[data-pause-away] > span:last-child').innerText(),'Anadolu Hisarı');
     assert.equal(await menu.locator('.sim-pause-status time').innerText(),await scene.locator('[data-scene-clock]').innerText());
-    assert.equal(await menu.locator('[data-pause-stat]').count(),13);
+    assert.equal(await menu.locator('[data-pause-stat]').count(),18);
+    assert.match(await menu.innerText(), /Korner/);
+    assert.match(await menu.innerText(), /Topsuz koşu/);
     assert.equal(await menu.locator('[data-pause-resume]').evaluate(node=>node.matches(':focus-visible')),false);
     assert.equal(await menu.locator('[data-pause-replay]').getAttribute('data-size'),'sm');
     await menu.locator('[data-pause-settings]').tap();

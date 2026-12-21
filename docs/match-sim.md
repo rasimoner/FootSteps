@@ -183,7 +183,7 @@ Pas isabeti kontrolle tamamlanan / çözülen pas; ortalama mesafe gerçek çık
 
 ### Gerçek dokunuş ve hareket sınırları
 
-Sürmede top sahibine bağlı taşınmaz. `ownerId` dokunuşta `null` olur; `ball.carry` son sürücüyü ve dokunuşu takip eder. Top aynı sürtünmeyle serbest yuvarlanır, bütün uygun oyuncular aynı süpürülmüş temas hesabına girer. Taşıma sürerken genel boş top/pas koşusu başlatılmaz: destek ve derin koşu ile basanın jokeyi ve örtenin ikinci adam hedefi korunur. Sürücü topun kontrol zarfı dışında kalırsa gerçek top noktasına yönelir; kontrolü geri almak için yine fiziksel olarak yetişmesi gerekir. Sürücünün geri kontrolü için ayrı başarı zarı yoktur; rakip önce yetişirse kontrol/ilk dokunuş normal kurallarla rakibindir. Sürücünün yön ve mesafe uygulama hatası `dribbling/technique` ile küçülür. Kontrol yarıçapı sürme sırasında genişletilmez.
+Sürmede top sahibine bağlı taşınmaz. `ownerId` dokunuşta `null` olur; `ball.carry` son sürücüyü ve dokunuşu takip eder. Top aynı sürtünmeyle serbest yuvarlanır, bütün uygun oyuncular aynı süpürülmüş temas hesabına girer. Taşıma sürerken genel boş top/pas koşusu başlatılmaz: destek ve derin koşu ile basanın jokeyi ve örtenin ikinci adam hedefi korunur. Sürücü topun kontrol zarfı dışında kalırsa gerçek top noktasına yönelir; kontrolü geri almak için yine fiziksel olarak yetişmesi gerekir. Sürücünün geri kontrolü için ayrı başarı zarı yoktur; rakip önce yetişirse kontrol/ilk dokunuş normal kurallarla rakibindir. Sürücünün yön ve mesafe uygulama hatası `dribbling/technique` ile küçülür. Kontrol yarıçapı sürme sırasında genişletilmez. Doğal kariyer maçında, ilk iki metrede top ayağın erişimine yeniden girmiş ve kalan kilit oyuncuyu topun ötesine taşıyacaksa, daha dar ayak temas alanıyla yeniden kontrol mümkündür. Rakip temas önceliği değişmez. [Yeniden üretim ve denge ölçümü](v2-starting-carry-contact.md).
 
 `u = oyuncu hızı / topsuz azami hız`, `k = (dribbling + technique)/200`, `p = 6 m içindeki baskı (0–1)`:
 
@@ -545,3 +545,56 @@ Top kontrol altındayken pas verilmeden önce hücum oyuncularının hedefi ikin
 yakın üç koridorda rakip uzaklığı ve doğal mevki sapmasıyla değerlendirilir. Pas uçuşu başladığında
 topun gerçek takip ve müdahale sistemi çalışmaya devam eder. Ofsayt kararı ve manuel giriş değişmez.
 Laboratuvarın tarihî topsuz senaryosu ve eski referans maç kayıtları bu kariyer davranışını almaz.
+
+### Rakibin taktik karakteri ve skor tepkisi
+
+Yeni V2 kariyer maçında gerçek rakip kulübün karakteri başlangıç taktiklerine
+aktarılır: önde baskı, derin savunma, kısa pas, direkt pas, cesur hücum veya
+yüksek tempo. Rakip gerideyken 55. dakikada baskıyı, 70. dakikada riski artırır;
+öndeyken 70. dakikada riski, 72. dakikada baskıyı azaltır. Skor eşitlenince
+başlangıç karakterine döner. Kullanıcının taktiği değişmez. Karar yalnızca
+değişen ayar için ortak motor komutuyla uygulanır; iki kontrol modu ve iki
+görünüm aynı simülasyonu okur. V1 dosyaları değişmez.
+
+### Doğal mevki ve fiziksel rol
+
+V2 kariyer oyuncusu doğal mevki bilgisini ve etkilenebilir temel becerilerini
+saklar. Oluşturulurken, maç içi diziliş değişiminde ve yedek girerken, V1'in
+`positionPenalty` ve `balance.json` ağırlıkları gerçek motor rolüne uygulanır.
+Hız, ivme, güç, dayanıklılık ve mevcut kondisyon değişmez; rol tekrar doğal
+mevkiye geldiğinde beceri kaybı birikmez. Kaleci olmayan birinin zorunlu
+kaleci rolünde normal kaleci varsayılanı yerine V1'deki 0,30 katsayısı uygulanır.
+Kariyer oyuncu kaydı değiştirilmez. V1 kaynakları ve laboratuvar senaryoları korunur.
+
+### Kariyer oyuncusunun yaş ve maç durumu
+
+V2 kariyer oyuncusunun yaşa bağlı fiziksel farkı sınırlıdır. V1'in yaş
+katsayıları hız/ivme, genç oyuncunun gücü, yaşlı kalecinin becerisi ve
+kondisyon tüketimine uyarlanır. V2'nin mevcut kondisyon-hareket ilişkisi
+korunur; tekrar bir fizik cezası verilmez. Teknik ve zihinsel icra
+becerilerinde V1 kondisyon hassasiyetinin yarısı, oyuncunun moral, özgüven, motivasyon
+ve baskısından türeyen en fazla ±%3,5 hazır olma etkisiyle birleşir.
+Ham kariyer ve motor becerileri değişmez; pas, şut, ilk kontrol, savunma ve
+kaleci kararında ortak etkin beceri okunur. Topsuz koşunun zamanlaması
+pozisyon alma (%75) ve topsuz oyun (%25) ile değerlendirilir. Özel hareket
+yetenek eşikleri, kontrol düzeni, animasyonlar ve top fiziği korunur.
+Hoca konuşmasının geçici tepki etkisi korunur; maç içi moral de sınırlı
+olarak güncellenir. Yeni kariyer maçı dışındaki mevcut senaryolar değişmez.
+
+### Kariyer kale vuruşu çeşitliliği (V1 eşitliği)
+
+Doğal saatli kariyerin otomatik kale vuruşlarında, kalecinin kısa/uzun kullanma talimatı ve takımın pas tarzı kısa, orta veya uzun kullanımın ağırlığını belirler. Seçim hazırlıkta bir kez çekilir ve mevcut `ball.restart.delivery` planında saklanır. Savunma (8–22 m), orta saha (23–38 m) ve hücum hattı (39–65 m) uygun hedefleri mevcut hareket sistemiyle alır; kısa ve orta yerden, uzun havadan çıkar. Pas hatası, rakip müdahalesi ve ilk kontrol ortak V2 fizik zincirinde kalır. Oyuncu modundaki kendi vuruşu otomatik planla zorlanmaz. Kalecinin açık oyunda elinden dağıtımı ve laboratuvar/işlevsel V1 referansları değişmez. Ayrıntı ve ölçümler: [v2-goal-kick-variety.md](v2-goal-kick-variety.md).
+
+### Yedek oyuncunun bireysel talimatı
+
+Kariyer oyuncu değişikliği isteği, mevcut `orderKey` dönüşümüyle yedeğin kendi etiketini gireceği rol için çözer. Motorun bekleyen oyuncu verisinde isteğe bağlı `instruction` taşınır; ilk futbol duruşunda yeni oyuncu oluşturulurken mevcut bireysel taktik anahtarına atanır. Çıkan oyuncunun talimatı kopyalanmaz. Talimatsız eski/normal komutun biçimi ve davranışı aynı kalır. Oyuncu ve Menajer aynı talimat mekanizmasını kullanır, manuel kontrol önceliği değişmez.
+
+### Canlı yardımcı antrenör
+
+V2 kariyer yansıtması, mevcut görünür kareyi ve yalnız tüketilmiş motor olaylarını beş maç dakikası aralığında değerlendirir. Uyarı koşulları `match-sim-career.json` içinde toplanır. Bek arkasındaki rakip için gerçek bek/hat geometrisi ve örtme kontrolü kullanılır; orta saha üstünlüğünde kaleciler, ihraç ve yerdeki oyuncular sayılmaz. Başarısız müdahale/gerçek top kazanma olayları, kondisyon, rakibin ortaları ve görünür istatistikler değerlendirilir. Notlar sadece kariyer durumundaki mevcut yardımcı antrenör alanlarına yazılır; motor adımı, RNG, taktik ve oyuncu kontrolü değişmez.
+
+### Gerçekte oluşan maç istatistikleri ve anlatım
+
+Doğal saatli V2 kariyerinde korner hakkı gerçek `restartPosition/corner` kararından (vuruşla ikinci kez sayılmaz), orta ve ofsayt kendi motor olaylarından türetilir. Topsuz koşu, takımın topu kontrol ettiği ya da arkadaşının pası uçuşta olduğu sırada uygun hücum rolündeki oyuncunun gerçek ileri hareketinde en az 5 m net ilerlemedir. Kesintisiz koşu bir kez sayılır; top sürüşü, duran top ve geri koşu sayılmaz. Yeni `offBallRun` gözlem olayı fizik veya karar üretmez ve 3D temas geçmişi bütçesinden yer kaplamaz.
+
+Kilit pas gerçek başarılı pasın alıcısının yarattığı şuta verilen son pas bağlantısıdır; gol olması gerekmez, asist aynı kilit pası tekrar saydırmaz. İlerletici pas ayrı istatistiktir: gerçek tamamlanmış alıcı konumu hücum yönünde en az 21 m ilerlemiş olmalıdır. Bekleyen/başarısız pas sayılmaz. Maç istatistikleri, duraklatma menüsü ve maç özeti aynı görünür motor olaylarını kullanır. Yeni anlatım pas, orta, ofsayt, kurtarış, müdahale ve koşuyu gerçek eyleme göre çeşitlendirir; ifade seçimi RNG tüketmez. Tarihî referans motor kayıtlarının eski anlatım ve sonuçları korunur.

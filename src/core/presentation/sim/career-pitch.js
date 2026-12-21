@@ -28,6 +28,7 @@ function experimentalPlayerDot(player) {
 export function paintExperimentalPitch() {
   if (M.fieldView === '3d') presentation.simulation3d?.paint(sampleSimulationScene(M.simulationPlayback, { immediate: M.pause || M.finished }));
   paintExperimentalClock();
+  paintExperimentalAssistantNote();
   const root = document.querySelector('[data-sim-pitch]');
   if (!root) return;
   const bounds = { width: root.clientWidth, height: root.clientHeight };
@@ -46,7 +47,6 @@ export function paintExperimentalPitch() {
   const ball = root.querySelector('[data-sim-ball]');
   placeExperimentalElement(ball, [M.ballX, M.ballY], bounds);
   paintExperimentalCaption(root);
-  paintExperimentalClock();
 }
 
 function paintExperimentalTransition(root) {
@@ -86,3 +86,10 @@ function placeExperimentalElement(element, position, bounds) {
 }
 
 function paintExperimentalText(element, text) { if (element && element.textContent !== text) element.textContent = text; }
+
+function paintExperimentalAssistantNote() {
+  const note = document.querySelector('[data-live-assistant]');
+  if (!note) return;
+  note.hidden = !M.assistantNote || M.finished;
+  paintExperimentalText(note.querySelector('[data-live-assistant-text]'), M.assistantNote ?? '');
+}

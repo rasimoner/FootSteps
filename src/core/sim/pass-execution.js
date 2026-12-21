@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationDeliveryFlight, recordSimulationCross } from './cross-delivery.js';
 import { pointDistance } from './geometry.js';
@@ -8,6 +9,7 @@ import { captureSimulationOffside } from './offside.js';
 import { simulationNoLookPass } from './no-look-pass.js';
 import { simulationPassTechniqueCue } from './pass-technique.js';
 import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 const { cos, sin } = Math;
 
@@ -27,6 +29,7 @@ export function releaseSimulationPass(simulation, owner, option) {
     ...(simulationPassTechniqueCue(simulation, owner) ?? simulationNoLookPass(simulation, owner, option)),
     ...(option.contactTime != null ? { time: option.contactTime, style: option.style, height: ball.height } : {}),
     ...(option.restartKind ? { restartKind: option.restartKind, temporaryRestart: false } : {}),
+    ...(usesCareerGameplayRules(simulation) ? { direction: simulation.teams.find(team => team.id === owner.teamId).direction } : {}),
     toPos: { ...option.target }, teamId: owner.teamId, lofted: option.lofted, leadDistance: pointDistance(option.target, simulationRuntime(simulation).byId.get(option.toId).position), distance: pointDistance(fromPos, option.target) });
   ball.backpassTeamId = owner.teamId;
   ball.shot = null;
@@ -42,7 +45,7 @@ export function releaseSimulationPass(simulation, owner, option) {
 
 function applyPassError(simulation, owner, { flight, speedLimit }) {
   const settings = MATCH_SIM_DATA.passing;
-  const error = (1 - owner.attributes.passing / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor);
+  const error = (1 - effectiveCareerSkill(owner, 'passing') / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor);
   const angle = (drawSimulationRandom(simulation) * 2 - 1) * settings.angleError * error;
   const speed = 1 + (drawSimulationRandom(simulation) * 2 - 1) * settings.speedError * error;
   const { x, y } = flight.velocity;

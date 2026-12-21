@@ -1,0 +1,1376 @@
+{
+  "baseline": "f28a6a8",
+  "durationMinutes": 7,
+  "calibration": {
+    "baseline": [
+      {
+        "salt": 73,
+        "fixture": 0,
+        "seed": 8873,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 70
+      },
+      {
+        "salt": 73,
+        "fixture": 1,
+        "seed": 8970,
+        "goals": 3,
+        "shots": 14,
+        "penalties": 2,
+        "freeKicks": 0,
+        "passes": 62
+      },
+      {
+        "salt": 73,
+        "fixture": 3,
+        "seed": 9164,
+        "goals": 1,
+        "shots": 14,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 57
+      },
+      {
+        "salt": 73,
+        "fixture": 5,
+        "seed": 9358,
+        "goals": 2,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 68
+      },
+      {
+        "salt": 73,
+        "fixture": 8,
+        "seed": 9649,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 73,
+        "fixture": 11,
+        "seed": 9940,
+        "goals": 2,
+        "shots": 13,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 60
+      },
+      {
+        "salt": 73,
+        "fixture": 15,
+        "seed": 10328,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 73,
+        "fixture": 17,
+        "seed": 10522,
+        "goals": 2,
+        "shots": 11,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 60
+      },
+      {
+        "salt": 73,
+        "fixture": 23,
+        "seed": 11104,
+        "goals": 0,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 53
+      },
+      {
+        "salt": 73,
+        "fixture": 27,
+        "seed": 11492,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 2,
+        "freeKicks": 0,
+        "passes": 61
+      },
+      {
+        "salt": 73,
+        "fixture": 30,
+        "seed": 11783,
+        "goals": 2,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 65
+      },
+      {
+        "salt": 73,
+        "fixture": 33,
+        "seed": 12074,
+        "goals": 1,
+        "shots": 21,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 181,
+        "fixture": 0,
+        "seed": 8981,
+        "goals": 1,
+        "shots": 12,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 58
+      },
+      {
+        "salt": 181,
+        "fixture": 1,
+        "seed": 9078,
+        "goals": 2,
+        "shots": 7,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 63
+      },
+      {
+        "salt": 181,
+        "fixture": 3,
+        "seed": 9272,
+        "goals": 1,
+        "shots": 16,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 57
+      },
+      {
+        "salt": 181,
+        "fixture": 5,
+        "seed": 9466,
+        "goals": 1,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 181,
+        "fixture": 8,
+        "seed": 9757,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 68
+      },
+      {
+        "salt": 181,
+        "fixture": 11,
+        "seed": 10048,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 58
+      },
+      {
+        "salt": 181,
+        "fixture": 15,
+        "seed": 10436,
+        "goals": 3,
+        "shots": 15,
+        "penalties": 3,
+        "freeKicks": 1,
+        "passes": 56
+      },
+      {
+        "salt": 181,
+        "fixture": 17,
+        "seed": 10630,
+        "goals": 2,
+        "shots": 8,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 68
+      },
+      {
+        "salt": 181,
+        "fixture": 23,
+        "seed": 11212,
+        "goals": 0,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 181,
+        "fixture": 27,
+        "seed": 11600,
+        "goals": 1,
+        "shots": 11,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 59
+      },
+      {
+        "salt": 181,
+        "fixture": 30,
+        "seed": 11891,
+        "goals": 0,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 59
+      },
+      {
+        "salt": 181,
+        "fixture": 33,
+        "seed": 12182,
+        "goals": 0,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      }
+    ],
+    "candidate": [
+      {
+        "salt": 73,
+        "fixture": 0,
+        "seed": 8873,
+        "goals": 3,
+        "shots": 12,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 68
+      },
+      {
+        "salt": 73,
+        "fixture": 1,
+        "seed": 8970,
+        "goals": 1,
+        "shots": 8,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 62
+      },
+      {
+        "salt": 73,
+        "fixture": 3,
+        "seed": 9164,
+        "goals": 1,
+        "shots": 14,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 57
+      },
+      {
+        "salt": 73,
+        "fixture": 5,
+        "seed": 9358,
+        "goals": 2,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 68
+      },
+      {
+        "salt": 73,
+        "fixture": 8,
+        "seed": 9649,
+        "goals": 1,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 73,
+        "fixture": 11,
+        "seed": 9940,
+        "goals": 3,
+        "shots": 15,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 58
+      },
+      {
+        "salt": 73,
+        "fixture": 15,
+        "seed": 10328,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 73,
+        "fixture": 17,
+        "seed": 10522,
+        "goals": 3,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 58
+      },
+      {
+        "salt": 73,
+        "fixture": 23,
+        "seed": 11104,
+        "goals": 0,
+        "shots": 12,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 52
+      },
+      {
+        "salt": 73,
+        "fixture": 27,
+        "seed": 11492,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 2,
+        "freeKicks": 0,
+        "passes": 61
+      },
+      {
+        "salt": 73,
+        "fixture": 30,
+        "seed": 11783,
+        "goals": 3,
+        "shots": 20,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 59
+      },
+      {
+        "salt": 73,
+        "fixture": 33,
+        "seed": 12074,
+        "goals": 1,
+        "shots": 21,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 181,
+        "fixture": 0,
+        "seed": 8981,
+        "goals": 4,
+        "shots": 12,
+        "penalties": 3,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 181,
+        "fixture": 1,
+        "seed": 9078,
+        "goals": 3,
+        "shots": 17,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 57
+      },
+      {
+        "salt": 181,
+        "fixture": 3,
+        "seed": 9272,
+        "goals": 1,
+        "shots": 16,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 57
+      },
+      {
+        "salt": 181,
+        "fixture": 5,
+        "seed": 9466,
+        "goals": 1,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 181,
+        "fixture": 8,
+        "seed": 9757,
+        "goals": 1,
+        "shots": 5,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 67
+      },
+      {
+        "salt": 181,
+        "fixture": 11,
+        "seed": 10048,
+        "goals": 0,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 181,
+        "fixture": 15,
+        "seed": 10436,
+        "goals": 1,
+        "shots": 5,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 181,
+        "fixture": 17,
+        "seed": 10630,
+        "goals": 2,
+        "shots": 5,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 70
+      },
+      {
+        "salt": 181,
+        "fixture": 23,
+        "seed": 11212,
+        "goals": 0,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 2,
+        "passes": 66
+      },
+      {
+        "salt": 181,
+        "fixture": 27,
+        "seed": 11600,
+        "goals": 0,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 181,
+        "fixture": 30,
+        "seed": 11891,
+        "goals": 1,
+        "shots": 13,
+        "penalties": 2,
+        "freeKicks": 2,
+        "passes": 61
+      },
+      {
+        "salt": 181,
+        "fixture": 33,
+        "seed": 12182,
+        "goals": 0,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      }
+    ]
+  },
+  "independent": {
+    "baseline": [
+      {
+        "salt": 307,
+        "fixture": 0,
+        "seed": 9107,
+        "goals": 2,
+        "shots": 6,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 74
+      },
+      {
+        "salt": 307,
+        "fixture": 1,
+        "seed": 9204,
+        "goals": 0,
+        "shots": 12,
+        "penalties": 0,
+        "freeKicks": 4,
+        "passes": 62
+      },
+      {
+        "salt": 307,
+        "fixture": 2,
+        "seed": 9301,
+        "goals": 4,
+        "shots": 15,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 63
+      },
+      {
+        "salt": 307,
+        "fixture": 3,
+        "seed": 9398,
+        "goals": 1,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 63
+      },
+      {
+        "salt": 307,
+        "fixture": 5,
+        "seed": 9592,
+        "goals": 0,
+        "shots": 13,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 54
+      },
+      {
+        "salt": 307,
+        "fixture": 6,
+        "seed": 9689,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 0,
+        "freeKicks": 2,
+        "passes": 66
+      },
+      {
+        "salt": 307,
+        "fixture": 8,
+        "seed": 9883,
+        "goals": 3,
+        "shots": 16,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 56
+      },
+      {
+        "salt": 307,
+        "fixture": 9,
+        "seed": 9980,
+        "goals": 3,
+        "shots": 11,
+        "penalties": 3,
+        "freeKicks": 1,
+        "passes": 58
+      },
+      {
+        "salt": 307,
+        "fixture": 11,
+        "seed": 10174,
+        "goals": 1,
+        "shots": 12,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 307,
+        "fixture": 12,
+        "seed": 10271,
+        "goals": 1,
+        "shots": 6,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 62
+      },
+      {
+        "salt": 307,
+        "fixture": 14,
+        "seed": 10465,
+        "goals": 4,
+        "shots": 19,
+        "penalties": 3,
+        "freeKicks": 0,
+        "passes": 62
+      },
+      {
+        "salt": 307,
+        "fixture": 15,
+        "seed": 10562,
+        "goals": 2,
+        "shots": 6,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 66
+      },
+      {
+        "salt": 307,
+        "fixture": 17,
+        "seed": 10756,
+        "goals": 1,
+        "shots": 12,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 307,
+        "fixture": 19,
+        "seed": 10950,
+        "goals": 1,
+        "shots": 4,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 307,
+        "fixture": 21,
+        "seed": 11144,
+        "goals": 5,
+        "shots": 17,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 58
+      },
+      {
+        "salt": 307,
+        "fixture": 23,
+        "seed": 11338,
+        "goals": 2,
+        "shots": 14,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 61
+      },
+      {
+        "salt": 307,
+        "fixture": 25,
+        "seed": 11532,
+        "goals": 2,
+        "shots": 9,
+        "penalties": 2,
+        "freeKicks": 0,
+        "passes": 69
+      },
+      {
+        "salt": 307,
+        "fixture": 27,
+        "seed": 11726,
+        "goals": 3,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 75
+      },
+      {
+        "salt": 307,
+        "fixture": 28,
+        "seed": 11823,
+        "goals": 3,
+        "shots": 13,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 66
+      },
+      {
+        "salt": 307,
+        "fixture": 30,
+        "seed": 12017,
+        "goals": 0,
+        "shots": 14,
+        "penalties": 1,
+        "freeKicks": 3,
+        "passes": 59
+      },
+      {
+        "salt": 307,
+        "fixture": 31,
+        "seed": 12114,
+        "goals": 3,
+        "shots": 12,
+        "penalties": 5,
+        "freeKicks": 1,
+        "passes": 53
+      },
+      {
+        "salt": 307,
+        "fixture": 33,
+        "seed": 12308,
+        "goals": 0,
+        "shots": 6,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 911,
+        "fixture": 0,
+        "seed": 9711,
+        "goals": 2,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 56
+      },
+      {
+        "salt": 911,
+        "fixture": 1,
+        "seed": 9808,
+        "goals": 2,
+        "shots": 8,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 67
+      },
+      {
+        "salt": 911,
+        "fixture": 2,
+        "seed": 9905,
+        "goals": 3,
+        "shots": 13,
+        "penalties": 3,
+        "freeKicks": 1,
+        "passes": 60
+      },
+      {
+        "salt": 911,
+        "fixture": 3,
+        "seed": 10002,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 61
+      },
+      {
+        "salt": 911,
+        "fixture": 5,
+        "seed": 10196,
+        "goals": 3,
+        "shots": 12,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 67
+      },
+      {
+        "salt": 911,
+        "fixture": 6,
+        "seed": 10293,
+        "goals": 1,
+        "shots": 5,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 66
+      },
+      {
+        "salt": 911,
+        "fixture": 8,
+        "seed": 10487,
+        "goals": 1,
+        "shots": 10,
+        "penalties": 3,
+        "freeKicks": 0,
+        "passes": 59
+      },
+      {
+        "salt": 911,
+        "fixture": 9,
+        "seed": 10584,
+        "goals": 0,
+        "shots": 6,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 67
+      },
+      {
+        "salt": 911,
+        "fixture": 11,
+        "seed": 10778,
+        "goals": 0,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 911,
+        "fixture": 12,
+        "seed": 10875,
+        "goals": 1,
+        "shots": 4,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 71
+      },
+      {
+        "salt": 911,
+        "fixture": 14,
+        "seed": 11069,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 911,
+        "fixture": 15,
+        "seed": 11166,
+        "goals": 0,
+        "shots": 17,
+        "penalties": 0,
+        "freeKicks": 3,
+        "passes": 57
+      },
+      {
+        "salt": 911,
+        "fixture": 17,
+        "seed": 11360,
+        "goals": 2,
+        "shots": 11,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 911,
+        "fixture": 19,
+        "seed": 11554,
+        "goals": 0,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 63
+      },
+      {
+        "salt": 911,
+        "fixture": 21,
+        "seed": 11748,
+        "goals": 4,
+        "shots": 12,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 62
+      },
+      {
+        "salt": 911,
+        "fixture": 23,
+        "seed": 11942,
+        "goals": 2,
+        "shots": 17,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 911,
+        "fixture": 25,
+        "seed": 12136,
+        "goals": 1,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 61
+      },
+      {
+        "salt": 911,
+        "fixture": 27,
+        "seed": 12330,
+        "goals": 1,
+        "shots": 13,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 66
+      },
+      {
+        "salt": 911,
+        "fixture": 28,
+        "seed": 12427,
+        "goals": 2,
+        "shots": 8,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 63
+      },
+      {
+        "salt": 911,
+        "fixture": 30,
+        "seed": 12621,
+        "goals": 1,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 3,
+        "passes": 62
+      },
+      {
+        "salt": 911,
+        "fixture": 31,
+        "seed": 12718,
+        "goals": 1,
+        "shots": 12,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 62
+      },
+      {
+        "salt": 911,
+        "fixture": 33,
+        "seed": 12912,
+        "goals": 1,
+        "shots": 5,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 71
+      }
+    ],
+    "candidate": [
+      {
+        "salt": 307,
+        "fixture": 0,
+        "seed": 9107,
+        "goals": 2,
+        "shots": 6,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 74
+      },
+      {
+        "salt": 307,
+        "fixture": 1,
+        "seed": 9204,
+        "goals": 0,
+        "shots": 9,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 67
+      },
+      {
+        "salt": 307,
+        "fixture": 2,
+        "seed": 9301,
+        "goals": 3,
+        "shots": 20,
+        "penalties": 3,
+        "freeKicks": 2,
+        "passes": 63
+      },
+      {
+        "salt": 307,
+        "fixture": 3,
+        "seed": 9398,
+        "goals": 2,
+        "shots": 15,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 57
+      },
+      {
+        "salt": 307,
+        "fixture": 5,
+        "seed": 9592,
+        "goals": 0,
+        "shots": 13,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 54
+      },
+      {
+        "salt": 307,
+        "fixture": 6,
+        "seed": 9689,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 58
+      },
+      {
+        "salt": 307,
+        "fixture": 8,
+        "seed": 9883,
+        "goals": 3,
+        "shots": 17,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 58
+      },
+      {
+        "salt": 307,
+        "fixture": 9,
+        "seed": 9980,
+        "goals": 3,
+        "shots": 10,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 68
+      },
+      {
+        "salt": 307,
+        "fixture": 11,
+        "seed": 10174,
+        "goals": 1,
+        "shots": 12,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 307,
+        "fixture": 12,
+        "seed": 10271,
+        "goals": 0,
+        "shots": 6,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 60
+      },
+      {
+        "salt": 307,
+        "fixture": 14,
+        "seed": 10465,
+        "goals": 4,
+        "shots": 11,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 307,
+        "fixture": 15,
+        "seed": 10562,
+        "goals": 4,
+        "shots": 17,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 58
+      },
+      {
+        "salt": 307,
+        "fixture": 17,
+        "seed": 10756,
+        "goals": 1,
+        "shots": 10,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 63
+      },
+      {
+        "salt": 307,
+        "fixture": 19,
+        "seed": 10950,
+        "goals": 1,
+        "shots": 3,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 307,
+        "fixture": 21,
+        "seed": 11144,
+        "goals": 4,
+        "shots": 16,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 60
+      },
+      {
+        "salt": 307,
+        "fixture": 23,
+        "seed": 11338,
+        "goals": 2,
+        "shots": 12,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 307,
+        "fixture": 25,
+        "seed": 11532,
+        "goals": 4,
+        "shots": 9,
+        "penalties": 4,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 307,
+        "fixture": 27,
+        "seed": 11726,
+        "goals": 2,
+        "shots": 7,
+        "penalties": 2,
+        "freeKicks": 0,
+        "passes": 67
+      },
+      {
+        "salt": 307,
+        "fixture": 28,
+        "seed": 11823,
+        "goals": 3,
+        "shots": 13,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 66
+      },
+      {
+        "salt": 307,
+        "fixture": 30,
+        "seed": 12017,
+        "goals": 2,
+        "shots": 14,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 59
+      },
+      {
+        "salt": 307,
+        "fixture": 31,
+        "seed": 12114,
+        "goals": 3,
+        "shots": 11,
+        "penalties": 5,
+        "freeKicks": 0,
+        "passes": 59
+      },
+      {
+        "salt": 307,
+        "fixture": 33,
+        "seed": 12308,
+        "goals": 2,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 911,
+        "fixture": 0,
+        "seed": 9711,
+        "goals": 2,
+        "shots": 7,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 56
+      },
+      {
+        "salt": 911,
+        "fixture": 1,
+        "seed": 9808,
+        "goals": 3,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 911,
+        "fixture": 2,
+        "seed": 9905,
+        "goals": 2,
+        "shots": 17,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 53
+      },
+      {
+        "salt": 911,
+        "fixture": 3,
+        "seed": 10002,
+        "goals": 1,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 61
+      },
+      {
+        "salt": 911,
+        "fixture": 5,
+        "seed": 10196,
+        "goals": 2,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 70
+      },
+      {
+        "salt": 911,
+        "fixture": 6,
+        "seed": 10293,
+        "goals": 1,
+        "shots": 6,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 61
+      },
+      {
+        "salt": 911,
+        "fixture": 8,
+        "seed": 10487,
+        "goals": 2,
+        "shots": 10,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 54
+      },
+      {
+        "salt": 911,
+        "fixture": 9,
+        "seed": 10584,
+        "goals": 0,
+        "shots": 6,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 67
+      },
+      {
+        "salt": 911,
+        "fixture": 11,
+        "seed": 10778,
+        "goals": 0,
+        "shots": 8,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 64
+      },
+      {
+        "salt": 911,
+        "fixture": 12,
+        "seed": 10875,
+        "goals": 1,
+        "shots": 4,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 71
+      },
+      {
+        "salt": 911,
+        "fixture": 14,
+        "seed": 11069,
+        "goals": 1,
+        "shots": 6,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 74
+      },
+      {
+        "salt": 911,
+        "fixture": 15,
+        "seed": 11166,
+        "goals": 0,
+        "shots": 16,
+        "penalties": 0,
+        "freeKicks": 3,
+        "passes": 56
+      },
+      {
+        "salt": 911,
+        "fixture": 17,
+        "seed": 11360,
+        "goals": 2,
+        "shots": 11,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 65
+      },
+      {
+        "salt": 911,
+        "fixture": 19,
+        "seed": 11554,
+        "goals": 0,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 63
+      },
+      {
+        "salt": 911,
+        "fixture": 21,
+        "seed": 11748,
+        "goals": 3,
+        "shots": 11,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 58
+      },
+      {
+        "salt": 911,
+        "fixture": 23,
+        "seed": 11942,
+        "goals": 2,
+        "shots": 17,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 64
+      },
+      {
+        "salt": 911,
+        "fixture": 25,
+        "seed": 12136,
+        "goals": 1,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 0,
+        "passes": 61
+      },
+      {
+        "salt": 911,
+        "fixture": 27,
+        "seed": 12330,
+        "goals": 1,
+        "shots": 6,
+        "penalties": 1,
+        "freeKicks": 1,
+        "passes": 61
+      },
+      {
+        "salt": 911,
+        "fixture": 28,
+        "seed": 12427,
+        "goals": 3,
+        "shots": 10,
+        "penalties": 2,
+        "freeKicks": 1,
+        "passes": 63
+      },
+      {
+        "salt": 911,
+        "fixture": 30,
+        "seed": 12621,
+        "goals": 2,
+        "shots": 10,
+        "penalties": 0,
+        "freeKicks": 1,
+        "passes": 56
+      },
+      {
+        "salt": 911,
+        "fixture": 31,
+        "seed": 12718,
+        "goals": 0,
+        "shots": 9,
+        "penalties": 1,
+        "freeKicks": 2,
+        "passes": 70
+      },
+      {
+        "salt": 911,
+        "fixture": 33,
+        "seed": 12912,
+        "goals": 1,
+        "shots": 7,
+        "penalties": 1,
+        "freeKicks": 0,
+        "passes": 70
+      }
+    ]
+  }
+}

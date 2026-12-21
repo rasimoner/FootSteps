@@ -1,12 +1,14 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationPassFlight } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { emitSimulationEvent } from './ball-events.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function planSimulationCross(simulation, taker) {
   const settings = RESTART_DATA.delivery;
-  const skill = (taker.attributes.passing + taker.attributes.technique) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(taker, 'passing') + effectiveCareerSkill(taker, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   if (skill < settings.minimumSkill) return { kind: 'short' };
   const team = simulation.teams.find(team => team.id === taker.teamId);
   return simulationBoxDelivery(team,taker.id);
@@ -38,6 +40,7 @@ export function recordSimulationCross(simulation, owner, option) {
   if (!simulationCrossCandidate(simulation, owner, option)) return;
   const ball = simulation.ball;
   ball.flight.cross = true;
+  if (usesCareerGameplayRules(simulation)) simulation.events[ball.flight.eventIndex].cross = true;
   ball.flight.crossEventIndex = emitSimulationEvent(simulation, { type: 'cross', fromId: owner.id, toId: option.toId, teamId: owner.teamId,
     fromPos: { ...ball.position }, toPos: { ...option.target }, height: ball.height, restartKind: option.restartKind });
 }

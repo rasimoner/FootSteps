@@ -54,6 +54,7 @@ function validateSimPlayer(player) {
 export function validateSimulationReplacement(player) {
   if (!player) throw new TypeError('A substitute is required.');
   validateSimPlayer(player);
+  if (player.instruction != null && !Object.hasOwn(MATCH_SIM_DATA.instructions, player.instruction)) throw new TypeError('Unknown substitute instruction.');
 }
 
 function validateSimAttributes(attributes) {

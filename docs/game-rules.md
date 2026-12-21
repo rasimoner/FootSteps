@@ -148,6 +148,10 @@ Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, 
 
 Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.
 
+### Kariyer duran top uzmanları
+
+V2, iki takım için penaltılarda bitiricilik (%60) ve soğukkanlılığa (%40), şut mesafesindeki doğrudan frikiklerde bitiricilik ve tekniğe (eşit ağırlık) göre sahadaki uygun oyuncuyu seçer. Kırmızı kartlı, yerdeki ve kaleci rolündeki oyuncular uzman havuzuna girmez. Eşit puanlarda kadro sırası kullanılır; rastgele sayı tüketilmez. Uzak ve endirekt frikiklerde mevcut yakın oyuncu seçimi korunur. Vuruş sırasında oyuncu değişirse çıkan uzmanın yerine otomatik olarak yedek değil, kalan uygun uzman seçilir. 2D, 3D Menajer ve Oyuncu aynı kararı kullanır; manuel nişan ve vuruş komutları değişmez. Free-kick kararı oyuncunun düdük anındaki uzak konumundan değil, duran topun gerçek noktasından değerlendirilir.
+
 ### 3D kariyerde elle kullanılan duran toplar
 
 Oyuncu modunda takımın penaltı kazanırsa kamera vuruşu kullanacak oyuncunun arkasına geçer. Joystick veya yön tuşlarında sağ ve sol ekrana göredir; yön verilmezse hedef kalenin ortasıdır. Tam sağ ve tam sol direğin dışına nişan almaya izin verir. Vuruştan sonra seçili kamera geri gelir.
@@ -169,3 +173,19 @@ Oyuncu modunda kaleye giden temiz şutta yapay zekâ takım arkadaşları topa d
 Hücumda dört tuş ve yön kaydırmaları aynıdır: Ara Pası, Şut, Pas ve Depar. Mobil savunmada sağ üstte Topa Kay, sol altta Değiştir ve sağ altta Depar ve Baskı kullanılır. Depar ve Baskı'ya kısa dokunuş yalnız rakip yakındaysa ayakta müdahale dener. Basılı tutunca joystick nötrse baskı yapar; yön varsa o yöne depar atar. Basılı tutup bırakınca, dokunma iptalinde veya top diğer tarafa geçince müdahale tetiklenmez. Masaüstünde S baskı, D müdahale, A kayma, Q oyuncu değişimi, E depar olarak kalır. Duran top tuşları ve ayrı Santra gösterimi değişmez.
 
 V2 doğal saatli maçlarda uygun yıldızlı çalımcı, durağan ve geniş ayak duruşundaki rakibe karşı gerçek Flair bacak arasını deneyebilir. Yarım dönüş, gerideki gerçek topa topuk, rakibin ayak boşluğundan sekmeden geçiş, açık taraftan koşu ve topu yeniden kazanma ayrı fizik adımlarıdır; rakip müdahaleyle kazanabilir. Başarı, topu yeniden almadan yazılmaz.
+
+### Kariyerde kale vuruşu çeşitliliği
+
+Menajer modunda ve rakip takımlarda kale vuruşunun kısa, orta veya uzun kullanılması takımın pas tarzı ve kaleci talimatına bağlıdır. Kısa ve orta vuruş yerden, uzun vuruş havadan yapılır; oyuncular gerçek pası almak veya kesmek için normal hareket eder. Oyuncu modunda kendi kale vuruşunun yönü, gücü ve türü kullanıcıya aittir. Kalecinin topu elinden dağıtması ayrı bir eylemdir.
+
+### Oyuncu değişikliğinde bireysel talimat
+
+Yedekten giren futbolcu, maç öncesi kendisine verilen uygun bireysel talimatla oyuna girer. Çıkan oyuncunun talimatını devralmaz; talimatı yoksa dengeli davranır. Oyuna girdikten sonra maç içi talimatı değiştirmek mümkündür. Değişiklik yalnız ilk yasal futbol duruşunda gerçekleşir.
+
+### Canlı yardımcı antrenör
+
+Yardımcı antrenör, canlı kariyer maçının her beş dakikalık bölümünde gerçek saha konumlarını, kondisyonu, son müdahaleleri, ortaları ve istatistikleri değerlendirir. Aynı uyarı en az 12 maç dakikası arayla gelir. Hazırlık, duran top, duraklama veya maç atlama sırasında yeni öneri verilmez. Uyarılar maç ekranında ve 3D tam ekranda kısa süreli bilgi olarak görünür; maç durdurulmaz, kullanıcı onaylamadan hiçbir taktik uygulanmaz.
+
+### Gerçek maç istatistikleri
+
+V2 kariyer maçında korner, orta, ofsayt, topsuz koşu, kilit pas ve ilerletici pas hem tam istatistik tablosunda hem duraklatma menüsünde görülür. Kilit pas şut hazırlayan başarılı pas, ilerletici pas ise hücum yönünde en az 21 metre tamamlanmış pas olup aynı anlamda kullanılmaz. Topsuz koşu, topun sahibi olmayan futbolcunun gerçek hücum koşusudur. Şutun gol olmaması kilit pası silmez; asist ekstra kilit pas oluşturmaz.

@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { recoverBicyclePlayer } from './bicycle.js';
@@ -39,7 +40,7 @@ function releaseHeadPass(simulation, player, option) {
 function releaseAerialClearance(simulation, player, { touching, time }) {
   const settings = RESTART_DATA.aerial, pitch = MATCH_SIM_DATA.pitch;
   const direction = simulation.teams.find(team => team.id === player.teamId).direction;
-  const error = (drawSimulationRandom(simulation) * 2 - 1) * settings.clearanceError * (1 - player.attributes.technique / MATCH_SIM_DATA.attributes.maximum);
+  const error = (drawSimulationRandom(simulation) * 2 - 1) * settings.clearanceError * (1 - effectiveCareerSkill(player, 'technique') / MATCH_SIM_DATA.attributes.maximum);
   const target = { x: clampSimValue(touching.position.x + direction * settings.clearanceDistance, -pitch.length / 2, pitch.length / 2),
     y: clampSimValue(touching.position.y + error, -pitch.width / 2, pitch.width / 2) };
   const flight = simulationPassFlight(touching.position, target, { lofted: true, startHeight: touching.height });
