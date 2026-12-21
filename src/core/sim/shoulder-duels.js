@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationPlayerAvailable, simulationDurationTicks } from './duel-state.js';
@@ -30,7 +31,7 @@ function prepareShoulderPair(simulation, left, right) {
 
 export function shoulderForce(player) {
   const settings = MATCH_SIM_DATA.duels;
-  return player.attributes.strength / MATCH_SIM_DATA.attributes.maximum * settings.shoulderStrengthWeight
+  return effectiveCareerSkill(player, 'strength') / MATCH_SIM_DATA.attributes.maximum * settings.shoulderStrengthWeight
     + Math.hypot(player.velocity.x, player.velocity.y) / player.limits.maxSpeed * settings.shoulderSpeedWeight;
 }
 

@@ -1,3 +1,4 @@
+import { effectiveCareerSkill, effectiveCareerKeeperSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationOwnerPressure } from './pass-evaluation.js';
@@ -66,7 +67,7 @@ function shotExpectedGoals({ distance, angle, blocked, pressure, body, displacem
 function shotDecisionScore(owner, { team, xg, pressure, distance }) {
   const settings = MATCH_SIM_DATA.shooting;
   if (distance > settings.maximumDistance || owner.slot === 'GK' || xg < settings.minimumDecisionXg) return -Infinity;
-  const skill = (owner.attributes.finishing + owner.attributes.composure) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const mentality = settings.mentalities[team.tactics.mentality ?? settings.defaultMentality];
   const longCost = Math.max(0, distance - settings.longShotDistance) * (1 - skill) * settings.longShotSkillCost;
   return (settings.scoreBase + xg * settings.scoreXgWeight + skill * settings.scoreSkillWeight) * mentality + pressure * settings.pressureUrgency - longCost;
@@ -81,7 +82,7 @@ function shotStyle(owner, { keeper, goal, distance }) {
 
 function shotTarget(owner, { goal, keeper }) {
   const settings = MATCH_SIM_DATA.shooting;
-  const skill = (owner.attributes.finishing + owner.attributes.technique) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const side = keeper?.position.y > 0 ? -1 : keeper?.position.y < 0 ? 1 : owner.position.y >= 0 ? -1 : 1;
   return { x: goal.x, y: side * (MATCH_SIM_DATA.pitch.goalWidth / 2 - settings.cornerInset - (1 - skill) * settings.cornerSkillInset),
     height: settings.targetHeight + skill * settings.heightSkillRange };
@@ -89,7 +90,7 @@ function shotTarget(owner, { goal, keeper }) {
 
 function shotPower(owner, style) {
   const settings = MATCH_SIM_DATA.shooting, scale = MATCH_SIM_DATA.attributes.maximum;
-  const speed = settings.minimumPower + owner.attributes.strength / scale * settings.strengthPower + owner.attributes.technique / scale * settings.techniquePower;
+  const speed = settings.minimumPower + effectiveCareerSkill(owner, 'strength') / scale * settings.strengthPower + effectiveCareerSkill(owner, 'technique') / scale * settings.techniquePower;
   return style === 'chip' ? settings.chipSpeed : speed * (style === 'placed' ? settings.placedPowerFactor : 1);
 }
 
@@ -100,6 +101,6 @@ function keeperGoalDisplacement(owner, goal, keeper) {
   if (fraction <= 0) return 1;
   const projectedCentre = owner.position.y * (1 - fraction);
   const sideOpening = Math.abs(keeper.position.y - projectedCentre) / MATCH_SIM_DATA.pitch.goalWidth;
-  const closingSkill = (keeper.attributes.gk.oneOnOne + keeper.attributes.positioning) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const closingSkill = (effectiveCareerKeeperSkill(keeper, 'oneOnOne') + effectiveCareerSkill(keeper, 'positioning')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   return sideOpening - Math.max(0, 1 - fraction) * closingSkill;
 }

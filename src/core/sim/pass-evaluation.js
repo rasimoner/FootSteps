@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { planningDistance, clampSimValue } from './geometry.js';
@@ -98,7 +99,7 @@ function inspectPassSample(route, opponents, sample) {
 function scoreSimulationPass({ passer, team }, option) {
   const settings = MATCH_SIM_DATA.passing;
   const style = settings.styles[team.tactics.passingStyle ?? settings.defaultStyle];
-  const visionRange = settings.minimumVisionDistance + passer.attributes.vision / MATCH_SIM_DATA.attributes.maximum * settings.visionDistanceRange;
+  const visionRange = settings.minimumVisionDistance + effectiveCareerSkill(passer, 'vision') / MATCH_SIM_DATA.attributes.maximum * settings.visionDistanceRange;
   const progress = (option.target.x - option.fromPos.x) * team.direction;
   option.visible = option.distance <= visionRange;
   const distanceCost = abs(option.distance - style.preferredDistance) * style.distanceWeight;

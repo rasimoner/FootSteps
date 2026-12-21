@@ -8,6 +8,7 @@
 .sim-scene-tools button,.sim-scene-controls button{pointer-events:auto;min-width:var(--button-hud-tool-height);min-height:var(--button-hud-tool-height);margin:0;background:var(--palette-mint-10-7);color:var(--palette-neutral-100-8);border:1px solid var(--palette-neutral-100-7);border-radius:8px;padding:6px 10px}
 .sim-scene-score{background:var(--palette-mint-10-7);color:var(--palette-neutral-100-8);padding:6px 10px;border-radius:6px;font-weight:700;font-variant-numeric:tabular-nums}
 .sim-scene-caption{position:absolute;left:12px;right:12px;top:60px;text-align:center;color:var(--palette-neutral-100-8);font-weight:700;text-shadow:0 2px 4px var(--palette-neutral-0-3)}
+.sim-scene-caption.sim-scene-assistant{pointer-events:none;font-size:13px;line-height:1.35;text-shadow:0 2px 4px var(--palette-neutral-0-3)}
 .sim-scene-goal{color:var(--palette-amber-62-3);font-size:24px}
 .sim-scene-controls{display:none}
 .career3d.sim-scene-full{position:fixed;inset:0;width:100%;height:100dvh;z-index:1000;border-radius:0}

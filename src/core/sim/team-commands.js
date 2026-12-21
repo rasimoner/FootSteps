@@ -1,3 +1,4 @@
+import { applyPositionSuitability } from './position-suitability.js';
 import { applyCoachResponse } from './coach-response.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimulationTactics } from './tactic-settings.js';
@@ -38,6 +39,7 @@ function moveFormationAnchor(player, previous, next) {
   // Carry the player's custom offset to the new tactical anchor, not his on-field position.
   const anchor = { x: next.x + (player.anchor.x - old.x), y: next.y + (player.anchor.y - old.y) };
   Object.assign(player, { slot: next.slot, line: next.line, anchor });
+  applyPositionSuitability(player);
 }
 
 export function commandSimulationInstruction(simulation, command) {

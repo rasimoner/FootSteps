@@ -173,6 +173,7 @@
       "positioning",
       "defending"
     ],
+    "offBall": ["offBall", "positioning", "defending"],
     "stamina": [
       "stamina",
       "physical"
@@ -191,6 +192,19 @@
     "passingStyle": "Dengeli",
     "width": "Normal",
     "approach": "Dengeli"
+  },
+  "opponentCoach": {
+    "styles": {
+      "high": { "press": "Yüksek", "line": "Önde" },
+      "deep": { "press": "Düşük", "line": "Geride" },
+      "possession": { "passingStyle": "Kısa" },
+      "physical": { "passingStyle": "Direkt" },
+      "attack": { "mentality": "Cesur" },
+      "youth": { "tempo": "Yüksek" }
+    },
+    "trailingPressMinute": 55,
+    "leadingPressMinute": 72,
+    "riskMinute": 70
   },
   "teamOrders": {
     "compact": {
@@ -222,6 +236,40 @@
     "concededKeeper": -0.4,
     "yellow": -0.2,
     "red": -1.1
+  },
+  "assistant": {
+    "intervalMinutes": 5,
+    "cooldownMinutes": 12,
+    "captionMinutes": 2,
+    "recentMinutes": 8,
+    "fatigueFitness": 63,
+    "pressFitness": 72,
+    "failedChallenges": 3,
+    "opponentCrosses": 2,
+    "xgDifference": 0.4,
+    "shotDifference": 4,
+    "possessionMinimumMinute": 20,
+    "possessionWarning": 0.4,
+    "centralDepth": 15.75,
+    "centralWidth": 8.84,
+    "centralOverload": 2,
+    "fullbackAdvance": 12,
+    "outerLane": 15,
+    "corridorDepth": 16,
+    "coverRadius": 8,
+    "minimumDefenders": 2,
+    "minimumShapePlayers": 6,
+    "shapeLength": 65,
+    "highLine": 12,
+    "spaceBehind": 20
+  },
+  "statistics": {
+    "runMinimumProgress": 5,
+    "runMinimumForwardSpeed": 2,
+    "progressivePassMinimum": 21,
+    "longPassDistance": 30,
+    "shortPassDistance": 18,
+    "backPassProgress": -5
   },
   "bigChanceXg": 0.2,
   "secondsPerMinute": 60,

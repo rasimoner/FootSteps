@@ -230,3 +230,39 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+## Biçim 14: V2 kariyer eşitliği (13 → 14)
+
+Bu dört isteğe bağlı alan tek göç adımında tamamlanır.
+
+### Rakip teknik direktör kimliği
+
+Yeni V2 kariyer maçında rakip takımın `coachStyle` alanı, kulübün başlangıç
+taktik karakterini ve skor/dakika tepkisini taşır. Aktif maç checkpoint'inde
+kaydedilir. Önceki aktif maçlar `null` ile göç eder ve başladıkları taktik
+davranışı, skor, saat, fizik ve RNG durumunu korur. Yeni maçlarda etkinleşir;
+V1 kayıtları ve bağımsız laboratuvar senaryoları değişmez.
+
+### V2 doğal mevki profili
+
+Yeni kariyer maçında her oyuncunun `positionProfile` alanı doğal mevkiyi,
+etkilenebilen temel becerileri ve kaleci değerlerini taşır. `positionSuitability`
+mevcut rolün uyumudur. Aktif maçta değişen kondisyon temel profile geri
+yazılmaz. Eski aktif checkpoint'teki profil bulunmadığında `null` ile
+göç edilir, mevcut fizik, RNG ve beceriler korunur. V1 kayıtları değişmez.
+
+### V2 kariyer oyuncusu maç özellikleri
+
+Yeni kariyer maçında `attributes.careerTraits` içinde yaş, moral, özgüven,
+motivasyon ve baskı; `attributes.offBall` içinde topsuz oyun yeteneği taşınır.
+Maç içi moral değişimi bu kopyadadır; kariyer kaydı doğrudan değiştirilmez.
+Önceki aktif kariyer maçlarında `careerTraits: null` ile eski fizik ve beceri
+davranışı aynen korunur. Laboratuvar ve V1 kayıtları değişmez.
+
+V2 yedek oyuncu talimatı: mevcut oyuncu `instruction` anahtarı, bekleyen oyuncu değişikliğinin oyuncu verisinde isteğe bağlı taşınır; ilk yasal duruşta sahadaki oyuncuya aktarılır. Komut ve oyuncu checkpoint'leri zaten düz nesne olarak saklanır. Talimatı olmayan veya eski bekleyen değişiklik dengeli davranışı korur; yeni zorunlu alan ya da şema göçü yoktur.
+
+Canlı V2 yardımcı antrenör, tarihî `assistantNote` ve `assistantCooldown` alanlarını yeniden kullanır. Aynı cooldown haritasında `liveScan` ve `liveNote` maç dakikası anahtarları tutulur; eksik anahtar bir sonraki uygun canlı aralıkta normal şekilde tamamlanır. Kayıt şeması, motor checkpoint'i ve RNG değişmez.
+
+### V2 maç istatistikleri
+
+Doğal saatli aktif kariyer checkpoint'indeki oyuncunun `workload.offBallRun` alanı isteğe bağlı koşu başlangıcı, son adım ve bir kez sayılmış olma bilgisidir. 13 → 14 geçişinde devam eden doğal kariyere boş gözlem eklenir; tarihî referans ve V1 kayıtları değişmez. `offBallRun` yalnız gözlem olayıdır. Yeni pas olayındaki `direction` ve şut olayındaki `assistId` gerçek ilerletici/kilit pası hesaplamak için kullanılır. Önceki şutlarda bu kaynak yoksa yalnız gerçek gol asistleri sayılır. Eski paslara yön/ilerleme uydurulmaz. Aktif kariyerde eski korner/orta/ofsayt toplamları saklanmış motor olaylarından yeniden hesaplanır; kaydedilmiş tarihî sonuçlar değiştirilmez. Yeni takım istatistikleri ve oyuncu `progressivePasses` değeri mevcut istatistik nesnesindedir; arşiv sıkıştırma biçimi korunur.

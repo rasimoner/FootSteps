@@ -1,3 +1,4 @@
+import { careerOffBallSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { attackingOffsideLine } from './offside-line.js';
@@ -8,7 +9,7 @@ function carrierId(ball) { return ball.ownerId ?? ball.carry?.playerId; }
 
 function disciplinedTarget(player, target, context) {
   const settings = MATCH_SIM_DATA.careerPositioning;
-  const skill = player.attributes.positioning / MATCH_SIM_DATA.attributes.maximum;
+  const skill = careerOffBallSkill(player) / MATCH_SIM_DATA.attributes.maximum;
   const allowance = settings.poorTimingAllowance * (1-skill) - settings.offsideBuffer;
   const progress = Math.min(target.x * context.team.direction, Math.max(0, context.threshold + allowance));
   return { x: progress * context.team.direction, y: target.y };

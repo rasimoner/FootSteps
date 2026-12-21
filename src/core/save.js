@@ -25,7 +25,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 13;
+export const SAVE_SCHEMA = 14;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -168,7 +168,36 @@ export const SAVE_MIGRATIONS = [
   },
   { from: 12, to: 13, about: 'optional versioned 3D engine frame source for real star clips',
     run(state) { if (Array.isArray(state.highlights)) trimStarRecordings(state.highlights); }, },
+  {
+    from: 13, to: 14,
+    about: 'optional career match profiles; retain active historical behaviour',
+    run(state) {
+      const stored = state.activeMatchV71;
+      if (!stored?.experimental) return;
+      const active = unpackMatchSnapshot(stored);
+      if (!restoreCareerMatchProfiles(active.simulationCheckpoint?.state)) return;
+      state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
+    },
+  },
 ];
+
+function restoreCareerMatchProfiles(checkpoint) {
+  if (!checkpoint?.teams?.some(team => team.id === 'user')) return false;
+  const opponent = checkpoint.teams.find(team => team.id === 'opponent');
+  if (opponent) opponent.coachStyle ??= null;
+  const players = [...checkpoint.teams.flatMap(team => team.players), ...(checkpoint.departed ?? [])];
+  const trackRuns = hasCareerRunTracking(checkpoint);
+  for (const player of players) restoreCareerPlayerProfile(player, trackRuns);
+  return true;
+}
+
+function restoreCareerPlayerProfile(player, trackRuns) {
+  player.positionProfile ??= null;
+  player.attributes.careerTraits ??= null;
+  if (trackRuns && player.workload) player.workload.offBallRun ??= null;
+}
+
+function hasCareerRunTracking(simulation) { return simulation.workload?.enabled === true && simulation.clock?.model === 'natural'; }
 
 function restoreCareerApproach(checkpoint, approach) {
   const team = checkpoint?.state?.teams?.find(candidate => candidate.id === 'user');

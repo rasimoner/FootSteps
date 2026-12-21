@@ -14,6 +14,11 @@ import { save } from '../../core/save.js';
 import { render } from './app.js';
 import { defineActions } from '../../ui/actions.js';
 import { MATCH_TACTICS, TACTIC_LABELS, TEAM_ORDERS } from '../../core/engine/tactics.js';
+export function matchAssistantNoteUI(halfReady) {
+  if (M.finished || halfReady) return '';
+  if (M.experimental) return `<div class=assistantnote data-live-assistant ${M.assistantNote ? '' : 'hidden'}>👨‍💼 <b>Yardımcı Antrenör</b> <span data-live-assistant-text>${escapeHTML(M.assistantNote || '')}</span></div>`;
+  return M.assistantNote ? `<div class=assistantnote>👨‍💼 <b>Yardımcı Antrenör</b> ${escapeHTML(M.assistantNote)}</div>` : '';
+}
 export function matchFitnessUI() {
   const ps = userSquad().filter(p => M.active.includes(p.id)).sort((a, b) => a.fitness - b.fitness);
   return `<div class="fitnessstrip" aria-label="Sahadaki oyuncuların fitness durumu">${ps.map(p => `<button class="fitnessmini ${p.fitness < 45 ? "critical" : p.fitness < 60 ? "warning" : ""}" data-action="openMatchPlayer" data-id="${p.id}" aria-label="${escapeHTML(p.name)}, fitness yüzde ${Math.round(p.fitness)}${p.fitness < 45 ? ', kritik' : p.fitness < 60 ? ', yorgun' : ''}"><b>${escapeHTML(p.name)}</b><span>%${Math.round(p.fitness)} ${p.fitness < 45 ? "‼" : p.fitness < 60 ? "!" : ""}</span><i style="--fitness:${clamp(p.fitness, 0, 100)}%"></i></button>`).join("")}</div>`;

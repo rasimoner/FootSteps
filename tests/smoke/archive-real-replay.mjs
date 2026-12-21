@@ -4,9 +4,8 @@ import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 
 const require = createRequire(import.meta.url);
-const { loadGame } = require('../support/game.cjs');
-const game = loadGame({ quiet: true });
-game.run('S=fresh();init();S.matchSalt=73;startMatch()');
+const { naturalRecordingCareer } = require('../support/natural-archive.cjs');
+const game = await naturalRecordingCareer();
 for (let n = 0; n < 5000 && !game.api.S.highlights.some(h => h.recording?.scene?.match); n++) {
   if (game.api.M.requiredSubstitution) {
     const incoming = game.api.eligibleSubstitutes()[0];

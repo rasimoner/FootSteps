@@ -14,6 +14,8 @@ import { restoreSimulation } from '../sim/simulation-checkpoint.js';
 import { createSimulationPlayback } from '../match/continuous-playback.js';
 import { unpackMatchSnapshot } from '../match/match-storage.js';
 import { refreshPlaybackFrame } from '../match/playback-frames.js';
+import { projectCareerEventStatistics } from '../match/career-statistics.js';
+import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 export const FORM_TR = { W: "G", D: "B", L: "M", G: "G", B: "B", M: "M" };
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const finite = (n, fallback = 0) => Number.isFinite(n) ? n : fallback;
@@ -32,6 +34,7 @@ export function restoreActiveMatch() {
   delete M.uiOverlay;
   ensureMatchState();
   ensureLiveState();
+  if (M.experimental) projectCareerEventStatistics(M, M.simulationPlayback.displaySeconds ?? M.simulation.time);
 }
 function restoreExperimentalCheckpoint() {
   M.simulation = restoreSimulation(M.simulationCheckpoint);
@@ -118,7 +121,7 @@ export function shotInterventionActor(e){
 // match always reads the same, but a match no longer repeats one sentence per event type.
 export function lineVariant(seed, lines) { return lines[((Math.imul((seed | 0) + 7, 2654435761) >>> 0) >>> 3) % lines.length]; }   // (unsigned shift: a negative index read "undefined")
 export function presentationEvent(e){
- if(!e)return e;
+ if(!e || e.simulationDetails)return e;
  if(['press','tackle','interception'].includes(e.type)){
   const id=e.type==='interception'?e.toId:e.defenderId,side=e.type==='tackle'?(e.fromSide==='user'?'opp':e.fromSide==='opp'?'user':null):e.toSide;
   const player=id==null||!['user','opp'].includes(side)?null:playerAtMarker(id,side),role=side==='user'?M?.matchRoles?.[id]:player?.position;
@@ -140,6 +143,7 @@ export function presentationEvent(e){
  return {...e,text:(e.minute??M.min)+'’ '+text,presentationActor:actor,presentationLabel:actor.kind==='keeper'?'KURTARIŞ':actor.kind==='field'?'BLOK':'MÜDAHALE'};
 }
 export function liveCommentaryLines(){
+  if (M.experimental && usesCareerGameplayRules(M.simulation)) return experimentalCommentaryLines();
   if(presentation.live3d?.enabled&&!(!livePresentationPending()&&M.finished)){
     const s=currentPitchState(),e=s.controlMotion?.event||s.shotMotion?.event||s.contestMotion?.event||s.looseMotion?.event||s.holdMotion?.event||s.active;
     const text=e&&!['enginePositionGap','presentationSync'].includes(e.type)?presentationEvent(e).text:null;
@@ -150,6 +154,12 @@ export function liveCommentaryLines(){
   const now=matchSecond();
   const recent=M.events.filter(e=>e.gameSecond!=null&&now-e.gameSecond>=0&&now-e.gameSecond<=90).slice(-2).reverse();
   return recent.length?recent.map(e=>presentationEvent(e).text):['Sahada oyun sürüyor.'];
+}
+function experimentalCommentaryLines() {
+  const events = M.events.filter(event => !(event.type === 'pass' && event.cross));
+  const now = matchSecond();
+  const visible = M.commentaryOpen ? events.slice(-80) : events.filter(event => now - event.gameSecond >= 0 && now - event.gameSecond <= 90).slice(-2);
+  return visible.length ? visible.reverse().map(event => event.text) : ['Sahada oyun sürüyor.'];
 }
 // V7.8: a foul is a real challenge. It is committed by the team without the ball, by the player
 // closest to the man on the ball, where the ball is; the fouled team gets the free kick (or plays on
@@ -220,7 +230,7 @@ export function matchSummary(match = M) {
   const side = match.userHome ? 0 : 1;
   // Keep replayable chains around chances without multiplying every routine pass across 34 saved rounds.
   const replayEvents = match.events.filter((event, index, all) => event.type !== 'pass' ||
-    all.slice(index + 1, index + 4).some(next => ['shot','goal','chance'].includes(next.type)));
+    replayPassNearChance(all, index, match.experimental && usesCareerGameplayRules(match.simulation)));
   return {
     home: match.home, away: match.away, hg: match.hg, ag: match.ag, userHome: match.userHome,
     ...(match.experimental ? { engine: 'continuous', timeModel: match.simulation.clock.model,
@@ -233,17 +243,27 @@ export function matchSummary(match = M) {
     userGoals: side === 0 ? match.hg : match.ag, opponentGoals: side === 0 ? match.ag : match.hg
   };
 }
+function replayPassNearChance(events, index, experimental) {
+  let count = 0;
+  for (let cursor = index + 1; cursor < events.length && count < 3; cursor++) {
+    const next = events[cursor];
+    if (experimental && ['offBallRun', 'cross', 'keeperDistribution', 'aerialContact', 'block', 'offside'].includes(next.type)) continue;
+    if (['shot', 'goal', 'chance'].includes(next.type)) return true;
+    count++;
+  }
+  return false;
+}
 const CAREER_ORDER_ALIASES = {
   'Ceza sahasında kal': 'box',
   'Merkeze yaklaş ve oyunu kur': 'creator',
   'Daha ileri çık': 'step',
   'Pozisyonunu kor': 'stay',
 };
-export function orderKey(p) {
+export function orderKey(p, role) {
   if (M.orderKeys[p.id]) return M.orderKeys[p.id];
   const label = M.playerOrders[p.id] || S.instructions[p.id] || "Dengeli";
   if (M.experimental && Object.hasOwn(CAREER_ORDER_ALIASES, label)) return CAREER_ORDER_ALIASES[label];
-  return matchOrderOptions(p, M.matchRoles[p.id] || p.pos.split("/")[0]).find(x => x.label === label)?.key || "balanced";
+  return matchOrderOptions(p, role ?? M.matchRoles[p.id] ?? p.pos.split("/")[0]).find(x => x.label === label)?.key || "balanced";
 }
 export function tacticalEffects() {
   const players = userSquad().filter(p => M.active.includes(p.id));

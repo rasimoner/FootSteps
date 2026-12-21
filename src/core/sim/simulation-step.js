@@ -1,3 +1,4 @@
+import { updateOpponentCoach } from './opponent-coach.js';
 import { steerManualPlayer } from './manual-owner.js';
 import { finishSimulationKeeperRush } from './keeper-rushing.js';
 import { advanceSimulationClock, isNaturalGoalBreak } from './simulation-clock.js';
@@ -27,6 +28,7 @@ import { simulationOffsideInterference } from './offside.js';
 import { clearSimulationShotLane } from './shot-spacing.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { observeSimulationOffBallRuns } from './off-ball-run-observation.js';
 
 export function stepSimulation(simulation, replayBall, control) {
   if (simulationStepStopped(simulation, replayBall)) return simulation;
@@ -41,7 +43,7 @@ export function stepSimulation(simulation, replayBall, control) {
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control);
-  if (replayBall === undefined) { finishBallMovement(simulation, owned, { control, yielding }); consumeSimulationFitness(simulation); }
+  if (replayBall === undefined) { finishBallMovement(simulation, owned, { control, yielding }); observeSimulationOffBallRuns(simulation); consumeSimulationFitness(simulation); }
   return simulation;
 }
 
@@ -109,6 +111,7 @@ function simulationStepStopped(simulation, replayBall) {
 function prepareLiveSimulationStep(simulation, replayBall, control) {
   if (replayBall !== undefined) return false;
   applySimulationCommands(simulation);
+  updateOpponentCoach(simulation);
   simulation.liveBall = true;
   const preparingHalf = simulation.match.phase === 'half';
   const goalBreak = isNaturalGoalBreak(simulation);

@@ -1,3 +1,4 @@
+import { effectiveCareerKeeperSkill } from './career-attributes.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationShotGoalProjection } from './shot-trajectory.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -17,7 +18,7 @@ export function armSimulationKeepers(simulation) {
 function armKeeper(simulation, keeper) {
   if (keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   const settings = MATCH_SIM_DATA.goalkeeper;
-  const reflexes = keeper.attributes.gk.reflexes / MATCH_SIM_DATA.attributes.maximum;
+  const reflexes = effectiveCareerKeeperSkill(keeper, 'reflexes') / MATCH_SIM_DATA.attributes.maximum;
   const delay = settings.reactionMinimum + (1 - reflexes) * settings.reactionSkillSeconds
     + (keeper.keeper.setSeconds >= settings.setSeconds ? 0 : settings.unsetDelay);
   const ball = simulation.ball;
@@ -34,7 +35,7 @@ function armKeeper(simulation, keeper) {
 
 export function simulationKeeperReach(keeper, time) {
   const settings = MATCH_SIM_DATA.goalkeeper;
-  const reflexes = keeper.attributes.gk.reflexes / MATCH_SIM_DATA.attributes.maximum;
+  const reflexes = effectiveCareerKeeperSkill(keeper, 'reflexes') / MATCH_SIM_DATA.attributes.maximum;
   const acceleration = keeper.attributes.acceleration / MATCH_SIM_DATA.attributes.maximum;
   const active = keeper.keeper.shotIndex == null ? 0 : Math.max(0, time - keeper.keeper.reactionAt);
   const extension = Math.min(settings.maximumDiveReach, active * (settings.diveSpeed + reflexes * settings.reflexDiveSpeed + acceleration * settings.accelerationDiveSpeed));
@@ -83,7 +84,7 @@ function evaluateKeeperReach(keeper, { touching, time, fraction, position }) {
 
 function keeperBodyReach(keeper) {
   const settings = MATCH_SIM_DATA.goalkeeper;
-  if (keeper.keeper.launchMode === 'rush') return settings.rushBodyReach + keeper.attributes.gk.oneOnOne / MATCH_SIM_DATA.attributes.maximum * settings.oneOnOneReach;
+  if (keeper.keeper.launchMode === 'rush') return settings.rushBodyReach + effectiveCareerKeeperSkill(keeper, 'oneOnOne') / MATCH_SIM_DATA.attributes.maximum * settings.oneOnOneReach;
   return keeper.keeper.setSeconds >= settings.setSeconds ? settings.readyBodyReach : settings.bodyReach;
 }
 

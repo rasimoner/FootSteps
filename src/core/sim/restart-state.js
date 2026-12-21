@@ -3,6 +3,8 @@ import { endSimulationCarry } from './dribbling.js';
 import { beginSimTransition } from './simulation-phases.js';
 import { pointDistance } from './geometry.js';
 import { simulationPlayerAvailable } from './duel-state.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 export function usesPositionedSimulationRestarts(simulation) { return simulation.clock.pauseHalfPreparation; }
@@ -16,15 +18,29 @@ export function nearestSimulationThrower(team, position) {
   return nearestSimulationRestartPlayer(outfield, position) ?? outfield[0];
 }
 
-function restartTaker(team, input) {
+export function usesSimulationRestartSpecialist(simulation, team, restart) {
+  return usesCareerGameplayRules(simulation) && (restart.kind === 'penalty' || hasDirectFreeKickView(restart, team.direction));
+}
+
+function specialistScore(player, weights) {
+  return Object.entries(weights).reduce((score, [skill, weight]) => score + player.attributes[skill] * weight, 0);
+}
+
+export function selectSimulationRestartTaker(simulation, team, input) {
   if (input.kind === 'throwIn' && (!input.taker || input.taker.slot === 'GK')) return nearestSimulationThrower(team, input.position);
-  return input.taker ?? nearestSimulationRestartPlayer(team.players.filter(player => player.slot !== 'GK'), input.position);
+  const outfield = team.players.filter(player => player.slot !== 'GK');
+  if (!usesSimulationRestartSpecialist(simulation, team, input)) return input.taker ?? nearestSimulationRestartPlayer(outfield, input.position);
+  if (outfield.includes(input.taker) && simulationPlayerAvailable(input.taker)) return input.taker;
+  const weights = RESTART_DATA.specialists[input.kind];
+  return outfield.filter(simulationPlayerAvailable).reduce((best, player) =>
+    !best || specialistScore(player, weights) > specialistScore(best, weights) ? player : best, null)
+    ?? nearestSimulationRestartPlayer(outfield, input.position);
 }
 
 export function beginSimulationRestart(simulation, input) {
   if (input.kind === 'corner') input = { ...input, position: insetCornerPosition(input.position) };
   const team = simulation.teams.find(team => team.id === input.teamId), ball = simulation.ball;
-  const takerId = restartTaker(team, input)?.id ?? null;
+  const takerId = selectSimulationRestartTaker(simulation, team, input)?.id ?? null;
   const receiver = nearestSimulationRestartPlayer(team.players.filter(player => player.id !== takerId && player.slot !== 'GK'), input.position)
     ?? team.players.find(player => player.id !== takerId && !player.sentOff);
   endSimulationCarry(simulation);

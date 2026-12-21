@@ -1,3 +1,4 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import { motivatedReactionTicks } from './coach-response.js';
 import { stabilizeSimulationOwnerPlan } from './owner-continuity.js';
 import { prepareManualOwner, finishManualAction } from './manual-owner.js';
@@ -119,7 +120,7 @@ function releaseCurrentOwnerPass(simulation, owner, option) {
 function ownerCanRelease(simulation, owner, option) {
   const settings = MATCH_SIM_DATA.passing;
   const reaction = owner.limits.reactionSeconds;
-  const skill = (owner.attributes.reactions + owner.attributes.technique) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (owner.attributes.reactions + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const hold = max(reaction, settings.holdMinimumSeconds + (1 - skill) * settings.holdSkillSeconds - simulationOwnerPressure(simulation, owner) * settings.pressureHoldReduction);
   const waiting = (simulation.tick - simulation.ball.ownerSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
   const target = simulationPassFacingTarget(simulation, owner, option);

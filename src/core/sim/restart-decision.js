@@ -1,13 +1,22 @@
+import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { planSimulationCross } from './cross-delivery.js';
+import { planSimulationGoalKick } from './goal-kick-delivery.js';
 
 export function planSimulationRestart(simulation, restart) {
   const taker = simulationRuntime(simulation).byId.get(restart.takerId);
-  const shot = evaluateSimulationShot(simulation, taker);
+  if (restart.kind === 'goalKick' && usesCareerGameplayRules(simulation)) return planSimulationGoalKick(simulation, taker, restart);
+  const team = simulation.teams.find(candidate => candidate.id === restart.teamId);
+  // The specialist can be far from the foul; judge the shot from its actual spot.
+  const shooter = usesCareerGameplayRules(simulation) && hasDirectFreeKickView(restart, team.direction)
+    ? { ...taker, position: restart.position } : taker;
+  const shot = evaluateSimulationShot(simulation, shooter);
   if (restart.kind === 'penalty') return { kind: 'direct', target: shot.target };
   if (restart.kind === 'corner') return planSimulationCross(simulation, taker);
   if (restart.kind !== 'freeKick') return { kind: 'short' };
@@ -16,7 +25,7 @@ export function planSimulationRestart(simulation, restart) {
 
 function freeKickDelivery(simulation, taker, { restart, shot }) {
   const settings = RESTART_DATA.freeKick;
-  const skill = (taker.attributes.technique + taker.attributes.finishing) / (2 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = (effectiveCareerSkill(taker, 'technique') + effectiveCareerSkill(taker, 'finishing')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const direct = !restart.indirect && shot.distance <= settings.maximumDistance && shot.distance >= settings.minimumDistance
     && shot.angle >= settings.minimumGoalAngle && skill >= settings.minimumSkill + shot.blocked * settings.blockedSkillCost
     && shot.blocked <= settings.maximumBlockedFraction;
@@ -37,5 +46,5 @@ export function simulationRestartStrikePosition(restart) {
 
 export function simulationFreeKickShot(simulation, taker) {
   const option = evaluateSimulationShot(simulation, taker), settings = RESTART_DATA.freeKick;
-  return { ...option, style: 'freeKick', power: settings.minimumSpeed + taker.attributes.strength / MATCH_SIM_DATA.attributes.maximum * settings.strengthSpeed };
+  return { ...option, style: 'freeKick', power: settings.minimumSpeed + effectiveCareerSkill(taker, 'strength') / MATCH_SIM_DATA.attributes.maximum * settings.strengthSpeed };
 }
