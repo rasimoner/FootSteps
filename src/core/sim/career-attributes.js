@@ -15,8 +15,9 @@ export function careerTraitProfile(source) {
 }
 
 export function careerAgeFactor(attributes, skill) {
+  if (!attributes.careerTraits) return 1;
   const traits = attributes.careerTraits, setting = careerRealism.age[skill];
-  if (!traits || !setting) return 1;
+  if (!setting) return 1;
   const years = setting.younger ? setting.start - traits.age : traits.age - setting.start;
   return 1 - Math.min(setting.maximumLoss, Math.max(0, years) * setting.slope);
 }
@@ -39,17 +40,23 @@ function readinessFactor(traits) {
 }
 
 export function effectiveCareerSkill(player, key) {
-  const attributes = player.attributes, value = attributes[key];
-  if (!attributes.careerTraits) return value;
+  const attributes = player.attributes;
+  return attributes.careerTraits ? careerSkillWithTraits(attributes, key) : attributes[key];
+}
+
+function careerSkillWithTraits(attributes, key) {
   const kind = attributeKind[key] ?? 'tech';
   const readiness = kind === 'phys' ? 1 : readinessFactor(attributes.careerTraits);
-  return clampSimValue(value * careerAgeFactor(attributes, key) * fatigueSkillFactor(attributes, kind) * readiness, minimum, maximum);
+  return clampSimValue(attributes[key] * careerAgeFactor(attributes, key) * fatigueSkillFactor(attributes, kind) * readiness, minimum, maximum);
 }
 
 export function effectiveCareerKeeperSkill(player, key) {
-  const attributes = player.attributes, value = attributes.gk[key];
-  if (!attributes.careerTraits) return value;
-  return clampSimValue(value * careerAgeFactor(attributes, 'keeper') * fatigueSkillFactor(attributes, 'tech') * readinessFactor(attributes.careerTraits), minimum, maximum);
+  const attributes = player.attributes;
+  return attributes.careerTraits ? keeperSkillWithTraits(attributes, key) : attributes.gk[key];
+}
+
+function keeperSkillWithTraits(attributes, key) {
+  return clampSimValue(attributes.gk[key] * careerAgeFactor(attributes, 'keeper') * fatigueSkillFactor(attributes, 'tech') * readinessFactor(attributes.careerTraits), minimum, maximum);
 }
 
 export function careerOffBallSkill(player) {
