@@ -32,7 +32,7 @@ import { allTeams, applyTableGame, currentFixture, currentOpponent, ensureLeague
 import { crest, fanPhoto, managedClubName, resolveClubIdentity } from '../../core/clubs/clubs.js';
 import { setUserOwner } from '../../core/engine/match-minute.js';
 import { positionPenalty } from '../../core/match/lineup-geometry.js';
-import { closeMatchOverlay, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, tacticsControls } from './match-panel.js';
+import { closeMatchOverlay, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, switchMatchTab, tacticsControls } from './match-panel.js';
 import { movesNow } from '../../core/players/moves.js';
 import { pushInbox } from '../../core/inbox.js';
 import { seasonEndUI } from './season-end.js';
@@ -630,7 +630,7 @@ defineActions({
  teamTalk:d=>teamTalk(d.tone),
  setMatchView:d=>setMatchView(d.view),
  toggleCommentary:()=>{M.commentaryOpen=!M.commentaryOpen;render()},
- showMatchTactics:()=>{M.activeTab='tactics';render()},
+ showMatchTactics:()=>switchMatchTab('tactics'),
  finishMatch:()=>finishMatch(),
  startSecondHalf:()=>startSecondHalf(),
  resumeLive:()=>{presentation.simulation3d?.returnFromPausePanel();resumeLive()},

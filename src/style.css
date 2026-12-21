@@ -243,3 +243,7 @@ body.in-match .navtop{display:none}
 .sim-career-pitch .sim-player,.sim-career-pitch .sim-ball{will-change:transform;transition:transform var(--sim-transition,.016s) linear}
 /* A half-time setup is a preparation state, never live football with both teams changing ends. */
 .sim-career-pitch.sim-preparing::after{content:'İkinci yarı hazırlanıyor…';position:absolute;inset:0;display:grid;place-items:center;background:var(--palette-mint-10-5);color:var(--palette-neutral-100-8);font-weight:700;z-index:3}
+
+.hl-recording-controls{display:grid;gap:12px}.hl-recording-controls svg{display:block;width:100%;height:auto;max-height:58vh;background:var(--palette-mint-10);border-radius:12px}.hl-recording-controls input[type=range]{display:block;width:100%;min-height:44px}
+
+.hl-recording-controls [data-recorded-canvas]{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:58vh;background:var(--palette-mint-10);border-radius:12px}.hl-recording-controls [data-recorded-scene-host] .row{flex-wrap:wrap;margin-top:8px}

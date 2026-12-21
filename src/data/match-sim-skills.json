@@ -158,6 +158,37 @@
           "speed": 5.2
         }
       ]
+    },
+    "flairnutmeg": {
+      "duration": 3.2,
+      "preferredTurn": 0,
+      "exitAngle": 0,
+      "throughLegs": true,
+      "action": "pass",
+      "spin": 3.141592653589793,
+      "spinSeconds": 0.6,
+      "feet": [
+        "Right"
+      ],
+      "contacts": [
+        {
+          "at": 0.7,
+          "angle": 0,
+          "distance": 2,
+          "seconds": 0.4,
+          "speed": 4.2
+        }
+      ]
+    },
+    "pirouette": {
+      "duration": 3.2,
+      "receiving": true,
+      "action": "pass",
+      "contacts": [],
+      "feet": [
+        "Right"
+      ],
+      "exitAngle": 0
     }
   },
   "contactSeconds": 0.18,
@@ -233,6 +264,93 @@
           "verticalVelocity": 7.5
         }
       ]
+    },
+    "rainbow": {
+      "air": true,
+      "duration": 2.8,
+      "exitAngle": 0,
+      "action": "dragBack",
+      "feet": [
+        "Right",
+        "Right",
+        "Left"
+      ],
+      "contacts": [
+        {
+          "at": 0.1,
+          "angle": 3.141592653589793,
+          "distance": 0.7,
+          "seconds": 0.3,
+          "speed": 2.35,
+          "verticalVelocity": 0
+        },
+        {
+          "at": 0.4,
+          "angle": 3.141592653589793,
+          "distance": 0.07,
+          "seconds": 0.3,
+          "speed": 0.2,
+          "verticalVelocity": 2.7,
+          "freeContact": {
+            "minimumHeight": 0,
+            "maximumHeight": 0.12,
+            "minimumForward": -0.55,
+            "maximumForward": -0.12,
+            "maximumLateral": 0.25
+          }
+        },
+        {
+          "at": 0.7,
+          "angle": 0,
+          "distance": 4,
+          "seconds": 0.4,
+          "speed": 2.4,
+          "verticalVelocity": 8.2,
+          "freeContact": {
+            "minimumHeight": 0.2,
+            "maximumHeight": 0.65,
+            "minimumForward": -0.55,
+            "maximumForward": -0.12,
+            "maximumLateral": 0.25
+          }
+        }
+      ]
+    },
+    "juggle": {
+      "air": true,
+      "duration": 2.2,
+      "exitAngle": 0,
+      "action": "pass",
+      "feet": [
+        "Right",
+        "Right"
+      ],
+      "contacts": [
+        {
+          "at": 0.1,
+          "angle": 0,
+          "distance": 0.2,
+          "seconds": 0.5,
+          "speed": 0.25,
+          "verticalVelocity": 3.8
+        },
+        {
+          "at": 0.6,
+          "angle": 0,
+          "distance": 4.5,
+          "seconds": 0.3,
+          "speed": 2.1,
+          "verticalVelocity": 6.8,
+          "freeContact": {
+            "minimumHeight": 0.35,
+            "maximumHeight": 0.8,
+            "minimumForward": 0.1,
+            "maximumForward": 0.6,
+            "maximumLateral": 0.25,
+            "descending": true
+          }
+        }
+      ]
     }
   },
   "footTrap": {
@@ -259,5 +377,62 @@
     "minimumAhead": 1.1,
     "maximumLateral": 0.15,
     "maximumCarryTurn": 0.7
+  },
+  "flairNutmeg": {
+    "minimumDistance": 2.4,
+    "maximumFacingCosine": -0.9,
+    "minimumBallBehind": 0.15,
+    "maximumBallBehind": 0.55,
+    "maximumBallLateral": 0.2,
+    "maximumReleaseDelay": 0.2,
+    "poseLead": 0.15,
+    "heelHeight": 0.08,
+    "heelContactRadius": 0.11,
+    "routeForward": 0.6,
+    "routeSide": 1.4,
+    "clearanceArrival": 0.5,
+    "maximumTurnSpeed": 0.5
+  },
+  "multiAirChoice": {
+    "rainbowMinimumAhead": 2.3,
+    "juggleMinimumLateral": 0.55,
+    "maximumSpeed": 0.65,
+    "initialMinimumForward": 0.18,
+    "initialMaximumForward": 0.48,
+    "initialMaximumLateral": 0.2,
+    "juggleMinimumAhead": 0.6,
+    "rainbowMaximumLateral": 1.15
+  },
+  "multiAirPose": {
+    "prepareSeconds": 0.14,
+    "retractSeconds": 0.1,
+    "supportForward": 0.03,
+    "supportSide": 0.19,
+    "maximumTargetHeight": 0.84,
+    "exactContactSeconds": 0.025
+  },
+  "receivingTurn": {
+    "minimumFirstTouch": 85,
+    "facingCosine": 0.8,
+    "minimumApproachSpeed": 2,
+    "maximumApproachSide": 1,
+    "maximumBallSide": 0.25,
+    "minimumMarkerDistance": 1.45,
+    "maximumMarkerDistance": 2.1,
+    "minimumMarkerSide": 0.25,
+    "maximumMarkerSide": 0.8,
+    "minimumClosingSpeed": 0.8,
+    "minimumLateralSpeed": 1.3,
+    "contactReach": 0.35,
+    "routeForward": 1.2,
+    "routeSide": 0.5,
+    "routeArrival": 0.45,
+    "earlyRouteRatio": 0.3,
+    "earlyAhead": 0.2,
+    "outgoingSpeed": 5.5,
+    "exitAngle": 0.45,
+    "minimumRecoverySeconds": 0.4,
+    "clearance": 0.25,
+    "poseSeconds": 0.15
   }
 }

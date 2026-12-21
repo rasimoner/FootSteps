@@ -1,0 +1,125 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { aerialFixture } = require('./support/aerial.cjs');
+const { loadGame } = require('./support/game.cjs');
+const { plain } = require('./support/lab.cjs');
+const { sceneFixture } = require('./support/simulation-scene.cjs');
+const { bicycleCareer } = require('./support/bicycle-career.cjs');
+
+function incoming(direction, { skill = 95, pressured = false, miss = false } = {}) {
+  const fixture = aerialFixture({ direction, bicycle: true });
+  const { simulation, player } = fixture;
+  player.attributes.technique = skill;
+  player.attributes.finishing = skill;
+  player.attributes.dribbling = skill;
+  // Descending cross reaches the back-facing striker after one genuine take-off window.
+  Object.assign(simulation.ball, { position: { x: player.position.x + 3.6 * direction, y: player.position.y + (miss ? 2 : 0) },
+    height: 3.15, verticalVelocity: -2, velocity: { x: -8 * direction, y: 0 } });
+  if (pressured) simulation.teams[1].players[3].position = { x: player.position.x + 1.2 * direction, y: player.position.y };
+  return fixture;
+}
+
+function runUntil(fixture, predicate, limit = 20) {
+  for (let i = 0; i < limit; i++) {
+    fixture.api.stepSimulation(fixture.simulation);
+    if (predicate(fixture.simulation.events)) return;
+  }
+}
+
+function contactFrames(fixture, game) {
+  const { simulation } = fixture;
+  let previous = game.api.captureSimulationFrame(simulation), prep, hit, current;
+  for (let i = 0; i < 10 && !hit; i++) {
+    fixture.api.stepSimulation(simulation);
+    current = game.api.captureSimulationFrame(simulation);
+    prep = simulation.events.find(event => event.type === 'bicyclePreparation');
+    hit = simulation.events.find(event => event.type === 'aerialContact' && event.kind === 'bicycle');
+    if (!hit) previous = current;
+  }
+  return { previous, current, prep, hit };
+}
+
+function verifyRecovery(fixture, scene, { play, actor, hit }) {
+  const before = plain(fixture.api.snapshotSimulation(fixture.simulation));
+  for (const elapsed of [.3, .65, 1.1, 1.8]) {
+    scene.actors.apply({ ...play, physicsTime: hit.time + elapsed });
+    assert.deepEqual([actor.model.position.x, actor.model.position.z], [actor.pos.x, actor.pos.z]);
+  }
+  assert.ok(actor.bones.Hips.getWorldPosition(new scene.THREE.Vector3()).y > .75, 'returns upright');
+  assert.deepEqual(plain(fixture.api.snapshotSimulation(fixture.simulation)), before);
+}
+
+for (const direction of [-1, 1]) {
+  test(`an eligible striker prepares then redirects the actual cross overhead, direction ${direction}`, () => {
+    const fixture = incoming(direction), { simulation, player } = fixture;
+    runUntil(fixture, events => events.some(e => e.type === 'bicyclePreparation'));
+    const prep = simulation.events.find(event => event.type === 'bicyclePreparation');
+    assert.ok(prep, 'the take-off is recorded before touching the ball');
+    assert.equal(simulation.events.some(event => event.type === 'shot'), false);
+    const saved = fixture.api.restoreSimulation(JSON.parse(JSON.stringify(fixture.api.snapshotSimulation(simulation))));
+    for (let i = 0; i < 8; i++) { fixture.api.stepSimulation(simulation); fixture.api.stepSimulation(saved); }
+    assert.deepEqual(plain(fixture.api.readSimulation(simulation)), plain(fixture.api.readSimulation(saved)));
+    const hit = simulation.events.find(event => event.type === 'aerialContact' && event.kind === 'bicycle');
+    const shot = simulation.events.find(event => event.type === 'shot' && event.style === 'bicycle');
+    assert.ok(hit && shot, 'a real overhead shot must be emitted');
+    assert.ok(hit.time > prep.time);
+    assert.deepEqual(plain(shot.fromPos), plain(hit.fromPos));
+    assert.equal(shot.height, hit.height);
+    assert.ok(shot.height > 1.45);
+    assert.ok(player.duel.state === 'grounded' || simulation.tick >= player.duel.untilTick);
+  });
+
+  test(`actual rig performs the prepared take-off, overhead contact and landing with fixed horizontal root, direction ${direction}`, async () => {
+    const fixture = incoming(direction), { player } = fixture;
+    const game = loadGame({ quiet: true }), scene = await sceneFixture();
+    const { previous, current, prep, hit } = contactFrames(fixture, game);
+    assert.ok(prep && hit);
+    const play = game.api.sampleSimulationScene({ previousFrame: previous, frame: current, accumulatorSeconds: hit.time - previous.physicsTime });
+    scene.actors.apply(play);
+    const actor = scene.runtime.players.find(candidate => candidate.id === player.id);
+    const target = new scene.THREE.Vector3(hit.fromPos.x, hit.height + .11, hit.fromPos.y);
+    const foot = actor.bones.RightToeBase.getWorldPosition(new scene.THREE.Vector3());
+    console.log(`actual bicycle boot gap direction ${direction}: ${foot.distanceTo(target).toFixed(6)} m`);
+    assert.ok(foot.distanceTo(target) < .3, `world-space boot gap ${foot.distanceTo(target)}`);
+    assert.ok(actor.bones.LeftToeBase.getWorldPosition(new scene.THREE.Vector3()).y < foot.y - .35, 'the support leg scissors below the striking boot');
+    assert.ok(new scene.THREE.Vector3().copy(play.ball.position).distanceTo(target) < 1e-8, 'the rendered incoming ball meets the true contact');
+    const hips = actor.bones.Hips.getWorldPosition(new scene.THREE.Vector3());
+    const head = actor.bones.Head.getWorldPosition(new scene.THREE.Vector3());
+    assert.ok(hips.y > 1.05, 'player actually lifts off');
+    assert.ok(Math.abs(head.y - hips.y) < .45, 'the body is across the air, not upright');
+    assert.deepEqual([actor.model.position.x, actor.model.position.z], [actor.pos.x, actor.pos.z]);
+    verifyRecovery(fixture, scene, { play, actor, hit });
+  });
+}
+
+test('lack of skill, close pressure and a cross outside actual reach do not produce a staged overhead shot', () => {
+  for (const options of [{ skill: 30 }, { pressured: true }, { miss: true }]) {
+    const fixture = incoming(1, options);
+    for (let i = 0; i < 9; i++) fixture.api.stepSimulation(fixture.simulation);
+    assert.equal(fixture.simulation.events.some(event => event.type === 'shot' && event.style === 'bicycle'), false);
+  }
+});
+
+for (const manual of [false, true]) for (const direction of [-1, 1]) {
+  test(`career entry uses the shared physical bicycle while ${manual ? 'player' : 'manager'} mode, direction ${direction}`, () => {
+    const { game, controller, player, simulation } = bicycleCareer(direction);
+    game.api.resumeLive();
+    controller.manual = manual;
+    controller.selectedId = player.id;
+    for (let tick = 0; tick < 10; tick++) game.api.stepDerby(controller, {});
+    assert.ok(simulation.events.some(event => event.type === 'shot' && event.style === 'bicycle'));
+  });
+}
+
+test('a defender arriving during take-off can intercept the same cross before the striker', () => {
+  const fixture = incoming(1), { simulation, player } = fixture;
+  fixture.api.stepSimulation(simulation);
+  assert.ok(simulation.events.some(event => event.type === 'bicyclePreparation'));
+  const defender = simulation.teams[1].players[3];
+  defender.position = { x: player.position.x + .7, y: player.position.y };
+  defender.target = { ...defender.position };
+  for (let tick = 0; tick < 10; tick++) fixture.api.stepSimulation(simulation);
+  assert.equal(simulation.events.some(event => event.type === 'shot' && event.style === 'bicycle'), false);
+  assert.ok(simulation.events.some(event => event.type === 'aerialContact' && event.fromId === defender.id
+    || event.type === 'interception' && event.toId === defender.id), 'the defender really made contact first');
+});

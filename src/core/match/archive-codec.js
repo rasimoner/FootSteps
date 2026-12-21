@@ -17,18 +17,24 @@ export function compressSimulationArchive(input) {
   return archiveUTF16(bytes);
 }
 
-export function decompressSimulationArchive(input, encoding = SIMULATION_ARCHIVE_ENCODING) {
+export function decompressSimulationArchive(input, encoding = SIMULATION_ARCHIVE_ENCODING, maximumCharacters = Infinity) {
   const dictionary = new Map(), output = [];
-  let previous = '', nextWord = FIRST_WORD;
+  let previous = '', nextWord = FIRST_WORD, characters = 0;
   for (const code of readArchiveIntegers(readArchiveBytes(input, encoding))) {
     if (code === RESET) { dictionary.clear(); previous = ''; nextWord = FIRST_WORD; continue; }
     const word = code < RESET ? String.fromCharCode(code) : dictionary.get(code) ?? (code === nextWord ? previous + previous[0] : null);
     if (word == null) throw new TypeError('Corrupt simulation archive.');
+    characters += word.length;
+    checkArchiveSize(characters, maximumCharacters);
     output.push(word);
     if (previous) dictionary.set(nextWord++, previous + word[0]);
     previous = word;
   }
   return output.join('');
+}
+
+function checkArchiveSize(characters, limit) {
+  if (characters > limit) throw new RangeError('Simulation archive exceeds size limit.');
 }
 
 function writeArchiveInteger(bytes, value) {

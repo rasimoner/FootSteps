@@ -1,12 +1,15 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { evaluateSimulationShot } from './shot-evaluation.js';
+import { preparedBicycleChoice } from './bicycle.js';
 import { evaluateSimulationPass } from './pass-evaluation.js';
 
-export function chooseSimulationAerial(simulation, player, touching) {
+export function chooseSimulationAerial(simulation, player, { touching, time }) {
   const kind = aerialStrikeKind(simulation, player, touching);
   if (!kind) return null;
   const shot = evaluateSimulationShot(simulation, player), settings = RESTART_DATA.aerial;
+  const bicycle = preparedBicycleChoice(simulation, player, { touching, time, shot });
+  if (bicycle) return bicycle;
   if (shot.distance <= settings.maximumShotDistance && shot.body.turn <= settings.maximumTurn) {
     return { kind, result: 'shot', option: { ...shot, style: kind, power: shot.power * settings.powerFactors[kind] } };
   }

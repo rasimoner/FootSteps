@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "coordinateScale": 100,
+  "coordinateLimit": 12000,
+  "maximumPlayers": 22,
+  "preTicks": 16,
+  "postTicks": 12,
+  "minimumFrames": 17,
+  "maximumFrames": 50,
+  "maximumPending": 8,
+  "maximumClipCharacters": 20000,
+  "maximumClips": 20,
+  "maximumTotalCharacters": 240000,
+  "sceneVersion": 1,
+  "maximumSceneCharacters": 140000,
+  "maximumDecodedSceneCharacters": 1000000,
+  "maximumTotalSceneCharacters": 560000,
+  "sceneSubsteps": 2,
+  "maximumSceneMetadataCharacters": 5000,
+  "skillStartLeadTicks": 2
+}

@@ -51,7 +51,7 @@ test('only arrows steer, diagonals normalize and scrolling belongs to active con
 const directions=['KeyX','Space','KeyC','ShiftLeft'];
 for(const [code,kinds] of Object.entries({
   KeyS:['loft','through','inside','oneTwo'], KeyD:['chip','hard','placed','cruyff'],
-  KeyE:['sombrero','dash','stepover','roulette'],
+  KeyE:['rainbow','dash','stepover','roulette'],
 })) test(code+' selects each swipe once and keeps the aiming stick independent',()=>{
   for(const [index,direction] of directions.entries()) {
     const {key,up,tap,read,advance}=keyboard();

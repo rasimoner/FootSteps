@@ -1,0 +1,232 @@
+{
+  "timing": {
+    "lead": 0.55,
+    "land": 0.4,
+    "settle": 0.18,
+    "kneel": 0.42,
+    "stand": 0.6,
+    "release": 0.2
+  },
+  "pose": {
+    "contactPitch": 1.56,
+    "contactForward": 0.07,
+    "contactLift": 0.61,
+    "landPitch": 1.57,
+    "landForward": 0.23,
+    "flightMinimumHipHeight": 0.82,
+    "crouchPitch": 0.35,
+    "crouchForward": 0.02
+  },
+  "contactAngles": {
+    "LeftUpLeg": [
+      40,
+      0,
+      5
+    ],
+    "RightUpLeg": [
+      40,
+      0,
+      -5
+    ],
+    "LeftLeg": [
+      90,
+      0,
+      0
+    ],
+    "RightLeg": [
+      90,
+      0,
+      0
+    ],
+    "LeftFoot": [
+      -25,
+      0,
+      0
+    ],
+    "RightFoot": [
+      -25,
+      0,
+      0
+    ],
+    "LeftArm": [
+      -86,
+      0,
+      -80
+    ],
+    "RightArm": [
+      -86,
+      0,
+      80
+    ],
+    "LeftForeArm": [
+      0,
+      -15,
+      0
+    ],
+    "RightForeArm": [
+      0,
+      15,
+      0
+    ]
+  },
+  "landingAngles": {
+    "Spine": [
+      -4,
+      0,
+      0
+    ],
+    "Spine1": [
+      0,
+      0,
+      0
+    ],
+    "Spine2": [
+      0,
+      0,
+      0
+    ],
+    "Neck": [
+      -15,
+      0,
+      0
+    ],
+    "LeftUpLeg": [
+      0,
+      0,
+      5
+    ],
+    "RightUpLeg": [
+      0,
+      0,
+      -5
+    ],
+    "LeftLeg": [
+      5,
+      0,
+      0
+    ],
+    "RightLeg": [
+      5,
+      0,
+      0
+    ],
+    "LeftFoot": [
+      -10,
+      0,
+      0
+    ],
+    "RightFoot": [
+      -10,
+      0,
+      0
+    ],
+    "LeftArm": [
+      -65,
+      0,
+      -55
+    ],
+    "RightArm": [
+      -65,
+      0,
+      55
+    ],
+    "LeftForeArm": [
+      0,
+      -80,
+      0
+    ],
+    "RightForeArm": [
+      0,
+      80,
+      0
+    ]
+  },
+  "crouchAngles": {
+    "Spine": [
+      10,
+      0,
+      0
+    ],
+    "Spine1": [
+      0,
+      0,
+      0
+    ],
+    "Spine2": [
+      0,
+      0,
+      0
+    ],
+    "LeftUpLeg": [
+      -65,
+      0,
+      6
+    ],
+    "RightUpLeg": [
+      -65,
+      0,
+      -6
+    ],
+    "LeftLeg": [
+      105,
+      0,
+      0
+    ],
+    "RightLeg": [
+      105,
+      0,
+      0
+    ],
+    "LeftFoot": [
+      -20,
+      0,
+      0
+    ],
+    "RightFoot": [
+      -20,
+      0,
+      0
+    ],
+    "LeftArm": [
+      -35,
+      0,
+      -40
+    ],
+    "RightArm": [
+      -35,
+      0,
+      40
+    ],
+    "LeftForeArm": [
+      0,
+      -45,
+      0
+    ],
+    "RightForeArm": [
+      0,
+      45,
+      0
+    ]
+  },
+  "eligibility": {
+    "minimumReflexes": 70,
+    "minimumHandling": 70,
+    "maximumKeeperSpeed": 0.12,
+    "maximumHeadingError": 0.12,
+    "minimumDistance": 8,
+    "maximumBallSpeed": 14,
+    "maximumFlightSeconds": 2.5,
+    "minimumDescentSpeed": 1,
+    "clearanceMetres": 7,
+    "selectionChance": 0.08,
+    "maximumLateralMetres": 0.13,
+    "contactToleranceSeconds": 0.05,
+    "centerHeightMetres": 1.53,
+    "maximumVerticalMetres": 0.11
+  },
+  "kick": {
+    "horizontalFactor": 0.68,
+    "lateralFactor": 0.4,
+    "liftSpeed": 3.2
+  }
+}

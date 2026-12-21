@@ -8,6 +8,7 @@
    bestHighlights. Pure: the mode that records a moment passes the list (core does not know who records). */
 import BALANCE from '../data/balance.json';
 import MOVE_DATA from '../data/moves.json';
+import { validStarRecording, trimStarRecordings } from './match/star-recording-format.js';
 
 export const HIGHLIGHT_RULES = BALANCE.highlights;
 export const HIGHLIGHT_TYPES = Object.keys(HIGHLIGHT_RULES.typeRank);
@@ -17,7 +18,7 @@ export const highlightNumber = h => Number(String(h.id).replace(/\D/g, '')) || 0
 
 // the same moment twice: a move once a match (a week has one), a new move and a big signing once a player
 export function sameMoment(a, b) {
-  if (a.type !== b.type || a.playerId !== b.playerId) return false;
+  if (a.type !== b.type || a.playerId !== b.playerId || !!a.recording !== !!b.recording) return false;
   if (a.type === 'starTransfer') return true;
   if (a.type === 'newMove') return a.move === b.move;
   return a.move === b.move && a.season === b.season && a.week === b.week;
@@ -49,6 +50,7 @@ export function keepBestOf(list, playerId) {
 export function recipeOf(moment, id) {
   const rec = { id };
   for (const key of FIELDS) if (moment[key] !== undefined) rec[key] = moment[key];
+  if (validStarRecording(moment.recording)) rec.recording = structuredClone(moment.recording);
   return rec;
 }
 
@@ -56,12 +58,14 @@ export function recipeOf(moment, id) {
    or the new one). It may not be kept: past his best perPlayer it is let go (then: null). */
 export function addHighlight(list, moment) {
   if (!HIGHLIGHT_TYPES.includes(moment.type)) throw new Error(`highlight type: ${moment.type}`);
+  if (moment.recording !== undefined && !validStarRecording(moment.recording)) return null;
   const old = list.find(h => sameMoment(h, moment));
   if (old) return old;
   const next = list.reduce((m, h) => Math.max(m, highlightNumber(h)), 0) + 1;
   const rec = recipeOf(moment, 'hl' + next);
   list.push(rec);
   keepBestOf(list, rec.playerId);
+  if (rec.recording) trimStarRecordings(list);
   return list.includes(rec) ? rec : null;
 }
 

@@ -121,3 +121,11 @@ Yalnız bağımsız denemelerin başlangıç düzenleri, forma renkleri, örnek 
 ## transfer-signing-audio.json
 
 İmza kâğıdı ve yıldız töreni deklanşörlerinin sentetik ses dokusu, kısa zamanlaması ve ses düzeyi. Maç ve tribün seslerinden bağımsızdır.
+
+## match-sim-scorpion.json (`SCORPION`)
+
+Akrep vuruşu için nadir uygunluk, gerçek düşen top temas penceresi, kaleci hız/yön sınırları, poz ve iyileşme süresi, fiziksel top çıkışı. Normal kaleci kurallarının yerine zorunlu kurtarış kararı üretmez.
+
+## star-recording.json (`STAR_RECORDING_DATA`)
+
+Gerçek yıldız anı motor kaydının biçimi, ön/arka kareler, örnekleme ölçeği, oyuncu ve koordinat sınırları, klip sayısı ve toplam saklama bütçesi.

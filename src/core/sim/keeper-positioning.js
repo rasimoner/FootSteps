@@ -2,6 +2,7 @@ import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { prepareScorpionKeeper } from './keeper-scorpion.js';
 import { simulationInterceptPlan } from './ball-chasing.js';
 
 export function simulationPenaltyAreaContains(team, point) {
@@ -54,6 +55,7 @@ export function prepareSimulationKeepers(simulation) {
 function prepareTeamKeeper(simulation, team) {
   const keeper = team.players.find(player => player.slot === 'GK');
   if (keeperUnavailableForPositioning(simulation, keeper)) return;
+  if (prepareScorpionKeeper(simulation, keeper) || keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
   const state = keeper.keeper;
   keeper.role = 'keeper';

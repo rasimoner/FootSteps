@@ -1,3 +1,4 @@
+import { observeSimulationReceivingTurn } from './receiving-turn.js';
 import { simulationGoalFrameContact, reflectSimulationGoalFrame } from './goal-frame.js';
 import { advanceSimulationShotBall } from './shot-step.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -8,18 +9,20 @@ import { earliestSimulationBallContact } from './ball-contact.js';
 import { controlSimulationBall } from './ball-possession.js';
 import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-restart.js';
 
-export function advanceSimulationFreeBall(simulation, yielding) {
+export function advanceSimulationFreeBall(simulation, yielding, control) {
   if (simulation.ball.shot) { advanceSimulationShotBall(simulation, yielding); return; }
   const before = { position: { ...simulation.ball.position }, velocity: { ...simulation.ball.velocity },
     height: simulation.ball.height, verticalVelocity: simulation.ball.verticalVelocity, flight: simulation.ball.flight };
   const after = predictSimulationBall(before, MATCH_SIM_DATA.clock.stepSeconds);
   Object.assign(simulation.ball, after);
-  const contact = earliestSimulationBallContact(simulation, { before, after });
+  const motion = { before, after, manualId: control?.playerId };
+  const contact = earliestSimulationBallContact(simulation, motion);
   if (resolveFreeBallFrame(simulation, { before, after }, contact)) return;
   let continuation = { before, startTime: simulation.time - MATCH_SIM_DATA.clock.stepSeconds, seconds: MATCH_SIM_DATA.clock.stepSeconds };
-  if (contact && contact.fraction <= simulationBallExitFraction({ before, after })) continuation = controlSimulationBall(simulation, contact, { before, after }) ?? continuation;
+  if (contact && contact.fraction <= simulationBallExitFraction({ before, after })) continuation = controlSimulationBall(simulation, contact, motion) ?? continuation;
   resolveSimulationBallOut(simulation, continuation.before, continuation);
   recordSimulationNutmeg(simulation, before);
+  observeSimulationReceivingTurn(simulation);
 }
 
 export function recordSimulationPossessionTime(simulation) {

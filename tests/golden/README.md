@@ -36,3 +36,5 @@ Yenilemeler:
 - Kariyer başlığı: mevcut hafta çubuğu, ayrı panel yerine aynı `.hisarhead` içine taşındı. Ana kariyer ve sezon sonu ekranlarının HTML referansları yalnız bu bilinçli yerleşim değişimini kaydeder; maç ekranı ve kayıt verisi değişmez.
 
 - Ana sayfa sadeleştirmesi: yinelenen menü kısayolları kaldırıldı ve Gündem düğmesi gazetenin üst satırına taşındı. Yalnızca ana sayfa ve sezon başlangıcı HTML referansları değişti.
+
+- V2 gerçek yıldız arşivi: yalnızca `screens/profile-squad.html` içindeki eski yeni-hareket tariflerine "Hareket gösterimi" etiketi eklendi. Maç/skor/kariyer hash ve animasyon referansları değişmedi.

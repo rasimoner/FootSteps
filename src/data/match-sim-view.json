@@ -17,6 +17,7 @@
     "hair": ["#231c20","#352821","#101621","#53331e","#231e21","#b68146","#c1b8ac"],
     "jackets": ["#19212f","#353848","#171924","#464653","#e1ded6","#797d88"]
   },
+  "bicycle": {"maximumPitch": 1.75, "jumpLift": 0.28, "landingPitch": 1.57, "landingHipDrop": 0.72, "landingSeconds": 0.35, "groundSeconds": 0.80, "releaseSeconds": 0.12, "scissorForward": 0.45, "scissorBelowHip": 0.28, "bootPitch": -0.9},
   "contacts": {
     "maximum": 32,
     "seconds": 1.5

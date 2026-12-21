@@ -166,6 +166,18 @@ jobs:
         run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/restoration-phase2.mjs
       - name: Inspect free kicks, offside, Panenka and actual recorded replays
         run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/feature-parity.mjs
+      - name: Verify restored rare dribbles and bicycle contact in WebGL
+        run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/night-skills.mjs
+      - name: Verify physical scorpion contact and recovery in WebGL
+        run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/scorpion.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rare-skill-contact-evidence
+          path: |
+            test-results/night-skills/
+            test-results/scorpion/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

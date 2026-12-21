@@ -5,6 +5,7 @@ import { emitSimulationEvent } from './ball-events.js';
 import { claimSimulationKeeperBall } from './keeper-possession.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { markSimulationShotOnTarget } from './shot-execution.js';
+import { simulationScorpionDeflection } from './keeper-scorpion.js';
 import { predictSimulationBall } from './ball-physics.js';
 
 export function saveSimulationShot(simulation, contact, remaining) {
@@ -13,7 +14,7 @@ export function saveSimulationShot(simulation, contact, remaining) {
   if (!simulationPenaltyAreaContains(team, touching.position)) return false;
   const onTarget = simulationShotProjectsInsideGoal(simulation, touching);
   if (onTarget) markSimulationShotOnTarget(simulation);
-  const kind = keeperSaveKind(simulation, contact);
+  const kind = contact.scorpion ? 'scorpion' : keeperSaveKind(simulation, contact);
   if (onTarget) simulation.statistics.teams[player.teamId].saves++;
   simulation.ball.shot.saved = true;
   simulation.events[simulation.ball.shot.eventIndex].keeper.contact = true;
@@ -47,7 +48,7 @@ function parryKeeperShot(simulation, contact, { remaining, kind, team }) {
   const speed = Math.hypot(touching.velocity.x, touching.velocity.y);
   const velocity = kind === 'tip' ? { x: touching.velocity.x * settings.tipSpeedFactor * difficulty, y: touching.velocity.y + side * speed * settings.tipSideWeight }
     : { x: team.direction * speed * settings.parrySpeedFactor * settings.parryForwardWeight, y: side * speed * settings.parrySpeedFactor * settings.parrySideWeight };
-  const deflected = { ...touching, velocity, verticalVelocity: kind === 'tip' ? touching.verticalVelocity : settings.parryVerticalSpeed };
+  const deflected = kind === 'scorpion' ? simulationScorpionDeflection(touching, team.direction) : { ...touching, velocity, verticalVelocity: kind === 'tip' ? touching.verticalVelocity : settings.parryVerticalSpeed };
   Object.assign(simulation.ball, predictSimulationBall(deflected, remaining), { lastTouchId: player.id, lastTouchTeamId: team.id,
     excludedId: player.id, controlAfterTick: simulation.tick + player.limits.reactionTicks, assist: null, backpassTeamId: null });
 }
