@@ -1,5 +1,7 @@
 import { clockFromSeconds } from '../../engine/live-match.js';
 import { simulationDisplayMatchTime, simulationSceneStatus } from './scene-status.js';
+import { simulationAssistantCaption } from '../../match/assistant-notes.js';
+import { simulationSceneCaption } from './scene-event-label.js';
 
 export function paintSimulationHud(surface, frame, { match, clubs }) {
   const home = match.userHome ? clubs.user : clubs.opponent, away = match.userHome ? clubs.opponent : clubs.user;
@@ -29,4 +31,20 @@ function paintPossessingPlayer(surface, frame, { match, clubs }) {
   label.querySelector('b').style.background = club.primaryColor;
   label.querySelector('span').textContent = match.simulationNames[player.id] ?? String(player.number);
   direction.textContent = `${club.shortName} ${player.direction > 0 ? '➜' : '⬅'}`;
+}
+
+export function paintSceneLiveCaption(surface, frame, { match, fullscreen }) {
+  const status = simulationSceneStatus(frame), notice = simulationSceneCaption(frame);
+  const assistant = fullscreen && !notice.text ? simulationAssistantCaption(match, frame) : '';
+  const caption = surface.querySelector('.sim-scene-caption');
+  const text = sceneLiveCaptionText(match, status, notice.text || assistant);
+  if (caption.textContent !== text) caption.textContent = text;
+  caption.classList.toggle('sim-scene-assistant', !!assistant);
+  caption.classList.toggle('sim-scene-goal', notice.event?.type === 'goal' && !assistant);
+}
+
+function sceneLiveCaptionText(match, status, text) {
+  if (status.preparing) return status.label;
+  if (match.skipExperimental && !match.pause && !match.finished) return 'Maç hesaplanıyor…';
+  return text;
 }

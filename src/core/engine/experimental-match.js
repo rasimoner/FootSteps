@@ -20,6 +20,7 @@ import { synchronizeExperimentalPlayers, synchronizeExperimentalTeamStats } from
 import { createSimulationPlayback, advanceSimulationPlayback, readSimulationPlayback } from '../match/continuous-playback.js';
 import { captureSimulationFrame, refreshPlaybackFrame } from '../match/playback-frames.js';
 import { simulationMatchSeconds } from '../sim/simulation-clock.js';
+import { updateCareerAssistantNote } from '../match/assistant-notes.js';
 
 export function advanceExperimentalSeconds(seconds) {
   if (!experimentalCanAdvance()) return 0;
@@ -83,6 +84,7 @@ export function synchronizeExperimentalMatch(input = {}) {
   synchronizeExperimentalTeamStats(view);
   projectVisiblePlayers(view, input.forcePlayers || view.frame.phase === 'ended' || revision !== M.simulationImportantRevision || M.pause);
   synchronizeExperimentalPositions(view);
+  updateCareerAssistantNote(M, view);
   if (M.simulation.match.phase === 'ended' && M.matchElapsedSeconds >= MATCH_SIM_DATA.match.fullSeconds) finalizeMatch();
 }
 

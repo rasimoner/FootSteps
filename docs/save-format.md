@@ -230,3 +230,5 @@ iki gerçek motor adımı öncesine kadar genişler. En çok 50 gerçek kare ve 
 eksik veya sınır dışında ise tam hareket kaydı üretilmez. İlk Bergkamp dokunuşu
 tek başına başarı değildir; yalnız motorun tamamlanan `skill` olayı arşivlenir.
 3D tekrar, normal canlı tekrar süresini değiştirmeden kaydın tam süresini açar.
+
+Canlı V2 yardımcı antrenör, tarihî `assistantNote` ve `assistantCooldown` alanlarını yeniden kullanır. Aynı cooldown haritasında `liveScan` ve `liveNote` maç dakikası anahtarları tutulur; eksik anahtar bir sonraki uygun canlı aralıkta normal şekilde tamamlanır. Kayıt şeması, motor checkpoint'i ve RNG değişmez.

@@ -1,0 +1,222 @@
+{
+  "baseline": "f28a6a8",
+  "durationMinutes": 7,
+  "before": [
+    {
+      "salt": 73,
+      "fixture": 0,
+      "score": {
+        "user": 0,
+        "opponent": 1
+      },
+      "rngState": -663961409,
+      "digest": "8b0cbed8868a4e238fc22aedfb25f7746c0e54017d6b51e33d21e218f14467e7",
+      "notes": []
+    },
+    {
+      "salt": 73,
+      "fixture": 1,
+      "score": {
+        "opponent": 1,
+        "user": 2
+      },
+      "rngState": -735478809,
+      "digest": "2c11192499df507458cd3c336727bcb8784173b49d939c3035544d7b805ef6d8",
+      "notes": []
+    },
+    {
+      "salt": 181,
+      "fixture": 3,
+      "score": {
+        "opponent": 1,
+        "user": 0
+      },
+      "rngState": 656075227,
+      "digest": "878ac0909a5cea06f1f5d46a72898d369a010a1b48d7306faf89784b7ab40b84",
+      "notes": []
+    },
+    {
+      "salt": 307,
+      "fixture": 5,
+      "score": {
+        "opponent": 0,
+        "user": 0
+      },
+      "rngState": -96066217,
+      "digest": "143a7c7d8f764dfba53c5f595a0eb007edbc41f56376d47423f4fcc78ba552a0",
+      "notes": []
+    },
+    {
+      "salt": 911,
+      "fixture": 8,
+      "score": {
+        "user": 0,
+        "opponent": 1
+      },
+      "rngState": -223947716,
+      "digest": "ee8fcd5b5793c89e2ad8213af585aa8ebbe04aa5a8f4d691459aef3ad3d43550",
+      "notes": []
+    },
+    {
+      "salt": 137,
+      "fixture": 11,
+      "score": {
+        "opponent": 0,
+        "user": 0
+      },
+      "rngState": 599711062,
+      "digest": "3f84a0e61b960275d2418619bf3e680a4d8956f0e157f1b0d866fb570a684eb2",
+      "notes": []
+    }
+  ],
+  "after": [
+    {
+      "salt": 73,
+      "fixture": 0,
+      "score": {
+        "user": 0,
+        "opponent": 1
+      },
+      "rngState": -663961409,
+      "digest": "8b0cbed8868a4e238fc22aedfb25f7746c0e54017d6b51e33d21e218f14467e7",
+      "notes": [
+        {
+          "minute": 30,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        },
+        {
+          "minute": 50,
+          "text": "Rakip orta sahada sayısal üstünlük kuruyor."
+        },
+        {
+          "minute": 55,
+          "text": "Rakip şutlarda öne geçti; ceza sahası çevresindeki boşlukları kapatabiliriz."
+        },
+        {
+          "minute": 80,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        },
+        {
+          "minute": 85,
+          "text": "Rakip orta sahada sayısal üstünlük kuruyor."
+        }
+      ]
+    },
+    {
+      "salt": 73,
+      "fixture": 1,
+      "score": {
+        "opponent": 1,
+        "user": 2
+      },
+      "rngState": -735478809,
+      "digest": "2c11192499df507458cd3c336727bcb8784173b49d939c3035544d7b805ef6d8",
+      "notes": [
+        {
+          "minute": 20,
+          "text": "Rakip xG’de üstün; savunma dengesini gözden geçirebilirsiniz."
+        },
+        {
+          "minute": 25,
+          "text": "Rakip şutlarda öne geçti; ceza sahası çevresindeki boşlukları kapatabiliriz."
+        },
+        {
+          "minute": 45,
+          "text": "Rakip topu daha fazla kullanıyor. Pas bağlantılarını güçlendirebiliriz."
+        },
+        {
+          "minute": 65,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        }
+      ]
+    },
+    {
+      "salt": 181,
+      "fixture": 3,
+      "score": {
+        "opponent": 1,
+        "user": 0
+      },
+      "rngState": 656075227,
+      "digest": "878ac0909a5cea06f1f5d46a72898d369a010a1b48d7306faf89784b7ab40b84",
+      "notes": [
+        {
+          "minute": 21,
+          "text": "Rakip topu daha fazla kullanıyor. Pas bağlantılarını güçlendirebiliriz."
+        },
+        {
+          "minute": 35,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        },
+        {
+          "minute": 70,
+          "text": "Rakip xG’de üstün; savunma dengesini gözden geçirebilirsiniz."
+        },
+        {
+          "minute": 75,
+          "text": "Rakip şutlarda öne geçti; ceza sahası çevresindeki boşlukları kapatabiliriz."
+        },
+        {
+          "minute": 85,
+          "text": "Rakip xG’de üstün; savunma dengesini gözden geçirebilirsiniz."
+        }
+      ]
+    },
+    {
+      "salt": 307,
+      "fixture": 5,
+      "score": {
+        "opponent": 0,
+        "user": 0
+      },
+      "rngState": -96066217,
+      "digest": "143a7c7d8f764dfba53c5f595a0eb007edbc41f56376d47423f4fcc78ba552a0",
+      "notes": [
+        {
+          "minute": 65,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        }
+      ]
+    },
+    {
+      "salt": 911,
+      "fixture": 8,
+      "score": {
+        "user": 0,
+        "opponent": 1
+      },
+      "rngState": -223947716,
+      "digest": "ee8fcd5b5793c89e2ad8213af585aa8ebbe04aa5a8f4d691459aef3ad3d43550",
+      "notes": [
+        {
+          "minute": 5,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        },
+        {
+          "minute": 80,
+          "text": "Sol bekimiz ileride kaldı; arkasındaki koridorda rakip oyuncu var."
+        }
+      ]
+    },
+    {
+      "salt": 137,
+      "fixture": 11,
+      "score": {
+        "opponent": 0,
+        "user": 0
+      },
+      "rngState": 599711062,
+      "digest": "3f84a0e61b960275d2418619bf3e680a4d8956f0e157f1b0d866fb570a684eb2",
+      "notes": [
+        {
+          "minute": 10,
+          "text": "Rakip savunmanın arkasında koşu alanı bırakıyor."
+        },
+        {
+          "minute": 65,
+          "text": "Rakip şutlarda öne geçti; ceza sahası çevresindeki boşlukları kapatabiliriz."
+        }
+      ]
+    }
+  ]
+}
