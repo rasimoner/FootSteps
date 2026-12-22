@@ -26,16 +26,14 @@ import { advanceLive, ensureLiveLoop, ensureLiveState, halfTimeAdvice, livePlayb
 import { PLAYER_TYPES, TRAINING_CAP, TRAINING_FOCUS, WONDER_TYPES, assignPlayerProfile, hashProfileSeed, pickPlayerType, playerTypeLabel, profilePositionGroup, refreshPlayerProfile, trainFocusWeek } from '../../core/players/player-profiles.js';
 import { ensureOpponentSquads, evolveOpponentSquads, opponentLineup, opponentPlayer } from '../../core/league/opponents-v731.js';
 import { captainName, ensureSeasonState, nextPlayerId, seasonEndCheck, seasonRecordMatch, youngestTalentName } from '../../core/season/season.js';
-import { currentPitchState, emitPitchKickoff, resetPitchHalf } from '../../core/engine/pitch-v73.js';
+import { legacyCareerKickoff, legacyCareerSecondHalf, legacyCareerScore, legacyCareerStatistics, applyLegacySubstitution } from '../../core/engine/legacy-career-match.js';
 import { basePitchPosition } from '../../core/match/career-pitch-positions.js';
 import { paintLivePitch } from '../../core/presentation/match-pitch-render.js';
 import { openOpponentPlayer } from '../../core/presentation/opponent-player-panel.js';
-import { resolveUnfillableSubstitution } from '../../core/match/career-substitution.js';
 import { skillMoves } from '../../core/players/match-player-skills.js';
 import { starFlashCard } from './star-transfer.js';
 import { allTeams, applyTableGame, currentFixture, currentOpponent, ensureLeague, makeSchedule, recordForm, simulateRoundOthers } from '../../core/league/league.js';
 import { crest, fanPhoto, managedClubName, resolveClubIdentity } from '../../core/clubs/clubs.js';
-import { setUserOwner } from '../../core/engine/match-minute.js';
 import { positionPenalty } from '../../core/match/lineup-geometry.js';
 import { closeMatchOverlay, matchAssistantNoteUI, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, switchMatchTab, tacticsControls } from './match-panel.js';
 import { movesNow } from '../../core/players/moves.js';
@@ -571,7 +569,7 @@ function prepareCareerMatchEngine(interactive){
  ensureMatchState();ensureLiveState();
  if(!interactive&&presentation.live3d&&!presentation.live3d.enabled){presentation.live3d.enable();presentation.live3d.setTempo(1);}
  M.oppLineup=opponentLineup(M.userHome?M.away:M.home);
- if(interactive){initializeExperimentalMatch();presentation.live3d?.disable();}else emitPitchKickoff("user");
+ if(interactive){initializeExperimentalMatch();presentation.live3d?.disable();}else legacyCareerKickoff();
 }
 function invalidMatchLineup(){
  if(S.xi.length!==11)return "Maça başlamak için 11 oyuncu seçmelisin.";
@@ -619,11 +617,11 @@ export function matchFieldView(){
 }
 export function matchUI(){
  const presentationPending=livePresentationPending(),presentationDone=M.finished&&!presentationPending,halfReady=M.reason==='half'&&!presentation.live3d?.halfPending;
- ensureMatchState();ensureLiveState();const visualStats=!M.experimental&&presentation.live3d?.enabled?currentPitchState().eventStatistics:null,poss=visualStats?.possession||matchPossession(),tabs=[['details','Detaylar'],['pitch','Saha'],['stats','İstatistik'],['tactics','Taktik']];
+ ensureMatchState();ensureLiveState();const visualStats=!M.experimental&&presentation.live3d?.enabled?legacyCareerStatistics():null,poss=visualStats?.possession||matchPossession(),tabs=[['details','Detaylar'],['pitch','Saha'],['stats','İstatistik'],['tactics','Taktik']];
  const fieldActive=M.activeTab==='pitch'&&!halfReady;
  const scheduled=M.pause&&!halfReady?scheduledPlanCard():'';
  let body=halfReady?halfTimeUI():M.activeTab==='details'?matchDetailsUI():M.activeTab==='stats'?matchStatsUI():M.activeTab==='tactics'?`<section class=matchtactics><h2>Maç İçi Taktik</h2>${tacticsControls()}<button class=secondary data-action="subUI">🔄 Oyuncu Değişikliği</button></section>`:`${matchFieldView()}`;
- return `<div class="matchscreen premium v72 v73 ${fieldActive?'field-active':''}"><header class=matchscore>${crest(M.home,32)}<div><small><span id=live-clock>${matchClock()}</span> • ${presentationDone?'MAÇ BİTTİ':presentationPending?'SON AKSİYONLAR':halfReady?'DEVRE ARASI':M.pause?'MAÇ DURAKLATILDI':'CANLI'}</small><div class=scoreline><span>${M.home}</span><strong id=live-score>${(presentationPending?currentPitchState().eventScore||[M.hg,M.ag]:[M.hg,M.ag]).join("–")}</strong><span>${M.away}</span></div></div>${crest(M.away,32)}</header>${halfReady?'':`<div class=matchtabs role=tablist aria-label="Maç ekranı">${tabs.map(([key,label])=>`<button id="tab-${key}" role=tab aria-selected="${M.activeTab===key}" aria-controls="match-panel" data-action="switchMatchTab" data-key="${key}">${label}</button>`).join('')}</div>`}<div class=matchbody>${scheduled}<div id=match-panel role=tabpanel>${body}</div>${M.injuryFeedback&&M.pause?`<div class="card substitution-feedback">${escapeHTML(M.injuryFeedback)}</div>`:''}${matchAssistantNoteUI(halfReady)}<section class="card story commentarybox"><div class="row between"><h3>Canlı Maç</h3><div class=liveactions><button class=ghost data-action="toggleCommentary">${M.commentaryOpen?'Küçült':'Tümü'}</button><button class=ghost data-action="subUI" ${M.finished?'disabled':''}>🔄 Değişiklik</button></div></div><div data-live-commentary class="${M.commentaryOpen?'commentaryscroll':'commentaryshort'}">${liveCommentaryLines().map(x=>`<div class=comment>${escapeHTML(x)}</div>`).join('')}</div></section>${fieldActive?`<details class="field-metrics"><summary>Oyuncular ve maç bilgileri</summary>${matchFitnessUI()}<div class=statgrid><div class=stat><small>ŞUT</small><b>${(visualStats?.shots||M.shots).join("–")}</b></div><div class=stat><small>TOPLA</small><b>${poss[0]}%–${poss[1]}%</b></div><div class=stat><small>xG</small><b>${(visualStats?.xg||M.stats.xg).map(x=>x.toFixed(2)).join("–")}</b></div></div></details>`:''}</div><div class=matchcontrols>${presentationDone?`<button data-action="finishMatch">Maç Sonuna Geç</button>`:halfReady?`<button data-action="startSecondHalf">▶ İKİNCİ YARIYI BAŞLAT</button>`:livePlaybackPaused()?`<button data-action="resumeLive">▶ MAÇA DÖN</button><button class=secondary data-action="openDecisionSheet">📣 Kenardan Seslen / Müdahale</button>`:`<button data-action="pauseLive">⏸ ${fieldActive&&M.experimental&&M.fieldView==='3d'?'DURAKLAT':'MÜDAHALE'}</button>`}${experimentalSkipControl()}<div class="match-playback-options"><div class=speed-options role=group aria-label="Maç hızı">${[0.5,1,2].map(x=>`<button class="${M.speed===x?'active':'secondary'}" aria-pressed="${M.speed===x}" data-action="setMatchSpeed" data-value="${x}">${x}×</button>`).join('')}</div>${matchViewOptions()}</div></div></div>`;
+ return `<div class="matchscreen premium v72 v73 ${fieldActive?'field-active':''}"><header class=matchscore>${crest(M.home,32)}<div><small><span id=live-clock>${matchClock()}</span> • ${presentationDone?'MAÇ BİTTİ':presentationPending?'SON AKSİYONLAR':halfReady?'DEVRE ARASI':M.pause?'MAÇ DURAKLATILDI':'CANLI'}</small><div class=scoreline><span>${M.home}</span><strong id=live-score>${(presentationPending?legacyCareerScore()||[M.hg,M.ag]:[M.hg,M.ag]).join("–")}</strong><span>${M.away}</span></div></div>${crest(M.away,32)}</header>${halfReady?'':`<div class=matchtabs role=tablist aria-label="Maç ekranı">${tabs.map(([key,label])=>`<button id="tab-${key}" role=tab aria-selected="${M.activeTab===key}" aria-controls="match-panel" data-action="switchMatchTab" data-key="${key}">${label}</button>`).join('')}</div>`}<div class=matchbody>${scheduled}<div id=match-panel role=tabpanel>${body}</div>${M.injuryFeedback&&M.pause?`<div class="card substitution-feedback">${escapeHTML(M.injuryFeedback)}</div>`:''}${matchAssistantNoteUI(halfReady)}<section class="card story commentarybox"><div class="row between"><h3>Canlı Maç</h3><div class=liveactions><button class=ghost data-action="toggleCommentary">${M.commentaryOpen?'Küçült':'Tümü'}</button><button class=ghost data-action="subUI" ${M.finished?'disabled':''}>🔄 Değişiklik</button></div></div><div data-live-commentary class="${M.commentaryOpen?'commentaryscroll':'commentaryshort'}">${liveCommentaryLines().map(x=>`<div class=comment>${escapeHTML(x)}</div>`).join('')}</div></section>${fieldActive?`<details class="field-metrics"><summary>Oyuncular ve maç bilgileri</summary>${matchFitnessUI()}<div class=statgrid><div class=stat><small>ŞUT</small><b>${(visualStats?.shots||M.shots).join("–")}</b></div><div class=stat><small>TOPLA</small><b>${poss[0]}%–${poss[1]}%</b></div><div class=stat><small>xG</small><b>${(visualStats?.xg||M.stats.xg).map(x=>x.toFixed(2)).join("–")}</b></div></div></details>`:''}</div><div class=matchcontrols>${presentationDone?`<button data-action="finishMatch">Maç Sonuna Geç</button>`:halfReady?`<button data-action="startSecondHalf">▶ İKİNCİ YARIYI BAŞLAT</button>`:livePlaybackPaused()?`<button data-action="resumeLive">▶ MAÇA DÖN</button><button class=secondary data-action="openDecisionSheet">📣 Kenardan Seslen / Müdahale</button>`:`<button data-action="pauseLive">⏸ ${fieldActive&&M.experimental&&M.fieldView==='3d'?'DURAKLAT':'MÜDAHALE'}</button>`}${experimentalSkipControl()}<div class="match-playback-options"><div class=speed-options role=group aria-label="Maç hızı">${[0.5,1,2].map(x=>`<button class="${M.speed===x?'active':'secondary'}" aria-pressed="${M.speed===x}" data-action="setMatchSpeed" data-value="${x}">${x}×</button>`).join('')}</div>${matchViewOptions()}</div></div></div>`;
 }
 /* Refactor C2: the match screen, half time, the manager's decisions, player orders and substitutions */
 defineActions({
@@ -652,7 +650,7 @@ defineActions({
  playerInstruction:d=>playerInstruction(d.key,+d.id),
 });
 function startExperimentalSecondHalfUI(){M.pause=false;M.reason='';M.lifecycle='RUNNING_SECOND_HALF';resumeExperimentalMatch();save();render();}
-export function startSecondHalf(){if(!M||M.reason!=='half'||livePresentationPending())return;if(M.experimental)return startExperimentalSecondHalfUI();if(M.requiredSubstitution)resolveUnfillableSubstitution();if(M.requiredSubstitution&&M.active.includes(M.requiredSubstitution.playerId)){alert("Sakatlanan oyuncu devam edemiyor. Önce oyuncu değişikliği yapın.");return}M.pause=false;M.reason='';M.lifecycle='RUNNING_SECOND_HALF';M.matchElapsedSeconds=2700;resetPitchHalf();emitPitchKickoff("opp");save();render()}
+export function startSecondHalf(){if(!M||M.reason!=='half'||livePresentationPending())return;if(M.experimental)return startExperimentalSecondHalfUI();if(!legacyCareerSecondHalf())return;save();render()}
 
 export function openMatchPlayer(id){
  const p=S.players.find(x=>x.id===id);if(!M||!p||!M.active.includes(id))return;
@@ -789,15 +787,7 @@ export function doSub(id, approvedOutId, onAccepted){
   if(accepted)onAccepted?.();
   return accepted;
  }
- const index=M.active.indexOf(out.id);M.active[index]=id;M.out.push(out.id);M.matchPositions[id]=[...(M.matchPositions[out.id]||S.positions[out.id]||[50,50])];M.matchRoles[id]=role;
- M.positionSuitability[id]=pen;
- const injuryResolved=M.requiredSubstitution?.playerId===out.id;
- if(injuryResolved){M.requiredSubstitution=null;if(M.reason!=='half'){M.reason='manual';M.lifecycle='PAUSED';}M.injuryFeedback=`🔄 ${M.min}' ${out.name} ↔ ${incoming.name}. ${pen<1?`${incoming.name} doğal pozisyonunun dışında oynayacak. Tahmini performans etkisi -%${Math.round((1-pen)*100)}. `:''}DEĞİŞİKLİK TAMAMLANDI`;}
- if(M.ballSide==='user'&&M.ballOwner===out.id)setUserOwner(id);
- if(M.dynamicPositions?.[String(out.id)]){M.dynamicPositions[String(id)]=M.dynamicPositions[String(out.id)];delete M.dynamicPositions[String(out.id)];}
- if(M.pitchMotion){delete M.pitchMotion[String(out.id)];M.pitchMotion[String(id)]={vx:0,vy:0,until:0,target:null,action:'shape'};}
- M.playerStats[id]??={rating:6.5,goals:0,shots:0,minutes:0,saves:0};
- M.substitutions.push({minute:M.min,out:out.id,in:id});matchEvent('sub',`🔄 ${M.min}' ${incoming.name} (${incoming.pos}, %${Math.round(incoming.fitness)}), ${out.name} (${out.pos}, %${Math.round(out.fitness)}) yerine oyunda.`,{outId:out.id,inId:id});
+ applyLegacySubstitution(out,incoming,{role,pen});
  subOut=null;save();closeMatchOverlay();onAccepted?.();return true;
 }
 function doExperimentalSubstitution(outId,inId){

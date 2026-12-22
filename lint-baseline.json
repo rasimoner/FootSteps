@@ -3,9 +3,7 @@
     "complexity": 1
   },
   "src/core/engine/live-match.js": {
-    "complexity": 6,
-    "max-lines-per-function": 1,
-    "max-statements": 3
+    "complexity": 3
   },
   "src/core/engine/match-minute.js": {
     "complexity": 4,
@@ -124,7 +122,7 @@
     "complexity": 16,
     "max-lines": 1,
     "max-params": 1,
-    "max-statements": 7
+    "max-statements": 6
   },
   "src/modes/manager/career-events.js": {
     "complexity": 4,

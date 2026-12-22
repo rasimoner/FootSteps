@@ -107,3 +107,35 @@ V2 olan genel `engine-audit` komutunu çağırdığı için başarısız oldu.
 Tarihî V1 stres sürücüsü `tests/support/legacy-stress-audit.cjs` altında
 yalnız uyumluluk testi için ayrıldı. Aynı 100 fikstür, aynı PROBES,
 eski eşikler ve tüm mevcut iddialar korunur; güncel rapor V2 olarak kalır.
+
+## İlk kaldırma hazırlığı: tarihî dakika saati
+
+Ortak canlı maç saatinin V1 dakika motoruna, eski saha kuyruğuna ve eski
+yardımcı antrenör hesaplarına doğrudan importları `legacy-live-clock.js`
+sınırına ayrıldı. V2'nin mevcut fizik saati ve kaydı değişmedi; tarihî
+maçın aynı saat, rastgelelik, taktik uyarısı ve saklama akışı korunur.
+`career-legacy-clock-boundary.test.cjs` doğrudan tarihî importların
+geri gelmemesini ve iki motorun duraklatma/devam davranışını kontrol eder.
+Bu ilk hazırlık V1'in kaynak dosyalarını silmez. Kalan sınırlar: eski
+maç başlangıcı/devre/yedek akışı, olay üretimi, 2D/3D sunum ve kayıt yolu.
+
+Aynı hazırlıkta Menajer ekranının eski santra, devre geçişi, olay skoru
+ve oyuncu değiştirme hesaplarına doğrudan importları
+`legacy-career-match.js` sınırına taşındı. Yeni V2 maçı, gerçek değişiklik
+kuyruğu ve kayıt biçimi değiştirilmedi. Node 22.24.0 ile 42 odaklı test,
+üretim derlemesi ve lint başarılı; lint tabanı yalnız daraldı. Dört farklı
+fikstürde her iki motorun (8 eşleşme) 9 saniyelik gerçek ilerleme sonrası
+skoru, saati, olayları, taktik notu, top sahibi, konumlar ve RNG özetleri
+önceki adayla birebir aynı.
+
+Genel hızlı paket: 1.409 işlevsel test başarılı, sıfır hata; sığ Git
+geçmişi nedeniyle atlanan lint karşılaştırması gerekli geçmiş alınınca
+5/5 geçti (toplam 1.410 başarılı, tek kalan atlama gerçek telefon kaydı).
+Performans ilk koşuda 4/5, ayrı tekrarda 3/5; şut/kaleci 2.231,5 ve
+2.315,9 ms, ikinci koşuda kondisyon 2.054,4 ms sınırı aştı.
+Performans testinin Vite tarafından üretilen yerel motor JavaScript
+paketi iki adayda yalnız kaynak yolunu içeren yorumlar normalize edilince
+bayt düzeyinde aynıdır (SHA-256
+`1fd2335d4234112c06a2a97f120e6b1dff464f1b9ee9e0dcaf0b2c66e7090562`).
+Bu nedenle yeni fizik performans gerilemesi saptanmadı; yine de süre
+kontrolleri yeşil olmadan yayın yapılmamalıdır. Eşikler değiştirilmedi.
