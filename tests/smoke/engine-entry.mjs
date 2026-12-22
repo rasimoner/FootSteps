@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 
@@ -12,9 +13,13 @@ const browser = await chromium.launch({
 });
 
 function savedMatch(legacy,view) {
+  if (legacy) {
+    const record = JSON.parse(readFileSync(new URL('../fixtures/saves/generated/mid-match.json', import.meta.url),'utf8'));
+    record.activeMatchV71.fieldView = view;
+    return JSON.stringify(record);
+  }
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;S.experimentalMatchEngine=false;'
-    + (legacy ? 'startLegacyMatch()' : 'startMatch()') + `;setMatchView("${view}");pauseLive();save()`);
+  game.run('S=fresh();init();S.matchSalt=73;startMatch();' + `setMatchView("${view}");pauseLive();save()`);
   return game.storage.get('msv4');
 }
 

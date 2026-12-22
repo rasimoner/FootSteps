@@ -14,7 +14,7 @@ import CLUB_DATA from '../data/clubs.json';
 import { newMatchSalt } from './random.js';
 import { M, S, setCareer, setLoadError, setMatch, setModal } from './state.js';
 import { restoreActiveMatch } from './match/career-match-state.js';
-import { unavailableHistoricalMatch } from './engine/historical-match-runtime.js';
+import { unavailableHistoricalMatch } from './match/historical-save.js';
 import { careerOpened, changed, runHooks } from './hooks.js';
 import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';

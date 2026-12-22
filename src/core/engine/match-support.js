@@ -1,9 +1,7 @@
 /* FootSteps: shared match state, match events and the in-match panel. (Saves: save.js.) */
 import { M, S } from '../state.js';
-import { presentation } from '../presentation/registry.js';
 import { runHooks } from '../hooks.js';
-import { livePresentationPending, matchSecond, resetLiveFrame } from './live-match.js';
-import { historicalMatchRuntime } from './historical-match-runtime.js';
+import { matchSecond, resetLiveFrame } from './live-match.js';
 import { playerAtMarker } from '../match/match-roster.js';
 import { save } from '../save.js';
 import { userSquad } from './user-team.js';
@@ -25,7 +23,6 @@ export function matchEvent(type, text, data = {}) {
   M.events.push(event);
   if (M.minuteEvents && ['kickoff','pass','interception','run','dribble','ballCarry','offBallRun','counterAttack','press','tackle','cross','shot','save','block','post','wide','goal','throwIn','goalKick','corner','ballOut','restartPosition','restartPlayers','restartWait','firstTouch','looseBall','recovery','foul','freeKick','penalty','offside'].includes(type)) M.minuteEvents.push(event);
   M.story.push(text);
-  if (!M.experimental) historicalMatchRuntime?.events.enqueueLegacyMatchEvent(event);
   return event;
 }
 // Read-only actor classification. Generic engine blocks can be keeper contacts.
@@ -62,7 +59,7 @@ export function presentationEvent(e){
 }
 export function liveCommentaryLines(){
   if (M.experimental && usesCareerGameplayRules(M.simulation)) return experimentalCommentaryLines();
-  return historicalMatchRuntime?.events.legacyLiveCommentaryLines() ?? archivedCommentaryLines();
+  return archivedCommentaryLines();
 }
 export function archivedCommentaryLines() {
   if (M.commentaryOpen) {
@@ -128,7 +125,7 @@ export function matchPossession() {
   const user = total ? Math.round(M.userPossTicks * 100 / total) : 50;
   return M.userHome ? [user, 100 - user] : [100 - user, user];
 }
-export function beginMatchOverlay() { if (M && !M.finished) { if(livePresentationPending())presentation.live3d.setTerminalPaused(true);else{M.pause = true; M.reason ||= 'manual';} resetLiveFrame(); save(); } }
+export function beginMatchOverlay() { if (M && !M.finished) { M.pause = true; M.reason ||= 'manual'; resetLiveFrame(); save(); } }
 export function matchOrderOptions(p,role){
  const items={balanced:["Dengeli","Mevcut rolünü koru."],runBehind:["Savunma arkasına koş","Hızına göre boşluğa koş; yorgunluk artar."],holdUp:["Topu sakla","Fiziğinle pas bağlantısını koru."],box:["Ceza sahasında kal","Bitiriş pozisyonlarını daha sık ara."],shoot:["Daha fazla şut","Şut tercihini artır."],press:["Presi artır","Top kazanma isteği ve yorgunluk artar."],creator:["Merkeze yaklaş","Pas bağlantılarını güçlendir."],riskPass:["Daha riskli pas","Fırsat kalitesini artır; pas kaybı riski yükselir."],free:["Serbest rol","Hatlar arasında boşluk ara."],wide:["Geniş oyna","Kanatta bire bir ara."],inside:["İçe kat et","Bitiriş bölgesine yaklaş."],overlap:["Bindirme yap","Hücuma destek ver; arkanda alan bırakabilirsin."],stay:["Geride kal","Savunma güvenliğini koru."],step:["Öne çık","Rakibi erken karşıla."],shortGK:["Kısa kullan","Pasla çıkışı artır."],longGK:["Uzun kullan","Hızlı hücuma çık; pas isabeti azalabilir."],sweeper:["Süpürücü kaleci","Öndeki savunmanın arkasını kapat."]};
  const keys=matchInstructionKeys(role);

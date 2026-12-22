@@ -1,5 +1,5 @@
 name: Publish FootSteps
-# Run the disjoint test suites and the browser-verified build concurrently; publish only after all three pass.
+# Run the current tests and browser-verified build concurrently; publish only after both pass.
 on:
   push:
     branches: [main]
@@ -33,18 +33,6 @@ jobs:
         run: npm run lint
       - name: Test game
         run: npm run test:current
-  legacy-compatibility:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run test:legacy
   build:
     runs-on: ubuntu-latest
     steps:
@@ -84,7 +72,7 @@ jobs:
   publish:
     # Do not deploy the new path until the repository has actually moved.
     if: ${{ success() && github.event.repository.name == 'FootSteps' }}
-    needs: [verify, legacy-compatibility, build]
+    needs: [verify, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

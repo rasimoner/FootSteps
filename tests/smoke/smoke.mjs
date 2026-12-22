@@ -108,7 +108,7 @@ await step('a new career: the main screens and the settings draw', async () => {
     check((await text(page)).length > 100, `${tab} drew nothing`);
   }
   await page.click('[data-action="showSettings"]');
-  check((await text(page)).includes(`FootSteps • V${version} • MatchEngine`), 'settings show the release');
+  check((await text(page)).includes(`FootSteps • V${version}`), 'settings show the release');
   clean(page);
 });
 

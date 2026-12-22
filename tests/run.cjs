@@ -2,10 +2,8 @@
    npm test            every test file, as many at a time as the machine has cores (node's own default
                        leaves one core idle). The slowest files start first so the run does not end on one
                        long file.
-   npm run test:fast   the quick check for each commit: everything except the long whole-match engine,
-                       clock and 3D-director files, and the golden master on four fixtures (0, 11, 22, 33)
-                       instead of 34. The full run is for the end of a piece of work and before main.
-   CI runs --current and --legacy concurrently; together they cover the same ordinary tests. */
+   npm run test:fast   the current test set, including isolated performance checks.
+   All retained tests exercise the current game or shared behavior. */
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

@@ -9,13 +9,8 @@ import { save } from '../save.js';
 import { changed } from '../hooks.js';
 import { userSquad } from './user-team.js';
 import { advanceExperimentalFrame, advanceExperimentalSimulation, projectExperimentalPlayback, pauseExperimentalMatch, resumeExperimentalMatch } from './experimental-match.js';
-import { historicalMatchRuntime } from './historical-match-runtime.js';
 import { prepareExperimentalFrame, recordExperimentalFrame } from '../presentation/sim/frame-clock.js';
-export const MATCH_MINUTE_MS = 30000 / 45;
-// UI labels stay .5 / 1 / 2; each now plays at half its former rate.
-export const MATCH_PLAYBACK_SCALE = .5;
-export const matchPlaybackRate = () => (M?.speed || 1) * MATCH_PLAYBACK_SCALE;
-export let liveFrame = null, liveLastFrame = null, liveLastPaint = 0;
+export let liveFrame = null, liveLastFrame = null;
 // the next frame starts the live clock afresh (no catching up on the time the match screen was away)
 export function resetLiveFrame() { liveLastFrame = null; }
 export const matchSecond = () => Math.min(5400,Math.max(0,Number.isFinite(M?.matchElapsedSeconds)?M.matchElapsedSeconds:0));
@@ -47,13 +42,9 @@ export function ensureLiveState() {
 }
 export function advanceLive(realSeconds) {
   if (!canAdvanceLive(realSeconds)) return 0;
-  if (historicalMatchRuntime?.clock.liveTickBusy) return 0; // one football minute is processed exactly once, never re-entrantly
-  if (M.experimental) {
-    const elapsed = advanceExperimentalFrame(realSeconds);
-    stopCheck();
-    return elapsed;
-  }
-  return historicalMatchRuntime?.clock.advanceLegacyLive(realSeconds, stopCheck, ensureLiveState) ?? 0;
+  const elapsed = advanceExperimentalFrame(realSeconds);
+  stopCheck();
+  return elapsed;
 }
 function canAdvanceLive(seconds) {
   return M && !M.pause && !M.finished && !['FINISHING','FINISHED'].includes(M.lifecycle) && Number.isFinite(seconds) && seconds > 0;
@@ -68,24 +59,20 @@ export function setMatchSpeed(speed) {
   if (!M || ![0.5, 1, 2].includes(Number(speed))) return;
   M.speed = Number(speed); save(); changed();
 }
-export const livePresentationPending = () => !M?.experimental && !!(presentation.live3d?.finishing||presentation.live3d?.halfPending);
-export const livePlaybackPaused = () => livePresentationPending() ? presentation.live3d.paused : M?.pause;
+export const livePlaybackPaused = () => M?.pause;
 export function pauseLive(reason = 'manual') {
-  if(livePresentationPending()){presentation.live3d.setTerminalPaused(true);liveLastFrame=null;changed();return;}
   if (!M || M.finished || M.reason === 'half') return;
   M.pause = true; M.reason = reason; M.lifecycle=reason==='half'?'HALF_TIME':'PAUSED';liveLastFrame = null;
   pauseExperimentalMatch();
-  if(!M.experimental)historicalMatchRuntime?.clock.resetLegacyPitchClock();
   save(); changed();
 }
 export function resumeLive() {
-  if(livePresentationPending()){presentation.live3d.setTerminalPaused(false);liveLastFrame=null;changed();return;}
   if (!M || M.finished || M.reason === 'half') return;
   if (!substitutionAllowsResume()) return;
   M.pause = false; M.reason = ''; M.uiOverlay = null; M.injuryFeedback=null;
   resumeExperimentalMatch();
   M.lifecycle=M.secondHalf?'RUNNING_SECOND_HALF':'RUNNING';
-  liveLastFrame = null;if(!M.experimental)historicalMatchRuntime?.clock.resetLegacyPitchClock();save(); changed();
+  liveLastFrame = null;save(); changed();
 }
 function substitutionAllowsResume() {
   if (M.requiredSubstitution) resolveUnfillableSubstitution();
@@ -97,28 +84,19 @@ function substitutionAllowsResume() {
 }
 export function liveFrameStep(now) {
   liveFrame = null;
-  if (!M || ((M.finished || M.lifecycle==='FINISHED')&&!livePresentationPending()) || livePlaybackPaused()) { liveLastFrame = null; return; }
+  if (!M || (M.finished || M.lifecycle==='FINISHED') || livePlaybackPaused()) { liveLastFrame = null; return; }
   if(typeof document!=='undefined'&&document.hidden){pauseLive('background');return;}
-  if (waitForLegacyPresentation() || waitForSimulationPresentation()) return;
+  if (waitForSimulationPresentation()) return;
   // Catch up clock time when Safari throttles frames; presentation retains its own .12s cap.
   const dt = liveLastFrame == null ? 0 : Math.min(2, Math.max(0, (now - liveLastFrame) / 1000));
   liveLastFrame = now;
   const oldMin = M.min, wasPlaybackPaused = livePlaybackPaused(), oldRoster = M.simulationRosterRevision;
-  if(M.experimental)advanceExperimentalLiveFrame(dt);
-  else if(presentation.live3d?.enabled){presentation.live3d.step(dt,now);}
-  else if (!M.finished) advanceLive(dt * MATCH_PLAYBACK_SCALE);
-  // A draining half has M.pause=true but its presentation is still running.
-  // Re-rendering every frame resets liveLastFrame through ensureLiveLoop, so
-  // the following RAF receives dt=0 forever. Render only a state transition.
+  advanceExperimentalLiveFrame(dt);
+  // Redraw only on state transitions; the frame otherwise paints the current pitch.
   if (M.min !== oldMin || livePlaybackPaused() !== wasPlaybackPaused || M.simulationRosterRevision !== oldRoster) changed();
-  else if (livePitchNeedsPaint(now)) { paintLivePitch(); liveLastPaint = now; }
-  if (M && !livePlaybackPaused() && (!M.finished||livePresentationPending()) && liveFrame === null)
+  else paintLivePitch();
+  if (M && !livePlaybackPaused() && !M.finished && liveFrame === null)
     liveFrame = requestAnimationFrame(liveFrameStep);
-}
-function waitForLegacyPresentation() {
-  if (M.experimental || !presentation.legacyLoading) return false;
-  liveLastFrame = null; liveFrame = requestAnimationFrame(liveFrameStep);
-  return true;
 }
 function waitForSimulationPresentation() {
   const scene = presentation.simulation3d;
@@ -127,7 +105,6 @@ function waitForSimulationPresentation() {
   return true;
 }
 
-function livePitchNeedsPaint(now) { return M.experimental || now - liveLastPaint >= 45; }
 function advanceExperimentalLiveFrame(seconds) {
   const frame = prepareExperimentalFrame(seconds);
   const view = advanceExperimentalSimulation(frame.seconds, { maxSteps: frame.maxSteps });
@@ -136,7 +113,7 @@ function advanceExperimentalLiveFrame(seconds) {
   stopCheck();
 }
 export function ensureLiveLoop() {
-  if (typeof requestAnimationFrame !== 'function' || !M || livePlaybackPaused() || ((M.finished || M.lifecycle==='FINISHED')&&!livePresentationPending()) || liveFrame !== null) return;
+  if (typeof requestAnimationFrame !== 'function' || !M || livePlaybackPaused() || (M.finished || M.lifecycle==='FINISHED') || liveFrame !== null) return;
   liveLastFrame = null;
   liveFrame = requestAnimationFrame(liveFrameStep);
 }
@@ -144,32 +121,27 @@ export function ensureLiveLoop() {
 export function installBackgroundPause(){
   if(typeof document==='undefined'||typeof document.addEventListener!=='function')return;
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&M&&!livePlaybackPaused()&&(!M.finished||livePresentationPending())){pauseLive('background');}
+    if(document.hidden&&M&&!livePlaybackPaused()&&!M.finished){pauseLive('background');}
     else if(!document.hidden&&M&&M.reason==='background')changed();
   });
 }
 export function finalizeMatch(){
   if(!M||M.lifecycle==='FINISHED'||M.lifecycle==='FINISHING')return false;
   M.lifecycle='FINISHING';M.matchElapsedSeconds=5400;M.min=90;M.pause=true;M.reason='end';
-  if(legacyPresentationEnabled())presentation.live3d.beginFinish();
-  else {
-   if(liveFrame!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(liveFrame);
-   liveFrame=null;liveLastFrame=null;
-   if(!M.experimental)historicalMatchRuntime?.clock.clearLegacyPitch();
-  }
+  if(liveFrame!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(liveFrame);
+  liveFrame=null;liveLastFrame=null;
   M.finished=true;M.lifecycle='FINISHED';
   M.events.push({type:'end',minute:90,second:5400,gameSecond:5400,text:"🏁 90' Son düdük.",homeGoals:M.hg,awayGoals:M.ag});
   M.story.push("🏁 90' Son düdük.");save();return true;
 }
-function legacyPresentationEnabled() { return !M.experimental && presentation.live3d?.enabled; }
 export function matchSyncDebug(){
   if(!M)return null;
-  const last=M.events?.at(-1),legacy=M.experimental?{}:historicalMatchRuntime?.clock.legacyPitchDebug() ?? {};
+  const last=M.events?.at(-1);
   const goals=M.events?.filter(e=>e.type==='goal')||[];
   const scoreFromGoals=[goals.filter(e=>e.side===0).length,goals.filter(e=>e.side===1).length];
   return {matchState:M.lifecycle,matchElapsedSeconds:matchSecond(),displayClock:matchClock(),
-    lastProcessedEvent:last?.gameSecond??null,nextEvent:legacy.nextEvent??null,score:[M.hg,M.ag],
-    scoreFromGoals,animationEventId:legacy.animationEventId??null,playbackSpeed:M.speed,
+    lastProcessedEvent:last?.gameSecond??null,nextEvent:null,score:[M.hg,M.ag],
+    scoreFromGoals,animationEventId:null,playbackSpeed:M.speed,
     invariant:matchClock()===clockFromSeconds(matchSecond())&&(!last||last.gameSecond<=matchSecond())&&
       M.hg===scoreFromGoals[0]&&M.ag===scoreFromGoals[1]};
 }

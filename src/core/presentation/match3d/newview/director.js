@@ -450,7 +450,7 @@ export function createDirector(rt, data, hooks, opts = {}) {
     return ok();
   }
   // ---- V7.9 who may try what, and where ----
-  // only a player who has the move in his repertoire (pitch-v731 skillMoves) tries it, and only where it
+  // only a player who has the move in his repertoire (recorded skill repertoire) tries it, and only where it
   // makes sense: nothing fancy in his own third, the elastico and the no-look pass only in the
   // opponents' half, the elastico not hard against the touchline
   function ownGoalX(side) {

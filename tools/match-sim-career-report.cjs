@@ -1,7 +1,6 @@
 const fs = require('node:fs');
 const { performance } = require('node:perf_hooks');
 const { loadGame } = require('../tests/support/game.cjs');
-const { playToEnd } = require('../tests/engine-harness.cjs');
 
 function newCareer() {
   const game = loadGame();
@@ -65,13 +64,6 @@ function season(boost, progress) {
     injuries: matches.reduce((sum, match) => sum + match.injuries, 0) };
 }
 
-function referenceMatch() {
-  const game = newCareer();
-  game.run('S.experimentalMatchEngine=false;startLegacyMatch();resumeLive()');
-  playToEnd(game);
-  return game.json('S.players.filter(p=>M.playerStats[p.id]?.minutes>=80).map(p=>({id:p.id,fitness:p.fitness,minutes:M.playerStats[p.id].minutes}))');
-}
-
 function playbackTrial() {
   const game = newCareer();
   game.run('startMatch()');
@@ -91,7 +83,6 @@ function write(output) {
 function report() {
   const output = { node: process.version, status: 'running', baseline: null, stronger: null, progress: null };
   output.playback = playbackTrial();
-  output.legacyFitness = referenceMatch();
   if (process.argv.includes('--playback-only')) { output.status = 'playback-only'; write(output); return; }
   write(output);
   for (const [name, boost] of [['baseline', 0], ['stronger', 10]]) {

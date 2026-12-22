@@ -34,6 +34,6 @@ test('workflows retain a single PR barrier and a publication success barrier', (
   assert.ok(gate.includes('needs: [' + REQUIRED_CHECKS.join(', ') + ']'));
   assert.ok(gate.includes('node tools/ci/require-success.cjs'));
   const pages = workflow('pages.yml');
-  assert.match(pages, /needs: \[verify, legacy-compatibility, build\]/);
+  assert.match(pages, /needs: \[verify, build\]/);
   assert.ok(pages.includes("if: ${{ success() && github.event.repository.name == 'FootSteps' }}"));
 });

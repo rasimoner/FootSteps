@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { loadGame } = require('./game.cjs');
 
-const career = loadGame({ quiet: true, historical: false });
+const career = loadGame({ quiet: true });
 career.run('S=fresh();init();S.matchSalt=73;S.matchDurationMinutes=3;startMatch();setMatchView("3d")');
 career.run('advanceExperimentalSeconds(60)');
 for (let step = 0; career.api.matchSecond() < 1800 && step < 1000; step++) {

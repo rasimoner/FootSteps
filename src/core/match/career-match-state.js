@@ -1,6 +1,6 @@
-import { R, newMatchSalt } from '../random.js';
+import { R } from '../random.js';
 import { M, S, setMatch } from '../state.js';
-import { unavailableHistoricalMatch } from '../engine/historical-match-runtime.js';
+import { unavailableHistoricalMatch } from './historical-save.js';
 import { ensureLiveState } from '../engine/live-match.js';
 import { opponentLineup } from '../league/opponents-v731.js';
 import { eventPoint } from './career-pitch-positions.js';
@@ -12,12 +12,8 @@ import { refreshPlaybackFrame } from './playback-frames.js';
 import { projectCareerEventStatistics } from './career-statistics.js';
 import { syncCareerTeamOrders } from './career-input.js';
 
-// V7.8: every match gets its own dice. A career made in the app carries a salt that is drawn anew at
-// each kickoff, so a new career's first match (or a fixture replayed from an older save) is a new
-// match, not a rerun. Without a salt (automated checks) the seed is the fixture's, as before.
-// (the salt itself is drawn by newMatchSalt in random.js, outside the engine)
+// Career salt and fixture identity determine the reproducible match seed.
 export function matchSeed() { return 8800 + S.fixture * 97 + (S.matchSalt || 0); }
-export function kickoffSeed() { if (S.matchSalt != null) S.matchSalt = newMatchSalt(); return matchSeed(); }
 export function restoreActiveMatch() {
   if (M || !S?.activeMatchV71 || unavailableHistoricalMatch(S)) return;
   setMatch(unpackMatchSnapshot(S.activeMatchV71));

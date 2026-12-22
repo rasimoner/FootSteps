@@ -5,28 +5,8 @@
   "src/core/engine/live-match.js": {
     "complexity": 3
   },
-  "src/core/engine/match-minute.js": {
-    "complexity": 4,
-    "max-statements": 2
-  },
   "src/core/engine/match-support.js": {
     "complexity": 3
-  },
-  "src/core/engine/pitch-v73.js": {
-    "complexity": 21,
-    "max-depth": 14,
-    "max-lines": 1,
-    "max-lines-per-function": 11,
-    "max-params": 8,
-    "max-statements": 14
-  },
-  "src/core/engine/pitch-v731.js": {
-    "complexity": 10,
-    "max-depth": 2,
-    "max-lines": 1,
-    "max-lines-per-function": 3,
-    "max-params": 16,
-    "max-statements": 5
   },
   "src/core/inbox.js": {
     "max-params": 1
@@ -36,26 +16,6 @@
   },
   "src/core/players/player-profiles.js": {
     "complexity": 2
-  },
-  "src/core/presentation/match3d/match-view-adapter.js": {
-    "complexity": 2,
-    "max-lines-per-function": 2
-  },
-  "src/core/presentation/match3d/match3d-live-clock.js": {
-    "complexity": 12,
-    "max-depth": 68,
-    "max-lines": 1,
-    "max-lines-per-function": 2,
-    "max-params": 3,
-    "max-statements": 7
-  },
-  "src/core/presentation/match3d/match3d-newview.js": {
-    "complexity": 7,
-    "max-depth": 1,
-    "max-lines": 1,
-    "max-lines-per-function": 1,
-    "max-params": 1,
-    "max-statements": 4
   },
   "src/core/presentation/match3d/newview/actions.js": {
     "max-params": 2
@@ -154,38 +114,7 @@
     "max-statements": 1
   },
   "tests/managerstory.test.cjs": {
-    "max-lines": 1,
-    "max-statements": 7
-  },
-  "tests/matchengine-phase1.test.cjs": {
-    "complexity": 5,
-    "max-depth": 2,
-    "max-statements": 2
-  },
-  "tests/matchengine-phase2.test.cjs": {
-    "max-params": 2
-  },
-  "tests/matchengine-phase3-restarts.test.cjs": {
-    "complexity": 5,
-    "max-depth": 1,
-    "max-lines-per-function": 1,
-    "max-statements": 8
-  },
-  "tests/matchengine-phase3.test.cjs": {
-    "max-statements": 1
-  },
-  "tests/newview-director.test.cjs": {
-    "complexity": 5,
-    "max-depth": 22,
-    "max-lines-per-function": 2,
-    "max-params": 1,
     "max-statements": 3
-  },
-  "tests/newview-halftime.test.cjs": {
-    "complexity": 1,
-    "max-depth": 4,
-    "max-lines-per-function": 1,
-    "max-statements": 1
   },
   "tests/outline-scale.test.cjs": {
     "max-statements": 1
@@ -198,24 +127,14 @@
   },
   "tests/season-transition.test.cjs": {
     "max-lines-per-function": 2,
-    "max-statements": 4
+    "max-statements": 3
   },
   "tests/service-worker.test.cjs": {
-    "max-statements": 1
-  },
-  "tests/support/clock-fixtures.cjs": {
-    "complexity": 1,
-    "max-depth": 1,
-    "max-lines-per-function": 1,
     "max-statements": 1
   },
   "tests/support/game.cjs": {
     "complexity": 2,
     "max-lines-per-function": 2,
-    "max-statements": 1
-  },
-  "tests/support/phase3.cjs": {
-    "complexity": 1,
     "max-statements": 1
   },
   "tools/build-rig.mjs": {

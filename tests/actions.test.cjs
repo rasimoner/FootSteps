@@ -32,7 +32,7 @@ function screens() {
   g.click('openFormation'); look('formation');
   g.click('lineupPlayer'); look('lineup player');
   g.click('fieldAction'); look('field action');
-  g.run('S.event.kind="matchday";startLegacyMatch()'); look('match');
+  g.run('S.event.kind="matchday";startMatch()'); look('match');
   g.run('M.pause=true;render()'); look('match paused');
   g.click('openDecisionSheet'); look('decision sheet');
   g.click('subUI'); look('substitution');

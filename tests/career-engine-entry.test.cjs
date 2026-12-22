@@ -10,9 +10,7 @@ test('a new career match uses V2 even if an old save contains the V1 preference'
   assert.ok(game.run('M.simulation.clock'));
 });
 
-test('historical V1 fixtures use a separate explicit entry, not the normal match action', () => {
+test('the former V1 start method is absent from the game', () => {
   const game = loadGame();
-  game.run('S=fresh();init();startLegacyMatch()');
-  assert.notEqual(game.run('M.experimental'), true);
-  assert.equal(game.run('M.simulation == null'), true);
+  assert.equal(game.run('typeof startLegacyMatch'), 'undefined');
 });

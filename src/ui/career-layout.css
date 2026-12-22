@@ -549,23 +549,48 @@
   }
 }
 
-.career-theme #app > .card:has([data-action=confirmResetCareer]) {
+.career-theme .settings-match, .career-theme .settings-career {
+  align-self: start;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
 }
-.career-theme #app > .card:has([data-action=confirmResetCareer]) > :not([data-action=exportCareer], .importlabel) {
-  grid-column: 1 / -1;
-  margin: 0;
+.career-theme :is(.settings-match, .settings-career) > :is(h2,p) { margin: 0; }
+.career-theme .settings-duration, .career-theme .settings-reset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
 }
-.career-theme #app > .card:has([data-action=confirmResetCareer]) > :is(button, .importlabel) {
+.career-theme .settings-duration select {
+  background: var(--career-surface-sunken);
+  color: var(--brand-ivory);
+  border: 1px solid var(--career-line-strong);
+  border-radius: var(--space-sm);
+  min-height: var(--button-sm-height);
+}
+.career-theme .settings-backups {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--space-sm);
+}
+.career-theme .settings-backups > :is(button,.importlabel) {
   display: grid;
   place-items: center;
   width: 100%;
+  min-height: var(--button-sm-height);
   margin: 0;
+  padding: var(--space-sm);
+  font-size: var(--button-sm-text);
   text-align: center;
 }
-.career-theme #app > .card:has([data-action=confirmResetCareer]) .build-version { padding: 0; }
+.career-theme .settings-reset {
+  border-top: 1px solid var(--career-line);
+  margin-top: var(--space-xs);
+  padding-top: var(--space-md);
+}
+.career-theme .settings-reset small { display: block; margin-top: var(--space-xs); }
+.career-theme .settings-reset-button { color: var(--career-warning); margin: 0; }
+.career-theme .settings-career .build-version { margin: var(--space-xs) 0 0; padding: 0; }
 @media (orientation: landscape) and (--bp-md) {
   .career-theme #app > .vplayer { grid-template-columns: minmax(0, 1fr) auto; }
   .career-theme #app > .vplayer > .vbtns { flex-direction: column; min-width: 76px; }

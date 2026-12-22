@@ -227,3 +227,66 @@ simülasyon adımının ilerlediği doğrulanarak çalışıyor. Eski kayıt
 dışa aktarılması ayrı mobil giriş testinde sınanıyor.
 Yerel Vite, lint, Chromium genel duman 13/13 ve giriş 4/4 başarılı.
 Üretim kodu, motor, kayıt biçimi ve test eşikleri değiştirilmedi.
+
+## Son temizleme: V1 kaynak ve CI emekliliği (0.35.0)
+
+Referans commit: `9dda7b011c557d3deab879292af266bd974cc67e` — V1
+kaynakları, eski testler ve sonuç tabloları bu commit'in Git geçmişinde
+erişilebilir. Üretimden zaten ayrılmış olan 14 V1 modülü ve kullanılmayan
+dakika, hakem, taktik, eski saha, sunum ve fikstür girişleri kaldırıldı.
+Ortak V2 3D `newview` rig, sahne, hareket ve geçmiş yıldız tarifleri
+kaldırılmadı; ortak CSS korunur. Yarıda kalmış V1 kaydını koruyan veri
+kontrolü hâlâ vardır ama V1 motorunu çalıştırmaz.
+
+Yalnız V1 dakika/pozisyon ve eski çizim kuyruğunu doğrulayan 12 test
+dosyası, üç eski destek dosyası ve eski stres aracı tarihçede
+bırakıldı. Yeni CI ve Pages doğrulamasında `legacy-compatibility`
+zorunluluğu yoktur; diğer tüm güncel kapılar ve eşikleri korunur.
+Karma testlerde ortak kariyer akışı, yedek, eski kayıt yükleme/içe
+aktarma, görsel varlıklar, forma, oyuncu profili, menü kayıtları ve
+anlatım testleri V2 girişini kullanır. Eski skor/olay hash'i yerine
+aynı eski kariyerin depodan ve içe aktarılarak V2’de tutarlı sonuca
+ulaştığı kontrol edilir; eski hash'ler elle değiştirilmedi.
+
+Eski `managerstory` motor bloklarının karşılıkları:
+- Kart/puan/istatistik, son düdük, devre ve hız: `career-card-attribution`,
+  `career-ledger-parity`, `career-match-statistics`, `career-final-whistle`,
+  `match-sim-duration-career`, `match-sim-half-clock`,
+  `match-sim-continuous` ve gerçek mobil saat doğrulaması.
+- Faul, top sahipliği, mesafe, duran toplar ve temas: `match-sim-ball`,
+  `match-sim-passing`, `match-sim-duels`, `match-sim-shooting`,
+  `career-engine-invariants`, `career-goal-kick-variety`,
+  `career-corner-target`, `career-persistent-fouls`.
+- Diziliş, kondisyon, yedek ve taktik: `career-live-formation`,
+  `career-position-suitability`, `career-substitute-instructions`,
+  `career-shared-v1-extraction`, `career-team-tactics`,
+  `career-tempo`, `career-individual-decision`, `career-team-order-decisions`.
+- Kaleci, gerçek top ve hareket sunumu: `match-sim-3d-renderer`,
+  `match-sim-keeper-animation`, `career-keeper-cross`,
+  `match-sim-automatic-replay`, `match-sim-half-relocation`
+  ve mobil gerçek 3D/replay kontrolleri.
+- Kayıt, ortak mod ve yorum: `career-legacy-clock-boundary`,
+  `career-render-save-isolation`, `match-sim-parity-save`,
+  `commentary`, `career-possession-narration`. Anlatım çeşitliliği
+  gerçek V2 maçına taşındı; eski açık maçın silinmemesi ayrı testtir.
+  Kulüp fotoğraf ve renk doğrulamaları korunur.
+
+Ayarlar kartı yeni görünümde motor adı yerine ürün sürümünü gösterir;
+kayıt ve maç süresi eylemleri aynıdır. 390×844 ile 844×390 mobil
+Chromium görünümü doğrulandı. Sekiz eşleştirilmiş gerçek 3 dakikalık
+maçta (4 fikstür × iki kontrol modu) önceki 0.35.0 adayına göre
+skorlar, saat, RNG, olay günlüğü, top/oyuncu durumu ve istatistikler
+birebir aynı. V2 fizik dosyaları ve denge parametreleri değişmedi.
+
+Yerel doğrulamada geniş işlevsel koşu 1.362 başarılı, 0 hata, iki
+atlama (sığ Git geçmişi ve mevcut telefon kaydı örneğinin yokluğu).
+Gerekli Git geçmişi alındı ve görsel varlık testi dahil 30 hedefli test
+başarılı; lint karşılaştırması da geçti. Derleme ve 13 genel tarayıcı
+senaryosu başarılı. Yerel şut/kaleci performans ölçümünde bir
+dalgalanma yaşandı; motor kodu ve süre eşiği değiştirilmedi. GitHub
+üzerindeki bütün güncel zorunlu kontrol sonuçları yeşil olmadan
+yayınlanmaz.
+Ek tarayıcı doğrulaması: V2 2D/3D ve korunmuş V1 kayıt dışa aktarımı
+4/4; cam menü ve onay penceresi 320/390 px genişlikte geçti, kompakt
+kariyer ve detay navigasyonu geçti. Ayarlar gerçek süre seçimini,
+yedek ve onaylı sıfırlamayı korur.

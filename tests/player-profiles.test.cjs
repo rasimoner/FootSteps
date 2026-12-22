@@ -2,7 +2,8 @@
    the profile (new skill moves unlock by themselves); training focus builds on top; old saves migrate. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { harness } = require('./engine-harness.cjs');
+const { loadGame } = require('./support/game.cjs');
+const harness = (storage = new Map()) => loadGame({storage});
 
 const ATTRS = ['pace', 'acceleration', 'finishing', 'passing', 'dribbling', 'technique', 'vision', 'composure', 'tackling', 'positioning', 'offBall', 'strength', 'stamina'];
 const career = () => { const h = harness(); h.run('S=fresh();init()'); return h; };
@@ -164,7 +165,7 @@ test("a club's wonderkid plays for them, grows fast, can be bought in a window a
   assert.ok(squad.some(p => p.id === k.replacedId) && squad.length === 17);
   // he plays when we meet them
   const fx = h.run(`S.schedule.findIndex(f=>f.home===${JSON.stringify(k.club)}||f.away===${JSON.stringify(k.club)})`);
-  if (fx >= 0) { h.run(`S.fixture=${fx};startLegacyMatch()`); assert.ok(h.run(`Object.values(M.oppLineup).includes(${JSON.stringify(k.squadId)})`)); h.run('M=null'); }
+  if (fx >= 0) { h.run(`S.fixture=${fx};startMatch()`); assert.ok(h.run(`Object.values(M.oppLineup).includes(${JSON.stringify(k.squadId)})`)); h.run('M=null'); }
   // he grows faster than an ordinary youngster, and his market entry follows him
   const o0 = h.run('wonderSquadPlayer(S.v795.wonderkids[0]).overall');
   for (let f = 1; f <= 20; f++) h.run(`evolveOpponentSquads(${f})`);
