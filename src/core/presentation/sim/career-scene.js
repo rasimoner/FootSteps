@@ -94,6 +94,13 @@ function openPausePanel(tab) {
   changed();
 }
 
+function leaveForScheduledPlan() {
+  if (!fullscreen) return;
+  setFullscreen(false, { keepPlayer: true });
+  pausePanels.set(M, true);
+  M.activeTab = 'details';
+}
+
 function returnFromPausePanel() {
   if (!M || !pausePanels.has(M)) return;
   M.activeTab = 'pitch';
@@ -431,6 +438,7 @@ function pauseFromMatchControls() {
   return true;
 }
 
-presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, returnFromPausePanel, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
+presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, returnFromPausePanel,
+  leaveForScheduledPlan, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
   get celebrating() { return Boolean(opening?.active || surface.dataset.simGoalCelebration || surface.dataset.simCrowdCutaway); } };
 mount();

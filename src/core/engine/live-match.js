@@ -1,5 +1,6 @@
 /* V7.2 live clock and event renderer. Simulation time is never derived from frame count. */
 import { M } from '../state.js';
+import { shouldPauseForScheduledPlan } from './scheduled-plans.js';
 import { presentation } from '../presentation/registry.js';
 import { matchPossession, userSide } from './match-support.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
@@ -48,7 +49,11 @@ export function ensureLiveState() {
 export function advanceLive(realSeconds) {
   if (!M || M.pause || M.finished || ['FINISHING','FINISHED'].includes(M.lifecycle) || !Number.isFinite(realSeconds) || realSeconds <= 0) return 0;
   if (liveTickBusy) return 0; // one football minute is processed exactly once, never re-entrantly
-  if (M.experimental) return advanceExperimentalFrame(realSeconds);
+  if (M.experimental) {
+    const elapsed = advanceExperimentalFrame(realSeconds);
+    stopCheck();
+    return elapsed;
+  }
   ensureLiveState();
   const next = Math.min(5400, matchSecond() + realSeconds * 90 * M.speed);
   let elapsed = 0;
@@ -57,10 +62,17 @@ export function advanceLive(realSeconds) {
   while (!M.pause && !M.finished && matchSecond()<5400 && (Math.floor(matchSecond()/60)+1) * 60 <= next + 1e-7) {
     advanceLegacyMinute();
     elapsed++;
+    if (stopCheck()) break;
   }
   } finally { liveTickBusy = false; }
   if (!M.pause && !M.finished) {M.matchElapsedSeconds=next;M.min=Math.floor(matchSecond()/60);}
   return elapsed;
+}
+export function stopCheck() {
+  if (!shouldPauseForScheduledPlan()) return false;
+  presentation.simulation3d?.leaveForScheduledPlan?.();
+  pauseLive('scheduled');
+  return true;
 }
 function advanceLegacyMinute() {
   M.matchElapsedSeconds=(Math.floor(matchSecond()/60)+1)*60;
@@ -134,6 +146,7 @@ function advanceExperimentalLiveFrame(seconds) {
   const view = advanceExperimentalSimulation(frame.seconds, { maxSteps: frame.maxSteps });
   recordExperimentalFrame(frame, view?.steps ?? 0);
   projectExperimentalPlayback(view);
+  stopCheck();
 }
 export function ensureLiveLoop() {
   if (typeof requestAnimationFrame !== 'function' || !M || livePlaybackPaused() || ((M.finished || M.lifecycle==='FINISHED')&&!livePresentationPending()) || liveFrame !== null) return;
