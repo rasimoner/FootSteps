@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FootSteps · Yakın çekim</title>
+<style>
+:root{font:15px system-ui,sans-serif;color:#f5f1ff;background:#15111b;color-scheme:dark}
+body{max-width:940px;margin:auto;padding:25px 18px}small{color:#cba7ff;font-weight:700;letter-spacing:.14em}h1{margin:5px 0 7px;font-size:clamp(20px,5vw,40px)}p{color:#d5c5eb;margin:0 0 16px;line-height:1.45}
+figure{position:relative;margin:0;background:#283d32;border:1px solid #8056a480;border-radius:18px;overflow:hidden}canvas{width:100%;display:block}figure:after{content:"";position:absolute;inset:0 50% 0 auto;width:1px;background:#aca3c1a0;pointer-events:none}
+figcaption{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;background:#14101bcc;text-align:center}figcaption span{padding:10px 5px;font-weight:700}label{display:flex;align-items:center;gap:14px;margin-top:14px}input{flex:1;accent-color:#b081fe}
+</style>
+<main>
+<header><small>FOOTSTEPS · KURGUSAL OYUNCU</small><h1>Burak, yeniden modellendi</h1><p>Aynı kumaş, renkler ve oyun iskeleti. Sağda yeni yüz, boyun ve vücut silüeti.</p></header>
+<figure><canvas role="img" aria-label="Önceki ve yeni kurgusal oyuncu, 3D karşılaştırma"></canvas><figcaption><span>Önceki aday</span><span>Yeni model adayı</span></figcaption></figure>
+<label>Bakış açısı <input id="pose" type="range" min="0" max="1" value=".24" step=".02"></label>
+<label>Kadraj <select id="framing"><option value="close">Göğüs ve yaka</option><option value="full">Tam boy</option></select></label>
+<label>Oyun pozu <select id="motion"><option value="idle">Ayakta</option><option value="run">Koşu</option><option value="cheer">Gol sevinci</option></select></label>
+</main>
+<script type="module" src="./face-closeup-pilot.js"></script>
+</html>

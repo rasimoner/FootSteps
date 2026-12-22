@@ -29,6 +29,8 @@ import { paintSimulationHud, paintSceneLiveCaption } from './scene-hud.js';
 import { createSimulationOffsideLine } from './scene-offside.js';
 import { createSimulationReplayPanel } from './scene-replay-panel.js';
 import { createStadiumAudio } from './stadium-audio.js';
+import { updateRosterDetail, releaseCareerActor } from './roster-model-detail.js';
+import { loadLocalStadiumPilot, stadiumActorPresentation, stadiumPilotView, stadiumPortraitShot } from './stadium-pilot-adapter.js';
 import './career-scene.css';
 
 const surface = document.createElement('div');
@@ -42,7 +44,7 @@ surface.innerHTML = `<canvas class=career3d-scene aria-label="Yeni motorun canl�
   <div class=sim-scene-caption aria-live=polite></div><span data-scene-loading>3D saha hazırlanıyor…</span>
   <div class=sim-scene-controls><button type=button data-scene-speed=0.5>0,5×</button><button type=button data-scene-speed=1>1×</button><button type=button data-scene-speed=2>2×</button><button type=button data-scene-pause>Duraklat</button><button type=button data-scene-intervene>Müdahale</button><button type=button data-scene-flat>2D</button></div>`;
 const canvas = surface.querySelector('.career3d-scene'), radar = surface.querySelector('.career3d-radar');
-let stage, actors, broadcast, match, loading, clubs, lastPaint = null, fullscreen = false, failed = false;
+let stage, actors, broadcast, match, loading, clubs, stadiumPilot, lastPaint = null, fullscreen = false, failed = false;
 let ballView;
 let offsideLine;
 let replayPanel, celebration, opening;
@@ -104,7 +106,8 @@ function loadCareerStage() {
   // Keep the scoreboard visible while the renderer and grass texture load.
   paintSimulationHud(surface, M.simulationPlayback.frame, { match: M, clubs: careerSceneClubs(M) });
   openingLoadTime ??= performance.now();
-  loading ??= loadSimulationSceneAssets().then(loaded => {
+  loading ??= Promise.all([loadSimulationSceneAssets(), loadLocalStadiumPilot()]).then(([loaded, pilot]) => {
+    stadiumPilot = pilot;
     stage = createSimulationStage(canvas, loaded);
     offsideLine = createSimulationOffsideLine(stage.scene);
     opening = createMatchIntroPlayer(stage, surface, { cut: resetOpeningPose, draw: drawOpening, finish: finishOpening });
@@ -121,16 +124,15 @@ function startSceneMatch() {
   replayPanel?.dispose();
   for (const player of stage.runtime.players) {
     stage.scene.remove(player.model);
-    player.body.material.map?.dispose();
-    player.body.material.dispose();
-    player.body.skeleton.dispose();
+    releaseCareerActor(player.body);
   }
   for (const mesh of crowd) stage.scene.remove(mesh);
   stage.runtime.players.length = 0;
   match = M;
   clubs = careerSceneClubs(M);
   crowd = buildCareerSceneCrowd(stage.stadium, M, clubs);
-  actors = createSimulationActors(stage.runtime, player => describeCareerActor(player, M, clubs), dressCareerPlayer);
+  const roster = stadiumActorPresentation(stadiumPilot, player => describeCareerActor(player, M, clubs), dressCareerPlayer);
+  actors = createSimulationActors(stage.runtime, roster.describe, roster.dress);
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
   resetFieldCamera();
   celebration = createGoalCelebration();
@@ -319,6 +321,9 @@ function updateView(frame, show, { seconds, aspect }) {
     { userHome: M.userHome, aspect, afterPlayerShot: celebration.hasShot(frame) });
   surface.dataset.simCrowdCutaway = crowdShot?.side ?? '';
   const view = { camera:stage.camera, aspect, lens, broadcast, seconds, tvLook:stage.ball.position, mode:cameraMode, freeKickAim:pad.freeKickAim() };
+  const pilotView = stadiumPilotView();
+  if (pilotView === 'tv') return fieldCamera.update(frame, careerControl(M), { ...view, mode: 'tv' });
+  if (pilotView === 'portrait' && show) return fieldCamera.cut(stadiumPortraitShot(show, aspect), view);
   if (show || crowdShot) return fieldCamera.cut(show ? goalPlayerCamera(show, aspect) : crowdShot, view);
   return fieldCamera.update(frame, careerControl(M), view);
 }
@@ -326,6 +331,7 @@ function updateView(frame, show, { seconds, aspect }) {
 function renderSceneLook(look) {
   stage.stadium.sun.target.position.copy(look);
   stage.stadium.sun.position.copy(look).add({ x: -30, y: 60, z: 40 });
+  updateRosterDetail(stage);
   stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
   stage.outline.render(stage.scene, stage.camera);
 }

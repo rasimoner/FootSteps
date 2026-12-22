@@ -1,3 +1,4 @@
+import { updateRosterDetail } from './roster-model-detail.js';
 import { bindReplayTimeline } from './replay-timeline.js';
 import { createGoalReplaySequence } from './goal-replay-sequence.js';
 import { observedSimulationGoal } from './scene-atmosphere.js';
@@ -116,6 +117,7 @@ class SimulationReplayPanel {
   renderFrame() {
     this.stage.shadow.position.x = this.stage.ball.position.x;
     this.stage.shadow.position.z = this.stage.ball.position.z;
+    updateRosterDetail(this.stage);
     this.stage.outline.render(this.stage.scene, this.stage.camera);
   }
 
