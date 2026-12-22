@@ -377,3 +377,8 @@ Kulüp ve forma renkleri, model malzemeleri, fotoğraflar ve bağımsız görsel
 
 - `src/ui/responsive-breakpoints.json`: mobile-first ekran eşikleri; [responsive tasarım sistemi](responsive-design-system.md).
 - `src/ui/button-sizes.css`: standart buton yüksekliği, metin boyutu ve iç boşlukları tek ölçeğe bağlar. Yeni standart butonda `data-size="sm|md|lg|xl"` kullanılır; kariyerde varsayılan SM, ana ilerleme ve navigasyon MD. Ölçü ve özel kontrol envanteri: [buton tasarım sistemi](button-design-system.md).
+
+Tekrarlanan fauller: `core/sim/persistent-fouls.js` mevcut motor olay
+geçmişinden oyuncunun son kartından sonraki faul sayısını değerlendirir;
+`core/sim/refereeing.js` mevcut kart uygulamasını, `core/match/career-events.js`
+uyarı ve kart anlatımını kullanır. Yeni kayıt alanı yoktur.

@@ -246,6 +246,8 @@
     "slideSeverity": 0.45,
     "noBallSeverity": 0.55,
     "yellowThreshold": 2.15,
+    "persistentWarningFouls": 3,
+    "persistentYellowFouls": 4,
     "redThreshold": 3.2,
     "dogsoGoalDistance": 30,
     "dogsoGoalWidth": 22,

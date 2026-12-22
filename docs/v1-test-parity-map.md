@@ -31,3 +31,31 @@ Dört değişiklik ayrı 0.34.0 çalışma dallarında test edildi, daha sonra t
 - Kanatlar/Merkez: 24 eşleştirilmiş maçta açık oyun ortası 0,46/0,29; iki bağımsız grupta da Kanatlar daha sık. Toplam gol 1,63/1,63.
 - Anlatım: 12 eşleştirilmiş tam kariyer maçında ham motor durum/olay özetleri ve istatistikler birebir aynı. Kayıt dönüşü ve taktik tavsiyesi penceresi korunur.
 - Birleşik denge: üç bağımsız tohum grubunda 72 eşleştirilmiş maçın (her adayda 72, toplam 144) tamamı bitmiştir. İlk grupta düşüş görüldüğü için iki ayrı grup daha ölçülmüştür. Toplam gol ortalaması 1,68 → 1,67; toplam şut yaklaşık 9,31 → 8,92. Kendi takımımızın gol ortalaması 0,61 → 0,65. Örneklem denge eşitliğinin matematiksel kanıtı değildir; sonuç, ilk gruptaki düşüşün diğer gruplarda tekrarlanmadığını gösterir. Üçüncü grup bağımsız doğrulama: 24 maç, gol 1,42 → 1,75, şut 8,17 → 9,00, kondisyon kaybı 16,77 → 17,56.
+
+## Son denetim: tekrarlanan fauller
+
+Tarihî motor üçüncü faulden itibaren sarı kart olasılığını artırıyordu;
+V2 yalnız müdahalenin şiddetine bakıyordu. Aynı oyuncunun altı hafif
+faulü, her iki kumanda modu ve her iki takım/ev sahibi düzeninde hiç kart
+üretmiyordu. Eski olasılık modelini veya faul/penaltı sıklığını kopyalamak
+yerine güncel kariyer kuralında üçüncü kart görmemiş faulde hakem uyarısı,
+dördüncüde sarı kart uygulanır. Bunlar oyunun denge tercihleridir; gerçek
+futbol kuralında sabit faul sayısı yoktur. Ağır müdahaleler önceki şiddet
+kararlarıyla değerlendirilir. Sarı kart bir sonraki birikimi sıfırlar.
+Mevcut maç olay geçmişi oyuncu kimliğiyle kullanılır, ek rastgelelik ve
+yeni kayıt alanı yoktur. Tarihî V2 referansı ve V1 değişmez.
+
+Node 22.24.0 ile 10 yeni testte iç/dış saha, iki kumanda modu, iki takım,
+farklı oyuncu, ikinci sarı, yeniden yükleme, penaltı ve şiddet kartı
+doğrulandı. Komşu toplam 62 test, lint ve derleme geçti.
+24 eşleştirilmiş gerçek kariyer kadrosu (7 dk, motorun doğal saati,
+fikstür i % 17, tohum 301 + 43*i): her iki adayda 42 gol, 257 şut,
+163 faul, 32 penaltıya yol açan faul ve 2 kırmızı kart; sarı kart
+9 → 10, 4 uyarı, 1 tekrarlama kartı. Fiziksel cihaz testi yapılmadı.
+
+Genel hızlı pakette 1.362 işlevsel test geçti, 1 mevcut telefon kaydı testi
+atlandı. İlk süre koşusundaki iki dalgalı ölçüm (2.299/2.095 ms) ardından
+eski aday ve yeni aday ayrı seri koşularda yeniden ölçüldü; ikisi de 5/5
+performans kontrolünü geçti. Yeni aday şut/kaleci 1.679/1.308/1.162 ms,
+kondisyon 1.792/1.842/1.706 ms. Eşikler ve tarihî referansın sayısal çıktısı
+değişmedi.

@@ -200,3 +200,12 @@ V2 kariyer maçında korner, orta, ofsayt, topsuz koşu, kilit pas ve ilerletici
 ### Kırmızı kart sonrası acil kaleci
 
 Bir kaleci oyundan atılırsa V2 kariyer maçında aynı takımın kendi kalesine en yakın, ayakta ve sahada olan oyuncusu kaleye geçer. Kimse ayakta değilse en gerideki aktif oyuncu görevi alır. Takım eksik kalır; kaleci değişimi fazladan oyuncu sokmaz. Mevki uyumu ve acil kaleci beceri katsayısı yeni kaleciye uygulanır. Bu rol duran top yerleşimine, maçın iki kontrol biçimine ve kayda yansır.
+
+### Tekrarlanan fauller
+
+Güncel V2 kariyer maçında aynı oyuncunun son kartından sonraki üçüncü hafif
+faulünde hakem sözlü uyarı verir; dördüncüde sarı kart gösterir. Şiddete
+dayalı mevcut sarı/kırmızı kart kararı önceliklidir. Birikim oyuncuya
+aittir, devre arası veya kayıt yükleme ile kaybolmaz, sarı karttan sonra
+yeniden başlar. Faulün konumu ve penaltı kararı değişmez. Menajer ve Oyuncu
+modu aynı hakem kuralını kullanır.

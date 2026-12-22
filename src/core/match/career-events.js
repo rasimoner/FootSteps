@@ -64,10 +64,10 @@ export function careerSimulationCommentary(event, names) {
   const descriptions = {
     goal: `${name} vurdu… GOL!`, shot: shotCommentary(event, name),
     save: saveCommentary(event, name), post: 'Top direkten döndü.', wide: 'Top dışarıda.',
-    yellow: `${name} sarı kart gördü.`, red: `${name} ${event.secondYellow ? 'ikinci sarıdan' : 'doğrudan'} kırmızı kart gördü.`,
+    yellow: yellowCommentary(event, name), red: redCommentary(event, name),
     injury: `${name} sakatlandı. Oyuncu değişikliği gerekiyor.`, half: 'Devre sona erdi.', kickoff: 'Santra pası verildi.',
     substitution: substitutionCommentary(event, name, names), substitutionRequested: `${name} için değişiklik bir sonraki duruşta uygulanacak.`,
-    foul: `${name} faul yaptı.`, advantage: advantageCommentary(event), restartPosition: event.kind === 'penalty' ? 'Hakem penaltı kararı verdi.' : 'Top yeniden başlama noktasında.',
+    foul: foulCommentary(event, name), advantage: advantageCommentary(event), restartPosition: event.kind === 'penalty' ? 'Hakem penaltı kararı verdi.' : 'Top yeniden başlama noktasında.',
     ballOut: event.temporaryRestart ? 'Top dışarı çıktı; geçici yeniden başlama.' : 'Top dışarı çıktı.',
     pass: passCommentary(event, name, receiver), interception: `${names[event.toId] ?? 'Rakip'} pası kesti.`, tackle: tackleCommentary(event, name),
     cross: variant(event, [`${name} ceza sahasına ortaladı.`, `${name} kanattan orta yaptı.`, `${name} topu içeri gönderdi.`]),
@@ -84,6 +84,19 @@ export function careerSimulationCommentary(event, names) {
     skill: `${name}: ${careerSkillLabel(event.kind) ?? 'Özel hareket'}.`, beat: `${name} rakibini geçti.`,
   };
   return `${minute}' ${descriptions[event.type] ?? name + ' oyuna katılıyor.'}`;
+}
+
+function foulCommentary(event, name) {
+  return event.persistentWarning ? `${name} faul yaptı. Hakem tekrarlanan fauller için uyardı.` : `${name} faul yaptı.`;
+}
+
+function yellowCommentary(event, name) {
+  return event.persistentCaution ? `${name} tekrarlanan fauller nedeniyle sarı kart gördü.` : `${name} sarı kart gördü.`;
+}
+
+function redCommentary(event, name) {
+  return event.persistentCaution ? `${name} tekrarlanan fauller nedeniyle ikinci sarıdan kırmızı kart gördü.`
+    : `${name} ${event.secondYellow ? 'ikinci sarıdan' : 'doğrudan'} kırmızı kart gördü.`;
 }
 
 function firstTouchCommentary(event, receiver) {
