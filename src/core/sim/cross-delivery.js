@@ -6,20 +6,30 @@ import { pointDistance } from './geometry.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 
-export function planSimulationCross(simulation, taker) {
+export function planSimulationCross(simulation, taker, aerialTarget = false) {
   const settings = RESTART_DATA.delivery;
   const skill = (effectiveCareerSkill(taker, 'passing') + effectiveCareerSkill(taker, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   if (skill < settings.minimumSkill) return { kind: 'short' };
   const team = simulation.teams.find(team => team.id === taker.teamId);
-  return simulationBoxDelivery(team,taker.id);
+  return simulationBoxDelivery(team, taker.id, aerialTarget ? cornerTargetCost : undefined);
 }
 
-export function simulationBoxDelivery(team,takerId) {
+export function simulationBoxDelivery(team, takerId, cost = deliveryDistance) {
   const spot = RESTART_DATA.delivery.runnerPositions[0];
   const target = { x: spot.x * team.direction, y: spot.y };
   const runners = team.players.filter(player => player.slot !== 'GK' && player.id !== takerId && !player.sentOff);
-  const receiver = runners.sort((a, b) => pointDistance(a.position, target) - pointDistance(b.position, target))[0];
+  const receiver = runners.sort((a, b) => cost(a, target) - cost(b, target))[0];
   return receiver ? { kind: 'cross', target, receiverId: receiver.id } : { kind: 'short' };
+}
+
+function deliveryDistance(player, target) {
+  return pointDistance(player.position, target);
+}
+
+function cornerTargetCost(player, target) {
+  const { maximumAerialCreditMetres, weights } = RESTART_DATA.delivery.cornerTarget;
+  const aerialSkill = Object.entries(weights).reduce((sum, [key, weight]) => sum + weight * effectiveCareerSkill(player, key), 0);
+  return deliveryDistance(player, target) - maximumAerialCreditMetres * aerialSkill / MATCH_SIM_DATA.attributes.maximum;
 }
 
 export function simulationCrossCandidate(simulation, owner, option) {

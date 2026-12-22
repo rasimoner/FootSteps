@@ -32,7 +32,7 @@ function prepareRestartDelivery(simulation, restart, control) {
   }
   const id = restart.delivery?.receiverId, player = simulationRuntime(simulation).byId.get(id);
   if (id && (!player || player.sentOff)) { restart.delivery = null; restart.targets = null; restart.stage = 'positioning'; }
-  restart.delivery ??= planSimulationRestart(simulation, restart);
+  restart.delivery ??= planSimulationRestart(simulation, restart, control?.derby && control.playerId === restart.takerId);
   if (restart.delivery.receiverId) restart.receiverId = restart.delivery.receiverId;
 }
 

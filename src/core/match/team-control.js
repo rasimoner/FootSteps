@@ -217,11 +217,19 @@ export function setCareerControl(match, manual, read) {
   const session = careerControl(match);
   if (session.manual === manual) return;
   toggleDerbyMode(session);
+  clearUncommittedCornerPlan(session);
   session.read = manual ? read : null;
   if (manual) {
     trackRebound(session);
     updateSelection(session,{});
   }
+}
+
+function clearUncommittedCornerPlan(session) {
+  const restart = session.simulation.ball.restart;
+  if (restart?.kind !== 'corner' || restart.teamId !== session.team.id || restart.stage !== 'positioning' || restart.input) return;
+  restart.delivery = null;
+  restart.targets = null;
 }
 
 export function careerDriver(match) {

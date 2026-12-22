@@ -133,6 +133,8 @@ Taçta iki takım da saha oyuncusu seçer. Derbide atıcı çizgide durmaya haz�
 
 Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, basılı tutma süresi gücü belirler. Santra, aut, korner ve endirekt vuruşta PAS, taçta AT, penaltıda ŞUT, doğrudan serbest vuruşta PAS veya ŞUT kullanılır. Yönsüz santrada yakındaki takım arkadaşı hedeflenir. Fenerbahçe'nin kararları ve Menajer modundaki vuruşlar motora aittir.
 
+V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef oyuncu seçerken hava topu ve bitiricilik becerilerini de hesaba katar. Bu avantaj sınırlıdır; uzaktaki oyuncu yalnızca becerisi yüksek diye öne geçmez. Elle kullanılan korner, kısa korner ve serbest vuruş hedefleme davranışı korunur.
+
 ### Gol sonrası dönüş ve elle savunma
 
 - Süresi seçilen maçlarda gol sevinci ve tekrar, maç saatinden süre yemez. Sunum bitince oyuncular santra düzeninde hazırdır; saha boyunca koşmaları beklenmez. Yerleşim göründükten sonra santra vuruşundan önce maç saati durarak bir saniye beklenir. Referans laboratuvar maçları eski akışı korur.
