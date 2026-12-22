@@ -110,3 +110,19 @@ for (const direction of [-1, 1]) for (const manual of [false, true]) {
 }
 
 function angleDifference(a, b) { return Math.atan2(Math.sin(a - b), Math.cos(a - b)); }
+
+test('whole-match positioning cannot turn the keeper away during the drop or before contact', () => {
+  const { api, sim, keeper } = fixture({ manual: true, turn: 2.2 });
+  sim.match.phase = 'playing';
+  sim.match.restart = null;
+  sim.paused = false;
+  const direction = sim.teams.find(team => team.id === keeper.teamId).direction;
+  keeper.position = { x: -44 * direction, y: 0 };
+  for (let i = 0; i < 15 && sim.ball.heldBy != null; i++) {
+    keeper.nextDecisionTick = sim.tick;
+    api.stepSimulation(sim);
+  }
+  assert.equal(sim.ball.heldBy, null);
+  const flight = Math.atan2(sim.ball.velocity.y, sim.ball.velocity.x);
+  assert.ok(Math.abs(angleDifference(keeper.heading, flight)) < 1e-7);
+});

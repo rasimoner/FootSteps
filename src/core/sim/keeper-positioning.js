@@ -55,6 +55,7 @@ export function prepareSimulationKeepers(simulation) {
 
 function prepareTeamKeeper(simulation, team) {
   const keeper = team.players.find(player => player.slot === 'GK');
+  if (holdKeeperPuntStance(simulation, keeper)) return;
   if (keeperUnavailableForPositioning(simulation, keeper)) return;
   if (prepareScorpionKeeper(simulation, keeper) || keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
@@ -65,6 +66,13 @@ function prepareTeamKeeper(simulation, team) {
   keeper.target = simulationKeeperTarget(simulation, team, keeper);
   keeper.gait = 'sprint';
   prepareKeeperSet(simulation, team, keeper);
+}
+
+// Team positioning runs first; it must not overwrite the planted punt stance.
+function holdKeeperPuntStance(simulation, keeper) {
+  if (!keeper || simulation.ball.keeperPunt?.keeperId !== keeper.id) return false;
+  keeper.target = { ...keeper.position };
+  return true;
 }
 
 function keeperUnavailableForPositioning(simulation, keeper) {
