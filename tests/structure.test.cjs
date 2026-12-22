@@ -98,7 +98,7 @@ test('core/ does not know the modes: no core module imports anything from modes/
   assert.deepEqual(found, []);
   // the rule sees what it guards: core imports core, and modes/manager imports core
   const sees = file => [...fs.readFileSync(path.join(SRC, file), 'utf8').matchAll(SPEC)].map(m => m[1]);
-  assert.ok(sees('core/engine/match-minute.js').some(x => x.startsWith('./')), 'a core import is seen');
+  assert.ok(sees('core/engine/experimental-match.js').some(x => x.startsWith('./')), 'a core import is seen');
   assert.ok(sees('modes/manager/app.js').some(x => x.includes('/core/')), 'a mode-to-core import is seen');
 });
 
@@ -120,9 +120,9 @@ test('tests reach the game by name, through the access point, not by module file
   assert.deepEqual(offenders, []);
   // and every export is on the access point, under its own name, owned by exactly one module
   const g = loadGame({ quiet: true });
-  for (const name of ['tick', 'S', 'render', 'save', 'R', 'defineActions']) {
+  for (const name of ['advanceExperimentalSeconds', 'S', 'render', 'save', 'R', 'defineActions']) {
     assert.ok(name in g.api, name);
     assert.ok(g.owner(name), `${name} has an owner`);
   }
-  assert.equal(g.api.tick, g.run('tick'), 'run() and api are one game');
+  assert.equal(g.api.advanceExperimentalSeconds, g.run('advanceExperimentalSeconds'), 'run() and api are one game');
 });

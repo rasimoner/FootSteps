@@ -1,6 +1,6 @@
 {
   "name": "footsteps",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,6 @@
     "test": "node tests/run.cjs",
     "test:fast": "node tests/run.cjs --fast",
     "test:current": "node tests/run.cjs --current",
-    "test:legacy": "node tests/run.cjs --legacy",
     "smoke": "node tests/smoke/smoke.mjs && node tests/smoke/lab.mjs && node tests/smoke/lab-legacy-worker.mjs && node tests/smoke/lab-passing.mjs && node tests/smoke/lab-duels.mjs && node tests/smoke/lab-shooting.mjs && node tests/smoke/lab-balance.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-sim.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-layout.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-match-intro.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/transfer-signing-audio.mjs && node tests/smoke/glass-interface.mjs && node tests/smoke/career-landscape.mjs && node tests/smoke/career-screen-density.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/match-landscape.mjs && node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/engine-entry.mjs",
     "sim:report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/match-sim-report.cjs",
     "sim:career-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/match-sim-career-report.cjs",

@@ -10,6 +10,11 @@
     "compactLengthScale": 0.88,
     "quickDepth": 3,
     "patientOutletDepth": 4,
+    "passPreferences": {
+      "quickProgressCap": 20, "quickProgressWeight": 0.07,
+      "patientDistanceCap": 24, "patientDistanceWeight": 0.03,
+      "patientSafetyCap": 1.5, "patientSafetyWeight": 0.12
+    },
     "pressSupport": {
       "minimumProgress": 12,
       "counterpressMinimumProgress": -3,
@@ -33,11 +38,22 @@
     "decline": [1,2], "declineStepYears": 2, "maxDecline": 5,
     "potentialLate": {"outfield":28,"keeper":31}
   },
+  "careerPressWorkload": {"Düşük":{"direct":0.94,"support":1},"Normal":{"direct":1,"support":1},"Yüksek":{"direct":2.4,"support":1.5}},
   "careerTempo": {
     "Düşük": {"movement":0.93,"pressure":0.95},
     "Normal": {"movement":1,"pressure":1},
     "Yüksek": {"movement":1.16,"pressure":1.08}
   },
+  "careerMentality": {
+    "progressCap": 20,
+    "safetyCap": 1,
+    "profiles": {
+      "Temkinli": {"advance": -1.25, "progressWeight": -0.06, "safetyWeight": 0.35},
+      "Dengeli": {"advance": 0, "progressWeight": 0, "safetyWeight": 0},
+      "Cesur": {"advance": 1.25, "progressWeight": 0.06, "safetyWeight": -0.15}
+    }
+  },
+  "careerCrossChoice": {"Kanatlar":6,"Merkez":-4},
   "careerPassChoices": {
     "exchangeSeconds": 5,
     "maximumPressure": 0.22,

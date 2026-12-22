@@ -608,3 +608,18 @@ Baskı anlatımı, rakip topu kontrol ederken ona doğru gerçekten ilerleyen pr
 ### Faul ve kartların kariyer kaydı
 
 V2 hakem olayında takım, avantajı veya duran topu alan taraftır. Kariyer olay günlüğü faulü ve kartı müdahaleyi yapan oyuncunun takımına yazar; top tarafı hakemin belirlediği takım olarak kalır. Kullanıcının oyuncusuna ilk ve ikinci sarı birer kez, doğrudan kırmızı ise sarı eklenmeden yazılır. Hakem kararı, avantaj, duran top, motor istatistikleri ve kayıt şeması değişmez.
+
+### Güncel kariyer laboratuvarı
+
+Tek kullanıcı laboratuvarı `/FootSteps/lab.html` güncel V2 kariyer girişini (`createCareerSimulation`) kullanır. Sabit tohumla türetilen sentetik Sarı ve Mavi kadrolar gerçek kariyer özelliklerine ve mevki profillerine çevrilir; gerçek kariyer kaydı okunmaz/yazılmaz. 3/5/7/10 dakika, doğal saat, kondisyon, duran toplar ve güncel fizik kuralları etkin. Sentetik kadroların yedeği yoktur; sakatlanan oyuncu ayrılır ve maç eksik oyuncuyla sürer. İzolasyon için iki takım da otonomdur; her takımın taktiği ayrı seçilir, rakip hoca otomasyonu deneyi karıştırmaz. Oyuncu modu manuel kumanda ve kariyer ekranları bu laboratuvarın kapsamı değildir.
+
+Takım seçicisinde pres, mentalite, çizgi, tempo, pas stili, hücum yaklaşımı ve genişlik bağımsız canlı komutlardır. Radarın konum/rol/pas/temas/şut katmanları, gerçek maç dakikasıyla olay listesi, ortalama kondisyon ve mesafe/sprint ölçümü aynı motor durumundan gelir. Tohum, süre ve başlangıç dizilişi deneyi yeniden kurar. Tarihî 90 fizik dakikalık, tüketimsiz referans yalnızca eski otomatik testlerde `lab.html?mode=reference` ve mevcut sabit fikstürlerle korunur; ayrı kullanıcı ekranı değildir. Yeni testler güncel laboratuvarın aynı girdili gerçek kariyer motoruyla birebir durum ürettiğini, bağımsız taktikleri ve tamamlanan maçı doğrular. Bu çalışma maç motoru veya kayıt şemasını değiştirmez.
+
+### V1 son karşılaştırmasından gelen kariyer davranışları
+
+- **Mentalite:** yalnız güncel kariyer kurallarında Temkinli/Cesur, orta saha ve hücum çapalarını sırasıyla −1,25/+1,25 m değiştirir; savunma çizgisi ve kaleci ayrı kalır. Destek hedefi de aynı yönü izler. Yerleşim yine hedef/ivme/konum, rakip koridoru ve ofsayt sınırı üzerinden yürür. Otonom ve gerçekten güvenli pas seçeneklerinin sınırlı ilerleme ve rota güvenliği puanları farklılaşır; elle istenen pas, pas fiziği ve mevcut şut tercihi korunur.
+- **Pres kondisyonu:** açık oyunda top rakipteyken pres ve pres koridoru koşusunun gerçekleşen metre/sprint maliyeti Düşük/Normal/Yüksek için 0,94/1/2,4; örtme/markaj hareketi 1/1/1,5. Sabit duruş, normal blok, kaleci, duran top, top bizdeyken hareket, mevcut tempo profili, temas ve temel saniye maliyeti ayrı kalır.
+- **Kanatlar/Merkez:** yalnız gerçek açık oyun orta adayına otonom seçimde +6/−4 puan. Görünürlük, erişim ve güvenli rota koşulları önce uygulanır. Manuel ortalar, duran toplar, diğer havadan paslar ve top fiziği değişmez.
+- **Topa sahip olma anlatımı:** doğru alıcısına atfedilen önemli başarılı ilk kontroller, gerçekten seken sahipsiz top ve en az bir dokunuşla 2,5 m kat etmiş tamamlanmış sürmeler görünür. Müdahale/interception için ikinci yanıltıcı kontrol satırı eklenmez; oyuncu ve takım tekrar aralığıyla sıradan temaslar ayıklanır. Sürme kaydı tamamlanana kadar beklenir; kayıt dönüşünde tekrar üretilmez. Ham motor olayları, RNG, fizik ve istatistikler değişmez. Taktik tavsiyesinin önceki olay penceresi de korunur.
+
+Ayarlar `balance.json` ve `match-sim-career.json` içindedir. Tarihî referans maç davranışı ve V1 testleri korunmuştur. Tek güncel laboratuvarın çapa çizimi gerçek kariyer koşulu ve canlı top durumuyla hesaplanır.

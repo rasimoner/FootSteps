@@ -2,12 +2,13 @@ import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { bindLabLongPress } from './long-press.js';
 import { clampSimValue } from '../../sim/geometry.js';
 import { createLabSession } from './session.js';
-import { createLaboratoryView, showLaboratoryControls } from './screen.js';
+import { createLaboratoryView, showLaboratoryControls, showLabTeamTactics } from './screen.js';
 import { renderLaboratoryField } from './field-view.js';
 
 export function startLaboratory() {
-  const view = createLaboratoryView(document.querySelector('#lab'));
-  const runner = createLabSession();
+  const mode = new URLSearchParams(location.search).get('mode') === 'reference' ? 'reference' : 'career';
+  const runner = createLabSession({ mode });
+  const view = createLaboratoryView(document.querySelector('#lab'), mode);
   const context = { view, runner, layers: { roles: true, shape: true, velocity: false, anchors: false, passes: true, flight: true, decisions: true, duels: true, shooting: true, shotMap: true }, lastFrame: null };
   bindLaboratoryControls(context);
   document.addEventListener('visibilitychange', () => {
@@ -68,13 +69,19 @@ function handleLaboratorySetting(context, target) {
   const { runner, view } = context;
   if (target.dataset.layer) { context.layers[target.dataset.layer] = target.checked; return; }
   if (target.id === 'lab-auto') { runner.enableAutomatic(target.checked); return; }
-  if (['lab-press', 'lab-line', 'lab-passing-style', 'lab-tempo', 'lab-mentality'].includes(target.id)) {
-    runner.setTactics({ press: view.root.querySelector('#lab-press').value, line: view.root.querySelector('#lab-line').value,
-      mentality: view.root.querySelector('#lab-mentality').value, passingStyle: view.root.querySelector('#lab-passing-style').value, tempo: view.root.querySelector('#lab-tempo').value });
-  }
+  if (target.id === 'lab-tactic-team') { showLabTeamTactics(view, runner.snapshot()); return; }
+  if (target.id === 'lab-duration') { runner.reset({ minutes: Number(target.value) }); return; }
+  if (target.dataset.tactic) { updateLaboratoryTactics(context, target); return; }
   if (['lab-formation', 'lab-away-formation'].includes(target.id)) {
     runner.reset({ formation: view.root.querySelector('#lab-formation').value, awayFormation: view.root.querySelector('#lab-away-formation').value });
   }
+}
+
+function updateLaboratoryTactics({ runner, view }, target) {
+  const tactics = Object.fromEntries([...view.root.querySelectorAll('[data-tactic]')]
+    .filter(select => !select.closest('[hidden]')).map(select => [select.dataset.tactic, select.value]));
+  if (runner.snapshot().mode === 'reference') runner.setTactics(tactics);
+  else runner.setTeamTactics(view.root.querySelector('#lab-tactic-team').value, { [target.dataset.tactic]: target.value });
 }
 
 function resetLaboratorySeed(context) {

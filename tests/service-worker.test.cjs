@@ -52,14 +52,16 @@ test('every file the page can load is in the list: its entry, every chunk it imp
   const missing = [...reached].filter(f => !list.has(f));
   assert.deepEqual(missing, [], 'loaded by the page but not cached: ' + missing.join(', '));
   const names = [...reached].map(f => path.posix.basename(f));
-  for (const chunk of ['three', 'newview', 'match3d-newview', 'star-transfer-scene', 'footballer-rig']) {
+  for (const chunk of ['three', 'newview', 'career-scene', 'scene-replay', 'star-transfer-scene', 'footballer-rig']) {
     assert.ok(names.some(n => n.startsWith(chunk + '-')), `${chunk} is reached (on demand) and cached`);
   }
-  // The legacy 3D stylesheet is now compiled with its asynchronous JS entry, rather than copied as a raw asset.
+  // The current 3D stylesheet is compiled with its asynchronous JS entry.
   for (const extension of ['js', 'css']) {
-    assert.ok(names.some(n => n.startsWith('match3d-newview-') && n.endsWith('.' + extension)),
-      `legacy 3D ${extension} is reached and cached`);
+    assert.ok(names.some(n => n.startsWith('career-scene-') && n.endsWith('.' + extension)),
+      `V2 3D ${extension} is reached and cached`);
   }
+  assert.ok(!b.files.some(f => /(?:match3d-newview|legacy-entry)-/.test(f)), 'retired engine chunks are not published');
+  assert.ok(![...list].some(f => /(?:match3d-newview|legacy-entry)-/.test(f)), 'retired engine chunks are not precached');
   // the pictures the page names by path (screens, the stylesheet) are files of the build, all cached
   const css = pageRefs.filter(f => f.endsWith('.css')).map(f => b.read(f)).join('\n');
   for (const [, picture] of css.matchAll(/url\(\/FootSteps\/(assets\/[^)]+)\)/g)) assert.ok(list.has(picture), `${picture} (style sheet) is cached`);

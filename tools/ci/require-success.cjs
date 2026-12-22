@@ -1,6 +1,6 @@
 // Keep the original "verify" required check as a barrier across all independent PR jobs.
 const REQUIRED_CHECKS = Object.freeze([
-  'current-tests', 'legacy-compatibility', 'browser-smoke', 'simulation-balance',
+  'current-tests', 'browser-smoke', 'simulation-balance',
   'simulation-duration', 'continuous-mobile', 'simulation-3d-mobile',
 ]);
 

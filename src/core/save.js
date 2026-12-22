@@ -14,6 +14,7 @@ import CLUB_DATA from '../data/clubs.json';
 import { newMatchSalt } from './random.js';
 import { M, S, setCareer, setLoadError, setMatch, setModal } from './state.js';
 import { restoreActiveMatch } from './match/career-match-state.js';
+import { unavailableHistoricalMatch } from './match/historical-save.js';
 import { careerOpened, changed, runHooks } from './hooks.js';
 import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';
@@ -260,8 +261,12 @@ export function persistCareer(options = {}) {
     const record = { ...snapshot, rngState: rand.state };
     if (M.experimental && options.automatic && backgroundExperimentalSave(record, serial)) return;
     S.activeMatchV71 = M.experimental ? packExperimentalMatch(record) : record;
-  } else delete S.activeMatchV71;
+  } else clearInactiveMatch();
   writeSerializedCareer(JSON.stringify(packSimulationHistory(S)));
+}
+
+function clearInactiveMatch() {
+  if (!unavailableHistoricalMatch(S)) delete S.activeMatchV71;
 }
 
 function skipFastForwardAutosave(options) {

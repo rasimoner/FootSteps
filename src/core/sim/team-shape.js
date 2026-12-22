@@ -3,6 +3,7 @@ import { simulationKeeperTarget } from './keeper-positioning.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
 import { compactDefensiveLength } from './team-orders.js';
+import { careerMentalityAdvance } from './career-mentality.js';
 import { teamApproach } from './tactical-approach.js';
 
 export function teamOwnsSimBall(simulation, team) {
@@ -21,7 +22,8 @@ export function simTeamShape(simulation, team) {
     x: (attacking ? localBall + settings.ballAheadCenter : localBall - settings.ballBehindCenter + shift - (team.tactics.approach === 'Kontra' ? teamApproach(team).defensiveDepth : 0)) * team.direction,
     y: simulation.ball.position.y * settings.ballSideShift,
   };
-  return { ...settings, center: fitShapeCenter(center, settings) };
+  const advance = careerMentalityAdvance(simulation, team);
+  return { ...settings, center: fitShapeCenter(center, settings), ...(advance ? { mentalityAdvance: advance } : {}) };
 }
 
 function compactDefensiveShape(shape, team) {
@@ -44,7 +46,11 @@ function fitShapeCenter(center, shape) {
 }
 
 export function simAnchorPosition(team, player, shape) {
-  return { x: shape.center.x + player.anchor.x * shape.length * team.direction, y: shape.center.y + player.anchor.y * shape.width };
+  const target = { x: shape.center.x + player.anchor.x * shape.length * team.direction, y: shape.center.y + player.anchor.y * shape.width };
+  if (shape.mentalityAdvance && ['midfield', 'attack'].includes(player.line)) {
+    target.x = clampSimValue(target.x + shape.mentalityAdvance * team.direction, shape.center.x - shape.envelopeLength / 2, shape.center.x + shape.envelopeLength / 2);
+  }
+  return target;
 }
 
 export function fitTeamTarget(target, shape) {

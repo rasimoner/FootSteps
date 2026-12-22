@@ -110,7 +110,7 @@ test('the squad list, the profile and the 3D shirt show the same number', () => 
   g.run(`showPlayerProfile(${p.id})`);
   assert.ok(g.html().includes('<span class=shirtno>27</span>'), 'the profile');
   // the 3D view reads player.number and nothing else (it needs WebGL, so the source is checked)
-  const view = readSource('match3d-newview.js');
-  assert.match(view, /no: p\??\.number\b/);
+  const view = readSource('career-scene-teams.js');
+  assert.match(view, /no: player\.number\b/);
   assert.doesNotMatch(view, /indexOf\(p\)\s*\+\s*1/, 'no more squad-place numbers');
 });

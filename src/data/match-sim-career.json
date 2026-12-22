@@ -1,4 +1,5 @@
 {
+  "possessionNarration": {"minimumHeight":0.65,"minimumSpeed":18,"minimumCarryMetres":2.5,"repeatSeconds":12,"teamRepeatSeconds":7},
   "possessionCommentary": { "pressDistance": 8, "pressApproachSpeed": 0.6, "shieldOpponentDistance": 3.5, "repeatSeconds": 10 },
   "formationMap": {
     "free": "4-2-3-1",

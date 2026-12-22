@@ -145,8 +145,6 @@ test('formation controls only modify the current V2 match and reject unsupported
   const pre=loadGame({quiet:true});
   pre.run('S=fresh();init();setModal("plan");render()');
   assert.doesNotMatch(pre.html(),/data-action="setMatchFormation"/);
-  pre.run('startLegacyMatch();switchMatchTab("tactics")');
-  assert.doesNotMatch(pre.html(),/data-action="setMatchFormation"/);
   const game=career();
   game.run('pauseLive();switchMatchTab("tactics")');
   const state=game.json('[M.simulation,M.tacticChanges,S.positions]');

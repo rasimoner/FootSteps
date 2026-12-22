@@ -1,6 +1,7 @@
 import { M } from '../state.js';
 import { userSquad } from '../engine/user-team.js';
 import { matchPossession, userSide } from '../engine/match-support.js';
+import { isCareerPossessionNarration } from './career-possession-narration.js';
 import { managedMatchTactics } from './career-tactics-state.js';
 
 export function assistantAdvice() {
@@ -24,7 +25,7 @@ function adviceContext(match, side) {
   const completion = passes >= 20 ? match.stats.completedPasses[side] / passes : null;
   return { avgFit, diff, remaining: 90 - match.min, minute: match.min, completion, poss: matchPossession()[side],
     xgDiff: match.stats.xg[1 - side] - match.stats.xg[side], shotDiff: match.shots[1 - side] - match.shots[side],
-    oppCrosses: match.events.slice(-40).filter(event => event.type === 'cross' && event.side !== side).length };
+    oppCrosses: match.events.filter(event => !isCareerPossessionNarration(event)).slice(-40).filter(event => event.type === 'cross' && event.side !== side).length };
 }
 
 function pressAdvice(current, { avgFit, diff, remaining }, set) {

@@ -54,7 +54,8 @@ test('the legacy golden comparison excludes only the new default-off metadata an
 test('career matches use V2 regardless of old preference and offer no engine switch', () => {
   const game = career();
   game.run('showSettings()');
-  assert.match(game.html(), /MatchEngine V2/);
+  assert.match(game.html(), /Maç/);
+  assert.doesNotMatch(game.html(), /MatchEngine V2/);
   assert.doesNotMatch(game.html(), /data-action="setExperimentalMatchEngine"/);
   assert.equal(game.api.setExperimentalMatchEngine, undefined);
   game.run('startMatch()');

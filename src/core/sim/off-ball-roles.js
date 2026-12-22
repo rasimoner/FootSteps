@@ -1,3 +1,4 @@
+import { careerIndividualPressRanking } from './career-individual-decisions.js';
 import { receivingTurnReadPending } from './receiving-turn.js';
 import { planSimulationBoxDefence } from './box-defending.js';
 import { simulationPlayerAvailable } from './duel-state.js';
@@ -90,14 +91,19 @@ function planAttackingRoles(context) {
     const target = simSupportTarget(simulation.ball.position, team.direction, side);
     if (flow && index === 0) target.x = simulation.ball.position.x + team.direction * (flow.supportForwardDistance + quickOutletDepth(team));
     if (index === MATCH_SIM_DATA.roles.supportCount - 1) target.x += team.direction * patientOutletDepth(team);
+    addMentalitySupportDepth(target, context);
     assignSimRole(context, nearestPlayer(context.available, target), { role: 'support', target });
   }
+}
+
+function addMentalitySupportDepth(target, { team, shape }) {
+  target.x += team.direction * (shape.mentalityAdvance ?? 0);
 }
 
 function planDefensiveRoles(context) {
   const { simulation, team } = context;
   if (simulation.ball.flight?.cross && planSimulationBoxDefence(context, assignSimRole)) return;
-  const pressers = selectSimPressers(simulation, team);
+  const pressers = selectSimPressers(simulation, team, context.manualId);
   for (const presser of pressers) assignSimRole(context, presser, { role: 'press', target: simPressTarget(simulation, presser) });
   const receiver = dangerousSimReceiver(simulation, team);
   if (pressers.length) planSimCover(context, pressers[0], receiver);
@@ -121,12 +127,15 @@ function simPressTarget(simulation, player) {
     y: ball.position.y + (player.position.y - ball.position.y) / distance * standOff };
 }
 
-function selectSimPressers(simulation, team) {
+function selectSimPressers(simulation, team, manualId) {
   const ball = simulation.ball.position;
   const candidates = outfieldPlayers(team).filter(simulationPlayerAvailable);
-  const nearest = nearestSimPressers(candidates, ball).filter(player => pointDistance(player.position, ball) <= team.pressTriggerDistance);
+  const preferred = teamPlanningState(team).instructed.length ? careerIndividualPressRanking(simulation, team, { candidates, manualId }) : null;
+  const nearest = preferred ? preferred.slice(0, MATCH_SIM_DATA.roles.maxPressers)
+    : nearestSimPressers(candidates, ball).filter(player => pointDistance(player.position, ball) <= team.pressTriggerDistance);
   const ready = nearest.filter(player => player.nextDecisionTick <= simulation.tick || player.role === 'press');
   if (ready.length) return ready;
+  if (preferred) return preferred.filter(player => player.role === 'press').slice(0, MATCH_SIM_DATA.roles.maxPressers);
   return candidates.filter(player => player.role === 'press' && pointDistance(player.position, ball) <= team.pressTriggerDistance).slice(0, MATCH_SIM_DATA.roles.maxPressers);
 }
 

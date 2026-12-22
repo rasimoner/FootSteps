@@ -14,8 +14,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadGame } = require('./support/game.cjs');
 const { FAST } = require('./support/career-sim.cjs');
-const { playToEnd } = require('./engine-harness.cjs');
-const { hash, matchJSON, withoutVersion } = require('./support/golden.cjs');
+const { playCurrentMatch } = require('./support/current-match.cjs');
+const { hash, withoutVersion } = require('./support/golden.cjs');
 
 const DIR = path.join(__dirname, 'fixtures/saves');
 const saves = kind => fs.existsSync(path.join(DIR, kind))
@@ -27,15 +27,23 @@ function playOn(g, text) {
   assert.equal(g.run('loadError'), '', 'loads without an error');
   assert.ok(g.run('!!S'), 'a career is open');
   assert.equal(g.run('S.version'), g.run('GAME_VERSION'), 'the save is brought up to this version');
-  if (g.run('!!M')) { // a match was saved mid-way: it carries on to full time
+  if (g.run('unavailableHistoricalMatch(S)')) {
+    assert.match(g.html(), /Eski maç kaydı/);
+    const active = JSON.parse(text).activeMatchV71;
+    assert.deepEqual(g.json('S.activeMatchV71'), active);
+    g.run('save()');
+    assert.deepEqual(JSON.parse(g.storage.get('msv4')).activeMatchV71, active);
+    return { blocked: true, careerHash: hash(withoutVersion(g.json('S'))) };
+  }
+  if (g.run('!!M')) {
     record.resumedAt = g.run('M.min');
-    g.run('resumeLive()'); playToEnd(g);
+    playCurrentMatch(g);
     record.resumedScore = `${g.run('M.hg')}-${g.run('M.ag')}`;
     g.run('finishMatch()');
   }
   if (g.run('!!S.seasonEnd')) { g.run('autoSeasonEnd()'); record.seasonEndFinished = true; }
   g.run('S.event=null;M=null;modal=null');
-  g.run('startLegacyMatch();resumeLive()'); playToEnd(g);
+  g.run('S.matchDurationMinutes=3;startMatch();resumeLive()'); playCurrentMatch(g);
   record.match = `${g.run('M.home')} ${g.run('M.hg')}-${g.run('M.ag')} ${g.run('M.away')}`;
   record.matchHash = hash(g.json('M.events'));
   g.run('finishMatch();S.event=null;nextEvent()');
@@ -63,14 +71,14 @@ async function fromImport(text) {
   return g;
 }
 
-test('generated and legacy saves load, play on and give exactly the recorded result', async () => {
+test('generated and old career saves load and play V2 (or preserve an active V1 record)', async () => {
   const results = {};
   for (const { name, text } of [...saves('generated'), ...saves('legacy')]) {
     results[name] = playOn(fromStorage(text), text);
     const imported = playOn(await fromImport(text), text);
     assert.equal(imported.careerHash, results[name].careerHash, `${name}: importing gives the same career as loading`);
   }
-  matchJSON('saves', results);
+  assert.ok(Object.values(results).some(record => record.blocked));
 });
 
 test('real saves exported from a phone load and play on', async t => {

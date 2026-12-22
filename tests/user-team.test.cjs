@@ -16,12 +16,12 @@ test('the user\'s team is the managed club and the career\'s squad unless a mode
 
 test('the engine plays the squad and the opponent of the team it is given', () => {
   const g = loadGame({ quiet: true });
-  g.run('S=fresh();S.matchSalt=newMatchSalt();init();startLegacyMatch()');
-  const full = g.run('strength()');
+  g.run('S=fresh();S.matchSalt=newMatchSalt();init();startMatch()');
+  assert.deepEqual(g.json('M.simulation.teams.find(t=>t.id==="user").players.map(p=>p.id).sort()'), g.json('S.xi.slice().sort()'));
   g.run('setUserTeam({ squad: () => [] })');
-  assert.equal(g.run('strength()'), 30, 'no players: the floor strength');
+  assert.equal(g.run('userSquad().length'), 0);
   g.run('setUserTeam()');
-  assert.equal(g.run('strength()'), full, 'reset: the career squad again');
+  assert.equal(g.run('userSquad()===S.players'), true);
   // another club's point of view: its own fixture and rival this round
   const other = g.run('OPP[0][0]');
   g.run(`setUserTeam({ club: () => ${JSON.stringify(other)} })`);

@@ -38,3 +38,5 @@ Yenilemeler:
 - Ana sayfa sadeleştirmesi: yinelenen menü kısayolları kaldırıldı ve Gündem düğmesi gazetenin üst satırına taşındı. Yalnızca ana sayfa ve sezon başlangıcı HTML referansları değişti.
 
 - V2 gerçek yıldız arşivi: yalnızca `screens/profile-squad.html` içindeki eski yeni-hareket tariflerine "Hareket gösterimi" etiketi eklendi. Maç/skor/kariyer hash ve animasyon referansları değişmedi.
+
+- 0.35.0: Ayarlar ekranındaki motor etiketi kaldırılıp maç süresi, yedek ve sıfırlama alanları sadeleştirildi; yalnız ayarlar ekranı HTML kaydı güncellendi. V1 maçına özgü `matches.json`, `saves.json` ve `screens/match.html` referansları önceki aday commit'inde korunur (`9dda7b011c557d3deab879292af266bd974cc67e`). Güncel kariyer yükleme/içe aktarma testi aynı kariyer ve V2 sonucu karşılaştırır; canlı V2 maç ekranını mevcut V2 UI testleri sınar.

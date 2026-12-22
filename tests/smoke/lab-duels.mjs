@@ -43,7 +43,7 @@ async function verifyDuelsAndLog() {
 }
 
 try {
-  await page.goto(server.url + 'lab.html');
+  await page.goto(server.url + 'lab.html?mode=reference');
   await page.waitForSelector('[data-player]');
   await holdPlayerOnPhone();
   await verifyDuelsAndLog();

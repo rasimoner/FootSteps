@@ -40,7 +40,7 @@ async function finishPhysicalMatch() {
 }
 
 try {
-  await page.goto(server.url + 'lab.html');
+  await page.goto(server.url + 'lab.html?mode=reference');
   await doubleTapOwner();
   await finishPhysicalMatch();
   assert.deepEqual(problems, []);

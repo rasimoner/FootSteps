@@ -24,7 +24,7 @@ test('the game reads its version from package.json and shows it', () => {
   assert.equal(g.run('GAME_VERSION'), v, 'GAME_VERSION');
   assert.ok(g.html().includes(`V${v} • Hisar Matchday`), 'start screen');
   g.run('S=fresh();S.matchSalt=newMatchSalt();init();showSettings()');
-  assert.ok(g.html().includes(`FootSteps • V${v} • MatchEngine`), 'settings');
+  assert.ok(g.html().includes(`FootSteps • V${v}`), 'settings');
   // nowhere else in the code: this release's number is not written by hand (older ones name old saves)
   const written = gameSources({ layers: ['clock', 'view', '3d'] }).filter(s => s.code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').includes(v));
   assert.deepEqual(written.map(s => s.file), [], 'a version written in code');

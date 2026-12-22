@@ -5,6 +5,7 @@ import { simulationFoulRestartPosition, stopSimulationForFoul } from './foul-res
 import { simulationDurationTicks } from './duel-state.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { appointEmergencyKeeper } from './emergency-keeper.js';
+import { persistentFoulAssessment } from './persistent-fouls.js';
 import { usesPositionedSimulationRestarts } from './restart-state.js';
 
 export function recordSimulationFoul(simulation, defender, incident) {
@@ -13,7 +14,7 @@ export function recordSimulationFoul(simulation, defender, incident) {
   const restart = simulationFoulRestartPosition(victim.position, defending.direction, !usesPositionedSimulationRestarts(simulation));
   const assessment = evaluateSimulationFoul(simulation, defender, incident);
   const foul = { type: 'foul', fromId: defender.id, toId: victim.id, fromPos: { ...defender.position }, toPos: { ...victim.position },
-    teamId: victim.teamId, contact: 'player', kind: incident.kind, speed: incident.speed, ...assessment,
+    teamId: victim.teamId, contact: 'player', kind: incident.kind, speed: incident.speed, ...assessment, ...persistentFoulAssessment(simulation, defender, assessment),
     penaltyPending: restart.penaltyPending, restartPosition: restart.position, success: true,
     ...(usesPositionedSimulationRestarts(simulation) ? { positionedRestart: true } : {}) };
   const eventIndex = emitSimulationEvent(simulation, foul);
@@ -27,7 +28,7 @@ function applySimulationCard(simulation, defender, foul) {
   const settings = MATCH_SIM_DATA.refereeing;
   const stats = simulation.statistics.teams[defender.teamId];
   if (foul.redCandidate) { sendOffSimulationPlayer(simulation, defender, foul); return; }
-  if (foul.severity < settings.yellowThreshold) return;
+  if (foul.severity < settings.yellowThreshold && !foul.persistentCaution) return;
   defender.yellowCards++;
   stats.yellow++;
   emitSimulationEvent(simulation, { ...foul, type: 'yellow', secondYellow: defender.yellowCards === 2 });

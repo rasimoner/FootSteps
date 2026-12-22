@@ -272,3 +272,16 @@ Doğal saatli aktif kariyer checkpoint'indeki oyuncunun `workload.offBallRun` al
 V2 aktif maçının motor kontrol noktası, yalnızca elden vole hazırlanırken isteğe bağlı `ball.keeperPunt` taşır. Alıcı, bırakma ve vuruş adımları ve varsa bırakma konumu kaydedilir. Eski kayıtta bu alanın olmaması hazırlık yok demektir; skor, fizik saati ve diğer veriler değişmez.
 
 Vuruş sonrası denge adımı sürüyorsa kalecinin isteğe bağlı `keeper.puntRecoveryUntilTick` alanı normal konumlanmanın ne zaman geri döneceğini saklar.
+
+## V2 üretim sınırı: açık V1 maçı
+
+Kayıt şeması değişmedi. Tamamlanmış eski maçları olan kariyerler ve
+V2 ile devam eden aktif maçlar mevcut kayıt yolu ile açılır.
+V1 ile yarıda bırakılmış (veya sonucu henüz kariyere işlenmemiş) bir
+aktif maç V2 fiziğine dönüştürülmez: eski motorun kariyere işlemiş
+olabileceği kart, kondisyon ve süreleri ikinci kez yazma riski vardır.
+Bu durumda oyun ayrı bir bilgilendirme ekranı gösterir; maç ilerlemez,
+aktif kayıt silinmez ve kariyer yedeği indirilebilir. Kullanıcı ancak
+kendi açık onayıyla kariyeri sıfırlayabilir veya başka bir yedek
+yükleyebilir. Eski sürümde maç tamamlanmış yedek normal şekilde açılır.
+Tarihî test fikstürleri eski motoru açıkça yüklemeye devam eder.

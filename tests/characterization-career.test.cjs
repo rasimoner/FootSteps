@@ -44,7 +44,7 @@ test('three seasons: tables, squads, market, academy and the career record are u
   matchJSON('seasons', seasons);
 });
 
-test('main screens of a career five weeks in: home, league, squad, tactics, transfers, academy, settings, inbox, profiles, live match', () => {
+test('main screens of a career five weeks in: home, league, squad, tactics, transfers, academy, settings, inbox, profiles', () => {
   const g = career(97531);
   g.run('for(let i=0;i<5;i++)fastRound();S.event=null;nextEvent();save();render()');
   for (const tab of ['home', 'league', 'squad', 'plan', 'formation', 'transfer', 'academy', 'settings']) {
@@ -60,9 +60,6 @@ test('main screens of a career five weeks in: home, league, squad, tactics, tran
   matchText('screens/profile-academy.html', g.html());
   g.run('showInbox()');
   matchText('screens/inbox.html', g.html());
-  // the live match screen at the half-hour
-  g.run('goMain("home");startLegacyMatch();resumeLive();advanceLive(20);render()');
-  matchText('screens/match.html', g.html());
 });
 
 test('every season-end screen, from the summary to the new season', () => {
