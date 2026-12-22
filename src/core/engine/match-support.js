@@ -3,7 +3,7 @@ import { M, S } from '../state.js';
 import { presentation } from '../presentation/registry.js';
 import { runHooks } from '../hooks.js';
 import { livePresentationPending, matchSecond, resetLiveFrame } from './live-match.js';
-import { enqueueLegacyMatchEvent, legacyLiveCommentaryLines } from '../presentation/legacy-match-events.js';
+import { historicalMatchRuntime } from './historical-match-runtime.js';
 import { playerAtMarker } from '../match/match-roster.js';
 import { save } from '../save.js';
 import { userSquad } from './user-team.js';
@@ -25,7 +25,7 @@ export function matchEvent(type, text, data = {}) {
   M.events.push(event);
   if (M.minuteEvents && ['kickoff','pass','interception','run','dribble','ballCarry','offBallRun','counterAttack','press','tackle','cross','shot','save','block','post','wide','goal','throwIn','goalKick','corner','ballOut','restartPosition','restartPlayers','restartWait','firstTouch','looseBall','recovery','foul','freeKick','penalty','offside'].includes(type)) M.minuteEvents.push(event);
   M.story.push(text);
-  if (!M.experimental) enqueueLegacyMatchEvent(event);
+  if (!M.experimental) historicalMatchRuntime?.events.enqueueLegacyMatchEvent(event);
   return event;
 }
 // Read-only actor classification. Generic engine blocks can be keeper contacts.
@@ -62,7 +62,21 @@ export function presentationEvent(e){
 }
 export function liveCommentaryLines(){
   if (M.experimental && usesCareerGameplayRules(M.simulation)) return experimentalCommentaryLines();
-  return legacyLiveCommentaryLines();
+  return historicalMatchRuntime?.events.legacyLiveCommentaryLines() ?? archivedCommentaryLines();
+}
+export function archivedCommentaryLines() {
+  if (M.commentaryOpen) {
+    const events = M.events.slice();
+    return M.story.slice(-80).reverse().map(text => {
+      const index = events.findLastIndex(event => event.text === text);
+      if (index < 0) return text;
+      const event = events[index]; events.length = index;
+      return presentationEvent(event).text;
+    });
+  }
+  const now = matchSecond();
+  const recent = M.events.filter(event => event.gameSecond != null && now - event.gameSecond >= 0 && now - event.gameSecond <= 90).slice(-2).reverse();
+  return recent.length ? recent.map(event => presentationEvent(event).text) : ['Sahada oyun sürüyor.'];
 }
 function experimentalCommentaryLines() {
   const events = M.events.filter(event => !(event.type === 'pass' && event.cross));

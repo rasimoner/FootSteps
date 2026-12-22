@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 
@@ -28,31 +29,35 @@ function observeMatchPage(page) {
 }
 
 async function verifyMatch(legacy,view = '3d') {
+  const saved = savedMatch(legacy,view);
   const context = await browser.newContext({
     viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, serviceWorkers: 'block',
     storageState: { cookies: [], origins: [{ origin: new URL(server.url).origin,
-      localStorage: [{ name: 'msv4', value: savedMatch(legacy,view) }] }] },
+      localStorage: [{ name: 'msv4', value: saved }] }] },
   });
   const page = await context.newPage();
   const {errors,loads,clocks}=observeMatchPage(page);
   try {
-    const legacyResponse = legacy ? page.waitForResponse(response=>/\/legacy-entry-[\w-]+\.js(?:\?|$)/.test(response.url())) : null;
     await page.goto(server.url);
     await page.locator('.brand-opening').waitFor({ state: 'hidden' });
-    const host = view === '2d' ? '.livepitch' : legacy ? '#career-3d-host .career3d-scene' : '#sim-3d-host .career3d-scene';
-    await page.locator(host).waitFor({ state: 'visible' });
     if (legacy) {
-      assert.ok((await legacyResponse).ok());
-      assert.equal(loads.length, view === '3d' ? 1 : 0, 'only a restored V1 3D match loads the V1 renderer');
-      assert.equal(clocks.length, 1, 'the historical clock is loaded only for V1');
+      await page.getByRole('heading', { name: 'Eski maç kaydı' }).waitFor();
+      await page.getByRole('button', {name:'Kariyer Yedeği İndir'}).waitFor();
+      assert.equal(await page.evaluate(()=>localStorage.getItem('msv4')), saved, 'the historical match is not overwritten');
+      assert.equal(await page.locator('.livepitch, #sim-3d-host, #career-3d-host').count(), 0);
+      const downloading = page.waitForEvent('download');
+      await page.getByRole('button', {name:'Kariyer Yedeği İndir'}).click();
+      const download = await downloading;
+      const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+      assert.deepEqual(exported.activeMatchV71, JSON.parse(saved).activeMatchV71);
+    } else {
+      const host = view === '2d' ? '.livepitch' : '#sim-3d-host .career3d-scene';
+      await page.locator(host).waitFor({ state: 'visible' });
     }
-    else {
-      assert.equal(loads.length, 0, 'normal V2 matches never request the V1 renderer');
-      assert.equal(clocks.length, 0, 'normal V2 matches never request the V1 clock');
-      assert.ok(await page.locator('#sim-3d-host').count());
-    }
+    assert.equal(loads.length, 0, 'the retired renderer is never loaded');
+    assert.equal(clocks.length, 0, 'the retired clock is never loaded');
     assert.deepEqual(errors, []);
-    console.log(legacy ? `ok: compatibility ${view} match loads the historical clock` : 'ok: V2 match does not load the legacy renderer or clock');
+    console.log(legacy ? `ok: historical ${view} record preserved without old engine` : 'ok: V2 match does not load the legacy renderer or clock');
   } finally {
     await context.close();
   }
@@ -60,6 +65,7 @@ async function verifyMatch(legacy,view = '3d') {
 
 try {
   await verifyMatch(false);
+  await verifyMatch(false,'2d');
   await verifyMatch(true);
   await verifyMatch(true,'2d');
 } finally {

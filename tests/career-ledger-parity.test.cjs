@@ -5,7 +5,7 @@ const { loadGame } = require('./support/game.cjs');
 const SEASON = 'Object.fromEntries(S.players.map(p=>[p.id,{goals:p.goals||0,yellow:p.yellow||0,red:p.red||0,minutes:p.minutes}]))';
 
 function currentCareer(fixture, setup = '') {
-  const game = loadGame({ quiet: true });
+  const game = loadGame({ quiet: true, historical: false });
   game.run(`S=fresh();init();S.fixture=${fixture};S.matchSalt=73;S.matchDurationMinutes=3;${setup}`);
   return game;
 }
@@ -57,7 +57,7 @@ test('second-season V2 match writes actual assists and a compact match archive a
   const game = currentCareer(0);
   game.run(require('./support/career-sim.cjs').FAST);
   game.run("fastSeason();autoSeasonEnd();choose('calm');save()");
-  const reopened = loadGame({ quiet: true, storage: game.storage });
+  const reopened = loadGame({ quiet: true, historical: false, storage: game.storage });
   assert.equal(reopened.run('S.seasonIndex'), 1);
   reopened.run('S.event=null;S.day=4;nextEvent();S.matchDurationMinutes=3;S.matchSalt=31337;startMatch()');
   complete(reopened);

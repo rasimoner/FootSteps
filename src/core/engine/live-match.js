@@ -9,7 +9,7 @@ import { save } from '../save.js';
 import { changed } from '../hooks.js';
 import { userSquad } from './user-team.js';
 import { advanceExperimentalFrame, advanceExperimentalSimulation, projectExperimentalPlayback, pauseExperimentalMatch, resumeExperimentalMatch } from './experimental-match.js';
-import { advanceLegacyLive, liveTickBusy, resetLegacyPitchClock, clearLegacyPitch, legacyPitchDebug } from './legacy-live-clock.js';
+import { historicalMatchRuntime } from './historical-match-runtime.js';
 import { prepareExperimentalFrame, recordExperimentalFrame } from '../presentation/sim/frame-clock.js';
 export const MATCH_MINUTE_MS = 30000 / 45;
 // UI labels stay .5 / 1 / 2; each now plays at half its former rate.
@@ -46,14 +46,17 @@ export function ensureLiveState() {
   M.stats.possessionsWon ??= [0, 0];
 }
 export function advanceLive(realSeconds) {
-  if (!M || M.pause || M.finished || ['FINISHING','FINISHED'].includes(M.lifecycle) || !Number.isFinite(realSeconds) || realSeconds <= 0) return 0;
-  if (liveTickBusy) return 0; // one football minute is processed exactly once, never re-entrantly
+  if (!canAdvanceLive(realSeconds)) return 0;
+  if (historicalMatchRuntime?.clock.liveTickBusy) return 0; // one football minute is processed exactly once, never re-entrantly
   if (M.experimental) {
     const elapsed = advanceExperimentalFrame(realSeconds);
     stopCheck();
     return elapsed;
   }
-  return advanceLegacyLive(realSeconds, stopCheck, ensureLiveState);
+  return historicalMatchRuntime?.clock.advanceLegacyLive(realSeconds, stopCheck, ensureLiveState) ?? 0;
+}
+function canAdvanceLive(seconds) {
+  return M && !M.pause && !M.finished && !['FINISHING','FINISHED'].includes(M.lifecycle) && Number.isFinite(seconds) && seconds > 0;
 }
 export function stopCheck() {
   if (!shouldPauseForScheduledPlan()) return false;
@@ -72,7 +75,7 @@ export function pauseLive(reason = 'manual') {
   if (!M || M.finished || M.reason === 'half') return;
   M.pause = true; M.reason = reason; M.lifecycle=reason==='half'?'HALF_TIME':'PAUSED';liveLastFrame = null;
   pauseExperimentalMatch();
-  if(!M.experimental)resetLegacyPitchClock();
+  if(!M.experimental)historicalMatchRuntime?.clock.resetLegacyPitchClock();
   save(); changed();
 }
 export function resumeLive() {
@@ -82,7 +85,7 @@ export function resumeLive() {
   M.pause = false; M.reason = ''; M.uiOverlay = null; M.injuryFeedback=null;
   resumeExperimentalMatch();
   M.lifecycle=M.secondHalf?'RUNNING_SECOND_HALF':'RUNNING';
-  liveLastFrame = null;if(!M.experimental)resetLegacyPitchClock();save(); changed();
+  liveLastFrame = null;if(!M.experimental)historicalMatchRuntime?.clock.resetLegacyPitchClock();save(); changed();
 }
 function substitutionAllowsResume() {
   if (M.requiredSubstitution) resolveUnfillableSubstitution();
@@ -152,7 +155,7 @@ export function finalizeMatch(){
   else {
    if(liveFrame!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(liveFrame);
    liveFrame=null;liveLastFrame=null;
-   if(!M.experimental)clearLegacyPitch();
+   if(!M.experimental)historicalMatchRuntime?.clock.clearLegacyPitch();
   }
   M.finished=true;M.lifecycle='FINISHED';
   M.events.push({type:'end',minute:90,second:5400,gameSecond:5400,text:"🏁 90' Son düdük.",homeGoals:M.hg,awayGoals:M.ag});
@@ -161,7 +164,7 @@ export function finalizeMatch(){
 function legacyPresentationEnabled() { return !M.experimental && presentation.live3d?.enabled; }
 export function matchSyncDebug(){
   if(!M)return null;
-  const last=M.events?.at(-1),legacy=M.experimental?{}:legacyPitchDebug();
+  const last=M.events?.at(-1),legacy=M.experimental?{}:historicalMatchRuntime?.clock.legacyPitchDebug() ?? {};
   const goals=M.events?.filter(e=>e.type==='goal')||[];
   const scoreFromGoals=[goals.filter(e=>e.side===0).length,goals.filter(e=>e.side===1).length];
   return {matchState:M.lifecycle,matchElapsedSeconds:matchSecond(),displayClock:matchClock(),

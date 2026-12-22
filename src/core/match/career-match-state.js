@@ -1,5 +1,6 @@
 import { R, newMatchSalt } from '../random.js';
 import { M, S, setMatch } from '../state.js';
+import { unavailableHistoricalMatch } from '../engine/historical-match-runtime.js';
 import { ensureLiveState } from '../engine/live-match.js';
 import { opponentLineup } from '../league/opponents-v731.js';
 import { eventPoint } from './career-pitch-positions.js';
@@ -18,7 +19,7 @@ import { syncCareerTeamOrders } from './career-input.js';
 export function matchSeed() { return 8800 + S.fixture * 97 + (S.matchSalt || 0); }
 export function kickoffSeed() { if (S.matchSalt != null) S.matchSalt = newMatchSalt(); return matchSeed(); }
 export function restoreActiveMatch() {
-  if (M || !S?.activeMatchV71) return;
+  if (M || !S?.activeMatchV71 || unavailableHistoricalMatch(S)) return;
   setMatch(unpackMatchSnapshot(S.activeMatchV71));
   M.rand = R(M.rngState ?? matchSeed());
   if (M.experimental) restoreExperimentalCheckpoint();

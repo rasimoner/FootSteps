@@ -175,3 +175,43 @@ SHA-256 `1fd2335d4234112c06a2a97f120e6b1dff464f1b9ee9e0dcaf0b2c66e7090562`.
 Süre eşikleri değişmedi. Ana üretim JS paketi 685,18 kB'den yaklaşık
 624 kB'ye indi; tarihî uyumluluk parçası ayrı 63 kB pakettedir.
 GitHub doğrulaması tamamlanmadan yayın yapılmamalıdır.
+
+## Üçüncü hazırlık: V2-only üretim derlemesi
+
+V1 motoru, canlı dakika saati, eski 2D/3D çiziciler, taktik/hakem
+hesapları ve bunların girişleri artık üretim girişinin bağımlılıkları
+değil. Vite hem oyun hem laboratuvar derlemesinde bu modüllerden biri
+herhangi bir çıktı parçasına girerse derlemeyi reddeder.
+Ana JS paketi yaklaşık 624 kB'den 541 kB'ye indi; ayrıca eski 63 kB
+parçası ve eski çizici yayın listesinden kalktı. Ortak 3D model,
+animasyonlar, yıldız arşivi ve V2 tarihî referans modeli korunur.
+
+V1 kaynakları henüz silinmedi; eski test fikstürü bunları açıkça
+kaydediyor. Böylece tarihî doğrulamalar ve mevcut CI test bölümleri
+korunur. Üretim kayıt politikası `docs/save-format.md` belgesinde.
+Normal V2 kaydı ve tamamlanmış maç geçmişi korunur; açık V1 maçı
+sessizce V2'ye çevrilmez ya da silinmez. Maçın başladığı eski motor
+artık üretimde çalışmaz; kullanıcıya kayıt indirme/yükleme ve onaylı
+sıfırlama seçenekleri gösterilir.
+
+Doğrulama: Node 22.24.0 ile 1.417 işlevsel test başarılı, bir mevcut
+gerçek telefon kaydı atlandı, hata yok. Ayrı yedi kariyer defteri
+testi V1 fikstürü olmadan geçti. Dört fikstür × iki kontrol modu
+(8 eşleştirilmiş 3 dakikalık maç) #83 ile skor, simülasyon saati,
+RNG, bütün olaylar, oyuncu/top durumu, istatistik ve hikâye bakımından
+birebir aynı. Mobil Chromium üretim duman testi dört senaryoda
+başarılı: V2 2D/3D ve açık V1 2D/3D kayıtları; ikinci iki senaryoda
+kayıt depoda değişmedi ve dışa aktarılan aktif maç kaydı birebir aynı.
+Fiziksel iPhone testi yapılmadı. Lint ve derleme başarılı.
+İlk hızlı koşuda çevrimdışı liste testi eski çiziciyi zorunlu
+tutuyordu; aynı erişim ve önbellek kapsamı V2 sahne/tekrar/ortak
+model için korunarak eski parçanın yayımlanmadığı da doğrulandı.
+
+Yerel performans 4/5, ayrı tekrar 4/5: şut/kaleci ölçümleri
+2.301,3/2.023,4/1.839,7 ve 1.881,1/2.060,3/1.299,3 ms;
+2 saniye sınırı korunuyor. #83 ve bu adayın native motor testi
+paketi kaynak yolu bölge yorumları normalize edildiğinde bayt
+düzeyinde eşittir (SHA-256
+`c71558c5909453cdef54c25fd9fe96590243a459fb1d8ddd41feddcb4fcd7ed2`).
+Maç motoru veya denge değişmedi; GitHub performans kapısı geçmeden
+birleştirme/yayın yapılmaz.

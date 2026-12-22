@@ -46,6 +46,7 @@ async function buildLaboratory(outDir) {
   // The independent .mjs entry also loads under older workers that reject unknown .js game scripts.
   await buildVite({
     configFile: false, root: join(ROOT, 'src'), base: BASE, publicDir: false, logLevel: 'error',
+    plugins: [rejectHistoricalEngine()],
     build: {
       outDir, emptyOutDir: false, assetsInlineLimit: 0,
       rolldownOptions: {
@@ -70,6 +71,21 @@ const brandAssets = text => text.replaceAll('%APP_VERSION%', version)
   .replaceAll('%APP_THEME_COLOR%', paintColors.pwaTheme)
   .replaceAll('%APP_BACKGROUND_COLOR%', paintColors.pwaBackground);
 
+function rejectHistoricalEngine() {
+  const retired = /\/(?:pitch-v73[1]?|match-minute|legacy-(?:live-clock|career-match|match-events|referee|tactical-effects|entry)|historical-match-fixture|match3d-(?:live-clock|newview)|match-view-adapter)\.js$/;
+  return {
+    name: 'current-engine-boundary',
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue;
+        for (const id of Object.keys(chunk.modules)) {
+          if (retired.test(id.replaceAll('\\', '/'))) this.error(`Historical engine included in production: ${id}`);
+        }
+      }
+    },
+  };
+}
+
 function footSteps() {
   let outDir;
   return {
@@ -91,7 +107,7 @@ export default defineConfig({
   root: 'src',
   base: BASE,
   publicDir: '../public',
-  plugins: [footSteps()],
+  plugins: [footSteps(), rejectHistoricalEngine()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
