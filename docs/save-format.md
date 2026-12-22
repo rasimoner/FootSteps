@@ -270,3 +270,5 @@ Doğal saatli aktif kariyer checkpoint'indeki oyuncunun `workload.offBallRun` al
 ### Şema 14 → 15: kaleci volesi hazırlığı
 
 V2 aktif maçının motor kontrol noktası, yalnızca elden vole hazırlanırken isteğe bağlı `ball.keeperPunt` taşır. Alıcı, bırakma ve vuruş adımları ve varsa bırakma konumu kaydedilir. Eski kayıtta bu alanın olmaması hazırlık yok demektir; skor, fizik saati ve diğer veriler değişmez.
+
+Vuruş sonrası denge adımı sürüyorsa kalecinin isteğe bağlı `keeper.puntRecoveryUntilTick` alanı normal konumlanmanın ne zaman geri döneceğini saklar.

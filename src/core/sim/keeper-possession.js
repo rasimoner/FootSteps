@@ -7,7 +7,7 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { simulationPassFlight } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
-import { simulationPlayerAvailable } from './duel-state.js';
+import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { beginKeeperPunt, stepKeeperPunt } from './keeper-punt.js';
 
 export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
@@ -22,6 +22,7 @@ export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
   Object.assign(simulation.ball, { heldBy: keeper.id, heldSinceTick: simulation.tick, shot: null, assist: null, backpassTeamId: null,
     flight: null, carry: null, height: MATCH_SIM_DATA.goalkeeper.carryHeight });
   delete simulation.ball.keeperPunt;
+  delete keeper.keeper.puntRecoveryUntilTick;
   keeper.keeper.mode = 'holding';
   emitSimulationEvent(simulation, { type: 'keeperClaim', time: result.time ?? simulation.time, fromId: keeper.id, fromPos: { ...simulation.ball.position },
     toPos: { ...simulation.ball.position }, success: true, kind: result.kind ?? 'loose' });
@@ -75,6 +76,7 @@ function releaseKeeperDistribution(simulation, keeper, { toId, target, kind }) {
   simulation.ball.verticalVelocity = kind === 'punt' ? settings.puntVerticalSpeed : 0;
   simulation.ball.backpassTeamId = null;
   keeper.keeper.mode = 'distribution';
+  if (contact) keeper.keeper.puntRecoveryUntilTick = simulation.tick + simulationDurationTicks(settings.punt.recoverySeconds);
   emitSimulationEvent(simulation, { type: 'keeperDistribution', fromId: keeper.id, toId, fromPos: { ...keeper.position }, toPos: target, ...contact, kind, success: true });
 }
 

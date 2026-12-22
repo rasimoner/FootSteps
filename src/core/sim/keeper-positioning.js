@@ -70,9 +70,18 @@ function prepareTeamKeeper(simulation, team) {
 
 // Team positioning runs first; it must not overwrite the planted punt stance.
 function holdKeeperPuntStance(simulation, keeper) {
-  if (!keeper || simulation.ball.keeperPunt?.keeperId !== keeper.id) return false;
+  if (!keeper || !hasPuntStance(simulation, keeper)) return false;
   keeper.target = { ...keeper.position };
   return true;
+}
+
+function hasPuntStance(simulation, keeper) {
+  if (simulation.ball.keeperPunt?.keeperId === keeper.id) return true;
+  const until = keeper.keeper.puntRecoveryUntilTick;
+  if (until == null) return false;
+  if (simulation.tick <= until && !simulation.ball.shot) return true;
+  delete keeper.keeper.puntRecoveryUntilTick;
+  return false;
 }
 
 function keeperUnavailableForPositioning(simulation, keeper) {

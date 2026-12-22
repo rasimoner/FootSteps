@@ -94,7 +94,11 @@ function stopSimulationAttack(simulation) {
   simulation.referee.stoppage = null;
   simulation.ownerDecision.selected = null;
   simulation.passing = { options: [], selected: null, requested: null, nextEvaluationTick: simulation.tick };
-  for (const team of simulation.teams) for (const player of team.players) { player.duel.tackle = null; player.motionMode = null; }
+  for (const team of simulation.teams) for (const player of team.players) {
+    player.duel.tackle = null;
+    player.motionMode = null;
+    if (player.slot === 'GK' && player.keeper.puntRecoveryUntilTick != null) delete player.keeper.puntRecoveryUntilTick;
+  }
 }
 
 function prepareKickoffPlayers(simulation) {

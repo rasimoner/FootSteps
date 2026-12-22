@@ -126,3 +126,22 @@ test('whole-match positioning cannot turn the keeper away during the drop or bef
   const flight = Math.atan2(sim.ball.velocity.y, sim.ball.velocity.x);
   assert.ok(Math.abs(angleDifference(keeper.heading, flight)) < 1e-7);
 });
+
+for (const direction of [-1, 1]) test(`the keeper completes the follow-through before turning ${direction}`, () => {
+  const { api, sim, keeper } = fixture({ manual: true, direction });
+  sim.match.phase = 'playing';
+  sim.match.restart = null;
+  sim.paused = false;
+  for (let i = 0; i < 15 && sim.ball.heldBy != null; i++) api.stepSimulation(sim);
+  const strike = sim.events.find(e => e.type === 'keeperDistribution');
+  assert.ok(strike);
+  const heading = keeper.heading, origin = { ...keeper.position };
+  for (let i = 0; i < 6; i++) {
+    keeper.nextDecisionTick = sim.tick;
+    api.stepSimulation(sim);
+    assert.ok(Math.abs(angleDifference(keeper.heading, heading)) < 1e-7, 'no pivot while the boot is up');
+    assert.deepEqual({ ...keeper.position }, origin);
+  }
+  for (let i = 0; i < 4; i++) api.stepSimulation(sim);
+  assert.ok(Math.abs(angleDifference(keeper.heading, heading)) > .05, 'normal positioning returns after landing');
+});
