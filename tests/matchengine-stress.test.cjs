@@ -1,4 +1,4 @@
-/* Phase 1, test 15/16: 100 stress matches through tools/engine-audit.cjs. (Split from
+/* Phase 1, test 15/16: 100 stress matches through the isolated legacy audit fixture. (Split from
    matchengine-phase1.test.cjs: the longest single test, it runs alongside the others.) */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 test('15/16. no NaN, Infinity, undefined players or out-of-bounds coordinates over 100 stress matches', { timeout: 300000 }, () => {
-  const out = execFileSync(process.execPath, [path.resolve(__dirname, '../tools/engine-audit.cjs'), '100', '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const out = execFileSync(process.execPath, [path.resolve(__dirname, 'support/legacy-stress-audit.cjs'), '100', '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const a = JSON.parse(out.trim().split('\n').at(-1));
   assert.equal(a.matches, 100);
   assert.equal(a.crashes, 0, a.firstCrash);

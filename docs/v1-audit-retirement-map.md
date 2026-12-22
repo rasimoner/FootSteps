@@ -101,3 +101,9 @@ derleme tamamlandı. Oyun kaynak dosyalarının farkı yoktur ve derleme aynı
 sıralaması iki derlemede farklı olduğundan bayt eşitliği iddia edilmez.
 1.373 işlevsel test ve 5 performans testi geçti; bir mevcut telefon kaydı
 testi atlandı.
+
+CI'da eski 100-maç stres testi, tarihî JSON alanlarını beklerken artık
+V2 olan genel `engine-audit` komutunu çağırdığı için başarısız oldu.
+Tarihî V1 stres sürücüsü `tests/support/legacy-stress-audit.cjs` altında
+yalnız uyumluluk testi için ayrıldı. Aynı 100 fikstür, aynı PROBES,
+eski eşikler ve tüm mevcut iddialar korunur; güncel rapor V2 olarak kalır.
