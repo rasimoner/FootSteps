@@ -36,7 +36,7 @@ for (const packed of [false, true]) test(`schema 13 ${packed ? 'packed' : 'unpac
   state.activeMatchV71 = packed ? game.api.packExperimentalMatch(active) : active;
   game.api.migrateSave(state);
   const migrated = game.api.unpackMatchSnapshot(state.activeMatchV71).simulationCheckpoint.state;
-  assert.equal(state.schemaVersion, 14);
+  assert.equal(state.schemaVersion, game.api.SAVE_SCHEMA);
   assert.equal(physicalState(migrated), before);
   assert.equal(migrated.teams.find(team => team.id === 'opponent').coachStyle, null);
   assertMigratedPlayerProfiles(migrated);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { keeperPuntHandTarget } from './scene-keeper-punt.js';
 import { simulationKeeperGrip } from './scene-grip.js';
 import { simulationWorldPoint } from './scene-frame.js';
 
@@ -12,6 +13,8 @@ export function poseSimulationHands(runtime, actor, frame) {
   if (!actor.keeper && frame.ball.heldBy !== actor.id) return;
   const grip = observedGrip(actor, frame);
   if (!grip || grip.weight <= 0) return;
+  const punt = keeperPuntHandTarget(actor, frame);
+  if (punt) grip.target.lerp(punt.point, punt.weight);
   reachWithBothHands(runtime, actor, grip);
 }
 

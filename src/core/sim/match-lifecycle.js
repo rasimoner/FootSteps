@@ -89,11 +89,16 @@ function stopSimulationAttack(simulation) {
   endSimulationCarry(simulation);
   Object.assign(simulation.ball, { ownerId: null, heldBy: null, flight: null, shot: null, assist: null, carry: null, restart: null, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0 });
   if (simulation.ball.control) simulation.ball.control = null;
+  delete simulation.ball.keeperPunt;
   simulation.referee.advantage = null;
   simulation.referee.stoppage = null;
   simulation.ownerDecision.selected = null;
   simulation.passing = { options: [], selected: null, requested: null, nextEvaluationTick: simulation.tick };
-  for (const team of simulation.teams) for (const player of team.players) { player.duel.tackle = null; player.motionMode = null; }
+  for (const team of simulation.teams) for (const player of team.players) {
+    player.duel.tackle = null;
+    player.motionMode = null;
+    if (player.slot === 'GK' && player.keeper.puntRecoveryUntilTick != null) delete player.keeper.puntRecoveryUntilTick;
+  }
 }
 
 function prepareKickoffPlayers(simulation) {

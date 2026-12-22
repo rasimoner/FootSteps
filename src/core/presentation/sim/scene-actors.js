@@ -2,6 +2,7 @@ import { simulationCelebration } from './scene-atmosphere.js';
 import { groundGoalCelebration } from './goal-celebration-shot.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { poseSimulationKeeper } from './keeper-animation.js';
+import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
 import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
@@ -68,6 +69,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
   poseSimulationBicycle(runtime, actor, frame);
+  poseKeeperPuntFoot(runtime, actor, frame);
   finishActorPose(actor, sample, frame);
 }
 

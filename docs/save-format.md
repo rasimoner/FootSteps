@@ -266,3 +266,9 @@ Canlı V2 yardımcı antrenör, tarihî `assistantNote` ve `assistantCooldown` a
 ### V2 maç istatistikleri
 
 Doğal saatli aktif kariyer checkpoint'indeki oyuncunun `workload.offBallRun` alanı isteğe bağlı koşu başlangıcı, son adım ve bir kez sayılmış olma bilgisidir. 13 → 14 geçişinde devam eden doğal kariyere boş gözlem eklenir; tarihî referans ve V1 kayıtları değişmez. `offBallRun` yalnız gözlem olayıdır. Yeni pas olayındaki `direction` ve şut olayındaki `assistId` gerçek ilerletici/kilit pası hesaplamak için kullanılır. Önceki şutlarda bu kaynak yoksa yalnız gerçek gol asistleri sayılır. Eski paslara yön/ilerleme uydurulmaz. Aktif kariyerde eski korner/orta/ofsayt toplamları saklanmış motor olaylarından yeniden hesaplanır; kaydedilmiş tarihî sonuçlar değiştirilmez. Yeni takım istatistikleri ve oyuncu `progressivePasses` değeri mevcut istatistik nesnesindedir; arşiv sıkıştırma biçimi korunur.
+
+### Şema 14 → 15: kaleci volesi hazırlığı
+
+V2 aktif maçının motor kontrol noktası, yalnızca elden vole hazırlanırken isteğe bağlı `ball.keeperPunt` taşır. Alıcı, bırakma ve vuruş adımları ve varsa bırakma konumu kaydedilir. Eski kayıtta bu alanın olmaması hazırlık yok demektir; skor, fizik saati ve diğer veriler değişmez.
+
+Vuruş sonrası denge adımı sürüyorsa kalecinin isteğe bağlı `keeper.puntRecoveryUntilTick` alanı normal konumlanmanın ne zaman geri döneceğini saklar.

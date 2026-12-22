@@ -29,7 +29,7 @@ function contactAnchor(event, previousHeight) {
 function ballContactPosition(event) {
   // A save's fromPos is the keeper's root; toPos is the actual ball/glove contact.
   if (event.type === 'goal' || event.type === 'keeperPunch' || event.type === 'save' && event.success) return event.toPos;
-  return ['firstTouch', 'aerialContact', 'shot'].includes(event.type) ? event.fromPos : null;
+  return ['firstTouch', 'aerialContact', 'shot', 'keeperPuntDrop', 'keeperDistribution'].includes(event.type) ? event.fromPos : null;
 }
 
 function settleGoalBall(goal, time) {

@@ -99,6 +99,12 @@ test('a manually selected marked receiver and loft choice are not overwritten', 
   const c = career({ manual: true });
   const { marked } = outlets(c);
   c.api.advanceSimulationKeeperPossession(c.sim, { derby: true, playerId: c.keeper.id, receiver: marked, request: { kind: 'loft' } });
+  assert.equal(c.sim.ball.keeperPunt.outlet.toId, marked.id);
+  for (let tick = 0; tick < 12 && c.sim.ball.heldBy != null; tick++) {
+    c.sim.tick++;
+    c.sim.time += c.api.MATCH_SIM_DATA.clock.stepSeconds;
+    c.api.advanceSimulationKeeperPossession(c.sim);
+  }
   const event = c.sim.events.find(e => e.type === 'keeperDistribution');
   assert.equal(event.toId, marked.id);
   assert.equal(event.kind, 'punt');

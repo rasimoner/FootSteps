@@ -9,7 +9,7 @@ export function createSimulationBallAnchor(runtime) {
     if (elapsed < 0 || elapsed > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds) { previous = null; release = null; }
     const grip = simulationGripPoint(runtime, frame.ball.heldBy);
     let position = grip ?? new THREE.Vector3().copy(frame.ball.position);
-    if (grip) release = null;
+    if (hasDirectBallAnchor(grip, frame)) release = null;
     else if (previous?.held) release = { time: frame.physicsTime, from: previous.position.clone() };
     if (release) position = release.from.clone().lerp(position,
       THREE.MathUtils.smoothstep(frame.physicsTime - release.time, 0, SIM_VIEW_DATA.pose.gripReleaseSeconds));
@@ -35,3 +35,5 @@ export function simulationKeeperGrip(actor) {
   grip.y = Math.max(grip.y, settings.gripGroundClearance + settings.gloveOffsetMetres);
   return grip;
 }
+
+function hasDirectBallAnchor(grip, frame) { return grip || frame.ball.keeperPunt?.dropPoint; }

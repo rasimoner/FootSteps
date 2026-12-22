@@ -45,6 +45,7 @@
     "cardCloseSeconds": 1.5,
     "modeTransitionSeconds": 2
   },
+  "keeperPuntLanding": { "plantLeadSeconds": 0.36, "plantFullSeconds": 0.12, "leftForward": 0.04, "leftWidth": 0.17, "rightForward": 0.19, "rightWidth": 0.16, "peakForward": 0.69, "peakHeight": 0.74, "peakSeconds": 0.16, "loadStartSeconds": 0.48, "loadSetSeconds": 0.20, "loadFadeSeconds": 0.08, "loadBack": 0.17, "loadWidth": 0.19, "loadHeight": 0.17, "landEndSeconds": 0.55 },
   "openPlayStrike": { "leadSeconds": 0.10, "releaseSeconds": 0.18, "extensionMetres": 0.19, "approachClearance": 0.11 },
   "freeKickFeet": { "approachDistance": 1.0, "approachClearance": 0.11, "extensionSeconds": 0.10, "extensionMetres": 0.19,
     "supportSetDistance": 0.80, "supportBehind": 0.48, "supportWidth": 0.20, "supportSettle": 0.06, "supportHoldSeconds": 0.065 },
