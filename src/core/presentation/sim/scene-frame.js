@@ -18,7 +18,7 @@ export function sampleSimulationScene(playback, options = {}) {
   const before = new Map(previous.players.map(player => [player.id, player]));
   return { tick: current.tick, half: current.half, phase: current.phase, teamsRelocated: current.teamsRelocated, alpha,
     physicsTime: interpolateSceneValue(previous.physicsTime, current.physicsTime, alpha), matchTime: current.matchTime,
-    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, carrying: player.id === current.ball.ownerId })),
+    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, carrying: player.id === current.ball.ownerId && player.id !== current.ball.keeperPunt?.keeperId })),
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
 

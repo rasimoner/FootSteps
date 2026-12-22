@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./support/game.cjs');
 
-function fixture({ manual = false, opponent = false, direction = 1 } = {}) {
+function fixture({ manual = false, opponent = false, direction = 1, turn = 0 } = {}) {
   const { api, run } = loadGame({ quiet: true });
   run('S=fresh();init();S.matchSalt=73;startMatch()');
   const sim = api.M.simulation;
@@ -11,7 +11,7 @@ function fixture({ manual = false, opponent = false, direction = 1 } = {}) {
   const keeper = team.players.find(p => p.slot === 'GK');
   const receiver = team.players.find(p => p.slot === 'ST');
   keeper.position = { x: -44 * direction, y: 0 };
-  keeper.heading = direction > 0 ? 0 : Math.PI;
+  keeper.heading = (direction > 0 ? 0 : Math.PI) + turn;
   keeper.instruction = 'longGK';
   receiver.position = { x: 3 * direction, y: 4 };
   api.claimSimulationKeeperBall(sim, keeper);
@@ -91,3 +91,22 @@ for (const direction of [-1, 1]) test(`rig reaches the ball at keeper punt conta
   assert.ok(distance < .17, `ball-to-boot gap ${distance}`);
   assert.ok(actor.model.position.distanceTo(world(keeper.position)) < .01);
 });
+
+for (const direction of [-1, 1]) for (const manual of [false, true]) {
+  test(`keeper faces the actual diagonal flight, direction ${direction}, manual ${manual}`, () => {
+    const { api, sim, keeper } = fixture({ direction, manual, turn: Math.PI * direction, opponent: !manual });
+    const limit = keeper.limits.turnRate * api.MATCH_SIM_DATA.clock.stepSeconds;
+    for (let i = 0; i < 15 && sim.ball.heldBy != null; i++) {
+      const before = keeper.heading;
+      advance(api, sim);
+      assert.ok(Math.abs(angleDifference(keeper.heading, before)) <= limit + 1e-8, 'no snapped turn');
+    }
+    assert.equal(sim.ball.heldBy, null);
+    const flight = Math.atan2(sim.ball.velocity.y, sim.ball.velocity.x);
+    assert.ok(Math.abs(angleDifference(keeper.heading, flight)) < 1e-7, 'body and launch heading agree');
+    const drop = sim.events.find(event => event.type === 'keeperPuntDrop');
+    assert.ok(drop.tick > 42, 'the ball stays in hand until the turn has finished');
+  });
+}
+
+function angleDifference(a, b) { return Math.atan2(Math.sin(a - b), Math.cos(a - b)); }

@@ -7,7 +7,8 @@ const { ball: { gravity }, clock: { stepSeconds }, goalkeeper } = MATCH_SIM_DATA
 const settings = goalkeeper.punt;
 
 export function beginKeeperPunt(simulation, keeper, outlet) {
-  const dropTick = simulation.tick + simulationDurationTicks(settings.prepareSeconds);
+  const turnSeconds = Math.abs(outletTurn(keeper, outlet.target)) / keeper.limits.turnRate;
+  const dropTick = simulation.tick + simulationDurationTicks(Math.max(settings.prepareSeconds, turnSeconds));
   const fallSeconds = Math.sqrt(2 * (goalkeeper.carryHeight - settings.contactHeight) / gravity);
   const kickTick = dropTick + simulationDurationTicks(fallSeconds);
   simulation.ball.keeperPunt = { keeperId: keeper.id, outlet, dropTick, kickTick };
@@ -17,9 +18,7 @@ export function beginKeeperPunt(simulation, keeper, outlet) {
 export function stepKeeperPunt(simulation, keeper) {
   const { ball, tick } = simulation, punt = ball.keeperPunt;
   keeper.target = { ...keeper.position };
-  if (!punt.dropPoint) turnToOutlet(keeper, punt.outlet.target);
-  if (tick < punt.dropTick) return null;
-  if (!punt.dropPoint) dropKeeperPunt(simulation, keeper);
+  if (!punt.dropPoint && !advanceHeldPunt(simulation, keeper)) return null;
   const seconds = (tick - punt.dropTick) * stepSeconds;
   ball.position = { ...punt.dropPoint };
   ball.height = Math.max(settings.contactHeight, goalkeeper.carryHeight - gravity * seconds ** 2 / 2);
@@ -28,11 +27,27 @@ export function stepKeeperPunt(simulation, keeper) {
   return tick >= punt.kickTick ? finishKeeperPunt(simulation) : null;
 }
 
-function turnToOutlet(keeper, target) {
-  const heading = Math.atan2(target.y - keeper.position.y, target.x - keeper.position.x);
-  const error = Math.atan2(Math.sin(heading - keeper.heading), Math.cos(heading - keeper.heading));
-  const limit = keeper.limits.turnRate * stepSeconds;
+function advanceHeldPunt(simulation, keeper) {
+  const { ball: { keeperPunt: punt }, tick } = simulation;
+  const error = outletTurn(keeper, punt.outlet.target), limit = keeper.limits.turnRate * stepSeconds;
   keeper.heading += Math.max(-limit, Math.min(limit, error));
+  if (tick < punt.dropTick) return false;
+  if (Math.abs(error) > limit + MATCH_SIM_DATA.clock.epsilon) {
+    // Braking can move the body between the first aim calculation and release.
+    punt.dropTick++;
+    punt.kickTick++;
+    return false;
+  }
+  dropKeeperPunt(simulation, keeper);
+  return true;
+}
+
+function outletTurn(keeper, target) {
+  const x = target.x - keeper.position.x, y = target.y - keeper.position.y;
+  // The point of contact is beside the body's centre line, on the kicking side.
+  const heading = Math.atan2(y, x) + Math.asin(settings.right / Math.max(settings.right, Math.hypot(x, y)));
+  const error = heading - keeper.heading;
+  return Math.atan2(Math.sin(error), Math.cos(error));
 }
 
 function dropKeeperPunt(simulation, keeper) {
