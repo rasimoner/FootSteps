@@ -1,3 +1,5 @@
+import { updateRosterDetail, releaseRosterGeometry } from './roster-model-detail.js';
+import { loadCareerRosterModels, stadiumActorPresentation } from './stadium-pilot-adapter.js';
 import { loadSimulationSceneAssets, createSimulationStage } from './scene-stage.js';
 import { createSimulationActors } from './scene-actors.js';
 import { createSimulationBallView } from './scene-ball.js';
@@ -15,9 +17,9 @@ export async function openRecordedStarScene(canvas, recording, signal) {
   const stage = createSimulationStage(canvas, assets);
   try {
     const controller = await prepareRecordedScene(stage, { frames, match, event: recording.event, signal });
-    return { draw: controller.draw, dispose: () => releaseShowStage(stage) };
+    return { draw: controller.draw, dispose: () => releaseArchiveStage(stage) };
   } catch (error) {
-    releaseShowStage(stage);
+    releaseArchiveStage(stage);
     throw error;
   }
 }
@@ -25,7 +27,8 @@ export async function openRecordedStarScene(canvas, recording, signal) {
 async function prepareRecordedScene(stage, { frames, match, event, signal }) {
   const clubs = careerSceneClubs(match);
   buildCareerSceneCrowd(stage.stadium, match, clubs);
-  const actors = createSimulationActors(stage.runtime, player => describeCareerActor(player, match, clubs), dressCareerPlayer);
+  const roster = stadiumActorPresentation(await loadCareerRosterModels(), player => describeCareerActor(player, match, clubs), dressCareerPlayer);
+  const actors = createSimulationActors(stage.runtime, roster.describe, roster.dress);
   const ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
   const archive = createArchivedStarPlayback(stage, { frames, event, actors, ballView });
   for (let index = 0; index < frames.length; index++) {
@@ -48,6 +51,7 @@ function drawArchive(stage, replay, { fraction, mode, opponentId }) {
   paintArchiveLook(stage, { star, time: replay.metadata.time });
   stage.shadow.position.x = stage.ball.position.x;
   stage.shadow.position.z = stage.ball.position.z;
+  updateRosterDetail(stage);
   stage.outline.render(stage.scene, stage.camera);
 }
 
@@ -57,4 +61,9 @@ function paintArchiveLook(stage, { star, time }) {
   stage.stadium.crowdMat.uniforms.uTime.value = time;
   stage.stadium.flagMat.uniforms.uTime.value = time;
   stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
+}
+
+function releaseArchiveStage(stage) {
+  for (const actor of stage.runtime.players) releaseRosterGeometry(actor.body);
+  releaseShowStage(stage);
 }

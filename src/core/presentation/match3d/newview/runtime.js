@@ -78,6 +78,17 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul
 // cadence: step-rate multiplier while running (1 = the recorded clips' natural rate)
 // stride: how far the legs open at jogging pace (1 = the recorded jog, which opens wider than the
 // sprint; smaller is more compact). Full sprint keeps the recorded opening.
+function playerAppearance(descriptor, hashValue) {
+  const hair = HAIR_STYLES[hashValue % HAIR_STYLES.length];
+  const build = 0.95 + (hashValue >>> 4) % 4 * 0.035;
+  const style = { hair, build, keeper: !!descriptor.keeper };
+  if (descriptor.closeupSkin) style.customHead = true;
+  if (descriptor.closeupKit) style.customKit = true;
+  if (descriptor.silhouettePilot) style.silhouettePilot = true;
+  if (descriptor.refinedNeck) style.refinedNeck = true;
+  return { style, skin: descriptor.closeupSkin ?? SKINS[(hashValue >>> 8) % SKINS.length] };
+}
+
 export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence = 1, stride = 1, retainPoseBase = false }) {
   const clips = rig.clips;
   const template = rig.newInstance();
@@ -116,8 +127,8 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     const h = hash(d.key);
     // unsigned shifts: the hash is a full 32-bit number, a signed shift made it negative for about
     // half the players and their skin and hair fell back to white
-    const style = { hair: HAIR_STYLES[h % HAIR_STYLES.length], build: 0.95 + (h >>> 4) % 4 * 0.035, keeper: !!d.keeper };
-    const body = new THREE.SkinnedMesh(geometryFor(style), kitMaterial(d.kit, SKINS[(h >>> 8) % SKINS.length], HAIRS[(h >>> 12) % HAIRS.length], ramp));
+    const { style, skin } = playerAppearance(d, h);
+    const body = new THREE.SkinnedMesh(geometryFor(style), kitMaterial(d.kit, skin, HAIRS[(h >>> 12) % HAIRS.length], ramp));
     body.castShadow = true; body.frustumCulled = false; body.layers.enable(1);
     model.add(body); body.bind(inst.skeleton, identity);
     if (numberTexture) {
