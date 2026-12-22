@@ -115,3 +115,6 @@ kayıt testi atlandı). Ayrı motor performans aşamasında önceki tabanla ayn�
 zaman bütçesi aşıldı; motor kodu ve eşikleri değişmedi. Gerçek gol fikstürü 9.
 tikte 22 oyuncuyla yüklendi; tam sayfa ekran görüntüsü bulut Chromium'da zaman
 aşımına uğradı. Kontrollü 360° yakın model karşılaştırması konsol hatasız tamamlandı.
+
+Tek başına yapılan son Chromium koşusunda aynı gol sahnesi ve 22 oyuncu konsol
+hatası olmadan görüntülendi; önceki eşzamanlı ekran görüntüsü zaman aşımı tekrarlanmadı.

@@ -1,9 +1,11 @@
-# FootSteps V0.32.1
+# FootSteps V0.33.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+
+- [0.33.0](docs/v0.33.0-release.md): Kurgusal futbolcu yüzleri, anatomik oyuncu modelleri ve maç kamerasına göre ayrıntı seviyesi.
 
 - [0.32.1](docs/v0.32.1-release.md): Kalecinin elden vole vuruşunda top düşüşü, ayak teması ve dengeli toparlanma.
 
