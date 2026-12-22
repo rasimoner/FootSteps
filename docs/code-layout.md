@@ -387,3 +387,8 @@ Bireysel talimat kararları: `core/sim/career-individual-decisions.js` güncel
 kariyerde sürme tercih puanını ve uygun birincil baskıcı sıralamasını
 değerlendirir. `owner-options.js` ve `off-ball-roles.js` ortak karar
 girişleridir; fizik ve manuel komutlar aynı kalır.
+
+Takım emrinin otonom pas tercihi `core/sim/team-orders.js` içinde
+hesaplanır ve `career-outlet-preference.js` üzerinden mevcut mentalite
+ve orta tercihi ile birleştirilir. Kariyerin kayıtlı emir listesi
+kullanılır; yeni checkpoint alanı eklenmez.

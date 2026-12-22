@@ -105,3 +105,53 @@ performans koşusundaki iki süre dalgalanmasından sonra değişmemiş taban
 ve aday ayrı seri ölçümlerde 5/5 geçti. Aday şut/kaleci 1.708/1.253/1.280
 ms, kondisyon 1.572/1.598/1.393 ms. Eşikler ve referans sonuçları değişmedi.
 Lint ve derleme başarılı; fiziksel iPhone testi yapılmadı.
+
+## Takım emri: top sahibinin pas tercihi
+
+V1'de `quick` top yeniden kazanılınca ileri pası ayrıca ağırlıklandırıyor,
+`patience` kısa/güvenli pası tercih ediyordu. V2'nin tempo, pas stili
+ve topsuz destek etkileri vardı; aynı tempo ve stil değerlerinde
+emrin top sahibinin gerçek pas seçimine ek etkisi yoktu. İki saha
+yönünde bu durum yeniden üretildi. Güncel kariyerin otonom
+pas sıralaması artık ortak takım emri üzerinden şu ek puanları alır:
+Hızlı çık, kazanma fazında ileri ilerlemenin 20 metreye kadar olan
+kısmına 0,07 puan/metre; Sabırlı oyna, yakınlığın 24 metreye kadar
+olan farkına 0,03 puan/metre ve 1,5 saniyeye kadar rota güvenliğine
+0,12 puan/saniye. Güvenli/görünür/ulaşılabilir olmayan pas teşvik
+edilmez. Duran top, manuel istek, fizik ve tarihî referans değişmez.
+Mevcut kayıtlı emir listesi kullanıldığı için yeni kayıt alanı yoktur.
+
+İlk aday (Sabırlı oyna 0,06/0,25 katsayıları) ve daha ölçülü aday
+aynı 60 fikstür/tohumla karşılaştırıldı: 20 Hızlı çık, 20 Sabırlı
+oyna, 20 emirsiz; 7 dakika, fikstür i%17, tohum 917+53*i,
+i=0..59. Taban ve A ilk 24 Node 24.24.0, kalan 36 Node 22.24.0;
+B'nin 20 sabırlı maçı Node 22.24.0. Hızlı çık ve emirsiz grup
+B'de değişmediğinden A'nın ölçümleri korunmuştur.
+
+| Grup | Taban gol/şut | A gol/şut | Seçilen B gol/şut |
+| --- | ---: | ---: | ---: |
+| Hızlı çık (20) | 29/164 | 32/171 | 32/171 |
+| Sabırlı oyna (20) | 36/208 | 40/238 | 35/223 |
+| Emirsiz (20) | 36/186 | 36/186 | 36/186 |
+| Toplam | 101/558 | 108/595 | 103/580 |
+
+B adayında toplam faul 405→401, penaltıya yol açan faul 57→61,
+yönetilen takımın pasları 2189→2153. Sabırlı oyna ile kısa pas
+oranı %65,0→%65,5; Hızlı çık komutuyla bütün maçın ileri pas
+toplamı 241→234 (komut yalnız kısa kazanma fazını etkiler).
+Kontrollü eşik senaryosunda iki emir de gerçek uygun pas tercihini
+değiştirir; maç toplamlarında belli bir sonuç garanti edilmez. 20
+emirsiz eşleştirmenin ham motor SHA özetleri birebir aynı.
+Denge matematiksel eşitlik iddiası yoktur; penaltı sıklığı ayrı
+denge takibinde kalır.
+
+Node 22.24.0: son B adayında 1.406 işlevsel test geçti, 1 mevcut
+gerçek telefon kaydı testi atlandı; lint ve derleme başarılı.
+Performans duvar süresi ilk genel koşuda 3/5, seri taban/aday
+koşusunda ikisi de 4/5; taban ilk şut/kaleci ölçümü 2.127 ms,
+aday 2.352/2.041/1.554 ms. Son seri B tekrarında şut/kaleci
+1.809/1.354/1.290 ms başarılı, kondisyon 1.945/2.416/1.707 ms
+nedeniyle toplam 4/5. Fiziksel sonuç/deterministik referans
+testleri geçti; süre eşikleri değiştirilmedi. GitHub zorunlu
+kontrolleri henüz çalıştırılmadığı için birleştirme/yayın için
+hazır kabul edilmez. Fiziksel iPhone Safari testi yapılmadı.

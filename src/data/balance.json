@@ -10,6 +10,11 @@
     "compactLengthScale": 0.88,
     "quickDepth": 3,
     "patientOutletDepth": 4,
+    "passPreferences": {
+      "quickProgressCap": 20, "quickProgressWeight": 0.07,
+      "patientDistanceCap": 24, "patientDistanceWeight": 0.03,
+      "patientSafetyCap": 1.5, "patientSafetyWeight": 0.12
+    },
     "pressSupport": {
       "minimumProgress": 12,
       "counterpressMinimumProgress": -3,

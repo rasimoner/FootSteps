@@ -217,3 +217,12 @@ seçeneğini de teşvik eder. Geride kal, oyuncunun gereksiz sürüş riskini
 azaltır. Presi artır ve öne çık, uygun oyuncuya baskıcı seçiminde küçük
 öncelik verir; sahada ek baskıcı oluşturmaz. Defans hattının uzağa
 savrulması ve elle yönetilen oyuncunun kontrolünün değişmesi engellenir.
+
+### Takım emirleri ve pas tercihi
+
+Hızlı çık talimatı, top yeniden kazanıldıktan hemen sonra güvenli ileri
+paslara ek öncelik verir. Sabırlı oyna, top takımdayken daha yakın ve
+güvenli pas bağlantısını tercih eder. Her ikisi de mevcut tempo/stil ve
+topsuz yerleşim etkilerine eklenir; pas rotası güvenli, görünür ve
+ulaşılabilir olmalıdır. Elle seçilen pas, duran top, fizik ve tarihî
+referans etkilenmez.
