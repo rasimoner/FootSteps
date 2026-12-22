@@ -38,6 +38,8 @@ function actionAt(name, time) {
 }
 
 function pendingSimulationAnimation(sample, frame) {
+  const punt = frame.ball.keeperPunt;
+  if (punt?.keeperId === sample.id && frame.physicsTime < punt.kickAt) return { act: actionAt('gkVolley', punt.kickAt) };
   return pendingRestartAnimation(sample, frame.ball.restart) ?? pendingFlairPassAnimation(sample, frame) ?? technicalTurnAnimation(sample, frame) ?? pendingSkillAnimation(sample, frame);
 }
 

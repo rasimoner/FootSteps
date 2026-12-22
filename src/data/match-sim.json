@@ -360,6 +360,7 @@
     "distributionDistance": 30,
     "throwSpeed": 14,
     "puntSpeed": 23,
+    "punt": { "prepareSeconds": 0.2, "contactHeight": 0.32, "forward": 0.49, "right": 0.15 },
     "puntVerticalSpeed": 10,
     "dogsoMinimumOpenReach": 0.8,
     "readyBodyReach": 1.25,

@@ -1,3 +1,4 @@
+import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { captureSimulationReceivingTurnIntent } from '../sim/receiving-turn.js';
 import { captureSimulationTrapIntent } from '../sim/first-touch-technique.js';
 import { captureKeeperPresentation } from './keeper-presentation.js';
@@ -5,6 +6,7 @@ import { capturePresentationContacts } from './presentation-contacts.js';
 import { usesNaturalMatchClock } from '../sim/simulation-clock.js';
 
 export function captureSimulationFrame(simulation) {
+  const punt = simulation.ball.heldBy != null && simulation.ball.keeperPunt;
   return { tick: simulation.tick, time: simulation.time, physicsTime: simulation.physicsTime, matchTime: simulation.matchTime, half: simulation.match.half,
     phase: simulation.match.phase, teamsRelocated: usesNaturalMatchClock(simulation),
     players: simulation.teams.flatMap(team => team.players.map(player => ({ id: player.id, teamId: team.id, number: player.number,
@@ -14,7 +16,9 @@ export function captureSimulationFrame(simulation) {
       position: { ...player.position }, fitness: player.attributes.fitness, playedSeconds: player.workload.playedSeconds,
       distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff }))),
     ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
-      verticalVelocity: simulation.ball.verticalVelocity, heldBy: simulation.ball.heldBy,
+      verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
+      ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
+        kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}),
       controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), restart: structuredClone(simulation.ball.restart),
       passTechnique: structuredClone(simulation.passing.technique ?? null),
       lastTouchId: simulation.ball.lastTouchId, shot: structuredClone(simulation.ball.shot),

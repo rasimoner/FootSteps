@@ -52,7 +52,7 @@ function bodyHeadingAlongPath(heading, velocity) {
 
 function sceneBall(previous, current, alpha) {
   const time = interpolateSceneValue(previous.physicsTime, current.physicsTime, alpha);
-  const changed = current.contacts.some(event => ['firstTouch', 'keeperClaim', 'keeperPunch', 'keeperDistribution', 'pass', 'shot', 'tackle'].includes(event.type)
+  const changed = current.contacts.some(event => ['firstTouch', 'keeperClaim', 'keeperPunch', 'keeperPuntDrop', 'keeperDistribution', 'pass', 'shot', 'tackle'].includes(event.type)
     && event.time > previous.physicsTime && event.time <= time);
   const observed = alpha < 1 && !changed ? previous.ball : current.ball;
   const exit = sampleBallExit(previous, current, time);

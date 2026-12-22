@@ -25,7 +25,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 14;
+export const SAVE_SCHEMA = 15;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -179,6 +179,7 @@ export const SAVE_MIGRATIONS = [
       state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
     },
   },
+  { from: 14, to: 15, about: 'optional keeper punt phase; earlier matches have no pending punt', run() {} },
 ];
 
 function restoreCareerMatchProfiles(checkpoint) {

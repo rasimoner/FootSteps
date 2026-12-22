@@ -8,6 +8,7 @@ import { simulationPassFlight } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationPlayerAvailable } from './duel-state.js';
+import { beginKeeperPunt, stepKeeperPunt } from './keeper-punt.js';
 
 export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
   const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
@@ -20,6 +21,7 @@ export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
   acquireSimulationBall(simulation, keeper);
   Object.assign(simulation.ball, { heldBy: keeper.id, heldSinceTick: simulation.tick, shot: null, assist: null, backpassTeamId: null,
     flight: null, carry: null, height: MATCH_SIM_DATA.goalkeeper.carryHeight });
+  delete simulation.ball.keeperPunt;
   keeper.keeper.mode = 'holding';
   emitSimulationEvent(simulation, { type: 'keeperClaim', time: result.time ?? simulation.time, fromId: keeper.id, fromPos: { ...simulation.ball.position },
     toPos: { ...simulation.ball.position }, success: true, kind: result.kind ?? 'loose' });
@@ -32,6 +34,11 @@ export function advanceSimulationKeeperPossession(simulation, control) {
   ball.position = { ...keeper.position };
   ball.velocity = { ...keeper.velocity };
   ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight;
+  if (ball.keeperPunt?.keeperId === keeper.id) {
+    const outlet = stepKeeperPunt(simulation, keeper);
+    if (outlet) releaseKeeperDistribution(simulation, keeper, outlet);
+    return;
+  }
   const waiting = (simulation.tick - ball.heldSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
   if (control?.derby && control.playerId === keeper.id && control.receiver) {
     return distributeKeeperBall(simulation, keeper, control);
@@ -45,23 +52,30 @@ function outletKind(keeper, distance, control) {
 }
 
 function distributeKeeperBall(simulation, keeper, control) {
-  const team = simulation.teams.find(candidate => candidate.id === keeper.teamId), settings = MATCH_SIM_DATA.goalkeeper;
+  const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
   const receiver = control?.receiver ?? keeperOutlet(simulation, team, keeper);
   if (!receiver) return;
   const distance = pointDistance(keeper.position, receiver.position);
   const kind = outletKind(keeper, distance, control);
-  const target = { ...receiver.position };
-  simulation.ball.heldBy = null;
-  releaseSimulationPass(simulation, keeper, { toId: receiver.id, target, lofted: kind === 'punt' });
-  const flight = simulationPassFlight(keeper.position, target, kind === 'punt');
+  const outlet = { toId: receiver.id, target: { ...receiver.position }, kind };
+  if (kind === 'punt' && usesCareerGameplayRules(simulation)) { beginKeeperPunt(simulation, keeper, outlet); return; }
+  releaseKeeperDistribution(simulation, keeper, outlet);
+}
+
+function releaseKeeperDistribution(simulation, keeper, { toId, target, kind }) {
+  const settings = MATCH_SIM_DATA.goalkeeper, ball = simulation.ball;
+  const contact = kind === 'punt' && usesCareerGameplayRules(simulation) ? { fromPos: { ...ball.position }, height: ball.height } : null;
+  ball.heldBy = null;
+  releaseSimulationPass(simulation, keeper, { toId, target, lofted: kind === 'punt' });
+  const flight = simulationPassFlight(contact?.fromPos ?? keeper.position, target, kind === 'punt');
   const speed = kind === 'throw' ? settings.throwSpeed : settings.puntSpeed;
   const factor = speed / Math.hypot(flight.velocity.x, flight.velocity.y);
   simulation.ball.velocity = { x: flight.velocity.x * factor, y: flight.velocity.y * factor };
-  simulation.ball.height = settings.carryHeight;
+  simulation.ball.height = contact?.height ?? settings.carryHeight;
   simulation.ball.verticalVelocity = kind === 'punt' ? settings.puntVerticalSpeed : 0;
   simulation.ball.backpassTeamId = null;
   keeper.keeper.mode = 'distribution';
-  emitSimulationEvent(simulation, { type: 'keeperDistribution', fromId: keeper.id, toId: receiver.id, fromPos: { ...keeper.position }, toPos: target, kind, success: true });
+  emitSimulationEvent(simulation, { type: 'keeperDistribution', fromId: keeper.id, toId, fromPos: { ...keeper.position }, toPos: target, ...contact, kind, success: true });
 }
 
 function keeperOutlet(simulation, team, keeper) {
