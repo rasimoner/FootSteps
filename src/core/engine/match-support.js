@@ -3,12 +3,10 @@ import { M, S } from '../state.js';
 import { presentation } from '../presentation/registry.js';
 import { runHooks } from '../hooks.js';
 import { livePresentationPending, matchSecond, resetLiveFrame } from './live-match.js';
-import { currentPitchState, enqueuePitchEvent, nearestMarker } from './pitch-v73.js';
-import { eventPoint } from '../match/career-pitch-positions.js';
-import { attackDirection, startPitchRestart } from './pitch-v731.js';
-import { isKeeper, playerAtMarker } from '../match/match-roster.js';
+import { enqueueLegacyMatchEvent, legacyLiveCommentaryLines } from '../presentation/legacy-match-events.js';
+import { playerAtMarker } from '../match/match-roster.js';
 import { save } from '../save.js';
-import { userOpponent, userSquad } from './user-team.js';
+import { userSquad } from './user-team.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 export const FORM_TR = { W: "G", D: "B", L: "M", G: "G", B: "B", M: "M" };
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -27,7 +25,7 @@ export function matchEvent(type, text, data = {}) {
   M.events.push(event);
   if (M.minuteEvents && ['kickoff','pass','interception','run','dribble','ballCarry','offBallRun','counterAttack','press','tackle','cross','shot','save','block','post','wide','goal','throwIn','goalKick','corner','ballOut','restartPosition','restartPlayers','restartWait','firstTouch','looseBall','recovery','foul','freeKick','penalty','offside'].includes(type)) M.minuteEvents.push(event);
   M.story.push(text);
-  if (!M.experimental && typeof enqueuePitchEvent === 'function') enqueuePitchEvent(event);
+  if (!M.experimental) enqueueLegacyMatchEvent(event);
   return event;
 }
 // Read-only actor classification. Generic engine blocks can be keeper contacts.
@@ -64,87 +62,13 @@ export function presentationEvent(e){
 }
 export function liveCommentaryLines(){
   if (M.experimental && usesCareerGameplayRules(M.simulation)) return experimentalCommentaryLines();
-  if(presentation.live3d?.enabled&&!(!livePresentationPending()&&M.finished)){
-    const s=currentPitchState(),e=s.controlMotion?.event||s.shotMotion?.event||s.contestMotion?.event||s.looseMotion?.event||s.holdMotion?.event||s.active;
-    const text=e&&!['enginePositionGap','presentationSync'].includes(e.type)?presentationEvent(e).text:null;
-    if(M.commentaryOpen){const boundary=e?.eventId??s.queue.find(x=>x.eventId!=null)?.eventId;const lines=M.events.filter(x=>x.eventId!=null&&(boundary==null||x.eventId<boundary)).slice(-79).reverse().map(x=>presentationEvent(x).text);return [text||'Sahada oyun sürüyor.',...lines];}
-    return [text||(livePresentationPending()?"Son aksiyonların sunumu tamamlanıyor.":"Sahada oyun sürüyor.")];
-  }
-  if(M.commentaryOpen){const events=M.events.slice();return M.story.slice(-80).reverse().map(text=>{const i=events.findLastIndex(e=>e.text===text);if(i<0)return text;const event=events[i];events.length=i;return presentationEvent(event).text;});}
-  const now=matchSecond();
-  const recent=M.events.filter(e=>e.gameSecond!=null&&now-e.gameSecond>=0&&now-e.gameSecond<=90).slice(-2).reverse();
-  return recent.length?recent.map(e=>presentationEvent(e).text):['Sahada oyun sürüyor.'];
+  return legacyLiveCommentaryLines();
 }
 function experimentalCommentaryLines() {
   const events = M.events.filter(event => !(event.type === 'pass' && event.cross));
   const now = matchSecond();
   const visible = M.commentaryOpen ? events.slice(-80) : events.filter(event => now - event.gameSecond >= 0 && now - event.gameSecond <= 90).slice(-2);
   return visible.length ? visible.reverse().map(event => event.text) : ['Sahada oyun sürüyor.'];
-}
-// V7.8: a foul is a real challenge. It is committed by the team without the ball, by the player
-// closest to the man on the ball, where the ball is; the fouled team gets the free kick (or plays on
-// when it keeps a promising attack: advantage). The card follows the foul: a tactical foul that stops
-// an attack, a late foul from behind or a persistent offender is booked; denying a clear goal-scoring
-// chance as the last man is a red card. Before, the side, the player and the card were drawn at random,
-// anywhere on the pitch, and play carried on.
-export function recordMatchFoul() {
-  const carrier = M.ballOwner, victimSide = M.ballSide;
-  if (carrier == null || (victimSide !== 'user' && victimSide !== 'opp') || M.minuteShot) return;
-  if (M.restart && M.restart.restartPhase && M.restart.restartPhase !== 'LIVE') return;
-  if (isKeeper(victimSide, carrier)) return;
-  const foulSide = victimSide === 'user' ? 'opp' : 'user';
-  const ball = M.ballState?.position || eventPoint(carrier, victimSide);
-  const near = nearestMarker(foulSide, ball);
-  if (!near || near.d > 13 || isKeeper(foulSide, near.id)) return;     // nobody close enough to foul him
-  // defenders are careful in their own box: most challenges there are clean
-  const ownGoalX = attackDirection(foulSide) > 0 ? 0 : 100;
-  const inBox = Math.abs(ball[0] - ownGoalX) < 17 && Math.abs(ball[1] - 50) < 30;
-  if (inBox && M.rand() < .82) return;
-  const id = near.id, side = foulSide === 'user' ? userSide() : 1 - userSide(), own = foulSide === 'user';
-  const booked = (M.yellowByPlayer?.[id] || 0) > 0;
-  if (booked && M.rand() < .7) return;                                   // a booked player holds back
-  if (own && M.matchRoles[id] === 'GK') return;
-  M.stats.fouls[side]++;
-  const dir = attackDirection(victimSide), goalX = dir > 0 ? 100 : 0, toGoal = Math.abs(goalX - ball[0]);
-  const fouler = eventPoint(id, foulSide);
-  const fromBehind = (fouler[0] - ball[0]) * dir < -1;                   // he was beaten and caught the man from behind
-  // last man: no other outfield defender between the ball and the goal
-  const covering = (foulSide === 'user' ? M.active : M.oppIds).filter(x => x !== id && !isKeeper(foulSide, x))
-    .filter(x => (goalX - eventPoint(x, foulSide)[0]) * dir < toGoal - 1).length;
-  const clearChance = covering === 0 && toGoal < 28 && Math.abs(ball[1] - 50) < 22 && fromBehind;
-  const attacking = toGoal < 40;                                           // stopping an attack in our half
-  const victimName = victimSide === 'user' ? (userSquad().find(p => p.id === carrier)?.name || 'Oyuncumuz') : (playerAtMarker(carrier, 'opp')?.name || 'rakip oyuncu');
-  const name = own ? (userSquad().find(p => p.id === id)?.name || 'Oyuncumuz') : (playerAtMarker(id, 'opp')?.name || `${side === 0 ? M.home : M.away} oyuncusu`);
-  // advantage: the fouled team keeps the ball in the final third and the attack goes on
-  const advantage = !clearChance && toGoal < 35 && M.rand() < .35;
-  matchEvent('foul', `${M.min}' ${name}, ${victimName} karşısında faul yaptı.${advantage ? ' Hakem avantaj verdi.' : ''}`,
-    { side, playerId: own ? id : null, fromId: id, fromSide: foulSide, toId: carrier, toSide: victimSide, fromPos: [...fouler], toPos: [...ball], ballSide: victimSide, advantage, tactical: attacking && fromBehind, lastMan: clearChance });
-  const persistent = (M.foulsByPlayer = M.foulsByPlayer || {})[id] = (M.foulsByPlayer[id] || 0) + 1;
-  const pYellow = clamp(.08 + (fromBehind ? .1 : 0) + (attacking && fromBehind ? .16 : 0) + (persistent >= 3 ? .25 : 0), .05, .7);
-  if (clearChance && M.rand() < .3) recordMatchCard(side, id, true);
-  else if (M.rand() < pYellow * (booked ? .4 : 1)) recordMatchCard(side, id, false);
-  if (advantage) return;
-  if (inBox) {
-    matchEvent('penalty', `${M.min}' Penaltı kararı.`, { side: 1 - side, fromId: id, fromSide: foulSide,
-      ballSide: victimSide, fromPos: ball, toPos: [attackDirection(victimSide) > 0 ? 89 : 11, 50] });
-    M.stats.penalties = M.stats.penalties || [0, 0];
-    M.stats.penalties[victimSide === 'user' ? userSide() : 1 - userSide()]++;
-    startPitchRestart('PENALTY', victimSide, ball);
-  } else startPitchRestart('FREE_KICK', victimSide, ball);
-}
-export function recordMatchCard(side, id, directRed = false) {
-  const own = side === userSide(), p = own ? userSquad().find(x => x.id === id) : null;
-  if (own ? !M.active.includes(id) : !M.oppIds.includes(id)) return;
-  const name = p?.name || `${side === 0 ? M.home : M.away} oyuncusu`;
-  if (!directRed) { M.stats.yellow[side]++; M.yellowByPlayer[id] = (M.yellowByPlayer[id] || 0) + 1; }
-  const red = directRed || M.yellowByPlayer[id] >= 2;
-  if (p) M.playerStats[id].rating = clamp(M.playerStats[id].rating - (red ? 1 : .25), 1, 10);
-  if (red) {
-    M.stats.red[side]++;
-    if (p) { M.active = M.active.filter(x => x !== id); M.sentOff.push(id); }
-    else M.oppIds = M.oppIds.filter(x => x !== id);
-    matchEvent('red', `🟥 ${M.min}' ${name}, ${directRed ? 'doğrudan' : 'ikinci sarıdan'} kırmızı kart gördü.`, { side, playerId: id });
-  } else matchEvent('yellow', `🟨 ${M.min}' ${name} sarı kart gördü.`, { side, playerId: id });
 }
 export function matchSummary(match = M) {
   const side = match.userHome ? 0 : 1;
@@ -184,50 +108,6 @@ export function orderKey(p, role) {
   const label = M.playerOrders[p.id] || S.instructions[p.id] || "Dengeli";
   if (M.experimental && Object.hasOwn(CAREER_ORDER_ALIASES, label)) return CAREER_ORDER_ALIASES[label];
   return matchOrderOptions(p, role ?? M.matchRoles[p.id] ?? p.pos.split("/")[0]).find(x => x.label === label)?.key || "balanced";
-}
-export function tacticalEffects() {
-  const players = userSquad().filter(p => M.active.includes(p.id));
-  let control = 1, attack = 1, defence = 1, fatigue = 1, frequency = 1, passing = 0, passDistance = 0;
-  if (M.mentality === "Cesur") { attack += .09; defence -= .07; frequency += .09; passing -= .015; }
-  if (M.mentality === "Temkinli") { attack -= .08; defence += .07; frequency -= .09; passing += .018; }
-  if (M.press === "Yüksek") { control += .065; fatigue += .27; defence -= .018; }
-  if (M.press === "Düşük") { control -= .025; fatigue -= .12; defence += .02; }
-  if (M.tempo === "Yüksek") { frequency += .2; fatigue += .15; passing -= .04; }
-  if (M.tempo === "Düşük") { frequency -= .15; fatigue -= .08; passing += .04; }
-  if (M.line === "Önde") { control += .035; defence -= userOpponent()[8] >= 78 ? .10 : .05; }
-  if (M.line === "Geride") { defence += .05; control -= .045; }
-  if (M.approach === "Kanatlar") { attack += .025; passing -= .015; }
-  if (M.approach === "Merkez") { control += .025; passing += .02; }
-  if (M.approach === "Kontra") { attack += userOpponent()[2] === "high" ? .08 : .02; control -= .035; }
-  if (M.passingStyle === "Kısa") { control += .025; passing += .025; passDistance -= .28; frequency -= .035; }
-  if (M.passingStyle === "Direkt") { attack += .025; passing -= .035; passDistance += .34; frequency += .04; }
-  if (M.width === "Dar") { control += .018; defence += .012; attack -= .008; }
-  if (M.width === "Geniş") { attack += .018; defence -= .012; passing -= .008; }
-  if (M.teamInstructions.includes("compact")) { defence += .035; attack -= .02; }
-  if (M.teamInstructions.includes("patience")) { control += .03; passing += .03; frequency -= .1; }
-  if (M.teamInstructions.includes("quick")) { frequency += .12; passing -= .025; fatigue += .08; }
-  for (const p of players) {
-    switch (orderKey(p)) {
-      case "creator": control += .013; passing += .012; break;
-      case "riskPass": attack += .02; passing -= .012; break;
-      case "free": attack += .018; defence -= .008; break;
-      case "press": control += .008; break;
-      case "stay": defence += .016; attack -= .006; break;
-      case "step": control += .012; defence -= .008; break;
-      case "overlap": attack += .017; defence -= .011; break;
-      case "shortGK": passing += .025; control += .015; break;
-      case "longGK": frequency += .07; passing -= .025; break;
-      case "sweeper": defence += M.line === "Önde" ? .025 : .005; break;
-    }
-  }
-  if(players.length){
-    const readiness=players.reduce((sum,p)=>sum+
-      (finite(p.morale,70)-70)*.00035+(finite(p.confidence,50)-50)*.00045+
-      (finite(p.motivation,50)-50)*.0004-(finite(p.pressure,50)-50)*.00035,0)/players.length;
-    const modifier=clamp(readiness,-.035,.035);
-    control+=modifier;attack+=modifier;defence+=modifier;passing+=modifier*.45;
-  }
-  return { control, attack, defence, fatigue, frequency, passing, passDistance };
 }
 export function matchPossession() {
   const total = M.userPossTicks + M.oppPossTicks;

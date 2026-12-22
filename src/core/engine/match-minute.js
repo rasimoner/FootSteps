@@ -3,11 +3,13 @@ import { positionPenalty } from '../match/lineup-geometry.js';
    (chance: who carries it, how it is built up, the shot), the strength of a side on the pitch, who gets
    the chance, who has the ball, and how well a player fits the role he plays. Moved from app.js with their
    bodies unchanged: the same seeded draws in the same order, so every match is the same match. */
+import { tacticalEffects } from './legacy-tactical-effects.js';
+import { recordMatchFoul } from './legacy-referee.js';
 import { M, S } from '../state.js';
 import { enforceBallInvariants, matchFatigueDrain, setBallState, settlePlay, settleShape, tacticFatigue } from './pitch-v731.js';
 import { actionMinute, playChance, playLastAttack } from './pitch-v73.js';
 import { eventPoint } from '../match/career-pitch-positions.js';
-import { clamp, finite, matchEvent, orderKey, recordMatchFoul, tacticalEffects, userSide } from './match-support.js';
+import { clamp, finite, matchEvent, orderKey, userSide } from './match-support.js';
 import { ensureMatchState, roleAtSlot } from '../match/career-match-state.js';
 import { finalizeMatch, matchSecond } from './live-match.js';
 import { opponentPlayer } from '../league/opponents-v731.js';

@@ -139,3 +139,39 @@ bayt düzeyinde aynıdır (SHA-256
 `1fd2335d4234112c06a2a97f120e6b1dff464f1b9ee9e0dcaf0b2c66e7090562`).
 Bu nedenle yeni fizik performans gerilemesi saptanmadı; yine de süre
 kontrolleri yeşil olmadan yayın yapılmamalıdır. Eşikler değiştirilmedi.
+
+## İkinci hazırlık: tarihî olay, hakem, taktik ve sunum sınırı
+
+- Ortak maç kaydı `match-support.js` artık tarihî saha motorunu doğrudan
+  çağırmaz. V1 olay kuyruğu ve metin seçimi `legacy-match-events.js`,
+  olasılığa dayalı eski hakem `legacy-referee.js`, eski taktik
+  çarpanları `legacy-tactical-effects.js` modüllerinde ayrıdır.
+  V2 hakem, taktik ve anlatım hesapları değiştirilmedi.
+- Normal sayfa eski çizim saatini ve görünüm adaptörünü başlangıçta
+  çalıştırmaz. Yalnız açık V1 maç kaydı olduğunda ortak
+  `legacy-entry.js` yüklenir; yükleme boyunca eski maç saati ilerlemez.
+  Eski 3D çizici yalnız ilgili görünüm seçilince yüklenir. Tarihî 2D
+  yolunda da eski saat korunur. Çevrimdışı uyumluluk için eski parçalar
+  henüz servis çalışanının önbellek listesinde yer alır, silinmediler.
+- Test alt yapısı tarihî clock/view katmanlarını açıkça isteyen
+  fikstürlere yükler; mevcut V1 testleri aynen korunur. Üretim duman
+  testi yeni V2 girişinin eski saat ve çiziciyi istememesini, açık
+  V1 kaydının ikisini de yüklemesini talep eder.
+- 4 tam V1 maçında önceki adayla olaylar, skor, puan, RNG, bütün
+  konumlar ve toplam 67 faul birebir aynı; 4 V2 kariyerinin
+  120 saniyelik ilerleme denemesi de birebir aynı. 33 odaklı test
+  başarılı. Lint tabanı daraldı ve üretim derlemesi başarılı.
+  İlk yerel Chromium kurulumu eksikti; geçici npm Chromium ile üretim
+  duman testi tamamlandı: V2 3D eski saat/çiziciyi istemedi, tarihî
+  V1 3D ikisini, V1 2D yalnız saati yükledi; sayfa hatası olmadı.
+  Fiziksel iPhone denenmedi.
+
+Node 22.24.0 genel hızlı paket: 1.412 işlevsel test başarılı, sıfır
+hata, yalnız mevcut telefon kayıt örneği eksikliği nedeniyle 1 atlama.
+Performans genel koşuda 3/5, ayrı koşuda 4/5; son şut/kaleci ölçümü
+2.346,8/1.650,5/1.776,5 ms. Motorun yerel Vite paketi kaynak yolu
+yorumları normalize edilince önceki adayla bayt düzeyinde aynıdır;
+SHA-256 `1fd2335d4234112c06a2a97f120e6b1dff464f1b9ee9e0dcaf0b2c66e7090562`.
+Süre eşikleri değişmedi. Ana üretim JS paketi 685,18 kB'den yaklaşık
+624 kB'ye indi; tarihî uyumluluk parçası ayrı 63 kB pakettedir.
+GitHub doğrulaması tamamlanmadan yayın yapılmamalıdır.

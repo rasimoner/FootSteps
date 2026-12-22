@@ -28,3 +28,14 @@ test('manager screen does not import historical engine implementation directly',
   assert.doesNotMatch(source, /from ['"][^'"]*\/(pitch-v73[1]?|match-minute)\.js['"]/);
   assert.match(source, /from ['"][^'"]*\/legacy-career-match\.js['"]/);
 });
+
+test('shared match event and commentary no longer directly import the historical pitch', () => {
+  const source = readFileSync('src/core/engine/match-support.js', 'utf8');
+  assert.doesNotMatch(source, /from ['"]\.\/(pitch-v73[1]?|match-minute)\.js['"]/);
+  assert.doesNotMatch(source, /export function (recordMatchFoul|recordMatchCard|tacticalEffects)\(/);
+});
+
+test('production page does not eagerly load the historical drawing clock or adapter', () => {
+  const html = readFileSync('src/index.html', 'utf8');
+  assert.doesNotMatch(html, /src="[^"]*(match3d-live-clock|match-view-adapter)\.js"/);
+});

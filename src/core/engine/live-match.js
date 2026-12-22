@@ -96,7 +96,7 @@ export function liveFrameStep(now) {
   liveFrame = null;
   if (!M || ((M.finished || M.lifecycle==='FINISHED')&&!livePresentationPending()) || livePlaybackPaused()) { liveLastFrame = null; return; }
   if(typeof document!=='undefined'&&document.hidden){pauseLive('background');return;}
-  if (waitForSimulationPresentation()) return;
+  if (waitForLegacyPresentation() || waitForSimulationPresentation()) return;
   // Catch up clock time when Safari throttles frames; presentation retains its own .12s cap.
   const dt = liveLastFrame == null ? 0 : Math.min(2, Math.max(0, (now - liveLastFrame) / 1000));
   liveLastFrame = now;
@@ -111,6 +111,11 @@ export function liveFrameStep(now) {
   else if (livePitchNeedsPaint(now)) { paintLivePitch(); liveLastPaint = now; }
   if (M && !livePlaybackPaused() && (!M.finished||livePresentationPending()) && liveFrame === null)
     liveFrame = requestAnimationFrame(liveFrameStep);
+}
+function waitForLegacyPresentation() {
+  if (M.experimental || !presentation.legacyLoading) return false;
+  liveLastFrame = null; liveFrame = requestAnimationFrame(liveFrameStep);
+  return true;
 }
 function waitForSimulationPresentation() {
   const scene = presentation.simulation3d;

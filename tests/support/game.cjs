@@ -54,12 +54,27 @@ function pageScripts(root = SRC, page = 'index.html') {
 /* Every module a module page loads: [{ file, layer, code, imports, json }], each once, in the order the entries
    reach them. A module belongs to the first entry that reaches it (the game, then a layer). A JSON module has no
    imports; json is true for it. Bare specifiers (three) are only imported by the 3D view, never loaded here. */
+// Historical presentation fixtures opt in to the removed page entries. Older release
+// roots retain their own HTML entries; the current source tests load the same modules explicitly.
+function moduleEntries(root, page) {
+  const entries = pageScripts(root, page).filter(s => s.module);
+  if (page !== 'index.html' || !fs.existsSync(path.join(root, 'core/presentation/match3d/legacy-entry.js'))) return entries;
+  const legacy = [
+    { file: 'core/presentation/match3d/match3d-live-clock.js', layer: 'clock', module: true },
+    { file: 'core/presentation/match3d/match-view-adapter.js', layer: 'view', module: true },
+  ];
+  const missing = legacy.filter(entry => !entries.some(existing => existing.file === entry.file));
+  const afterGame = entries.findIndex(entry => entry.layer !== 'game');
+  entries.splice(afterGame < 0 ? entries.length : afterGame, 0, ...missing);
+  return entries;
+}
+
 const IMPORT = /(?:^|\n)\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.{1,2}\/[^'"]+)['"]/g;
 const isJson = file => file.endsWith('.json');
 const resolveFrom = (file, spec) => path.posix.normalize(path.posix.join(path.posix.dirname(file), spec.replace(/\?.*$/, '')));
 function moduleGraph(root = SRC, page = 'index.html') {
   const seen = new Map();
-  for (const entry of pageScripts(root, page).filter(s => s.module)) {
+  for (const entry of moduleEntries(root, page)) {
     const visit = file => {
       if (seen.has(file) || file.startsWith('vendor/')) return;
       const code = read(file, root);
@@ -186,7 +201,7 @@ function loadModules(ctx, { layers, skip, first = [], root, page }) {
     mod.linkRequests(mod.moduleRequests.map(r => build(resolveFrom(file, r.specifier))));
     return mod;
   };
-  const entries = pageScripts(root, page).filter(s => s.module && (s.layer === 'game' || layers.includes(s.layer)));
+  const entries = moduleEntries(root, page).filter(s => s.layer === 'game' || layers.includes(s.layer));
   const run = file => {
     const mod = build(file);
     if (mod.status === 'unlinked') mod.instantiate();

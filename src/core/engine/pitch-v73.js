@@ -1,8 +1,9 @@
 import { paintColors } from '../paint-colors.generated.js';
 /* Presentation reads MatchEvents. It never advances the seeded simulation. */
+import { tacticalEffects } from './legacy-tactical-effects.js';
 import { M } from '../state.js';
 import { presentation } from '../presentation/registry.js';
-import { clamp, lineVariant, liveCommentaryLines, matchEvent, matchPossession, presentationEvent, tacticalEffects, userSide } from './match-support.js';
+import { clamp, lineVariant, liveCommentaryLines, matchEvent, matchPossession, presentationEvent, userSide } from './match-support.js';
 import { MATCH_PLAYBACK_SCALE, clockFromSeconds, matchClock, matchSecond } from './live-match.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
 import { aerialHeight, aerialRating, aerialWinProbability, attributeEdge, boxChallengePenalty, dribbleChance, engineFrozen, keeperHandling, keeperId, keeperRating, makeLooseBall, normalizeAttribute, occupant, opponentName, orderFor, outfieldOf, passSuccessProbability, physicalContest, playerAttribute, resolveLooseBall, runRestart, separatePlayers, setBallState, setPieceRecovering, shooterRecord, shotProbabilities, softenPlayerOverlap, startPitchRestart, tackleChance, tacticProfile, teamTactics, topSpeed, transitionActive } from './pitch-v731.js';
