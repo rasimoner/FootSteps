@@ -5,6 +5,7 @@ import { loadRig } from '../match3d/newview/rig.js';
 import { createRuntime, analyseGait } from '../match3d/newview/runtime.js';
 import { createMatchBall } from '../match3d/newview/ball.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { updateRosterDetail } from './roster-model-detail.js';
 
 let assets;
 
@@ -58,4 +59,12 @@ function simulationNumberTexture(number, kit) {
   paint.strokeStyle = kit.numberEdge; paint.strokeText(String(number), 64, 70);
   paint.fillStyle = kit.number; paint.fillText(String(number), 64, 70);
   return new THREE.CanvasTexture(canvas);
+}
+
+export function renderSimulationStage(stage, look) {
+  stage.stadium.sun.target.position.copy(look);
+  stage.stadium.sun.position.copy(look).add({ x: -30, y: 60, z: 40 });
+  updateRosterDetail(stage);
+  stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
+  stage.outline.render(stage.scene, stage.camera);
 }

@@ -75,7 +75,12 @@ Sahadaki her oyuncu için `(pas + çalım + bitiricilik + hız) / 4 × (0,55 + k
 `taban özellik → mevki uyumsuzluğu → kondisyon → yaş = etkin özellik`. Oyuncunun kaydına hiçbiri yazılmaz. Kondisyonun etkisi özellik türüne göre (fiziksel > teknik > zihinsel; `BALANCE.engine.attributeKind`, `fitnessSensitivity`); mevki dışı ceza rol grubuna göre (`misfitWeight`). İkili olasılıklar yumuşak lojistik: `1 / (1 + e^(-(a-b)/ölçek))`, asla 0 ya da 1 değil. Özellik 35 → 0, 100 → 1 olarak normalleşir.
 
 ### Taktikler (`tacticalEffects`, `match-support.js`; `data/tactics.json`)
+- Maç Planı'ndaki gelecek talimat, canlı maçta dakikası gelince bir kez duraklatır. Planı Uygula, 5 Dakika Ertele, Atla veya Maça Dön seçilebilir. Maçı Atla akışı kendiliğinden durmaz.
+- “Presi artır/düşür”, “Tempoyu artır/düşür”, “Temkinli oyna” ve “Daha cesur oyna”, maç içi Taktik paneliyle aynı komut yolunu kullanır. “Can girsin” uygun bir mevkiyi seçer; “Can girsin / Serkan çıksın” giden oyuncuyu belirler. V2 değişikliği ilk uygun oyun duruşuna alır. Tanınmayan metin uygulandı sayılmaz.
+
 Mentalite, pres, tempo, savunma hattı, hücum yönü, pas stili ve genişlik; her biri kontrol, hücum, savunma, yorgunluk, atak sıklığı, pas başarısı ve pas mesafesine küçük çarpanlar ekler. Oyuncu talimatları (arkaya koş, topu sakla, içe kat et…) aksiyon ağırlıklarını ve gücü değiştirir.
+
+V2 kariyerinde tempo, gerçek hareket yorgunluğunu ve otonom pasın aciliyetini/baskı altındaki hata riskini değiştirir. Yüksek tempo daha yorucudur; düşük tempo enerji tasarrufu sağlar. Kaleci, hareketsiz oyuncu ve manuel pas komutunun doğrudan icrası ayrı korunur. Ayrıntı: [motor sözleşmesi](match-sim.md).
 
 ### Olay günlüğü
 - Motorun tek çıktısı `M.events`: her olay `{type, minute, second, text, …}` ve gerekirse oyuncu, taraf, konum (`fromPos`, `toPos`), xG. Türler: başlama vuruşu, pas, orta, top kapma, pres, müdahale, çalım, top sürme, koşu, şut, kurtarış, blok, direk, aut, gol, taç, kale vuruşu, korner, serbest vuruş, penaltı, faul, kart, ofsayt, sakatlık, değişiklik, devre, bitiş… (`PITCH_ACTIONS`).
@@ -133,6 +138,8 @@ Taçta iki takım da saha oyuncusu seçer. Derbide atıcı çizgide durmaya haz�
 
 Galatasaray'ın duran topunda hazır olunca maç komut bekler. Joystick yönü, basılı tutma süresi gücü belirler. Santra, aut, korner ve endirekt vuruşta PAS, taçta AT, penaltıda ŞUT, doğrudan serbest vuruşta PAS veya ŞUT kullanılır. Yönsüz santrada yakındaki takım arkadaşı hedeflenir. Fenerbahçe'nin kararları ve Menajer modundaki vuruşlar motora aittir.
 
+V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef oyuncu seçerken hava topu ve bitiricilik becerilerini de hesaba katar. Bu avantaj sınırlıdır; uzaktaki oyuncu yalnızca becerisi yüksek diye öne geçmez. Elle kullanılan korner, kısa korner ve serbest vuruş hedefleme davranışı korunur.
+
 ### Gol sonrası dönüş ve elle savunma
 
 - Süresi seçilen maçlarda gol sevinci ve tekrar, maç saatinden süre yemez. Sunum bitince oyuncular santra düzeninde hazırdır; saha boyunca koşmaları beklenmez. Yerleşim göründükten sonra santra vuruşundan önce maç saati durarak bir saniye beklenir. Referans laboratuvar maçları eski akışı korur.
@@ -189,3 +196,7 @@ Yardımcı antrenör, canlı kariyer maçının her beş dakikalık bölümünde
 ### Gerçek maç istatistikleri
 
 V2 kariyer maçında korner, orta, ofsayt, topsuz koşu, kilit pas ve ilerletici pas hem tam istatistik tablosunda hem duraklatma menüsünde görülür. Kilit pas şut hazırlayan başarılı pas, ilerletici pas ise hücum yönünde en az 21 metre tamamlanmış pas olup aynı anlamda kullanılmaz. Topsuz koşu, topun sahibi olmayan futbolcunun gerçek hücum koşusudur. Şutun gol olmaması kilit pası silmez; asist ekstra kilit pas oluşturmaz.
+
+### Kırmızı kart sonrası acil kaleci
+
+Bir kaleci oyundan atılırsa V2 kariyer maçında aynı takımın kendi kalesine en yakın, ayakta ve sahada olan oyuncusu kaleye geçer. Kimse ayakta değilse en gerideki aktif oyuncu görevi alır. Takım eksik kalır; kaleci değişimi fazladan oyuncu sokmaz. Mevki uyumu ve acil kaleci beceri katsayısı yeni kaleciye uygulanır. Bu rol duran top yerleşimine, maçın iki kontrol biçimine ve kayda yansır.

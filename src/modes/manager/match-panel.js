@@ -10,7 +10,8 @@ import { M, S } from '../../core/state.js';
 import { clamp, escapeHTML, matchEvent, presentationEvent } from '../../core/engine/match-support.js';
 import { careerSkillLabel } from '../../core/match/career-skill-labels.js';
 import { matchStatisticsRows } from '../../core/presentation/match-statistics.js';
-import { assistantAdvice, matchTeamName } from '../../core/engine/pitch-v731.js';
+import { assistantAdvice } from '../../core/match/career-tactical-advice.js';
+import { matchTeamName } from '../../core/match/match-roster.js';
 import { save } from '../../core/save.js';
 import { render } from './app.js';
 import { defineActions } from '../../ui/actions.js';
@@ -37,6 +38,8 @@ export function matchDetailsUI() {
 function additionalMatchDetailLabel(event) {
   if (!event.simulationDetails) return null;
   if (event.type === 'advantage') return 'Avantaj';
+  if (event.type === 'press') return 'Baskı';
+  if (event.type === 'hold') return 'Top saklama';
   if (event.type === 'restartPosition' && event.kind === 'penalty') return 'Penaltı kararı';
   if (event.type === 'skill' && !['cut', 'bodyFeint', 'turn'].includes(event.kind)) return careerSkillLabel(event.kind);
   return null;

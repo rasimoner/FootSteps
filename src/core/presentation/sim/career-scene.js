@@ -15,7 +15,7 @@ import { M, S } from '../../state.js';
 import { presentation } from '../registry.js';
 import { changed } from '../../hooks.js';
 import { pauseLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
-import { loadSimulationSceneAssets, createSimulationStage } from './scene-stage.js';
+import { loadSimulationSceneAssets, createSimulationStage, renderSimulationStage } from './scene-stage.js';
 import { createSimulationBallView } from './scene-ball.js';
 import { createSimulationActors, paintSimulationBicycleStatus } from './scene-actors.js';
 import { createSimulationCamera } from './scene-camera.js';
@@ -29,7 +29,7 @@ import { paintSimulationHud, paintSceneLiveCaption } from './scene-hud.js';
 import { createSimulationOffsideLine } from './scene-offside.js';
 import { createSimulationReplayPanel } from './scene-replay-panel.js';
 import { createStadiumAudio } from './stadium-audio.js';
-import { updateRosterDetail, releaseCareerActor } from './roster-model-detail.js';
+import { releaseCareerActor } from './roster-model-detail.js';
 import { loadLocalStadiumPilot, stadiumActorPresentation, stadiumPilotView, stadiumPortraitShot } from './stadium-pilot-adapter.js';
 import './career-scene.css';
 
@@ -94,6 +94,13 @@ function openPausePanel(tab) {
   pausePanels.set(M, wasFullscreen);
   M.activeTab = tab;
   changed();
+}
+
+function leaveForScheduledPlan() {
+  if (!fullscreen) return;
+  setFullscreen(false, { keepPlayer: true });
+  pausePanels.set(M, true);
+  M.activeTab = 'details';
 }
 
 function returnFromPausePanel() {
@@ -234,7 +241,7 @@ function drawOpeningInterior(frame, beat, look) {
   stage.ball.visible = stage.shadow.visible = beat.name === 'kickoff';
   if (stage.ball.visible) ballView.apply(frame);
   animateCareerCrowd(stage.stadium, frame, { userHome: M.userHome, score: [0, 0], showClock: frame.physicsTime });
-  renderSceneLook(look);
+  renderSimulationStage(stage, look);
 }
 
 function paintSceneActors(frame) {
@@ -312,7 +319,7 @@ function paintSceneGeometry(frame, show) {
   surface.dataset.simCrowdTime = String(stage.stadium.flagMat.uniforms.uTime.value);
   surface.dataset.simCameraFov = stage.camera.fov.toFixed(3);
   surface.dataset.simBallRotation = stage.ball.quaternion.toArray().map(value => value.toFixed(5)).join(',');
-  renderSceneLook(look);
+  renderSimulationStage(stage, look);
   surface.querySelector('[data-scene-loading]').hidden = true;
 }
 
@@ -326,14 +333,6 @@ function updateView(frame, show, { seconds, aspect }) {
   if (pilotView === 'portrait' && show) return fieldCamera.cut(stadiumPortraitShot(show, aspect), view);
   if (show || crowdShot) return fieldCamera.cut(show ? goalPlayerCamera(show, aspect) : crowdShot, view);
   return fieldCamera.update(frame, careerControl(M), view);
-}
-
-function renderSceneLook(look) {
-  stage.stadium.sun.target.position.copy(look);
-  stage.stadium.sun.position.copy(look).add({ x: -30, y: 60, z: 40 });
-  updateRosterDetail(stage);
-  stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
-  stage.outline.render(stage.scene, stage.camera);
 }
 
 function resizeScene(width, height) {
@@ -437,6 +436,7 @@ function pauseFromMatchControls() {
   return true;
 }
 
-presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, returnFromPausePanel, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
+presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, returnFromPausePanel,
+  leaveForScheduledPlan, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
   get celebrating() { return Boolean(opening?.active || surface.dataset.simGoalCelebration || surface.dataset.simCrowdCutaway); } };
 mount();

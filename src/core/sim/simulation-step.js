@@ -29,6 +29,7 @@ import { clearSimulationShotLane } from './shot-spacing.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { observeSimulationOffBallRuns } from './off-ball-run-observation.js';
+import { observePossessionCommentary } from './possession-commentary.js';
 
 export function stepSimulation(simulation, replayBall, control) {
   if (simulationStepStopped(simulation, replayBall)) return simulation;
@@ -43,7 +44,12 @@ export function stepSimulation(simulation, replayBall, control) {
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control);
-  if (replayBall === undefined) { finishBallMovement(simulation, owned, { control, yielding }); observeSimulationOffBallRuns(simulation); consumeSimulationFitness(simulation); }
+  if (replayBall === undefined) {
+    observePossessionCommentary(simulation, control);
+    finishBallMovement(simulation, owned, { control, yielding });
+    observeSimulationOffBallRuns(simulation);
+    consumeSimulationFitness(simulation);
+  }
   return simulation;
 }
 

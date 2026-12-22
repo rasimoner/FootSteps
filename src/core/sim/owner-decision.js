@@ -113,7 +113,7 @@ function releaseCurrentOwnerPass(simulation, owner, option) {
   const current = evaluateSimulationPass(simulation, option);
   if (simulation.passing.requested || (current.reachable && current.safe)) {
     endSimulationCarry(simulation);
-    releaseSimulationPass(simulation, owner, current);
+    releaseSimulationPass(simulation, owner, { ...current, autonomous: !simulation.passing.requested });
   } else { simulation.passing.selected = null; simulation.passing.nextEvaluationTick = simulation.tick; }
 }
 

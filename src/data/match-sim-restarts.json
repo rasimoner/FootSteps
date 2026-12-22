@@ -67,7 +67,11 @@
     "markingDistance": 1.5,
     "goalX": 52.5,
     "keeperDepth": 3,
-    "cornerInset": 0.5
+    "cornerInset": 0.5,
+    "cornerTarget": {
+      "maximumAerialCreditMetres": 4,
+      "weights": { "strength": 0.3, "positioning": 0.18, "pace": 0.12, "finishing": 0.4 }
+    }
   },
   "aerial": {
     "headHeight": 1.45,

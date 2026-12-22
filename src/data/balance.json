@@ -33,6 +33,11 @@
     "decline": [1,2], "declineStepYears": 2, "maxDecline": 5,
     "potentialLate": {"outfield":28,"keeper":31}
   },
+  "careerTempo": {
+    "Düşük": {"movement":0.93,"pressure":0.95},
+    "Normal": {"movement":1,"pressure":1},
+    "Yüksek": {"movement":1.16,"pressure":1.08}
+  },
   "careerPassChoices": {
     "exchangeSeconds": 5,
     "maximumPressure": 0.22,

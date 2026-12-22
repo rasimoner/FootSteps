@@ -12,9 +12,9 @@
     "max-statements": 2
   },
   "src/core/engine/match-support.js": {
-    "complexity": 8,
+    "complexity": 7,
     "max-lines-per-function": 2,
-    "max-statements": 3
+    "max-statements": 2
   },
   "src/core/engine/pitch-v73.js": {
     "complexity": 21,
@@ -25,7 +25,7 @@
     "max-statements": 14
   },
   "src/core/engine/pitch-v731.js": {
-    "complexity": 12,
+    "complexity": 10,
     "max-depth": 2,
     "max-lines": 1,
     "max-lines-per-function": 3,

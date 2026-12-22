@@ -1,6 +1,8 @@
 import { M } from '../state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
+import { projectCareerFormation } from '../match/career-formation.js';
+import { userSquad } from './user-team.js';
 import { careerSimulationEvent } from '../match/career-events.js';
 import { isCareerPenaltyAward, projectCareerEventStatistics } from '../match/career-statistics.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
@@ -10,7 +12,7 @@ import { requestSimulationSubstitution, applySimulationCommands } from '../sim/s
 import { experimentalSourcePlayer, experimentalOpponentBench, prepareExperimentalSubstitute } from './experimental-input.js';
 
 const narrated = new Set(['goal', 'shot', 'save', 'post', 'wide', 'yellow', 'red', 'injury', 'half', 'kickoff', 'substitution', 'substitutionRequested', 'foul', 'ballOut', 'pass', 'interception', 'tackle', 'throwIn', 'corner', 'goalKick', 'freeKick', 'penalty', 'skill', 'beat']);
-const additionalNarration = new Set(['cross', 'offside', 'keeperPunch', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact', 'advantage']);
+const additionalNarration = new Set(['cross', 'offside', 'keeperPunch', 'keeperDistribution', 'offBallRun', 'block', 'aerialContact', 'advantage', 'press', 'hold']);
 
 export function consumeExperimentalEvents(untilTime = M.simulation.time) {
   while (experimentalEventDue(untilTime)) {
@@ -82,6 +84,10 @@ function recordExperimentalCard(event) {
   player.leftSeconds = event.time;
   if (player.teamId === 'user') { M.active = M.active.filter(id => id !== player.id); M.sentOff.push(player.id); }
   else M.oppIds = M.oppIds.filter(id => id !== player.id);
+  if (event.replacementKeeperId != null && player.teamId === 'user') {
+    M.matchPositions[event.replacementKeeperId] = [...(M.matchPositions[player.id] ?? CAREER_SIM_DATA.slotPositions.GK)];
+    projectCareerFormation(M, userSquad());
+  }
 }
 
 function recordExperimentalHalf() {

@@ -2,13 +2,14 @@ import RESTART_DATA from '../../data/match-sim-restarts.json';
 import SIM_VIEW_DATA from '../../data/match-sim-view.json';
 
 const cameraHistory = new WeakMap();
+const commentaryOnly = new Set(['offBallRun', 'press', 'hold']);
 
 // Keep the legacy alternate final-third close-up gate without writing to the simulation log.
 export function capturePresentationContacts(simulation) {
   const start = recentPresentationStart(simulation.events);
   const history = updateCameraHistory(simulation, start);
   const retained = [...history.retained].filter(id => id < start).map(id => copyPresentationContact(simulation.events[id], { id }));
-  const recent = simulation.events.slice(start).flatMap((event, offset) => event.type === 'offBallRun' ? [] : copyPresentationContact(event, {
+  const recent = simulation.events.slice(start).flatMap((event, offset) => commentaryOnly.has(event.type) ? [] : copyPresentationContact(event, {
     id: start + offset, closeUp: history.closeUps.has(start + offset),
   }));
   return [...retained, ...recent].filter(event => simulation.time - event.time <= contactHistorySeconds(event));
@@ -17,7 +18,7 @@ export function capturePresentationContacts(simulation) {
 function recentPresentationStart(events) {
   let start = events.length, count = 0;
   while (start > 0 && count < SIM_VIEW_DATA.contacts.maximum) {
-    if (events[--start].type !== 'offBallRun') count++;
+    if (!commentaryOnly.has(events[--start].type)) count++;
   }
   return start;
 }

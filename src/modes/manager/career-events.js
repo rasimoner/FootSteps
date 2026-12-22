@@ -1,6 +1,7 @@
 /* V7.1: context-driven press questions and player conversations. No network calls. */
 import { M, S } from '../../core/state.js';
-import { clamp, finite, roleAtSlot } from '../../core/engine/match-support.js';
+import { clamp, finite } from '../../core/engine/match-support.js';
+import { roleAtSlot } from '../../core/match/career-match-state.js';
 import { advance } from './app.js';
 import { currentFixture, currentOpponent } from '../../core/league/league.js';
 import { managedClubName } from '../../core/clubs/clubs.js';

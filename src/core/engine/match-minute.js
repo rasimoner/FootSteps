@@ -5,8 +5,10 @@ import { positionPenalty } from '../match/lineup-geometry.js';
    bodies unchanged: the same seeded draws in the same order, so every match is the same match. */
 import { M, S } from '../state.js';
 import { enforceBallInvariants, matchFatigueDrain, setBallState, settlePlay, settleShape, tacticFatigue } from './pitch-v731.js';
-import { actionMinute, playChance, eventPoint, playLastAttack } from './pitch-v73.js';
-import { clamp, ensureMatchState, finite, matchEvent, orderKey, recordMatchFoul, roleAtSlot, tacticalEffects, userSide } from './match-support.js';
+import { actionMinute, playChance, playLastAttack } from './pitch-v73.js';
+import { eventPoint } from '../match/career-pitch-positions.js';
+import { clamp, finite, matchEvent, orderKey, recordMatchFoul, tacticalEffects, userSide } from './match-support.js';
+import { ensureMatchState, roleAtSlot } from '../match/career-match-state.js';
 import { finalizeMatch, matchSecond } from './live-match.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
 import { styleEdge } from '../players/player-profiles.js';

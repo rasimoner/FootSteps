@@ -4,6 +4,7 @@ import { evaluateSimulationFoul } from './foul-severity.js';
 import { simulationFoulRestartPosition, stopSimulationForFoul } from './foul-restart.js';
 import { simulationDurationTicks } from './duel-state.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { appointEmergencyKeeper } from './emergency-keeper.js';
 import { usesPositionedSimulationRestarts } from './restart-state.js';
 
 export function recordSimulationFoul(simulation, defender, incident) {
@@ -38,7 +39,8 @@ function sendOffSimulationPlayer(simulation, defender, foul) {
   defender.duel.state = 'sentOff';
   defender.duel.tackle = null;
   simulation.statistics.teams[defender.teamId].red++;
-  emitSimulationEvent(simulation, { ...foul, type: 'red' });
+  const replacementKeeperId = appointEmergencyKeeper(simulation, defender);
+  emitSimulationEvent(simulation, { ...foul, type: 'red', ...(replacementKeeperId != null ? { replacementKeeperId } : {}) });
 }
 
 function canPlayAdvantage(simulation, victim) {

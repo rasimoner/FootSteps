@@ -14,18 +14,23 @@ import { R, newMatchSalt, sessionRandom } from '../../core/random.js';
 import { M, S, loadError, modal, setCareer, setLoadError, setMatch, setModal } from '../../core/state.js';
 import { presentation } from '../../core/presentation/registry.js';
 import { exportCareer, importCareer, migrateSave, save } from '../../core/save.js';
+import { dueMatchPlan, normalizePlanText, scheduledSubstitution, scheduledTeamTactic, SCHEDULED_DELAY_MINUTES } from '../../core/engine/scheduled-plans.js';
 import { GAME_VERSION } from '../../core/version.js';
 import { actionData, defineActions, runAction } from '../../ui/actions.js';
 import { confirmGameDialog, showGameNotice as alert } from '../../ui/game-dialog.js';
 import { runHooks } from '../../core/hooks.js';
-import { FORM_TR, beginMatchOverlay, clamp, ensureMatchState, escapeHTML, finite, kickoffSeed, matchSeed, liveCommentaryLines, matchEvent, matchOrderOptions, matchPossession, matchSummary, restoreActiveMatch, userSide } from '../../core/engine/match-support.js';
+import { FORM_TR, beginMatchOverlay, clamp, escapeHTML, finite, liveCommentaryLines, matchEvent, matchOrderOptions, matchPossession, matchSummary, userSide } from '../../core/engine/match-support.js';
+import { ensureMatchState, kickoffSeed, matchSeed, restoreActiveMatch } from '../../core/match/career-match-state.js';
 import { applyConversationEffect, buildPlayerMeeting, createPostMatchPress, createPreMatchPress, resolvePlayerMeeting, settlePlayerPromises } from './career-events.js';
 import { advanceLive, ensureLiveLoop, ensureLiveState, halfTimeAdvice, livePlaybackPaused, livePresentationPending, matchClock, pauseLive, resumeLive, setMatchSpeed } from '../../core/engine/live-match.js';
 import { PLAYER_TYPES, TRAINING_CAP, TRAINING_FOCUS, WONDER_TYPES, assignPlayerProfile, hashProfileSeed, pickPlayerType, playerTypeLabel, profilePositionGroup, refreshPlayerProfile, trainFocusWeek } from '../../core/players/player-profiles.js';
 import { ensureOpponentSquads, evolveOpponentSquads, opponentLineup, opponentPlayer } from '../../core/league/opponents-v731.js';
 import { captainName, ensureSeasonState, nextPlayerId, seasonEndCheck, seasonRecordMatch, youngestTalentName } from '../../core/season/season.js';
-import { basePitchPosition, currentPitchState, emitPitchKickoff, paintLivePitch, resetPitchHalf } from '../../core/engine/pitch-v73.js';
-import { openOpponentPlayer, resolveUnfillableSubstitution } from '../../core/engine/pitch-v731.js';
+import { currentPitchState, emitPitchKickoff, resetPitchHalf } from '../../core/engine/pitch-v73.js';
+import { basePitchPosition } from '../../core/match/career-pitch-positions.js';
+import { paintLivePitch } from '../../core/presentation/match-pitch-render.js';
+import { openOpponentPlayer } from '../../core/presentation/opponent-player-panel.js';
+import { resolveUnfillableSubstitution } from '../../core/match/career-substitution.js';
 import { skillMoves } from '../../core/players/match-player-skills.js';
 import { starFlashCard } from './star-transfer.js';
 import { allTeams, applyTableGame, currentFixture, currentOpponent, ensureLeague, makeSchedule, recordForm, simulateRoundOthers } from '../../core/league/league.js';
@@ -561,7 +566,7 @@ defineActions({
  deletePlan:d=>deletePlan(+d.index),
 });
 export function deletePlan(i){let active=S.scheduled.filter(x=>!x.done),target=active[i];if(target){let real=S.scheduled.indexOf(target);S.scheduled.splice(real,1);save();render()}}
-export function schedulePlan(){let text=prompt("Talimat (ör: Can girsin / Serkan çıksın):");let min=+prompt("Kaçıncı dakika civarı?");if(text&&min){S.scheduled.push({text,min,done:false});save();render()}}
+export function schedulePlan(){let text=prompt("Talimat (ör. Presi artır; Can girsin / Serkan çıksın):");let min=+prompt("Kaçıncı dakika civarı?");if(text&&min){S.scheduled.push({text,min,done:false});save();render()}}
 function prepareCareerMatchEngine(interactive){
  ensureMatchState();ensureLiveState();
  if(!interactive&&presentation.live3d&&!presentation.live3d.enabled){presentation.live3d.enable();presentation.live3d.setTempo(1);}
@@ -616,8 +621,9 @@ export function matchUI(){
  const presentationPending=livePresentationPending(),presentationDone=M.finished&&!presentationPending,halfReady=M.reason==='half'&&!presentation.live3d?.halfPending;
  ensureMatchState();ensureLiveState();const visualStats=!M.experimental&&presentation.live3d?.enabled?currentPitchState().eventStatistics:null,poss=visualStats?.possession||matchPossession(),tabs=[['details','Detaylar'],['pitch','Saha'],['stats','İstatistik'],['tactics','Taktik']];
  const fieldActive=M.activeTab==='pitch'&&!halfReady;
+ const scheduled=M.pause&&!halfReady?scheduledPlanCard():'';
  let body=halfReady?halfTimeUI():M.activeTab==='details'?matchDetailsUI():M.activeTab==='stats'?matchStatsUI():M.activeTab==='tactics'?`<section class=matchtactics><h2>Maç İçi Taktik</h2>${tacticsControls()}<button class=secondary data-action="subUI">🔄 Oyuncu Değişikliği</button></section>`:`${matchFieldView()}`;
- return `<div class="matchscreen premium v72 v73 ${fieldActive?'field-active':''}"><header class=matchscore>${crest(M.home,32)}<div><small><span id=live-clock>${matchClock()}</span> • ${presentationDone?'MAÇ BİTTİ':presentationPending?'SON AKSİYONLAR':halfReady?'DEVRE ARASI':M.pause?'MAÇ DURAKLATILDI':'CANLI'}</small><div class=scoreline><span>${M.home}</span><strong id=live-score>${(presentationPending?currentPitchState().eventScore||[M.hg,M.ag]:[M.hg,M.ag]).join("–")}</strong><span>${M.away}</span></div></div>${crest(M.away,32)}</header>${halfReady?'':`<div class=matchtabs role=tablist aria-label="Maç ekranı">${tabs.map(([key,label])=>`<button id="tab-${key}" role=tab aria-selected="${M.activeTab===key}" aria-controls="match-panel" data-action="switchMatchTab" data-key="${key}">${label}</button>`).join('')}</div>`}<div class=matchbody><div id=match-panel role=tabpanel>${body}</div>${M.injuryFeedback&&M.pause?`<div class="card substitution-feedback">${escapeHTML(M.injuryFeedback)}</div>`:''}${matchAssistantNoteUI(halfReady)}<section class="card story commentarybox"><div class="row between"><h3>Canlı Maç</h3><div class=liveactions><button class=ghost data-action="toggleCommentary">${M.commentaryOpen?'Küçült':'Tümü'}</button><button class=ghost data-action="subUI" ${M.finished?'disabled':''}>🔄 Değişiklik</button></div></div><div data-live-commentary class="${M.commentaryOpen?'commentaryscroll':'commentaryshort'}">${liveCommentaryLines().map(x=>`<div class=comment>${escapeHTML(x)}</div>`).join('')}</div></section>${fieldActive?`<details class="field-metrics"><summary>Oyuncular ve maç bilgileri</summary>${matchFitnessUI()}<div class=statgrid><div class=stat><small>ŞUT</small><b>${(visualStats?.shots||M.shots).join("–")}</b></div><div class=stat><small>TOPLA</small><b>${poss[0]}%–${poss[1]}%</b></div><div class=stat><small>xG</small><b>${(visualStats?.xg||M.stats.xg).map(x=>x.toFixed(2)).join("–")}</b></div></div></details>`:''}</div><div class=matchcontrols>${presentationDone?`<button data-action="finishMatch">Maç Sonuna Geç</button>`:halfReady?`<button data-action="startSecondHalf">▶ İKİNCİ YARIYI BAŞLAT</button>`:livePlaybackPaused()?`<button data-action="resumeLive">▶ MAÇA DÖN</button><button class=secondary data-action="openDecisionSheet">📣 Kenardan Seslen / Müdahale</button>`:`<button data-action="pauseLive">⏸ ${fieldActive&&M.experimental&&M.fieldView==='3d'?'DURAKLAT':'MÜDAHALE'}</button>`}${experimentalSkipControl()}<div class="match-playback-options"><div class=speed-options role=group aria-label="Maç hızı">${[0.5,1,2].map(x=>`<button class="${M.speed===x?'active':'secondary'}" aria-pressed="${M.speed===x}" data-action="setMatchSpeed" data-value="${x}">${x}×</button>`).join('')}</div>${matchViewOptions()}</div></div></div>`;
+ return `<div class="matchscreen premium v72 v73 ${fieldActive?'field-active':''}"><header class=matchscore>${crest(M.home,32)}<div><small><span id=live-clock>${matchClock()}</span> • ${presentationDone?'MAÇ BİTTİ':presentationPending?'SON AKSİYONLAR':halfReady?'DEVRE ARASI':M.pause?'MAÇ DURAKLATILDI':'CANLI'}</small><div class=scoreline><span>${M.home}</span><strong id=live-score>${(presentationPending?currentPitchState().eventScore||[M.hg,M.ag]:[M.hg,M.ag]).join("–")}</strong><span>${M.away}</span></div></div>${crest(M.away,32)}</header>${halfReady?'':`<div class=matchtabs role=tablist aria-label="Maç ekranı">${tabs.map(([key,label])=>`<button id="tab-${key}" role=tab aria-selected="${M.activeTab===key}" aria-controls="match-panel" data-action="switchMatchTab" data-key="${key}">${label}</button>`).join('')}</div>`}<div class=matchbody>${scheduled}<div id=match-panel role=tabpanel>${body}</div>${M.injuryFeedback&&M.pause?`<div class="card substitution-feedback">${escapeHTML(M.injuryFeedback)}</div>`:''}${matchAssistantNoteUI(halfReady)}<section class="card story commentarybox"><div class="row between"><h3>Canlı Maç</h3><div class=liveactions><button class=ghost data-action="toggleCommentary">${M.commentaryOpen?'Küçült':'Tümü'}</button><button class=ghost data-action="subUI" ${M.finished?'disabled':''}>🔄 Değişiklik</button></div></div><div data-live-commentary class="${M.commentaryOpen?'commentaryscroll':'commentaryshort'}">${liveCommentaryLines().map(x=>`<div class=comment>${escapeHTML(x)}</div>`).join('')}</div></section>${fieldActive?`<details class="field-metrics"><summary>Oyuncular ve maç bilgileri</summary>${matchFitnessUI()}<div class=statgrid><div class=stat><small>ŞUT</small><b>${(visualStats?.shots||M.shots).join("–")}</b></div><div class=stat><small>TOPLA</small><b>${poss[0]}%–${poss[1]}%</b></div><div class=stat><small>xG</small><b>${(visualStats?.xg||M.stats.xg).map(x=>x.toFixed(2)).join("–")}</b></div></div></details>`:''}</div><div class=matchcontrols>${presentationDone?`<button data-action="finishMatch">Maç Sonuna Geç</button>`:halfReady?`<button data-action="startSecondHalf">▶ İKİNCİ YARIYI BAŞLAT</button>`:livePlaybackPaused()?`<button data-action="resumeLive">▶ MAÇA DÖN</button><button class=secondary data-action="openDecisionSheet">📣 Kenardan Seslen / Müdahale</button>`:`<button data-action="pauseLive">⏸ ${fieldActive&&M.experimental&&M.fieldView==='3d'?'DURAKLAT':'MÜDAHALE'}</button>`}${experimentalSkipControl()}<div class="match-playback-options"><div class=speed-options role=group aria-label="Maç hızı">${[0.5,1,2].map(x=>`<button class="${M.speed===x?'active':'secondary'}" aria-pressed="${M.speed===x}" data-action="setMatchSpeed" data-value="${x}">${x}×</button>`).join('')}</div>${matchViewOptions()}</div></div></div>`;
 }
 /* Refactor C2: the match screen, half time, the manager's decisions, player orders and substitutions */
 defineActions({
@@ -641,6 +647,7 @@ defineActions({
  shoutLive:d=>d.id==null?shoutLive(d.shout):shoutLive(d.shout,+d.id),
  applyScheduled:()=>applyScheduled(),
  delayScheduled:()=>delayScheduled(),
+ skipScheduled:()=>skipScheduled(),
  resume:d=>resume(d.mode),
  playerInstruction:d=>playerInstruction(d.key,+d.id),
 });
@@ -654,7 +661,12 @@ export function openMatchPlayer(id){
 }
 export function setMatchOrder(id,key){if(!M||M.finished||!M.active.includes(id))return;const p=S.players.find(x=>x.id===id),option=matchOrderOptions(p,M.matchRoles[id]).find(x=>x.key===key);if(!option)return;M.orderKeys[id]=key;M.playerOrders[id]=option.label;M.focus=key+":"+id;matchEvent("order",`🧠 ${M.min}' ${p.name}: ${option.label}.`,{playerId:id});save();closeMatchOverlay()}
 export function openDecisionSheet(){if(!M||M.finished)return;if(livePresentationPending())presentation.live3d.setTerminalPaused(true);else{M.pause=true;M.reason=M.reason==='injury'?'injury':'manual';}save();$("#app").innerHTML=`<div class=decisionoverlay><div class=decisiontop><span>⏸ ${matchClock()} • MAÇ DURAKLATILDI</span><b>${M.home} ${M.hg}–${M.ag} ${M.away}</b><button class=ghost data-action="redraw">✕</button></div>${managerDecisionCard()}</div>`}
-export function managerDecisionCard(){const due=S.scheduled.find(x=>!x.done&&M.min>=x.min);return `<div class="card decision actions"><h2>🧠 Teknik Direktör Müdahalesi</h2>${M.reason==='injury'?'<p>Sakatlanan oyuncuyu değiştirdikten sonra maça dön.</p>':''}${due?`<p>📋 ${escapeHTML(due.text)}</p><button data-action="applyScheduled">Planı uygula</button><button data-action="delayScheduled">5 dakika ertele</button>`:''}<button data-action="subUI">🔄 Oyuncu değişikliği</button><button data-action="showMatchTactics">⚙ Taktik</button><h3>📣 Kenardan Seslen</h3>${[['calm','Sakin olun!'],['forward','Öne çıkın!'],['press','Presi artırın!'],['hold','Topu tutun!'],['brave','Daha cesur!'],['fight','Sonuna kadar!']].map(([key,label])=>`<button class=secondary data-action="shoutLive" data-shout="${key}">${label}</button>`).join('')}<button data-action="resumeLive">▶ MAÇA DÖN</button></div>`}
+function scheduledPlanCard() {
+ const plan = dueMatchPlan();
+ if (!plan) return '';
+ return `<section class="card actions" aria-label="Planlı talimat"><p>📋 ${escapeHTML(plan.text)}</p><button data-action="applyScheduled" data-size="sm">Planı uygula</button><button class="secondary" data-action="delayScheduled" data-size="sm">${SCHEDULED_DELAY_MINUTES} dakika ertele</button><button class="ghost" data-action="skipScheduled" data-size="sm">Atla</button></section>`;
+}
+export function managerDecisionCard(){return `<div class="card decision actions"><h2>🧠 Teknik Direktör Müdahalesi</h2>${M.reason==='injury'?'<p>Sakatlanan oyuncuyu değiştirdikten sonra maça dön.</p>':''}${scheduledPlanCard()}<button data-action="subUI">🔄 Oyuncu değişikliği</button><button data-action="showMatchTactics">⚙ Taktik</button><h3>📣 Kenardan Seslen</h3>${[['calm','Sakin olun!'],['forward','Öne çıkın!'],['press','Presi artırın!'],['hold','Topu tutun!'],['brave','Daha cesur!'],['fight','Sonuna kadar!']].map(([key,label])=>`<button class=secondary data-action="shoutLive" data-shout="${key}">${label}</button>`).join('')}<button data-action="resumeLive">▶ MAÇA DÖN</button></div>`}
 export function matchDecision(){if(M.reason=="half")return `<div class="card decision actions"><small>SOYUNMA ODASI</small><h2>Devre Arası Konuşması</h2><button data-action="teamTalk" data-tone="belief">Bu maçı kazanabiliriz, kendinize güvenin.</button><button data-action="teamTalk" data-tone="calm">Sakin kalın, planımıza devam edin.</button><button data-action="teamTalk" data-tone="angry">Daha fazlasını bekliyorum!</button><button class=secondary data-action="subUI">🔄 Oyuncu değişikliği</button></div>`;if(M.reason=="kickoff")return `<div class="card decision actions"><h2>Son Talimat</h2><button data-action="resume" data-mode="normal">Planı uygula</button><button data-action="resume" data-mode="safe">Risk yok, sakin başlayın</button><button data-action="resume" data-mode="press">İlk dakikadan önde basın</button></div>`;let due=S.scheduled.find(x=>!x.done&&M.min>=x.min),actions=dynamicMatchActions();return `<div class="card decision actions"><h2>${due?"📋 Planladığın talimat":"🧠 Menajer Kararı"}</h2>${due?`<p><b>${due.text}</b> • ${due.min}' civarı</p><button data-action="applyScheduled">Şimdi uygula</button><button data-action="delayScheduled">5 dakika ertele</button>`:""}<button data-action="resume" data-mode="continue">Böyle devam</button>${actions.map(a=>`<button data-action="playerInstruction" data-key="${a.key}" data-id="${a.id}">${a.label}</button>`).join("")}<button data-action="resume" data-mode="attack">Daha cesur oyna</button><button data-action="resume" data-mode="safe">Risk alma</button><button data-action="subUI">🔄 Oyuncu değişikliği</button></div>`}
 export function dynamicMatchActions(){let ps=S.players.filter(p=>M.active.includes(p.id)),a=[];let strikers=ps.filter(p=>p.pos.split("/").includes("ST"));for(let p of strikers){if(p.pace>=80)a.push({key:"runBehind",id:p.id,label:`${p.name} savunma arkasına koşsun`});if(p.physical>=78)a.push({key:"holdUp",id:p.id,label:`${p.name} topu saklasın`});if(p.finishing>=75)a.push({key:"box",id:p.id,label:`${p.name} ceza sahasında kalsın`})}let creators=ps.filter(p=>["CAM","CM"].some(q=>p.pos.split("/").includes(q))&&p.passing>=74);for(let p of creators.slice(0,2))a.push({key:"central",id:p.id,label:`${p.name} merkeze yaklaşıp oyunu kursun`});let wings=ps.filter(p=>["RW","LW"].some(q=>p.pos.split("/").includes(q))&&p.pace>=80);if(wings[0])a.push({key:"wide",id:wings[0].id,label:`${wings[0].name} geniş oynayıp bire bir arasın`});return a.slice(0,5)}
 export function playerInstruction(key,id){const p=S.players.find(x=>x.id===id);if(!p||!M.active.includes(id))return;key=key==='central'?'creator':key;const opt=matchOrderOptions(p,M.matchRoles[id]).find(o=>o.key===key);if(opt){M.orderKeys[id]=key;M.playerOrders[id]=opt.label;matchEvent('order',`🧠 ${M.min}' ${p.name}: ${opt.label}.`,{playerId:id});}save();render()}
@@ -690,9 +702,66 @@ export function resume(decision) {
   resumeLive();
 }
 export function flow(){if(!M||M.pause)return;advanceLive(1);render()}
-export function stopCheck(){return false}
-export function applyScheduled(){const d=S.scheduled.find(x=>!x.done&&M.min>=x.min);if(!d)return;const low=d.text.toLocaleLowerCase('tr'),incoming=S.players.find(p=>low.includes(p.name.toLocaleLowerCase('tr'))&&!M.active.includes(p.id)&&!M.out.includes(p.id)&&!M.sentOff.includes(p.id)&&!['Transfer oldu','Kirada'].includes(p.status));if(incoming){const options=S.players.filter(p=>M.active.includes(p.id)&&positionPenalty(incoming,M.matchRoles[p.id])>=.7).sort((a,b)=>a.fitness-b.fitness);if(!options.length){alert('Plan için uygun pozisyonda oyuncu bulunamadı. Değişikliği kendin seç.');return subUI()}subOut=options[0].id;if(!doSub(incoming.id))return;}d.done=true;matchEvent('order',`✅ ${M.min}' Plan uygulandı: ${d.text}`);save();render()}
-export function delayScheduled(){let d=S.scheduled.find(x=>!x.done&&M.min>=x.min);if(d)d.min+=5;M.story.push("⏱ Plan 5 dakika ertelendi.");save();render()}
+export function applyScheduled() {
+ const plan = dueMatchPlan();
+ if (!plan) return;
+ const tactic = scheduledTeamTactic(plan.text);
+ if (tactic) return applyScheduledTactic(plan, tactic);
+ const substitution = scheduledSubstitution(plan.text);
+ if (substitution) return applyScheduledSubstitution(plan, substitution);
+ alert('Bu talimat tanınmadı. Taktik ekranından uygula veya planı ertele.');
+}
+
+function applyScheduledTactic(plan, [key, value]) {
+ const alreadyActive = M[key] === value;
+ setMatchTactic(key, value);
+ finishScheduledPlan(plan, alreadyActive ? 'Plan zaten etkin' : 'Plan uygulandı');
+}
+
+function applyScheduledSubstitution(plan, names) {
+ const incoming = scheduledIncomingPlayer(names.incoming);
+ const outgoing = incoming && scheduledOutgoingPlayer(incoming, names.outgoing);
+ if (!outgoing) {
+  alert('Plana uygun oyuncu bulunamadı. Oyuncu değişikliğini kendin seç.');
+  return;
+ }
+ subOut = outgoing.id;
+ doSub(incoming.id, undefined, () => finishScheduledPlan(plan, M.experimental ? 'Değişiklik talebi alındı' : 'Plan uygulandı'));
+}
+
+function scheduledIncomingPlayer(name) {
+ return S.players.find(player => normalizePlanText(player.name) === name && !M.active.includes(player.id) &&
+  !M.out.includes(player.id) && !M.sentOff.includes(player.id) && !(player.injury > 0) &&
+  !['Transfer oldu', 'Kirada'].includes(player.status));
+}
+
+function scheduledOutgoingPlayer(incoming, name) {
+ const active = S.players.filter(player => M.active.includes(player.id));
+ if (name) return active.find(player => normalizePlanText(player.name) === name);
+ return active.filter(player => positionPenalty(incoming, M.matchRoles[player.id]) >= .7)
+  .sort((first, second) => first.fitness - second.fitness)[0];
+}
+
+function finishScheduledPlan(plan, result) {
+ plan.done = true;
+ matchEvent('order', `✅ ${M.min}' ${result}: ${plan.text}`);
+ save();
+ render();
+}
+
+export function skipScheduled() {
+ const plan = dueMatchPlan();
+ if (plan) finishScheduledPlan(plan, 'Plan atlandı');
+}
+
+export function delayScheduled() {
+ const plan = dueMatchPlan();
+ if (!plan) return;
+ plan.min = M.min + SCHEDULED_DELAY_MINUTES;
+ M.story.push(`⏱ Plan ${SCHEDULED_DELAY_MINUTES} dakika ertelendi.`);
+ save();
+ render();
+}
 // the player picked to go off in the substitution screen
 export let subOut=null;
 export function setSubOut(id){return subOut=id}
@@ -703,7 +772,7 @@ export function subUI(){
  if(!out)subOut=null;
  $("#app").innerHTML=`<section class=playerorderoverlay role=dialog aria-modal=true aria-label="Oyuncu değişikliği"><div class=playerorderhead><button class=ghost data-action="closeMatchOverlay">‹ Maça dön</button><span>⏸ ${matchClock()} • ${M.hg}–${M.ag}</span></div><h1>Oyuncu Değişikliği</h1>${out?`<div class="card decision"><small>ÇIKAN</small><h2>${out.name} • ${out.pos}</h2><p>Rol: ${M.matchRoles[out.id]} • Fitness %${Math.round(out.fitness)}</p></div>`:`<p>Önce çıkacak oyuncuyu seç.</p>`}<div class=card><h3>Sahadakiler</h3><div class=subplayers>${on.map(p=>`<button class="${p.id===subOut?'selected':'secondary'}" data-action="subOut" data-id="${p.id}"><b>${p.name}</b><span>${p.pos} · Fitness %${Math.round(p.fitness)}</span></button>`).join('')}</div></div><div class=card><h3>GİREN</h3><div class=subplayers>${bench.map(p=>`<button ${out?'':'disabled'} class=secondary data-action="doSub" data-id="${p.id}"><b>${p.name}</b><span>${p.pos} · Fitness %${Math.round(p.fitness)}</span>${out&&positionPenalty(p,M.matchRoles[out.id])<1?'<small>⚠ Pozisyon uyumsuzluğu</small>':''}</button>`).join('')||'<p>Uygun yedek oyuncu yok.</p>'}</div></div></section>`;save();
 }
-export function doSub(id, approvedOutId){
+export function doSub(id, approvedOutId, onAccepted){
  if(!M||M.finished)return false;
  const out=S.players.find(p=>p.id===subOut),incoming=S.players.find(p=>p.id===id);
  if(!out||!M.active.includes(out.id)){alert("Önce çıkacak oyuncuyu seç.");return false}
@@ -713,9 +782,13 @@ export function doSub(id, approvedOutId){
   const message = `${incoming.name} (${incoming.pos}), ${role} rolüne tam uyumlu değil. Tahmini performans etkisi -%${Math.round((1-pen)*100)}.`;
   return confirmGameDialog({
    title: 'Pozisyon uyumu', message, action: 'Yine de oynat', fallbackMessage: `${message} YİNE DE OYNAT?`,
-  }, () => doSub(id, out.id));
+  }, () => doSub(id, out.id, onAccepted));
  }
- if(M.experimental)return doExperimentalSubstitution(out.id,id);
+ if(M.experimental){
+  const accepted=doExperimentalSubstitution(out.id,id);
+  if(accepted)onAccepted?.();
+  return accepted;
+ }
  const index=M.active.indexOf(out.id);M.active[index]=id;M.out.push(out.id);M.matchPositions[id]=[...(M.matchPositions[out.id]||S.positions[out.id]||[50,50])];M.matchRoles[id]=role;
  M.positionSuitability[id]=pen;
  const injuryResolved=M.requiredSubstitution?.playerId===out.id;
@@ -725,7 +798,7 @@ export function doSub(id, approvedOutId){
  if(M.pitchMotion){delete M.pitchMotion[String(out.id)];M.pitchMotion[String(id)]={vx:0,vy:0,until:0,target:null,action:'shape'};}
  M.playerStats[id]??={rating:6.5,goals:0,shots:0,minutes:0,saves:0};
  M.substitutions.push({minute:M.min,out:out.id,in:id});matchEvent('sub',`🔄 ${M.min}' ${incoming.name} (${incoming.pos}, %${Math.round(incoming.fitness)}), ${out.name} (${out.pos}, %${Math.round(out.fitness)}) yerine oyunda.`,{outId:out.id,inId:id});
- subOut=null;save();closeMatchOverlay();return true;
+ subOut=null;save();closeMatchOverlay();onAccepted?.();return true;
 }
 function doExperimentalSubstitution(outId,inId){
  if(M.simulation.commands.substitutions.some(command=>command.outId===outId||command.player.id===inId)){

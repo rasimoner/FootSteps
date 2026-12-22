@@ -1,6 +1,6 @@
 import { paintColors } from '../paint-colors.generated.js';
 /* Presentation reads MatchEvents. It never advances the seeded simulation. */
-import { M, S } from '../state.js';
+import { M } from '../state.js';
 import { presentation } from '../presentation/registry.js';
 import { clamp, lineVariant, liveCommentaryLines, matchEvent, matchPossession, presentationEvent, tacticalEffects, userSide } from './match-support.js';
 import { MATCH_PLAYBACK_SCALE, clockFromSeconds, matchClock, matchSecond } from './live-match.js';
@@ -9,25 +9,13 @@ import { aerialHeight, aerialRating, aerialWinProbability, attributeEdge, boxCha
 import { isKeeper, playerAtMarker, playerRecord } from '../match/match-roster.js';
 import { fanPhoto, resolveClubIdentity } from '../clubs/clubs.js';
 import { setOppOwner, setUserOwner } from './match-minute.js';
-import { oppRadarPos } from '../match/lineup-geometry.js';
+import { basePitchPosition, eventPoint } from '../match/career-pitch-positions.js';
 import { userOpponent, userSquad } from './user-team.js';
-import { paintExperimentalPitch } from '../presentation/sim/career-pitch.js';
 export let pitchState = null;
 export const PITCH_ACTIONS = new Set(['kickoff','pass','cross','interception','press','tackle','dribble','ballCarry','offBallRun','counterAttack','run','shot','save','block','post','wide','goal','throwIn','restart','goalKick','corner','freeKick','penalty','hold','ballOut','restartPosition','restartPlayers','restartWait','firstTouch','looseBall','recovery']);
 export const IMPORTANT_ACTIONS = new Set(['kickoff','shot','save','block','post','wide','goal','throwIn','goalKick','corner','offBallRun','dribble','ballCarry','tackle']);
 export const limitPitch = (n,min,max) => Math.max(min,Math.min(max,n));
 export const userDirection = () => M && M.secondHalf ? -1 : 1;
-export function basePitchPosition(id,side) {
-  if (id == null || side==='none') return [50,50];
-  const old=side==='user'?(M.matchPositions?.[id]||S.positions?.[id]||[50,50]):oppRadarPos(Math.max(0,Number(String(id).slice(1))||0));
-  const x=100-old[1];
-  return [limitPitch(M.secondHalf?100-x:x,3,97),limitPitch(old[0],5,95)];
-}
-export function eventPoint(id,side) {
-  if (id==null || side==='none') return [50,50];
-  if (M.dynamicPositions && M.dynamicPositions[String(id)]) return [...M.dynamicPositions[String(id)]];
-  return basePitchPosition(id,side);
-}
 export const pitchDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function nearestMarker(side,point,exclude=null){
  const pool=side==='user'?M.active:M.oppIds;
@@ -331,8 +319,7 @@ export function paintPitchGoalFeedback(overlay,feedback){
  img.src=fanPhoto(feedback.team);ready();
 }
 
-export function paintLivePitch() {
-  if (M?.experimental) { paintExperimentalPitch(); return; }
+export function paintLegacyPitch() {
   if(!M||typeof document==='undefined')return;
   const clock=document.querySelector('#live-clock');if(clock)clock.textContent=matchClock();
   const now=typeof performance!=='undefined'?performance.now():0;

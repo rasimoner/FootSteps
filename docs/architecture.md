@@ -114,6 +114,8 @@ Sorumluluğa göre modüller (yardımcılar torbası yok); saf oyun mantığı; 
 
 ## Kalan borçlar
 
+- Ortak maç çizim girişi ve kayıt durumunun ayrımı tamamlandı; V1 kaldırılmadan önce tarihî maç uyumluluğu ve tempo dengesi [son inceleme](v1-retirement-final-audit.md) üzerinden değerlendirilir.
+
 Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Kısa maçların %80–92'si golsüz; gerçek atak üretimi ve kısa format dengesi tamamlanmadı (`docs/match-sim-duration-report.md`).
 - Desteklenmeyen talimatlar açık eşleme tablosunda. 1× süre ve CPU emülasyonundaki uzun kayıt/yeniden çizim kareleri `docs/match-sim-career-report.md` içinde ölçülür; CPU emülasyonu gerçek telefon/Safari denemesinin yerini tutmaz.

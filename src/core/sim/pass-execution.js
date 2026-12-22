@@ -1,3 +1,4 @@
+import { careerTempoProfile } from './career-tempo.js';
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationDeliveryFlight, recordSimulationCross } from './cross-delivery.js';
@@ -13,7 +14,7 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 const { cos, sin } = Math;
 
-export function releaseSimulationPass(simulation, owner, option) {
+export function releaseSimulationPass(simulation, owner, { autonomous, ...option }) {
   captureSimulationOffside(simulation, owner, option.restartKind);
   const ball = simulation.ball, fromPos = { ...ball.position };
   const flight = simulationDeliveryFlight(simulation, owner, option), pace = simulationPassPace(simulation, option);
@@ -22,7 +23,7 @@ export function releaseSimulationPass(simulation, owner, option) {
     flight.velocity.y *= option.powerFactor;
     if (option.lofted) flight.verticalVelocity /= option.powerFactor;
   }
-  applyPassError(simulation, owner, { flight, speedLimit: pace.speedLimit });
+  applyPassError(simulation, owner, { flight, speedLimit: pace.speedLimit, autonomous });
   Object.assign(ball, flight, { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + owner.limits.reactionTicks });
   if (ball.control) ball.control = null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'pass', fromId: owner.id, toId: option.toId, fromPos,
@@ -43,9 +44,11 @@ export function releaseSimulationPass(simulation, owner, option) {
   return eventIndex;
 }
 
-function applyPassError(simulation, owner, { flight, speedLimit }) {
+function applyPassError(simulation, owner, { flight, speedLimit, autonomous }) {
   const settings = MATCH_SIM_DATA.passing;
-  const error = (1 - effectiveCareerSkill(owner, 'passing') / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor);
+  const team = autonomous ? simulation.teams.find(candidate => candidate.id === owner.teamId) : null;
+  const tempo = careerTempoProfile(simulation, team).pressure;
+  const error = (1 - effectiveCareerSkill(owner, 'passing') / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor * tempo);
   const angle = (drawSimulationRandom(simulation) * 2 - 1) * settings.angleError * error;
   const speed = 1 + (drawSimulationRandom(simulation) * 2 - 1) * settings.speedError * error;
   const { x, y } = flight.velocity;
