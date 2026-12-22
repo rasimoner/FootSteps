@@ -608,3 +608,9 @@ Baskı anlatımı, rakip topu kontrol ederken ona doğru gerçekten ilerleyen pr
 ### Faul ve kartların kariyer kaydı
 
 V2 hakem olayında takım, avantajı veya duran topu alan taraftır. Kariyer olay günlüğü faulü ve kartı müdahaleyi yapan oyuncunun takımına yazar; top tarafı hakemin belirlediği takım olarak kalır. Kullanıcının oyuncusuna ilk ve ikinci sarı birer kez, doğrudan kırmızı ise sarı eklenmeden yazılır. Hakem kararı, avantaj, duran top, motor istatistikleri ve kayıt şeması değişmez.
+
+### Güncel kariyer laboratuvarı
+
+Tek kullanıcı laboratuvarı `/FootSteps/lab.html` güncel V2 kariyer girişini (`createCareerSimulation`) kullanır. Sabit tohumla türetilen sentetik Sarı ve Mavi kadrolar gerçek kariyer özelliklerine ve mevki profillerine çevrilir; gerçek kariyer kaydı okunmaz/yazılmaz. 3/5/7/10 dakika, doğal saat, kondisyon, duran toplar ve güncel fizik kuralları etkin. Sentetik kadroların yedeği yoktur; sakatlanan oyuncu ayrılır ve maç eksik oyuncuyla sürer. İzolasyon için iki takım da otonomdur; her takımın taktiği ayrı seçilir, rakip hoca otomasyonu deneyi karıştırmaz. Oyuncu modu manuel kumanda ve kariyer ekranları bu laboratuvarın kapsamı değildir.
+
+Takım seçicisinde pres, mentalite, çizgi, tempo, pas stili, hücum yaklaşımı ve genişlik bağımsız canlı komutlardır. Radarın konum/rol/pas/temas/şut katmanları, gerçek maç dakikasıyla olay listesi, ortalama kondisyon ve mesafe/sprint ölçümü aynı motor durumundan gelir. Tohum, süre ve başlangıç dizilişi deneyi yeniden kurar. Tarihî 90 fizik dakikalık, tüketimsiz referans yalnızca eski otomatik testlerde `lab.html?mode=reference` ve mevcut sabit fikstürlerle korunur; ayrı kullanıcı ekranı değildir. Yeni testler güncel laboratuvarın aynı girdili gerçek kariyer motoruyla birebir durum ürettiğini, bağımsız taktikleri ve tamamlanan maçı doğrular. Bu çalışma maç motoru veya kayıt şemasını değiştirmez.

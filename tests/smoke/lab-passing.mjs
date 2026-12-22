@@ -27,7 +27,7 @@ async function testManualPass() {
 }
 
 try {
-  await page.goto(server.url + 'lab.html');
+  await page.goto(server.url + 'lab.html?mode=reference');
   await page.waitForSelector('[data-player]');
   await testManualPass();
   await page.locator('#lab-passing-style').selectOption('Kısa');

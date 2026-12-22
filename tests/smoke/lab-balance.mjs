@@ -9,7 +9,7 @@ const problems = [];
 page.on('pageerror', error => problems.push(error.message));
 
 try {
-  await page.goto(server.url + 'lab.html');
+  await page.goto(server.url + 'lab.html?mode=reference');
   await page.locator('[data-command="finish"]').click();
   await page.waitForFunction(() => document.querySelector('#lab-clock').dataset.matchSeconds === '5400');
   const count = await page.locator('[data-shot-result]').count();

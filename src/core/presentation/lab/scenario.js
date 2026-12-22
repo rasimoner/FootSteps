@@ -34,5 +34,5 @@ function labPlayerAttributes(random) {
 }
 
 export function labTacticOptions() {
-  return { mentality: [...TACTIC_DATA.options.mentality], press: [...TACTIC_DATA.options.press], line: [...TACTIC_DATA.options.line], passingStyle: [...TACTIC_DATA.options.passingStyle], tempo: [...TACTIC_DATA.options.tempo] };
+  return { mentality: [...TACTIC_DATA.options.mentality], press: [...TACTIC_DATA.options.press], line: [...TACTIC_DATA.options.line], passingStyle: [...TACTIC_DATA.options.passingStyle], tempo: [...TACTIC_DATA.options.tempo], approach: [...TACTIC_DATA.options.approach], width: [...TACTIC_DATA.options.width] };
 }

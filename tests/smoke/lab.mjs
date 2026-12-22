@@ -18,7 +18,7 @@ async function openFromControlledGame() {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
   });
-  await page.goto(server.url + 'lab.html');
+  await page.goto(server.url + 'lab.html?mode=reference');
   await page.waitForSelector('[data-player]');
   await page.waitForFunction(() => Number(document.querySelector('#lab-clock').dataset.tick) > 4);
   assert.equal(await page.locator('[data-player]').count(), 22);
@@ -91,11 +91,45 @@ async function validateSeedInput() {
   await page.waitForSelector('#lab-error[hidden]', { state: 'attached' });
 }
 
+async function verifyCurrentCareerLaboratory() {
+  await page.goto(server.url + 'lab.html');
+  await page.waitForSelector('[data-metric-team="user"] [data-measure="fitness"]');
+  assert.match(await page.locator('#lab-profile').innerText(), /Güncel V2/);
+  assert.equal(await page.locator('#lab-duration').inputValue(), '7');
+  assert.equal(await page.locator('[data-player]').count(), 22);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await clickStablePlayLabel();
+  await page.waitForFunction(() => document.querySelector('#lab-status').textContent === 'DURAKLATILDI');
+  const tick = await page.locator('#lab-clock').getAttribute('data-tick');
+  await page.locator('#lab-press').selectOption('Yüksek');
+  await page.locator('#lab-approach').selectOption('Kanatlar');
+  await page.locator('#lab-tactic-team').selectOption('opponent');
+  assert.equal(await page.locator('#lab-press').inputValue(), 'Normal');
+  assert.equal(await page.locator('#lab-approach').inputValue(), 'Dengeli');
+  await page.locator('#lab-tactic-team').selectOption('user');
+  assert.equal(await page.locator('#lab-press').inputValue(), 'Yüksek');
+  assert.equal(await page.locator('#lab-approach').inputValue(), 'Kanatlar');
+  assert.equal(await page.locator('#lab-clock').getAttribute('data-tick'), tick);
+  await completeCurrentCareerLaboratory();
+}
+
+async function completeCurrentCareerLaboratory() {
+  await page.locator('#lab-duration').selectOption('3');
+  await page.locator('[data-command="finish"]').click();
+  await page.waitForFunction(() => document.querySelector('#lab-status').textContent === 'MAÇ BİTTİ');
+  assert.equal(await page.locator('#lab-clock').getAttribute('data-match-seconds'), '5400');
+  assert.match(await page.locator('#lab-score').innerText(), /Sarı \d+ – \d+ Mavi/);
+  const fitness = await page.locator('[data-measure="fitness"]').allTextContents();
+  assert.ok(fitness.every(value => parseFloat(value) < 100));
+  assert.equal(await page.locator('#lab-error').isVisible(), false);
+}
+
 try {
   await openFromControlledGame();
   await pauseAndPlaceBall();
   await changeLayersAndSettings();
   await validateSeedInput();
+  await verifyCurrentCareerLaboratory();
   assert.deepEqual(problems, []);
   assert.equal(await page.evaluate(() => localStorage.getItem('msv4')), null);
   console.log('ok   laboratory: mobile, controlled worker, online-only assets, 22 players, touch, pause, speed, ownership, layers, tactics, formations, seed validation');
