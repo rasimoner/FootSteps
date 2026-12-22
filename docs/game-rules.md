@@ -189,3 +189,7 @@ Yardımcı antrenör, canlı kariyer maçının her beş dakikalık bölümünde
 ### Gerçek maç istatistikleri
 
 V2 kariyer maçında korner, orta, ofsayt, topsuz koşu, kilit pas ve ilerletici pas hem tam istatistik tablosunda hem duraklatma menüsünde görülür. Kilit pas şut hazırlayan başarılı pas, ilerletici pas ise hücum yönünde en az 21 metre tamamlanmış pas olup aynı anlamda kullanılmaz. Topsuz koşu, topun sahibi olmayan futbolcunun gerçek hücum koşusudur. Şutun gol olmaması kilit pası silmez; asist ekstra kilit pas oluşturmaz.
+
+### Kırmızı kart sonrası acil kaleci
+
+Bir kaleci oyundan atılırsa V2 kariyer maçında aynı takımın kendi kalesine en yakın, ayakta ve sahada olan oyuncusu kaleye geçer. Kimse ayakta değilse en gerideki aktif oyuncu görevi alır. Takım eksik kalır; kaleci değişimi fazladan oyuncu sokmaz. Mevki uyumu ve acil kaleci beceri katsayısı yeni kaleciye uygulanır. Bu rol duran top yerleşimine, maçın iki kontrol biçimine ve kayda yansır.

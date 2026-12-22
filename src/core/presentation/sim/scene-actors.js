@@ -17,14 +17,14 @@ import { settleSlideVictimFall } from './scene-slide-fall.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
 export function createSimulationActors(runtime, describe, dress) {
-  const actors = new Map();
+  const actors = new Map(), alternateActors = new Map();
   let previousTime = null;
   return {
     apply(frame) {
       const seconds = previousTime == null ? 0 : Math.max(0, frame.physicsTime - previousTime);
       previousTime = frame.physicsTime;
       runtime.S.t = frame.physicsTime;
-      synchronizeSceneRoster(runtime, actors, { frame, describe, dress });
+      synchronizeSceneRoster(runtime, { actors, alternateActors }, { frame, describe, dress });
       runtime.ball.p.copy(frame.ball.position);
       runtime.ball.v.copy(frame.ball.velocity);
       runtime.ball.owner = actors.get(frame.ball.ownerId) ?? null;
@@ -40,18 +40,25 @@ export function paintSimulationBicycleStatus(surface, runtime) {
   surface.dataset.simBicycleBootHeight = actor ? actor.bones.RightToeBase.matrixWorld.elements[13].toFixed(3) : '';
 }
 
-function synchronizeSceneRoster(runtime, actors, { frame, describe, dress }) {
+function synchronizeSceneRoster(runtime, { actors, alternateActors }, { frame, describe, dress }) {
   for (const actor of actors.values()) { actor.offPitch = true; actor.model.visible = false; }
   for (const sample of frame.players) {
-    if (!actors.has(sample.id)) {
-      const player = runtime.addPlayer(describe(sample));
-      dress?.(player);
-      actors.set(sample.id, player);
+    const current = actors.get(sample.id), keeper = sample.slot === 'GK';
+    if (!current || !!current.keeper !== keeper) {
+      const replacement = alternateActors.get(sample.id) ?? addDressedActor(runtime, describe(sample), dress);
+      if (current) alternateActors.set(sample.id, current);
+      actors.set(sample.id, replacement);
     }
     const actor = actors.get(sample.id);
     actor.offPitch = false;
     actor.model.visible = true;
   }
+}
+
+function addDressedActor(runtime, description, dress) {
+  const actor = runtime.addPlayer(description);
+  dress?.(actor);
+  return actor;
 }
 
 function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {

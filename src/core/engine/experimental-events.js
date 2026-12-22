@@ -1,6 +1,8 @@
 import { M } from '../state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
+import { projectCareerFormation } from '../match/career-formation.js';
+import { userSquad } from './user-team.js';
 import { careerSimulationEvent } from '../match/career-events.js';
 import { isCareerPenaltyAward, projectCareerEventStatistics } from '../match/career-statistics.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
@@ -82,6 +84,10 @@ function recordExperimentalCard(event) {
   player.leftSeconds = event.time;
   if (player.teamId === 'user') { M.active = M.active.filter(id => id !== player.id); M.sentOff.push(player.id); }
   else M.oppIds = M.oppIds.filter(id => id !== player.id);
+  if (event.replacementKeeperId != null && player.teamId === 'user') {
+    M.matchPositions[event.replacementKeeperId] = [...(M.matchPositions[player.id] ?? CAREER_SIM_DATA.slotPositions.GK)];
+    projectCareerFormation(M, userSquad());
+  }
 }
 
 function recordExperimentalHalf() {
