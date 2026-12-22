@@ -72,6 +72,7 @@ export function careerSimulationCommentary(event, names) {
     pass: passCommentary(event, name, receiver), interception: `${names[event.toId] ?? 'Rakip'} pası kesti.`, tackle: tackleCommentary(event, name),
     cross: variant(event, [`${name} ceza sahasına ortaladı.`, `${name} kanattan orta yaptı.`, `${name} topu içeri gönderdi.`]),
     block: `${name} şutu engelledi.`, offBallRun: variant(event, [`${name} boş alana koştu.`, `${name} topsuz koşuyla ileri çıktı.`]),
+    press: `${name} ${receiver} üzerine baskıya çıktı.`, hold: `${name} baskı altında topu korudu ve destek bekledi.`,
     aerialContact: aerialCommentary(event, name),
     keeperPunch: `${name} ortayı yumruklayarak uzaklaştırdı.`,
     keeperDistribution: keeperDistributionCommentary(event, name), instruction: `${name}: bireysel talimat kaydedildi.`, tactics: 'Takımın taktiği güncellendi.',

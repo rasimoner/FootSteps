@@ -37,6 +37,8 @@ export function matchDetailsUI() {
 function additionalMatchDetailLabel(event) {
   if (!event.simulationDetails) return null;
   if (event.type === 'advantage') return 'Avantaj';
+  if (event.type === 'press') return 'Baskı';
+  if (event.type === 'hold') return 'Top saklama';
   if (event.type === 'restartPosition' && event.kind === 'penalty') return 'Penaltı kararı';
   if (event.type === 'skill' && !['cut', 'bodyFeint', 'turn'].includes(event.kind)) return careerSkillLabel(event.kind);
   return null;

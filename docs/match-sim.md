@@ -601,6 +601,8 @@ Doğal saatli V2 kariyerinde korner hakkı gerçek `restartPosition/corner` kara
 
 Kilit pas gerçek başarılı pasın alıcısının yarattığı şuta verilen son pas bağlantısıdır; gol olması gerekmez, asist aynı kilit pası tekrar saydırmaz. İlerletici pas ayrı istatistiktir: gerçek tamamlanmış alıcı konumu hücum yönünde en az 21 m ilerlemiş olmalıdır. Bekleyen/başarısız pas sayılmaz. Maç istatistikleri, duraklatma menüsü ve maç özeti aynı görünür motor olaylarını kullanır. Yeni anlatım pas, orta, ofsayt, kurtarış, müdahale ve koşuyu gerçek eyleme göre çeşitlendirir; ifade seçimi RNG tüketmez. Tarihî referans motor kayıtlarının eski anlatım ve sonuçları korunur.
 
+Baskı anlatımı, rakip topu kontrol ederken ona doğru gerçekten ilerleyen pres oyuncusundan (veya Oyuncu modunda basılı baskı komutundan) gelir. Top saklama, motorun baskı altında gerçekten seçtiği koruma hareketidir; boş top, yalnızca yakın durma ve kullanılmayan komutlar anlatılmaz. Aynı takım ve olay türü için tekrarlı anlatım sınırlandırılır. İki olay da yalnız anlatım içindir; topa temas ya da kamera tetikleyicisi olamaz.
+
 ### Faul ve kartların kariyer kaydı
 
 V2 hakem olayında takım, avantajı veya duran topu alan taraftır. Kariyer olay günlüğü faulü ve kartı müdahaleyi yapan oyuncunun takımına yazar; top tarafı hakemin belirlediği takım olarak kalır. Kullanıcının oyuncusuna ilk ve ikinci sarı birer kez, doğrudan kırmızı ise sarı eklenmeden yazılır. Hakem kararı, avantaj, duran top, motor istatistikleri ve kayıt şeması değişmez.
