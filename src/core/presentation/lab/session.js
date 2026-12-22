@@ -72,7 +72,13 @@ function labSessionSnapshot(context, session) {
   if (context.pendingBall) simulation.ball = structuredClone(context.pendingBall);
   const recentEvents = recentLabEvents(context.simulation, context.options.mode);
   recordLabShotMapEvents(context.shotMap, context.simulation.events);
-  return { ...session, mode: context.options.mode ?? 'reference', simulation, recentEvents, shotMap: context.shotMap.shots, metrics: readSimulationStatistics(context.simulation) };
+  return { ...session, mode: context.options.mode ?? 'reference', simulation, ...labRenderContext(context), recentEvents, shotMap: context.shotMap.shots, metrics: readSimulationStatistics(context.simulation) };
+}
+
+function labRenderContext(context) {
+  if (context.options.mode !== 'career') return {};
+  const { liveBall, workload } = context.simulation;
+  return { renderRules: { liveBall, workload: { enabled: workload.enabled } } };
 }
 
 function queueLabIntervention(context, session, change) {

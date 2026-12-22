@@ -90,8 +90,13 @@ function planAttackingRoles(context) {
     const target = simSupportTarget(simulation.ball.position, team.direction, side);
     if (flow && index === 0) target.x = simulation.ball.position.x + team.direction * (flow.supportForwardDistance + quickOutletDepth(team));
     if (index === MATCH_SIM_DATA.roles.supportCount - 1) target.x += team.direction * patientOutletDepth(team);
+    addMentalitySupportDepth(target, context);
     assignSimRole(context, nearestPlayer(context.available, target), { role: 'support', target });
   }
+}
+
+function addMentalitySupportDepth(target, { team, shape }) {
+  target.x += team.direction * (shape.mentalityAdvance ?? 0);
 }
 
 function planDefensiveRoles(context) {

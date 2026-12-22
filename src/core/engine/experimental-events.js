@@ -3,6 +3,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import CAREER_SIM_DATA from '../../data/match-sim-career.json';
 import { projectCareerFormation } from '../match/career-formation.js';
 import { userSquad } from './user-team.js';
+import { trackCareerCarryNarration, completedCareerCarryNarration, shouldNarrateCareerPossession } from '../match/career-possession-narration.js';
 import { careerSimulationEvent } from '../match/career-events.js';
 import { isCareerPenaltyAward, projectCareerEventStatistics } from '../match/career-statistics.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
@@ -16,21 +17,40 @@ const additionalNarration = new Set(['cross', 'offside', 'keeperPunch', 'keeperD
 
 export function consumeExperimentalEvents(untilTime = M.simulation.time) {
   while (experimentalEventDue(untilTime)) {
-    const event = M.simulation.events[M.simulationCursor++];
+    const index = M.simulationCursor++;
+    const event = M.simulation.events[index];
+    flushCareerCarryNarration(event.time);
+    trackCareerCarryNarration(M, event, index);
     if (event.type === 'yellow' && event.secondYellow) continue;
     M.matchElapsedSeconds = event.matchTime ?? event.time;
     M.min = Math.floor(M.matchElapsedSeconds / CAREER_SIM_DATA.secondsPerMinute);
     applyExperimentalEventState(event);
     if (!shouldNarrateExperimentalEvent(event)) continue;
-    const converted = careerSimulationEvent(event, { names: M.simulationNames, teams: M.simulationTeams, userSide: userSide(), enriched: usesCareerGameplayRules(M.simulation) });
-    const recorded = matchEvent(converted.type, converted.text, converted.data);
+    const recorded = recordCareerNarration(event);
     if (tracksDeliverySettlement(event)) {
       M.simulationPendingPasses ??= [];
       M.simulationPendingPasses.push({ sourceIndex: M.simulationCursor - 1, eventId: recorded.eventId });
     }
   }
+  flushCareerCarryNarration(untilTime);
   settleExperimentalPassEvents(untilTime);
   projectCareerEventStatistics(M, untilTime);
+}
+
+function recordCareerNarration(event) {
+  const converted = careerSimulationEvent(event, { names: M.simulationNames, teams: M.simulationTeams, userSide: userSide(), enriched: usesCareerGameplayRules(M.simulation) });
+  return matchEvent(converted.type, converted.text, converted.data);
+}
+
+function flushCareerCarryNarration(untilTime) {
+  for (const event of completedCareerCarryNarration(M, untilTime)) {
+    const previous = { elapsed: M.matchElapsedSeconds, minute: M.min };
+    M.matchElapsedSeconds = event.matchTime;
+    M.min = Math.floor(event.matchTime / CAREER_SIM_DATA.secondsPerMinute);
+    recordCareerNarration(event);
+    M.matchElapsedSeconds = previous.elapsed;
+    M.min = previous.minute;
+  }
 }
 
 function tracksDeliverySettlement(event) {
@@ -38,7 +58,7 @@ function tracksDeliverySettlement(event) {
 }
 
 function shouldNarrateExperimentalEvent(event) {
-  if (usesCareerGameplayRules(M.simulation) && (additionalNarration.has(event.type) || isCareerPenaltyAward(event))) return true;
+  if (usesCareerGameplayRules(M.simulation) && (additionalNarration.has(event.type) || isCareerPenaltyAward(event) || shouldNarrateCareerPossession(M, event))) return true;
   return narrated.has(event.type) && (event.type !== 'beat' || M.simulation.clock.pauseHalfPreparation);
 }
 

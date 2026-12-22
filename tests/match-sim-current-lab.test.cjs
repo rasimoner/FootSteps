@@ -14,6 +14,7 @@ test('current laboratory uses the exact career entry point and seed, not the ref
     api.stepSimulation(direct);
   }
   assert.deepEqual(plain(runner.snapshot().simulation), plain(api.readSimulation(direct, { includeEvents: false })));
+  assert.deepEqual(plain(runner.snapshot().renderRules), { liveBall: direct.liveBall, workload: { enabled: true } });
   assert.ok(runner.snapshot().simulation.teams[0].players.some(player => player.attributes.fitness < 100));
 });
 

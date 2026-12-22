@@ -14,7 +14,7 @@ const careerRoleLabels = { pressLane: 'PÇ' };
 const phaseLabels = { possession: 'Topa sahip', defending: 'Savunma', winning: 'Kazanma geçişi', counterpress: 'Karşı pres' };
 
 export function renderLaboratoryField(view, snapshot, layers) {
-  const simulation = snapshot.simulation;
+  const simulation = { ...snapshot.simulation, ...snapshot.renderRules };
   const teams = simulation.teams.map((team, index) => laboratoryTeamMarkup({ simulation, team, layers, color: MATCH_SIM_DATA.lab.teams[index].color })).join('');
   const ball = toLabFieldPoint(simulation.ball.position);
   const passes = layers.passes ? labPassOptionsMarkup(simulation) : '';
