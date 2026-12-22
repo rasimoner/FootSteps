@@ -17,6 +17,7 @@
    A console error, an uncaught exception or a failed request fails it.
    node tests/smoke/smoke.mjs [folder=dist]; SMOKE_CHROMIUM=<path> uses that Chromium instead of Playwright's. */
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,6 +59,10 @@ async function loadSave(page, url, save) {
   await page.waitForSelector('#app *');
 }
 const TABS = ['league', 'squad', 'plan', 'transfer', 'academy', 'home'];
+const currentMatch = execFileSync(process.execPath, [
+  '--experimental-vm-modules', '--disable-warning=ExperimentalWarning', join(ROOT, 'tests/support/current-mid-match.cjs'),
+], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+
 
 const folder = process.argv[2] || 'dist';
 const server = await pagesServer(folder, { port: 0 });
@@ -142,21 +147,23 @@ await step('the season end: the summary, then the next step', async () => {
 });
 
 /* The match saved at 30:00 opens, the 3D view loads (its "3D saha hazırlanıyor…" cover goes) and the match plays
-   on: the clock moves. (In software WebGL the view plays a minute's events slowly; the clock waits for it.) */
+   on: the V2 live clock and simulation tick move. */
 async function threeD(page) {
-  await page.waitForSelector('canvas.career3d-scene', { timeout: 30000 });
-  await page.waitForSelector('.nv-loading', { state: 'hidden', timeout: 60000 });
+  await page.waitForSelector('#sim-3d-host canvas.career3d-scene', { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden, undefined, { timeout: 60000 });
   const clock = () => page.evaluate(() => (/(\d+):(\d\d)/.exec(document.querySelector('#app').textContent) || [])[0]);
   const before = await clock();
+  const tick = Number(await page.locator('[data-sim-scene]').getAttribute('data-sim-tick'));
   check(before === '30:00', `the match opens where it was saved (${before})`);
   if (await page.$('[data-action="resumeLive"]')) await page.click('[data-action="resumeLive"]');
   await page.waitForFunction(b => (/(\d+):(\d\d)/.exec(document.querySelector('#app').textContent) || [])[0] !== b, before, { timeout: 60000 });
+  await page.waitForFunction(start => Number(document.querySelector('[data-sim-scene]')?.dataset.simTick) > start, tick);
 }
 
 await step('the 3D match: a save from the middle of a match opens it in 3D and it plays on', async () => {
   const requested = [];
   page.on('request', r => requested.push(r.url()));
-  await loadSave(page, server.url, fixture('generated/mid-match'));
+  await loadSave(page, server.url, currentMatch);
   await threeD(page);
   check(requested.some(u => /\/app\/three-[\w-]+\.js$/.test(u)), 'three.js was loaded on demand');
   clean(page);
@@ -215,7 +222,7 @@ await step('a new release: the open page says so, and its button reloads into it
 await step('offline: the game and the 3D match open with no network', async () => {
   await context.setOffline(true);
   page.offlineExpected = true;
-  await loadSave(page, server.url, fixture('generated/mid-match'));
+  await loadSave(page, server.url, currentMatch);
   await threeD(page);
   page.offlineExpected = false;
   clean(page);

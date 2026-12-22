@@ -215,3 +215,15 @@ düzeyinde eşittir (SHA-256
 `c71558c5909453cdef54c25fd9fe96590243a459fb1d8ddd41feddcb4fcd7ed2`).
 Maç motoru veya denge değişmedi; GitHub performans kapısı geçmeden
 birleştirme/yayın yapılmaz.
+
+### Üretim adayı CI düzeltmesi
+
+İlk #84 koşusunda lint, yeni tarayıcı testinin fonksiyon uzunluğu
+sınırını yakaladı. Eski genel çevrimiçi ve çevrimdışı 3D duman
+senaryosu da V1 aktif maç örneğini oynatmayı bekliyordu. Aynı 30:00
+kontrolü artık gerçek V2 kariyerinden üretilen kayıtla, ayrıca gerçek
+simülasyon adımının ilerlediği doğrulanarak çalışıyor. Eski kayıt
+örneği ve tarihî testler değişmedi; açık V1 kaydının korunması ve
+dışa aktarılması ayrı mobil giriş testinde sınanıyor.
+Yerel Vite, lint, Chromium genel duman 13/13 ve giriş 4/4 başarılı.
+Üretim kodu, motor, kayıt biçimi ve test eşikleri değiştirilmedi.

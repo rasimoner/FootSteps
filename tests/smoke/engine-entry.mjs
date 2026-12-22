@@ -28,6 +28,18 @@ function observeMatchPage(page) {
   return {errors,loads,clocks};
 }
 
+async function verifyHistoricalSave(page, saved) {
+  await page.getByRole('heading', { name: 'Eski maç kaydı' }).waitFor();
+  await page.getByRole('button', {name:'Kariyer Yedeği İndir'}).waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('msv4')), saved, 'the historical match is not overwritten');
+  assert.equal(await page.locator('.livepitch, #sim-3d-host, #career-3d-host').count(), 0);
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', {name:'Kariyer Yedeği İndir'}).click();
+  const download = await downloading;
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.deepEqual(exported.activeMatchV71, JSON.parse(saved).activeMatchV71);
+}
+
 async function verifyMatch(legacy,view = '3d') {
   const saved = savedMatch(legacy,view);
   const context = await browser.newContext({
@@ -41,15 +53,7 @@ async function verifyMatch(legacy,view = '3d') {
     await page.goto(server.url);
     await page.locator('.brand-opening').waitFor({ state: 'hidden' });
     if (legacy) {
-      await page.getByRole('heading', { name: 'Eski maç kaydı' }).waitFor();
-      await page.getByRole('button', {name:'Kariyer Yedeği İndir'}).waitFor();
-      assert.equal(await page.evaluate(()=>localStorage.getItem('msv4')), saved, 'the historical match is not overwritten');
-      assert.equal(await page.locator('.livepitch, #sim-3d-host, #career-3d-host').count(), 0);
-      const downloading = page.waitForEvent('download');
-      await page.getByRole('button', {name:'Kariyer Yedeği İndir'}).click();
-      const download = await downloading;
-      const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
-      assert.deepEqual(exported.activeMatchV71, JSON.parse(saved).activeMatchV71);
+      await verifyHistoricalSave(page, saved);
     } else {
       const host = view === '2d' ? '.livepitch' : '#sim-3d-host .career3d-scene';
       await page.locator(host).waitFor({ state: 'visible' });
