@@ -1,3 +1,4 @@
+import { careerTempoProfile } from './career-tempo.js';
 import { careerAgeFatigueFactor } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { playerMovementLimits } from './player-movement.js';
@@ -7,12 +8,16 @@ import { simulationExposureRate, usesNaturalMatchClock } from './simulation-cloc
 
 export function consumeSimulationFitness(simulation) {
   if (!simulation.workload.enabled) return;
-  for (const team of simulation.teams) for (const player of team.players) consumePlayerFitness(player, simulationExposureRate(simulation));
+  const exposureRate = simulationExposureRate(simulation);
+  for (const team of simulation.teams) {
+    const tempo = careerTempoProfile(simulation, team);
+    for (const player of team.players) consumePlayerFitness(player, exposureRate, tempo.movement);
+  }
   consumeSimulationContacts(simulation);
   checkSimulationFatigueInjuries(simulation);
 }
 
-function consumePlayerFitness(player, exposureRate) {
+function consumePlayerFitness(player, exposureRate, tempoMovement) {
   if (player.sentOff) return;
   const settings = MATCH_SIM_DATA.workload, seconds = MATCH_SIM_DATA.clock.stepSeconds;
   const distance = Math.hypot(player.velocity.x, player.velocity.y) * seconds;
@@ -21,7 +26,9 @@ function consumePlayerFitness(player, exposureRate) {
   player.workload.distanceMetres += distance;
   player.workload.sprintMetres += sprint;
   const stamina = player.attributes.stamina ?? MATCH_SIM_DATA.ball.defaultAttribute;
-  const drain = seconds * (player.slot === 'GK' ? settings.keeperPerSecond : settings.perSecond) + distance * settings.perMetre + sprint * settings.sprintPerMetre;
+  const keeper = player.slot === 'GK';
+  const movement = keeper ? 1 : tempoMovement;
+  const drain = seconds * (keeper ? settings.keeperPerSecond : settings.perSecond) + distance * settings.perMetre * movement + sprint * settings.sprintPerMetre * movement;
   drainPlayerFitness(player, drain * careerAgeFatigueFactor(player.attributes) * exposureRate * (settings.staminaBase + (1 - stamina / MATCH_SIM_DATA.attributes.maximum) * settings.staminaRange));
 }
 

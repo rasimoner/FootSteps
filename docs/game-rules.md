@@ -80,6 +80,8 @@ Sahadaki her oyuncu için `(pas + çalım + bitiricilik + hız) / 4 × (0,55 + k
 
 Mentalite, pres, tempo, savunma hattı, hücum yönü, pas stili ve genişlik; her biri kontrol, hücum, savunma, yorgunluk, atak sıklığı, pas başarısı ve pas mesafesine küçük çarpanlar ekler. Oyuncu talimatları (arkaya koş, topu sakla, içe kat et…) aksiyon ağırlıklarını ve gücü değiştirir.
 
+V2 kariyerinde tempo, gerçek hareket yorgunluğunu ve otonom pasın aciliyetini/baskı altındaki hata riskini değiştirir. Yüksek tempo daha yorucudur; düşük tempo enerji tasarrufu sağlar. Kaleci, hareketsiz oyuncu ve manuel pas komutunun doğrudan icrası ayrı korunur. Ayrıntı: [motor sözleşmesi](match-sim.md).
+
 ### Olay günlüğü
 - Motorun tek çıktısı `M.events`: her olay `{type, minute, second, text, …}` ve gerekirse oyuncu, taraf, konum (`fromPos`, `toPos`), xG. Türler: başlama vuruşu, pas, orta, top kapma, pres, müdahale, çalım, top sürme, koşu, şut, kurtarış, blok, direk, aut, gol, taç, kale vuruşu, korner, serbest vuruş, penaltı, faul, kart, ofsayt, sakatlık, değişiklik, devre, bitiş… (`PITCH_ACTIONS`).
 - Sunum (2D, 3D, yorum) sadece bu günlüğü okur ve simülasyonu ilerletmez. Yeni motorun 3D'si de aynı günlüğü oynatmalı.

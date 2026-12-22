@@ -72,3 +72,52 @@ referanslar aceleyle silinmemelidir.
 - Bu adımın ardından yukarıdaki 1–2 maddelerdeki ortak çağrılar ayrılmıştır;
   tarihî motorun kendisi, eski kayıtların tamamlanma yolu ve V1-only testler
   sonraki kaldırma kararına kadar korunur. Tempo farkı bu işte değiştirilmedi.
+
+
+## Tempo davranışının son karşılaştırması
+
+24 fikstür/tohum birleşimi (fikstür `i % 17`, tohum `73 + 19*i`,
+`i=0..23`), her biri üç tempo ile gerçek 7 dakikalık kariyer maçı:
+her aday ve değişmemiş taban için 72 maç, toplam 288. Maçlar tamamlandı;
+ilk 12 senaryo ve ikinci 12 senaryo ayrı değerlendirildi. Gol iki takımın
+toplamı; şut ve pas yönetilen takımın sayısıdır. Kondisyon kaybı,
+başlangıç kadrosunda olup maç sonunda hâlâ sahadaki kaleci dışı
+oyuncuların başlangıç ve bitiş kondisyon farkıdır (puan).
+
+| Model | Gol/maç | Şut/maç | Pas/maç | İsabetli pas/maç |
+| --- | ---: | ---: | ---: | ---: |
+| Önceki V2 | 1,43 | 4,49 | 34,46 | 27,82 |
+| A: daha güçlü hareket/bekleme etkisi | 1,79 | 4,93 | 32,39 | 25,85 |
+| B: ölçülü hareket/bekleme etkisi | 1,81 | 5,43 | 33,44 | 26,92 |
+| C: mevcut karar süresi + ölçülü maliyet | 1,64 | 5,11 | 33,56 | 26,83 |
+
+
+| Tempo | Önceki kondisyon kaybı | C kondisyon kaybı | Önceki gol | C gol |
+| --- | ---: | ---: | ---: | ---: |
+| Düşük | 16,41 | 15,75 | 1,08 | 1,42 |
+| Normal | 16,66 | 16,72 | 2,04 | 2,04 |
+| Yüksek | 16,69 | 19,04 | 1,17 | 1,46 |
+
+
+C adayı seçildi: karar aciliyeti zaten V2'de bulunuyordu, ek bekleme
+çarpanının kaldırılması temas zamanını ve tepki sınırlarını korudu.
+Saha oyuncusunun yalnız hareket ve sprint maliyeti Düşük/Normal/Yüksek için
+0,93/1/1,16; baskıdaki otonom pas hata bileşeni 0,95/1/1,08. Manuel pas
+icrası, kaleci, hareketsiz oyuncu, mücadele sabiti ve eski referans modeli
+doğrudan değişmez. Normal tempo gol ortalaması değişmedi; tüm tempo
+seviyelerinin birleşik gol ve şut ortalaması daha yüksek. Bu fark veriyle
+kaydedilmiştir; maç dengesi birebir aynı kabul edilmez. Daha büyük
+yayın doğrulaması ve kullanıcı değerlendirmesi yapılmadan main'e
+birleştirme/yayın önerilmez. V1 yerinde durur.
+
+Doğrulama (Node 22.24.0): 9/9 tempo odaklı test, 1.323 işlevsel test,
+1 mevcut örnek telefon kaydı eksikliği nedeniyle atlanan test, lint ve
+üretim derlemesi başarılı. İlk genel performans koşusunda bir native
+şut/kaleci ölçümü 2 saniye sınırını 4,9 ms geçti; ayrı seri tekrarda
+5/5 performans testi başarılı (şut/kaleci 1.907,6/1.498,8/1.201,3 ms).
+Eşik ve altın kayıt değişmedi.
+Mobil Chromium üretim derlemesinde 2D Menajer görünümünde yüksek ve düşük
+tempo seçimleri gerçek kayda yansıdı; yeniden açıldığında tempo ve maç
+adımı korundu. 3D girişinde 22 oyuncu yüklendi ve konsol hatası görülmedi;
+otomatik 3D oyuncu tempo seçim denemesi duraklatma diyaloğunun etkileşimi
+engellemesi nedeniyle tamamlanmadı. Fiziksel iPhone Safari denenmedi.
