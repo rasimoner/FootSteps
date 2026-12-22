@@ -1,4 +1,6 @@
-const EVENT_LABELS = { goal: 'GOOOL!', save: 'Kurtarış', shot: 'Şut', tackle: 'Müdahale', block: 'Blok',
+import { careerSkillLabel } from '../../match/career-skill-labels.js';
+
+const EVENT_LABELS = { goal: 'GOOOL!', save: 'Kurtarış', keeperPunch: 'Kaleci yumrukladı', shot: 'Şut', tackle: 'Müdahale', block: 'Blok',
   beat: 'Rakibini geçti', cross: 'Orta', offside: 'OFSAYT', throwIn: 'Taç', corner: 'Korner', freeKick: 'Serbest vuruş', penalty: 'Penaltı', goalKick: 'Aut' };
 
 export function simulationSceneCaption(frame) {
@@ -14,8 +16,7 @@ function specialShotLabel(event) {
 function sceneEventLabel(event) {
   if (isScorpionSave(event)) return 'Akrep kurtarışı';
   if (isManualShoulder(event)) return event.success ? 'Omuz omuza · Top kazanıldı' : 'Omuz omuza';
-  const skill = { cut: 'Yön değiştirme', bodyFeint: 'Vücut çalımı', turn: 'Dönüş' };
-  if (event?.type === 'skill') return skill[event.kind] ?? '';
+  if (event?.type === 'skill') return careerSkillLabel(event.kind) ?? '';
   return EVENT_LABELS[event?.type] ?? '';
 }
 

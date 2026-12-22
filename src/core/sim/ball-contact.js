@@ -1,4 +1,5 @@
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { keeperCrossContactMotion } from './keeper-cross.js';
 import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { simulationPlayerAvailable } from './duel-state.js';
@@ -46,7 +47,8 @@ function yieldingShotContactMotion(player, motion) {
 }
 
 function simulationAerialContactMotion(simulation, player, motion) {
-  return simulation.ball.flight?.cross && player.slot !== 'GK' ? { ...motion, radius: RESTART_DATA.aerial.horizontalReach } : simulationTrapContactMotion(simulation, player, simulationReceivingTurnMotion(simulation, player, motion));
+  if (simulation.ball.flight?.cross) return player.slot === 'GK' ? keeperCrossContactMotion(simulation, player, motion) : { ...motion, radius: RESTART_DATA.aerial.horizontalReach };
+  return simulationTrapContactMotion(simulation, player, simulationReceivingTurnMotion(simulation, player, motion));
 }
 
 // The dispossessed foot already overlaps the ball. Allow time to react to the deflection.

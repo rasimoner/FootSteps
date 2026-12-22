@@ -6,6 +6,8 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { simulationPassFlight } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { simulationPlayerAvailable } from './duel-state.js';
 
 export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
   const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
@@ -44,7 +46,8 @@ function outletKind(keeper, distance, control) {
 
 function distributeKeeperBall(simulation, keeper, control) {
   const team = simulation.teams.find(candidate => candidate.id === keeper.teamId), settings = MATCH_SIM_DATA.goalkeeper;
-  const receiver = control?.receiver ?? keeperOutlet(team, keeper);
+  const receiver = control?.receiver ?? keeperOutlet(simulation, team, keeper);
+  if (!receiver) return;
   const distance = pointDistance(keeper.position, receiver.position);
   const kind = outletKind(keeper, distance, control);
   const target = { ...receiver.position };
@@ -61,8 +64,22 @@ function distributeKeeperBall(simulation, keeper, control) {
   emitSimulationEvent(simulation, { type: 'keeperDistribution', fromId: keeper.id, toId: receiver.id, fromPos: { ...keeper.position }, toPos: target, kind, success: true });
 }
 
-function keeperOutlet(team, keeper) {
-  const candidates = team.players.filter(player => player.slot !== 'GK' && !player.sentOff);
-  const preferred = MATCH_SIM_DATA.instructions[keeper.instruction]?.distributionDistance ?? MATCH_SIM_DATA.goalkeeper.distributionDistance;
-  return candidates.reduce((best, player) => Math.abs(pointDistance(player.position, keeper.position) - preferred) < Math.abs(pointDistance(best.position, keeper.position) - preferred) ? player : best);
+function keeperOutlet(simulation, team, keeper) {
+  const settings = MATCH_SIM_DATA.goalkeeper;
+  const preferred = MATCH_SIM_DATA.instructions[keeper.instruction]?.distributionDistance ?? settings.distributionDistance;
+  const career = usesCareerGameplayRules(simulation);
+  const rivals = career ? simulation.teams.find(candidate => candidate.id !== team.id).players.filter(simulationPlayerAvailable) : [];
+  const candidates = team.players.filter(player => player.slot !== 'GK' && !player.sentOff && (!career || simulationPlayerAvailable(player)));
+  const options = candidates.map(player => ({ player, distance: pointDistance(keeper.position, player.position) }))
+    .filter(option => !career || option.distance >= MATCH_SIM_DATA.passing.minimumDistance);
+  return options.reduce((best, option) => {
+    const score = Math.abs(option.distance - preferred) + outletMarkingCost(option.player, rivals);
+    return !best || score < best.score ? { player: option.player, score } : best;
+  }, null)?.player;
+}
+
+function outletMarkingCost(player, rivals) {
+  const { freeDistance, distanceCost } = MATCH_SIM_DATA.goalkeeper.outletMarking;
+  const space = rivals.reduce((closest, rival) => Math.min(closest, pointDistance(player.position, rival.position)), freeDistance);
+  return (freeDistance - space) * distanceCost;
 }

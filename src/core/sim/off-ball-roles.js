@@ -9,12 +9,14 @@ import { planCareerOffBallPositioning } from './career-offball-positioning.js';
 import { motivatedReactionTicks } from './coach-response.js';
 import { instructedOffBallTarget } from './individual-tactics.js';
 import { tacticalDepthBonus } from './tactical-approach.js';
+import { planPressureLanes } from './press-support.js';
+import { patientOutletDepth, quickOutletDepth } from './team-orders.js';
 import { movementGait } from './player-movement.js';
 import { fitTeamTarget, simAnchorPosition, simKeeperTarget, simTeamShape, teamOwnsSimBall } from './team-shape.js';
 import { dangerousSimReceiver, simCoverTarget, simMarkTarget, simSupportTarget } from './off-ball-targets.js';
 
 const { assign } = Object;
-const exclusiveRoles = new Set(['press', 'cover', 'mark', 'support', 'depth', 'rebound']);
+const exclusiveRoles = new Set(['press', 'pressLane', 'cover', 'mark', 'support', 'depth', 'rebound']);
 const planningStates = new WeakMap();
 function teamPlanningState(team) {
   if (!planningStates.has(team)) {
@@ -35,13 +37,13 @@ function nearestPlayer(players, point) {
   return nearest;
 }
 
-export function updateOffBallDecisions(simulation, team) {
+export function updateOffBallDecisions(simulation, team, manualId) {
   if (!team.players.some(player => player.nextDecisionTick <= simulation.tick)) return;
-  const plan = createOffBallPlan(simulation, team);
+  const plan = createOffBallPlan(simulation, team, manualId);
   for (const player of team.players) applyPlayerDecision({ simulation, team, plan }, player);
 }
 
-function createOffBallPlan(simulation, team) {
+function createOffBallPlan(simulation, team, manualId) {
   const shape = simTeamShape(simulation, team);
   const plan = teamPlanningState(team).plan;
   for (const player of team.players) plan.set(player.id, {
@@ -49,7 +51,7 @@ function createOffBallPlan(simulation, team) {
     target: player.slot === 'GK' ? simKeeperTarget(simulation, team) : simAnchorPosition(team, player, shape),
     coveringId: null, laneTargetId: null,
   });
-  const context = { simulation, team, shape, plan, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
+  const context = { simulation, team, shape, plan, manualId, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
   const attacking = teamOwnsSimBall(simulation, team);
   if (attacking) planAttackingRoles(context);
   else planDefensiveRoles(context);
@@ -62,7 +64,7 @@ function applyIndividualTargets(context, attacking) {
   const { simulation, team, shape, plan } = context;
   for (const player of teamPlanningState(team).instructed) {
     const instruction = plan.get(player.id);
-    if (!instruction || ['press', 'cover', 'mark'].includes(instruction.role)) continue;
+    if (!instruction || ['press', 'pressLane', 'cover', 'mark'].includes(instruction.role)) continue;
     instruction.target = instructedOffBallTarget({ player, team, shape, ball: simulation.ball.position }, instruction.target, attacking);
   }
 }
@@ -86,7 +88,8 @@ function planAttackingRoles(context) {
   for (let index = 0; index < MATCH_SIM_DATA.roles.supportCount; index++) {
     const side = index % 2 ? 1 : -1;
     const target = simSupportTarget(simulation.ball.position, team.direction, side);
-    if (flow && index === 0) target.x = simulation.ball.position.x + team.direction * flow.supportForwardDistance;
+    if (flow && index === 0) target.x = simulation.ball.position.x + team.direction * (flow.supportForwardDistance + quickOutletDepth(team));
+    if (index === MATCH_SIM_DATA.roles.supportCount - 1) target.x += team.direction * patientOutletDepth(team);
     assignSimRole(context, nearestPlayer(context.available, target), { role: 'support', target });
   }
 }
@@ -103,6 +106,7 @@ function planDefensiveRoles(context) {
     const target = simMarkTarget(receiver, team);
     for (let index = 0; index < MATCH_SIM_DATA.roles.markCount; index++) assignSimRole(context, nearestPlayer(context.available, target), { role: 'mark', target, laneTargetId: receiver.id });
   }
+  if (pressers.length) planPressureLanes(context, pressers[0], assignSimRole);
 }
 
 function simPressTarget(simulation, player) {

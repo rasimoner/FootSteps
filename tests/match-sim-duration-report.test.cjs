@@ -38,3 +38,22 @@ test('all 250 measured matches reconcile real events, career writers and physica
     }
   }
 });
+
+test('duration verification checks the official clock and the allowed final attack independently', () => {
+  const { assertDurationClock } = require('../tools/duration-report/clock-contract.cjs');
+  const timing = ({ extra = 0, natural = true, workload = true, time = 5400 } = {}) => ({
+    tick: 3008 + extra, clock: { totalTicks: 3000, stoppedTicks: 8, model: natural ? 'natural' : 'reference',
+      activityTicks: { playing: 2980 + extra, kickoff: 28, restart: 0 } },
+    matchTime: time, workload: { enabled: workload }, match: { phase: 'ended', enabled: true },
+    events: [{ type: 'end', matchTime: time }],
+  });
+  assert.equal(assertDurationClock(timing()), 0);
+  assert.equal(assertDurationClock(timing({ extra: 1 })), 1);
+  assert.equal(assertDurationClock(timing({ extra: 25 })), 25);
+  assert.throws(() => assertDurationClock(timing({ extra: 26 })), /invalid final attack/);
+  assert.throws(() => assertDurationClock(timing({ extra: -1 })), /invalid final attack/);
+  assert.throws(() => assertDurationClock(timing({ extra: 1, natural: false })), /maximum 0/);
+  assert.throws(() => assertDurationClock(timing({ extra: 1, workload: false })), /maximum 0/);
+  assert.throws(() => assertDurationClock(timing({ extra: 1, time: 5399 })), /official clock/);
+  assert.throws(() => assertDurationClock({ ...timing(), events: [] }));
+});

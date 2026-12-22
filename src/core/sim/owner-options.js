@@ -8,6 +8,7 @@ import { usesNaturalMatchClock } from './simulation-clock.js';
 import { simulationGoalProgress } from './attacking-space.js';
 import { simulationOwnerPressure } from './pass-evaluation.js';
 import { scanSimulationOwnerPasses, retainSimulationOwnerOutlet } from './owner-pass-scan.js';
+import { chooseCareerPassOutlet } from './career-pass-choice.js';
 import { evaluateSimulationDribble } from './dribble-evaluation.js';
 
 export function evaluateSimulationOwnerOptions(simulation, owner) {
@@ -18,7 +19,7 @@ export function evaluateSimulationOwnerOptions(simulation, owner) {
   const scan = scanSimulationOwnerPasses(simulation, owner);
   const options = scan.options, flow = usesNaturalMatchClock(simulation) ? BALANCE.shortMatchFlow : null;
   const waiting = Math.min(weights.passWaitCap, (simulation.tick - simulation.ball.ownerSinceTick) * MATCH_SIM_DATA.clock.stepSeconds);
-  const pass = bestOwnerOutlet(options, { pressure, waiting, tempo, team, flow });
+  const pass = planOwnerOutlet(simulation, { options, owner, pressure, waiting, tempo, team, flow });
   retainSimulationOwnerOutlet(simulation, pass);
   const dribble = evaluateSimulationDribble(simulation, owner);
   dribble.score += weights.styleCarry[team.tactics.passingStyle ?? MATCH_SIM_DATA.passing.defaultStyle] - pressure * weights.dribblePressureCost;
@@ -33,7 +34,13 @@ export function evaluateSimulationOwnerOptions(simulation, owner) {
   return { selected, shot, pass: { score: passScore, option: pass }, dribble, shield, pressure, passOptions: scan.visibleOptions };
 }
 
-function bestOwnerOutlet(options, { pressure, waiting, tempo, team, flow }) {
+function planOwnerOutlet(simulation, { options, owner, ...outlet }) {
+  const best = bestOwnerOutlet(options, outlet);
+  return chooseCareerPassOutlet(simulation, { team: outlet.team, owner, pressure: outlet.pressure, best,
+    findAlternative: accepts => bestOwnerOutlet(options, outlet, accepts) });
+}
+
+function bestOwnerOutlet(options, { pressure, waiting, tempo, team, flow }, accepts) {
   const weights = MATCH_SIM_DATA.ownerDecision;
   let best = null;
   for (const option of options) {
@@ -41,7 +48,9 @@ function bestOwnerOutlet(options, { pressure, waiting, tempo, team, flow }) {
     const progressValue = flow ? simulationGoalProgress(team, option.fromPos, option.target) * flow.passProgressWeight : 0;
     const decisionScore = weights.passBase + option.score * weights.passScoreWeight + pressure * weights.passPressureWeight
       + waiting * weights.passWaitWeight * tempo - Math.abs(option.distance - weights.preferredDistance) * weights.passDistanceCost + progressValue;
-    if (!best || decisionScore > best.decisionScore) best = { ...option, decisionScore };
+    if (best && decisionScore <= best.decisionScore) continue;
+    const ranked = { ...option, decisionScore };
+    if (!accepts || accepts(ranked)) best = ranked;
   }
   return best;
 }

@@ -6,8 +6,22 @@
     "passProgressWeight": 1.2,
     "supportForwardDistance": 10
   },
+  "careerTeamTactics": {
+    "compactLengthScale": 0.88,
+    "quickDepth": 3,
+    "patientOutletDepth": 4,
+    "pressSupport": {
+      "minimumProgress": 12,
+      "counterpressMinimumProgress": -3,
+      "forward": 2.5,
+      "lateral": 6,
+      "Normal": {"count":1,"range":4},
+      "Yüksek": {"count":2,"range":6}
+    }
+  },
   "starScene": {"minStars":4,"shirtWish":[10,7,9,11,8,17,19,21,23,99]},
   "shirtNumbers": {"lowest":1,"highest":99},
+  "finalWhistle": {"possessionSeconds": 1.2, "maximumSeconds": 2.5, "maximumLateral": 10},
   "highlights": {"perPlayer":10,"typeRank":{"starTransfer":4,"keeperSave":3,"skillMove":2,"newMove":1}},
   "training": {"cap":8},
   "season": {"baseYear":2025,"marketSize":110,"minSquad":16},
@@ -18,6 +32,19 @@
     "declineAt": {"outfield":31,"keeper":34}, "plateauDropChance": 0.4,
     "decline": [1,2], "declineStepYears": 2, "maxDecline": 5,
     "potentialLate": {"outfield":28,"keeper":31}
+  },
+  "careerPassChoices": {
+    "exchangeSeconds": 5,
+    "maximumPressure": 0.22,
+    "retreatDistance": 12,
+    "forwardReturnDistance": 3,
+    "forwardOutletDistance": 4,
+    "shorterResetImprovement": 6,
+    "minimumAlternativeProgress": -2,
+    "maximumScoreGap": 4,
+    "minimumReceivingSpace": 4,
+    "safetyMarginCap": 0.45,
+    "maximumSafetyLoss": 0.15
   },
   "retirement": {
     "keeperYearsYounger": 2,

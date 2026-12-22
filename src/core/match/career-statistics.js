@@ -16,16 +16,26 @@ export function careerKeyPassActor(event, events) {
   return null;
 }
 
+export function isCareerPenaltyAward(event) {
+  return event.type === 'restartPosition' && event.kind === 'penalty';
+}
+
+export function careerPenaltyAwards(match) {
+  return projection.get(match)?.penalties ?? [0, 0];
+}
+
 export function projectCareerEventStatistics(match, untilTime) {
   if (!usesCareerGameplayRules(match.simulation)) return;
   const cursor = match.simulationCursor, pending = match.simulationPendingPasses?.length ?? 0;
   const prior = projection.get(match);
   if (prior?.cursor === cursor && prior.pending === pending) return;
-  const totals = { corners: [0, 0], crosses: [0, 0], offsides: [0, 0], offBallRuns: [0, 0], keyPasses: [0, 0], progressivePasses: [0, 0] };
+  const totals = { penalties: [0, 0], corners: [0, 0], crosses: [0, 0], offsides: [0, 0], offBallRuns: [0, 0], keyPasses: [0, 0], progressivePasses: [0, 0] };
   const events = match.simulation.events;
   for (let index = 0; index < cursor; index++) countCareerEvent(totals, events[index], { events, match, untilTime });
-  Object.assign(match.stats, totals);
-  projection.set(match, { cursor, pending });
+  // Penalty counts are derived from the saved motor events, never stored a second time.
+  const { penalties, ...visibleStats } = totals;
+  Object.assign(match.stats, visibleStats);
+  projection.set(match, { cursor, pending, penalties });
 }
 
 function countCareerEvent(totals, event, { events, match, untilTime }) {
@@ -34,6 +44,7 @@ function countCareerEvent(totals, event, { events, match, untilTime }) {
   const key = { cross: 'crosses', offside: 'offsides', offBallRun: 'offBallRuns' }[event.type];
   if (key) totals[key][side]++;
   if (event.type === 'restartPosition' && event.kind === 'corner') totals.corners[side]++;
+  if (isCareerPenaltyAward(event)) totals.penalties[side]++;
   countCareerPassMetrics(totals, event, { events, side, untilTime });
 }
 

@@ -311,6 +311,8 @@ Elde top `heldBy` ile görünür; mevcut kontrol sahibinin erişiminde taşını
 
 Saat 2.700 sn'de `half`, iki takımın yönünün tersine çevrilmesi ve ikinci yarı santrasını üretir. 5.400 sn'de `end` olur, adım/konum/olay/skor ilerlemesi durur. Uzatma yok; bu aşamada gol/devre/yeniden başlama beklemeleri 90 dakikalık sabit saatin içindedir. Sentetik sahneler için `match:false` saat akışını kapatır; golün skor kaydı yine gerçektir.
 
+Güncel kariyer motoru için [ortaya yumruk ve kaleci dağıtımı](v2-keeper-cross-distribution.md).
+
 **GEÇİCİ — 7. işe kadar:** kale çizgisi çıkışında son dokunan hücum takımıysa top ceza alanı/altıpas içindeki basit yeniden başlama noktasına alınır; kaleci oraya gerçekten gelir, elle alır ve dağıtır. Son dokunan savunmaysa hücum takımı en yakın köşeden en çok 8 m hedefli yerden kısa pasla başlar. Topun ayak çıkış hatası ve rakibin gerçek teması bu kısa pası da etkiler. Bunlar gerçek kale vuruşu/korner yerleşimi ve orta değildir. Taç çizgisinin önceki rakipten kısa yeniden başlama kuralı sürer.
 
 DOGSO'nun önceki kontrol/yön/mesafe/kalan saha savunmacısı koşulları korunur; artık kalecinin perspektifte iki köşeyi fiziksel olarak kapatabildiği durumlar net gol şansı adayı sayılmaz. Bu, özelliklerden tepki/erişim hesabıdır; kurtarış olasılığı zarı değildir. Ceza sahasında topa oynama indirimi ve avantajda kartın sonraki duruşa bırakılması gerçek duran top işine kalır.
@@ -598,3 +600,7 @@ V2 kariyer yansıtması, mevcut görünür kareyi ve yalnız tüketilmiş motor 
 Doğal saatli V2 kariyerinde korner hakkı gerçek `restartPosition/corner` kararından (vuruşla ikinci kez sayılmaz), orta ve ofsayt kendi motor olaylarından türetilir. Topsuz koşu, takımın topu kontrol ettiği ya da arkadaşının pası uçuşta olduğu sırada uygun hücum rolündeki oyuncunun gerçek ileri hareketinde en az 5 m net ilerlemedir. Kesintisiz koşu bir kez sayılır; top sürüşü, duran top ve geri koşu sayılmaz. Yeni `offBallRun` gözlem olayı fizik veya karar üretmez ve 3D temas geçmişi bütçesinden yer kaplamaz.
 
 Kilit pas gerçek başarılı pasın alıcısının yarattığı şuta verilen son pas bağlantısıdır; gol olması gerekmez, asist aynı kilit pası tekrar saydırmaz. İlerletici pas ayrı istatistiktir: gerçek tamamlanmış alıcı konumu hücum yönünde en az 21 m ilerlemiş olmalıdır. Bekleyen/başarısız pas sayılmaz. Maç istatistikleri, duraklatma menüsü ve maç özeti aynı görünür motor olaylarını kullanır. Yeni anlatım pas, orta, ofsayt, kurtarış, müdahale ve koşuyu gerçek eyleme göre çeşitlendirir; ifade seçimi RNG tüketmez. Tarihî referans motor kayıtlarının eski anlatım ve sonuçları korunur.
+
+### Faul ve kartların kariyer kaydı
+
+V2 hakem olayında takım, avantajı veya duran topu alan taraftır. Kariyer olay günlüğü faulü ve kartı müdahaleyi yapan oyuncunun takımına yazar; top tarafı hakemin belirlediği takım olarak kalır. Kullanıcının oyuncusuna ilk ve ikinci sarı birer kez, doğrudan kırmızı ise sarı eklenmeden yazılır. Hakem kararı, avantaj, duran top, motor istatistikleri ve kayıt şeması değişmez.

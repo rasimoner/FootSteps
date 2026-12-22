@@ -1,10 +1,11 @@
-# FootSteps V0.31.0
+# FootSteps V0.32.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
 
+- [0.32.0](docs/v0.32.0-release.md): V2 hakem kararları, kaleci oyun kurma, takım ve pas tercihleri, son düdük, maç puanları ve anlatım.
 - [0.31.0](docs/v0.31.0-release.md): V2 kariyer eşitliği, rakip taktik zekâsı, mevki ve oyuncu özellikleri, duran toplar, canlı yardımcı, istatistik ve ilk sürüş teması.
 - [0.30.0](docs/v0.30.0-release.md): V2 taktik/diziliş, özel hareketler ve gerçek maç arşivi.
 

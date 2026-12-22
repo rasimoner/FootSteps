@@ -37,7 +37,7 @@ export function stepSimulation(simulation, replayBall, control) {
   if (prepareLiveSimulationStep(simulation, replayBall, control)) return simulation;
   for (const team of simulation.teams) {
     updateSimPhase(simulation, team);
-    updateOffBallDecisions(simulation, team);
+    updateOffBallDecisions(simulation, team, control?.playerId);
   }
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
