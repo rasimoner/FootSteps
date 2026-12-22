@@ -4,7 +4,9 @@ import { shouldPauseForScheduledPlan } from './scheduled-plans.js';
 import { presentation } from '../presentation/registry.js';
 import { matchPossession, userSide } from './match-support.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
-import { basePitchPosition, eventPoint, paintLivePitch, pitchSpace, pitchState, userDirection } from './pitch-v73.js';
+import { pitchSpace, pitchState, userDirection } from './pitch-v73.js';
+import { basePitchPosition, eventPoint } from '../match/career-pitch-positions.js';
+import { paintLivePitch } from '../presentation/match-pitch-render.js';
 import { playerAttribute } from './pitch-v731.js';
 import { resolveUnfillableSubstitution } from '../match/career-substitution.js';
 import { tick } from './match-minute.js';
@@ -94,7 +96,7 @@ export function pauseLive(reason = 'manual') {
   if (!M || M.finished || M.reason === 'half') return;
   M.pause = true; M.reason = reason; M.lifecycle=reason==='half'?'HALF_TIME':'PAUSED';liveLastFrame = null;
   pauseExperimentalMatch();
-  if(typeof pitchState!=='undefined'&&pitchState)pitchState.lastTime=null;
+  if(!M.experimental && pitchState)pitchState.lastTime=null;
   save(); changed();
 }
 export function resumeLive() {
@@ -104,7 +106,7 @@ export function resumeLive() {
   M.pause = false; M.reason = ''; M.uiOverlay = null; M.injuryFeedback=null;
   resumeExperimentalMatch();
   M.lifecycle=M.secondHalf?'RUNNING_SECOND_HALF':'RUNNING';
-  liveLastFrame = null;if(typeof pitchState!=='undefined'&&pitchState)pitchState.lastTime=null;save(); changed();
+  liveLastFrame = null;if(!M.experimental && pitchState)pitchState.lastTime=null;save(); changed();
 }
 function substitutionAllowsResume() {
   if (M.requiredSubstitution) resolveUnfillableSubstitution();
@@ -169,7 +171,7 @@ export function finalizeMatch(){
   else {
    if(liveFrame!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(liveFrame);
    liveFrame=null;liveLastFrame=null;
-   if(typeof pitchState!=='undefined'&&pitchState){pitchState.active=null;pitchState.queue.length=0;pitchState.progress=0;pitchState.goalUntil=0;}
+   if(!M.experimental && pitchState){pitchState.active=null;pitchState.queue.length=0;pitchState.progress=0;pitchState.goalUntil=0;}
   }
   M.finished=true;M.lifecycle='FINISHED';
   M.events.push({type:'end',minute:90,second:5400,gameSecond:5400,text:"🏁 90' Son düdük.",homeGoals:M.hg,awayGoals:M.ag});
@@ -178,12 +180,12 @@ export function finalizeMatch(){
 function legacyPresentationEnabled() { return !M.experimental && presentation.live3d?.enabled; }
 export function matchSyncDebug(){
   if(!M)return null;
-  const last=M.events?.at(-1),next=typeof pitchState!=='undefined'?pitchState?.queue?.[0]:null;
+  const last=M.events?.at(-1),next=M.experimental?null:pitchState?.queue?.[0];
   const goals=M.events?.filter(e=>e.type==='goal')||[];
   const scoreFromGoals=[goals.filter(e=>e.side===0).length,goals.filter(e=>e.side===1).length];
   return {matchState:M.lifecycle,matchElapsedSeconds:matchSecond(),displayClock:matchClock(),
     lastProcessedEvent:last?.gameSecond??null,nextEvent:next?.gameSecond??null,score:[M.hg,M.ag],
-    scoreFromGoals,animationEventId:pitchState?.active?.eventId??null,playbackSpeed:M.speed,
+    scoreFromGoals,animationEventId:M.experimental?null:pitchState?.active?.eventId??null,playbackSpeed:M.speed,
     invariant:matchClock()===clockFromSeconds(matchSecond())&&(!last||last.gameSecond<=matchSecond())&&
       M.hg===scoreFromGoals[0]&&M.ag===scoreFromGoals[1]};
 }

@@ -114,7 +114,7 @@ Sorumluluğa göre modüller (yardımcılar torbası yok); saf oyun mantığı; 
 
 ## Kalan borçlar
 
-- V1 kaldırılmadan önce ortak maç çizim girişini ve tarihî maç durum yollarını ayır; [son inceleme](v1-retirement-final-audit.md) açık bağımlılıkları ve tempo dengesini listeler.
+- Ortak maç çizim girişi ve kayıt durumunun ayrımı tamamlandı; V1 kaldırılmadan önce tarihî maç uyumluluğu ve tempo dengesi [son inceleme](v1-retirement-final-audit.md) üzerinden değerlendirilir.
 
 Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Kısa maçların %80–92'si golsüz; gerçek atak üretimi ve kısa format dengesi tamamlanmadı (`docs/match-sim-duration-report.md`).

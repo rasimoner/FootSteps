@@ -54,3 +54,21 @@ referanslar aceleyle silinmemelidir.
    olarak düzenlemek gerekir. Bu refaktör tempo fiziğini değiştirmez.
 4. Uzak kamera görsel boşluk bildirimi ve yüksek penaltı sıklığı V1 kaldırma
    refaktörüyle birleştirilmemeli; ayrı görsel/denge kontrolleri olarak tutulmalı.
+
+## Ortak çizim ve kayıt bağlantılarının ayrımı
+
+- `match-pitch-render.js`, kariyer çiziminin motor seçimini açıkça yapar. V2
+  `paintExperimentalPitch` girişini kullanır; tarihî çizici yalnız eski maçta çağrılır.
+- `career-pitch-positions.js`, yüzdelik kariyer koordinatlarını aynı hesapla üretir;
+  bunlar V2 motorunun metre cinsinden fizik konumlarını değiştirmez.
+- `career-match-state.js`, ortak maç başlangıç/default alanlarını, tohumunu ve
+  açık kayıt geri yüklemesini taşır. `SAVE_SCHEMA`, arşiv kodlaması, olaylar ve
+  motor checkpoint'i aynıdır; tarihî kayıt kendi motoruyla devam eder.
+- V2 duraklatma, devam, son düdük ve tanılama tarihî çizicinin saatine veya olay
+  kuyruğuna artık yazmaz/okumaz. `career-render-save-isolation.test.cjs` eski
+  çizim kuyruğunun korunmasını ve V2 açık kaydının her iki görünümde saat, skor,
+  top, konum, kondisyon ve RNG tutarlılığını doğrular. Eski açık V1 kayıt ve
+  sonraki beş rastgele değer de aynıdır.
+- Bu adımın ardından yukarıdaki 1–2 maddelerdeki ortak çağrılar ayrılmıştır;
+  tarihî motorun kendisi, eski kayıtların tamamlanma yolu ve V1-only testler
+  sonraki kaldırma kararına kadar korunur. Tempo farkı bu işte değiştirilmedi.
