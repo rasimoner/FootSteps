@@ -90,7 +90,25 @@ for (const direction of [-1, 1]) test(`rig reaches the ball at keeper punt conta
   const distance = actor.bones.RightToeBase.getWorldPosition(new ball()).distanceTo(center);
   assert.ok(distance < .17, `ball-to-boot gap ${distance}`);
   assert.ok(actor.model.position.distanceTo(world(keeper.position)) < .01);
+  verifySingleFollowThrough(scene, actor, sample());
 });
+
+function verifySingleFollowThrough(scene, actor, frame) {
+  const toe = actor.bones.RightToeBase;
+  const position = () => toe.getWorldPosition(new scene.THREE.Vector3());
+  let previous = position();
+  for (let index = 1; index <= 30; index++) {
+    const seconds = index / 50;
+    scene.actors.apply({ ...frame, physicsTime: frame.physicsTime + seconds });
+    const point = position();
+    assert.ok(point.y <= .82, `kick follow-through too high: ${point.y}`);
+    assert.ok(point.distanceTo(previous) < .09, `boot pose jumps at ${seconds}s`);
+    if (seconds > .19) assert.ok(point.y <= previous.y + .002, 'boot cannot rise again before landing');
+    previous = point;
+  }
+  assert.ok(previous.y < .09, 'boot has landed before the body regains steering');
+}
+
 
 for (const direction of [-1, 1]) for (const manual of [false, true]) {
   test(`keeper faces the actual diagonal flight, direction ${direction}, manual ${manual}`, () => {
