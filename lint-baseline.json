@@ -222,24 +222,7 @@
     "complexity": 1,
     "max-statements": 1
   },
-  "tools/attribute-report.cjs": {
-    "max-params": 3,
-    "max-statements": 1
-  },
   "tools/build-rig.mjs": {
     "max-depth": 4
-  },
-  "tools/engine-audit.cjs": {
-    "complexity": 1,
-    "max-depth": 1,
-    "max-lines-per-function": 1,
-    "max-statements": 1
-  },
-  "tools/tactic-report.cjs": {
-    "complexity": 1,
-    "max-depth": 1,
-    "max-lines-per-function": 1,
-    "max-params": 1,
-    "max-statements": 1
   }
 }

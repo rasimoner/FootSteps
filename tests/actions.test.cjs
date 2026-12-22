@@ -128,3 +128,20 @@ test('an action runs on the clicked element and on every element around it, inne
   assert.deepEqual(g.json('__order'), ['inner']);
   assert.throws(() => g.run('defineActions({ __inner: () => 0 })'), /defined twice/);
 });
+
+test('current V2 2D and 3D match screens register every drawn action', () => {
+  const g = career(), registered = new Set(g.run('Object.keys(ACTIONS)'));
+  g.run('S.event.kind="matchday";startMatch();pauseLive()');
+  for (const view of ['2d','3d']) {
+    g.api.setMatchView(view);
+    for (const tab of ['details','pitch','stats','tactics']) {
+      g.click('switchMatchTab', { key: tab });
+      for (const action of g.actionsOn(g.html())) assert.ok(registered.has(action.action), `${view} / ${tab}: ${action.action}`);
+      assert.doesNotMatch(g.html(), /\son[a-z]+=/);
+    }
+  }
+  g.click('openDecisionSheet');
+  for (const action of g.actionsOn(g.html())) assert.ok(registered.has(action.action));
+  g.click('subUI');
+  for (const action of g.actionsOn(g.html())) assert.ok(registered.has(action.action));
+});

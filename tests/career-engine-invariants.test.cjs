@@ -55,19 +55,32 @@ test('V2 whole-match invariants hold with mixed formations, extreme attributes, 
   const data = loadLab().api.MATCH_SIM_DATA;
   for (let fixture = 0; fixture < 12; fixture++) {
     const input = stressInput(api, fixture);
-    const sim = api.createCareerSimulation(input);
-    const initialDirections = sim.teams.map(team => team.direction);
-    while (sim.match.phase !== 'ended') {
-      if (sim.paused) { assert.equal(sim.referee.stoppage.kind, 'injury'); api.resumeSimulation(sim); }
-      assert.ok(sim.tick < sim.clock.totalTicks * 2, 'match must finish without deadlock');
-      api.stepSimulation(sim);
-      assertLiveState(sim, data.pitch);
-    }
-    assert.equal(sim.matchTime, data.match.fullSeconds);
-    assert.deepEqual(sim.teams.map(team => team.direction), initialDirections.map(direction => -direction));
-    assertMatchEvents(sim, input);
-    const finished = api.readSimulation(sim);
+    exerciseFullMatch(api, data, input);
+  }
+});
+
+function exerciseFullMatch(api, data, input) {
+  const sim = api.createCareerSimulation(input);
+  const initialDirections = sim.teams.map(team => team.direction);
+  while (sim.match.phase !== 'ended') {
+    if (sim.paused) { assert.equal(sim.referee.stoppage.kind, 'injury'); api.resumeSimulation(sim); }
+    assert.ok(sim.tick < sim.clock.totalTicks * 2, 'match must finish without deadlock');
     api.stepSimulation(sim);
-    assert.deepEqual(api.readSimulation(sim), finished);
+    assertLiveState(sim, data.pitch);
+  }
+  assert.equal(sim.matchTime, data.match.fullSeconds);
+  assert.deepEqual(sim.teams.map(team => team.direction), initialDirections.map(direction => -direction));
+  assertMatchEvents(sim, input);
+  const finished = api.readSimulation(sim);
+  api.stepSimulation(sim);
+  assert.deepEqual(api.readSimulation(sim), finished);
+}
+
+test('identical teams, attributes and seeds exercise both home assignments independently', async () => {
+  const api = await loadNativeLab(['createCareerLabInput', 'createCareerSimulation', 'stepSimulation', 'readSimulation', 'resumeSimulation']);
+  const data = loadLab().api.MATCH_SIM_DATA;
+  for (const fixture of [0, 3]) {
+    const input = stressInput(api, fixture);
+    for (const userHome of [true, false]) exerciseFullMatch(api, data, { ...input, userHome });
   }
 });

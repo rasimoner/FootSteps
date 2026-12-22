@@ -1,0 +1,103 @@
+# V1 bağımlılıklarını kaldırmadan önce test ve araç haritası
+
+Bu adım motoru, kayıt biçimini veya oyuncuya görünen laboratuvarı değiştirmez.
+Eski test iddiası ile güncel karşılık ayrı gösterilir. V1 testleri ve tarihî
+kayıtlar bu değişiklikte silinmez; doğrudan V1 çağıran karma dosyaların tamamı
+henüz kaldırılabilir kabul edilmez. Kalan eski motor/yayına dönme davranışını
+ayırma işlemi sonraki, ayrıca onaylanacak aşamadır.
+
+## Dört analiz aracı
+
+Eski komut adları korunur; yeni çağrılar artık gerçek V2 kariyer girişinden
+başlar, maçın kendi saati, gerçek kadrolar, rakip teknik direktörü ve sakatlık
+değişiklik akışını kullanır. Tek ortak rapor sürücüsü
+`tools/current-career-report.cjs` ve alt modülleridir. JSON alanları güncel
+motor olaylarıyla uyumlu olacak şekilde değişmiştir.
+
+```sh
+node --experimental-vm-modules tools/engine-audit.cjs 24 --combos --json
+node --experimental-vm-modules tools/squad-report.cjs 34 0 --json
+node --experimental-vm-modules tools/attribute-report.cjs 12 --json
+node --experimental-vm-modules tools/tactic-report.cjs 12 --json
+```
+
+Her araçta `--minutes=3|5|7|10` kullanılabilir. Taktik ve özellik
+karşılaştırmasında `--arm="press: Yüksek"` gibi tek deney seçilebilir.
+Eski olasılık denklemleri veya yüzde saha koordinatları güncel fizik için
+hedef değildir. Özellik raporu aynı fikstür/tohumla normal, +12 ve -12
+becerileri ölçer; ayrı beceri ve temas senaryolarını mevcut odaklı V2
+testleri sınar: `match-sim`, `match-sim-passing`, `match-sim-shooting`,
+`match-sim-duels`, `career-attribute-realism`. Taktik raporu 7 taktik
+alanını, 3 takım emrini ve takım izolasyonunu karşılaştırır; rakip hoca
+yalnız açıkça sabitlenen izolasyon senaryolarında devre dışıdır. Kadro
+raporunda rol, kayıtlı oyuncunun son taktik yuvasıdır. Pas mesafesi metre,
+pres olayları gerçek anlatım olayları, şekil/hat örnekleri 10 fizik
+saniyesi aralıklıdır. Her fizik adımının değişmezlerini
+`career-engine-invariants` doğrular; rapor yalnız örneklenmiş durumları
+ve maç sonu ham olay/sayaç eşitliğini kontrol eder.
+
+`match-sim-career-report.cjs` içindeki açık V1 kondisyon karşılaştırması
+tarihî bir kıyas amaçlıdır; güncel mevsim raporunun kendisi V2'dir. V1
+kaldırılacağı zaman bu kıyas arşivlenmeli veya açık referans çıktısına
+dönüştürülmelidir.
+
+## Karma testlerin incelemesi
+
+Aşağıdaki 18 güncel paket dosyasında doğrudan `startLegacyMatch()` çağrısı
+bulunuyordu. Dört rapor değişikliği dışında eski çağrılar korunmuştur.
+Her dosyanın korunacak niyeti / güncel doğrulama adresi:
+
+| Dosya | V2 koruması veya tarihî ayrım |
+|---|---|
+| actions | Yeni V2 2D/3D sekme ve müdahale ekranlarında kayıtlı eylem testi; eski ekran kontrolleri korunur. |
+| career-engine-entry | Normal giriş V2; açık eski giriş testi tarihîdir. |
+| career-live-formation | Güncel V2 diziliş, yedek, devre ve kayıt testleri aynı dosyada; eski giriş reddi tarihî. |
+| career-render-save-isolation | V2 duraklatma/geri yükleme iki modda; eski kayıt/çizici izolasyonu tarihî. |
+| career-shared-v1-extraction | Ortak taktik tavsiyesi, sakatlık ve rakip bilgi paneli; önceki V1 kıyas senaryoları kalır. |
+| characterization-career | Çok sezonlu sabit sonuç ve ekran referansı tarihîdir; üretim V2 ekranı/sonuçları `match-sim-career`, `actions` ile korunur. |
+| commentary | Tarihî metin çeşitliliği; güncel gerçek olay bağlantıları `career-defensive-commentary`, `career-remaining-commentary`, `career-possession-narration`, `career-match-statistics`. |
+| highlight-recorder | Eski olaydan tarif üretimi tarihî; `v2-star-archive` gerçek motor kaydı, eğitim ve transfer tarifleri ortak testlerde kalır. |
+| managerstory | Genel kariyer/arayüz testleri ortak kalmalı. Fizik, saat, sakatlık, pas, duran top ve taktik için `match-sim-*` ve `career-*`; tarihî çizim kuyruklarına özel iddialar ayrılmalı. |
+| match-career | Yeni `career-ledger-parity`: gerçek kariyer puanı, kart, süre, debut, bağlantısız motor ve ikinci sezon arşivi. |
+| match-view-adapter | Tarihî çizici adaptörü; `match-sim-3d`, `match-sim-3d-renderer` V2 salt-okunur fizik örneği ve çizim. |
+| newview-director | Tarihî olay yönetmeni; `match-sim-3d`, `match-sim-automatic-replay`, `match-sim-*-pose`, `match-sim-keeper-animation` güncel sahne/animasyon. |
+| newview-halftime | Eski görüntü yeniden eşitlemesi; `match-sim-half-relocation`, `match-sim-half-clock` gerçek motor devre yerleşimi. |
+| player-profiles | Ortak oyuncu ve akademi üretimi korunur; gerçek kariyer özellikleri `career-attribute-realism`, `career-position-suitability`, `match-sim-career`. |
+| save-format | Ortak geçiş ve kayıt sözleşmesi korunur; eski aktif motorun davranışı ayrı tarihî fikstür. |
+| saves | Doğrudan eski kayıtların tekrar oynatılması tarihî; güncel aktif kayıt `career-render-save-isolation`, `match-sim-parity-save`, `match-sim-duration-career`. |
+| season-transition | Ortak sezon geçişi; yeni `career-ledger-parity` ikinci sezonda V2 maç, asist ve arşiv. |
+| user-team | Ortak takım yetkisi; `match-sim-career` gerçek ilk 11/rakip kimliği. |
+
+Ek olarak aynı tohum ve kadronun yalnız ev sahibi ataması değişen dört
+tam V2 stres maçı eklendi; böylece yön, özellik ve diziliş çeşitleri
+birbirine karışmadan da kontrol edilir. Eski sekiz uyumluluk dosyasının
+çıkarılması, karma testler ve eski kayıt politikası kararlaştırıldıktan
+sonra yapılmalıdır. Bu harita dosya seviyesindedir; eski çizim sürelerinin
+birebir V2 davranışı olması gerekmez.
+
+## Kaynak kaldırma kararının sınırları
+
+Mevcut oyun girişinde `startMatch` V2'yi seçer ama `startLegacyMatch`,
+`main.js` eski motor importları, `live-match.js` tarihî dakika sürücüsü,
+`manager/app.js` eski başlangıç/devre/yedek akışı ve
+`presentation/match-pitch-render.js` tarihî 2D çizici hâlâ birlikte derlenir.
+Eski 3D adaptörü ve canlı çizim saati de eski pitch modüllerini import eder.
+Bu dosyaları doğrudan silmek derlemeyi ve eski açık maçları bozar.
+Önce güncel V2 kaydının devamı, gerçek kariyer olayları ve ortak sunum
+sözleşmesi korunarak tarihî girişler ayrılmalı; açık V1 kayıtları için
+ürün kararı verilmeli; daha sonra tarihî fikstürlerin ve karma testlerdeki
+yalnız V1'e ait blokların kaderi belirlenmelidir. Eski motor ile V2'nin
+tarihî laboratuvar referans modeli aynı şey değildir. Laboratuvarın
+referans testi gereksinimleri ayrıca değerlendirilmeden silinmemelidir.
+
+## Doğrulama
+
+Node 22.24.0: dört komutun kısa tam maç duman testi 27 maçı tamamladı
+(1 motor, 1 kadro, 3 özellik, 22 taktik). Yeni gerçek kariyer defteri
+testleri (7), rapor testleri (2), V2 ekran eylemi ve aynalanan stres
+senaryosu başarılı. Genel hızlı paket ve beş performans testi, lint ve
+derleme tamamlandı. Oyun kaynak dosyalarının farkı yoktur ve derleme aynı
+`index-C99ANLwY.js` paket adını üretti. Vite önyükleme bağımlılığı
+sıralaması iki derlemede farklı olduğundan bayt eşitliği iddia edilmez.
+1.373 işlevsel test ve 5 performans testi geçti; bir mevcut telefon kaydı
+testi atlandı.
