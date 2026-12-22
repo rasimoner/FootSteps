@@ -26,7 +26,8 @@ import { PLAYER_TYPES, TRAINING_CAP, TRAINING_FOCUS, WONDER_TYPES, assignPlayerP
 import { ensureOpponentSquads, evolveOpponentSquads, opponentLineup, opponentPlayer } from '../../core/league/opponents-v731.js';
 import { captainName, ensureSeasonState, nextPlayerId, seasonEndCheck, seasonRecordMatch, youngestTalentName } from '../../core/season/season.js';
 import { basePitchPosition, currentPitchState, emitPitchKickoff, paintLivePitch, resetPitchHalf } from '../../core/engine/pitch-v73.js';
-import { openOpponentPlayer, resolveUnfillableSubstitution } from '../../core/engine/pitch-v731.js';
+import { openOpponentPlayer } from '../../core/presentation/opponent-player-panel.js';
+import { resolveUnfillableSubstitution } from '../../core/match/career-substitution.js';
 import { skillMoves } from '../../core/players/match-player-skills.js';
 import { starFlashCard } from './star-transfer.js';
 import { allTeams, applyTableGame, currentFixture, currentOpponent, ensureLeague, makeSchedule, recordForm, simulateRoundOthers } from '../../core/league/league.js';

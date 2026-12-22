@@ -1,4 +1,4 @@
-import { isKeeper, playerAtMarker, playerRecord } from '../match/match-roster.js';
+import { isKeeper, playerAtMarker, playerRecord, matchTeamName } from '../match/match-roster.js';
 import { recordAttribute } from '../players/match-player-skills.js';
 /* Additive V7.3.1 football events. The seeded match engine remains authoritative. */
 
@@ -11,13 +11,13 @@ import { recordAttribute } from '../players/match-player-skills.js';
 import BALANCE from '../../data/balance.json';
 import { M } from '../state.js';
 import { presentation } from '../presentation/registry.js';
-import { beginMatchOverlay, clamp, escapeHTML, finite, lineVariant, matchEvent, matchPossession, orderKey, userSide } from './match-support.js';
-import { matchClock } from './live-match.js';
+import { clamp, finite, lineVariant, matchEvent, orderKey, userSide } from './match-support.js';
 import { opponentPlayer } from '../league/opponents-v731.js';
 import { basePitchPosition, eventPoint, limitPitch, moveTowards, nearestMarker, opponentAttitude, passLanePressure, pitchDistance, pitchSpace, resolveShot, switchPitchOwner } from './pitch-v73.js';
 import { setOppOwner, setUserOwner } from './match-minute.js';
 import { positionPenalty } from '../match/lineup-geometry.js';
 import { userOpponent, userSquad } from './user-team.js';
+import { managedMatchTactics } from '../match/career-tactics-state.js';
 export const normalizeAttribute=v=>clamp((finite(v,60)-35)/65,0,1);            // 35→0, 100→1
 export const attributeEdge=v=>normalizeAttribute(v)-.5;                         // centred: average player ≈ +0.05
 export const contestProbability=(a,b,scale=16)=>1/(1+Math.exp(-(a-b)/scale));   // smooth, never 0 or 1
@@ -157,8 +157,7 @@ export function opponentDefaultTactics(){
  return t;
 }
 export function teamTactics(side){
- if(side==='user')return {mentality:M.mentality||'Dengeli',press:M.press||'Normal',tempo:M.tempo||'Normal',line:M.line||'Normal',
-  approach:M.approach||'Dengeli',passingStyle:M.passingStyle||'Dengeli',width:M.width||'Normal',instr:M.teamInstructions||[]};
+ if(side==='user')return managedMatchTactics(M);
  return {...opponentDefaultTactics(),...(M.oppTactics||{}),instr:(M.oppTactics?.instr)||[]};
 }
 export const tacticLevel=(v,low,high)=>v===high?1:v===low?-1:0;
@@ -186,47 +185,10 @@ export function transitionActive(side){return !!M.regain&&M.regain.side===side&&
    Recommendations come from the REAL current state of the MANAGED team only (read-only: nothing here
    writes to M, to either team's tactics, or to the opponent). Each entry maps to exactly one control
    and is shown next to it; tapping it selects that option. Nothing is ever auto-applied.          */
-export function assistantAdvice(){
- if(!M||M.finished||M.lifecycle==='FINISHED')return {};
- const u=userSide(),cur=teamTactics('user'),active=userSquad().filter(p=>M.active.includes(p.id));
- const avgFit=active.length?active.reduce((n,p)=>n+p.fitness,0)/active.length:100;
- const diff=u===0?M.hg-M.ag:M.ag-M.hg,remaining=90-M.min;
- const passes=M.stats.passes[u],completion=passes>=20?M.stats.completedPasses[u]/passes:null;
- const poss=matchPossession()[u],xgDiff=M.stats.xg[1-u]-M.stats.xg[u],shotDiff=M.shots[1-u]-M.shots[u];
- const oppCrosses=M.events.slice(-40).filter(e=>e.type==='cross'&&e.side!==u).length;
- const adv={};
- const set=(key,value,why)=>{if(cur[key]!==value&&!adv[key])adv[key]={value,reason:why};};
- // pressing: cost vs. need
- if(cur.press==='Yüksek'&&avgFit<72)set('press','Normal',`Takım yoruldu (ort. kondisyon %${Math.round(avgFit)}); baskıyı düşürmek gerekir.`);
- else if(diff<0&&remaining<=30&&avgFit>=76)set('press','Yüksek',`Geridesiniz ve ${remaining} dakika var; takım hâlâ taze (%${Math.round(avgFit)}).`);
- else if(diff>0&&remaining<=15&&cur.press==='Yüksek')set('press','Normal','Öndesiniz; enerjiyi koruyun.');
- // mentality: scoreline and time
- if(diff<0&&remaining<=30)set('mentality','Cesur',`${-diff} gol geridesiniz; risk almak gerekiyor.`);
- else if(diff>0&&remaining<=20)set('mentality','Temkinli',`${diff} gol öndesiniz; skoru koruyun.`);
- // tempo: fatigue and scoreline
- if(avgFit<68)set('tempo','Düşük',`Ortalama kondisyon %${Math.round(avgFit)}; tempoyu düşürün.`);
- else if(diff<0&&remaining<=25)set('tempo','Yüksek','Skora ihtiyaç var; oyunu hızlandırın.');
- else if(diff>0&&remaining<=15)set('tempo','Düşük','Öndesiniz; oyunu yavaşlatın.');
- // defensive line: space behind
- if(cur.line==='Önde'&&(xgDiff>.5||shotDiff>=5))set('line','Normal',`Rakip üstün (xG farkı ${xgDiff.toFixed(1)}, şut farkı ${shotDiff}); hattın arkasındaki boşluğu kapatın.`);
- else if(cur.line==='Geride'&&poss>=58&&diff<=0&&remaining<=40)set('line','Normal','Topa sahipsiniz ama çok geride savunuyorsunuz; takımı sıkıştırın.');
- // passing: completion and possession
- if(completion!=null&&completion<.65&&cur.passingStyle==='Direkt')set('passingStyle','Dengeli',`Pas isabeti %${Math.round(completion*100)}; direkt oyun pas kaybettiriyor.`);
- else if(M.min>=20&&poss<40&&cur.passingStyle!=='Kısa')set('passingStyle','Kısa',`Topa sahip olma %${Math.round(poss)}; kısa paslarla bağlantıyı güçlendirin.`);
- // width: crosses from the flanks against us
- if(oppCrosses>=3)set('width','Dar',`Rakip son pozisyonlarda ${oppCrosses} kez ortaladı; kanat koridorlarını daraltın.`);
- // team instructions (toggles)
- const teamAdv={};
- if(diff>0&&remaining<=20&&!cur.instr.includes('compact'))teamAdv.compact={on:true,reason:'Öndesiniz; hatlar arasını daraltın.'};
- if(diff<0&&remaining<=25&&!cur.instr.includes('quick'))teamAdv.quick={on:true,reason:'Geridesiniz; top kazanınca hızlı geçiş yapın.'};
- if(completion!=null&&completion<.65&&!cur.instr.includes('patience')&&cur.passingStyle!=='Direkt')teamAdv.patience={on:true,reason:'Pas isabeti düşük; topu dolaştırarak oyunu oturtun.'};
- return {tactics:adv,team:teamAdv};
-}
 
 export const RESTART_TYPES=new Set(['KICK_OFF','GOAL_KICK','CORNER','THROW_IN','FREE_KICK','PENALTY']);
 /* V7.3.6.1 engine-integrity helpers. Sides are 'user' (numeric player ids) and 'opp' ('o0'..'o10'). */
 // Team names come from the live match state, never a hardcoded club.
-export function matchTeamName(side){return side==='user'?(M.userHome?M.home:M.away):(M.userHome?M.away:M.home);}
 export function engineFrozen(){return !M||M.finished===true||['FINISHING','FINISHED'].includes(M.lifecycle);}
 // +1 = this side attacks toward x=100, -1 = toward x=0. Flips at half-time via M.secondHalf.
 export function attackDirection(side){return (side==='user'?1:-1)*(M&&M.secondHalf?-1:1);}
@@ -255,20 +217,6 @@ export function occupant(side,preferred){
 }
 /* A required injury substitution can only be demanded when a fit bench player exists. If nobody can come on,
    the injured player plays on (reduced condition) instead of the match staying paused forever.            */
-export function eligibleSubstitutes(){
- return userSquad().filter(p=>!M.active.includes(p.id)&&!M.out.includes(p.id)&&!M.sentOff.includes(p.id)&&
-  !['Kirada','Transfer oldu'].includes(p.status)&&p.injury===0);
-}
-export function resolveUnfillableSubstitution(){
- const req=M?.requiredSubstitution;
- if(!req||!M.active.includes(req.playerId)||eligibleSubstitutes().length)return false;
- if(M.experimental){M.active=M.active.filter(id=>id!==req.playerId);M.requiredSubstitution=null;matchEvent('order',M.min+'’ Uygun yedek yok; takım eksik devam edecek.',{simulationEvent:true});return true;}
- const p=userSquad().find(x=>x.id===req.playerId);
- if(p){p.fitness=Math.min(p.fitness,55);}
- M.requiredSubstitution=null;
- matchEvent('order',M.min+'’ Yedek oyuncu kalmadı; '+(p?.name||'oyuncu')+' sakatlığına rağmen devam ediyor.',{playerId:req.playerId});
- return true;
-}
 
 /* A challenge inside the defender's OWN penalty area can be a foul, and then it is a penalty for the
    attacking side. This is where real penalties come from; the rate follows the two players' quality
@@ -711,9 +659,4 @@ export function softenPlayerOverlap(positions){
   distance=Math.hypot(a[0]-b[0],(a[1]-b[1])*.68);
   if(distance<.7)b[1]=limitPitch(b[1]+1.2,5,95);
  }
-}
-export function openOpponentPlayer(id){
- const p=opponentPlayer(id);if(!M||!p)return;
- beginMatchOverlay();
- document.querySelector('#app').innerHTML=`<section class=playerorderoverlay role=dialog aria-modal=true aria-label="Rakip oyuncu bilgisi"><div class=playerorderhead><button class=ghost data-action="closeMatchOverlay">‹ Maça dön</button><span>⏸ ${matchClock()}</span></div><div class=playerhero><small>${escapeHTML(M.userHome?M.away:M.home)}</small><h1>${escapeHTML(p.name)}</h1><p>${p.position} • OVR ${p.overall}<br>Yaş ${p.age} • Fitness %${Math.round(p.fitness)}<br>Hız ${p.pace} • Pas ${p.passing} • Top sürme ${p.dribbling}</p></div></section>`;
 }

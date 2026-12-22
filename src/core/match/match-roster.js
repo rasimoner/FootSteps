@@ -11,3 +11,7 @@ export function isKeeper(side,id) {
 }
 export function playerAtMarker(id,side){return side==='user'?userSquad().find(p=>p.id===id):opponentPlayer(id);}
 export function playerRecord(id,side){return side==='user'?userSquad().find(x=>x.id===Number(id)):opponentPlayer(id);}
+
+export function matchTeamName(side) {
+  return side === 'user' ? (M.userHome ? M.home : M.away) : (M.userHome ? M.away : M.home);
+}
