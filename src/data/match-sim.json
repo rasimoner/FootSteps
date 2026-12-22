@@ -5,7 +5,7 @@
   "movement": {"baseSpeed":5.2,"paceSpeed":3.8,"baseAcceleration":2.4,"attributeAcceleration":2.6,"minimumFitnessFactor":0.72,"fitnessFactorRange":0.28,"turnRate":6,"arrivalRadius":0.12,"walkDistance":2,"jogDistance":6,"sprintDistance":14,"gaits":{"walk":0.28,"jog":0.5,"run":0.76,"sprint":1}},
   "decisions": {"minimumSeconds":0.3,"maximumSeconds":0.6},
   "phases": {"winningSeconds":3,"counterpressSeconds":4,"counterpressTriggerFactor":1.15},
-  "roles": {"maxPressers":1,"coverCount":1,"coverDistance":7,"coverLaneFraction":0.35,"markCount":1,"markGoalSideDistance":2,"supportCount":2,"supportBackDistance":8,"supportSideDistance":10,"depthRunDistance":10,"holderStandOffDistance":2.4},
+  "roles": {"maxPressers":1,"coverCount":1,"coverDistance":7,"coverLaneFraction":0.35,"markCount":1,"markGoalSideDistance":2,"supportCount":2,"supportBackDistance":8,"supportSideDistance":10,"depthRunDistance":10,"holderStandOffDistance":2.4,"individualDefenderPressDistance":7},
   "shape": {"defending":{"length":32,"width":40,"envelopeLength":38,"envelopeWidth":44,"ballBehindCenter":12,"ballSideShift":0.55},"attacking":{"length":48,"width":56,"envelopeLength":52,"envelopeWidth":60,"ballAheadCenter":5,"ballSideShift":0.35},"keeper":{"minimumDepth":3,"maximumDepth":12,"progressDepthFactor":0.09,"sideFactor":0.13}},
   "tactics": {
     "widthScale": {"Dar": 0.84, "Normal": 1, "Geniş": 1.08},"pressDistance":{"Düşük":12,"Normal":19,"Yüksek":27},"lineShift":{"Geride":-6,"Normal":0,"Önde":6},
@@ -481,11 +481,11 @@
   "instructions": {
     "balanced":{"effective":true}, "runBehind":{"effective":true,"attackForward":8}, "holdUp":{"effective":true,"shieldBonus":6},
     "box":{"effective":true,"attackForward":7,"centerFactor":0.7}, "shoot":{"effective":true,"shotScoreScale":1.18},
-    "press":{"effective":true,"defensiveBallPull":0.19}, "creator":{"effective":true,"forward":3,"centerFactor":0.7},
+    "press":{"effective":true,"defensiveBallPull":0.19,"pressPriority":0.75,"pressRangeBonus":0.5}, "creator":{"effective":true,"forward":3,"centerFactor":0.7},
     "riskPass":{"effective":true,"progressWeight":0.12,"passPreference":1.15}, "free":{"effective":true,"forward":3,"ballSidePull":0.25},
-    "wide":{"effective":true,"widthOffset":5}, "inside":{"effective":true,"centerFactor":0.45},
-    "overlap":{"effective":true,"attackForward":12}, "stay":{"effective":true,"forward":-8},
-    "step":{"effective":true,"forward":7}, "shortGK":{"effective":true,"distributionDistance":12},
+    "wide":{"effective":true,"widthOffset":5,"carryPreference":1.0}, "inside":{"effective":true,"centerFactor":0.45,"carryPreference":1.0},
+    "overlap":{"effective":true,"attackForward":12}, "stay":{"effective":true,"forward":-8,"carryPreference":-3},
+    "step":{"effective":true,"forward":7,"pressPriority":0.9,"pressRangeBonus":0.5}, "shortGK":{"effective":true,"distributionDistance":12},
     "longGK":{"effective":true,"distributionDistance":45}, "sweeper":{"effective":true,"keeperDepth":3}
   }
 }

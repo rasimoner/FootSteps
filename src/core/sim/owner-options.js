@@ -1,3 +1,4 @@
+import { careerCarryPreference } from './career-individual-decisions.js';
 import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationPassChanceValue } from './shot-pass-value.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
@@ -23,7 +24,7 @@ export function evaluateSimulationOwnerOptions(simulation, owner) {
   const pass = planOwnerOutlet(simulation, { options, owner, pressure, waiting, tempo, team, flow });
   retainSimulationOwnerOutlet(simulation, pass);
   const dribble = evaluateSimulationDribble(simulation, owner);
-  dribble.score += weights.styleCarry[team.tactics.passingStyle ?? MATCH_SIM_DATA.passing.defaultStyle] - pressure * weights.dribblePressureCost;
+  dribble.score += weights.styleCarry[team.tactics.passingStyle ?? MATCH_SIM_DATA.passing.defaultStyle] - pressure * weights.dribblePressureCost + careerCarryPreference(simulation, owner, dribble);
   const skill = (effectiveCareerSkill(owner, 'strength') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const shield = { score: weights.shieldBase + pressure * weights.shieldPressureWeight + skill * weights.shieldSkillWeight - shieldingWaitCost(simulation) + (MATCH_SIM_DATA.instructions[owner.instruction]?.shieldBonus ?? 0) };
   const perception = (effectiveCareerSkill(owner, 'vision') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);

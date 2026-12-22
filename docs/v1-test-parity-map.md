@@ -59,3 +59,49 @@ eski aday ve yeni aday ayrı seri koşularda yeniden ölçüldü; ikisi de 5/5
 performans kontrolünü geçti. Yeni aday şut/kaleci 1.679/1.308/1.162 ms,
 kondisyon 1.792/1.842/1.706 ms. Eşikler ve tarihî referansın sayısal çıktısı
 değişmedi.
+
+## Bireysel talimatların son karar farkları
+
+Tarihî motor `wide` / `inside` talimatında top sürme isteğini artırıyor,
+`stay` talimatında düşürüyordu. V2'de bu üç talimatın topsuz hedefleri
+vardı ancak top sahibinin karar puanı eşitti. Ayrıca `press` / `step`
+emirlerinin V1'deki baskıya çıkma isteği, V2'de doğrudan baskıcı
+seçimine yansımıyordu. Güncel V2 kariyerinde artık:
+
+- Geniş oyna / içe kat et, güvenli mevcut sürüş seçeneğinin puanına +1;
+  geride kal -3. Sürüş rotası, fizik, pas/şut hesabı ve elle kumanda
+  değiştirilmez; tehlikeli rota teşvik edilmez.
+- Bireysel pres ve öne çık, uygun orta saha/hücum oyuncusunun baskı
+  menzilini en fazla 0,5 m genişletir; mevcut birincil baskıcı sınırını
+  artırmaz. Öncelik farkı 0,75/0,9 m'lik seçim puanıdır. Savunmacının
+  menzili genişletilmez; yalnız topa yakınsa (7 m içinde) seçim önceliği
+  etkilenebilir. Manuel seçili oyuncuya yeni otomatik öncelik verilmez;
+  eldeki top, duran top ve tarihî motor değişmez.
+
+Üç kuvvet denendi. İlk güçlü adayda talimatlı 24 maçta gol 51 → 33;
+ikinci daha düşük adayda 51 → 44 ve bağımsız 24 maçta 45 → 37.
+Menzili yarım metreye indiren son aday, aynı iki grupta 51 → 48
+ve 45 → 45 sonucunu verdi. 48 eşleştirilmiş 7 dakikalık maçta (gerçek
+kariyer kadroları, her iki takıma RB stay, RW wide, LW inside, LCM press,
+LCB step; fikstür i % 17, maç tohumu 781 + 37*i ve 2001 + 53*i)
+toplam gol 96 → 93, şut 474 → 511, penaltıya yol açan faul 59 → 56,
+faul 339 → 300, bireysel pres anlatım olayları 320 → 407 oldu. Geride
+kal talimatlı oyuncuların sürme olayları 93 → 79; kanat talimatlıların
+toplamı 613 → 599. Kanat teşviğinin etkisi kontrollü eşik senaryosunda
+gerçek pas → sürme kararıyla doğrulanmıştır; bütün maç örneklerinde
+kanat sürüş sayısının artması garanti değildir. Talimatsız 12 eşleştirilmiş
+maçın ham motor özet hash'i birebir aynı. Denge eşitliği iddiası yoktur;
+özellikle talimatlı maçlar doğal olarak farklı oynanır.
+
+Eski uyumluluk stres sürücüsü #79'un düzeltme commit'inde ayrıldı ve
+yerelde 100 maçlık mevcut stres testi aynen geçti. V1 kaynakları ve
+kayıt biçimi korunur.
+
+Node 22.24.0 genel hızlı koşu: 1.394 işlevsel test başarılı, sıfır hata;
+iki atlamadan biri sığ Git geçmişi nedeniyleydi. Gerekli geçmiş
+getirildikten sonra lint daraltma testlerinin tamamı 5/5 geçti (geriye
+yalnız gerçek telefon kaydı bulunmayan mevcut atlama kalır). İlk
+performans koşusundaki iki süre dalgalanmasından sonra değişmemiş taban
+ve aday ayrı seri ölçümlerde 5/5 geçti. Aday şut/kaleci 1.708/1.253/1.280
+ms, kondisyon 1.572/1.598/1.393 ms. Eşikler ve referans sonuçları değişmedi.
+Lint ve derleme başarılı; fiziksel iPhone testi yapılmadı.

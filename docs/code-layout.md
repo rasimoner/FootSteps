@@ -382,3 +382,8 @@ Tekrarlanan fauller: `core/sim/persistent-fouls.js` mevcut motor olay
 geçmişinden oyuncunun son kartından sonraki faul sayısını değerlendirir;
 `core/sim/refereeing.js` mevcut kart uygulamasını, `core/match/career-events.js`
 uyarı ve kart anlatımını kullanır. Yeni kayıt alanı yoktur.
+
+Bireysel talimat kararları: `core/sim/career-individual-decisions.js` güncel
+kariyerde sürme tercih puanını ve uygun birincil baskıcı sıralamasını
+değerlendirir. `owner-options.js` ve `off-ball-roles.js` ortak karar
+girişleridir; fizik ve manuel komutlar aynı kalır.

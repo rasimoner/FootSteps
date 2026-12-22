@@ -209,3 +209,11 @@ dayalı mevcut sarı/kırmızı kart kararı önceliklidir. Birikim oyuncuya
 aittir, devre arası veya kayıt yükleme ile kaybolmaz, sarı karttan sonra
 yeniden başlar. Faulün konumu ve penaltı kararı değişmez. Menajer ve Oyuncu
 modu aynı hakem kuralını kullanır.
+
+### Bireysel talimat ve otomatik karar
+
+Geniş oyna ve içe kat et, topsuz konumun yanında güvenli bir top sürme
+seçeneğini de teşvik eder. Geride kal, oyuncunun gereksiz sürüş riskini
+azaltır. Presi artır ve öne çık, uygun oyuncuya baskıcı seçiminde küçük
+öncelik verir; sahada ek baskıcı oluşturmaz. Defans hattının uzağa
+savrulması ve elle yönetilen oyuncunun kontrolünün değişmesi engellenir.
