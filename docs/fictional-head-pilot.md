@@ -100,3 +100,18 @@ fikstürü atlandı. Lint ve derleme başarılı. Beş ayrı motor performans te
 üçü geçti; iki adet 2 saniyelik sınır hem değişikliksiz 0.32.1 tabanında hem de
 adayda aynı makinede aşıldı. Motor, eşikler ve referanslar değişmedi; bu nedenle
 genel performans kapısı geçmiş sayılmadı. Canlıya alma yapılmadı.
+
+### Kadro yüzlerinde genişlik sınırı
+
+Gol sevinci yakın çekiminde iki üretilmiş yüzün, onaylı Burak yüzünden
+%12–15 daha geniş olduğu görüldü. Yüz varyantının üst kafa genişliği referansın
+%103'ünü aşıyorsa yalnız yatay ölçü düzeltilir; diğer 22 yüz, kafa yüksekliği,
+derinliği, boyun halkaları, gövde ve forma korunur. Gözler aynı dönüşümü izler.
+Yakın ve uzak geometri aynı düzeltilmiş şekilden türetilir. Bu görsel düzeltme
+maç motoruna veya oyuncunun özelliklerine etki etmez.
+
+Genişlik düzeltmesi sonrası Node 22.24.0 ile 1.276 işlevsel test geçti (bir mevcut
+kayıt testi atlandı). Ayrı motor performans aşamasında önceki tabanla aynı iki
+zaman bütçesi aşıldı; motor kodu ve eşikleri değişmedi. Gerçek gol fikstürü 9.
+tikte 22 oyuncuyla yüklendi; tam sayfa ekran görüntüsü bulut Chromium'da zaman
+aşımına uğradı. Kontrollü 360° yakın model karşılaştırması konsol hatasız tamamlandı.

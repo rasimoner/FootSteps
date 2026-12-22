@@ -13,6 +13,25 @@ export const approvedPortraitFit = {
     height: athleticProportions.height * approvedProfile.headHeightFactor, depth: athleticProportions.depth * approvedProfile.headDepthFactor },
 };
 
+// Preserve individual faces while preventing the widest baked variants from
+// magnifying the approved portrait width a second time.
+const upperSkullHeight = 1.64;
+const maximumRelativeSkullWidth = 1.03;
+function skullHalfWidth(asset) {
+  let width = 0;
+  for (let i = 0; i < asset.p.length; i += 3) {
+    if (asset.p[i + 1] >= upperSkullHeight) width = Math.max(width, Math.abs(asset.p[i]));
+  }
+  return width;
+}
+
+export function rosterFaceFit(asset, reference) {
+  const limit = skullHalfWidth(reference) * maximumRelativeSkullWidth;
+  const width = skullHalfWidth(asset);
+  if (width <= limit) return approvedPortraitFit;
+  return { ...approvedPortraitFit, proportions: { ...approvedPortraitFit.proportions, skullWidthFactor: limit / width } };
+}
+
 export function rosterFaceIndex(player) {
   if (player.id === 6 && player.side === 'user' && /^Burak\b/i.test(player.name)) return 0;
   // Opponent slot IDs can change after a substitution. Their club/name remains stable in live and archived matches.
@@ -44,18 +63,20 @@ export function loadFictionalRoster() {
 
 export function fictionalRosterPresentation(faces, rig) {
   const faceFor = player => faces[rosterFaceIndex(player)];
+  const fits = faces.map(face => rosterFaceFit(face, faces[0]));
   return {
     describe(player) {
       const face = faceFor(player);
       return player.keeper ? { ...player, closeupSkin: face.tone, refinedNeck: true } : player;
     },
     dress(actor, fallback) {
-      const face = faceFor(actor);
-      if (actor.keeper) { dressFictionalKeeper(actor, face, approvedPortraitFit); return; }
+      const index = rosterFaceIndex(actor);
+      const face = faces[index], fit = fits[index];
+      if (actor.keeper) { dressFictionalKeeper(actor, face, fit); return; }
       fallback(actor);
       const style = Math.floor(actor.phase * (rig.styles.length - 1));
       installArticulatedNeck(actor, forwardSkullAlignment);
-      fitSantraFace(actor.body, face, { ...approvedPortraitFit, rig, style, rosterDetail:true });
+      fitSantraFace(actor.body, face, { ...fit, rig, style, rosterDetail:true });
       addSantraPilotFabric(actor.body.material);
     },
   };

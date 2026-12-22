@@ -63,8 +63,12 @@ export function fitNeckPoint([x, y, z], proportions) {
     z * (1 - proportions.neckDepthTaper * blend) + .018 * blend];
 }
 
+// Keep the lower neck and its opening unchanged, tapering into the narrower skull.
+const skullWidthTransition = { bottom: 1.62, top: 1.64 };
 export function fitSkullPoint([x, y, z], proportions) {
-  return [x * proportions.width, skullBase + (y - skullBase) * proportions.height + proportions.lift,
+  const skullBlend = THREE.MathUtils.smoothstep(y, skullWidthTransition.bottom, skullWidthTransition.top);
+  const width = THREE.MathUtils.lerp(1, proportions.skullWidthFactor ?? 1, skullBlend);
+  return [x * proportions.width * width, skullBase + (y - skullBase) * proportions.height + proportions.lift,
     z * proportions.depth + skullForward];
 }
 
