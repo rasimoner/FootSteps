@@ -2,7 +2,7 @@ import { effectiveCareerSkill } from './career-attributes.js';
 import { motivatedReactionTicks } from './coach-response.js';
 import { stabilizeSimulationOwnerPlan } from './owner-continuity.js';
 import { prepareManualOwner, finishManualAction } from './manual-owner.js';
-import { releaseSimulationShot } from './shot-execution.js';
+import { releaseOpenPlayShot } from './shot-execution.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance, pointSquaredDistance } from './geometry.js';
@@ -149,5 +149,5 @@ function finishOwnerShot(simulation, owner) {
   faceSimulationPlayer(owner, option.target);
   followSimulationBallOwner(simulation);
   const waiting = (simulation.tick - simulation.ball.ownerSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
-  if (waiting >= MATCH_SIM_DATA.shooting.releaseSeconds) releaseSimulationShot(simulation, owner, option);
+  if (waiting >= MATCH_SIM_DATA.shooting.releaseSeconds) releaseOpenPlayShot(simulation, owner, option);
 }

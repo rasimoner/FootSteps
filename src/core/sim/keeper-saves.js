@@ -54,11 +54,11 @@ function parryKeeperShot(simulation, contact, { remaining, kind, team }) {
     excludedId: player.id, controlAfterTick: simulation.tick + player.limits.reactionTicks, assist: null, backpassTeamId: null });
 }
 
-function keeperSaveTiming({ player, touching, keeperPosition, time }) {
+function keeperSaveTiming({ player, touching, keeperPosition, time, movementSpent = 0 }) {
   const settings = MATCH_SIM_DATA.goalkeeper;
   const skillSpeed = settings.diveSpeed + effectiveCareerKeeperSkill(player, 'reflexes') / MATCH_SIM_DATA.attributes.maximum * settings.reflexDiveSpeed
     + player.attributes.acceleration / MATCH_SIM_DATA.attributes.maximum * settings.accelerationDiveSpeed;
   const extension = Math.max(0, Math.abs(touching.position.y - keeperPosition.y) - settings.bodyReach);
-  const reactionMarginSeconds = time - player.keeper.reactionAt - extension / skillSpeed;
+  const reactionMarginSeconds = time - player.keeper.reactionAt - (extension + movementSpent) / skillSpeed;
   return { reactionMarginSeconds, lastMoment: extension > 0 && reactionMarginSeconds <= settings.lastMomentSeconds };
 }

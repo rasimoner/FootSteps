@@ -1,5 +1,6 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { endSimulationCarry } from './dribbling.js';
@@ -7,12 +8,18 @@ import { emitSimulationEvent } from './ball-events.js';
 import { armSimulationKeepers } from './keeper-reaction.js';
 import { launchFreeKickCurve } from './free-kick-curve.js';
 import { captureSimulationOffside } from './offside.js';
+import { reportOpenPlayShot, updateSimulationShotExpectedGoals } from './shot-reporting.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function requestSimulationShot(simulation) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId);
   if (!owner || simulation.ball.heldBy != null || simulation.match.phase === 'ended' || (simulation.ball.control && simulation.ball.height > 0)) throw new TypeError('A controlled foot ball is required for a shot.');
-  releaseSimulationShot(simulation, owner, evaluateSimulationShot(simulation, owner));
+  releaseOpenPlayShot(simulation, owner, evaluateSimulationShot(simulation, owner));
+}
+
+export function releaseOpenPlayShot(simulation, owner, option) {
+  releaseSimulationShot(simulation, owner, option);
+  reportOpenPlayShot(simulation, option);
 }
 
 export function releaseSimulationShot(simulation, owner, option) {
@@ -37,6 +44,15 @@ export function releaseSimulationShot(simulation, owner, option) {
   simulation.passing.selected = null;
   simulation.passing.requested = null;
   armSimulationKeepers(simulation);
+}
+
+// A penalty's pre-shot reporting probability is not the open-play decision score.
+// Mark the actual shot event after its unchanged flight has been released.
+export function markSimulationPenaltyShot(simulation) {
+  const shot = simulation.ball.shot, event = simulation.events[shot.eventIndex];
+  shot.penalty = true;
+  Object.assign(event, { penalty: true, restartKind: 'penalty' });
+  updateSimulationShotExpectedGoals(simulation, RESTART_DATA.penalty.expectedGoals);
 }
 
 function createShotFlight(simulation, owner, option) {

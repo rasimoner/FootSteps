@@ -272,6 +272,15 @@
     "keeperDisplacementWeight": 0.35,
     "minimumXg": 0.005,
     "maximumXg": 0.85,
+    "openPlayReporting": {
+      "intercept": -0.9135,
+      "originalLogOddsWeight": 0.2,
+      "distanceCentre": 12,
+      "distanceScale": 10,
+      "distanceCost": 1.7044,
+      "blockedCost": 1.0867,
+      "pressureCost": 0.6988
+    },
     "scoreBase": 8,
     "scoreXgWeight": 1200,
     "scoreSkillWeight": 7,
@@ -333,6 +342,7 @@
     "bodyReach": 1.15,
     "stepReach": 1.05,
     "maximumDiveReach": 2.65,
+    "longOpenPlayReachDistance": 18,
     "diveSpeed": 4.1,
     "reflexDiveSpeed": 2.2,
     "accelerationDiveSpeed": 1.1,

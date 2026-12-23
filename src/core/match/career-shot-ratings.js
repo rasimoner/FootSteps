@@ -26,7 +26,7 @@ export function careerShotRatingOutcomes(simulation, untilTime) {
 
 function beginRatedChance(outcomes, { active, event, index }) {
   if (active) outcomes.set(active.index, resolvedWithoutMiss(active));
-  if (!(event.xg >= weights.clearChanceXg)) return null;
+  if (!((event.evaluationXg ?? event.xg) >= weights.clearChanceXg)) return null;
   outcomes.set(index, 'pending');
   return { index, shooter: event.fromId, saved: false, deflected: false };
 }
