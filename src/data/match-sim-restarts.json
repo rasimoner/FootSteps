@@ -33,6 +33,7 @@
     "deliberateSpeed": 12
   },
   "penalty": {
+    "expectedGoals": 0.75,
     "anticipationSkill": 85,
     "panenkaSkill": 90,
     "commitSpeed": 1,

@@ -2,7 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { emitSimulationEvent } from './ball-events.js';
 import { acquireSimulationBall } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { releaseSimulationShot } from './shot-execution.js';
+import { releaseSimulationShot, markSimulationPenaltyShot } from './shot-execution.js';
 import { evaluateSimulationPenalty } from './penalty-decision.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
@@ -62,6 +62,5 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
 
 function releasePenalty(simulation, taker) {
   releaseSimulationShot(simulation, taker, evaluateSimulationPenalty(simulation, taker));
-  simulation.ball.shot.penalty = true;
-  Object.assign(simulation.events.at(-1), { penalty: true, restartKind: 'penalty' });
+  markSimulationPenaltyShot(simulation);
 }

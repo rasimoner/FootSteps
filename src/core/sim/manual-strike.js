@@ -1,7 +1,7 @@
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { evaluateSimulationShot, simulationShotBody } from './shot-evaluation.js';
-import { releaseSimulationShot } from './shot-execution.js';
+import { releaseSimulationShot, releaseOpenPlayShot, markSimulationPenaltyShot } from './shot-execution.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { freeKickAimMetres, freeKickBendMetres } from './free-kick-curve.js';
@@ -58,7 +58,7 @@ function manualShotLateral(input, { direction, cameraAim, fallback }) {
 }
 
 export function finishManualShot(simulation, player, input) {
-  releaseSimulationShot(simulation, player, manualShotOption(simulation, player, input));
+  releaseOpenPlayShot(simulation, player, manualShotOption(simulation, player, input));
 }
 
 export function manualPassFactor(input) {
@@ -107,9 +107,12 @@ function restartCameraAim(simulation, restart) {
 export function releaseManualRestart(simulation, taker, restart) {
   const { input, kind } = restart;
   if (kind === 'penalty' || (kind === 'freeKick' && !restart.indirect && input.action === 'shot')) {
-    finishManualShot(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) });
-    simulation.ball.shot[kind] = true;
-    Object.assign(simulation.events.at(-1), { restartKind: kind, penalty: kind === 'penalty' });
+    releaseSimulationShot(simulation, taker, manualShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) }));
+    if (kind === 'penalty') markSimulationPenaltyShot(simulation);
+    else {
+      simulation.ball.shot[kind] = true;
+      Object.assign(simulation.events.at(-1), { restartKind: kind, penalty: false });
+    }
     return;
   }
   const pass = manualRestartPass(simulation,restart,input);

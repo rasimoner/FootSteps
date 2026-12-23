@@ -1,6 +1,6 @@
 import { paintColors } from '../../paint-colors.generated.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
-import { simulationKeeperReach } from '../../sim/keeper-reaction.js';
+import { simulationShotKeeperReach } from '../../sim/keeper-reaction.js';
 import { toLabFieldPoint } from './field-markings.js';
 
 export function labShootingMarkup(simulation) {
@@ -28,7 +28,7 @@ function shotTrailMarkup(simulation) {
 function keeperReachMarkup(simulation, team) {
   const keeper = team.players.find(player => player.slot === 'GK');
   const point = toLabFieldPoint(keeper.position), state = keeper.keeper;
-  const reach = simulationKeeperReach(keeper, simulation.time);
+  const reach = simulationShotKeeperReach(simulation, keeper, { time: simulation.time, position: keeper.position });
   const target = state.target?.y ?? keeper.position.y;
   const extension = Math.max(-reach.horizontal, Math.min(reach.horizontal, target - keeper.position.y));
   const reacting = state.shotIndex != null && simulation.time < state.reactionAt;

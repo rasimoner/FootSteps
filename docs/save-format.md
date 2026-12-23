@@ -285,3 +285,16 @@ aktif kayıt silinmez ve kariyer yedeği indirilebilir. Kullanıcı ancak
 kendi açık onayıyla kariyeri sıfırlayabilir veya başka bir yedek
 yükleyebilir. Eski sürümde maç tamamlanmış yedek normal şekilde açılır.
 Tarihî test fikstürleri eski motoru açıkça yüklemeye devam eder.
+
+## Penaltı gol beklentisi
+
+Yeni kariyer penaltılarının olay kaydında `xg` raporlama değeri 0,75,
+`evaluationXg` ise oyuncu puanını değiştirmemek için mevcut vuruş
+değerlendirmesidir. İsteğe bağlı alan mevcut olay günlüğü ile saklanır;
+eski olaylarda puanlama `xg` alanını kullanmaya devam eder.
+Eski kayıtların istatistikleri geriye dönük değiştirilmez.
+
+Açık oyun şutları da kalibre edilen raporlama xG'sini `xg` alanında,
+mevcut karar/puanlama değerini `evaluationXg` alanında saklar.
+Doğrudan frikikler eski hesabı kullanır. Eski kayıtlar yeniden
+kalibre edilmez; eski puan hesapları korunur.
