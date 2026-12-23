@@ -333,6 +333,7 @@
     "bodyReach": 1.15,
     "stepReach": 1.05,
     "maximumDiveReach": 2.65,
+    "longOpenPlayReachDistance": 18,
     "diveSpeed": 4.1,
     "reflexDiveSpeed": 2.2,
     "accelerationDiveSpeed": 1.1,
