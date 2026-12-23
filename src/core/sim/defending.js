@@ -14,6 +14,7 @@ import { fitCarryTarget } from './dribble-evaluation.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { prepareOwnedBallShoulder } from './owned-ball-shoulder.js';
+import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 
 export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
@@ -92,10 +93,20 @@ function considerDefenderTackle(simulation, defender, victim) {
   const threshold = settings.opportunityDistance - skill * settings.opportunitySkillReduction - aggression * settings.opportunityPressureReduction
     + Number(defender.yellowCards > 0) * settings.bookedOpportunityAddition;
   if (exposed < threshold && !canReachUnshieldedBall(simulation, defender, victim)) return;
+  if (blocksRiskyBoxChallenge(simulation, defender, { victim, team })) return;
   const distance = planningDistance(defender.position, simulation.ball.position);
   defender.duel.state = 'ready';
   if (distance <= settings.standingReach) beginSimulationTackle(simulation, defender, { victim, kind: 'standing' });
   else if (distance <= settings.slidingReach && exposed > threshold + settings.opportunitySkillReduction) beginSimulationTackle(simulation, defender, { victim, kind: 'sliding' });
+}
+
+// In the box, do not commit an autonomous rear challenge through the carrier's legs.
+// This is a decision guard, not a change to the physical tackle or referee.
+function blocksRiskyBoxChallenge(simulation, defender, { victim, team }) {
+  if (!usesCareerGameplayRules(simulation) || !simulationPenaltyAreaContains(team, victim.position)) return false;
+  const dx = defender.position.x - victim.position.x, dy = defender.position.y - victim.position.y;
+  if (dx * Math.cos(victim.heading) + dy * Math.sin(victim.heading) >= 0) return false;
+  return !canReachUnshieldedBall(simulation, defender, victim);
 }
 
 export function beginSimulationTackle(simulation, defender, { victim, kind, manual = false }) {
