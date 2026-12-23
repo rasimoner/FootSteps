@@ -8,12 +8,18 @@ import { emitSimulationEvent } from './ball-events.js';
 import { armSimulationKeepers } from './keeper-reaction.js';
 import { launchFreeKickCurve } from './free-kick-curve.js';
 import { captureSimulationOffside } from './offside.js';
+import { reportOpenPlayShot, updateSimulationShotExpectedGoals } from './shot-reporting.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function requestSimulationShot(simulation) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId);
   if (!owner || simulation.ball.heldBy != null || simulation.match.phase === 'ended' || (simulation.ball.control && simulation.ball.height > 0)) throw new TypeError('A controlled foot ball is required for a shot.');
-  releaseSimulationShot(simulation, owner, evaluateSimulationShot(simulation, owner));
+  releaseOpenPlayShot(simulation, owner, evaluateSimulationShot(simulation, owner));
+}
+
+export function releaseOpenPlayShot(simulation, owner, option) {
+  releaseSimulationShot(simulation, owner, option);
+  reportOpenPlayShot(simulation, option);
 }
 
 export function releaseSimulationShot(simulation, owner, option) {
@@ -46,11 +52,7 @@ export function markSimulationPenaltyShot(simulation) {
   const shot = simulation.ball.shot, event = simulation.events[shot.eventIndex];
   shot.penalty = true;
   Object.assign(event, { penalty: true, restartKind: 'penalty' });
-  if (!usesCareerGameplayRules(simulation) || event.evaluationXg != null) return;
-  const expectedGoals = RESTART_DATA.penalty.expectedGoals;
-  event.evaluationXg = event.xg;
-  simulation.statistics.teams[shot.teamId].xg += expectedGoals - event.xg;
-  event.xg = expectedGoals;
+  updateSimulationShotExpectedGoals(simulation, RESTART_DATA.penalty.expectedGoals);
 }
 
 function createShotFlight(simulation, owner, option) {

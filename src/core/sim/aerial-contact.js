@@ -4,7 +4,7 @@ import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { recoverBicyclePlayer } from './bicycle.js';
 import { chooseSimulationAerial } from './aerial-choice.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
-import { releaseSimulationShot } from './shot-execution.js';
+import { releaseOpenPlayShot } from './shot-execution.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { predictSimulationBall, simulationPassFlight } from './ball-physics.js';
 import { clampSimValue } from './geometry.js';
@@ -18,7 +18,7 @@ export function redirectSimulationAerial(simulation, player, { touching, time })
   settleSimulationPass(simulation, { position: touching.position, controlled: true, playerId: player.id, teamId: player.teamId, time });
   const index = emitSimulationEvent(simulation, { type: 'aerialContact', time, kind: choice.kind, result: choice.result,
     fromId: player.id, teamId: player.teamId, fromPos: { ...touching.position }, toPos: { ...choice.option?.target ?? touching.position }, height: touching.height });
-  if (choice.result === 'shot') releaseSimulationShot(simulation, player, { ...choice.option, contactTime: time });
+  if (choice.result === 'shot') releaseOpenPlayShot(simulation, player, { ...choice.option, contactTime: time });
   else if (choice.result === 'pass') releaseHeadPass(simulation, player, { ...choice.option, startHeight: touching.height, contactTime: time, style: choice.kind });
   else releaseAerialClearance(simulation, player, { touching, time });
   simulation.events[index].toPos = { ...simulation.ball.position };

@@ -64,14 +64,14 @@ test('a repeated mark does not count a penalty twice and the match UI receives t
   assert.equal(api.M.stats.xg[side],.75);
 });
 
-test('ordinary subsequent shots keep their own xG and add once to the penalty total',()=>{
+test('ordinary subsequent shots use their independent calibration and add once to the penalty total',()=>{
   const {api,sim,team,taker}=penalty({side:0,direction:1,manual:false});
   taker.position={x:30,y:6};
   api.placeSimulationBall(sim,{ownerId:taker.id,teamId:team.id,position:{x:30,y:6}});
   api.requestSimulationShot(sim);
   const event=sim.events[sim.ball.shot.eventIndex];
-  assert.equal(event.xg,sim.shooting.option.xg);
-  assert.equal(event.evaluationXg,undefined);
+  assert.equal(event.xg,api.calibratedOpenPlayExpectedGoals(sim.shooting.option));
+  assert.equal(event.evaluationXg,sim.shooting.option.xg);
   assert.equal(sim.statistics.teams[team.id].shots,2);
   assert.ok(Math.abs(sim.statistics.teams[team.id].xg-(.75+event.xg))<1e-9);
 });
