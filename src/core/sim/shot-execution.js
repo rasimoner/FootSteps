@@ -1,5 +1,6 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { endSimulationCarry } from './dribbling.js';
@@ -37,6 +38,19 @@ export function releaseSimulationShot(simulation, owner, option) {
   simulation.passing.selected = null;
   simulation.passing.requested = null;
   armSimulationKeepers(simulation);
+}
+
+// A penalty's pre-shot reporting probability is not the open-play decision score.
+// Mark the actual shot event after its unchanged flight has been released.
+export function markSimulationPenaltyShot(simulation) {
+  const shot = simulation.ball.shot, event = simulation.events[shot.eventIndex];
+  shot.penalty = true;
+  Object.assign(event, { penalty: true, restartKind: 'penalty' });
+  if (!usesCareerGameplayRules(simulation) || event.evaluationXg != null) return;
+  const expectedGoals = RESTART_DATA.penalty.expectedGoals;
+  event.evaluationXg = event.xg;
+  simulation.statistics.teams[shot.teamId].xg += expectedGoals - event.xg;
+  event.xg = expectedGoals;
 }
 
 function createShotFlight(simulation, owner, option) {
