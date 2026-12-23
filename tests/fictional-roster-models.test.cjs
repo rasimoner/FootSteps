@@ -105,3 +105,40 @@ test('wide roster faces are refined without shrinking the approved head or cervi
     before.dispose();after.dispose();
   }
 });
+
+test('broadcast head surfaces are closed, consistently wound and free of overlapping triangles', async () => {
+  const {decodeRosterFaces,rosterFaceFit}=await import('../src/core/presentation/sim/fictional-roster-models.js');
+  const {faceGeometry}=await import('../src/core/presentation/sim/santra-face-fit.js');
+  const {distantFaceGeometry}=await import('../src/core/presentation/sim/portrait-distance-geometry.js');
+  const bank=JSON.parse(readFileSync('src/assets/models/fictional-roster-bank.json','utf8'));
+  const approved=JSON.parse(readFileSync('src/assets/models/fictional-head-pilot.json','utf8'));
+  for (const asset of [approved,...decodeRosterFaces(bank)]) {
+    const near=faceGeometry(asset,rosterFaceFit(asset,approved)), far=distantFaceGeometry(near);
+    assertClosedSurface(far);
+    assert.ok(far.index.count<near.index.count*.75,'broadcast meshes remain lightweight');
+    near.dispose();far.dispose();
+  }
+});
+
+function assertClosedSurface(geometry) {
+  const faces = new Set(), edges = new Map(), indices = geometry.index.array;
+  for (let i = 0; i < indices.length; i += 3) {
+    const triangle = [indices[i], indices[i+1], indices[i+2]];
+    const key = triangle.slice().sort((a,b)=>a-b).join(':');
+    assert.ok(!faces.has(key), 'overlapping triangle');
+    faces.add(key);
+    for(let j=0;j<3;j++) recordEdge(edges, triangle[j], triangle[(j+1)%3]);
+  }
+  for(const value of edges.values()) {
+    assert.equal(value.count, 2, 'every edge belongs to two triangles');
+    assert.equal(value.winding, 0, 'consistent winding');
+  }
+}
+
+function recordEdge(edges, a, b) {
+  const edge = a<b?`${a}:${b}`:`${b}:${a}`;
+  const value = edges.get(edge)||{count:0,winding:0};
+  value.count++;
+  value.winding += a<b?1:-1;
+  edges.set(edge, value);
+}

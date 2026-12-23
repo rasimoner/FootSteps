@@ -118,3 +118,14 @@ aşımına uğradı. Kontrollü 360° yakın model karşılaştırması konsol h
 
 Tek başına yapılan son Chromium koşusunda aynı gol sahnesi ve 22 oyuncu konsol
 hatası olmadan görüntülendi; önceki eşzamanlı ekran görüntüsü zaman aşımı tekrarlanmadı.
+
+### Uzak yüz yüzeyinin bütünlüğü
+
+0.35.0'da yayın mesafesindeki 18 mm uzamsal birleştirme, aynı hücreye düşen
+ancak komşu olmayan yüzeyleri de birleştiriyordu. 24 kafa yüzeyinin tamamında
+86–147 ikiden fazla üçgene ait kenar ve 37–79 yinelenen üçgen ölçüldü; yakın
+modellerde bu iki değer sıfırdı. Artık yalnız gerçek komşu kenarlar daraltılır;
+komşuluk ve üçgen yönü korunur, alt boyun ve yakın model değişmez. Aynı 24
+kafada hatalı kenar ve yinelenen üçgen sayısı sıfırdır. Uzak geometri hâlâ
+hafiftir; yeni test her kenarın karşılıklı yönlü tam iki üçgeni olduğunu denetler.
+Bu bir sunum düzeltmesidir; oyun motoru ve yüz bankası değişmez.
