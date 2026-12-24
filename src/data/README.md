@@ -18,7 +18,7 @@ Oyunun verisi koddan ayrı, düz JSON dosyalarında (refactor B, V7.9.13; E4, V7
 
 ## balance.json (`BALANCE`)
 
-Balance: the numbers that tune the game, in one place. league.lift: every league club plays this much above its listed level (difficulty; measured over 136 matches, our points per match 1.20). starScene: the skill stars that make a signing a star-transfer scene, and the shirt numbers a star asks for first. highlights: the career highlight archive keeps each player's best perPlayer moments; best is the type's rank (typeRank: a big signing's show, a keeper's save, a special move in a match, a newly learnt move), then his stars, a move not in his archive yet before another of one that is, then the newest. training.cap: the most a training focus adds to an attribute. season: the first season's year, the size of the transfer market and the smallest squad a club keeps. development (summer, on top of weekly growth): the young close in on their potential, the peak years hold, then a decline; keepers peak and decline later (gains and declines: [base, random span]). retirement: the chance by age (keepers count as this many years younger), certain from certainAt; stars retire less often, weak players more. contracts: the longest renewal by age, the wage demand, a new contract's wage (overall² × perOverallSquared; academy for a promoted youngster) and the wage room (the club's level priced like a player of that level, times wageBudget.squadSlots, rounded to wageBudget.roundTo). shirtNumbers: the numbers a shirt can carry. wonderkid: the week he appears and the chance he is ours. market.positions: the cycle of positions the market is filled with. engine: match tuning — the pass success base, which kind each attribute is and how much tiredness weighs on each kind, and how much each skill suffers out of position, by role group.
+Balance: the numbers that tune the game, in one place. fitnessShown: from which fitness a player looks fresh or merely tired on the line-up pitches (below: spent). league.lift: every league club plays this much above its listed level (difficulty; measured over 136 matches, our points per match 1.20). starScene: the skill stars that make a signing a star-transfer scene, and the shirt numbers a star asks for first. highlights: the career highlight archive keeps each player's best perPlayer moments; best is the type's rank (typeRank: a big signing's show, a keeper's save, a special move in a match, a newly learnt move), then his stars, a move not in his archive yet before another of one that is, then the newest. training.cap: the most a training focus adds to an attribute. season: the first season's year, the size of the transfer market and the smallest squad a club keeps. development (summer, on top of weekly growth): the young close in on their potential, the peak years hold, then a decline; keepers peak and decline later (gains and declines: [base, random span]). retirement: the chance by age (keepers count as this many years younger), certain from certainAt; stars retire less often, weak players more. contracts: the longest renewal by age, the wage demand, a new contract's wage (overall² × perOverallSquared; academy for a promoted youngster) and the wage room (the club's level priced like a player of that level, times wageBudget.squadSlots, rounded to wageBudget.roundTo). shirtNumbers: the numbers a shirt can carry. wonderkid: the week he appears and the chance he is ours. market.positions: the cycle of positions the market is filled with. engine: match tuning — the pass success base, which kind each attribute is and how much tiredness weighs on each kind, and how much each skill suffers out of position, by role group.
 
 ## clubs.json (`CLUB_DATA`)
 
@@ -32,13 +32,45 @@ Special moves: the 19 outfield moves and the keeper's own, in the order a player
 
 Names for generated players: market and academy players (market), league clubs' players (rivals).
 
+## player-faces.json (`PLAYER_FACES`)
+
+Whose face is like whose. names: the parts of a name that point to an origin (`face-origins.json`); any other name is of the usualOrigin. usualAge: the age of someone whose age is not known. faces: the ready-made faces as recipes (`face-recipe.json`), by number: the starting squad (`squad.json`) and careers from before format 18 name a face by its place in this list, and their portraits are in `public/assets/portraits`.
+
+## face-recipe.json (`FACE_RECIPE`)
+
+How a face is written down (`player.face`, `core/players/face-recipe.js`): one of 64 characters per part. parts: every part in its place in the text with its kind — signed: from minus to plus reach, 0 for the plain head; share: from 0 to 1; choice: a name from choices, or a plain number. **New parts and new choices are only ever added at the end**, or every face in every save changes. looks and since are ages counted from youngest: how old the face was made to look, and how old its owner was then. ageing (`core/players/face-look.js`): catchUpYears: after how many years a face made older or younger than its owner has caught up with him; folds: how lines come in with age, faster from a certain age on; balding, greying: between which ages what is laid down in a man comes out, and how far at most; hairline: how far back the highest young hairline lies; hidesHairline: hair that is combed over it; youth: what a boy's face still has more or less of, until he is grown; firstBeards: the most beard anybody has below an age.
+
+## face-origins.json (`FACE_ORIGINS`)
+
+What new faces are made from (`core/players/face-maker.js`). origins: which stocks an origin's people come from, with weights. stocks: african, asian: how much of the two shape targets they have on average (the rest is the plain head); tone: the lightest and the darkest skin; hair, eyes: the colours with their weights; beard: how readily they grow one; curls: the share with curly hair. sliders: the usual value and the spread of every part of the shape, never further out than farthest. straightHair, curlyHair, beards, browShapes, forms: what is worn how often. balding: the share of men who may lose their hair. candidates: how many faces are made up before the one least like the others is taken; difference: how much each thing counts in telling two men apart.
+
+## face-colors.json (`FACE_COLORS`)
+
+The colours of faces. skin: from the lightest to the darkest, each with its place between 0 and 1 (tone). hair: by name; greyStrand: what single hairs turn into; dyed: hair whose owner has beard and brows of another colour, on light and on dark skin. beardWarmth, browShade: how beard and brows differ from the hair. beardShadow, stubble: how strongly a shaved or short beard darkens the skin. eyes: the colours of the editor's buttons (the eyes themselves are pictures).
+
+## portrait-studio.json (`PORTRAIT_STUDIO`)
+
+The studio the game takes its portraits in (`core/presentation/portraits/portrait-studio.js`). edition: raise it when heads, light or camera change, so that devices take their stored portraits again. side: of a portrait in pixels; oversampling: how much larger it is drawn; quality: of the stored picture. camera, sun, sky, edgeLights: how it is taken; pose: how far each bone turns, yaw and pitch. cloth: the shirt while it is photographed. kept: how many portraits a device stores; patienceMs: how long its storage may take to answer. closeAfterMs: after how long without a sitter the studio gives its graphics memory back.
+
+## player-bodies.json (`PLAYER_BODIES`)
+
+How tall, heavy and built players are (`player.body`). positions: the usual height, its spread and the usual weight per position group, measured on 506 players of Italy's Serie A and B (PMC10299074). typeHeight: how many centimetres a playing type leans. builds: the four builds from light to heavy, what each adds to the weight and below which draw it is given; strengthPerStep: how many points of a type's own strength move that draw by one step. furthest: how far from the usual a draw may go. limits: the shortest and tallest, lightest and heaviest. youth: until which age a youngster grows, and how much a year.
+
 ## players.json (`PLAYER_DATA`)
 
-What a player is made of: the profile attributes, each position's typical shape (offsets from overall) and the attributes it is judged by, the player types with their leanings, which types a position can have (with weights), the wonderkid type per position, training focuses and the attribute groups shown on a profile.
+What a player is made of: the profile attributes, a keeper's own three (keeperAttributes), each position's typical shape (offsets from overall) and the attributes it is judged by, the player types with their leanings, which types a position can have (with weights), the wonderkid type per position, training focuses and the attribute groups shown on a profile.
+
+## player-editor.json (`PLAYER_EDITOR`)
+
+The player editor under the settings: the lowest and highest age, overall and attribute that can be set, the longest name, the positions in the order they are offered, and the newcomer it starts from: his position, his age, how far from his club's level he is and how much more he may become. face: how many faces the editor suggests, and what it calls the hair, colours, beards, brows and eyes that can be chosen and the parts that can be moved (`face-recipe.json`).
+
+## player-mirror.json (`PLAYER_MIRROR`)
+
+The footballer drawn live beside the player editor's form (`core/presentation/scenes/player-mirror.js`). fieldOfView: of the camera, in degrees. views: what it looks at — height: how many metres the picture is high; middle: the height of its middle (the face follows his head bone instead, this far above it); turn: how he is turned, in radians. settlePerSecond: how fast the camera and he get there. framesPerSecond, maximumPixelRatio: what a phone has to draw. shadow: the size, softness and strength of the shadow at his feet. marks: the heights the ruler behind him shows, in metres.
 
 ## squad.json (`STARTING_SQUAD`)
 
-The squad a new career starts with: each player's id, base ratings and contract years left (everything else a player carries — fitness, morale, profile… — is given when the career is made); styleEdge: how much more often he is the one who gets the chance against a rival of that style (the quick striker against a high line, the target man against a deep block). The first eleven and bench (by id), their places on the pitch, the captain, and the opening plan (aras: the playmaker's role, the save's own name for it).
+The squad a new career starts with: each player's id, face (`player-faces.json`), body (`player-bodies.json`), base ratings and contract years left (everything else a player carries — fitness, morale, profile… — is given when the career is made); styleEdge: how much more often he is the one who gets the chance against a rival of that style (the quick striker against a high line, the target man against a deep block). The first eleven and bench (by id), their places on the pitch, the captain, and the opening plan (aras: the playmaker's role, the save's own name for it).
 
 ## story.json (`STORY_DATA`)
 
@@ -98,7 +130,7 @@ Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/des
 ## match-sim-view.json
 Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı, kıyafet paleti ve ayrıntı eşikleri `crowd` alanında tutulur.
 
-`footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini; `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
+`footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini, `footballer.figure` boyun, kilonun ve yapının gövdeyi nasıl değiştirdiğini, `footballer.face` yüz resminin nasıl boyandığını (göz ve kirpik yerleri, benler, kırışık derinliği, saç çizgisinin resimde en çok kaç piksel gerileyebileceği; son sayı değişirse katmanlar yeniden üretilir); `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
 
 Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez.
 

@@ -628,7 +628,7 @@ export function createDirector(rt, data, hooks, opts = {}) {
       def.target.copy(car.pos).add(V(Math.sin(car.heading) * 2, 0, Math.cos(car.heading) * 2));
       def.want = 6.5; def.face = car.pos; def.faceLock = false;
       // go to ground when the boot can reach where the ball will be, at about running pace
-      return def.pos.distanceTo(ball.p.clone().addScaledVector(V(car.vel.x, 0, car.vel.z), c)) < rt.slideReach + 4.5 * 0.33;
+      return def.pos.distanceTo(ball.p.clone().addScaledVector(V(car.vel.x, 0, car.vel.z), c)) < rt.slideReachOf(def) + 4.5 * 0.33;
     }, 3.5);
     if (def.pos.distanceTo(ball.p) > 4.5) return false;     // never got close enough to go to ground
     // on a won tackle he steers onto the ball as the carrier runs on; a beaten one goes where it was
@@ -693,7 +693,7 @@ export function createDirector(rt, data, hooks, opts = {}) {
     return !!p.motion;
   }
   function planAerial(e, { receiver, target, tArr, hs, lb, jumper }) {
-    const spot = V(target.x, rt.headHeight, target.z);
+    const spot = V(target.x, rt.headHeightOf(receiver), target.z);
     const rival = rivalFor(receiver, spot);
     const inc = V(-ball.v.x, 0, -ball.v.z).normalize();
     if (hs) {
@@ -1212,7 +1212,7 @@ export function createDirector(rt, data, hooks, opts = {}) {
             // (V7.9.5: and he holds that spot until the ball is struck — the cross can take a few seconds to come)
             jumper.target.copy(target).setY(0); jumper.want = 7.4; jumper.runUntil = S.t + flight + 8; jumper.face = null;
             if (DEBUG) (stats.jumpLog ||= []).push({ t: +S.t.toFixed(2), id: jumper.id, side: jumper.side, gap: +gap.length().toFixed(2), reach: +reach.toFixed(2), pos: jumper.pos.toArray().map(v => +v.toFixed(2)), busy: jumper.busy, motion: jumper.motion?.name });
-            popts.height = rt.headHeight; popts.meet = tArr => planAerial(e, { receiver, target, tArr, hs, lb, jumper });
+            popts.height = rt.headHeightOf(receiver); popts.meet = tArr => planAerial(e, { receiver, target, tArr, hs, lb, jumper });
           }
         }
         yield* pass({ from, to: receiver, toW: target, travel: e.travelType === 'aerial' || e.type === 'cross' || e.type === 'corner' ? 'aerial' : 'ground', implicit: false }, popts);

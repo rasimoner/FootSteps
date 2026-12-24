@@ -11,6 +11,7 @@
    What the chain does not do: fill content a career needs whenever it is missing — a market, an academy,
    rival squads, player profiles, defaults for a newly signed player. That is init()'s job on every start. */
 import CLUB_DATA from '../data/clubs.json';
+import STARTING_SQUAD from '../data/squad.json';
 import { newMatchSalt } from './random.js';
 import { M, S, setCareer, setLoadError, setMatch, setModal } from './state.js';
 import { restoreActiveMatch } from './match/career-match-state.js';
@@ -19,6 +20,8 @@ import { careerOpened, changed, runHooks } from './hooks.js';
 import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';
 import { numberSquadKeepingShown } from './players/shirt-numbers.js';
+import { giveCareerFaces, partSharedFaces } from './players/player-faces.js';
+import { giveCareerBodies } from './players/player-body.js';
 import { snapshotSimulation } from './sim/simulation-checkpoint.js';
 import { packExperimentalMatch, prepareExperimentalMatchArchive, completeExperimentalMatchArchive, unpackMatchSnapshot } from './match/match-storage.js';
 import { packSimulationHistory, restoreSimulationHistory } from './match/history-storage.js';
@@ -26,7 +29,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 15;
+export const SAVE_SCHEMA = 18;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -181,7 +184,24 @@ export const SAVE_MIGRATIONS = [
     },
   },
   { from: 14, to: 15, about: 'optional keeper punt phase; earlier matches have no pending punt', run() {} },
+  {
+    from: 15, to: 16,
+    about: 'every player has a face of his own; the starting squad gets its own ones back',
+    run(state) { giveCareerFaces(peopleOf(state), STARTING_SQUAD.players); },
+  },
+  {
+    from: 16, to: 17,
+    about: 'every player has a body: his height, his weight and how he is built',
+    run(state) { giveCareerBodies(peopleOf(state), STARTING_SQUAD.players); },
+  },
+  {
+    from: 17, to: 18,
+    about: 'nobody shares a face any more: it is written out as text and ages with its player; our own players keep theirs',
+    run(state) { partSharedFaces(peopleOf(state)); },
+  },
 ];
+
+const peopleOf = state => ({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy });
 
 function restoreCareerMatchProfiles(checkpoint) {
   if (!checkpoint?.teams?.some(team => team.id === 'user')) return false;

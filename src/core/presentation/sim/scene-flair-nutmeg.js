@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import SKILL_DATA from '../../../data/match-sim-skills.json';
+import { boneOffset } from '../match3d/newview/rig.js';
 
 // The ankle is behind the toe. Aim the actual heel at the fixed side of the
 // ball, rather than the generic toe IK target which contacts the wrong face.
@@ -15,7 +16,7 @@ export function poseFlairNutmegHeel(runtime, actor, { sample, frame }) {
   const forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading));
   const point = skill.phase ? new THREE.Vector3(skill.position.x, settings.heelHeight, skill.position.y) : new THREE.Vector3(frame.ball.position.x, settings.heelHeight, frame.ball.position.z);
   const ankle = point.addScaledVector(forward, settings.heelContactRadius);
-  const toeOffset = actor.bones[side + 'ToeBase'].position.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), actor.heading);
+  const toeOffset = boneOffset(actor, side + 'ToeBase').applyAxisAngle(new THREE.Vector3(0, 1, 0), actor.heading);
   const weight = since < 0 ? 1 + since / settings.poseLead : 1 - since / SKILL_DATA.contactSeconds;
   runtime.footIK(actor, side, ankle.add(toeOffset), weight);
 }

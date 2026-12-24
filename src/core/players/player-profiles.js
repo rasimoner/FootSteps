@@ -12,6 +12,7 @@ import BALANCE from '../../data/balance.json';
 import { R } from '../random.js';
 import STARTING_SQUAD from '../../data/squad.json';
 export const PROFILE_ATTRS = PLAYER_DATA.attributes;
+export const KEEPER_ATTRS = PLAYER_DATA.keeperAttributes;
 export const POSITION_SHAPE = PLAYER_DATA.positionShape;   // a typical player of the position, as offsets from his overall
 export const POSITION_KEYS = PLAYER_DATA.positionKeys;     // the attributes a position is judged by
 export const PLAYER_TYPES = PLAYER_DATA.types;
@@ -75,10 +76,9 @@ export function writeProfileAttributes(p, attrs, gk) {
 export function profileOf(p) {
   const pos = p.pos || p.position, prof = p.profile;
   const base = playerProfile({ pos, overall: p.overall, age: p.age, type: prof.type, seed: prof.seed, special: !!prof.special });
-  for (const n of PROFILE_ATTRS) {
-    base.attrs[n] += (prof.adj?.[n] || 0) + Math.round(prof.trained?.[n] || 0);
-    base.attrs[n] = Math.max(20, Math.min(99, Math.round(base.attrs[n])));
-  }
+  const own = (n, plain) => Math.max(20, Math.min(99, Math.round(plain + (prof.adj?.[n] || 0) + Math.round(prof.trained?.[n] || 0))));
+  for (const n of PROFILE_ATTRS) base.attrs[n] = own(n, base.attrs[n]);
+  if (base.gk) for (const n of KEEPER_ATTRS) base.gk[n] = own(n, base.gk[n]);
   return base;
 }
 // re-derive a player's numbers from his profile (after his overall, age or training changed)

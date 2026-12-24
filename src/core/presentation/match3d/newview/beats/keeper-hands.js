@@ -65,7 +65,7 @@ function punchStep(beat, gk, k) {
 // the challenger goes up with him
 function challengerJumps({ rt, jumpFor }, { spot, tArr, rival }) {
   if (!rival || rival.busy) return;
-  jumpFor(rival, { spot: spot.clone().setY(rt.headHeight).add(V(-Math.sign(spot.x) * 0.6, 0, 0.3)), heading: headingOf(V(spot.x - rival.pos.x, 0, spot.z - rival.pos.z).normalize(), V(0, 0, 0)), tArr, late: 0.12, short: 0.35 });
+  jumpFor(rival, { spot: spot.clone().setY(rt.headHeightOf(rival)).add(V(-Math.sign(spot.x) * 0.6, 0, 0.3)), heading: headingOf(V(spot.x - rival.pos.x, 0, spot.z - rival.pos.z).normalize(), V(0, 0, 0)), tArr, late: 0.12, short: 0.35 });
 }
 
 function punchAudit({ ball, S, stats, debug }, k) {

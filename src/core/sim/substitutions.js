@@ -17,6 +17,14 @@ export function requestSimulationSubstitution(simulation, command) {
   emitSimulationEvent(simulation, { type: 'substitutionRequested', tick: simulation.tick, teamId: team.id, fromId: outgoing.id, toId: command.player.id, success: true });
 }
 
+// Until a stoppage makes it, a change can be taken back.
+export function withdrawSimulationSubstitution(simulation, { teamId, outId }) {
+  const waiting = simulation.commands.substitutions, index = waiting.findIndex(command => command.teamId === teamId && command.outId === outId);
+  if (index < 0) throw new TypeError('No substitution to withdraw.');
+  const [{ player }] = waiting.splice(index, 1);
+  emitSimulationEvent(simulation, { type: 'substitutionWithdrawn', teamId, fromId: outId, toId: player.id, success: true });
+}
+
 function findOutgoingPlayer(simulation, command) {
   return [...simulation.teams.flatMap(team => team.players), ...simulation.departed]
     .find(player => player.id === command.outId && player.teamId === command.teamId && !player.replaced);

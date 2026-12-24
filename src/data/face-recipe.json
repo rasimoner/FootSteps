@@ -1,0 +1,35 @@
+{
+  "reach": 1.2,
+  "youngest": 14,
+  "parts": [
+    ["headWidth", "signed"], ["headLength", "signed"], ["fullness", "signed"], ["forehead", "signed"], ["foreheadBulge", "signed"], ["temples", "signed"],
+    ["neckWidth", "signed"], ["jawWidth", "signed"], ["chinLength", "signed"], ["chinForward", "signed"], ["jawBone", "signed"], ["chinDimple", "signed"],
+    ["cheekbones", "signed"], ["cheeks", "signed"], ["hollows", "signed"], ["earSize", "signed"], ["earsOut", "signed"], ["earlobes", "signed"],
+    ["eyeSize", "signed"], ["eyeSpacing", "signed"], ["eyeOpening", "signed"], ["eyeSlant", "signed"], ["eyelids", "signed"], ["eyeBags", "signed"],
+    ["browAngle", "signed"], ["browHeight", "signed"], ["browRidge", "signed"], ["noseWidth", "signed"], ["noseLength", "signed"], ["noseForward", "signed"],
+    ["noseHump", "signed"], ["noseRoot", "signed"], ["noseTip", "signed"], ["tipWidth", "signed"], ["nostrilWings", "signed"], ["nostrils", "signed"],
+    ["mouthWidth", "signed"], ["upperLip", "signed"], ["lowerLip", "signed"], ["mouthCorners", "signed"], ["mouthHeight", "signed"], ["lipBow", "signed"],
+    ["african", "share"], ["asian", "share"], ["heaviness", "signed"], ["muscle", "signed"], ["form", "choice"], ["formStrength", "share"],
+    ["crooked", "signed"], ["tone", "share"], ["flush", "share"], ["freckles", "share"], ["spots", "choice"], ["hair", "choice"],
+    ["hairColor", "choice"], ["hairline", "share"], ["balding", "share"], ["greying", "share"], ["beard", "choice"], ["beardStrength", "share"],
+    ["brows", "share"], ["browShape", "choice"], ["eyes", "choice"], ["looks", "choice"], ["since", "choice"]
+  ],
+  "choices": {
+    "browShape": ["natural", "thin", "thick", "straight", "arched"],
+    "form": ["oval", "square", "round", "triangular", "long", "diamond"],
+    "hair": ["shaved", "buzz", "short", "shortLeft", "crew", "crewLeft", "fringe", "messy", "tousled", "sidePart", "sidePartLeft", "sweptBack", "curly", "curlyLoose", "afro", "mohawk"],
+    "hairColor": ["black", "darkBrown", "brown", "lightBrown", "blond", "platinum", "red", "grey"],
+    "beard": ["none", "shadow", "stubble", "short", "full", "goatee", "moustache"],
+    "eyes": ["black", "brown", "hazel", "green", "blue", "grey"]
+  },
+  "ageing": {
+    "catchUpYears": 12,
+    "folds": {"since": 23, "years": 40, "faster": {"since": 32, "years": 36}, "youngest": -0.12, "oldest": 0.7},
+    "balding": {"since": 26, "until": 41, "most": 0.8},
+    "greying": {"since": 30, "until": 46, "most": 0.6},
+    "hairline": 0.5,
+    "hidesHairline": ["fringe"],
+    "youth": {"until": 15, "grown": 22, "features": {"fullness": 0.12, "cheeks": 0.22, "jawWidth": -0.3, "jawBone": -0.25, "neckWidth": -0.4, "browRidge": -0.3, "chinLength": -0.2, "noseLength": -0.12, "eyeSize": 0.14, "muscle": -0.3}},
+    "firstBeards": [{"until": 18, "beard": "shadow"}, {"until": 20, "beard": "stubble"}]
+  }
+}

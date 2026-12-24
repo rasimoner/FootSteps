@@ -1,0 +1,177 @@
+/* The pitch with the eleven on it and the bench below it (modes/manager/lineup-pitch.js): the formation screen of the
+   career and the substitution screen of a match. */
+.lineupscreen {
+  --pitch-light: var(--pitch-match-light);
+  --pitch-dark: var(--pitch-match-dark);
+  --plate: var(--glass-match-solid);
+  --plate-edge: var(--glass-match-edge);
+  --sheet: var(--glass-match-solid);
+}
+.career-theme .lineupscreen {
+  --pitch-light: var(--pitch-career-light);
+  --pitch-dark: var(--pitch-career-dark);
+  --plate: var(--career-surface-sunken);
+  --plate-edge: var(--career-line-strong);
+  --sheet: var(--career-surface-raised);
+}
+/* the pitch, and what lies over it while somebody on it is picked */
+.pitchstage { display: grid; }
+.pitchstage > * { grid-area: 1 / 1; }
+.pitch {
+  position: relative;
+  height: 570px;
+  overflow: hidden;
+  border: 2px solid var(--pitch-line);
+  border-radius: 18px;
+  background: repeating-linear-gradient(var(--pitch-light) 0 10%, var(--pitch-dark) 10% 20%);
+}
+.pitchlines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--pitch-line); stroke-width: 1.5px; }
+
+.pitch button.pc:not(:disabled) {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: 78px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.pitch .pcname {
+  position: relative;
+  max-width: 100%;
+  margin-top: -7px;
+  padding: 2px 7px 3px;
+  border: 1px solid var(--plate-edge);
+  border-radius: 9px;
+  background: var(--plate);
+}
+.pcname b, .benchplayer b { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcname small, .benchplayer small { display: block; font-size: 11px; font-weight: 400; }
+:is(.pcname small, .benchplayer small > span, .benchplayer em) { white-space: nowrap; }
+.pitch .pc[aria-pressed=true] { z-index: 3; }
+.pitch .pc:is([data-fits], [data-receives=suits]) .portrait { box-shadow: 0 0 0 2px var(--palette-mint-73); }
+.pitch .pc[aria-pressed=true] .portrait { box-shadow: 0 0 0 3px var(--career-warning); }
+.pitch .pc[aria-pressed=true] .pcname { border-color: var(--career-warning); }
+
+:is(.pcname, .benchplayer) .fitness { font-size: 11px; font-style: normal; font-weight: 700; }
+.fitness[data-tone=fresh] { color: var(--palette-mint-73); }
+.fitness[data-tone=tired] { color: var(--career-warning); }
+.fitness[data-tone=spent] { color: var(--career-danger); }
+
+.bench { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--space-sm) var(--space-xs); }
+.bench .benchplayer {
+  --button-block: 5px;
+  --button-inline: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: var(--button-block) var(--button-inline);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+.bench .benchplayer:is([data-fits], [data-receives=suits]) { box-shadow: 0 0 0 2px var(--palette-mint-73); }
+.bench .benchplayer[aria-pressed=true] { box-shadow: 0 0 0 2px var(--career-warning); }
+:is(.pcname, .benchplayer) em { display: block; color: var(--career-warning); font-size: 10px; font-style: normal; font-weight: 700; }
+
+.misplaced { color: var(--career-warning); font-weight: 700; }
+
+/* What a man picked on the pitch is told (modes/manager/lineup-orders.js), over the half of the pitch he is not in. It
+   makes way while somebody is carried. */
+.starterorders {
+  z-index: 5;
+  display: grid;
+  grid-template: "man close" "choices choices" "meaning meaning" / minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin: var(--space-xs);
+  padding: var(--space-sm);
+  border: 1px solid var(--career-warning);
+  border-radius: 14px;
+  background: var(--sheet);
+}
+.starterorders[data-side=above] { align-self: start; }
+.starterorders[data-side=below] { align-self: end; }
+.lineupscreen:has([data-lifted]) .starterorders { visibility: hidden; }
+.starterorders > :is(h2, p) { margin: 0; padding-inline-start: var(--space-xs); }
+.starterorders > h2 { grid-area: man; font-size: 15px; font-weight: 700; }
+.starterorders b { font-weight: inherit; }
+.starterorders > button { grid-area: close; width: auto; margin: 0; }
+.starterorders > p { grid-area: meaning; }
+.starterorders :is(small, p) { color: var(--muted); font-size: 13px; font-weight: 400; }
+.orderchoices { grid-area: choices; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.orderchoices:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.orderchoices:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.lineupscreen .orderchoices button { --button-block: 2px; --button-inline: var(--space-xs); margin: 0; font-size: 13px; line-height: 1.15; }
+.in-match .choicechips button { --button-height: 40px; min-height: var(--button-height); padding: 2px var(--space-xs); border: 1px solid var(--glass-match-edge); background: var(--palette-mint-4); color: var(--brand-ivory); }
+.in-match .choicechips button[aria-pressed=true] { background: linear-gradient(150deg, var(--glass-match-cta), var(--glass-match-cta-depth)); }
+
+/* A player carried to the other side (modes/manager/lineup-drag.js): his portrait follows the finger, who he suits
+   there is ringed, the others step back, and the one below him comes forward. */
+.lineupscreen [data-carry]:not([data-empty]) { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lineupscreen [data-carry] img { pointer-events: none; }
+.lineupscreen [data-lifted] { opacity: .35; }
+.lineupscreen [data-receives=strays]:not([data-under]) { opacity: .5; }
+.lineupscreen [data-under] { z-index: 4; }
+.lineupscreen [data-under] .portrait { box-shadow: 0 0 0 4px var(--career-warning); scale: 1.14; }
+.portrait.carried[data-size] {
+  --portrait-side: 72px;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 80;
+  box-shadow: 0 0 0 2px var(--pitch-line), 0 12px 26px var(--glass-shadow);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* The whole change fits one phone screen: the pitch gives up what the title and the bench need. */
+.lineupscreen { --pitch-least: 390px; --pitch-room: calc(100dvh - 410px); --portrait-least: 42px; }
+.lineupscreen h1 { margin: var(--space-xs) 0 0; font-size: 22px; line-height: 1.2; }
+.lineupscreen > p { margin: 2px 0 var(--space-sm); font-size: 14px; }
+.lineupscreen .pitch { height: clamp(var(--pitch-least), var(--pitch-room), 570px); }
+.lineupscreen .pitch .portrait { --portrait-side: clamp(var(--portrait-least), calc(var(--pitch-room) * .115), 52px); }
+.lineupscreen > .card { margin: var(--space-sm) 0 0; padding: var(--space-sm) var(--space-md) var(--space-md); }
+.lineupscreen > .card > h3 { margin: 0 0 var(--space-xs); font-size: 14px; }
+
+/* room for a note under the name */
+@media (orientation: landscape) { .bench { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); } }
+
+/* A phone on its side has room beside a portrait, not above it. */
+@media (orientation: landscape) and (--bp-sm) and (--career-short-height) {
+  .pitch button.pc:not(:disabled) { display: flex; align-items: center; width: auto; font-size: 11px; }
+  .pitch .pc .portrait { --portrait-side: 34px; }
+  .pitch .pcname { margin: 0 0 0 -5px; padding: 1px 6px 2px; }
+  .pcname :is(small, .fitness) { font-size: 10px; }
+}
+@media (orientation: landscape) and (--bp-sm) and (--bp-below-md) and (--career-short-height) {
+  .pitch .pc .portrait { --portrait-side: 28px; }
+  .pitch .pcname { padding-inline: 4px; }
+  .pitch .pcname b { font-size: 10px; }
+  .pcname :is(small, .fitness, em) { font-size: 9px; }
+}
+
+/* The orders of a phone on its side: what the chosen one means stands beside his name. */
+@media (--career-short-height) {
+  .starterorders { gap: var(--space-xs); padding: 6px; }
+  .lineupscreen .orderchoices button { --button-height: var(--button-sm-height); }
+}
+@media (orientation: landscape) and (--bp-sm) and (--career-short-height) {
+  .starterorders { grid-template: "man meaning close" "choices choices choices" / auto minmax(0, 1fr) auto; }
+  .starterorders > p { font-size: 12px; line-height: 1.2; }
+}

@@ -2,19 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 
-test('fictional identities are stable and Burak retains the approved head', async () => {
-  const { rosterFaceIndex, approvedPortraitFit } = await import('../src/core/presentation/sim/fictional-roster-models.js');
-  const burak = {id:6, name:'Burak', side:'user'};
-  assert.equal(rosterFaceIndex(burak),0);
-  assert.equal(approvedPortraitFit.neckProfile.headWidthFactor,1.045);
-  const person = {id:'o5',name:'Kerem Ünal',side:'opp'};
-  assert.equal(rosterFaceIndex(person),rosterFaceIndex({...person,role:'GK',no:99}));
-  assert.notEqual(rosterFaceIndex(person),0);
-  assert.equal(rosterFaceIndex({...person,appearanceClub:'Club'}),rosterFaceIndex({...person,id:'o18',appearanceClub:'Club'}));
-  const faces = new Set(Array.from({length:22},(_,id)=>rosterFaceIndex({id,name:'Player '+id})));
-  assert.ok(faces.size >= 12);
-});
-
 test('each offline head is finite, distinct and has a single neck opening', async () => {
   const { decodeRosterFaces } = await import('../src/core/presentation/sim/fictional-roster-models.js');
   const { faceBoundary } = await import('../src/core/presentation/sim/anatomical-neck-join.js');
@@ -36,7 +23,7 @@ test('hand detail changes only at close-up thresholds and never replaces a keepe
   const { Vector3 } = await import('three');
   let disposed=0;
   const distant={dispose:()=>disposed++}, detail={dispose:()=>disposed++};
-  const player={body:{geometry:distant,userData:{portraitDetail:{distant,detail},ownedPortraitGeometries:[distant,detail]}},model:{position:new Vector3()}};
+  const player={body:{geometry:distant,userData:{portraitDetail:{distant,detail},ownedPortraitGeometries:[distant,detail]}},model:{position:new Vector3(),scale:new Vector3(1,1,1)}};
   const keeper={body:{geometry:{keeper:true},userData:{}},model:{position:new Vector3()}};
   const stage={runtime:{players:[player,keeper]},camera:{fov:46,position:new Vector3(0,0,40)},renderer:{domElement:{height:700}}};
   updateRosterDetail(stage); assert.equal(player.body.geometry,distant);

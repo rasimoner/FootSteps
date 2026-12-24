@@ -8,18 +8,20 @@ import { paintColors } from '../../core/paint-colors.generated.js';
 import { SEASON_DEPARTED, SEASON_MIN_SQUAD, SEASON_POOL_SIZE, departPlayer, isGK, nextPlayerId, retireChance, seasonActive, seasonClub, seasonDevelop, seasonEndCheck, seasonEndNext, seasonEndStep, seasonEsc, seasonRnd, seasonStepById } from '../../core/season/season.js';
 import { S } from '../../core/state.js';
 import { pushInbox } from '../../core/inbox.js';
-import { bottomNav, createUniqueAcademyCandidate, header, marketProfile, money, normalizeFormation, refreshAcademy, render, setClock } from './app.js';
+import { bottomNav, bringProspectProfile, createUniqueAcademyCandidate, header, marketProfile, money, normalizeFormation, refreshAcademy, render, setClock } from './app.js';
 import { defineActions } from '../../ui/actions.js';
 import { save } from '../../core/save.js';
-import { WONDER_TYPES, assignPlayerProfile, pickPlayerType, profilePositionGroup, refreshPlayerProfile } from '../../core/players/player-profiles.js';
+import { pickPlayerType, refreshPlayerProfile } from '../../core/players/player-profiles.js';
 import BALANCE from '../../data/balance.json';
 import { crest, managedClubName } from '../../core/clubs/clubs.js';
 import { R } from '../../core/random.js';
 import { CLUBSTYLE } from '../../core/clubs/club-style.js';
 import { MARKET_FIRST_NAMES, MARKET_LAST_NAMES, MARKET_POSITIONS } from './market-names.js';
-import { SLOT_POS } from './lineup-slots.js';
+import { SLOT_POS, openSlots } from './lineup-slots.js';
 import { academyWage, baseWage, wageBill, wageBudget } from './wages.js';
 import { giveShirtNumber } from '../../core/players/shirt-numbers.js';
+import { growBody } from '../../core/players/player-body.js';
+import { giveIdentities, identityOf } from '../../core/players/player-identity.js';
 /* step 5 — what the summer did (screen) */
 seasonEndStep({ id: 'report', screen: seasonReportUI }, { after: 'loans' });
 
@@ -52,7 +54,7 @@ seasonEndStep({ id: 'contracts', screen: seasonContractsUI,
 seasonEndStep({ id: 'academy', run(se) {
   const unlocked = [];
   for (const p of S.players.filter(p => seasonActive(p) && p.academyLocked)) { p.academyLocked = false; unlocked.push(p.name); }
-  for (const a of S.v6.academy || []) if (a.pinned) a.age++;
+  for (const a of (S.v6.academy || []).filter(a => a.pinned)) { a.age++; growBody(a); }
   refreshAcademy(false);
   se.data.log.academy = { unlocked, intake: (S.v6.academy || []).filter(a => !a.pinned).length };
 } }, { after: 'contracts' });
@@ -87,9 +89,9 @@ defineActions({
 export function seasonFreeAgent(p) {
   const st = S.v796, r = seasonRnd(`fa|${p.id}`);
   const fee = Math.round(Math.max(1, p.overall - 50) ** 2 * 21000 * (.75 + r() * .6) * .15);
-  const x = { id: `v6fa${st.faSerial++}`, name: p.name, pos: p.pos, age: p.age, overall: p.overall, potential: p.potential,
+  const x = { id: `v6fa${st.faSerial++}`, name: p.name, pos: p.pos, age: p.age, ...identityOf(p), overall: p.overall, potential: p.potential,
     club: 'Serbest', price: Math.max(100000, Math.round(fee / 1e5) * 1e5), happiness: 72, free: true, faSeason: S.seasonIndex || 0,
-    star: p.overall >= 75 && p.potential >= 84, profile: structuredClone(p.profile) };
+    star: isStarTarget(p), profile: structuredClone(p.profile) };
   if (x.profile) refreshPlayerProfile(x); else marketProfile(x);
   S.v6.transferPool.unshift(x);
   return x;
@@ -117,10 +119,12 @@ export function seasonMarketPlayer(rnd) {
   const pos = MARKET_POSITIONS[Math.floor(rnd() * MARKET_POSITIONS.length)], age = 18 + Math.floor(rnd() * 15), ov = 57 + Math.floor(rnd() * 21);
   const pot = Math.min(93, Math.max(ov, ov + Math.floor(rnd() * 15) - (age >= 29 ? 8 : 0)));
   const x = { id: `v6n${n}`, name: `${MARKET_FIRST_NAMES[Math.floor(rnd() * MARKET_FIRST_NAMES.length)]} ${MARKET_LAST_NAMES[Math.floor(rnd() * MARKET_LAST_NAMES.length)]}`, pos, age, overall: ov, potential: pot,
-    club: clubs[Math.floor(rnd() * clubs.length)], price: seasonMarketPrice(ov, age, pot, rnd), happiness: 40 + Math.floor(rnd() * 61), star: ov >= 75 && pot >= 84 };
+    club: clubs[Math.floor(rnd() * clubs.length)], price: seasonMarketPrice(ov, age, pot, rnd), happiness: 40 + Math.floor(rnd() * 61), star: isStarTarget({ overall: ov, potential: pot }) };
   marketProfile(x);
   return x;
 }
+// good already and still getting better: the transfer list marks him, and a signing like him is an event
+export const isStarTarget = ({ overall, potential }) => overall >= 75 && potential >= 84;
 export function seasonMarketPrice(ov, age, pot, rnd) {
   return Math.round(Math.max(1, ov - 50) ** 2 * 21000 * (.75 + rnd() * .6) * (age <= 21 && pot - ov >= 10 ? 1.3 : 1) * (age >= 31 ? .7 : 1));
 }
@@ -136,13 +140,13 @@ export function seasonRefreshMarket() {
       if (rnd() < retireChance(x.age + 1, x.overall, isGK(x.pos))) { stats.retired++; continue; }
       const d = seasonDevelop(x, x.pos, rnd, 45);
       x.price = x.free ? x.price : seasonMarketPrice(x.overall, x.age, x.potential, rnd);
-      x.star = x.overall >= 75 && x.potential >= 84;
+      x.star = isStarTarget(x);
       if (x.profile && d) refreshPlayerProfile(x);
     } else stats.freeAgents++;
     keep.push(x);
   }
   while (keep.length < SEASON_POOL_SIZE) { keep.push(seasonMarketPlayer(rnd)); stats.added++; }
-  S.v6.transferPool = keep;
+  S.v6.transferPool = giveIdentities(keep, S.players);
   return stats;
 }
 // a squad never starts a season unplayable: below SEASON_MIN_SQUAD the best academy prospects step up
@@ -164,31 +168,28 @@ export function seasonTopUpSquad(se) {
 export function seasonPromoteQuiet(a) {
   S.v6.academy = S.v6.academy.filter(q => q !== a);
   S.v6.usedAcademyCandidateIds?.push(a.id);
-  const p = { id: nextPlayerId(), academyCandidateId: a.id, name: a.name, age: a.age, pos: a.pos, overall: a.overall, potential: a.potential, fitness: 100,
+  const p = { id: nextPlayerId(), academyCandidateId: a.id, name: a.name, age: a.age, ...identityOf(a), pos: a.pos, overall: a.overall, potential: a.potential, fitness: 100,
     morale: 84, form: 68, relation: 70, minutes: 0, value: 800000, contract: 3, status: 'Altyapıdan A takım', goals: 0, assists: 0, yellow: 0, red: 0,
     injury: 0, personality: a.special ? 'Özel yetenek' : 'Hırslı', happiness: 84, growth: 0, secondary: [], academyLocked: true, debutDone: false,
     wage: academyWage(), careerGoals: 0, careerApps: 0 };
   giveShirtNumber(p, S.players);
   S.players.push(p);
-  assignPlayerProfile(p, { seed: a.profileSeed, type: a.type || (a.special ? WONDER_TYPES[profilePositionGroup(a.pos)] : undefined), special: a.special });
+  bringProspectProfile(p, a);
   if (a.pinned) { const k = (S.v795?.wonderkids || []).find(w => w.academyId === a.id); if (k) { k.where = 'squad'; k.playerId = p.id; } }
   return p;
 }
 // gaps in the first eleven (retired, released, sold) are filled with the best fitting man on the bench
 export function seasonFillXI() {
   normalizeFormation();
-  const slots = Object.entries(SLOT_POS), taken = new Set();
-  for (const id of S.xi) { const pos = S.positions[id]; const slot = slots.find(([, xy]) => pos && Math.abs(xy[0] - pos[0]) < 3 && Math.abs(xy[1] - pos[1]) < 3); if (slot) taken.add(slot[0]); }
   const group = key => key === 'GK' ? 'GK' : /CB/.test(key) ? 'CB' : key === 'LB' || key === 'RB' ? key : /CM/.test(key) ? 'CM' : key;
-  for (const [key, xy] of slots) {
+  for (const key of openSlots(S.xi.map(id => S.positions[id]))) {
     if (S.xi.length >= 11) break;
-    if (taken.has(key)) continue;
     const need = group(key);
     const pool = S.players.filter(p => seasonActive(p) && p.status !== 'Kirada' && !S.xi.includes(p.id) && !(p.injury > 0));
     const fit = p => p.pos.split('/').includes(need) ? 2 : need !== 'GK' && !isGK(p.pos) ? (need === 'CB' && /B$/.test(p.pos) ? 1 : 0) : -9;
     const best = pool.sort((a, b) => fit(b) - fit(a) || b.overall - a.overall)[0];
     if (!best || fit(best) < 0) continue;
-    S.xi.push(best.id); S.positions[best.id] = [...xy]; taken.add(key);
+    S.xi.push(best.id); S.positions[best.id] = [...SLOT_POS[key]];
   }
   if (Array.isArray(S.bench)) S.bench = S.players.filter(p => seasonActive(p) && !S.xi.includes(p.id)).map(p => p.id).slice(0, 7);
 }

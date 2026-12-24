@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import KEEPER_ANIMATION_DATA from '../../../data/match-sim-keeper-animation.json';
+import { sizeOf } from '../match3d/newview/rig.js';
 
 const samplers = new WeakMap();
 const soleVertices = new WeakMap();
@@ -52,7 +53,7 @@ export function applyKeeperRigPose(actor, pose, lift = 0) {
   actor.model.rotation.set(0, actor.heading, 0);
   actor.model.updateMatrixWorld(true);
   const lowest = Math.min(keeperBootClearance(actor), ...Object.entries(KEEPER_ANIMATION_DATA.clearance).map(([name, radius]) => actor.bones[name].getWorldPosition(worldPoint).y - radius));
-  actor.bones.Hips.position.y += KEEPER_ANIMATION_DATA.pose.groundClearance + lift - lowest;
+  actor.bones.Hips.position.y += (KEEPER_ANIMATION_DATA.pose.groundClearance + lift - lowest) / sizeOf(actor);
   actor.model.updateMatrixWorld(true);
 }
 

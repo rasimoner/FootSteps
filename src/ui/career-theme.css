@@ -106,6 +106,10 @@ body.career-theme {
   color: var(--brand-ivory);
   border: 1px solid var(--career-line-strong);
 }
+/* one of several, the chosen one pressed: the form of the player editor, the orders on the formation screen */
+.choicechips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.career-theme .choicechips button { --button-height: 40px; flex: 1 1 56px; border: 1px solid var(--career-line-strong); background: var(--career-surface-sunken); color: var(--brand-ivory); }
+.career-theme .choicechips button[aria-pressed=true] { border-color: var(--brand-violet); background: var(--brand-violet); }
 .career-theme :focus-visible { outline: 2px solid var(--career-accent-light); outline-offset: 3px; }
 
 .career-theme :is(.stadiumhero, .clubidentity, .newspaper, .negotiationhero) {
@@ -115,4 +119,3 @@ body.career-theme {
   background: linear-gradient(var(--career-tone-light), transparent 35%, var(--career-tone-deep) 85%);
 }
 .career-theme :is(.vscene, .cinematic, .cinematicticker) { background-color: var(--career-surface-sunken); }
-.career-theme .pitch { background: linear-gradient(160deg, var(--career-surface-active), var(--career-surface-sunken)); }

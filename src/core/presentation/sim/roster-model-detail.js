@@ -1,7 +1,10 @@
+import { sizeOf } from '../match3d/newview/rig.js';
+
 // A hand is only a few pixels in the TV camera. Select the detailed silhouette
 // when the footballer's projected height is large enough to resolve the fingers.
 const closeHeightPixels = 240;
 const distantHeightPixels = 190;
+// of the footballer everyone is made from; his own is that times his size
 const playerHeight = 1.8;
 
 export function updateRosterDetail({ runtime, camera, renderer }) {
@@ -9,7 +12,7 @@ export function updateRosterDetail({ runtime, camera, renderer }) {
   for (const player of runtime.players) {
     const body = player.body, models = body.userData.portraitDetail;
     if (!models || player.offPitch) continue;
-    const height = playerHeight * focalPixels / Math.max(.1, camera.position.distanceTo(player.model.position));
+    const height = playerHeight * sizeOf(player) * focalPixels / Math.max(.1, camera.position.distanceTo(player.model.position));
     if (models.levels) selectLevel(body, models, height);
     else if (height >= closeHeightPixels) selectDetail(body, models, true);
     else if (height <= distantHeightPixels) selectDetail(body, models, false);

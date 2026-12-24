@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { buildFootballerGeometry, buildNumberGeometry } from './footballer.js';
 import { ACTIONS, applyAction, envelope, footClearance } from './actions.js';
 import { restorePoseBase, rememberPoseBase, stableArmPole, blendArmPose } from './pose-base.js';
+import { boneOffset, sizeOf } from './rig.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -153,7 +154,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     players.push(p); return p;
   }
 
-  // measured once: where the kicking toe / the keeper's hands are at the contact frame
+  // measured once, as lengths of the rig: where the kicking toe / the keeper's hands are at the contact frame
   let toeAt = {}, diveReach = 1.85, diveFwd = 0.3, slideToe = V(0, 0, 1.1), headAt = V(0, 2.1, 0.1);
   // entry speed kept into the drop, then the slide dies away on the grass
   const slideProfile = t => 1 - smooth(t, 0.18, MOTIONS.tackle.slideEnd);
@@ -165,7 +166,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       probe.A.idle.time = 0; probe.A.idle.setEffectiveWeight(1); probe.A.walk.setEffectiveWeight(0); probe.A.run.setEffectiveWeight(0); probe.A.sprint.setEffectiveWeight(0);
       probe.mixer.update(0); applyAction(probe.bones, name, u, 1); m.updateMatrixWorld(true);
       const out = V(); bones.forEach(b => out.add(probe.bones[b].getWorldPosition(V()))); out.multiplyScalar(1 / bones.length);
-      out.y -= footClearance(probe.bones);
+      out.y -= footClearance(probe.bones); out.divideScalar(sizeOf(probe));
       m.position.copy(sp); m.rotation.copy(sr); return out;
     };
     toeAt = {
@@ -179,7 +180,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       m.position.set(0, 0, 0); m.rotation.set(0, 0, 0);
       for (const k of LOCO) probe.A[k].setEffectiveWeight(0);
       probe.A[name].setEffectiveWeight(1); probe.A[name].time = MOTIONS[name].contact; probe.mixer.update(0); m.updateMatrixWorld(true);
-      const pts = bones.map(b => probe.bones[b].getWorldPosition(V()));
+      const pts = bones.map(b => probe.bones[b].getWorldPosition(V()).divideScalar(sizeOf(probe)));
       probe.A[name].setEffectiveWeight(0); m.position.copy(sp); m.rotation.copy(sr);
       return pts;
     };
@@ -206,7 +207,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   // where the boot (slide) or forehead (header) of a motion is on its contact frame
   function contactPoint(p) {
     const off = p.motion?.name === 'tackle' ? slideToe : p.motion?.name === 'header' ? headAt : null;
-    return off ? off.clone().applyAxisAngle(V(0, 1, 0), p.heading).add(p.pos) : null;
+    return off ? off.clone().multiplyScalar(sizeOf(p)).applyAxisAngle(V(0, 1, 0), p.heading).add(p.pos) : null;
   }
   // how far a point is from what plays the ball: the whole outstretched leg in a slide (hip to boot),
   // the forehead in a header
@@ -231,7 +232,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   function steerSlide(p, el) {
     const m = p.motion, c = MOTIONS.tackle.contact; if (el >= c) return;
     const spot = m.at(c - el), left = slideLeft(el);
-    const root = V(spot.x, 0, spot.z).sub(slideToe.clone().setY(0).applyAxisAngle(V(0, 1, 0), p.heading));
+    const root = V(spot.x, 0, spot.z).sub(slideToe.clone().multiplyScalar(sizeOf(p)).setY(0).applyAxisAngle(V(0, 1, 0), p.heading));
     const need = root.sub(p.pos); need.y = 0;
     const d = need.length(); if (d < 1e-3) return;
     const want = Math.atan2(need.x, need.z), dh = Math.atan2(Math.sin(want - p.heading), Math.cos(want - p.heading));
@@ -241,7 +242,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   }
   // header jump: the forehead meets the ball at `spot` (height included) on the contact frame
   function headerAt(p, spot, heading, delay = 0) {
-    const off = headAt.clone().setY(0).applyAxisAngle(V(0, 1, 0), heading);
+    const off = headAt.clone().multiplyScalar(sizeOf(p)).setY(0).applyAxisAngle(V(0, 1, 0), heading);
     return startMotion(p, 'header', delay, { from: null, to: V(spot.x, 0, spot.z).sub(off), spot: V(spot.x, 0, spot.z), heading });
   }
   function actionDone(p) { return !p.act || S.t - p.act.t0 >= ACTIONS[p.act.name].dur; }
@@ -257,7 +258,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     const a = ACTIONS[name], tc = a.dur * a.contact;
     const ballAt = ball.p.y > BALL_R + 0.05 ? ball.p.clone() : predictBall(tc);
     const h = Math.atan2(dir.x, dir.z);
-    const toe = toeAt[name].clone().applyAxisAngle(V(0, 1, 0), h);
+    const toe = toeAt[name].clone().multiplyScalar(sizeOf(p)).applyAxisAngle(V(0, 1, 0), h);
     return { to: ballAt.sub(toe).setY(0), h, tc };
   }
   // how far the kick may still move the body: about a running step over the wind-up
@@ -354,9 +355,9 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     const rel = at.clone().sub(gk.pos);
     let d = rel.dot(R); const side = d >= 0 ? 1 : -1; d = Math.abs(d);
     // the gloves reach out in front of the body: step the body that much short of the ball
-    const h = Math.max(0.15, at.y), fwd = clamp(rel.dot(F) - diveFwd, -0.6, 1.2);
+    const h = Math.max(0.15, at.y), fwd = clamp(rel.dot(F) - diveFwd * sizeOf(gk), -0.6, 1.2);
     const tc = Math.max(0.22, tArrive - reaction);
-    const reach = save ? diveReach : diveReach * 0.82;           // a beaten keeper falls just short
+    const reach = (save ? diveReach : diveReach * 0.82) * sizeOf(gk);           // a beaten keeper falls just short
     const r = clamp(Math.atan2(d, h), 0.25, 1.6);
     const off = Math.hypot(d, h) - reach;
     // a dive is explosive but human: the body covers at most about 6.5 m/s on average to the ball
@@ -400,7 +401,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   function startRise(gk, D) {
     const side = Math.sign(D.roll) || 1, R = V(-Math.cos(gk.heading), 0, Math.sin(gk.heading)), f = R.clone().multiplyScalar(-side);
     const hg = Math.atan2(f.x, f.z), q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), hg);
-    const hip = gk.bones.Hips.getWorldPosition(V()), gpos = hip.sub(riseHip.clone().applyQuaternion(q)).setY(0);
+    const hip = gk.bones.Hips.getWorldPosition(V()), gpos = hip.sub(riseHip.clone().multiplyScalar(sizeOf(gk)).applyQuaternion(q)).setY(0);
     D.rise = { t0: S.t, hg, q, gpos, fromP: gk.model.position.clone(), fromQ: gk.model.quaternion.clone(), act: gk.act?.name };
     startMotion(gk, 'gkGetUp');
     if (D.rise.act) gk.act = { name: D.rise.act, t0: -99, held: true };     // the dive's last pose, fading out
@@ -421,7 +422,8 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   function riseFromFront(p) {
     p.model.updateMatrixWorld(true);
     const F = V(Math.sin(p.heading), 0, Math.cos(p.heading)), pivot = p.bones.Hips.getWorldPosition(V());
-    p.prone = { t0: S.t, axis: F, q0: p.model.quaternion.clone(), p0: p.model.position.clone(), pivot, hipLocal: pivot.clone().sub(p.model.position).applyQuaternion(p.model.quaternion.clone().invert()), rise: null };
+    p.prone = { t0: S.t, axis: F, q0: p.model.quaternion.clone(), p0: p.model.position.clone(), pivot, hipLocal: pivot.clone().sub(p.model.position).applyQuaternion(p.model.quaternion.clone().invert()),
+      crouch: crouchHip.clone().multiplyScalar(sizeOf(p)), rise: null };
     if (p.act) p.act = { name: p.act.name, t0: -99, hold: clamp((S.t - p.act.t0) / ACTIONS[p.act.name].dur, 0, 1) };
     p.flip = null; p.drive = null; p.vel.set(0, 0, 0); p.motion = null;
   }
@@ -435,7 +437,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   function pushTransform(P, k) {
     const R = P.rise, curl = smooth(k, 0, PUSH_CURL), up = smooth(k, 0.3, 1), q = R.fromQ.clone().slerp(R.q, up);
     const hip = P.pivot.clone().lerp(R.hip, curl); hip.y = lerp(P.pivot.y, R.hip.y, up);
-    const local = P.hipLocal.clone().lerp(crouchHip, curl);
+    const local = P.hipLocal.clone().lerp(P.crouch, curl);
     return { q, pos: hip.sub(local.applyQuaternion(q)) };
   }
   function updateProne(p) {
@@ -443,8 +445,8 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     if (!P.rise && S.t - P.t0 >= PRONE_LIE) {
       // he faces the way he flew (up the pitch), the crouch's hips just behind where his hips lay
       const hg = Math.atan2(P.axis.x, P.axis.z), q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), hg);
-      const hip = P.pivot.clone().addScaledVector(P.axis, -0.2); hip.y = crouchHip.y;
-      const gpos = hip.clone().sub(crouchHip.clone().applyQuaternion(q)).setY(0);
+      const hip = P.pivot.clone().addScaledVector(P.axis, -0.2); hip.y = P.crouch.y;
+      const gpos = hip.clone().sub(P.crouch.clone().applyQuaternion(q)).setY(0);
       P.rise = { t0: S.t, dur: PRONE_PUSH, blend: PRONE_PUSH * PUSH_CURL, hg, q, gpos, hip, fromP: P.p0, fromQ: P.q0 };
       // the recorded get-up waits on its crouch frame while he pushes up, then plays on from it
       const held = p.act; startMotion(p, 'gkGetUp', PRONE_PUSH - CROUCH_T, { hold: { until: S.t + PRONE_PUSH, at: CROUCH_T, from: S.t, blend: PRONE_PUSH * PUSH_CURL } }); p.act = held;
@@ -462,7 +464,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     for (const k of LOCO) probe.A[k].setEffectiveWeight(0); probe.A.idle.setEffectiveWeight(1); probe.A.idle.time = 0;
     for (const k of Object.keys(MOTIONS)) if (probe.A[k]) probe.A[k].setEffectiveWeight(0);
     probe.mixer.update(0); applyAction(probe.bones, name, ACTIONS[name].contact, 1); m.updateMatrixWorld(true);
-    const local = probe.bones.LeftHand.getWorldPosition(V()).add(probe.bones.RightHand.getWorldPosition(V())).multiplyScalar(0.5);
+    const local = probe.bones.LeftHand.getWorldPosition(V()).add(probe.bones.RightHand.getWorldPosition(V())).multiplyScalar(0.5 * sizeOf(gk) / sizeOf(probe));
     m.position.copy(sp); m.quaternion.copy(sq); m.updateMatrixWorld(true);
     const right = V(-Math.cos(gk.heading), 0, Math.sin(gk.heading));
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, gk.heading, 0)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), D.roll));
@@ -506,7 +508,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
         const dh = Math.atan2(Math.sin(m.heading - p.heading), Math.cos(m.heading - p.heading));
         p.heading += clamp(dh, -8 * dt, 8 * dt);
         // keep the forehead on the ball's spot while he is still turning into it
-        if (!m.capped) m.to.copy(m.spot).sub(headAt.clone().setY(0).applyAxisAngle(V(0, 1, 0), p.heading));
+        if (!m.capped) m.to.copy(m.spot).sub(headAt.clone().multiplyScalar(sizeOf(p)).setY(0).applyAxisAngle(V(0, 1, 0), p.heading));
         p.pos.lerpVectors(m.from, m.to, smooth(el, 0, c));
         p.vel.copy(p.pos).sub(prev).multiplyScalar(1 / Math.max(dt, 1e-4));
       } else { p.vel.multiplyScalar(Math.exp(-6 * dt)); p.pos.addScaledVector(p.vel, dt); }
@@ -547,7 +549,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     if (!upper || !lower || !foot || !toe) return null;
     const yaw = new THREE.Quaternion().setFromAxisAngle(yUp, p.heading);
     const current = toe.getWorldPosition(V()), wanted = current.clone().lerp(target, clamp(weight, 0, 1));
-    const ankle = wanted.clone().sub(toe.position.clone().applyQuaternion(yaw));
+    const ankle = wanted.clone().sub(boneOffset(p, side + 'ToeBase').applyQuaternion(yaw));
     const hip = upper.getWorldPosition(V()), knee = lower.getWorldPosition(V()), heel = foot.getWorldPosition(V());
     const l1 = hip.distanceTo(knee), l2 = knee.distanceTo(heel), v = ankle.clone().sub(hip);
     const dist = clamp(v.length(), 0.08, l1 + l2 - 0.005), dir = v.normalize();
@@ -636,8 +638,8 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     // the side the steps go to changes only through a stop (no flicker between the two clips)
     if (Math.abs(lat) > 0.25) p.gkSide = lat > 0 ? 1 : -1;       // R is his right: lat > 0 is a step to his right
     const sideG = gkGait.side, backG = gkGait.back;
-    if (sideG && Math.abs(lat) > 0.02) p.gkPh = (p.gkPh + dt * Math.abs(lat) / (sideG.dist * CROUCH)) % 1;
-    else if (backG && fw < -0.05) p.gkPh = (p.gkPh + dt * -fw / (backG.dist * 0.7)) % 1;
+    if (sideG && Math.abs(lat) > 0.02) p.gkPh = (p.gkPh + dt * Math.abs(lat) / (sideG.dist * CROUCH * sizeOf(p))) % 1;
+    else if (backG && fw < -0.05) p.gkPh = (p.gkPh + dt * -fw / (backG.dist * 0.7 * sizeOf(p))) % 1;
     const stand = 1 - side - back;
     p.A.gkReady.time = (p.idleT % clips.gkReady.duration);
     p.A.gkLeft.time = p.A.gkRight.time = p.gkPh * clips.gkLeft.duration;
@@ -677,7 +679,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     const r = clamp((sp - 1.4) / 1.8, 0, 1) * fwd;
     const r2 = clamp((sp - 6.2) / 1.6, 0, 1) * fwd;
     const runDist = R.dist * clamp(sp / R.speed, 0.7, 1), sprintDist = Sp.dist * clamp(sp / Sp.speed, 0.75, 1);
-    const cycle = lerp(lerp(Wk.dist, runDist, r), sprintDist, r2) / (1 + (cadence - 1) * r);
+    const cycle = sizeOf(p) * lerp(lerp(Wk.dist, runDist, r), sprintDist, r2) / (1 + (cadence - 1) * r);
     if (sp > 0.05) p.phase = ((p.phase + dirSign * dt * sp / cycle) % 1 + 1) % 1;
     p.idleT += dt;
     p.A.idle.time = p.idleT % clips.idle.duration;
@@ -722,7 +724,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       lift = 4 * (H.lift + 0.1) * u * (1 - u);
     } else if (p.motion?.name === 'header' && mw > 0) {
       const H = MOTIONS.header, u = clamp((mel - H.takeoff) / (H.land - H.takeoff), 0, 1);
-      lift = 4 * H.lift * u * (1 - u);
+      lift = 4 * (H.lift + (p.motion.extraRise ?? 0)) * u * (1 - u);
       // the nod: head and shoulders snap through the ball at contact
       const nod = 0.42 * Math.exp(-(((mel - H.contact) / 0.07) ** 2)) - 0.22 * Math.exp(-(((mel - H.contact + 0.13) / 0.08) ** 2));
       p.bones.Spine2.quaternion.multiply(qNod.setFromAxisAngle(xAxis, nod * 0.6 * mw));
@@ -786,7 +788,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       const fl = p.flip(S.t);
       if (!fl) p.flip = null;
       else {
-        const hipH = 0.95, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-fl.pitch, p.heading, 0, 'YXZ'));
+        const hipH = 0.95 * sizeOf(p), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-fl.pitch, p.heading, 0, 'YXZ'));
         p.model.quaternion.copy(q);
         p.model.position.set(p.pos.x, hipH + fl.lift, p.pos.z).sub(V(0, hipH, 0).applyQuaternion(q));
         groundW = 0; p.ground = 0;
@@ -895,7 +897,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   return {
     scaleOutlines,
     players, ball, S, addPlayer, calibrate, place, startAction, actionDone, actionAtContact, predictBall, kickWarp, kickNeed, toeNear, pickUp,
-    startMotion, motionAtContact, slideAt, headerAt, contactPoint, contactDistance, get headHeight() { return headAt.y; }, get slideReach() { return Math.hypot(slideToe.x, slideToe.z); },
+    startMotion, motionAtContact, slideAt, headerAt, contactPoint, contactDistance, headHeightOf: p => headAt.y * sizeOf(p), slideReachOf: p => Math.hypot(slideToe.x, slideToe.z) * sizeOf(p),
     kickGround, kickAir, dribble, receive, planDive, updateDive, riseFromFront, updateProne, handsOf, diveHands, move, pose, contacts, stepBall, footIK, handIK,
     get diveReach() { return diveReach; },
   };

@@ -1,0 +1,70 @@
+/* A player's portrait (player-portrait.js). The picture holds his head (face-picture.js); the shirt under it is painted in the club's
+   colours: its outline and the parts in the second colour are masks, and the light on the cloth lies over both. */
+.portrait {
+  --portrait-side: 64px;
+  /* how close to the face the picture is cropped, and the height that stays in place when it is */
+  --portrait-zoom: 1.38;
+  --portrait-focus: 4%;
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: var(--portrait-side);
+  block-size: var(--portrait-side);
+  overflow: hidden;
+  border-radius: 24%;
+  background: radial-gradient(circle at 50% 30%, var(--portrait-plate-light), var(--portrait-plate-deep) 78%);
+}
+.portrait[data-size=xs] { --portrait-side: 40px; }
+.portrait[data-size=sm] { --portrait-side: 52px; }
+.portrait[data-size=lg] { --portrait-side: 136px; --portrait-zoom: 1; }
+.in-match .portrait { background: radial-gradient(circle at 50% 30%, var(--portrait-plate-match-light), var(--portrait-plate-match-deep) 78%); }
+
+.portrait > :is(i, face-picture) {
+  position: absolute;
+  inset-inline-start: calc(50% - 50% * var(--portrait-zoom));
+  inset-block-start: calc(var(--portrait-focus) * (1 - var(--portrait-zoom)));
+  inline-size: calc(100% * var(--portrait-zoom));
+  block-size: calc(100% * var(--portrait-zoom));
+  max-inline-size: none;
+}
+.portrait > i {
+  background: var(--shirt);
+  -webkit-mask: url('/assets/portraits/shirt.webp') center / 100% no-repeat;
+  mask: url('/assets/portraits/shirt.webp') center / 100% no-repeat;
+}
+.portrait > i::before, .portrait > i::after { content: ""; position: absolute; inset: 0; }
+.portrait > i::before {
+  background: var(--shirt-trim);
+  -webkit-mask: url('/assets/portraits/shirt-trim.webp') center / 100% no-repeat;
+  mask: url('/assets/portraits/shirt-trim.webp') center / 100% no-repeat;
+}
+.portrait[data-striped] > i::before {
+  -webkit-mask-image: url('/assets/portraits/shirt-stripes.webp');
+  mask-image: url('/assets/portraits/shirt-stripes.webp');
+}
+.portrait > i::after { background: url('/assets/portraits/shirt-shade.webp') center / 100% no-repeat; }
+face-picture > img { display: block; inline-size: 100%; block-size: 100%; }
+/* somebody whose picture is still being taken */
+face-picture:empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--portrait-outline);
+  -webkit-mask: url('/assets/portraits/head.webp') center / 100% no-repeat;
+  mask: url('/assets/portraits/head.webp') center / 100% no-repeat;
+}
+face-picture[taken] > img { animation: portrait-taken .25s ease-out; }
+@keyframes portrait-taken { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { face-picture[taken] > img { animation: none; } }
+
+/* A player's card has his portrait beside what is written about him. */
+.withportrait { display: flex; align-items: flex-start; gap: var(--space-md); min-width: 0; }
+.besideportrait { flex: 1 1 auto; min-width: 0; }
+button.withportrait { align-items: center; width: 100%; text-align: start; }
+
+/* On his profile he stands on the line under his name instead of on a plate; a glow parts dark hair from the card. */
+.profilehead { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--career-line); }
+.profilehead > div { min-width: 0; padding-block-end: var(--space-sm); }
+.profilehead > .portrait { border-radius: 0; background: radial-gradient(circle at 50% 42%, var(--portrait-plate-light), transparent 66%); }
+.in-match .profilehead { border-color: var(--glass-match-edge); }
+.in-match .profilehead > .portrait { background: radial-gradient(circle at 50% 42%, var(--portrait-plate-match-light), transparent 66%); }

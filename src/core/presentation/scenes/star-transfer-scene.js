@@ -149,7 +149,7 @@ function uprightness(p) {
   const d = head.sub(hips); return d.y / Math.max(1e-6, d.length());
 }
 
-/* opts: { player:{id,name,no,pos,keeper}, move, moveName, stars, excite (0..1), club:{name,primaryColor,secondaryColor,shortName}, closing }
+/* opts: { player:{id,name,face,no,pos,keeper}, move, moveName, stars, excite (0..1), club:{name,primaryColor,secondaryColor,shortName}, closing }
    resolves { closed:true } after the closing note, { done:true } without it, or null when 3D is not available */
 export function playStarTransferScene(opts) {
   return new Promise(resolve => {

@@ -46,6 +46,20 @@
   --glass-shadow: #08051170;
   --glass-scrim: #0b071b82;
 
+  /* The plate behind a player's portrait: light enough for dark hair, in the shade of the screen. */
+  --portrait-plate-light: #7a669c;
+  --portrait-plate-deep: #30244a;
+  --portrait-outline: #241a38;
+  --portrait-plate-match-light: #5b8f78;
+  --portrait-plate-match-deep: #1a382d;
+
+  /* The formation pitch of the tactics and substitution screens. */
+  --pitch-line: #ffffff3d;
+  --pitch-career-light: #3a2a55;
+  --pitch-career-dark: #332549;
+  --pitch-match-light: #23613f;
+  --pitch-match-dark: #1f5839;
+
   /* Luminance mask values are structural, not theme shades. */
   --svg-mask-show: #ffffff;
   --svg-mask-hide: #000000;

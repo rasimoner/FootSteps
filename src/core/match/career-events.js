@@ -67,6 +67,7 @@ export function careerSimulationCommentary(event, names) {
     yellow: yellowCommentary(event, name), red: redCommentary(event, name),
     injury: `${name} sakatlandı. Oyuncu değişikliği gerekiyor.`, half: 'Devre sona erdi.', kickoff: 'Santra pası verildi.',
     substitution: substitutionCommentary(event, name, names), substitutionRequested: `${name} için değişiklik bir sonraki duruşta uygulanacak.`,
+    substitutionWithdrawn: `${name} sahada kalıyor, değişiklik geri alındı.`,
     foul: foulCommentary(event, name), advantage: advantageCommentary(event), restartPosition: event.kind === 'penalty' ? 'Hakem penaltı kararı verdi.' : 'Top yeniden başlama noktasında.',
     ballOut: event.temporaryRestart ? 'Top dışarı çıktı; geçici yeniden başlama.' : 'Top dışarı çıktı.',
     pass: passCommentary(event, name, receiver), interception: `${names[event.toId] ?? 'Rakip'} pası kesti.`, tackle: tackleCommentary(event, name),

@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { buildStadium } from '../match3d/newview/stadium.js';
 import { createRuntime, analyseGait, BALL_R } from '../match3d/newview/runtime.js';
-import { loadRig } from '../match3d/newview/rig.js';
+import { fetchRig } from '../match3d/newview/rig.js';
 import { createDirector } from '../match3d/newview/director.js';
 import { stageRoster } from '../match3d/newview/stage-roster.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
 import { showcaseStandPose, writeStandPose } from '../crowd/stand-pose.js';
 import { dressFootballer, loadFootballerModel } from '../footballer/footballer-model.js';
 import { createMatchBallMaterial, matchBallGeometry } from '../footballer/match-ball.js';
-import { rosterFaceIndex } from '../sim/roster-identity.js';
+import { rosterLooks } from '../sim/roster-identity.js';
 import { drawScenePicture, equipPicture } from '../sim/scene-picture.js';
 import { loadTurfPicture, turfPicture } from '../santra/turf-picture.js';
 
@@ -24,9 +24,8 @@ export const SHOW_VISITORS = { name: 'Rakip', primaryColor: paintColors.paletteS
 let footballers = null;
 // the rigged footballer, his walking, running and sprinting gaits and the turf he plays on (loaded once)
 export function loadFootballers() {
-  const rigData = () => fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('rig ' + r.status); return r.json(); });
-  footballers ??= Promise.all([rigData(), loadFootballerModel(), loadTurfPicture()]).then(([data, model]) => {
-    const rig = loadRig(data), gait = {};
+  footballers ??= Promise.all([fetchRig(), loadFootballerModel(), loadTurfPicture()]).then(([rig, model]) => {
+    const gait = {};
     for (const k of ['walk', 'run', 'sprint']) gait[k] = analyseGait(rig.newInstance().group, rig.clips[k]);
     return { rig, gait, model };
   });
@@ -105,9 +104,11 @@ export function stageShow(stage, { assets, player, move, club, hooks }) {
   const director = createDirector(rt, { events: [], snaps, meta: { user, opp, teams: { home: club, away: SHOW_VISITORS }, userHome: true } }, {
     say: quiet, banner: quiet, flash: quiet, offsideLine: quiet, score: quiet, minute: quiet, whistle: quiet, finished: quiet, star: quiet, ...hooks,
   }, { startIndex: 0 });
-  for (const actor of rt.players) dressFootballer(actor, assets.model, rosterFaceIndex(actor));
+  const star = rt.players.find(p => p.side === 'user' && p.id === player.id);
+  Object.assign(star, { wornFace: player.face, stature: player.stature });
+  for (const actor of rt.players) dressFootballer(actor, assets.model, rosterLooks(actor));
   stage.runtime = rt;
-  return { rt, director, star: rt.players.find(p => p.side === 'user' && p.id === player.id) };
+  return { rt, director, star };
 }
 
 // the ball where the runtime has it, rolling as it moves, and its shadow on the grass

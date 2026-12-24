@@ -1,5 +1,6 @@
-/* The detailed footballer: what the baked assets promise the match scene (skeleton, levels of detail, one picture
-   pair per face) and the small decisions round them (lettering colours, sharpness, where the light aims). */
+/* The detailed footballer: what the baked assets promise the match scene (skeleton, levels of detail, the layers faces
+   are painted from), the heads made from them, and the small decisions round them (lettering colours, sharpness, where
+   the light aims). */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,19 +11,19 @@ const models = path.join(__dirname, '../src/assets/models');
 const readModel = name => JSON.parse(fs.readFileSync(path.join(models, name), 'utf8'));
 const footballer = '../src/core/presentation/footballer/';
 const rig = readModel('footballer-rig.json');
-const roster = 24;
 const readData = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data', name), 'utf8'));
-const { renderer: { minimumPixelRatio }, footballer: { detailHeights }, matchIntro } = readData('match-sim-view.json');
+const { renderer: { minimumPixelRatio }, footballer: { detailHeights, face: { eyeColors } }, matchIntro } = readData('match-sim-view.json');
 const { clubs } = readData('clubs.json');
+const { faces: readyMade } = readData('player-faces.json'), { choices } = readData('face-recipe.json');
 
 async function readBody() {
   const { decodeBody } = await import(`${footballer}body-model.js`);
   return decodeBody(readModel('footballer-body.json'));
 }
 
-async function readHeads() {
-  const { decodeHeads } = await import(`${footballer}head-model.js`);
-  return decodeHeads(readModel('footballer-heads.json'));
+async function readHeads(faces = readyMade.map((_, face) => face)) {
+  const { headDecoder } = await loadScene();
+  return faces.map(headDecoder(readModel('footballer-heads.json')));
 }
 
 function assertDrawable({ index, attributes: { position, normal, skinIndex, skinWeight } }, bones) {
@@ -64,7 +65,7 @@ test('three levels of detail: each costs under half of the next, and none casts 
 test('the level follows the height on screen and does not flicker at its edge', async () => {
   const { updateRosterDetail } = await import('../src/core/presentation/sim/roster-model-detail.js'), THREE = await import('three');
   const levels = ['far', 'middle', 'near'].map(name => ({ body: `${name} body`, head: `${name} head` }));
-  const models = { levels, level: 0, heights: detailHeights, surface: {}, lining: {}, hair: {} }, player = { body: { userData: { portraitDetail: models } }, model: { position: new THREE.Vector3() } };
+  const models = { levels, level: 0, heights: detailHeights, surface: {}, lining: {}, hair: {} }, player = { body: { userData: { portraitDetail: models } }, model: { position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1) } };
   const camera = new THREE.PerspectiveCamera(90), renderer = { domElement: { height: 1000 } };
   const seenAt = height => {
     camera.position.set(0, 0, 1.8 * 500 / height);
@@ -88,28 +89,94 @@ test('the keeper is lifted by boot points of both feet, not by the whole mesh', 
   for (const side of [-1, 1]) assert.ok(soles.some(vertex => position.getX(vertex) * side > .05));
 });
 
-test('every face of the roster has its own head and both of its pictures', async () => {
+test('every face has a head of its own, made from one mesh', async () => {
   const heads = await readHeads();
-  assert.equal(heads.length, roster);
-  assert.equal(new Set(heads.map(({ near }) => near.attributes.position.array.join())).size, roster);
-  for (const { index, near, far, tone } of heads) {
+  assert.equal(new Set(heads.map(({ near }) => near.attributes.position.array.join())).size, readyMade.length);
+  for (const { near, far, colors } of heads) {
     assertDrawable(near, rig.bones.length);
     assert.equal(far.attributes.position, near.attributes.position, 'levels of detail share their vertices');
-    assert.ok(tone.every(value => value > 0 && value < 1));
-    for (const kind of ['', '-relief']) {
-      assert.ok(fs.existsSync(path.join(models, `faces/face-${String(index).padStart(2, '0')}${kind}.webp`)));
-    }
+    assert.equal(near.attributes.uv, heads[0].near.attributes.uv, 'and all heads the places of their skin in the picture');
+    for (const color of Object.values(colors)) assert.ok(color.every(value => value > 0 && value < 1));
   }
 });
 
-test('loose hair grows from the head it belongs to', async () => {
-  const heads = await readHeads(), haired = heads.filter(({ hair }) => hair);
-  assert.ok(haired.length > roster / 2);
-  for (const { hair } of haired) {
-    assert.equal(hair.roots.length / 3, hair.tones.length);
-    assert.equal(hair.steps.length, hair.tones.length * (hair.points - 1) * 3);
-    for (let root = 1; root < hair.roots.length; root += 3) assert.ok(hair.roots[root] > 1.6 && hair.roots[root] < 1.9);
+// the edges of a mesh that belong to one triangle only, as the points they join
+function openEdges({ index, drawRange: { start }, attributes: { position } }) {
+  const point = vertex => [0, 1, 2].map(axis => position.array[vertex * 3 + axis].toFixed(5)).join(), edges = new Map();
+  for (let corner = start; corner < index.count; corner += 3) for (let side = 0; side < 3; side++) {
+    const ends = [index.array[corner + side], index.array[corner + (side + 1) % 3]].map(point).sort().join(' ');
+    edges.set(ends, (edges.get(ends) ?? 0) + 1);
   }
+  return [...edges].filter(([, triangles]) => triangles === 1).map(([ends]) => ends.split(' ')[0].split(',').map(Number));
+}
+
+test('nothing shows through a face: only the neck, the eyeballs and the lashes are open', async () => {
+  const [{ near, middle, far }] = await readHeads([17]);
+  for (const level of [near, middle, far]) {
+    const lips = openEdges(level).filter(([x, y, z]) => Math.abs(x) < .03 && y > 1.6 && y < 1.645 && z > .07);
+    assert.deepEqual(lips, [], 'the mouth is closed');
+  }
+});
+
+test('the eyes stay where the camera looks, whatever the shape of the head', async () => {
+  const heads = await readHeads(), eyes = ({ near: { attributes: { position } } }) => position.array.slice(-222 * 3, -52 * 3);
+  const middle = head => { const points = eyes(head); return [1, 2].map(axis => points.filter((_, at) => at % 3 === axis).reduce((sum, value) => sum + value, 0) / (points.length / 3)); };
+  const places = heads.map(middle);
+  for (const [y, z] of places) assert.ok(Math.abs(y - places[0][0]) < .002 && Math.abs(z - places[0][1]) < .004, `${y}, ${z}`);
+});
+
+function sizeOf(sheet) {
+  const bytes = fs.readFileSync(path.join(models, 'faces', `${sheet}.webp`));
+  assert.equal(bytes.toString('latin1', 12, 16), 'VP8 ', `${sheet} is a plain WebP picture`);
+  return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+}
+
+test('there is a sheet of layers for all hair, beards, brows and eyes that can be chosen, and no other', () => {
+  const grown = choices.beard.slice(choices.beard.indexOf('shadow') + 1), sheets = [...choices.hair.map(hair => `hair-${hair}`), ...grown.map(beard => `beard-${beard}`), 'brow', 'eyes', 'skin'];
+  assert.deepEqual(fs.readdirSync(path.join(models, 'faces')).sort(), sheets.map(sheet => `${sheet}.webp`).sort());
+  // columns and rows of tiles, each as large as the part of the picture it covers
+  for (const sheet of sheets.filter(name => name.startsWith('hair-'))) assert.deepEqual(sizeOf(sheet), [3 * 512, 2 * 320], sheet);
+  for (const sheet of sheets.filter(name => name.startsWith('beard-'))) assert.deepEqual(sizeOf(sheet), [3 * 368, 2 * 252], sheet);
+  assert.deepEqual(sizeOf('brow'), [5 * 192, choices.browShape.length * 48]);
+  assert.deepEqual(sizeOf('skin'), [4 * 512, 4 * 512]);
+  assert.equal(eyeColors, choices.eyes.length);
+  assert.deepEqual(sizeOf('eyes'), [eyeColors * 64, 64]);
+});
+
+test('an actor wears his player\'s face; an extra of a staged scene has a steady one by his name', async () => {
+  const { rosterFace } = await loadScene(), extra = { id: 'st1', name: 'Rakip' };
+  assert.equal(rosterFace({ id: 6, name: 'Burak', wornFace: 0 }), 0);
+  // the runtime keeps the way he looks in actor.face, which is not whose head he wears
+  assert.equal(rosterFace({ ...extra, face: 3, role: 'GK', no: 99 }), rosterFace(extra));
+});
+
+// how far the roots of the loose hair are from the nearest point of the head, in millimetres
+function rootDistances({ near, hair }) {
+  const { position, strand } = hair.cards.attributes, { position: skin } = near.attributes, distances = [];
+  // a card runs from its root (0 along the strand) to its tip (1), two vertices at a time
+  let tip = 0;
+  while (strand.getY(tip) < 1) tip++;
+  for (let root = 0; root < position.count; root += tip + 2) {
+    let nearest = Infinity;
+    for (let vertex = 0; vertex < skin.count; vertex++) nearest = Math.min(nearest, Math.hypot(...[0, 1, 2].map(axis => position.array[root * 3 + axis] - skin.array[vertex * 3 + axis])));
+    distances.push(nearest * 1000);
+  }
+  return distances;
+}
+
+test('loose hair grows from the head it belongs to, however wide or long that is', async () => {
+  const { writeRecipe, readRecipe } = await loadScene(), look = readRecipe(readyMade[7]);
+  const wide = writeRecipe({ ...look, headWidth: 1, headLength: 1, forehead: 1 }), slim = writeRecipe({ ...look, headWidth: -1, headLength: -1, forehead: -1 });
+  const [usual, ...others] = (await readHeads([7, wide, slim])).map(head => rootDistances(head).sort((a, b) => a - b).at(-20));
+  for (const distance of others) assert.ok(distance < usual + 2, `${distance} mm, usually ${usual}`);
+});
+
+test('where the hairline has gone back no loose hair is left', async () => {
+  const { writeRecipe, readRecipe } = await loadScene(), look = readRecipe(readyMade[7]);
+  const [young, old] = await readHeads([0, 63].map(balding => `${writeRecipe({ ...look, hairline: 0, balding: balding / 63 })}@40`));
+  const standing = ({ hair }) => { let cards = 0; const { array } = hair.cards.attributes.position; for (let at = 1; at < array.length; at += 3) cards += Number(array[at] > 1); return cards; };
+  assert.ok(standing(old) < standing(young) * .97 && standing(old) > standing(young) * .5, `${standing(old)} of ${standing(young)}`);
+  assert.equal(old.hair.cards.attributes.normal, young.hair.cards.attributes.normal, 'heads of one style share what they can');
 });
 
 test('shirt lettering always reads: the second colour on a plain shirt, an outline on a patterned one', async () => {

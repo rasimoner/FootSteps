@@ -1,5 +1,6 @@
 {
   "attributes": ["pace","acceleration","finishing","passing","dribbling","technique","vision","composure","tackling","positioning","offBall","strength","stamina"],
+  "keeperAttributes": ["reflexes","handling","oneOnOne"],
   "positionShape": {
     "GK": {"pace":-18,"acceleration":-12,"finishing":-45,"passing":-12,"dribbling":-30,"technique":-20,"vision":-10,"composure":4,"tackling":-35,"positioning":6,"offBall":-35,"strength":2,"stamina":-6},
     "CB": {"pace":-6,"acceleration":-8,"finishing":-28,"passing":-8,"dribbling":-16,"technique":-12,"vision":-10,"composure":0,"tackling":8,"positioning":7,"offBall":-18,"strength":8,"stamina":-2},

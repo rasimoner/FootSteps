@@ -1,0 +1,27 @@
+/* The formation screen of the career (src/modes/manager/formation-screen.js): the pitch and the bench are those of a
+   substitution (lineup-pitch.css), here between the header and the tab bar. Phones first; career-layout.css puts the
+   pitch beside everything else on a wide screen. */
+.formation {
+  --around-pitch: 338px;
+  --pitch-least: 344px;
+  --pitch-room: calc(100dvh - var(--around-pitch) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --portrait-least: 40px;
+  display: grid;
+  grid-template: "title" "guide" "pitch" "bench" "plan" / minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+.formation:has([data-action=startMatch]) { --around-pitch: 356px; }
+.formation > .row { grid-area: title; }
+.formation > .row > :is(h1, button) { margin: 0; }
+.formation > p { grid-area: guide; margin: 0; }
+.formation > .pitchstage { grid-area: pitch; }
+.formation > .card { grid-area: bench; margin: 0; padding-block: var(--space-sm); }
+.formation > .lineupplan { grid-area: plan; }
+.formation .benchplayer .portrait { --portrait-side: 46px; }
+.career-theme #app .formation > .card > h3 { margin: 0 0 var(--space-xs); font-size: 14px; }
+body:has(.formation) .navtop { display: none; }
+
+/* what the bars cover of the page: somebody who is carried moves it along there (lineup-drag.js) */
+@media (orientation: portrait) {
+  html:has(.career-theme .formation) { scroll-padding: calc(62px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom)); }
+}

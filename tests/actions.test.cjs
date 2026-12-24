@@ -30,8 +30,8 @@ function screens() {
   g.click('back'); g.click('showWorld'); look('world');
   g.click('back');
   g.click('openFormation'); look('formation');
-  g.click('lineupPlayer'); look('lineup player');
-  g.click('fieldAction'); look('field action');
+  g.click('pickStarter'); look('formation: a starter picked');
+  g.click('letGo'); g.click('pickReserve'); look('formation: a substitute picked');
   g.run('S.event.kind="matchday";startMatch()'); look('match');
   g.run('M.pause=true;render()'); look('match paused');
   g.click('openDecisionSheet'); look('decision sheet');

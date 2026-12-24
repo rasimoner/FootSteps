@@ -38,6 +38,7 @@ test('eligible substitution preserves the exact named outgoing player', () => {
   game.click('applyScheduled');
   assert.equal(game.run('S.scheduled[0].done'), true);
   assert.ok(game.run('M.active.includes(4)&&!M.active.includes(3)||M.simulation.commands.substitutions.some(sub=>sub.player.id===4&&sub.outId===3)'));
+  assert.match(game.html(), /class="matchscreen/, 'and the match is back on the screen');
 });
 
 test('reminder pauses a live match only once per due time and can be deferred', () => {

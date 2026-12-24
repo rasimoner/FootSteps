@@ -18,6 +18,8 @@ import { allTeams, ensureLeague, makeLeagueSchedule } from '../league/league.js'
 import { managedClubName } from '../clubs/clubs.js';
 import { save } from '../save.js';
 import { movesNow } from '../players/moves.js';
+import { growBody } from '../players/player-body.js';
+import { giveIdentities } from '../players/player-identity.js';
 import { pushInbox } from '../inbox.js';
 import { changed, movesLearned, opponentsEvolved, seasonStarted } from '../hooks.js';
 import { LEAGUE_LIFT, OPP, OPPONENT_FIRST, OPPONENT_LAST } from '../league/rivals.js';
@@ -149,6 +151,7 @@ export function retireChance(age, overall, gk) {
 export function isGK(pos) { return String(pos || '').split('/')[0] === 'GK'; }
 export function seasonDevelop(p, pos, rnd, minOverall = 40) {
   p.age++;
+  growBody(p);
   const gk = isGK(pos), before = p.overall;
   p.overall = seasonClamp(p.overall + offseasonChange(p.age, p.overall, p.potential, gk, rnd), minOverall, 99);
   p.potential = agedPotential(p.age, p.overall, p.potential, gk);
@@ -349,7 +352,9 @@ export function seasonMakeRival(teamIndex, slot, position, overall, age, rnd, ce
   return p;
 }
 // league squads age, retire and renew; each club is pulled back toward its own level (base + LEAGUE_LIFT)
-// so the league keeps its shape over many seasons. A club's wonderkid is never replaced or sold.
+// so the league keeps its shape over many seasons. A club's wonderkid is never replaced or sold, nor is a man the
+// user set by hand (player.handmade, the player editor); he only gets older.
+const isForSale = player => !player.profile?.special && !player.handmade;
 export function seasonRefreshRivals() {
   const stats = { retired: 0, signings: 0, sales: 0, clubs: {} };
   ensureOpponentSquads();
@@ -372,7 +377,7 @@ export function seasonRefreshRivals() {
     });
     for (let k = 0; k < 3; k++) {
       const avg = seasonStarterAvg(squad);
-      const starters = squad.slice(0, 11).map((p, i) => ({ p, i })).filter(x => !x.p.profile?.special);
+      const starters = squad.slice(0, 11).map((p, i) => ({ p, i })).filter(x => isForSale(x.p));
       if (avg < target - 1.5) {
         const w = starters.filter(x => x.p.position !== 'GK').sort((a, b) => a.p.overall - b.p.overall)[0]; if (!w) break;
         squad[w.i] = seasonMakeRival(ti, w.i, w.p.position, target + 1 + rnd() * 3, 24 + Math.floor(rnd() * 6), rnd, target + 4); stats.signings++;
@@ -382,6 +387,7 @@ export function seasonRefreshRivals() {
         squad[s.i] = seasonMakeRival(ti, s.i, s.p.position, target - 4 + rnd() * 2, 19 + Math.floor(rnd() * 5), rnd, target + 3); stats.sales++;
       } else break;
     }
+    giveIdentities(squad);
     stats.clubs[team[0]] = +seasonStarterAvg(squad).toFixed(1);
   });
   opponentsEvolved();

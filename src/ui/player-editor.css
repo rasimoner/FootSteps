@@ -1,0 +1,155 @@
+/* The player editor (src/modes/manager/player-editor): the players to choose from, and the form a player is set with.
+   Phones first; career-layout.css puts the man beside his form on a wide screen. */
+.settings-players { display: grid; gap: var(--space-sm); align-self: start; }
+.settings-players > :is(h2, p) { margin: 0; }
+
+.editornotice { margin: 0 0 var(--space-sm); color: var(--career-accent-light); font-weight: 700; }
+
+.editorsearch { display: grid; gap: var(--space-sm); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+:is(.editorsearch label, .editorfield) { display: grid; gap: var(--space-xs); }
+:is(.editorsearch label > span, .editorfield > span, .editorslider > span, .editorgroup > h3) { margin: 0; color: var(--career-muted); font-size: 13px; font-weight: 600; }
+:is(.editorsearch, .editorfield) :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--button-md-height);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--career-line-strong);
+  border-radius: 10px;
+  background: var(--career-surface-sunken);
+  color: var(--brand-ivory);
+  font: inherit;
+  font-size: 16px; /* a phone zooms in on anything smaller */
+}
+
+.editorlist { display: grid; gap: var(--space-xs); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.career-theme button.editorrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
+  border: 1px solid var(--career-line);
+  border-radius: 14px;
+  background: var(--career-surface);
+  color: var(--brand-ivory);
+  text-align: start;
+}
+.editorrow b { display: block; overflow-wrap: anywhere; font-size: 15px; }
+.editorrow small { color: var(--career-muted); font-size: 13px; font-weight: 400; }
+.editorrow em { font-size: 20px; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.playereditor { display: grid; gap: var(--space-sm); }
+.playereditor > .card { margin: 0; }
+.editorhero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); }
+.editorabout { display: grid; align-content: space-between; gap: var(--space-sm); min-width: 0; }
+[data-part=headline] :is(h1, p) { margin: var(--space-xs) 0 0; overflow-wrap: anywhere; }
+.editorscores { display: flex; gap: var(--space-lg); margin: var(--space-md) 0 0; }
+.editorscores dt { color: var(--career-muted); font-size: 12px; font-weight: 600; }
+.editorscores dd { margin: 0; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+[data-part=moves] .liststars { margin: 0; }
+[data-part=moves] p { display: -webkit-box; margin: var(--space-xs) 0 0; overflow: hidden; font-size: 13px; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+
+/* The man as the match draws him. His portrait stands there until he does. */
+.editorfigure { --figure-height: clamp(190px, 34svh, 320px); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-xs); inline-size: calc(var(--figure-height) * .58); block-size: var(--figure-height); }
+.figurestage { position: relative; background: radial-gradient(closest-side, var(--portrait-plate-light), transparent); }
+.figurestage > [data-part=portrait] { position: absolute; inset: auto 0 0; display: grid; justify-items: center; }
+.figurestage .portrait { max-inline-size: 100%; border-radius: 0; background: none; }
+.figurecanvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; touch-action: pan-y; cursor: grab; }
+.figurecanvas:active { cursor: grabbing; }
+[data-live] .figurecanvas { opacity: 1; }
+[data-view=face] .figurecanvas { -webkit-mask: linear-gradient(var(--svg-mask-hide) 88%, transparent); mask: linear-gradient(var(--svg-mask-hide) 88%, transparent); }
+[data-live] [data-part=portrait] { visibility: hidden; }
+.figureruler { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; }
+.figureruler i { position: absolute; inset-block-start: var(--at); inset-inline: 0; border-block-start: 1px solid var(--career-line); color: var(--career-muted); font-size: 10px; font-style: normal; font-variant-numeric: tabular-nums; line-height: 1.3; text-align: end; }
+.editorfigure[data-live]:not([data-view=face]) .figureruler { opacity: 1; }
+.figureviews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 10px; background: var(--career-surface-sunken); visibility: hidden; }
+[data-live] .figureviews { visibility: visible; }
+.career-theme .figureviews button { --button-height: 34px; --button-inline: 0px; border: 0; border-radius: 8px; background: transparent; color: var(--career-muted); font-size: 13px; }
+.career-theme .figureviews button[aria-pressed=true] { background: var(--career-surface-active); color: var(--brand-ivory); }
+.editorhero > button { grid-column: 1 / -1; width: 100%; margin: 0; }
+
+.editortabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); padding: var(--space-xs); border-radius: 12px; background: var(--career-surface-sunken); }
+.career-theme .editortabs button { --button-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--career-muted); }
+.career-theme .editortabs button[aria-selected=true] { background: var(--career-surface-active); color: var(--brand-ivory); }
+
+.editorpanel { display: grid; gap: var(--space-lg); padding-block-start: var(--space-lg); }
+.editorgroup { display: grid; gap: var(--space-sm); }
+
+.editorslider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-md); }
+.editorslider > span:first-child { grid-column: 1 / -1; }
+/* The many attributes stand one to a line; the few values that matter most get a line of their own. */
+.editorgroup .editorslider { grid-template-columns: minmax(0, 104px) minmax(0, 1fr) auto; gap: 0 var(--space-sm); }
+.editorgroup .editorslider > span:first-child { grid-column: auto; color: var(--brand-ivory); }
+.editorslider input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--button-md-height);
+  margin: 0;
+  background: linear-gradient(90deg, var(--brand-violet), var(--career-accent-light)) left center / var(--filled) 8px no-repeat,
+    linear-gradient(var(--career-line), var(--career-line)) center / 100% 8px no-repeat;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.editorslider input[type=range]::-webkit-slider-runnable-track { height: var(--button-md-height); background: none; }
+.editorslider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: calc((var(--button-md-height) - 26px) / 2);
+  border: 3px solid var(--brand-violet);
+  border-radius: 50%;
+  background: var(--brand-ivory);
+}
+.editorslider input[type=range]::-moz-range-track { background: none; }
+.editorslider input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 3px solid var(--brand-violet); border-radius: 50%; background: var(--brand-ivory); }
+.editornumber { display: flex; align-items: center; gap: var(--space-xs); }
+.editornumber input {
+  width: 58px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--career-line-strong);
+  border-radius: 9px;
+  background: var(--career-surface-sunken);
+  color: var(--brand-ivory);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.editornumber input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.editornumber i { min-width: 1.6em; color: var(--career-muted); font-size: 13px; font-style: normal; }
+
+.editorfaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-xs); }
+.career-theme .editorfaces button { --button-height: 0px; --button-block: 3px; --button-inline: 3px; border: 2px solid transparent; border-radius: 22px; background: none; }
+.career-theme .editorfaces button[aria-pressed=true] { border-color: var(--career-accent-light); background: var(--career-surface-active); }
+.editorfaces .portrait { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+
+.editorswatches { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.career-theme .editorswatches button { --button-height: 44px; --button-inline: 0px; inline-size: 44px; border: 2px solid var(--career-line-strong); border-radius: 50%; background: var(--swatch); }
+.career-theme .editorswatches button[aria-pressed=true] { border-color: var(--brand-ivory); outline: 3px solid var(--brand-violet); outline-offset: 2px; }
+
+.editorgroup .editorslider.facial { grid-template-columns: minmax(0, 124px) minmax(0, 1fr); }
+.editorfeatures > summary { min-height: var(--button-md-height); padding-block: var(--space-sm); color: var(--brand-ivory); font-weight: 700; cursor: pointer; }
+
+.career-theme .editordelete { color: var(--career-warning); }
+
+/* The two ways out stay in reach above the tab bar. */
+.editoractions {
+  position: sticky;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-sm);
+  margin-inline: calc(-1 * var(--space-md));
+  padding: var(--space-xl) var(--space-md) var(--space-md);
+  background: linear-gradient(transparent, var(--career-background-deep) 45%);
+  pointer-events: none;
+}
+.editoractions button { margin: 0; pointer-events: auto; }
+body:has(.playereditor) .navtop { display: none; }

@@ -68,7 +68,7 @@ for (const fixture of [0, 1]) for (const manual of [false, true]) {
 
 test('all pre-match legacy instruction labels reach the corresponding V2 command', () => {
   const game = career();
-  game.run('const striker=S.xi.find(id=>S.players.find(p=>p.id===id).pos.includes("ST"));const midfielder=S.xi.find(id=>S.players.find(p=>p.id===id).pos.includes("CM"));const defender=S.xi.find(id=>S.players.find(p=>p.id===id).pos.includes("CB"));setInstruction(striker,"Ceza sahasında kal");setInstruction(midfielder,"Merkeze yaklaş ve oyunu kur");setInstruction(defender,"Pozisyonunu kor");startMatch()');
+  game.run('const striker=S.xi.find(id=>S.players.find(p=>p.id===id).pos.includes("ST"));const midfielder=S.xi.find(id=>S.players.find(p=>p.id===id).pos.includes("CM"));const defender=S.xi.find(id=>S.players.find(p=>p.id===id).pos.includes("CB"));S.instructions={[striker]:"Ceza sahasında kal",[midfielder]:"Merkeze yaklaş ve oyunu kur",[defender]:"Pozisyonunu kor"};startMatch()');
   for (const [name,key] of [['striker','box'],['midfielder','creator'],['defender','stay']]) {
     assert.equal(game.run('M.simulation.teams.find(team=>team.id==="user").players.find(p=>p.id==='+name+').instruction'), key);
   }

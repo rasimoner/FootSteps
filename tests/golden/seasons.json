@@ -201,8 +201,8 @@
     4
    ]
   ],
-  "rivals": "643d57e826e6f0f0d8de074f",
-  "market": "cbeec0985125becfa04a0d95",
+  "rivals": "ff6b52b07bb3c8345428ecc0",
+  "market": "67656850f0e6e94f374cdeb6",
   "academy": [
    [
     "ac40",
@@ -262,8 +262,8 @@
     "poolId": "v6wk1"
    }
   ],
-  "careerHash": "f2ea477f7a1c1eba9772e991",
-  "afterSummerHash": "ce1e933776317e2fc0553029"
+  "careerHash": "9ba8be63638ab14d7f18e5c6",
+  "afterSummerHash": "4949d12b07d2e627e16c5f45"
  },
  {
   "season": "2026/27",
@@ -467,8 +467,8 @@
     3
    ]
   ],
-  "rivals": "ed4ea3c360610b66ba4aa2da",
-  "market": "df6db678881fb7db056c21a3",
+  "rivals": "282b8ac0ca3c659433f176e2",
+  "market": "75594512c8a11b476c382826",
   "academy": [
    [
     "ac86",
@@ -543,8 +543,8 @@
     "poolId": "v6wk2"
    }
   ],
-  "careerHash": "94c11fe53559277f2212dbf7",
-  "afterSummerHash": "a5d4e63be55a40a38988d67b"
+  "careerHash": "3c400836bab5f70b1feac037",
+  "afterSummerHash": "0d3393f4876ce7a9ac77ab95"
  },
  {
   "season": "2027/28",
@@ -748,8 +748,8 @@
     2
    ]
   ],
-  "rivals": "54b70e3c0ea3ccd2ce6c2f27",
-  "market": "aa630c09431521211f7cf5b4",
+  "rivals": "84a10a845f345b0f9e8e1d99",
+  "market": "0259e63f49a3ab4b6924acbe",
   "academy": [
    [
     "acwk3",
@@ -837,7 +837,7 @@
     "club": "Anadolu Hisarı"
    }
   ],
-  "careerHash": "c871409e5980345f1ddc4cd6",
-  "afterSummerHash": "c4abe38de2cb4511b007dd64"
+  "careerHash": "34bd057d18ce3af95330ba6f",
+  "afterSummerHash": "c8a9c224875d34a517f7adcf"
  }
 ]

@@ -15,9 +15,9 @@ async function loadSceneHands() {
   return import('data:text/javascript;base64,' + Buffer.from(output.output[0].code).toString('base64'));
 }
 
-function fakeActor(THREE, id, { x, z, heading }) {
+function fakeActor(THREE, id, { x, z, heading, size = 1 }) {
   const bone = (px, py, pz) => { const object = new THREE.Object3D(); object.position.set(px, py, pz); return object; };
-  return { id, keeper: null, heading, pos: new THREE.Vector3(x, 0, z),
+  return { id, keeper: null, heading, pos: new THREE.Vector3(x, 0, z), model: { scale: new THREE.Vector3(size, size, size) },
     bones: { LeftArm: bone(x - 0.2, 1.4, z), RightArm: bone(x + 0.2, 1.4, z) } };
 }
 
@@ -35,6 +35,16 @@ test('a throw-in taker reaches for the ball above his own head, not for the spot
     assert.ok(Math.hypot(target.x - taker.pos.x, target.z - taker.pos.z) <= 0.35, `${side} hand aims ${target.x.toFixed(2)}, ${target.z.toFixed(2)}`);
     assert.ok(Math.abs(target.y - 1.9) < 0.01, 'the grip keeps the simulated ball height');
   }
+});
+
+test('a tall taker holds the ball over his own head, a short one lower', async () => {
+  const THREE = await import('three'), { poseSimulationHands } = await loadSceneHands();
+  const heightHeld = size => {
+    const heights = [], frame = { ball: { heldBy: 'taker', position: { x: 10, y: 1.9, z: 5 } }, contacts: [], physicsTime: 1 };
+    poseSimulationHands({ handIK: (actor, side, target) => heights.push(target.y) }, fakeActor(THREE, 'taker', { x: 10, z: 5, heading: 0, size }), frame);
+    return heights[0];
+  };
+  assert.ok(Math.abs(heightHeld(1.08) - 1.9 * 1.08) < 1e-9 && Math.abs(heightHeld(.94) - 1.9 * .94) < 1e-9);
 });
 
 test('after the release the thrower\'s hands travel forward and down, then let go', async () => {

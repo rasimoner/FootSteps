@@ -24,7 +24,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('[data-scene-loading]')?.hidden);
   const root=page.locator('[data-sim-scene]');
   assert.equal(Number(await root.getAttribute('data-sim-players')),22);
-  for(const model of ['footballer-body','footballer-heads','face-0']) assert.ok(server.requests.some(url=>url.includes(model)),model);
+  for(const model of ['footballer-body','footballer-heads','skin','brow','hair-']) assert.ok(server.requests.some(url=>url.includes(model)),model);
   assert.ok(!server.requests.some(url=>url.includes('fictional-roster-bank')),'the previous faces are not shipped');
   await page.locator('[data-scene-full]').click();
   const peek=page.locator('[data-pause-look]');

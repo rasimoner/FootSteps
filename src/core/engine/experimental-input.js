@@ -10,6 +10,7 @@ import { createSimulationPlayback } from '../match/continuous-playback.js';
 import { refreshPlaybackFrame } from '../match/playback-frames.js';
 import { relocateTeamsToKickoff } from '../sim/match-lifecycle.js';
 import { matchDurationSeconds } from '../match/duration-setting.js';
+import { addMatchLooks } from '../match/match-looks.js';
 
 export function initializeExperimentalMatch() {
   const own = userSquad().filter(player => M.active.includes(player.id)).map(player => ({ ...player, role: M.matchRoles[player.id], lineupPosition: M.matchPositions[player.id] }));
@@ -18,6 +19,7 @@ export function initializeExperimentalMatch() {
   M.experimental = true;
   M.simulationCursor = 0;
   M.simulationNames = Object.fromEntries([...own, ...opponent].map(player => [player.id, player.name]));
+  addMatchLooks(M, [...own, ...opponent]);
   M.simulationTeams = Object.fromEntries([...own.map(player => [player.id, 'user']), ...opponent.map(player => [player.id, 'opponent'])]);
   M.simulation = createCareerSimulation({ seed: matchSeed(), durationSeconds: matchDurationSeconds(S.matchDurationMinutes),
     userHome: M.userHome, user: { players: own, tactics: M }, opponent: { players: opponent, coachStyle: userOpponent()?.[2] ?? 'balanced' } });
@@ -41,6 +43,7 @@ function oppositeLineupPosition(id) {
 
 export function prepareExperimentalSubstitute(player, teamId, role) {
   M.simulationNames[player.id] = player.name;
+  addMatchLooks(M, [player]);
   M.simulationTeams[player.id] = teamId;
   const prepared = careerSimulationPlayer(player);
   const instruction = teamId === 'user' ? orderKey(player, role) : M.oppOrders?.[player.id];

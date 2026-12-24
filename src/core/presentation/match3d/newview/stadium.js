@@ -4,17 +4,14 @@ import { createTerraces } from '../../crowd/supporters.js';
 // Toon stadium for the new match view: pitch, goals, flags, boards, stands and an animated crowd.
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../../data/match-sim-view.json';
+import { daylight } from './daylight.js';
 
 export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
   // ---------- lighting ----------
-  scene.add(new THREE.HemisphereLight(paintColors.paletteSky_95_2, paintColors.paletteLime_26, 1.25));
-  const sun = new THREE.DirectionalLight(paintColors.paletteCoral_94_2, 2.2);
-  sun.position.set(-30, 60, 40);
-  sun.castShadow = true;
+  const { sky, sun } = daylight();
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 160 });
-  sun.shadow.bias = -0.0006;
-  scene.add(sun, sun.target);
+  scene.add(sky, sun, sun.target);
 
   const toonRamp = (() => {
     const t = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1);

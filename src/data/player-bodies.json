@@ -1,0 +1,22 @@
+{
+  "limits": { "height": [160, 206], "weight": [50, 110] },
+  "furthest": 2.4,
+  "positions": {
+    "GK": { "height": 189, "heightSpread": 3.5, "weight": 86 },
+    "CB": { "height": 188, "heightSpread": 3.5, "weight": 84 },
+    "FB": { "height": 182, "heightSpread": 4, "weight": 77 },
+    "CM": { "height": 180, "heightSpread": 4.8, "weight": 77 },
+    "CAM": { "height": 182, "heightSpread": 4.8, "weight": 78 },
+    "W": { "height": 179, "heightSpread": 5.4, "weight": 74 },
+    "ST": { "height": 188, "heightSpread": 4.7, "weight": 85 }
+  },
+  "typeHeight": { "target": 3, "stopper": 1, "ballPlayer": -1, "dribbler": -2, "speedster": -1, "finisher": 1 },
+  "strengthPerStep": 14,
+  "builds": [
+    { "id": "slim", "label": "İnce", "weight": -4, "below": -0.7 },
+    { "id": "athletic", "label": "Atletik", "weight": 0, "below": 0.5 },
+    { "id": "strong", "label": "Kaslı", "weight": 4, "below": 1.4 },
+    { "id": "broad", "label": "İri", "weight": 8 }
+  ],
+  "youth": { "tallFrom": 18, "centimetresPerYear": 1, "heavyFrom": 21, "kilosPerYear": 1.6 }
+}

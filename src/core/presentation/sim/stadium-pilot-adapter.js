@@ -1,5 +1,6 @@
 import { goalPlayerCamera } from './goal-celebration-shot.js';
-import { rosterFaceIndex } from './roster-identity.js';
+import { hashProfileSeed } from '../../players/player-profiles.js';
+import { rosterFace, rosterLooks } from './roster-identity.js';
 
 export function stadiumPilotView() {
   return import.meta.env?.DEV ? new URLSearchParams(location.search).get('stadium-angle') : null;
@@ -29,11 +30,11 @@ export function stadiumPortraitShot(show, aspect) {
 // The faces and bodies up to 0.36.0, to compare with on the development server.
 async function loadPreviousRosterModels() {
   const { loadFictionalRoster, fictionalRosterPresentation } = await import('./fictional-roster-models.js'), { default: rig } = await import('../santra/rig.json');
-  return fictionalRosterPresentation(await loadFictionalRoster(), rig);
+  return fictionalRosterPresentation(await loadFictionalRoster(), { rig, faceIndexOf: actor => hashProfileSeed(String(rosterFace(actor))) });
 }
 
 export async function loadCareerRosterModels() {
-  const { loadFootballerModel, dressFootballer, onHeadPictures } = await import('../footballer/footballer-model.js');
+  const { loadFootballerModel, dressFootballer, onFaceLayers } = await import('../footballer/footballer-model.js');
   const model = await loadFootballerModel();
-  return { describe: player => player, dress: actor => dressFootballer(actor, model, rosterFaceIndex(actor)), whenPicturesArrive: onHeadPictures };
+  return { describe: player => player, dress: actor => dressFootballer(actor, model, rosterLooks(actor)), whenPicturesArrive: onFaceLayers };
 }

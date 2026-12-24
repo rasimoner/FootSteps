@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import SKILL_DATA from '../../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import { boneOffset } from '../match3d/newview/rig.js';
 
 const tune = SKILL_DATA.multiAirPose;
 const radius = MATCH_SIM_DATA.ball.radius;
@@ -131,9 +132,8 @@ function juggleBoot(context, nominal) {
 function poseBoot(runtime, { actor }, { side, point, pitch, weight, heelBlend = 0 }) {
   const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), actor.heading);
   const tipped = yaw.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(pitch)));
-  const toe = actor.bones[side + 'ToeBase'], foot = actor.bones[side + 'Foot'];
-  const offset = toe.position.clone().applyQuaternion(yaw);
-  const target = point.clone().add(offset).addScaledVector(toe.position.clone().applyQuaternion(tipped), heelBlend - 1);
+  const toe = boneOffset(actor, side + 'ToeBase'), foot = actor.bones[side + 'Foot'];
+  const target = point.clone().add(toe.clone().applyQuaternion(yaw)).addScaledVector(toe.applyQuaternion(tipped), heelBlend - 1);
   runtime.footIK(actor, side, target, weight);
   const orientation = foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(tipped);
   foot.quaternion.slerp(orientation, weight);

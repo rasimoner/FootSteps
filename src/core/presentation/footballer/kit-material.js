@@ -42,6 +42,11 @@ export function createKitMaterial(look, surfaceMap) {
     lightSurface(shader, { vertex: kitVertex, declarations: kitDeclarations, color: kitColor });
   };
   material.customProgramCacheKey = () => 'footballer-kit';
+  // arms and legs take on the skin of another face
+  material.userData.tint = skin => {
+    uniforms.skinColor.value.set(skin);
+    uniforms.skinDarkness.value = skinDarkness(skin);
+  };
   material.userData.outlineParameters = { visible: false };
   return material;
 }

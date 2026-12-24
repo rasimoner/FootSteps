@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { buildStadium } from '../match3d/newview/stadium.js';
-import { loadRig } from '../match3d/newview/rig.js';
+import { fetchRig } from '../match3d/newview/rig.js';
 import { BALL_R, createRuntime, analyseGait } from '../match3d/newview/runtime.js';
 import { createMatchBall } from '../match3d/newview/ball.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -14,18 +14,12 @@ export { drawScenePicture } from './scene-picture.js';
 let assets;
 
 export function loadSimulationSceneAssets() {
-  assets ??= Promise.all([loadPlayerData(), loadTurfPicture()]).then(([data,grass]) => {
-    const rig = loadRig(data), gait = {};
+  assets ??= Promise.all([fetchRig(), loadTurfPicture()]).then(([rig, grass]) => {
+    const gait = {};
     for (const name of ['walk', 'run', 'sprint']) gait[name] = analyseGait(rig.newInstance().group, rig.clips[name]);
     return { rig, gait, grass };
   });
   return assets;
-}
-
-async function loadPlayerData() {
-  const response = await fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url));
-  if (!response.ok) throw new Error(`Footballer rig: ${response.status}`);
-  return response.json();
 }
 
 export function createSimulationStage(canvas, loaded) {

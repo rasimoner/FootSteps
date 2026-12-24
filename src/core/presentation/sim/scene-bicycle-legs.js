@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 
 const tune = SIM_VIEW_DATA.bicycle.anatomy;
 const { clamp, lerp } = THREE.MathUtils;
@@ -21,9 +22,9 @@ export function poseBicycleLeg(actor, side, request) {
 
 function bicycleChain(actor, side) {
   const upper = actor.bones[side + 'UpLeg'], lower = actor.bones[side + 'Leg'];
-  const foot = actor.bones[side + 'Foot'], toe = actor.bones[side + 'ToeBase'];
-  return { upper, lower, foot, toe, hip: upper.getWorldPosition(V()),
-    thighLength: lower.position.length() };
+  const foot = actor.bones[side + 'Foot'];
+  return { upper, lower, foot, hip: upper.getWorldPosition(V()), minimumReach: tune.minimumReach * sizeOf(actor),
+    thigh: boneOffset(actor, side + 'Leg'), shin: boneOffset(actor, side + 'Foot'), sole: boneOffset(actor, side + 'ToeBase') };
 }
 
 function solveBicycleToe(chain, request) {
@@ -37,20 +38,20 @@ function solveBicycleChain(chain, { target, normal, pitch }) {
   // Combine the articulated ankle and toe into the lower segment analytically.
   // Solving directly to the toe avoids a circular ankle guess and its branch flips.
   const ankle = Q().setFromAxisAngle(X, pitch);
-  const shin = chain.foot.position.clone().add(chain.toe.position.clone().applyQuaternion(ankle));
+  const shin = chain.shin.clone().add(chain.sole.clone().applyQuaternion(ankle));
   const delta = target.clone().sub(chain.hip), bearing = delta.clone().normalize();
   const side = normal.clone().addScaledVector(bearing, -normal.dot(bearing)).normalize();
   const bend = bearing.clone().cross(side).normalize();
-  const reach = clamp(delta.length(), tune.minimumReach, chain.thighLength + shin.length() - tune.extensionMargin);
+  const reach = clamp(delta.length(), chain.minimumReach, chain.thigh.length() + shin.length() - tune.extensionMargin);
   const knee = kneeAt(chain, { reach, bearing, bend, shinLength: shin.length() });
   const end = chain.hip.clone().addScaledVector(bearing, reach);
-  const upper = orientedBone(chain.lower.position, knee.clone().sub(chain.hip), side);
+  const upper = orientedBone(chain.thigh, knee.clone().sub(chain.hip), side);
   const lower = orientedBone(shin, end.sub(knee), side);
   return { upper, lower, foot: lower.clone().multiply(ankle) };
 }
 
 function kneeAt(chain, { reach, bearing, bend, shinLength: b }) {
-  const a = chain.thighLength;
+  const a = chain.thigh.length();
   const along = (a * a - b * b + reach * reach) / (2 * reach);
   const height = Math.sqrt(Math.max(0, a * a - along * along));
   return chain.hip.clone().addScaledVector(bearing, along).addScaledVector(bend, height);
