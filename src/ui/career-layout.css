@@ -622,5 +622,5 @@
   .playereditor { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
   .editorhero { position: sticky; top: calc(var(--career-header-size) + var(--space-lg) + env(safe-area-inset-top)); }
   .playereditor .editorfigure { --figure-height: min(440px, 100svh - var(--career-header-size) - var(--career-wide-nav) - 2 * var(--space-xl)); }
-  .editoractions { grid-column: 2; bottom: calc(var(--career-wide-nav) + env(safe-area-inset-bottom)); }
+  .playereditor .editoractions { grid-column: 2; bottom: calc(var(--career-wide-nav) + env(safe-area-inset-bottom)); margin-inline: 0; padding-inline: 0; }
 }
