@@ -10,7 +10,7 @@ import { commandSimulationTactics, commandSimulationInstruction, commandSimulati
 import { mapCareerSimulationTactics, syncCareerTeamOrders } from '../match/career-input.js';
 import { projectCareerFormation } from '../match/career-formation.js';
 import { simulationPitchPercent } from '../match/career-events.js';
-import { requestSimulationSubstitution, applySimulationCommands } from '../sim/substitutions.js';
+import { requestSimulationSubstitution, withdrawSimulationSubstitution, applySimulationCommands } from '../sim/substitutions.js';
 import { pauseSimulation, resumeSimulation } from '../sim/simulation-checkpoint.js';
 import { finalizeMatch } from './live-match.js';
 import { userSquad } from './user-team.js';
@@ -142,9 +142,19 @@ export function queueExperimentalSubstitution(command) {
   const player = prepareExperimentalSubstitute(source, 'user', M.matchRoles[command.outId]);
   requestSimulationSubstitution(M.simulation, { teamId: 'user', outId: command.outId, player });
   applySimulationCommands(M.simulation);
+  showStandstill();
+  return true;
+}
+
+export function withdrawExperimentalSubstitution(outId) {
+  withdrawSimulationSubstitution(M.simulation, { teamId: 'user', outId });
+  showStandstill();
+}
+
+// what a command did while the match stands still, on the screen and in the commentary
+function showStandstill() {
   refreshPlaybackFrame(M.simulationPlayback, M.simulation);
   synchronizeExperimentalMatch();
-  return true;
 }
 
 export function applyExperimentalDecision(type, _text, data) {

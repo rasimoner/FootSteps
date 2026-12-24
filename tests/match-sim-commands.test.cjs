@@ -24,6 +24,21 @@ test('a substitution waits for a football stoppage, replaces the slot and cannot
   assert.throws(() => api.requestSimulationSubstitution(simulation, { teamId: 'home', outId: dismissed.id, player: replacement(input, 'bench-2') }), /sent.off/i);
 });
 
+test('a substitution can be withdrawn until a stoppage makes it', () => {
+  const { api, input, simulation } = labFixture();
+  const [stays, leaves] = simulation.teams[0].players.slice(-2);
+  api.requestSimulationSubstitution(simulation, { teamId: 'home', outId: stays.id, player: replacement(input) });
+  api.requestSimulationSubstitution(simulation, { teamId: 'home', outId: leaves.id, player: replacement(input, 'bench-2') });
+  api.withdrawSimulationSubstitution(simulation, { teamId: 'home', outId: stays.id });
+  assert.equal(simulation.events.at(-1).type, 'substitutionWithdrawn');
+  assert.deepEqual([simulation.events.at(-1).fromId, simulation.events.at(-1).tick], [stays.id, simulation.tick]);
+  simulation.referee.stoppage = { kind: 'test' };
+  api.applySimulationCommands(simulation);
+  const ids = simulation.teams[0].players.map(player => player.id);
+  assert.ok(ids.includes(stays.id) && !ids.includes(leaves.id) && ids.includes('bench-2'));
+  assert.throws(() => api.withdrawSimulationSubstitution(simulation, { teamId: 'home', outId: leaves.id }), /withdraw/i);
+});
+
 test('tactics and formation affect only the named team and record the exact application step', () => {
   const { api, simulation } = labFixture();
   const away = plain(simulation.teams[1]);
