@@ -58,7 +58,7 @@
 .fitness[data-tone=tired] { color: var(--career-warning); }
 .fitness[data-tone=spent] { color: var(--career-danger); }
 
-.bench { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: var(--space-sm) var(--space-xs); }
+.bench { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--space-sm) var(--space-xs); }
 .bench .benchplayer {
   display: grid;
   justify-items: center;
@@ -81,7 +81,7 @@
 .substitution > h1 { margin: var(--space-xs) 0 0; font-size: 22px; line-height: 1.2; }
 .substitution > p { margin: 2px 0 var(--space-sm); font-size: 14px; }
 .substitution > .pitch { height: clamp(390px, calc(100dvh - 410px), 570px); }
-@media (--career-short-height) { .substitution .pitch .portrait { --portrait-side: 42px; } }
+.substitution .pitch .portrait { --portrait-side: clamp(42px, calc((100dvh - 410px) * .115), 52px); }
 .substitution > .card { margin: var(--space-sm) 0 0; padding: var(--space-sm) var(--space-md) var(--space-md); }
 .substitution > .card > h3 { margin: 0 0 var(--space-xs); font-size: 14px; }
 

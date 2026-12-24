@@ -1,6 +1,6 @@
 /* The substitution screen: our side as it stands on the pitch, the bench below it. Who is picked on the pitch goes
    off, who is then picked on the bench comes on in his place at the next stoppage. */
-import { M } from '../../core/state.js';
+import { M, S } from '../../core/state.js';
 import { escapeHTML } from '../../core/engine/match-support.js';
 import { matchClock } from '../../core/engine/live-match.js';
 import { positionPenalty } from '../../core/match/lineup-geometry.js';
@@ -8,12 +8,14 @@ import { playerPortrait } from '../../ui/player-portrait.js';
 import { fitnessMark, lineupPitch, pitchPlayer, shirtName } from './lineup-pitch.js';
 
 const requested = () => M.simulation?.commands.substitutions ?? [];
+// a match saved by an older release can lack the place of a player
+const placeOf = id => M.matchPositions?.[id] ?? S.positions[id] ?? [50, 50];
 const note = text => `<em>${escapeHTML(text)}</em>`;
 
 function playerOnPitch(player, { outgoing, bench }) {
   const incoming = requested().find(({ outId }) => outId === player.id)?.player.id;
   const replacement = incoming !== undefined && bench.find(({ id }) => id === incoming);
-  return pitchPlayer(player, { place: M.matchPositions[player.id], position: M.matchRoles[player.id], action: 'subOut', selected: player.id === outgoing?.id,
+  return pitchPlayer(player, { place: placeOf(player.id), position: M.matchRoles[player.id], action: 'subOut', selected: player.id === outgoing?.id,
     note: replacement ? note(`⇄ ${shirtName(replacement.name)}`) : '' });
 }
 

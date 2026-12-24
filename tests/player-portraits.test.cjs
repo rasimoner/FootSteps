@@ -127,6 +127,14 @@ test('a change that waits for the next stoppage is marked on both players', () =
   assert.match(button(g.html(), 'doSub', 14), /Girecek/);
 });
 
+test('a player whose place the match does not know still stands on the pitch and can be changed', () => {
+  const g = match();
+  g.run('delete M.matchPositions[9];subUI()');
+  assert.ok(button(g.html(), 'subOut', 9).includes(`left:${g.run('S.positions[9][0]')}%`), 'at his place in the career line-up');
+  g.run('delete S.positions[9];subUI()');
+  assert.match(button(g.html(), 'subOut', 9), /left:50%;top:50%/);
+});
+
 test('an injured player who has to be replaced is already picked', () => {
   const g = match();
   g.run("M.requiredSubstitution={playerId:2,reason:'injury',state:'SUBSTITUTION_REQUIRED'};subUI()");
