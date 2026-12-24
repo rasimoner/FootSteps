@@ -25,8 +25,8 @@ function readContact(scene, frames, strike) {
   const before = [];
   for (let picture = pictures; picture > 0; picture--) before.push(poseStriker(scene, frames, { time: contact.time - picture * FRAME_SECONDS, strike }));
   const boots = poseStriker(scene, frames, { time: contact.time, strike });
-  const side = boots.Left.distanceTo(boots.ball) < boots.Right.distanceTo(boots.ball) ? 'Left' : 'Right';
-  return { distance: boots[side].distanceTo(boots.ball), swing: Math.max(0, ...before.map(pose => behindBall(pose, side, contact))),
+  const gap = foot => bootGap(scene, boots, foot), side = contact.strike?.foot ?? (gap('Left') < gap('Right') ? 'Left' : 'Right');
+  return { distance: gap(side), swing: Math.max(0, ...before.map(pose => behindBall(pose, side, contact))),
     jump: before.length ? before.at(-1)[side].distanceTo(boots[side]) : null };
 }
 
@@ -37,8 +37,14 @@ function poseStriker(scene, frames, { time, strike }) {
   picture.players = picture.players.filter(player => player.id === strike.playerId);
   scene.actors.apply(picture);
   const actor = scene.runtime.players.find(player => player.id === strike.playerId && !player.offPitch);
-  const boot = side => actor.bones[`${side}ToeBase`].getWorldPosition(new scene.THREE.Vector3());
-  return { ball: new scene.THREE.Vector3().copy(picture.ball.position), Left: boot('Left'), Right: boot('Right') };
+  const bone = name => actor.bones[name].getWorldPosition(new scene.THREE.Vector3());
+  return { ball: new scene.THREE.Vector3().copy(picture.ball.position), Left: bone('LeftToeBase'), Right: bone('RightToeBase'),
+    heels: { Left: bone('LeftFoot'), Right: bone('RightFoot') } };
+}
+
+// From the ball's centre to the nearest point of the boot, heel to toe: a back-heel meets the ball with its other end.
+function bootGap({ THREE }, pose, side) {
+  return new THREE.Line3(pose.heels[side], pose[side]).closestPointToPoint(pose.ball, true, new THREE.Vector3()).distanceTo(pose.ball);
 }
 
 function behindBall(pose, side, contact) {
