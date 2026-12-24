@@ -3,6 +3,14 @@
 // Universal Animation Library (CC0 1.0). No third-party model files are loaded at runtime.
 import * as THREE from 'three';
 
+/* How large a footballer is beside the rig, and where one of his bones sits from its parent in metres on the pitch:
+   whatever was measured on the rig is that many times as long on him. */
+export const sizeOf = actor => actor.model.scale.y;
+export const boneOffset = (actor, name) => actor.bones[name].position.clone().multiplyScalar(sizeOf(actor));
+/* The simulation brings the ball to where the rig meets it. A shorter man has to rise that much higher to meet it
+   there, a taller one that much less. */
+export const extraRise = (actor, height) => (1 - sizeOf(actor)) * height;
+
 export function loadRig(data) {
   if (data?.format !== 'managerstory-rig-1') throw new Error('Unknown rig format');
   const bones = data.bones;

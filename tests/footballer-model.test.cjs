@@ -67,7 +67,7 @@ test('three levels of detail: each costs under half of the next, and none casts 
 test('the level follows the height on screen and does not flicker at its edge', async () => {
   const { updateRosterDetail } = await import('../src/core/presentation/sim/roster-model-detail.js'), THREE = await import('three');
   const levels = ['far', 'middle', 'near'].map(name => ({ body: `${name} body`, head: `${name} head` }));
-  const models = { levels, level: 0, heights: detailHeights, surface: {}, lining: {}, hair: {} }, player = { body: { userData: { portraitDetail: models } }, model: { position: new THREE.Vector3() } };
+  const models = { levels, level: 0, heights: detailHeights, surface: {}, lining: {}, hair: {} }, player = { body: { userData: { portraitDetail: models } }, model: { position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1) } };
   const camera = new THREE.PerspectiveCamera(90), renderer = { domElement: { height: 1000 } };
   const seenAt = height => {
     camera.position.set(0, 0, 1.8 * 500 / height);

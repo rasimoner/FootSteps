@@ -13,7 +13,7 @@ import { CLUBSTYLE } from '../../clubs/club-style.js';
 import { showcaseStandPose, writeStandPose } from '../crowd/stand-pose.js';
 import { dressFootballer, loadFootballerModel } from '../footballer/footballer-model.js';
 import { createMatchBallMaterial, matchBallGeometry } from '../footballer/match-ball.js';
-import { rosterFaceIndex } from '../sim/roster-identity.js';
+import { rosterLooks } from '../sim/roster-identity.js';
 import { drawScenePicture, equipPicture } from '../sim/scene-picture.js';
 import { loadTurfPicture, turfPicture } from '../santra/turf-picture.js';
 
@@ -106,8 +106,8 @@ export function stageShow(stage, { assets, player, move, club, hooks }) {
     say: quiet, banner: quiet, flash: quiet, offsideLine: quiet, score: quiet, minute: quiet, whistle: quiet, finished: quiet, star: quiet, ...hooks,
   }, { startIndex: 0 });
   const star = rt.players.find(p => p.side === 'user' && p.id === player.id);
-  star.faceIndex = player.face;
-  for (const actor of rt.players) dressFootballer(actor, assets.model, rosterFaceIndex(actor));
+  Object.assign(star, { faceIndex: player.face, stature: player.stature });
+  for (const actor of rt.players) dressFootballer(actor, assets.model, rosterLooks(actor));
   stage.runtime = rt;
   return { rt, director, star };
 }

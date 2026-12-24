@@ -1,6 +1,6 @@
 import { resolveClubIdentity } from '../../clubs/clubs.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
-import { matchFace } from '../../match/match-faces.js';
+import { matchBody, matchFace } from '../../match/match-looks.js';
 import { simulationSceneKit } from './scene-kits.js';
 
 export function careerSceneClubs(match) {
@@ -17,7 +17,7 @@ export function buildCareerSceneCrowd(stadium, match, clubs) {
 
 export function describeCareerActor(player, match, clubs) {
   return { key: `${player.teamId}:${player.id}`, id: player.id, side: player.teamId === 'user' ? 'user' : 'opp',
-    name: match.simulationNames[player.id] ?? '', faceIndex: matchFace(match, player), role: player.slot, no: player.number,
+    name: match.simulationNames[player.id] ?? '', faceIndex: matchFace(match, player), stature: matchBody(match, player), role: player.slot, no: player.number,
     keeper: player.slot === 'GK', kit: { ...simulationSceneKit(clubs[player.teamId], player), crest: shirtCrest(clubs[player.teamId]) } };
 }
 

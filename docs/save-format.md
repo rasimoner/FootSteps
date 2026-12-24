@@ -280,11 +280,13 @@ Vuruş sonrası denge adımı sürüyorsa kalecinin isteğe bağlı `keeper.punt
 
 Her oyuncuya kalıcı bir `face` verilir (`core/players/player-faces.js` `giveCareerFaces`). Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi yüzünü alır; kadrodaki diğerleri, rakip kulüpler, akademi ve transfer listesi ismine ve yaşına uyan, takımında en az kullanılan yüzü alır. Sonuç yalnız kayda bağlıdır: aynı kayıt her açılışta aynı yüzleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı yüzü taşır.
 
-Aktif maç `simulationFaces` alanında oyuncu kimliği → yüz eşlemesini `simulationNames` yanında taşır; yıldız anı kayıtlarının `scene.match` bilgisi de onu saklar. Alanı olmayan eski maç ve kayıtlarda yüz, iki kulübün oyuncularından isimle bulunur (`core/match/match-faces.js`); göç gerekmez.
+Aktif maç `simulationFaces` alanında oyuncu kimliği → yüz eşlemesini `simulationNames` yanında taşır; yıldız anı kayıtlarının `scene.match` bilgisi de onu saklar. Alanı olmayan eski maç ve kayıtlarda yüz, iki kulübün oyuncularından isimle bulunur (`core/match/match-looks.js`); göç gerekmez.
 
 ### Şema 16 → 17: oyuncu bedenleri
 
 Her oyuncuya kalıcı bir `body` verilir (`core/players/player-body.js` `giveCareerBodies`): boy, kilo ve yapı. Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi bedenini alır; diğerlerininki kimliğinden, isminden, mevkisinden, oyuncu tipinden ve yaşından hesaplanır, bu yüzden aynı kayıt her açılışta aynı bedenleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı bedendedir. Özellikler, OVR ve devam eden maç değişmez.
+
+Aktif maç ve yıldız anı kaydı, yüzlerin yanında isteğe bağlı `simulationBodies` alanında oyuncu kimliği → beden eşlemesini taşır. Alan yoksa beden aynı yoldan, iki kulübün oyuncularından bulunur.
 
 ### Oyuncu düzenleyicinin yazdıkları (biçim değişmez)
 

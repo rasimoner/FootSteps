@@ -23,7 +23,7 @@ test('hand detail changes only at close-up thresholds and never replaces a keepe
   const { Vector3 } = await import('three');
   let disposed=0;
   const distant={dispose:()=>disposed++}, detail={dispose:()=>disposed++};
-  const player={body:{geometry:distant,userData:{portraitDetail:{distant,detail},ownedPortraitGeometries:[distant,detail]}},model:{position:new Vector3()}};
+  const player={body:{geometry:distant,userData:{portraitDetail:{distant,detail},ownedPortraitGeometries:[distant,detail]}},model:{position:new Vector3(),scale:new Vector3(1,1,1)}};
   const keeper={body:{geometry:{keeper:true},userData:{}},model:{position:new Vector3()}};
   const stage={runtime:{players:[player,keeper]},camera:{fov:46,position:new Vector3(0,0,40)},renderer:{domElement:{height:700}}};
   updateRosterDetail(stage); assert.equal(player.body.geometry,distant);

@@ -2,6 +2,7 @@
 import { BackSide, Color, Matrix4, Mesh, MeshBasicMaterial, SkinnedMesh } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { bodySkeleton, loadFootballerBody } from './body-model.js';
+import { figureOf, ownBody, shapeBody } from './body-shape.js';
 import { headPictures, loadFootballerHeads } from './head-model.js';
 import { createHairMaterial, hairCards } from './hair-cards.js';
 import { createKitMaterial } from './kit-material.js';
@@ -63,8 +64,20 @@ function removeStandIn(actor) {
   }
 }
 
-export function dressFootballer(actor, { body, headOf }, face) {
-  const identity = headOf(face), tone = new Color().fromArray(identity.tone), skeleton = bodySkeleton(body, actor.bones);
+// He is made as tall and as broad as he is, and his shoulders with him; without a stature he is the model himself.
+function giveStature(actor, body, stature) {
+  if (!stature) return body;
+  const figure = figureOf(stature), own = ownBody(body), { LeftArm, RightArm, Head } = actor.bones;
+  shapeBody(own, body, figure);
+  actor.model.scale.setScalar(figure.scale);
+  Head.scale.setScalar(figure.head);
+  LeftArm.position.x += Math.sign(LeftArm.position.x) * figure.shoulders;
+  RightArm.position.x += Math.sign(RightArm.position.x) * figure.shoulders;
+  return own;
+}
+
+export function dressFootballer(actor, { body: shared, headOf }, { face, stature }) {
+  const body = giveStature(actor, shared, stature), identity = headOf(face), tone = new Color().fromArray(identity.tone), skeleton = bodySkeleton(body, actor.bones);
   const lettering = letteringTexture(actor, document.createElement('canvas'));
   removeStandIn(actor);
   const kit = skinned(body.far, createKitMaterial({ kit: { ...actor.kit, boot: bootColor(actor) }, skin: tone, lettering }, body.surfaceMap), skeleton);
@@ -76,5 +89,6 @@ export function dressFootballer(actor, { body, headOf }, face) {
   // Levels of detail, from far to near, are switched by the projected height (sim/roster-model-detail.js).
   const levels = ['far', 'middle', 'near'].map(name => ({ body: body[name], head: identity[name] }));
   kit.userData.portraitDetail = { levels, level: 0, heights: MODEL.detailHeights, surface: head, lining, hair };
+  if (body !== shared) kit.userData.ownedPortraitGeometries = [body.near, body.middle, body.far];
   kit.material.addEventListener('dispose', () => [lettering, head.material, lining.material, hair?.material].forEach(resource => resource?.dispose()));
 }

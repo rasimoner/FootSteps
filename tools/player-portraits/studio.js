@@ -82,7 +82,7 @@ async function seat(face, kit) {
   scene.add(new THREE.HemisphereLight(SKY.above, SKY.below, SKY.strength), sunlight(), ...EDGE_LIGHTS.map(directional));
   const runtime = createRuntime({ scene, rig, ramp: null });
   const actor = runtime.addPlayer({ key: 'sitter', id: 1, side: 'user', name: '', role: 'CM', no: '', kit });
-  dressFootballer(actor, model, face);
+  dressFootballer(actor, model, { face });
   smoothKnit(actor.body.material);
   const { levels, surface: head, lining, hair } = actor.body.userData.portraitDetail, { near } = { near: levels[2] };
   actor.body.geometry = lining.geometry = near.body;

@@ -17,7 +17,9 @@
     "hair": ["#231c20","#352821","#101621","#53331e","#231e21","#b68146","#c1b8ac"],
     "jackets": ["#19212f","#353848","#171924","#464653","#e1ded6","#797d88"]
   },
-  "bicycle": {"maximumPitch": 1.75, "jumpLift": 0.10, "landingPitch": 1.57, "landingHipDrop": 0.72, "landingSeconds": 0.38, "groundSeconds": 0.52, "releaseSeconds": 0.14, "scissorForward": 0.45, "scissorBelowHip": 0.28, "bootPitch": -0.52, "gather": 0.22, "push": 0.42, "drive": 0.66, "gatherDrop": 0.10, "plantSpread": 0.15, "plantForward": 0.38, "plantToeHeight": 0.035, "armSpread": 0.43, "handPlantHeight": 0.055, "seatPitch": 0.75, "seatDrop": 0.54, "seatSeconds": 0.88, "riseSeconds": 1.25, "followBehind": 0.52, "followAboveHip": 0.22, "kneeDrive": 0.32, "anatomy": {"flightHipForward": 0.34, "swingTuck": 0.24, "minimumReach": 0.24, "extensionMargin": 0.005, "minimumAnklePitch": -0.55, "maximumAnklePitch": 0.70}},
+  "bicycle": {"maximumPitch": 1.75, "jumpLift": 0.10, "landingPitch": 1.57, "landingHipDrop": 0.72, "landingSeconds": 0.38, "groundSeconds": 0.52, "releaseSeconds": 0.14, "bootPitch": -0.52, "gather": 0.22, "push": 0.42, "drive": 0.66, "gatherDrop": 0.10, "plantToeHeight": 0.035, "handPlantHeight": 0.055, "seatPitch": 0.75, "seatDrop": 0.54, "seatSeconds": 0.88, "riseSeconds": 1.25,
+    "limbs": {"plantSpread": 0.15, "plantForward": 0.38, "strikerForward": 0.10, "scissorForward": 0.45, "scissorBelowHip": 0.28, "kneeDrive": 0.32, "swingTuck": 0.24, "followBehind": 0.52, "followAboveHip": 0.22, "armSpread": 0.43, "armDrop": 0.12},
+    "anatomy": {"flightHipForward": 0.34, "minimumReach": 0.24, "extensionMargin": 0.005, "minimumAnklePitch": -0.55, "maximumAnklePitch": 0.70}},
   "contacts": {
     "maximum": 32,
     "seconds": 1.5
@@ -37,6 +39,18 @@
   },
   "footballer": {
     "detailHeights": [{ "enter": 130, "leave": 105 }, { "enter": 330, "leave": 285 }],
+    "figure": {
+      "modelHeight": 1.809,
+      "modelWeight": 77,
+      "girth": [0.88, 1.16],
+      "headSteadiness": 0.65,
+      "builds": {
+        "slim": { "shoulders": -0.013, "arms": 0.92, "chest": 0.96, "waist": 0.98, "legs": 0.95, "neck": 0.95 },
+        "athletic": { "shoulders": 0, "arms": 1, "chest": 1, "waist": 1, "legs": 1, "neck": 1 },
+        "strong": { "shoulders": 0.018, "arms": 1.12, "chest": 1.06, "waist": 0.96, "legs": 1.05, "neck": 1.08 },
+        "broad": { "shoulders": 0.02, "arms": 1.08, "chest": 1.05, "waist": 1.09, "legs": 1.05, "neck": 1.08 }
+      }
+    },
     "lettering": {
       "side": 384,
       "decimetres": 2.65,
@@ -123,6 +137,7 @@
     "minimumPlantSpeed": 0.4,
     "maximumAnimationGapSeconds": 0.5,
     "chestControlHeight": 0.9,
+    "headContactMetres": 1.7,
     "gloveOffsetMetres": 0.09,
     "throwGripForwardMetres": 0.05,
     "keeperPunch": { "prepareSeconds": 0.1, "recoverSeconds": 0.30, "followMetres": 0.22, "spreadMetres": 0.045, "liftMetres": 0.34, "liftHeight": [1.55, 2] },

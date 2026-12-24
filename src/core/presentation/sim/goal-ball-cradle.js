@@ -64,18 +64,18 @@ export function aimRenderedRightPalm(actor, target, weight) {
 }
 
 function aimSupportArm([arm, forearm], { target, tip, outer, strength }) {
-  const shoulder = arm.getWorldPosition(new Vector3()), wrist = forearm.localToWorld(tip.clone());
-  const delta = wrist.lerp(target, strength).sub(shoulder);
-  const upper = forearm.position.length(), lower = tip.length();
+  const shoulder = arm.getWorldPosition(new Vector3()), reach = forearm.localToWorld(tip.clone());
+  const delta = reach.clone().lerp(target, strength).sub(shoulder);
+  const elbow = forearm.getWorldPosition(new Vector3()), upper = shoulder.distanceTo(elbow), lower = elbow.distanceTo(reach);
   const distance = MathUtils.clamp(delta.length(), pose.armMargin, upper + lower - pose.armMargin);
   const axis = delta.normalize();
   const pole = outer.clone().addScaledVector(up, -pose.elbowDown);
   pole.addScaledVector(axis, -pole.dot(axis)).normalize();
   const along = (upper ** 2 - lower ** 2 + distance ** 2) / (2 * distance);
   const bend = Math.sqrt(Math.max(0, upper ** 2 - along ** 2));
-  const elbow = shoulder.clone().addScaledVector(axis, along).addScaledVector(pole, bend);
-  turnBoneTowards(arm, forearm.position, elbow.clone().sub(shoulder));
-  turnBoneTowards(forearm, tip, shoulder.clone().addScaledVector(axis, distance).sub(elbow));
+  const bent = shoulder.clone().addScaledVector(axis, along).addScaledVector(pole, bend);
+  turnBoneTowards(arm, forearm.position, bent.clone().sub(shoulder));
+  turnBoneTowards(forearm, tip, shoulder.clone().addScaledVector(axis, distance).sub(bent));
 }
 
 function turnBoneTowards(bone, localAxis, direction) {

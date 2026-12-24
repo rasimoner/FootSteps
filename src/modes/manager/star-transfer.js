@@ -149,7 +149,7 @@ export function starWalkOut(replayRec) {
   const p = starFlowPlayer(), f = starFlow, club = resolveClubIdentity('career');
   $('#app').innerHTML = `<div class="stloading"><small>STADYUM</small><h2>Tribünler doluyor…</h2></div>`;
   const opts = {
-    player: { id: typeof p.id === 'number' && p.id > 0 ? p.id : 990001, name: p.name, face: p.face, no: p.number || 10, pos: p.pos, keeper: !!f.rating.keeper },
+    player: { id: typeof p.id === 'number' && p.id > 0 ? p.id : 990001, name: p.name, face: p.face, stature: p.body, no: p.number || 10, pos: p.pos, keeper: !!f.rating.keeper },
     move: f.move, moveName: starMoveName(f.move), stars: f.rec.stars, excite: f.excite,
     club: { name: club.name, primaryColor: clubColor(club.primaryColor) || paintColors.paletteRose_42, secondaryColor: clubColor(club.secondaryColor) || paintColors.paletteNeutral_100_8, shortName: club.shortName },
     closing: !replay,

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { sizeOf } from '../match3d/newview/rig.js';
 
 // heldBy is authoritative possession. Its metric anchor stays in the engine; only the mesh uses the rig grip.
 export function createSimulationBallAnchor(runtime) {
@@ -27,11 +28,11 @@ export function simulationGripPoint(runtime, heldBy) {
 }
 
 export function simulationKeeperGrip(actor) {
-  const settings = SIM_VIEW_DATA.pose;
+  const settings = SIM_VIEW_DATA.pose, size = sizeOf(actor);
   const point = name => actor.bones[name].getWorldPosition(new THREE.Vector3());
   const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(actor.bones.Spine2.getWorldQuaternion(new THREE.Quaternion()));
   const up = point('Head').sub(point('Hips')).normalize();
-  const grip = point('Spine2').addScaledVector(forward, settings.gripForwardMetres).addScaledVector(up, -settings.gripDownMetres);
+  const grip = point('Spine2').addScaledVector(forward, settings.gripForwardMetres * size).addScaledVector(up, -settings.gripDownMetres * size);
   grip.y = Math.max(grip.y, settings.gripGroundClearance + settings.gloveOffsetMetres);
   return grip;
 }

@@ -65,12 +65,12 @@ function* panenkaOrChip(beat, scene, kind) {
 function* crossMet(beat, scene, { kind, eventId }) {
   const { rt, ball, S, pass, shot, wait, events, setTry } = beat, { star, fx: gs } = scene, line = gs * GOAL_X;
   const header = kind === 'crosshead', mate = scene.mateOf();
-  const spot = V(line - gs * (header ? 7 : 9), rt.headHeight, header ? 3 : 1.5);
+  const spot = V(line - gs * (header ? 7 : 9), rt.headHeightOf(star), header ? 3 : 1.5);
   rt.place(mate, V(line - gs * (header ? 16 : 14), 0, header ? 27 : 26)); ball.owner = mate; ball.p.copy(mate.pos).add(V(gs * 0.5, 0, 0)).setY(BALL_R); ball.v.set(0, 0, 0);
   if (header) rt.place(star, V(spot.x - gs * 6, 0, spot.z - 4));
   else { rt.place(star, V(spot.x - gs * 1.5, 0, spot.z + 2)); setTry('bicycle'); }
   const want = header ? 6.5 : 6;
-  yield* pass({ from: mate, to: star, toW: spot.clone().setY(0), travel: 'aerial', implicit: false }, { height: rt.headHeight, meet: tArr => { S.headerCross = { p: star, spot, tArr }; star.busy = true; star.target.copy(spot).setY(0); star.want = want; } });
+  yield* pass({ from: mate, to: star, toW: spot.clone().setY(0), travel: 'aerial', implicit: false }, { height: rt.headHeightOf(star), meet: tArr => { S.headerCross = { p: star, spot, tArr }; star.busy = true; star.target.copy(spot).setY(0); star.want = want; } });
   yield* shot({ eventId, type: 'shot', header: true, fromId: star.id, fromSide: star.side, outcome: 'goal', fromPos: pitchPercent(spot), toPos: gs > 0 ? [100, 47] : [0, 53] }, events.length + 10);
   if (header) yield* wait(1.5);
 }

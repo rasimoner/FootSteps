@@ -14,6 +14,7 @@ import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
 import { settleSlideVictimFall } from './scene-slide-fall.js';
+import { extraRise } from '../match3d/newview/rig.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
 export function createSimulationActors(runtime, describe, dress) {
@@ -104,7 +105,8 @@ function prepareActorPose(actor, sample, frame) {
   const animation = simulationContactAnimation(sample, frame, actor);
   const shield = simulationShieldAnimation(actor, sample, frame);
   actor.act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
-  actor.motion = !sample.celebration && animation.motion ? { ...animation.motion, dur: actor.A[animation.motion.name].getClip().duration } : null;
+  actor.motion = !sample.celebration && animation.motion ? { ...animation.motion, dur: actor.A[animation.motion.name].getClip().duration,
+    extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
   actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
   actor.loopsWant.keeperReady = Number(sample.slot === 'GK' && ['set', 'reacting', 'step', 'dive'].includes(sample.keeper.mode));
   actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);

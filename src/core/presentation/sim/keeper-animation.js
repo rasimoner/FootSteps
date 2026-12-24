@@ -4,6 +4,7 @@ import { MOTIONS } from '../match3d/newview/runtime.js';
 import { sampleKeeperClip, blendKeeperPoses, mirrorKeeperPose, applyKeeperRigPose, applyKeeperAngles } from './keeper-rig-pose.js';
 import KEEPER_ANIMATION_DATA from '../../../data/match-sim-keeper-animation.json';
 import { poseScorpionSave } from './keeper-scorpion-pose.js';
+import { sizeOf } from '../match3d/newview/rig.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 
 const { timing, pose: settings } = KEEPER_ANIMATION_DATA;
@@ -63,7 +64,7 @@ function keeperReadyWeight(state) {
 }
 
 function keeperLocomotionPose(actor, sample, time) {
-  const speed = Math.hypot(sample.velocity.x, sample.velocity.z), phase = sample.distanceMetres / settings.strideMetres;
+  const speed = Math.hypot(sample.velocity.x, sample.velocity.z), phase = sample.distanceMetres / (settings.strideMetres * sizeOf(actor));
   const idle = sampleKeeperClip(actor, 'idle', time % actor.A.idle.getClip().duration);
   const walk = sampleKeeperClip(actor, 'walk', (phase % 1) * actor.A.walk.getClip().duration);
   const run = sampleKeeperClip(actor, 'run', (phase % 1) * actor.A.run.getClip().duration);

@@ -115,6 +115,27 @@ test('a career saved before bodies: everyone gets one, the same one every time i
   assert.notDeepEqual(once.json('S.players.at(-1).body'), once.json('S.players[3].body'), 'the newcomer is somebody else');
 });
 
+test('both teams bring their career bodies into the match, a substitute too', () => {
+  const g = harness();
+  g.run('startMatch()');
+  const shown = g.json('M.simulation.teams.flatMap(t=>t.players.map(p=>[p.id,matchBody(M,{id:p.id,teamId:t.id}),experimentalSourcePlayer(p.id).body]))');
+  assert.equal(shown.length, 22);
+  for (const [id, body, own] of shown) assert.deepEqual(body, own, String(id));
+  g.run('setSubOut(9);doSub(14)');
+  assert.deepEqual(g.json('M.simulationBodies[14]'), g.json('playerById(14).body'));
+});
+
+test('a match under way from before bodies finds them by its players', () => {
+  const g = harness();
+  g.run('startMatch()');
+  const bodies = g.json('M.simulationBodies');
+  g.run('delete M.simulationBodies');
+  for (const [id, body] of Object.entries(bodies)) {
+    const [key, teamId] = /^o/.test(id) ? [id, 'opponent'] : [Number(id), 'user'];
+    assert.deepEqual(JSON.parse(JSON.stringify(g.api.matchBody(g.api.M, { id: key, teamId }))), body, id);
+  }
+});
+
 test('a profile says how tall and heavy he is and how he is built', () => {
   const g = harness();
   g.run('S.players[12].body={height:188,weight:84,build:"strong"};showPlayerProfile(12)');

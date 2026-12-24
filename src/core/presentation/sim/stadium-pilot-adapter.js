@@ -1,5 +1,5 @@
 import { goalPlayerCamera } from './goal-celebration-shot.js';
-import { rosterFaceIndex } from './roster-identity.js';
+import { rosterFaceIndex, rosterLooks } from './roster-identity.js';
 
 export function stadiumPilotView() {
   return import.meta.env?.DEV ? new URLSearchParams(location.search).get('stadium-angle') : null;
@@ -35,5 +35,5 @@ async function loadPreviousRosterModels() {
 export async function loadCareerRosterModels() {
   const { loadFootballerModel, dressFootballer, onHeadPictures } = await import('../footballer/footballer-model.js');
   const model = await loadFootballerModel();
-  return { describe: player => player, dress: actor => dressFootballer(actor, model, rosterFaceIndex(actor)), whenPicturesArrive: onHeadPictures };
+  return { describe: player => player, dress: actor => dressFootballer(actor, model, rosterLooks(actor)), whenPicturesArrive: onHeadPictures };
 }

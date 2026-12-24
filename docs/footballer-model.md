@@ -9,6 +9,7 @@ Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen 
 | `footballer/body-model.js` | Gövdeyi çözer, animasyon iskeletinin 22 kemiğine bağlar, ayrıntı seviyelerini kurar |
 | `footballer/head-model.js` | Bir kafayı ilk giyen oyuncu sahneye çıkınca çözer, yüz resimlerini arkadan yükler |
 | `footballer/kit-shader.js`, `kit-material.js` | Forma, şort, çorap, krampon ve kaleci eldiveni; renk ve desen kulüp verisinden gelir |
+| `footballer/body-shape.js` | Ortak gövdeden oyuncunun kendi bedenini çıkarır: boy, kilo, yapı |
 | `footballer/lettering.js` | İsim, numara, göğüs yazısı ve kulüp renginde arma |
 | `footballer/skin-material.js`, `hair-cards.js`, `hair-lighting.js` | Ten, göz, saç ve sakal |
 | `footballer/surface-lighting.js`, `stadium-light.js` | Ortak ışık: güneş, tribün ışıkları, yansıma, film tonu |
@@ -16,7 +17,7 @@ Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen 
 | `footballer/footballer-model.js` | Hepsini maçtaki oyuncuya giydirir |
 | `sim/scene-picture.js` | Bir kareyi hazırlar: ışık, gölge, ayrıntı seviyesi, zemin |
 | `sim/scene-close-ground.js` | Yakın çekim çimi, ayak altı gölgeleri |
-| `sim/roster-identity.js` | Oyuncunun kariyerdeki yüzünü (`player.face`) giydirir; sahnelenen figüranların yüzü ismine bağlıdır |
+| `sim/roster-identity.js` | Oyuncunun kariyerdeki yüzünü (`player.face`) ve bedenini (`player.body`) giydirir; sahnelenen figüranlarınki ismine bağlıdır |
 
 Ayarlar `src/data/match-sim-view.json` içindedir: `footballer`, `footballerLight`, `closeGround`, `renderer`.
 
@@ -31,6 +32,23 @@ Seviye, oyuncunun ekrandaki yüksekliğine göre seçilir (`footballer.detailHei
 | Yakın | 330 pikselin üstü | 19.845 | var |
 
 Seviyeler aynı noktaları paylaşır. Gölge her seviyede uzak modelle çizilir ve yalnız ışığın gördüğü oyuncular gölge düşürür. Formanın iç yüzü, orta ve yakın seviyede ayrı ve düz koyu bir astardır; kumaşın pahalı hesabı yalnız dış yüzde yapılır.
+
+## Boy, kilo ve yapı
+
+Herkes aynı gövde ağını ve aynı iskeleti kullanır; oyuncu başına yeni model yoktur. `body-shape.js` üç şeyi değiştirir (`footballer.figure`):
+
+- **Boy** bütün bedeni ölçekler. Baş boyu yalnız kısmen izler (`headSteadiness`): uzun oyuncunun başı bedenine göre küçük durur.
+- **Kilo** bedenin genişliğidir. Model kendi boyunda `modelWeight` kilodur; oyuncu, aynı oranlardaki adamdan ne kadar ağırsa kolu, gövdesi ve bacağı o kadar kalındır (`girth` sınırları içinde). El ve ayak değişmez.
+- **Yapı** aynı kilonun nereye gittiğini söyler (`builds`): kaslı oyuncunun omzu ve kolu geniş, beli incedir.
+
+Her oyuncunun yalnız nokta konumları kendinindir (8.477 nokta, 99 KB; 22 oyuncu 2,1 MB). Üçgenler, kumaş kıvrımı, desen ve kemik ağırlıkları ortaktır.
+
+Motor herkesi aynı boyda oynatır; bedenin oyuna etkisi yoktur. Sahne bu yüzden bedene göre uyar (`newview/rig.js`):
+
+- Rigde ölçülen her uzunluk oyuncunun boyuyla çarpılır (`sizeOf`, `boneOffset`): adım boyu, topa giden ayak, kaleci adımı, taçta topu tutma yüksekliği, tokalaşma.
+- Top, modelin yetiştiği yere gelir. Kısa oyuncu kafa vuruşunda, yumruklamada ve röveşatada o kadar fazla, uzun oyuncu o kadar az yükselir (`extraRise`).
+
+Yeni bir poz kemik uzunluğu ya da metre kullanıyorsa aynı yolu izler; `tests/footballer-heights-scene.test.cjs` kısa ve uzun oyuncuyla sınar.
 
 ## Forma yazısı
 
@@ -74,7 +92,7 @@ Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki y
 
 - Gövde, kafa ve kemik ağırlıkları MakeHuman'ın CC0 1.0 temel ağından türetildi. Forma, saç, yüz resimleri ve desenler bu proje için üretildi.
 - Ağlar ve resimler bir kez hazırlanıp `src/assets/models/footballer-*` ve `faces/` altına yazıldı. Hazırlama betikleri depoda değildir; modeli yeniden üretmek için ayrıca eklenmeleri gerekir.
-- Bütün oyuncular sahada aynı boydadır. Boy, kilo ve yapı oyuncunun kaydındadır (`player.body`) ve profilinde yazar; model henüz okumaz.
+- Boy, kilo ve yapı yalnız görünüştür; hava topuna, ikili mücadeleye ya da hıza etkisi yoktur.
 
 ## Oyuncu portreleri
 
