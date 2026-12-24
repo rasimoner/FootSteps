@@ -1,13 +1,13 @@
 # Maçtaki futbolcu ve yakın çekim görüntüsü
 
-Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen futbolcular bu modeli kullanır: tek bir gövde ve forma ağı, 24 kurgusal kafa, her forma için piksel başına hesaplanan desen. Gerçek oyuncu, kulüp ya da marka yoktur.
+Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen futbolcular bu modeli kullanır: tek bir gövde ve forma ağı, 48 kurgusal kafa, her forma için piksel başına hesaplanan desen. Gerçek oyuncu, kulüp ya da marka yoktur.
 
 ## Parçalar
 
 | Dosya | Görevi |
 |---|---|
 | `footballer/body-model.js` | Gövdeyi çözer, animasyon iskeletinin 22 kemiğine bağlar, ayrıntı seviyelerini kurar |
-| `footballer/head-model.js` | 24 kafayı çözer, yüz resimlerini arkadan yükler |
+| `footballer/head-model.js` | Bir kafayı ilk giyen oyuncu sahneye çıkınca çözer, yüz resimlerini arkadan yükler |
 | `footballer/kit-shader.js`, `kit-material.js` | Forma, şort, çorap, krampon ve kaleci eldiveni; renk ve desen kulüp verisinden gelir |
 | `footballer/lettering.js` | İsim, numara, göğüs yazısı ve kulüp renginde arma |
 | `footballer/skin-material.js`, `hair-cards.js`, `hair-lighting.js` | Ten, göz, saç ve sakal |
@@ -16,7 +16,7 @@ Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen 
 | `footballer/footballer-model.js` | Hepsini maçtaki oyuncuya giydirir |
 | `sim/scene-picture.js` | Bir kareyi hazırlar: ışık, gölge, ayrıntı seviyesi, zemin |
 | `sim/scene-close-ground.js` | Yakın çekim çimi, ayak altı gölgeleri |
-| `sim/roster-identity.js` | Oyuncuya kalıcı yüzünü seçer; Burak kendi yüzünü korur |
+| `sim/roster-identity.js` | Oyuncunun kariyerdeki yüzünü (`player.face`) giydirir; sahnelenen figüranların yüzü ismine bağlıdır |
 
 Ayarlar `src/data/match-sim-view.json` içindedir: `footballer`, `footballerLight`, `closeGround`, `renderer`.
 

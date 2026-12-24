@@ -13,7 +13,7 @@ export { onHeadPictures } from './head-model.js';
 const { footballer: MODEL } = SIM_VIEW_DATA;
 let loaded;
 export function loadFootballerModel() {
-  loaded ??= Promise.all([loadFootballerBody(), loadFootballerHeads(), loadLetteringFont()]).then(([body, heads]) => ({ body, heads }));
+  loaded ??= Promise.all([loadFootballerBody(), loadFootballerHeads(), loadLetteringFont()]).then(([body, headOf]) => ({ body, headOf }));
   return loaded;
 }
 
@@ -63,8 +63,8 @@ function removeStandIn(actor) {
   }
 }
 
-export function dressFootballer(actor, { body, heads }, face) {
-  const identity = heads[face], tone = new Color().fromArray(identity.tone), skeleton = bodySkeleton(body, actor.bones);
+export function dressFootballer(actor, { body, headOf }, face) {
+  const identity = headOf(face), tone = new Color().fromArray(identity.tone), skeleton = bodySkeleton(body, actor.bones);
   const lettering = letteringTexture(actor, document.createElement('canvas'));
   removeStandIn(actor);
   const kit = skinned(body.far, createKitMaterial({ kit: { ...actor.kit, boot: bootColor(actor) }, skin: tone, lettering }, body.surfaceMap), skeleton);

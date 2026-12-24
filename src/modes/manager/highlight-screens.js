@@ -97,7 +97,7 @@ let sceneModule = null;
 export function watchOptions(h) {
   const p = S.players.find(x => x.id === h.playerId), club = resolveClubIdentity('career');
   return {
-    player: { id: typeof h.playerId === 'number' && h.playerId > 0 ? h.playerId : 990001, name: h.playerName, no: p?.number ?? 10, pos: h.pos, keeper: isKeeperPos(h.pos) },
+    player: { id: typeof h.playerId === 'number' && h.playerId > 0 ? h.playerId : 990001, name: h.playerName, face: p?.face, no: p?.number ?? 10, pos: h.pos, keeper: isKeeperPos(h.pos) },
     kind: stageKindFor(h), seed: h.seed, moveName: highlightMoveName(h.move), line: highlightLine(h), excite: 0.8,
     club: { name: club.name, primaryColor: clubColor(club.primaryColor) || paintColors.paletteRose_42, secondaryColor: clubColor(club.secondaryColor) || paintColors.paletteNeutral_100_8, shortName: club.shortName },
   };

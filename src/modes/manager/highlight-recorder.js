@@ -8,6 +8,7 @@ import { pushInbox } from '../../core/inbox.js';
 import { addHighlight, isKeeperSave } from '../../core/highlights.js';
 import { starRecordingEventKind, starRecordingPlayer } from '../../core/match/star-recordings.js';
 import { validStarRecording } from '../../core/match/star-recording-format.js';
+import { matchFace } from '../../core/match/match-faces.js';
 import { SKILL_NAMES } from '../../core/players/move-names.js';
 import { ensureHighlights, starShowRating } from './star-transfer.js';
 
@@ -42,7 +43,8 @@ export function recordCareerStarRecording(recording) {
 function withSceneClubs(recording) {
   if (!recording.scene) return recording;
   const simulationNames = Object.fromEntries(recording.roster.map(row => [row[0], M.simulationNames[row[0]] ?? '']));
-  const match = { home: M.home, away: M.away, userHome: M.userHome, simulationNames };
+  const simulationFaces = Object.fromEntries(recording.roster.map(([id, teamId]) => [id, matchFace(M, { id, teamId })]));
+  const match = { home: M.home, away: M.away, userHome: M.userHome, simulationNames, simulationFaces };
   return { ...recording, scene: { ...recording.scene, match } };
 }
 

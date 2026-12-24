@@ -104,7 +104,7 @@ function expose(show, close) {
     get skills() { return (show.director.stats.skills || []).map(a => a.kind); }, close };
 }
 
-/* opts: { player:{id,name,no,pos,keeper}, kind (the stage: core/highlights stageKindFor), seed, moveName, line,
+/* opts: { player:{id,name,face,no,pos,keeper}, kind (the stage: core/highlights stageKindFor), seed, moveName, line,
    club:{name,primaryColor,secondaryColor,shortName}, excite }
    resolves { done:true } when it has played, { closed:true } when closed early, null when 3D is not available */
 export function playHighlightScene(opts) {

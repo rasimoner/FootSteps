@@ -19,7 +19,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **10** (`SAVE_SCHEMA`).
+Şu anki biçim: **16** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -132,6 +132,7 @@ Kayıt alan adları "kayıt sözleşmesi"dir: kodda anlamlı adlar kullanılabil
 | `minutes`, `goals`, `assists`, `yellow`, `red`, `injury`, `careerGoals`, `careerApps` | İstatistik ve sakatlık. |
 | `value`, `wage`, `contract`, `status` | Değer, yıllık maaş (imzada `OVR² × 900`, altyapıdan 480.000, yenilemede talep), kalan sözleşme yılı, durum (`"Takımın parçası"`, `"Kirada"`, `"Transfer oldu"`…). |
 | `personality`, `growth`, `secondary`, `debutDone`, `number` | Kişilik, gelişim, ek mevkiler, ilk maç, forma numarası (biçim 2'den beri herkeste, kulüpteki oyuncular arasında benzersiz, 1–99; kadro, profil ve 3D maç bunu gösterir). |
+| `face` | Oyuncunun yüzü: `data/player-faces.json` `faces` sırası (biçim 16'dan beri herkeste; pazar, akademi ve rakip kadrolardaki oyuncularda da). Bir kez verilir, transferde ve A takıma çıkışta oyuncuyla gelir. Portreler ve 3D maç aynı yüzü gösterir. |
 | `newMoves` | Henüz duyurulmamış yeni özel hareketler (gelen kutusu notu için). |
 
 ### Highlight tarifi (`highlights[]`, biçim 3)
@@ -272,6 +273,12 @@ Doğal saatli aktif kariyer checkpoint'indeki oyuncunun `workload.offBallRun` al
 V2 aktif maçının motor kontrol noktası, yalnızca elden vole hazırlanırken isteğe bağlı `ball.keeperPunt` taşır. Alıcı, bırakma ve vuruş adımları ve varsa bırakma konumu kaydedilir. Eski kayıtta bu alanın olmaması hazırlık yok demektir; skor, fizik saati ve diğer veriler değişmez.
 
 Vuruş sonrası denge adımı sürüyorsa kalecinin isteğe bağlı `keeper.puntRecoveryUntilTick` alanı normal konumlanmanın ne zaman geri döneceğini saklar.
+
+### Şema 15 → 16: oyuncu yüzleri
+
+Her oyuncuya kalıcı bir `face` verilir (`core/players/player-faces.js` `giveCareerFaces`). Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi yüzünü alır; kadrodaki diğerleri, rakip kulüpler, akademi ve transfer listesi ismine ve yaşına uyan, takımında en az kullanılan yüzü alır. Sonuç yalnız kayda bağlıdır: aynı kayıt her açılışta aynı yüzleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı yüzü taşır.
+
+Aktif maç `simulationFaces` alanında oyuncu kimliği → yüz eşlemesini `simulationNames` yanında taşır; yıldız anı kayıtlarının `scene.match` bilgisi de onu saklar. Alanı olmayan eski maç ve kayıtlarda yüz, iki kulübün oyuncularından isimle bulunur (`core/match/match-faces.js`); göç gerekmez.
 
 ## V2 üretim sınırı: açık V1 maçı
 

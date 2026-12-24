@@ -105,9 +105,11 @@ export function stageShow(stage, { assets, player, move, club, hooks }) {
   const director = createDirector(rt, { events: [], snaps, meta: { user, opp, teams: { home: club, away: SHOW_VISITORS }, userHome: true } }, {
     say: quiet, banner: quiet, flash: quiet, offsideLine: quiet, score: quiet, minute: quiet, whistle: quiet, finished: quiet, star: quiet, ...hooks,
   }, { startIndex: 0 });
+  const star = rt.players.find(p => p.side === 'user' && p.id === player.id);
+  star.faceIndex = player.face;
   for (const actor of rt.players) dressFootballer(actor, assets.model, rosterFaceIndex(actor));
   stage.runtime = rt;
-  return { rt, director, star: rt.players.find(p => p.side === 'user' && p.id === player.id) };
+  return { rt, director, star };
 }
 
 // the ball where the runtime has it, rolling as it moves, and its shadow on the grass

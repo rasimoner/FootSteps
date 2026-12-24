@@ -20,6 +20,7 @@ import { MARKET_FIRST_NAMES, MARKET_LAST_NAMES, MARKET_POSITIONS } from './marke
 import { SLOT_POS } from './lineup-slots.js';
 import { academyWage, baseWage, wageBill, wageBudget } from './wages.js';
 import { giveShirtNumber } from '../../core/players/shirt-numbers.js';
+import { faceOf, giveFaces } from '../../core/players/player-faces.js';
 /* step 5 — what the summer did (screen) */
 seasonEndStep({ id: 'report', screen: seasonReportUI }, { after: 'loans' });
 
@@ -87,7 +88,7 @@ defineActions({
 export function seasonFreeAgent(p) {
   const st = S.v796, r = seasonRnd(`fa|${p.id}`);
   const fee = Math.round(Math.max(1, p.overall - 50) ** 2 * 21000 * (.75 + r() * .6) * .15);
-  const x = { id: `v6fa${st.faSerial++}`, name: p.name, pos: p.pos, age: p.age, overall: p.overall, potential: p.potential,
+  const x = { id: `v6fa${st.faSerial++}`, name: p.name, pos: p.pos, age: p.age, face: p.face, overall: p.overall, potential: p.potential,
     club: 'Serbest', price: Math.max(100000, Math.round(fee / 1e5) * 1e5), happiness: 72, free: true, faSeason: S.seasonIndex || 0,
     star: p.overall >= 75 && p.potential >= 84, profile: structuredClone(p.profile) };
   if (x.profile) refreshPlayerProfile(x); else marketProfile(x);
@@ -142,7 +143,7 @@ export function seasonRefreshMarket() {
     keep.push(x);
   }
   while (keep.length < SEASON_POOL_SIZE) { keep.push(seasonMarketPlayer(rnd)); stats.added++; }
-  S.v6.transferPool = keep;
+  S.v6.transferPool = giveFaces(keep, S.players);
   return stats;
 }
 // a squad never starts a season unplayable: below SEASON_MIN_SQUAD the best academy prospects step up
@@ -164,7 +165,7 @@ export function seasonTopUpSquad(se) {
 export function seasonPromoteQuiet(a) {
   S.v6.academy = S.v6.academy.filter(q => q !== a);
   S.v6.usedAcademyCandidateIds?.push(a.id);
-  const p = { id: nextPlayerId(), academyCandidateId: a.id, name: a.name, age: a.age, pos: a.pos, overall: a.overall, potential: a.potential, fitness: 100,
+  const p = { id: nextPlayerId(), academyCandidateId: a.id, name: a.name, age: a.age, face: faceOf(a), pos: a.pos, overall: a.overall, potential: a.potential, fitness: 100,
     morale: 84, form: 68, relation: 70, minutes: 0, value: 800000, contract: 3, status: 'Altyapıdan A takım', goals: 0, assists: 0, yellow: 0, red: 0,
     injury: 0, personality: a.special ? 'Özel yetenek' : 'Hırslı', happiness: 84, growth: 0, secondary: [], academyLocked: true, debutDone: false,
     wage: academyWage(), careerGoals: 0, careerApps: 0 };

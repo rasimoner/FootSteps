@@ -36,6 +36,7 @@ Kural: çekirdek modları tanımaz; bağımlılık sadece moddan çekirdeğe aka
 | `core/players/move-names.js` | `core/players/moves.js` (E1) | Özel hareketlerin adları (`SKILL_NAMES`) | Sadece veriden (döngüden bağımsız) |
 | `core/players/player-profiles.js` | `player-profiles.js` | Oyuncu tipi, özellik profili, antrenman odağı; başlangıç kadrosundaki oyuncu ve onun rakip stiline göre avantajı (`startingPlayer`, `styleEdge`, D1) | Oyuncu modeli; DOM ve kayıt bilgisi yok |
 | `core/players/shirt-numbers.js` | (yeni, V7.13.2) | Forma numaraları: kadroda alınmış ve boş numaralar, yeni gelene boş numara (`giveShirtNumber`), numarasız bir kadroyu görünen numaralarıyla numaralandırma (`numberSquadKeepingShown`, kayıt taşıması) | Saf, kadro parametre; kayıt zinciri de kullandığı için sadece veriyi alır |
+| `core/players/player-faces.js`, `core/match/match-faces.js` | (yeni) | Oyuncunun kalıcı yüzü (`player.face`): ismine ve yaşına uyan, takımında en az kullanılan yüzü verir (`giveFaces`), eski kaydı tamamlar (`giveCareerFaces`); maçtaki her oyuncunun yüzü (`matchFace`) | Portreler ve 3D maç aynı yüzü gösterir; saf, oyuncular parametre |
 | `core/league/league.js` | `app.js` (D2–D3) | Lig: takımlar, çift devreli fikstür, bu turun maçı ve rakibi (`currentFixture`, `currentOpponent`), turun diğer maçları (`simAIGame`, `simulateRoundOthers`), puan tablosu ve form | Her mod aynı ligi oynar |
 | `core/league/rivals.js` | `league.js`, `opponents-v731.js` (E1) | Rakip kulüp satırları (`OPP`), lig seviyesi (`LEAGUE_LIFT`), rakip kadro rolleri ve isimleri | Sadece veriden; lig ↔ kulüp ↔ sezon döngüsünde hangi modül önce çalışırsa çalışsın hazır |
 | `core/clubs/clubs.js` | `app.js` (D2) | Kulüp kimliği: arma, taraftar fotoğrafı, kariyerin kulübü (`managedClubName`), ekranın ve maçın gösterdiği kimlik (`resolveClubIdentity`) | `data/clubs.json`'dan; mod bilmez |
@@ -323,7 +324,7 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 
 ## Maçtaki futbolcu ve yakın çekim
 
-- `src/core/presentation/footballer/` gövdeyi, 24 kafayı, formayı, yazıları, teni, saçı, ortak ışığı ve topu kurar. `footballer-model.js` bunları maçtaki oyuncuya giydirir. Kariyer maçı, yıldız transferi ve "İzle" aynı modeli kullanır.
+- `src/core/presentation/footballer/` gövdeyi, 48 kafayı, formayı, yazıları, teni, saçı, ortak ışığı ve topu kurar. `footballer-model.js` bunları maçtaki oyuncuya giydirir. Kariyer maçı, yıldız transferi ve "İzle" aynı modeli kullanır.
 - `sim/scene-picture.js` canlı maç, tekrar, arşiv ve transfer sahnesi için bir kareyi aynı şekilde hazırlar. `scene-close-ground.js` yakın çimi, `roster-model-detail.js` ayrıntı seviyesini yönetir. `santra/turf-picture.js` çim resmini bir kez yükler.
 - `crowd/supporters.js` ve `match3d/newview/stadium.js` tribünü ve panoları kendi çizim katmanına koyar; arka plan resmi yalnız bu katmanı çizer.
 - `tests/footballer-model.test.cjs` iskelet uyumunu, seviyeleri, yüz resimlerini, yazı renklerini, çözünürlük korumasını ve tokalaşmayı denetler. Ayrıntılar: [footballer-model.md](footballer-model.md).

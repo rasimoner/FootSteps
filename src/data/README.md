@@ -32,6 +32,10 @@ Special moves: the 19 outfield moves and the keeper's own, in the order a player
 
 Names for generated players: market and academy players (market), league clubs' players (rivals).
 
+## player-faces.json (`PLAYER_FACES`)
+
+The fictional faces a player can wear (`player.face` is an index into `faces`; the heads are in `src/assets/models/footballer-heads.json`, the portraits in `src/assets/portraits`). origins: which names a face suits; ages: from which age to which it is given to someone new (he keeps it as he grows older). A face without an origin belongs to one man of the starting squad (`squad.json`). names: the parts of a name that point to an origin; any other name is of the usualOrigin. usualAge: the age of someone whose age is not known. squadWeight: how many wearers one of our own players counts for when the transfer list and the academy get their faces, so that a newcomer rarely looks like a team-mate.
+
 ## players.json (`PLAYER_DATA`)
 
 What a player is made of: the profile attributes, each position's typical shape (offsets from overall) and the attributes it is judged by, the player types with their leanings, which types a position can have (with weights), the wonderkid type per position, training focuses and the attribute groups shown on a profile.

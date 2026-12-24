@@ -29,7 +29,7 @@ export function stadiumPortraitShot(show, aspect) {
 // The faces and bodies up to 0.36.0, to compare with on the development server.
 async function loadPreviousRosterModels() {
   const { loadFictionalRoster, fictionalRosterPresentation } = await import('./fictional-roster-models.js'), { default: rig } = await import('../santra/rig.json');
-  return fictionalRosterPresentation(await loadFictionalRoster(), rig);
+  return fictionalRosterPresentation(await loadFictionalRoster(), { rig, faceIndexOf: rosterFaceIndex });
 }
 
 export async function loadCareerRosterModels() {

@@ -1,4 +1,4 @@
-// The 24 fictional heads: one shared mesh in three levels of detail, own vertices, skin picture and hair per identity.
+// The fictional heads: one shared mesh in three levels of detail, own vertices, skin picture and hair per identity.
 import { BufferAttribute, NoColorSpace, SRGBColorSpace, Texture, TextureLoader } from 'three';
 import { levelsOfDetail, loadJson, scaled, unpack } from './body-model.js';
 
@@ -27,13 +27,19 @@ function decodeHair(asset, hair) {
     tones: unpack(hair.tones, Uint8Array), normals: unpack(hair.normals, Int8Array) };
 }
 
-export function decodeHeads(asset) {
+/* A match wears at most half of the heads, so each is decoded when the first player puts it on. */
+export function headDecoder(asset) {
   const wedges = unpack(asset.wedges, Uint16Array);
   const shared = { wedges,
     attributes: { uv: new BufferAttribute(unpack(asset.uvs, Uint16Array), 2, true),
       skinIndex: new BufferAttribute(spreadFour(unpack(asset.skinIndices, Uint8Array), wedges), 4),
       skinWeight: new BufferAttribute(spreadFour(unpack(asset.skinWeights, Uint8Array), wedges), 4, true) } };
-  return asset.faces.map((face, index) => ({ index, tone: face.tone, hair: decodeHair(asset, face.hair), ...headGeometries(asset, shared, face) }));
+  const decode = (face, index) => ({ index, tone: face.tone, hair: decodeHair(asset, face.hair), ...headGeometries(asset, shared, face) });
+  const heads = new Map();
+  return index => {
+    if (!heads.has(index)) heads.set(index, decode(asset.faces[index], index));
+    return heads.get(index);
+  };
 }
 
 function spreadFour(values, wedges) {
@@ -45,7 +51,7 @@ function spreadFour(values, wedges) {
 
 let loaded;
 export function loadFootballerHeads() {
-  loaded ??= loadJson(new URL('../../../assets/models/footballer-heads.json', import.meta.url), 'Footballer heads').then(decodeHeads);
+  loaded ??= loadJson(new URL('../../../assets/models/footballer-heads.json', import.meta.url), 'Footballer heads').then(headDecoder);
   return loaded;
 }
 

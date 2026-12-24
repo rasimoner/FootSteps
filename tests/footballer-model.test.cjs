@@ -10,10 +10,10 @@ const models = path.join(__dirname, '../src/assets/models');
 const readModel = name => JSON.parse(fs.readFileSync(path.join(models, name), 'utf8'));
 const footballer = '../src/core/presentation/footballer/';
 const rig = readModel('footballer-rig.json');
-const roster = 24;
 const readData = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data', name), 'utf8'));
 const { renderer: { minimumPixelRatio }, footballer: { detailHeights }, matchIntro } = readData('match-sim-view.json');
 const { clubs } = readData('clubs.json');
+const roster = readData('player-faces.json').faces.length;
 
 async function readBody() {
   const { decodeBody } = await import(`${footballer}body-model.js`);
@@ -21,8 +21,11 @@ async function readBody() {
 }
 
 async function readHeads() {
-  const { decodeHeads } = await import(`${footballer}head-model.js`);
-  return decodeHeads(readModel('footballer-heads.json'));
+  const { headDecoder } = await import(`${footballer}head-model.js`), asset = readModel('footballer-heads.json');
+  assert.equal(asset.faces.length, roster, 'a head for every face of data/player-faces.json');
+  const headOf = headDecoder(asset), heads = asset.faces.map((_, index) => headOf(index));
+  assert.equal(headOf(3), heads[3], 'a head is decoded once');
+  return heads;
 }
 
 function assertDrawable({ index, attributes: { position, normal, skinIndex, skinWeight } }, bones) {
@@ -90,7 +93,6 @@ test('the keeper is lifted by boot points of both feet, not by the whole mesh', 
 
 test('every face of the roster has its own head and both of its pictures', async () => {
   const heads = await readHeads();
-  assert.equal(heads.length, roster);
   assert.equal(new Set(heads.map(({ near }) => near.attributes.position.array.join())).size, roster);
   for (const { index, near, far, tone } of heads) {
     assertDrawable(near, rig.bones.length);
@@ -100,6 +102,13 @@ test('every face of the roster has its own head and both of its pictures', async
       assert.ok(fs.existsSync(path.join(models, `faces/face-${String(index).padStart(2, '0')}${kind}.webp`)));
     }
   }
+});
+
+test('an actor wears his player\'s face; an extra of a staged scene has a steady one by his name', async () => {
+  const { rosterFaceIndex } = await loadScene(), extra = { id: 'st1', name: 'Rakip' };
+  assert.equal(rosterFaceIndex({ id: 6, name: 'Burak', faceIndex: 0 }), 0);
+  // the runtime keeps the way he looks in actor.face, which is not whose head he wears
+  assert.equal(rosterFaceIndex({ ...extra, face: 3, role: 'GK', no: 99 }), rosterFaceIndex(extra));
 });
 
 test('loose hair grows from the head it belongs to', async () => {

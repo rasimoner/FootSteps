@@ -4,9 +4,6 @@ import { forwardSkullAlignment, installArticulatedNeck } from './articulated-nec
 import { addSantraPilotFabric } from './fictional-kit-pilot.js';
 import { loadFictionalHead } from './fictional-head-pilot.js';
 import { dressFictionalKeeper } from './fictional-keeper-model.js';
-import { rosterFaceIndex } from './roster-identity.js';
-
-export { rosterFaceIndex };
 
 const approvedProfile = neckProfiles['neck-shoulder-volume'];
 export const approvedPortraitFit = {
@@ -54,8 +51,9 @@ export function loadFictionalRoster() {
   return loaded;
 }
 
-export function fictionalRosterPresentation(faces, rig) {
-  const faceFor = player => faces[rosterFaceIndex(player)];
+export function fictionalRosterPresentation(faces, { rig, faceIndexOf }) {
+  // this older set is smaller than today's, so some of its faces stand in for two
+  const indexFor = player => faceIndexOf(player) % faces.length, faceFor = player => faces[indexFor(player)];
   const fits = faces.map(face => rosterFaceFit(face, faces[0]));
   return {
     describe(player) {
@@ -63,7 +61,7 @@ export function fictionalRosterPresentation(faces, rig) {
       return player.keeper ? { ...player, closeupSkin: face.tone, refinedNeck: true } : player;
     },
     dress(actor, fallback) {
-      const index = rosterFaceIndex(actor);
+      const index = indexFor(actor);
       const face = faces[index], fit = fits[index];
       if (actor.keeper) { dressFictionalKeeper(actor, face, fit); return; }
       fallback(actor);
