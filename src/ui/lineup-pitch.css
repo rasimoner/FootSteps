@@ -1,4 +1,5 @@
-/* The formation pitch (modes/manager/lineup-pitch.js) of the tactics and the substitution screen, and the bench below it. */
+/* The pitch with the eleven on it and the bench below it (modes/manager/lineup-pitch.js): the formation screen of the
+   career and the substitution screen of a match. */
 .pitch {
   --pitch-light: var(--pitch-match-light);
   --pitch-dark: var(--pitch-match-dark);
@@ -48,7 +49,8 @@
   background: var(--plate);
 }
 .pcname b, .benchplayer b { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pcname small, .benchplayer small { display: block; font-size: 11px; white-space: nowrap; }
+.pcname small, .benchplayer small { display: block; font-size: 11px; font-weight: 400; }
+:is(.pcname small, .benchplayer small > span, .benchplayer em) { white-space: nowrap; }
 .pitch .pc[aria-pressed=true] { z-index: 3; }
 .pitch .pc:is([data-fits], [data-receives=suits]) .portrait { box-shadow: 0 0 0 2px var(--palette-mint-73); }
 .pitch .pc[aria-pressed=true] .portrait { box-shadow: 0 0 0 3px var(--career-warning); }
@@ -61,31 +63,34 @@
 
 .bench { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--space-sm) var(--space-xs); }
 .bench .benchplayer {
+  --button-block: 5px;
+  --button-inline: 0px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: 2px;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: var(--button-block) var(--button-inline);
+  border-radius: 12px;
   font-family: inherit;
   font-size: 12px;
   line-height: 1.25;
   text-align: center;
 }
-.bench button.benchplayer { padding: 5px 2px; border-radius: 12px; }
 .bench .benchplayer:is([data-fits], [data-receives=suits]) { box-shadow: 0 0 0 2px var(--palette-mint-73); }
 .bench .benchplayer[aria-pressed=true] { box-shadow: 0 0 0 2px var(--career-warning); }
 :is(.pcname, .benchplayer) em { display: block; color: var(--career-warning); font-size: 10px; font-style: normal; font-weight: 700; }
 
-/* A player carried to the other side (modes/manager/substitution-drag.js): his portrait follows the finger, who he suits
+/* A player carried to the other side (modes/manager/lineup-drag.js): his portrait follows the finger, who he suits
    there is ringed, the others step back, and the one below him comes forward. */
-.substitution [data-carry] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.substitution [data-carry] img { pointer-events: none; }
-.substitution [data-lifted] { opacity: .35; }
-.substitution [data-receives=strays]:not([data-under]) { opacity: .5; }
-.substitution [data-under] { z-index: 4; }
-.substitution [data-under] .portrait { box-shadow: 0 0 0 4px var(--career-warning); scale: 1.14; }
+.lineupscreen [data-carry]:not([data-empty]) { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lineupscreen [data-carry] img { pointer-events: none; }
+.lineupscreen [data-lifted] { opacity: .35; }
+.lineupscreen [data-receives=strays]:not([data-under]) { opacity: .5; }
+.lineupscreen [data-under] { z-index: 4; }
+.lineupscreen [data-under] .portrait { box-shadow: 0 0 0 4px var(--career-warning); scale: 1.14; }
 .portrait.carried[data-size] {
   --portrait-side: 72px;
   position: fixed;
@@ -97,12 +102,16 @@
 }
 
 /* The whole change fits one phone screen: the pitch gives up what the title and the bench need. */
-.substitution > h1 { margin: var(--space-xs) 0 0; font-size: 22px; line-height: 1.2; }
-.substitution > p { margin: 2px 0 var(--space-sm); font-size: 14px; }
-.substitution > .pitch { height: clamp(390px, calc(100dvh - 410px), 570px); }
-.substitution .pitch .portrait { --portrait-side: clamp(42px, calc((100dvh - 410px) * .115), 52px); }
-.substitution > .card { margin: var(--space-sm) 0 0; padding: var(--space-sm) var(--space-md) var(--space-md); }
-.substitution > .card > h3 { margin: 0 0 var(--space-xs); font-size: 14px; }
+.lineupscreen { --pitch-least: 390px; --pitch-room: calc(100dvh - 410px); --portrait-least: 42px; }
+.lineupscreen h1 { margin: var(--space-xs) 0 0; font-size: 22px; line-height: 1.2; }
+.lineupscreen > p { margin: 2px 0 var(--space-sm); font-size: 14px; }
+.lineupscreen > .pitch { height: clamp(var(--pitch-least), var(--pitch-room), 570px); }
+.lineupscreen .pitch .portrait { --portrait-side: clamp(var(--portrait-least), calc(var(--pitch-room) * .115), 52px); }
+.lineupscreen > .card { margin: var(--space-sm) 0 0; padding: var(--space-sm) var(--space-md) var(--space-md); }
+.lineupscreen > .card > h3 { margin: 0 0 var(--space-xs); font-size: 14px; }
+
+/* room for a note under the name */
+@media (orientation: landscape) { .bench { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); } }
 
 /* A phone on its side has room beside a portrait, not above it. */
 @media (orientation: landscape) and (--bp-sm) and (--career-short-height) {

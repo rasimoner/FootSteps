@@ -1,16 +1,11 @@
-/* Changing a player by carrying him (modes/manager/substitution-drag.js) in a real browser: a finger on a phone and a
-   mouse on a desktop, from the bench to the pitch and back, let go on the grass, and on a place that does not suit him.
+/* Changing a player of a match by carrying him in a real browser: a finger on a phone and a mouse on a desktop, from the
+   bench to the pitch and back, let go on the grass, and on a place that does not suit him.
    node --experimental-vm-modules tests/smoke/substitution-drag.mjs [folder=dist] */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { chromium } from 'playwright';
-import { pagesServer } from './pages-server.mjs';
+import { DESKTOP, KEREM, MENSAH, OGUZ, PHONE, YASIN, carry, finger, grass, isAtRest, middle, mouse, openGame, says, status } from './lineup-gestures.mjs';
 
 const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
-const PHONE = { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true };
-const DESKTOP = { viewport: { width: 1280, height: 800 } };
-// Kerem plays on the right wing, Mensah up front; Yasin is a winger, Oğuz a striker
-const KEREM = 9, MENSAH = 12, OGUZ = 13, YASIN = 14;
 
 function pausedMatch() {
   const game = loadGame({ quiet: true });
@@ -20,49 +15,16 @@ function pausedMatch() {
   return game.storage.get('msv4');
 }
 
-const server = await pagesServer(process.argv[2] || 'dist', { port: 0 });
-const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const save = pausedMatch(), errors = [];
+const save = pausedMatch(), game = await openGame(process.argv[2]);
 
 const onPitch = (page, id) => page.locator(`[data-action=subOut][data-id="${id}"]`);
 const onBench = (page, id) => page.locator(`[data-action=doSub][data-id="${id}"]`);
-const status = page => page.locator('.substitution > [role=status]').textContent();
-// a move reaches the page with its next frame
-const says = async (page, text) => page.waitForFunction(expected => document.querySelector('.substitution > [role=status]')?.textContent === expected, text, { timeout: 5000 })
-  .catch(async () => assert.equal(await status(page), text));
-async function middle(locator) { const box = await locator.boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; }
 
 async function openScreen(device) {
-  const storageState = { cookies: [], origins: [{ origin: new URL(server.url).origin, localStorage: [{ name: 'msv4', value: save }] }] };
-  const page = await (await browser.newContext({ ...device, storageState })).newPage();
-  page.on('pageerror', error => errors.push(error.message));
-  await page.goto(server.url);
-  await page.locator('.brand-opening').waitFor({ state: 'hidden' });
+  const page = await game.visit(device, save);
   await page.locator('[data-action=subUI]').first().click();
   await page.locator('.substitution').waitFor();
   return page;
-}
-
-async function finger(page) {
-  const session = await page.context().newCDPSession(page);
-  const touch = (type, points) => session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-  return { press: at => touch('touchStart', [at]), move: at => touch('touchMove', [at]), release: () => touch('touchEnd', []) };
-}
-function mouse({ mouse: pointer }) {
-  return { press: async at => { await pointer.move(at.x, at.y); await pointer.down(); }, move: at => pointer.move(at.x, at.y), release: () => pointer.up() };
-}
-
-/* The portrait is held above the pointer, so the pointer stops a little below the place it is taken to. It is let go in
-   full swing: the browser may take that for a flick and swallow the next tap, which has to count here. */
-async function carry(pointer, from, to) {
-  const below = 34;
-  await pointer.press(from);
-  for (const part of [0.1, 0.5, 1]) await pointer.move({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y + below - from.y) * part });
-}
-
-async function isAtRest(page) {
-  await page.waitForFunction(() => !document.querySelector('.carried'));
-  assert.equal(await page.locator('[data-lifted],[data-receives],[data-under]').count(), 0, 'nothing stays marked');
 }
 
 const requested = page => page.evaluate(() => document.querySelector('#app').textContent.includes('değişiklik bir sonraki duruşta'));
@@ -88,8 +50,8 @@ async function playerOntoBench(page, pointer) {
 }
 
 async function letGoOnTheGrass(page, pointer) {
-  const before = await status(page), pitch = await page.locator('.substitution .pitch').boundingBox();
-  await carry(pointer, await middle(onBench(page, YASIN)), { x: pitch.x + 30, y: pitch.y + pitch.height * 0.44 });
+  const before = await status(page);
+  await carry(pointer, await middle(onBench(page, YASIN)), await grass(page));
   await pointer.release();
   await isAtRest(page);
   await says(page, before);
@@ -122,9 +84,8 @@ try {
   const page = await openScreen(PHONE);
   await wrongPlaceAsksFirst(page, await finger(page));
   await theNextTapCounts(page);
-  assert.deepEqual(errors, []);
-  console.log('ok   a player is changed by carrying him, with a finger and with a mouse');
+  assert.deepEqual(game.errors, []);
+  console.log('ok   a player of a match is changed by carrying him, with a finger and with a mouse');
 } finally {
-  await browser.close();
-  await server.close();
+  await game.close();
 }

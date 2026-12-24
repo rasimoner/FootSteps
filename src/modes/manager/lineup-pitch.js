@@ -1,5 +1,5 @@
-/* The formation as it is drawn on the tactics and the substitution screen: the pitch seen from behind our own goal,
-   every player at his place with his portrait, his position and how fit he is. */
+/* What the formation and the substitution screen draw alike: the pitch seen from behind our own goal with every player
+   at his place, and the bench. A player shows his portrait, his position and how fit he is. */
 import BALANCE from '../../data/balance.json';
 import { escapeHTML } from '../../core/engine/match-support.js';
 import { playerPortrait } from '../../ui/player-portrait.js';
@@ -24,11 +24,27 @@ export function shirtName(name) {
   return rest.length ? `${first[0]}. ${rest.join(' ')}` : name;
 }
 
+export const nameTag = ({ name }) => `<b>${escapeHTML(shirtName(name))}</b>`;
+export const playerNote = text => `<em>${escapeHTML(text)}</em>`;
+export const outOfPosition = '<em title="Pozisyon uyumsuzluğu">⚠ Mevki dışı</em>';
+
+// what the drag reads (lineup-drag.js): the side somebody is carried from, and whom he suits on the other
+export const carriedFrom = (side, suited) => ` data-carry="${side}" data-suits="${suited.join(' ')}"`;
+export const marksFit = fits => (fits ? ' data-fits' : '');
+
 // position: the one he plays in now, when that is not his own; attributes: more of the button's, for the screen that draws it
 export function pitchPlayer(player, { place: [left, top], position = player.pos, action, selected, attributes = '', note = '' }) {
-  const pressed = selected === undefined ? '' : ` aria-pressed=${selected}`;
-  return `<button class=pc style="left:${left}%;top:${top}%" data-action="${action}" data-id="${player.id}"${pressed}${attributes}>${playerPortrait(player, { size: 'sm' })}`
-    + `<span class=pcname><b>${escapeHTML(shirtName(player.name))}</b><small>${position} ${fitnessMark(player)}</small>${note}</span></button>`;
+  return `<button class=pc style="left:${left}%;top:${top}%" data-action="${action}" data-id="${player.id}"${selected === undefined ? '' : ` aria-pressed=${selected}`}${attributes}>${playerPortrait(player, { size: 'sm' })}`
+    + `<span class=pcname>${nameTag(player)}<small>${position} ${fitnessMark(player)}</small>${note}</span></button>`;
+}
+
+export function benchPlayer(player, { action, selected, attributes = '', note = '' }) {
+  return `<button class="secondary benchplayer"${attributes} aria-pressed=${selected} data-action="${action}" data-id="${player.id}">${playerPortrait(player, { size: 'sm' })}`
+    + `${nameTag(player)}<small><span>${player.pos}</span> ${fitnessMark(player)}</small>${note}</button>`;
 }
 
 export function lineupPitch(players) { return `<div class=pitch>${markings}${players.join('')}</div>`; }
+
+export function lineupBench(players) {
+  return `<div class=card><h3>Yedekler</h3><div class=bench>${players.join('') || '<p>Uygun yedek oyuncu yok.</p>'}</div></div>`;
+}

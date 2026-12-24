@@ -1,5 +1,5 @@
-/* Changing a player by carrying him (modes/manager/substitution-drag.js): what the substitution screen says about who can
-   be carried where, and what a drop does. The gesture itself runs in a real browser: tests/smoke/substitution-drag.mjs. */
+/* Changing a player of a match by carrying him: what the substitution screen (modes/manager/substitution-screen.js) says
+   about who can be carried where, and what a drop does. The gesture itself: tests/lineup-drag.test.cjs. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./support/game.cjs');
@@ -44,7 +44,7 @@ test('a drop asks for the change and goes back to the match', () => {
   const g = match();
   drop(g, WINGER, SPARE_WINGER);
   assert.deepEqual(requested(g), [[WINGER, SPARE_WINGER]]);
-  assert.doesNotMatch(g.html(), /class="playerorderoverlay substitution"/);
+  assert.doesNotMatch(g.html(), /class="playerorderoverlay substitution/);
 });
 
 test('a drop on a place that does not suit him asks first; refused, the other stays picked to go off', () => {
@@ -93,14 +93,4 @@ test('another substitute can be picked instead of the first', () => {
   assert.match(button(g, 'doSub', SPARE_WINGER), /aria-pressed=false/);
   g.click('subOut', { id: STRIKER });
   assert.deepEqual(requested(g), [[STRIKER, SPARE_STRIKER]]);
-});
-
-test('the player under the carried one is the nearest he lies on, with a little room beside him', () => {
-  const { playerUnder } = match().api;
-  const at = (left, top) => ({ rect: { left, top, right: left + 80, bottom: top + 90 } });
-  const [left, right, below] = [at(0, 0), at(60, 0), at(200, 300)];
-  assert.equal(playerUnder([left, right, below], { x: 66, y: 40 }), left);
-  assert.equal(playerUnder([left, right, below], { x: 74, y: 40 }), right);
-  assert.equal(playerUnder([left, right, below], { x: 190, y: 340 }), below, 'just beside him');
-  assert.equal(playerUnder([left, right, below], { x: 170, y: 200 }), undefined, 'on the grass');
 });
