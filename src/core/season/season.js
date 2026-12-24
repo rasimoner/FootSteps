@@ -352,7 +352,9 @@ export function seasonMakeRival(teamIndex, slot, position, overall, age, rnd, ce
   return p;
 }
 // league squads age, retire and renew; each club is pulled back toward its own level (base + LEAGUE_LIFT)
-// so the league keeps its shape over many seasons. A club's wonderkid is never replaced or sold.
+// so the league keeps its shape over many seasons. A club's wonderkid is never replaced or sold, nor is a man the
+// user set by hand (player.handmade, the player editor); he only gets older.
+const isForSale = player => !player.profile?.special && !player.handmade;
 export function seasonRefreshRivals() {
   const stats = { retired: 0, signings: 0, sales: 0, clubs: {} };
   ensureOpponentSquads();
@@ -375,7 +377,7 @@ export function seasonRefreshRivals() {
     });
     for (let k = 0; k < 3; k++) {
       const avg = seasonStarterAvg(squad);
-      const starters = squad.slice(0, 11).map((p, i) => ({ p, i })).filter(x => !x.p.profile?.special);
+      const starters = squad.slice(0, 11).map((p, i) => ({ p, i })).filter(x => isForSale(x.p));
       if (avg < target - 1.5) {
         const w = starters.filter(x => x.p.position !== 'GK').sort((a, b) => a.p.overall - b.p.overall)[0]; if (!w) break;
         squad[w.i] = seasonMakeRival(ti, w.i, w.p.position, target + 1 + rnd() * 3, 24 + Math.floor(rnd() * 6), rnd, target + 4); stats.signings++;

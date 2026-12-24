@@ -74,6 +74,7 @@
     "starOverall": 78, "starFactor": 0.6, "weakBelow": 65, "weakFactor": 1.4
   },
   "contracts": {
+    "valuePerOverallSquared": 1200,
     "maxYears": [[33,1],[31,2]], "defaultMaxYears": 3,
     "wage": {"perOverallSquared":900,"unhappyBelow":55,"unhappyRaise":1.2,"raise":1.1,"veteranAge":32,"veteranFactor":0.85,"roundTo":10000,"academy":480000},
     "wageBudget": {"squadSlots":22,"roundTo":1000000}

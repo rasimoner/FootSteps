@@ -134,6 +134,7 @@ Kayıt alan adları "kayıt sözleşmesi"dir: kodda anlamlı adlar kullanılabil
 | `personality`, `growth`, `secondary`, `debutDone`, `number` | Kişilik, gelişim, ek mevkiler, ilk maç, forma numarası (biçim 2'den beri herkeste, kulüpteki oyuncular arasında benzersiz, 1–99; kadro, profil ve 3D maç bunu gösterir). |
 | `face` | Oyuncunun yüzü: `data/player-faces.json` `faces` sırası (biçim 16'dan beri herkeste; pazar, akademi ve rakip kadrolardaki oyuncularda da). Bir kez verilir, transferde ve A takıma çıkışta oyuncuyla gelir. Portreler ve 3D maç aynı yüzü gösterir. |
 | `body` | Oyuncunun bedeni (biçim 17'den beri herkeste): `height` santimetre, `weight` kilogram, `build` yapısı (`slim`, `athletic`, `strong`, `broad`; `data/player-bodies.json`). Yüz gibi bir kez verilir ve oyuncuyla gelir; yalnız 21 yaşın altındakiler her yaz biraz büyür. |
+| `handmade` | Yalnız oyuncu düzenleyicinin dokunduğu oyuncularda (isteğe bağlı): lig kulüplerinde elle değiştirilen `"edited"`, elle oluşturulan `"created"`. İkisi de yaz döneminde satılmaz ve yerine başkası alınmaz; yalnız `"created"` olan silinebilir. |
 | `newMoves` | Henüz duyurulmamış yeni özel hareketler (gelen kutusu notu için). |
 
 ### Highlight tarifi (`highlights[]`, biçim 3)
@@ -284,6 +285,10 @@ Aktif maç `simulationFaces` alanında oyuncu kimliği → yüz eşlemesini `sim
 ### Şema 16 → 17: oyuncu bedenleri
 
 Her oyuncuya kalıcı bir `body` verilir (`core/players/player-body.js` `giveCareerBodies`): boy, kilo ve yapı. Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi bedenini alır; diğerlerininki kimliğinden, isminden, mevkisinden, oyuncu tipinden ve yaşından hesaplanır, bu yüzden aynı kayıt her açılışta aynı bedenleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı bedendedir. Özellikler, OVR ve devam eden maç değişmez.
+
+### Oyuncu düzenleyicinin yazdıkları (biçim değişmez)
+
+Ayarlar altındaki düzenleyici (`modes/manager/player-editor`) yeni zorunlu alan eklemez, bu yüzden göç yoktur. Elle verilen özellikler `profile.adj` içinde sabit fark olarak durur: oyuncu oradan gelişmeye, yaşlanmaya ve antrenmana devam eder. Bir lig kulübünde ilk değişiklikte o kulübün bütün oyuncularına o güne kadar görünen forma numaraları (`number`) yazılır; böylece ilk on birde yer değişince kimsenin numarası kaymaz. Elle oluşturulan lig oyuncusunun kimliği `opp-own-<sıra>` biçimindedir. Akademideki adayda isteğe bağlı `adj` aynı farkları taşır ve A takıma çıkışta profiline geçer; düzenlenen aday `pinned` olur, yeni rapor onun yerini almaz. İsimlerde yalnız harf, rakam, boşluk, nokta, kesme ve tire bulunur.
 
 ## V2 üretim sınırı: açık V1 maçı
 

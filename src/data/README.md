@@ -42,7 +42,11 @@ How tall, heavy and built players are (`player.body`). positions: the usual heig
 
 ## players.json (`PLAYER_DATA`)
 
-What a player is made of: the profile attributes, each position's typical shape (offsets from overall) and the attributes it is judged by, the player types with their leanings, which types a position can have (with weights), the wonderkid type per position, training focuses and the attribute groups shown on a profile.
+What a player is made of: the profile attributes, a keeper's own three (keeperAttributes), each position's typical shape (offsets from overall) and the attributes it is judged by, the player types with their leanings, which types a position can have (with weights), the wonderkid type per position, training focuses and the attribute groups shown on a profile.
+
+## player-editor.json (`PLAYER_EDITOR`)
+
+The player editor under the settings: the lowest and highest age, overall and attribute that can be set, the longest name, the positions in the order they are offered, and the newcomer it starts from: his position, his age, how far from his club's level he is and how much more he may become.
 
 ## squad.json (`STARTING_SQUAD`)
 

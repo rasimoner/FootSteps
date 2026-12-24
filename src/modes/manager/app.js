@@ -36,7 +36,7 @@ import { positionPenalty } from '../../core/match/lineup-geometry.js';
 import { closeMatchOverlay, matchAssistantNoteUI, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, switchMatchTab, tacticsControls } from './match-panel.js';
 import { movesNow } from '../../core/players/moves.js';
 import { pushInbox } from '../../core/inbox.js';
-import { seasonEndUI } from './season-end.js';
+import { isStarTarget, seasonEndUI } from './season-end.js';
 import { OPP } from '../../core/league/rivals.js';
 import { CLUBSTYLE } from '../../core/clubs/club-style.js';
 import { SKILL_NAMES } from '../../core/players/move-names.js';
@@ -46,16 +46,17 @@ import { lineupPitch, pitchPlayer, shirtName } from './lineup-pitch.js';
 import { substitutionScreen } from './substitution-screen.js';
 import { playerPortrait } from '../../ui/player-portrait.js';
 import { experimentalMatchSetting } from './experimental-settings.js';
+import { playerEditorSetting } from './player-editor/editor.js';
 import { experimentalSkipControl } from './experimental-controls.js';
 import { initializeExperimentalMatch } from '../../core/engine/experimental-input.js';
 import { queueExperimentalSubstitution, resumeExperimentalMatch } from '../../core/engine/experimental-match.js';
 import { experimentalPitch } from '../../core/presentation/sim/career-pitch.js';
 import { simulationViewNotice, simulationViewFailure, fallbackSimulationView } from '../../core/presentation/sim/view-status.js';
-import { academyWage, baseWage, wageBill, wageBudget, wageFits, wageRoom } from './wages.js';
+import { academyWage, baseWage, startingValue, wageBill, wageBudget, wageFits, wageRoom } from './wages.js';
 import { giveShirtNumber } from '../../core/players/shirt-numbers.js';
 import { bodyLabel } from '../../core/players/player-body.js';
 import { giveIdentities, identityOf } from '../../core/players/player-identity.js';
-export const P0=STARTING_SQUAD.players.map(x=>({id:x.id,name:x.name,age:x.age,...identityOf(x),pos:x.pos,overall:x.overall,potential:x.potential,pace:x.pace,finishing:x.finishing,passing:x.passing,dribbling:x.dribbling,defending:x.defending,physical:x.physical,stamina:x.stamina,fitness:100,morale:72,form:70,relation:65,minutes:0,value:Math.round(x.overall*x.overall*1200),contract:x.contract,status:"Takımın parçası"}));
+export const P0=STARTING_SQUAD.players.map(x=>({id:x.id,name:x.name,age:x.age,...identityOf(x),pos:x.pos,overall:x.overall,potential:x.potential,pace:x.pace,finishing:x.finishing,passing:x.passing,dribbling:x.dribbling,defending:x.defending,physical:x.physical,stamina:x.stamina,fitness:100,morale:72,form:70,relation:65,minutes:0,value:startingValue(x.overall),contract:x.contract,status:"Takımın parçası"}));
 export function playerById(id){return S.players.find(p=>p.id===id)}
 // a bid as the press says it: ₺9.5M, ₺13M
 export function bidLabel(n){return "₺"+n/1e6+"M"}
@@ -105,7 +106,7 @@ export function decorateAtmosphereScenes(){
  document.querySelectorAll?.('.realfans,.goalflash,.fanscene')?.forEach(scene=>scene.style.setProperty('--fan-photo',`url("${cssPicture(fanPhoto(managedClubName()))}")`));
 }
 export function vr(i,k=1){let x=Math.sin((i+S.week*13)*997.31+k*17.7)*43758.5453;return x-Math.floor(x)}
-export function makeTransferPool(){let clubs=Object.keys(CLUBSTYLE).filter(x=>x!=managedClubName()),a=[];for(let i=0;i<BALANCE.season.marketSize;i++){let pos=MARKET_POSITIONS[i%MARKET_POSITIONS.length],age=18+Math.floor(vr(i,2)*15),ov=57+Math.floor(vr(i,3)*21),pot=Math.min(93,ov+Math.floor(vr(i,4)*15)),price=Math.round((ov-50)*(ov-50)*21000*(.75+vr(i,5)*.6));a.push({id:"v6"+i,name:MARKET_FIRST_NAMES[i%MARKET_FIRST_NAMES.length]+" "+MARKET_LAST_NAMES[(i*7)%MARKET_LAST_NAMES.length],pos,age,overall:ov,potential:pot,club:clubs[i%clubs.length],price,happiness:40+Math.floor(vr(i,6)*61),pace:55+Math.floor(vr(i,7)*34),finishing:pos=="ST"?65+Math.floor(vr(i,8)*20):40+Math.floor(vr(i,8)*28),passing:52+Math.floor(vr(i,9)*31),physical:52+Math.floor(vr(i,10)*31),star:ov>=75&&pot>=84});marketProfile(a[a.length-1])}return giveIdentities(a,S.players)}
+export function makeTransferPool(){let clubs=Object.keys(CLUBSTYLE).filter(x=>x!=managedClubName()),a=[];for(let i=0;i<BALANCE.season.marketSize;i++){let pos=MARKET_POSITIONS[i%MARKET_POSITIONS.length],age=18+Math.floor(vr(i,2)*15),ov=57+Math.floor(vr(i,3)*21),pot=Math.min(93,ov+Math.floor(vr(i,4)*15)),price=Math.round((ov-50)*(ov-50)*21000*(.75+vr(i,5)*.6));a.push({id:"v6"+i,name:MARKET_FIRST_NAMES[i%MARKET_FIRST_NAMES.length]+" "+MARKET_LAST_NAMES[(i*7)%MARKET_LAST_NAMES.length],pos,age,overall:ov,potential:pot,club:clubs[i%clubs.length],price,happiness:40+Math.floor(vr(i,6)*61),pace:55+Math.floor(vr(i,7)*34),finishing:pos=="ST"?65+Math.floor(vr(i,8)*20):40+Math.floor(vr(i,8)*28),passing:52+Math.floor(vr(i,9)*31),physical:52+Math.floor(vr(i,10)*31),star:isStarTarget({overall:ov,potential:pot})});marketProfile(a[a.length-1])}return giveIdentities(a,S.players)}
 export function transferOpen(){return S.week<=6||(S.week>=18&&S.week<=21)}
 export function asking(x){return Math.round(x.price*(.72+(x.happiness/100)*.58)*(x.star?1.15:1))}
 export let transferFilter={pos:"ALL",sort:"potential",type:"ALL"};
@@ -195,7 +196,7 @@ export function revealWonderkid(plan){
 }
 export function wonderSquadPlayer(k){return k?.where==="club"?(S.opponentSquads?.[k.club]||[]).find(p=>p.id===k.squadId)||null:null}
 // the market entry follows the real player (his growth at his club)
-export function syncWonderOffers(){for(const k of S.v795?.wonderkids||[]){const p=wonderSquadPlayer(k),x=S.v6?.transferPool?.find(q=>q.id===k.poolId);if(p&&x){x.overall=p.overall;x.age=p.age;Object.assign(x,identityOf(p));x.profile=structuredClone(p.profile);refreshPlayerProfile(x);x.price=Math.round(8e6+(x.potential-86)*1.4e6+(p.overall-62)*6e5)}}}
+export function syncWonderOffers(){for(const k of S.v795?.wonderkids||[]){const p=wonderSquadPlayer(k),x=S.v6?.transferPool?.find(q=>q.id===k.poolId);if(p&&x){Object.assign(x,{name:p.name,pos:p.position,age:p.age,overall:p.overall,potential:p.potential,...identityOf(p),profile:structuredClone(p.profile)});refreshPlayerProfile(x);x.price=Math.round(8e6+(x.potential-86)*1.4e6+(p.overall-62)*6e5)}}}
 export function takeWonderFromClub(x,np){
  const k=(S.v795?.wonderkids||[]).find(w=>w.poolId===x.id),p=wonderSquadPlayer(k);if(!k)return;
  if(p){np.overall=p.overall;np.potential=p.potential;x.profile=structuredClone(p.profile);
@@ -211,7 +212,7 @@ export function wonderRadar(){
   if(!rec)return "";const m=k.where==="academy"?{stars:0,moves:[]}:recordMoves(rec);
   const where=k.where==="squad"?"Bizim kadromuzda":k.where==="academy"?"Bizim altyapı raporunda — karar bekliyor":`${k.club}`;
   const action=k.where==="club"?`<button class=secondary data-action="showMarketProfile" data-id="${k.poolId}">Profil</button>`+(transferOpen()?`<button data-action="v6Talk" data-id="${k.poolId}">Transfer görüşmesi</button>`:`<button class=secondary disabled>Transfer dönemi kapalı</button>`):k.where==="academy"?`<button data-action="academyMeeting" data-id="${k.academyId}">Oyuncuyla görüş</button>`:`<button class=secondary data-action="showPlayerProfile" data-id="${k.playerId}">Profil</button>`;
-  return `<div class="card wonder"><div class=withportrait>${playerPortrait(rec,{club:k.where==="club"?k.club:undefined})}<div class=besideportrait><b>💎 ${escapeHTML(k.name)}</b> <span class=badge>${k.pos}</span> <small class=ptype>${PLAYER_TYPES[k.type]?.label||""}</small><br><small>${rec.age} yaş • ${where} • OVR ${rec.overall} • POT ${rec.potential}</small>${m.stars?`<div class=skills><span class=skillstars>${'★'.repeat(m.stars)}<i>${'★'.repeat(5-m.stars)}</i></span>${m.moves.slice(0,6).map(x=>`<span class=skillmove>${SKILL_NAMES[x]||x}</span>`).join('')}${m.moves.length>6?`<small class=muted> +${m.moves.length-6}</small>`:''}</div>`:''}</div></div>${action}</div>`}).join("");
+  return `<div class="card wonder"><div class=withportrait>${playerPortrait(rec,{club:k.where==="club"?k.club:undefined})}<div class=besideportrait><b>💎 ${escapeHTML(rec.name)}</b> <span class=badge>${rec.pos||rec.position}</span> <small class=ptype>${PLAYER_TYPES[rec.profile?.type??rec.type]?.label||""}</small><br><small>${rec.age} yaş • ${where} • OVR ${rec.overall} • POT ${rec.potential}</small>${m.stars?`<div class=skills><span class=skillstars>${'★'.repeat(m.stars)}<i>${'★'.repeat(5-m.stars)}</i></span>${m.moves.slice(0,6).map(x=>`<span class=skillmove>${SKILL_NAMES[x]||x}</span>`).join('')}${m.moves.length>6?`<small class=muted> +${m.moves.length-6}</small>`:''}</div>`:''}</div></div>${action}</div>`}).join("");
  return `<div class=card><h3>💎 Ligdeki harika çocuklar</h3><p class=muted>${list.length?"Gözlemcilerin takip ettiği çocuklar. Her sezon en az bir tane çıkar; bizde de çıkabilir, rakipte de.":"Bu sezon henüz ortaya çıkmadı. Gözlemciler her sezon en az bir tane bulur — bizim altyapımızda ya da başka bir kulüpte."}</p></div>${rows}`;
 }
 export function evolvePlayers(){S.players.filter(p=>p.status!="Transfer oldu").forEach(p=>{const before=movesNow(p),ovr0=p.overall;let d=Math.max(0,24-p.age)*.03+((p.form||70)-70)*.012+Math.min(1,(p.minutes||0)/900)*.3-Math.max(0,p.age-(p.pos==='GK'?32:29))*.07;p.growth=(p.growth||0)+d;if(p.growth>=1&&p.overall<p.potential){p.overall++;p.growth-=1;pushInbox("Teknik Ekip",`${p.name} gelişti`,`${p.name} artık OVR ${p.overall}.`,"player")}if(p.growth<=-1&&p.age>=(p.pos==='GK'?33:30)){p.overall--;p.growth+=1}p.happiness=Math.max(20,Math.min(100,(p.happiness??70)+((p.morale||70)-70)*.02));
@@ -253,8 +254,10 @@ export function showAcademy(){setModal(null);$("#app").innerHTML=`${header()}<di
 export function academyMeeting(id){let a=S.v6.academy.find(q=>q.id==id);const name=escapeHTML(a.name);
  const answers=`<button data-action="promoteV6" data-id="${id}" data-tone="warm">Bunu hak ettin. Aramıza hoş geldin.</button><button data-action="promoteV6" data-id="${id}" data-tone="calm">Şimdilik seni yakından görmek istiyorum.</button><button data-action="promoteV6" data-id="${id}" data-tone="pressure">Senden gelecekte çok şey bekliyorum.</button><button class=secondary data-action="showAcademy">Biraz daha takip et</button>`;
  $("#app").innerHTML=`${header()}<main class=appcontent><div class="vscene office realimg"><small>ALTYAPI SORUMLUSUNUN ODASI</small><h1>${name}</h1><p>${a.age} yaşındaki oyuncu kapının yanında heyecanla bekliyor.</p></div></main>${questionTray({label:"Oyuncuyla görüşme",heading:"ALTYAPI GÖRÜŞMESİ",body:`<b>${name}</b> • “Hocam… gerçekten A takımla mı çalışacağım?”`,answers})}`;decorateMainScreen('academy')}
+// the profile a prospect was watched with is his own in the squad too, with whatever the editor set (a.adj)
+export function bringProspectProfile(np,a){assignPlayerProfile(np,{seed:a.profileSeed,type:a.type||(a.special?WONDER_TYPES[profilePositionGroup(a.pos)]:undefined),special:a.special});if(a.adj){np.profile.adj={...a.adj};refreshPlayerProfile(np)}}
 // the academy prospect joins the squad: a youth contract, a free shirt number, his profile; a followed wonderkid is now ours
-export function joinFromAcademy(a,morale){let nid=typeof nextPlayerId==='function'?nextPlayerId():Math.max(...S.players.map(p=>+p.id||0))+1;const np={id:nid,academyCandidateId:a.id,name:a.name,age:a.age,...identityOf(a),pos:a.pos,overall:a.overall,potential:a.potential,fitness:100,morale,form:68,relation:70,minutes:0,value:800000,contract:3,status:"Altyapıdan A takım",goals:0,assists:0,yellow:0,red:0,injury:0,personality:a.special?"Özel yetenek":"Hırslı",happiness:morale,growth:0,secondary:[],academyLocked:true,debutDone:false,wage:academyWage()};giveShirtNumber(np,S.players);S.players.push(np);assignPlayerProfile(np,{seed:a.profileSeed,type:a.type||(a.special?WONDER_TYPES[profilePositionGroup(a.pos)]:undefined),special:a.special});if(a.pinned){const k=(S.v795?.wonderkids||[]).find(w=>w.academyId===a.id);if(k){k.where="squad";k.playerId=np.id}}return np}
+export function joinFromAcademy(a,morale){let nid=typeof nextPlayerId==='function'?nextPlayerId():Math.max(...S.players.map(p=>+p.id||0))+1;const np={id:nid,academyCandidateId:a.id,name:a.name,age:a.age,...identityOf(a),pos:a.pos,overall:a.overall,potential:a.potential,fitness:100,morale,form:68,relation:70,minutes:0,value:800000,contract:3,status:"Altyapıdan A takım",goals:0,assists:0,yellow:0,red:0,injury:0,personality:a.special?"Özel yetenek":"Hırslı",happiness:morale,growth:0,secondary:[],academyLocked:true,debutDone:false,wage:academyWage()};giveShirtNumber(np,S.players);S.players.push(np);bringProspectProfile(np,a);if(a.pinned){const k=(S.v795?.wonderkids||[]).find(w=>w.academyId===a.id);if(k){k.where="squad";k.playerId=np.id}}return np}
 export function promoteAcademyPlayer(id,tone){let a=S.v6.academy.find(q=>q.id==id);if(!a)return;ensureAcademyIdentityState();if(!S.v6.usedAcademyCandidateIds.includes(a.id))S.v6.usedAcademyCandidateIds.push(a.id);const fingerprint=academyFingerprint(a);if(!S.v6.usedAcademyFingerprints.includes(fingerprint))S.v6.usedAcademyFingerprints.push(fingerprint);joinFromAcademy(a,tone=="warm"?94:tone=="pressure"?82:88);S.v6.academy=S.v6.academy.filter(q=>q.id!=id);while(S.v6.academy.length<5)S.v6.academy.push(createUniqueAcademyCandidate());pushInbox(`${captainName()} ©`,`${a.name} soyunma odasında`,`${a.name}'ı çocuklarla tanıştırdım hocam. Çok heyecanlı görünüyor. İlk maçında yanında olacağız.`,"player");pushInbox("Altyapı Sorumlusu",`${a.name} A takımda`,`Bir dönem dolmadan kalıcı olarak satılamaz. İlk resmi maçını özellikle takip edeceğim.`,"player");S.history.push(`${a.name}, ${a.age} yaşında A takım kapısından içeri girdi.`);save();cinematic("assets/atmosphere/training-base.webp","İLK A TAKIM ANTRENMANI",a.name+" A TAKIM SAHASINDA",`${captainName()} genç oyuncuyu takım arkadaşlarına tanıtıyor. İlk resmi maçında heyecan seviyesi ayrıca maç motoruna yansıyacak.`,"Kulübe dön","render()")}
 /* Refactor C2: academy, its reports and the wonderkid radar */
 defineActions({
@@ -394,7 +397,7 @@ export function showLeague(){setModal(null);ensureLeague();let t=[...S.table].so
 function careerSettings(){
  return `<section class="card settings-career"><h2>Kariyer</h2><p class=muted>İlerlemeni yedekle veya kayıtlı kariyerini yükle.</p><div class=settings-backups><button class=secondary aria-label="Kariyer Yedeği İndir" data-action="exportCareer" data-size="sm">Yedek indir</button><label class="importlabel secondary">Yedek yükle<input type=file accept="application/json,.json" data-action="importCareer"></label></div><div class=settings-reset><div><b>Kariyeri sıfırla</b><small>Tüm kariyer ilerlemesi silinir.</small></div><button class="ghost settings-reset-button" aria-label="Kariyeri Sıfırla" data-action="confirmResetCareer" data-size="sm">Sıfırla</button></div><div class=build-version>FootSteps • V${GAME_VERSION}</div></section>`;
 }
-export function showSettings(){setModal("settings");$("#app").innerHTML=`${header(['Ana Sayfa','openHome'])}<h1>Ayarlar</h1>${experimentalMatchSetting()}${careerSettings()}`;decorateMainScreen("home");}
+export function showSettings(){setModal("settings");$("#app").innerHTML=`${header(['Ana Sayfa','openHome'])}<h1>Ayarlar</h1>${experimentalMatchSetting()}${playerEditorSetting()}${careerSettings()}`;decorateMainScreen("home");}
 /* Refactor C2: inbox and settings */
 defineActions({
  clearInbox:()=>clearInbox(),
@@ -508,7 +511,7 @@ export function showMarketProfile(id){
 export function academyRecord(a){
  const type=a.type||(a.special?WONDER_TYPES[profilePositionGroup(a.pos)]:pickPlayerType(a.pos,R(hashProfileSeed(`academy-old|${a.id}|${a.name}`))));
  const seed=a.profileSeed??hashProfileSeed(`academy-old|${a.id}|${a.name}`);
- const rec={name:a.name,age:a.age,...identityOf(a),pos:a.pos,overall:a.overall,potential:a.potential,special:a.special,profile:{type,seed,special:!!a.special,adj:{},trained:{}}};
+ const rec={name:a.name,age:a.age,...identityOf(a),pos:a.pos,overall:a.overall,potential:a.potential,special:a.special,profile:{type,seed,special:!!a.special,adj:{...a.adj},trained:{}}};
  return refreshPlayerProfile(rec);
 }
 export function showAcademyProfile(id){

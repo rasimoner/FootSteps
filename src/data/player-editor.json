@@ -1,0 +1,6 @@
+{
+  "limits": { "age": [15, 40], "overall": [40, 99], "attribute": [20, 99] },
+  "nameLength": 24,
+  "newcomer": { "pos": "ST", "age": [17, 27], "aboveClub": [-4, 6], "promise": [0, 14] },
+  "positions": ["GK", "LB", "CB", "RB", "CM", "CAM", "LW", "RW", "ST"]
+}

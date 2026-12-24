@@ -8,10 +8,10 @@ import { paintColors } from '../../core/paint-colors.generated.js';
 import { SEASON_DEPARTED, SEASON_MIN_SQUAD, SEASON_POOL_SIZE, departPlayer, isGK, nextPlayerId, retireChance, seasonActive, seasonClub, seasonDevelop, seasonEndCheck, seasonEndNext, seasonEndStep, seasonEsc, seasonRnd, seasonStepById } from '../../core/season/season.js';
 import { S } from '../../core/state.js';
 import { pushInbox } from '../../core/inbox.js';
-import { bottomNav, createUniqueAcademyCandidate, header, marketProfile, money, normalizeFormation, refreshAcademy, render, setClock } from './app.js';
+import { bottomNav, bringProspectProfile, createUniqueAcademyCandidate, header, marketProfile, money, normalizeFormation, refreshAcademy, render, setClock } from './app.js';
 import { defineActions } from '../../ui/actions.js';
 import { save } from '../../core/save.js';
-import { WONDER_TYPES, assignPlayerProfile, pickPlayerType, profilePositionGroup, refreshPlayerProfile } from '../../core/players/player-profiles.js';
+import { pickPlayerType, refreshPlayerProfile } from '../../core/players/player-profiles.js';
 import BALANCE from '../../data/balance.json';
 import { crest, managedClubName } from '../../core/clubs/clubs.js';
 import { R } from '../../core/random.js';
@@ -91,7 +91,7 @@ export function seasonFreeAgent(p) {
   const fee = Math.round(Math.max(1, p.overall - 50) ** 2 * 21000 * (.75 + r() * .6) * .15);
   const x = { id: `v6fa${st.faSerial++}`, name: p.name, pos: p.pos, age: p.age, ...identityOf(p), overall: p.overall, potential: p.potential,
     club: 'Serbest', price: Math.max(100000, Math.round(fee / 1e5) * 1e5), happiness: 72, free: true, faSeason: S.seasonIndex || 0,
-    star: p.overall >= 75 && p.potential >= 84, profile: structuredClone(p.profile) };
+    star: isStarTarget(p), profile: structuredClone(p.profile) };
   if (x.profile) refreshPlayerProfile(x); else marketProfile(x);
   S.v6.transferPool.unshift(x);
   return x;
@@ -119,10 +119,12 @@ export function seasonMarketPlayer(rnd) {
   const pos = MARKET_POSITIONS[Math.floor(rnd() * MARKET_POSITIONS.length)], age = 18 + Math.floor(rnd() * 15), ov = 57 + Math.floor(rnd() * 21);
   const pot = Math.min(93, Math.max(ov, ov + Math.floor(rnd() * 15) - (age >= 29 ? 8 : 0)));
   const x = { id: `v6n${n}`, name: `${MARKET_FIRST_NAMES[Math.floor(rnd() * MARKET_FIRST_NAMES.length)]} ${MARKET_LAST_NAMES[Math.floor(rnd() * MARKET_LAST_NAMES.length)]}`, pos, age, overall: ov, potential: pot,
-    club: clubs[Math.floor(rnd() * clubs.length)], price: seasonMarketPrice(ov, age, pot, rnd), happiness: 40 + Math.floor(rnd() * 61), star: ov >= 75 && pot >= 84 };
+    club: clubs[Math.floor(rnd() * clubs.length)], price: seasonMarketPrice(ov, age, pot, rnd), happiness: 40 + Math.floor(rnd() * 61), star: isStarTarget({ overall: ov, potential: pot }) };
   marketProfile(x);
   return x;
 }
+// good already and still getting better: the transfer list marks him, and a signing like him is an event
+export const isStarTarget = ({ overall, potential }) => overall >= 75 && potential >= 84;
 export function seasonMarketPrice(ov, age, pot, rnd) {
   return Math.round(Math.max(1, ov - 50) ** 2 * 21000 * (.75 + rnd() * .6) * (age <= 21 && pot - ov >= 10 ? 1.3 : 1) * (age >= 31 ? .7 : 1));
 }
@@ -138,7 +140,7 @@ export function seasonRefreshMarket() {
       if (rnd() < retireChance(x.age + 1, x.overall, isGK(x.pos))) { stats.retired++; continue; }
       const d = seasonDevelop(x, x.pos, rnd, 45);
       x.price = x.free ? x.price : seasonMarketPrice(x.overall, x.age, x.potential, rnd);
-      x.star = x.overall >= 75 && x.potential >= 84;
+      x.star = isStarTarget(x);
       if (x.profile && d) refreshPlayerProfile(x);
     } else stats.freeAgents++;
     keep.push(x);
@@ -172,7 +174,7 @@ export function seasonPromoteQuiet(a) {
     wage: academyWage(), careerGoals: 0, careerApps: 0 };
   giveShirtNumber(p, S.players);
   S.players.push(p);
-  assignPlayerProfile(p, { seed: a.profileSeed, type: a.type || (a.special ? WONDER_TYPES[profilePositionGroup(a.pos)] : undefined), special: a.special });
+  bringProspectProfile(p, a);
   if (a.pinned) { const k = (S.v795?.wonderkids || []).find(w => w.academyId === a.id); if (k) { k.where = 'squad'; k.playerId = p.id; } }
   return p;
 }

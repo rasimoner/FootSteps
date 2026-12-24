@@ -604,3 +604,10 @@
     .career-theme .hisarhead .weekday:nth-child(4) small::after { content: ""; }
   }
 }
+
+/* The player editor: the man stays in sight beside his form (player-editor.css has the rest). */
+@media (orientation: landscape) and (--bp-sm) {
+  .playereditor { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
+  .editorhero { position: sticky; top: calc(var(--career-header-size) + var(--space-lg) + env(safe-area-inset-top)); }
+  .editoractions { grid-column: 2; bottom: calc(var(--career-wide-nav) + env(safe-area-inset-bottom)); }
+}
