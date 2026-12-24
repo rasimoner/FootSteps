@@ -46,7 +46,7 @@ async function fitsTheScreen(page, where) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, `${where} is no wider than ${width}`);
   const outside = await page.locator('.playereditor .card').evaluateAll(cards => cards.flatMap(card => [...card.querySelectorAll('*')]
     .filter(part => part.getBoundingClientRect().right > card.getBoundingClientRect().right + 1).map(part => part.className || part.tagName)));
-  assert.deepEqual(outside.filter(name => !/portrait/.test(name) && !['I', 'IMG'].includes(name)), [], `${where} at ${width}`);
+  assert.deepEqual(outside.filter(name => !/portrait/.test(name) && !['I', 'IMG', 'FACE-PICTURE'].includes(name)), [], `${where} at ${width}`);
 }
 
 async function dragSlider(page, field, to) {
@@ -87,18 +87,32 @@ async function growsBeforeOurEyes(page) {
   return height;
 }
 
+// the portrait of whoever is meant has been taken: it was not among the game's pictures
+const photographed = (page, where) => page.waitForFunction(selector => document.querySelector(`${selector} face-picture img`)?.src.startsWith('blob:'), where);
+
+async function getsAnotherFace(page) {
+  await page.locator('[data-tab=face][role=tab]').click();
+  assert.equal(await page.locator('.figureviews [aria-pressed=true]').getAttribute('data-view'), 'face', 'his face is looked at while it is chosen');
+  const last = '.editorfaces button:last-child';
+  await photographed(page, last);
+  await page.locator(last).click();
+  assert.equal(await page.locator(last).getAttribute('aria-pressed'), 'true');
+  await page.locator('[data-field=hair][data-value=mohawk]').click();
+  await page.locator('[data-field=eyes][data-value=blue]').click();
+  await fitsTheScreen(page, 'his face');
+}
+
 async function editMensah(page) {
   await page.locator('[data-action=showSettings]').click();
   await page.locator('.settings-players [data-action=openPlayerList]').click();
   await page.locator(`[data-action=editPlayer][data-id="${MENSAH}"]`).click();
   await page.locator('[data-field=name]').fill('Kwame Mensah');
   assert.match(await headline(page), /Kwame Mensah/, 'the name is read while it is typed');
-  for (const tab of ['who', 'looks', 'skills']) { await page.locator(`[data-tab=${tab}][role=tab]`).click(); await fitsTheScreen(page, tab); }
+  for (const tab of ['who', 'face', 'body', 'skills']) { await page.locator(`[data-tab=${tab}][role=tab]`).click(); await fitsTheScreen(page, tab); }
   const overall = await dragSlider(page, 'overall', .8);
-  await page.locator('[data-tab=looks][role=tab]').click();
+  await page.locator('[data-tab=body][role=tab]').click();
   const height = await growsBeforeOurEyes(page);
-  await page.locator('[data-field=face][data-value="17"]').click();
-  assert.equal(await page.locator('.figureviews [aria-pressed=true]').getAttribute('data-view'), 'face', 'his face is looked at while it is chosen');
+  await getsAnotherFace(page);
   assert.match(await headline(page), new RegExp(`${(height / 100).toFixed(2).replace('.', ',')} m[^]*OVR\\s+${overall}`));
   if (process.env.EDITOR_SHOT) await page.screenshot({ path: `${process.env.EDITOR_SHOT}-${page.viewportSize().width}.png` });
   const canvas = await page.locator('.figurecanvas').elementHandle();
@@ -114,7 +128,7 @@ async function isStillSo(page, { overall, height }) {
   await page.locator(`[data-action=showPlayerProfile][data-id="${MENSAH}"]`).click();
   const profile = await page.locator('.profilehero').innerText();
   assert.match(profile, new RegExp(`Kwame Mensah[^]*OVR ${overall}[^]*${(height / 100).toFixed(2).replace('.', ',')} m`));
-  assert.match(await page.locator('.profilehero img').getAttribute('src'), /face-17/);
+  await photographed(page, '.profilehero');
 }
 
 async function makeSomeoneNew(page) {

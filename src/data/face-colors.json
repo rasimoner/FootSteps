@@ -1,0 +1,20 @@
+{
+  "skin": [["#d9b19b", 0], ["#cda188", 0.18], ["#c29277", 0.36], ["#a27355", 0.55], ["#7d5039", 0.72], ["#573626", 0.88], ["#40281e", 1]],
+  "hair": {
+    "black": "#0d0a09",
+    "darkBrown": "#20140e",
+    "brown": "#34231a",
+    "lightBrown": "#5f452f",
+    "blond": "#97764c",
+    "platinum": "#d8c39a",
+    "red": "#7a3216",
+    "grey": "#77736e"
+  },
+  "eyes": { "black": "#1f110a", "brown": "#4a2a16", "hazel": "#6b5227", "green": "#5a6e45", "blue": "#4f7fa0", "grey": "#75828a" },
+  "greyStrand": "#7f7a75",
+  "dyed": { "platinum": ["brown", "black"] },
+  "beardWarmth": { "color": "#5a2f18", "share": 0.12 },
+  "browShade": { "color": "#2a1a12", "share": 0.4, "darker": 0.85 },
+  "beardShadow": { "none": 0.09, "grown": 0.5625 },
+  "stubble": { "none": 0, "shadow": 0.3, "stubble": 0.6, "short": 0.8, "full": 0.9, "goatee": 0.8, "moustache": 0.75 }
+}

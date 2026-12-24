@@ -2,5 +2,19 @@
   "limits": { "age": [15, 40], "overall": [40, 99], "attribute": [20, 99] },
   "nameLength": 24,
   "newcomer": { "pos": "ST", "age": [17, 27], "aboveClub": [-4, 6], "promise": [0, 14] },
-  "positions": ["GK", "LB", "CB", "RB", "CM", "CAM", "LW", "RW", "ST"]
+  "positions": ["GK", "LB", "CB", "RB", "CM", "CAM", "LW", "RW", "ST"],
+  "face": {
+    "suggestions": 7,
+    "hair": { "shaved": "Kazınmış", "buzz": "Üç numara", "short": "Kısa", "shortLeft": "Kısa, sola", "crew": "Amerikan", "crewLeft": "Amerikan, sola", "fringe": "Perçemli",
+      "messy": "Dağınık", "tousled": "Karışık", "sidePart": "Yana taralı", "sidePartLeft": "Yana, sola", "sweptBack": "Geriye taralı", "curly": "Kıvırcık",
+      "curlyLoose": "İri kıvırcık", "afro": "Afro", "mohawk": "Mohikan" },
+    "hairColor": { "black": "Siyah", "darkBrown": "Koyu kahve", "brown": "Kahve", "lightBrown": "Kumral", "blond": "Sarı", "platinum": "Platin", "red": "Kızıl", "grey": "Kır" },
+    "beard": { "none": "Sakalsız", "shadow": "Tıraşlı", "stubble": "Kirli sakal", "short": "Kısa sakal", "full": "Gür sakal", "goatee": "Keçi sakal", "moustache": "Bıyık" },
+    "browShape": { "natural": "Doğal", "thin": "İnce", "thick": "Kalın", "straight": "Düz", "arched": "Kavisli" },
+    "eyes": { "black": "Siyah", "brown": "Kahve", "hazel": "Ela", "green": "Yeşil", "blue": "Mavi", "grey": "Gri" },
+    "skin": { "tone": "Ten koyuluğu", "freckles": "Çil", "hairline": "Alın açıklığı" },
+    "features": { "headWidth": "Yüz genişliği", "fullness": "Dolgunluk", "jawWidth": "Çene genişliği", "chinLength": "Çene uzunluğu", "cheekbones": "Elmacık kemiği", "eyeSize": "Göz büyüklüğü",
+      "eyeSpacing": "Göz aralığı", "eyeOpening": "Göz açıklığı", "browHeight": "Kaş yüksekliği", "noseWidth": "Burun genişliği", "noseLength": "Burun uzunluğu", "noseHump": "Burun kemeri",
+      "mouthWidth": "Ağız genişliği", "upperLip": "Üst dudak", "lowerLip": "Alt dudak", "earsOut": "Kepçe kulak" }
+  }
 }

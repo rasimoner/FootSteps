@@ -22,7 +22,7 @@ gl_Position = projectionMatrix * mvPosition;
 
 const strandDrawing = /* glsl */`
 varying vec3 vAlong; varying vec4 vStrand;
-uniform vec3 hairColor; uniform float curl;
+uniform vec3 hairColor, greyColor; uniform float curl, greyShare;
 const float strandsPerCard = 7.;
 float cardNoise(float value) { return fract(sin(value * 91.7 + vStrand.w * 437.3) * 4375.5); }
 
@@ -40,7 +40,8 @@ vec2 drawnStrand() {
 
 vec3 strandTone(float tone) {
   float along = vStrand.y;
-  return hairColor * mix(.75, 1.45, mix(vStrand.z, tone, .5)) * mix(.55, 1.2, smoothstep(0., .6, along));
+  vec3 color = cardNoise(floor(tone * 64.) + 31.) < greyShare ? greyColor : hairColor;
+  return color * mix(.75, 1.45, mix(vStrand.z, tone, .5)) * mix(.55, 1.2, smoothstep(0., .6, along));
 }
 
 void strandLight(vec3 towards, vec3 color, vec3 tone, inout vec3 total) {

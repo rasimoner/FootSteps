@@ -2,21 +2,24 @@
    give him to a club. The form shows a draft; the career changes when it is saved (career.js). */
 import { setModal } from '../../../core/state.js';
 import { managedClubName } from '../../../core/clubs/clubs.js';
+import { sessionRandom } from '../../../core/random.js';
 import { defineActions } from '../../../ui/actions.js';
 import { confirmGameDialog, showGameNotice } from '../../../ui/game-dialog.js';
 import { $, decorateMainScreen, header } from '../app.js';
 import { createPlayer, draftProblem, fittedTo, isClub, isNew, newDraft, openDraft, placeLabel, removalProblem, removePlayer, saveDraft } from './career.js';
 import { changeDraft, valueIn } from './draft.js';
-import { followFigure, portrait, seeFor, showFigure } from './figure.js';
+import { suggestFor } from './face-tab.js';
+import { followFigure, isFigureLive, portrait, seeFor, showFigure } from './figure.js';
 import { filled, form, headline, moves, panel } from './form.js';
 import { listScreen, playerRows } from './list.js';
 
 // fields that change what else can be chosen, so the tab is drawn again
-const RESHAPING = ['pos', 'place', 'type', 'second', 'number', 'build', 'face'];
+const RESHAPING = ['pos', 'place', 'type', 'second', 'number', 'build', 'face', 'hair', 'hairColor', 'beard', 'browShape', 'eyes'];
 
 const list = { place: null, query: '', notice: '' };
 const PARTS = { headline, moves, portrait };
-let draft = null, untouched = null, tab = 'who', drawn = {};
+const view = { tab: 'who', faces: null, featuresOpen: false };
+let draft = null, untouched = null, drawn = {};
 
 export function playerEditorSetting() {
   return `<section class="card settings-players"><h2>Oyuncular</h2><p class=muted>İstediğin oyuncuyu değiştir ya da kendi oyuncunu oluşturup bir kulübe ekle.</p>`
@@ -33,23 +36,37 @@ function showList() {
   list.notice = '';
 }
 
+const offerFaces = () => { view.faces = suggestFor(draft, Math.floor(sessionRandom() * 2 ** 32)); };
+
+// the faces he could have are only thought up once somebody wants to see them
+function currentView() {
+  if (view.tab === 'face' && !view.faces) offerFaces();
+  view.featuresOpen = $('.editorfeatures')?.open ?? view.featuresOpen;
+  return view;
+}
+
 function showForm() {
   drawn = {};
-  show(`${header(['Oyuncular', 'openPlayerList'])}<main class=playereditor data-tab="${tab}">${form(draft, tab)}</main>`);
+  const html = form(draft, currentView());
+  show(`${header(['Oyuncular', 'openPlayerList'])}<main class=playereditor data-tab="${view.tab}">${html}</main>`);
   showFigure(draft);
 }
 
 function openForm(opened) {
   draft = untouched = opened;
-  tab = 'who';
+  Object.assign(view, { tab: 'who', faces: null, featuresOpen: false });
   showForm();
 }
 
-// a part that still says the same is left alone: a picture drawn again would flicker under a moving slider
+// A part that still says the same is left alone: a picture drawn again would flicker under a moving slider. His
+// portrait waits behind the living figure and need not follow it.
 function redrawPart(name) {
+  if (name === 'portrait' && isFigureLive()) return;
   const html = PARTS[name](draft);
   if (drawn[name] !== html) $(`.playereditor [data-part=${name}]`).innerHTML = drawn[name] = html;
 }
+
+const redrawPanel = () => { $('.editorpanel').innerHTML = panel(draft, currentView()); };
 
 // what a change moved is shown at once, and the control under the finger is left alone
 function followDraft() {
@@ -65,19 +82,24 @@ function setField(field, value) {
   draft = changeDraft(draft, field, value);
   if (field === 'place') draft = fittedTo(draft);
   if (!$('.playereditor')) return showForm();
-  if (RESHAPING.includes(field)) $('.editorpanel').innerHTML = panel(draft, tab);
+  if (RESHAPING.includes(field)) redrawPanel();
   followDraft();
   followFigure(draft, field);
 }
 
 function openTab(name) {
-  tab = name;
+  view.tab = name;
   const form = $('.playereditor');
   if (!form) return showForm();
-  form.dataset.tab = tab;
-  for (const button of form.querySelectorAll('[role=tab]')) button.setAttribute('aria-selected', button.dataset.tab === tab);
-  $('.editorpanel').innerHTML = panel(draft, tab);
-  seeFor(tab);
+  form.dataset.tab = name;
+  for (const button of form.querySelectorAll('[role=tab]')) button.setAttribute('aria-selected', button.dataset.tab === name);
+  redrawPanel();
+  seeFor(name);
+}
+
+function otherFaces() {
+  offerFaces();
+  if ($('.playereditor')) redrawPanel(); else showForm();
 }
 
 function saveForm() {
@@ -122,6 +144,7 @@ defineActions({
   newPlayer: () => openForm(newDraft(startingClub())),
   anotherPlayer: () => openForm(newDraft(draft.place, draft.pos)),
   editorTab: data => openTab(data.tab),
+  otherFaces: () => otherFaces(),
   setPlayerField: (data, element) => setField(data.field, data.value ?? element.value),
   saveEditedPlayer: () => saveForm(),
   deletePlayer: () => askToRemove(),

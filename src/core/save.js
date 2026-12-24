@@ -20,7 +20,7 @@ import { careerOpened, changed, runHooks } from './hooks.js';
 import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';
 import { numberSquadKeepingShown } from './players/shirt-numbers.js';
-import { giveCareerFaces } from './players/player-faces.js';
+import { giveCareerFaces, partSharedFaces } from './players/player-faces.js';
 import { giveCareerBodies } from './players/player-body.js';
 import { snapshotSimulation } from './sim/simulation-checkpoint.js';
 import { packExperimentalMatch, prepareExperimentalMatchArchive, completeExperimentalMatchArchive, unpackMatchSnapshot } from './match/match-storage.js';
@@ -29,7 +29,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 17;
+export const SAVE_SCHEMA = 18;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -193,6 +193,11 @@ export const SAVE_MIGRATIONS = [
     from: 16, to: 17,
     about: 'every player has a body: his height, his weight and how he is built',
     run(state) { giveCareerBodies(peopleOf(state), STARTING_SQUAD.players); },
+  },
+  {
+    from: 17, to: 18,
+    about: 'nobody shares a face any more: it is written out as text and ages with its player; our own players keep theirs',
+    run(state) { partSharedFaces(peopleOf(state)); },
   },
 ];
 

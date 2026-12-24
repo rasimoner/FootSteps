@@ -1,0 +1,18 @@
+{
+  "edition": 1,
+  "side": 320,
+  "oversampling": 2,
+  "quality": 0.86,
+  "camera": { "fieldOfView": 8.8, "position": [0.03, 1.61, 3.24], "target": [0.03, 1.561, 0] },
+  "sun": { "color": "#fff4de", "strength": 2.5, "position": [-6, 5, 8] },
+  "sky": { "above": "#eaf4ff", "below": "#5f8f57", "strength": 0.9 },
+  "edgeLights": [
+    { "color": "#dfeaff", "strength": 3.2, "position": [5, 4, -5] },
+    { "color": "#ffd9b0", "strength": 1.4, "position": [-6, 3, -4] }
+  ],
+  "pose": { "Spine": [-0.2, 0], "Spine1": [-0.2, 0], "Spine2": [-0.2, 0], "Neck": [-0.1, 0.02], "Head": [-0.03, -0.02] },
+  "cloth": "#b4b4b4",
+  "kept": 600,
+  "patienceMs": 800,
+  "closeAfterMs": 8000
+}

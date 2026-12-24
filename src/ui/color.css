@@ -49,6 +49,7 @@
   /* The plate behind a player's portrait: light enough for dark hair, in the shade of the screen. */
   --portrait-plate-light: #7a669c;
   --portrait-plate-deep: #30244a;
+  --portrait-outline: #241a38;
   --portrait-plate-match-light: #5b8f78;
   --portrait-plate-match-deep: #1a382d;
 

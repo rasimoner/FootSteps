@@ -3,14 +3,16 @@ import { BackSide, Color, Matrix4, Mesh, MeshBasicMaterial, SkinnedMesh } from '
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { bodySkeleton, loadFootballerBody } from './body-model.js';
 import { giveStature } from './body-shape.js';
-import { headPictures, loadFootballerHeads } from './head-model.js';
-import { createHairMaterial, hairCards } from './hair-cards.js';
+import { paintWhenSeen } from './face-painter.js';
+import { createHairMaterial } from './hair-cards.js';
+import { loadFootballerHeads } from './head-model.js';
 import { createKitMaterial } from './kit-material.js';
 import { letteringTexture, loadLetteringFont, reprint } from './lettering.js';
 import { createSkinMaterial } from './skin-material.js';
 
 export { shapeFootballer } from './body-shape.js';
-export { headPictures, onHeadPictures, releaseHeadPictures } from './head-model.js';
+export { faceArrives, onFaceLayers } from './face-layers.js';
+export { facesReady } from './face-painter.js';
 
 const { footballer: MODEL } = SIM_VIEW_DATA;
 let loaded;
@@ -45,10 +47,10 @@ function sewLining(geometry, kit, skeleton) {
   return Object.assign(mesh, { castShadow: false, receiveShadow: false, renderOrder: 1, visible: false });
 }
 
-function growHair(identity, { bones, inverses }, headBone) {
+function growHair(identity, { bones, boneInverses }, headBone) {
   if (!identity.hair) return undefined;
-  const mesh = new Mesh(hairCards(identity), createHairMaterial(identity.hair));
-  mesh.applyMatrix4(inverses[bones.indexOf('Head')]);
+  const mesh = new Mesh(identity.hair.cards, createHairMaterial(identity.hair));
+  mesh.applyMatrix4(boneInverses[bones.indexOf(headBone)]);
   Object.assign(mesh, { frustumCulled: false, visible: false });
   headBone.add(mesh);
   return mesh;
@@ -65,21 +67,49 @@ function removeStandIn(actor) {
   }
 }
 
+// Levels of detail, from far to near, are switched by the projected height (sim/roster-model-detail.js).
+const LEVELS = ['far', 'middle', 'near'];
+
+function putOnHead(actor, identity) {
+  const kit = actor.body, detail = kit.userData.portraitDetail, { level, levels, heights } = detail;
+  const head = skinned(identity[LEVELS[level]], createSkinMaterial(identity.colors.skin), kit.skeleton), hair = growHair(identity, kit.skeleton, actor.bones.Head);
+  paintWhenSeen(head, identity);
+  kit.add(head);
+  levels.forEach((shown, at) => { shown.head = identity[LEVELS[at]]; });
+  if (hair) hair.visible = level === heights.length;
+  Object.assign(detail, { surface: head, hair });
+}
+
+function releaseHead({ levels, surface, hair }) {
+  for (const resource of [...levels.map(({ head }) => head), surface.material, hair?.geometry, hair?.material]) resource?.dispose();
+}
+
 export function dressFootballer(actor, { body: shared, headOf }, { face, stature }) {
-  const body = giveStature(actor, shared, stature), identity = headOf(face), tone = new Color().fromArray(identity.tone), skeleton = bodySkeleton(body, actor.bones);
-  const lettering = actor.lettering = letteringTexture(actor);
+  const body = giveStature(actor, shared, stature), identity = headOf(face), skeleton = bodySkeleton(body, actor.bones);
+  const lettering = actor.lettering = letteringTexture(actor), tone = new Color().fromArray(identity.colors.skin);
   removeStandIn(actor);
   const kit = skinned(body.far, createKitMaterial({ kit: { ...actor.kit, boot: bootColor(actor) }, skin: tone, lettering }, body.surfaceMap), skeleton);
-  const head = skinned(identity.far, createSkinMaterial(headPictures(face), identity.tone), skeleton);
-  const hair = growHair(identity, body, actor.bones.Head), lining = sewLining(body.far, actor.kit, skeleton);
+  const lining = sewLining(body.far, actor.kit, skeleton), detail = { levels: LEVELS.map(name => ({ body: body[name] })), level: 0, heights: MODEL.detailHeights, lining };
   actor.model.add(kit);
-  kit.add(head, lining);
+  kit.add(lining);
   actor.body = kit;
-  // Levels of detail, from far to near, are switched by the projected height (sim/roster-model-detail.js).
-  const levels = ['far', 'middle', 'near'].map(name => ({ body: body[name], head: identity[name] }));
-  kit.userData.portraitDetail = { levels, level: 0, heights: MODEL.detailHeights, surface: head, lining, hair };
-  if (body !== shared) kit.userData.ownedPortraitGeometries = [body.near, body.middle, body.far];
-  kit.material.addEventListener('dispose', () => [lettering, head.material, lining.material, hair?.material].forEach(resource => resource?.dispose()));
+  Object.assign(kit.userData, { portraitDetail: detail, ownedPortraitGeometries: body === shared ? [] : [body.near, body.middle, body.far] });
+  putOnHead(actor, identity);
+  kit.material.addEventListener('dispose', () => {
+    releaseHead(detail);
+    [lettering, lining.material].forEach(resource => resource.dispose());
+  });
+}
+
+/* Another face on a man who is already dressed. What he wore before is given back by the function this returns, once
+   the new one has been drawn: until then its shaders are still of use. */
+export function changeFace(actor, { headOf }, face) {
+  const { material, userData: { portraitDetail: detail } } = actor.body, before = { ...detail, levels: detail.levels.map(level => ({ ...level })) };
+  const identity = headOf(face);
+  for (const mesh of [before.surface, before.hair]) mesh?.removeFromParent();
+  putOnHead(actor, identity);
+  material.userData.tint(new Color().fromArray(identity.colors.skin));
+  return () => releaseHead(before);
 }
 
 // his name or number has changed since he was dressed

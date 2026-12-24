@@ -3,12 +3,14 @@
 import PLAYER_BODIES from '../../../data/player-bodies.json';
 import PLAYER_EDITOR from '../../../data/player-editor.json';
 import { abilitiesOf, reshaped, withAttribute, withOverall, withPotential } from '../../../core/players/player-abilities.js';
+import { facePart, isFacePart, withFacePart } from '../../../core/players/face-edit.js';
 import { identityOf } from '../../../core/players/player-identity.js';
 import { profilePositionGroup } from '../../../core/players/player-profiles.js';
 
 const { limits, nameLength } = PLAYER_EDITOR;
 export const RANGES = { age: limits.age, overall: limits.overall, potential: limits.overall, ...PLAYER_BODIES.limits };
-export const rangeOf = field => RANGES[field] ?? limits.attribute;
+const WHOLE = [0, 100];
+export const rangeOf = field => RANGES[field] ?? (isFacePart(field) ? WHOLE : limits.attribute);
 
 /* Letters of any alphabet, digits and what stands between them in a name. A career whose names hold anything else
    could not be loaded from its backup (core/save.js validateCareerImport). */
@@ -45,7 +47,7 @@ const CHANGES = {
   number: (_draft, value) => ({ number: Number(value) }),
   pos: movedTo,
   second: (_draft, value) => ({ second: value }),
-  face: (_draft, value) => ({ face: Number(value) }),
+  face: (_draft, value) => ({ face: value }),
   height: ({ body }, value) => ({ body: { ...body, height: numberFor('height', value, body.height) } }),
   weight: ({ body }, value) => ({ body: { ...body, weight: numberFor('weight', value, body.weight) } }),
   build: ({ body }, value) => ({ body: { ...body, build: value } }),
@@ -57,8 +59,13 @@ const CHANGES = {
 const attributeChange = name => ({ pos, abilities }, value) => ({
   abilities: withAttribute(abilities, { pos, name, value: numberFor(name, value, abilities.attributes[name]) }) });
 
+const faceChange = part => (draft, value) => ({ face: withFacePart(draft, part, value) });
+
 export function changeDraft(draft, field, value) {
-  return { ...draft, ...(CHANGES[field] ?? attributeChange(field))(draft, value) };
+  const change = CHANGES[field] ?? (isFacePart(field) ? faceChange : attributeChange)(field);
+  return { ...draft, ...change(draft, value) };
 }
 
-export const valueIn = ({ age, body, abilities }, field) => ({ age, ...body, ...abilities, ...abilities.attributes })[field];
+export function valueIn({ age, face, body, abilities }, field) {
+  return isFacePart(field) ? facePart(face, field) : { age, ...body, ...abilities, ...abilities.attributes }[field];
+}

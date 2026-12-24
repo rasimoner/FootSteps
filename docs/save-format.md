@@ -19,7 +19,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **17** (`SAVE_SCHEMA`).
+Şu anki biçim: **18** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -132,7 +132,7 @@ Kayıt alan adları "kayıt sözleşmesi"dir: kodda anlamlı adlar kullanılabil
 | `minutes`, `goals`, `assists`, `yellow`, `red`, `injury`, `careerGoals`, `careerApps` | İstatistik ve sakatlık. |
 | `value`, `wage`, `contract`, `status` | Değer, yıllık maaş (imzada `OVR² × 900`, altyapıdan 480.000, yenilemede talep), kalan sözleşme yılı, durum (`"Takımın parçası"`, `"Kirada"`, `"Transfer oldu"`…). |
 | `personality`, `growth`, `secondary`, `debutDone`, `number` | Kişilik, gelişim, ek mevkiler, ilk maç, forma numarası (biçim 2'den beri herkeste, kulüpteki oyuncular arasında benzersiz, 1–99; kadro, profil ve 3D maç bunu gösterir). |
-| `face` | Oyuncunun yüzü: `data/player-faces.json` `faces` sırası (biçim 16'dan beri herkeste; pazar, akademi ve rakip kadrolardaki oyuncularda da). Bir kez verilir, transferde ve A takıma çıkışta oyuncuyla gelir. Portreler ve 3D maç aynı yüzü gösterir. |
+| `face` | Oyuncunun yüzü: 65 harflik tarif (`data/face-recipe.json`; biçim 18'den beri herkeste ve herkesinki ayrı; pazar, akademi ve rakip kadrolardaki oyuncularda da). Bir kez verilir, transferde ve A takıma çıkışta oyuncuyla gelir. Yaşla değişen görünüm tariften ve `age`'den hesaplanır, ayrıca yazılmaz. Biçim 16–17'de hazır yüzün numarasıydı. |
 | `body` | Oyuncunun bedeni (biçim 17'den beri herkeste): `height` santimetre, `weight` kilogram, `build` yapısı (`slim`, `athletic`, `strong`, `broad`; `data/player-bodies.json`). Yüz gibi bir kez verilir ve oyuncuyla gelir; yalnız 21 yaşın altındakiler her yaz biraz büyür. |
 | `handmade` | Yalnız oyuncu düzenleyicinin dokunduğu oyuncularda (isteğe bağlı): lig kulüplerinde elle değiştirilen `"edited"`, elle oluşturulan `"created"`. İkisi de yaz döneminde satılmaz ve yerine başkası alınmaz; yalnız `"created"` olan silinebilir. |
 | `newMoves` | Henüz duyurulmamış yeni özel hareketler (gelen kutusu notu için). |
@@ -278,7 +278,7 @@ Vuruş sonrası denge adımı sürüyorsa kalecinin isteğe bağlı `keeper.punt
 
 ### Şema 15 → 16: oyuncu yüzleri
 
-Her oyuncuya kalıcı bir `face` verilir (`core/players/player-faces.js` `giveCareerFaces`). Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi yüzünü alır; kadrodaki diğerleri, rakip kulüpler, akademi ve transfer listesi ismine ve yaşına uyan, takımında en az kullanılan yüzü alır. Sonuç yalnız kayda bağlıdır: aynı kayıt her açılışta aynı yüzleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı yüzü taşır.
+Her oyuncuya kalıcı bir `face` verilir (`core/players/player-faces.js` `giveCareerFaces`). Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi yüzünü alır; diğerleri kendi yüzünü alır (biçim 18'e kadar hazır yüzlerden, takımında en az kullanılanı). Sonuç yalnız kayda bağlıdır: aynı kayıt her açılışta aynı yüzleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı yüzü taşır.
 
 Aktif maç `simulationFaces` alanında oyuncu kimliği → yüz eşlemesini `simulationNames` yanında taşır; yıldız anı kayıtlarının `scene.match` bilgisi de onu saklar. Alanı olmayan eski maç ve kayıtlarda yüz, iki kulübün oyuncularından isimle bulunur (`core/match/match-looks.js`); göç gerekmez.
 
@@ -287,6 +287,12 @@ Aktif maç `simulationFaces` alanında oyuncu kimliği → yüz eşlemesini `sim
 Her oyuncuya kalıcı bir `body` verilir (`core/players/player-body.js` `giveCareerBodies`): boy, kilo ve yapı. Başlangıç kadrosundaki oyuncular `data/squad.json`'daki kendi bedenini alır; diğerlerininki kimliğinden, isminden, mevkisinden, oyuncu tipinden ve yaşından hesaplanır, bu yüzden aynı kayıt her açılışta aynı bedenleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı bedendedir. Özellikler, OVR ve devam eden maç değişmez.
 
 Aktif maç ve yıldız anı kaydı, yüzlerin yanında isteğe bağlı `simulationBodies` alanında oyuncu kimliği → beden eşlemesini taşır. Alan yoksa beden aynı yoldan, iki kulübün oyuncularından bulunur.
+
+### Şema 17 → 18: herkesin kendi yüzü
+
+`face` artık 48 hazır yüzden birinin numarası değil, yüzün metin olarak tarifidir (`core/players/player-faces.js` `partSharedFaces`). Kendi kadromuzdaki herkesin yüzü aynı kalır: numara, o yüzün tarifine çevrilir; bugünkü yaşında bugünkü gibi görünür, bundan sonra oyuncuyla yaşlanır. Rakip kulüplerde, akademide ve transfer listesinde bir yüzü ilk taşıyan oyuncu onu korur; aynı yüzü taşıyan diğerleri isminden, yaşından ve bedeninden üretilen kendi yüzünü alır. Sonuç yalnız kayda bağlıdır: aynı kayıt her açılışta aynı yüzleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı yüzü taşır. Kayıt yaklaşık 26 KB büyür.
+
+`simulationFaces` artık oyuncu kimliği → `tarif@yaş` eşlemesidir; tekrar, oyuncuyu o günkü haliyle gösterir. Eski maç ve kayıtlardaki numaralar olduğu gibi okunur.
 
 ### Oyuncu düzenleyicinin yazdıkları (biçim değişmez)
 

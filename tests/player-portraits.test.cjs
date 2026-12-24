@@ -15,14 +15,25 @@ function career() {
 }
 
 // the faces on the screen, in the order they are drawn
-const shownFaces = html => [...html.matchAll(/portraits\/face-(\d\d)\.webp/g)].map(([, face]) => Number(face));
-const facesOf = (g, list) => g.json(`${list}.map(p=>p.face)`);
+const shownFaces = html => [...html.matchAll(/<face-picture face="([^"]+)">/g)].map(([, face]) => face);
+const facesOf = (g, list) => g.json(`${list}.map(faceOf)`);
 const portraits = html => [...html.matchAll(/<span class="portrait"[^>]*>/g)].map(([tag]) => tag);
 
-test('every face has its picture, and the shirt all of its layers', () => {
+test('every ready-made face has its picture, and the shirt all of its layers', () => {
   const g = career(), files = fs.readdirSync(pictures).sort();
   const faces = g.json('PLAYER_FACES.faces').map((_, face) => `face-${String(face).padStart(2, '0')}.webp`);
-  assert.deepEqual(files, [...faces, 'shirt-shade.webp', 'shirt-stripes.webp', 'shirt-trim.webp', 'shirt.webp'].sort());
+  assert.deepEqual(files, [...faces, 'head.webp', 'shirt-shade.webp', 'shirt-stripes.webp', 'shirt-trim.webp', 'shirt.webp'].sort());
+});
+
+test('the starting squad has its pictures from the start, and so has everyone on a device that cannot draw', () => {
+  const g = career();
+  g.json('S.players.map(faceOf)').forEach((face, at) => assert.equal(g.api.pictureAtHand(face), `assets/portraits/face-${String(g.json('STARTING_SQUAD.players')[at].face).padStart(2, '0')}.webp`));
+  assert.equal(g.api.pictureAtHand(g.run('faceOf(S.v6.academy[0])')), null, 'somebody new has to be photographed first');
+});
+
+test('without a studio the ready-made face most like his stands in', async () => {
+  const g = career(), face = g.api.wornFace(g.api.withFacePart({ face: 44, age: 26 }, 'noseWidth', 60), 26);
+  assert.equal(await g.api.pictureOf(face), 'assets/portraits/face-44.webp');
 });
 
 test('the squad, the academy and the transfer list show everyone with his own face', () => {
@@ -34,7 +45,7 @@ test('the squad, the academy and the transfer list show everyone with his own fa
   g.run("showTransferList('GK')");
   const listed = [...g.html().matchAll(/data-action="showMarketProfile" data-id="(\w+)"/g)].map(([, id]) => id);
   assert.ok(listed.length > 5);
-  assert.deepEqual(shownFaces(g.html()), listed.map(id => g.run(`S.v6.transferPool.find(x=>x.id==='${id}').face`)));
+  assert.deepEqual(shownFaces(g.html()), listed.map(id => g.run(`faceOf(S.v6.transferPool.find(x=>x.id==='${id}'))`)));
 });
 
 test('a profile shows him large, whether he is ours, on the market or in the academy', () => {
@@ -42,7 +53,7 @@ test('a profile shows him large, whether he is ours, on the market or in the aca
   for (const [open, player] of [['showPlayerProfile(9)', 'playerById(9)'], ['showMarketProfile(S.v6.transferPool[3].id)', 'S.v6.transferPool[3]'],
     ['showAcademyProfile(S.v6.academy[1].id)', 'S.v6.academy[1]']]) {
     g.run(open);
-    assert.deepEqual(shownFaces(g.html()), [g.run(`${player}.face`)], open);
+    assert.deepEqual(shownFaces(g.html()), [g.run(`faceOf(${player})`)], open);
     assert.match(portraits(g.html())[0], /data-size="lg"/);
   }
 });
@@ -65,8 +76,8 @@ test('the tactics pitch: the eleven with their portraits at their places, the be
   const g = career();
   g.run("goMain('formation')");
   const [pitch, bench] = g.html().split('Yedekler');
-  assert.deepEqual(shownFaces(pitch), g.json('S.xi.map(id=>playerById(id).face)'));
-  assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!S.xi.includes(p.id)).map(p=>p.face)'));
+  assert.deepEqual(shownFaces(pitch), g.json('S.xi.map(id=>faceOf(playerById(id)))'));
+  assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!S.xi.includes(p.id)).map(faceOf)'));
   for (const id of g.json('S.xi')) {
     const [left, top] = g.json(`S.positions[${id}]`);
     assert.ok(pitch.includes(`style="left:${left}%;top:${top}%" data-action="lineupPlayer" data-id="${id}"`), `player ${id}`);
@@ -96,13 +107,13 @@ const button = (html, action, id) => new RegExp(`<button[^>]*data-action="${acti
 
 test('the substitution screen: the side in its formation, the bench below it', () => {
   const g = match(), [pitch, bench] = g.html().split('Yedekler');
-  assert.deepEqual(shownFaces(pitch).sort(), g.json('M.active.map(id=>playerById(id).face)').sort());
+  assert.deepEqual(shownFaces(pitch).sort(), g.json('M.active.map(id=>faceOf(playerById(id)))').sort());
   for (const id of g.json('M.active')) {
     const [left, top] = g.json(`M.matchPositions[${id}]`);
     assert.ok(button(pitch, 'subOut', id).includes(`left:${left}%;top:${top}%`), `player ${id} stands at his place`);
   }
   assert.match(pitch, /Yedeği, çıkacak oyuncunun üstüne sürükle/);
-  assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!M.active.includes(p.id)).map(p=>p.face)'));
+  assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!M.active.includes(p.id)).map(faceOf)'));
 });
 
 test('once someone is picked to go off, the bench says who suits his place', () => {

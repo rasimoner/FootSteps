@@ -607,7 +607,7 @@
 
 /* The player editor: the man stays in sight, above his form while his looks are set and beside it on a wide screen
    (player-editor.css has the rest). */
-.playereditor[data-tab=looks] :is([data-part=moves], .editorhero > button) { display: none; }
+.playereditor:is([data-tab=face], [data-tab=body]) :is([data-part=moves], .editorhero > button) { display: none; }
 @media (--career-short-height) and (orientation: portrait) {
   .playereditor [data-part=moves] p { -webkit-line-clamp: 2; }
 }
@@ -616,7 +616,7 @@
 }
 @media (orientation: portrait) {
   body:has(.playereditor) .hisarhead .weekstrip { display: none; }
-  .playereditor[data-tab=looks] .editorhero { position: sticky; top: calc(var(--control-min) + var(--space-md) + env(safe-area-inset-top)); z-index: 2; }
+  .playereditor:is([data-tab=face], [data-tab=body]) .editorhero { position: sticky; top: calc(var(--control-min) + var(--space-md) + env(safe-area-inset-top)); z-index: 2; }
 }
 @media (orientation: landscape) and (--bp-sm) {
   .playereditor { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }

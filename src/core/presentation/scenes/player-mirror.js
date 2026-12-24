@@ -2,7 +2,8 @@
    editor stands him next to its form, so the man changes while he is being set. */
 import { Mesh, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import PLAYER_MIRROR from '../../../data/player-mirror.json';
-import { dressFootballer, headPictures, loadFootballerModel, printShirt, releaseHeadPictures, shapeFootballer } from '../footballer/footballer-model.js';
+import { lookOf } from '../../players/face-look.js';
+import { changeFace, dressFootballer, facesReady, loadFootballerModel, printShirt, shapeFootballer } from '../footballer/footballer-model.js';
 import { daylight } from '../match3d/newview/daylight.js';
 import { fetchRig } from '../match3d/newview/rig.js';
 import { createRuntime } from '../match3d/newview/runtime.js';
@@ -34,57 +35,65 @@ function createRoom() {
   return scene;
 }
 
-const outfitOf = ({ key, face, kit }) => JSON.stringify([key, face, kit]);
+const outfitOf = ({ key, kit }) => JSON.stringify([key, kit]);
 
 function closest({ body }) {
   const { levels, surface, lining, hair } = body.userData.portraitDetail, near = levels.at(-1);
+  body.userData.portraitDetail.level = levels.length - 1;
   body.geometry = lining.geometry = near.body;
   surface.geometry = near.head;
   lining.visible = true;
   if (hair) hair.visible = true;
 }
 
-const playerFor = ({ key, face, name, number, kit, keeper }) => ({ key, id: key, side: 'user', name, no: number ?? '', faceIndex: face,
+const playerFor = ({ key, face, name, number, kit, keeper }) => ({ key, id: key, side: 'user', name, no: number ?? '', wornFace: face,
   role: keeper ? 'GK' : 'ST', keeper, kit });
+
+function newcomer(runtime, model, look) {
+  runtime.players.length = 0;
+  const actor = runtime.addPlayer(playerFor(look));
+  dressFootballer(actor, model, look);
+  closest(actor);
+  actor.A.idle.setEffectiveWeight(1);
+  return actor;
+}
 
 // Whoever stands in the room: one man at a time.
 function createSitter(scene, { rig, model }) {
-  let actor = null, former = null, outfit = null;
-  const runtime = createRuntime({ scene, rig, ramp: null });
+  let actor = null, outfit = null;
+  // What was worn before hands its shaders on: it is only given back once the next picture has been drawn.
+  const worn = [], runtime = createRuntime({ scene, rig, ramp: null });
   function release(man) {
-    if (!man) return;
     scene.remove(man.model);
     releaseCareerActor(man.body);
-    if (man === actor || man.faceIndex !== actor.faceIndex) releaseHeadPictures(man.faceIndex);
   }
-  // whoever stood here hands his shaders on: he is only released once the next man has been drawn
-  function clear() {
-    release(former);
-    former = null;
-  }
+  function clear() { while (worn.length) worn.pop()(); }
   function dress(look) {
-    clear();
-    former = actor;
-    if (former) former.model.visible = false;
-    runtime.players.length = 0;
-    actor = runtime.addPlayer(playerFor(look));
-    dressFootballer(actor, model, look);
-    closest(actor);
-    actor.A.idle.setEffectiveWeight(1);
+    const former = actor;
+    if (former) {
+      former.model.visible = false;
+      worn.push(() => release(former));
+    }
+    actor = newcomer(runtime, model, look);
   }
   // the same man in the same shirt, which takes no time worth speaking of
   function alter(look) {
-    const { name, no } = playerFor(look);
+    const { name, no, wornFace } = playerFor(look);
     if (name !== actor.name || no !== actor.no) printShirt(Object.assign(actor, { name, no }));
+    if (wornFace !== actor.wornFace) {
+      worn.push(changeFace(actor, model, wornFace));
+      actor.wornFace = wornFace;
+    }
     shapeFootballer(actor, look.stature);
   }
   return {
     get actor() { return actor; },
     clear,
-    leave() { clear(); release(actor); },
-    // his face is changed once its pictures are here, so he is never seen without them
+    leave() { clear(); if (actor) release(actor); },
+    // his face is changed once its layers are here, so he is never seen without it
     wear(look) {
-      if (!headPictures(look.face).ready.value) return false;
+      if (!facesReady(lookOf(look.face))) return false;
+      clear();
       if (outfitOf(look) === outfit) alter(look); else dress(look);
       outfit = outfitOf(look);
       return true;
@@ -167,6 +176,7 @@ export async function openPlayerMirror(canvas, onShown) {
   try { picture = createPicture(canvas, { rig, model }); } catch { return null; }
   const { sitter, eye } = picture, watch = new IntersectionObserver(entries => { seen = entries.at(-1).isIntersecting; });
   function close() {
+    if (closed) return;
     closed = true;
     watch.disconnect();
     picture.release();
@@ -178,12 +188,13 @@ export async function openPlayerMirror(canvas, onShown) {
     onShown();
   }
   function frame(time) {
-    if (!canvas.isConnected) { close(); return; }
+    if (closed || !canvas.isConnected) { close(); return; }
     requestAnimationFrame(frame);
     const seconds = seen ? pace(time) : null;
     if (seconds !== null) draw(seconds);
   }
   watch.observe(canvas);
+  canvas.addEventListener('webglcontextlost', close);
   requestAnimationFrame(frame);
   return { wear(look) { next = look; }, look: eye.look, turnBy: eye.turnBy, get closed() { return closed; } };
 }

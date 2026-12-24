@@ -1,8 +1,7 @@
-/* The player editor's form as HTML: who he is, how he looks and what he can do, one tab each, below the man himself. */
+/* The player editor's form as HTML: who he is, his face, his body and what he can do, one tab each, below the man himself. */
 import PLAYER_BODIES from '../../../data/player-bodies.json';
 import PLAYER_DATA from '../../../data/players.json';
 import PLAYER_EDITOR from '../../../data/player-editor.json';
-import PLAYER_FACES from '../../../data/player-faces.json';
 import { escapeHTML } from '../../../core/engine/match-support.js';
 import { allTeams } from '../../../core/league/league.js';
 import { managedClubName } from '../../../core/clubs/clubs.js';
@@ -10,14 +9,14 @@ import { attributesOf, typesFor } from '../../../core/players/player-abilities.j
 import { bodyLabel } from '../../../core/players/player-body.js';
 import { SKILL_NAMES } from '../../../core/players/move-names.js';
 import { KEEPER_ATTRS, PLAYER_TYPES } from '../../../core/players/player-profiles.js';
-import { playerPortrait } from '../../../ui/player-portrait.js';
 import { listStars, recordMoves } from '../app.js';
 import { freeNumbers, isNew, placeLabel, wasCreated } from './career.js';
 import { positionText, rangeOf, valueIn } from './draft.js';
+import { faceTab } from './face-tab.js';
 import { figure } from './figure.js';
-import { options, shirtClub } from './list.js';
+import { options } from './list.js';
 
-export const TABS = { who: 'Kimlik', looks: 'Görünüm', skills: 'Yetenek' };
+export const TABS = { who: 'Kimlik', face: 'Yüz', body: 'Vücut', skills: 'Yetenek' };
 const UNITS = { height: 'cm', weight: 'kg' };
 const KEEPER_GROUP = ['Kalecilik', [['reflexes', 'Refleks'], ['handling', 'Top tutma'], ['oneOnOne', 'Birebir']]];
 
@@ -56,13 +55,8 @@ function whoTab(draft) {
     + (wasCreated(draft) ? '<button type=button class="ghost editordelete" data-action="deletePlayer">Oyuncuyu sil</button>' : '');
 }
 
-function looksTab(draft) {
-  const club = shirtClub(draft.place), faces = PLAYER_FACES.faces.map((_look, face) => face);
-  return slider(draft, 'height', 'Boy') + slider(draft, 'weight', 'Kilo')
-    + group('Yapı', chips('build', PLAYER_BODIES.builds.map(({ id, label }) => [id, label]), draft.body.build))
-    + group('Yüz', `<div class=editorfaces>${faces.map(face =>
-      `<button type=button aria-label="Yüz ${face + 1}" aria-pressed=${face === draft.face} data-action="setPlayerField" data-field=face data-value=${face}>${playerPortrait({ face, pos: draft.pos }, { size: 'sm', club })}</button>`).join('')}</div>`);
-}
+const bodyTab = draft => slider(draft, 'height', 'Boy') + slider(draft, 'weight', 'Kilo')
+  + group('Yapı', chips('build', PLAYER_BODIES.builds.map(({ id, label }) => [id, label]), draft.body.build));
 
 function skillsTab(draft) {
   const groups = attributesOf(draft.pos).includes(KEEPER_ATTRS[0]) ? [KEEPER_GROUP, ...PLAYER_DATA.attributeGroups] : PLAYER_DATA.attributeGroups;
@@ -71,7 +65,8 @@ function skillsTab(draft) {
     + groups.map(([title, attributes]) => group(title, attributes.map(([name, label]) => slider(draft, name, label)).join(''))).join('');
 }
 
-export const panel = (draft, tab) => ({ who: whoTab, looks: looksTab, skills: skillsTab })[tab](draft);
+// `seen` is what the form itself remembers: the faces it offers and whether the features lie open
+export const panel = (draft, { tab, ...seen }) => ({ who: whoTab, face: faceTab, body: bodyTab, skills: skillsTab })[tab](draft, seen);
 
 // his stars, and the moves he could make with these abilities
 export function moves({ pos, abilities }) {
@@ -89,10 +84,10 @@ export function headline(draft) {
 
 const tabs = open => Object.entries(TABS).map(([tab, label]) => `<button type=button role=tab aria-selected=${tab === open} data-action="editorTab" data-tab="${tab}">${label}</button>`).join('');
 
-export function form(draft, tab) {
+export function form(draft, view) {
   return `<section class="card profilehero editorhero"><div class=editorabout><div data-part=headline>${headline(draft)}</div><div data-part=moves>${moves(draft)}</div></div>${figure(draft)}`
     + `${isNew(draft) ? '<button type=button class=secondary data-action="anotherPlayer">Başka biri öner</button>' : ''}</section>`
-    + `<section class="card editorform"><div class=editortabs role=tablist>${tabs(tab)}</div><div class=editorpanel>${panel(draft, tab)}</div></section>`
+    + `<section class="card editorform"><div class=editortabs role=tablist>${tabs(view.tab)}</div><div class=editorpanel>${panel(draft, view)}</div></section>`
     + `<div class=editoractions><button type=button class=secondary data-size=md data-action="leaveEditor">Vazgeç</button>`
     + `<button type=button data-size=md data-action="saveEditedPlayer">${isNew(draft) ? 'Kulübe ekle' : 'Kaydet'}</button></div>`;
 }

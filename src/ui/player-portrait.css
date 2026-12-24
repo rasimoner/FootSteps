@@ -1,4 +1,4 @@
-/* A player's portrait (player-portrait.js). The picture holds his head; the shirt under it is painted in the club's
+/* A player's portrait (player-portrait.js). The picture holds his head (face-picture.js); the shirt under it is painted in the club's
    colours: its outline and the parts in the second colour are masks, and the light on the cloth lies over both. */
 .portrait {
   --portrait-side: 64px;
@@ -19,7 +19,7 @@
 .portrait[data-size=lg] { --portrait-side: 136px; --portrait-zoom: 1; }
 .in-match .portrait { background: radial-gradient(circle at 50% 30%, var(--portrait-plate-match-light), var(--portrait-plate-match-deep) 78%); }
 
-.portrait > :is(i, img) {
+.portrait > :is(i, face-picture) {
   position: absolute;
   inset-inline-start: calc(50% - 50% * var(--portrait-zoom));
   inset-block-start: calc(var(--portrait-focus) * (1 - var(--portrait-zoom)));
@@ -43,6 +43,19 @@
   mask-image: url('/assets/portraits/shirt-stripes.webp');
 }
 .portrait > i::after { background: url('/assets/portraits/shirt-shade.webp') center / 100% no-repeat; }
+face-picture > img { display: block; inline-size: 100%; block-size: 100%; }
+/* somebody whose picture is still being taken */
+face-picture:empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--portrait-outline);
+  -webkit-mask: url('/assets/portraits/head.webp') center / 100% no-repeat;
+  mask: url('/assets/portraits/head.webp') center / 100% no-repeat;
+}
+face-picture[taken] > img { animation: portrait-taken .25s ease-out; }
+@keyframes portrait-taken { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { face-picture[taken] > img { animation: none; } }
 
 /* A player's card has his portrait beside what is written about him. */
 .withportrait { display: flex; align-items: flex-start; gap: var(--space-md); min-width: 0; }

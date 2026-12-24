@@ -11,20 +11,26 @@ export function unpack(value, Type) {
 
 export const scaled = (values, scale) => Float32Array.from(values, value => value * scale);
 
-function levelOfDetail(attributes, distant, own) {
-  const geometry = new BufferGeometry(), index = own === distant ? own : Uint16Array.from([...distant, ...own]);
+// The triangles of each level. Each also holds the distant ones, which are enough for its shadow.
+export function decodeLevels(asset) {
+  const distant = unpack(asset.far, Uint16Array);
+  return Object.fromEntries(['near', 'middle', 'far'].map(name => {
+    const own = unpack(asset[name], Uint16Array), index = name === 'far' ? own : Uint16Array.from([...distant, ...own]);
+    return [name, { index: new BufferAttribute(index, 1), own: own.length, distant: distant.length }];
+  }));
+}
+
+function levelOfDetail(attributes, { index, own, distant }) {
+  const geometry = new BufferGeometry();
   for (const [name, attribute] of Object.entries(attributes)) geometry.setAttribute(name, attribute);
-  geometry.setIndex(new BufferAttribute(index, 1));
-  geometry.setDrawRange(index.length - own.length, own.length);
-  geometry.userData.distantIndices = distant.length;
+  geometry.setIndex(index);
+  geometry.setDrawRange(index.count - own, own);
+  geometry.userData.distantIndices = distant;
   return geometry;
 }
 
-// Levels share their vertices. Each also holds the distant triangles, which are enough for its shadow.
-export function levelsOfDetail(attributes, asset) {
-  const [near, middle, far] = [asset.near, asset.middle, asset.far].map(indices => unpack(indices, Uint16Array));
-  return { near: levelOfDetail(attributes, far, near), middle: levelOfDetail(attributes, far, middle), far: levelOfDetail(attributes, far, far) };
-}
+// Levels share their vertices, and everyone made from one mesh its triangles.
+export const levelsOfDetail = (attributes, levels) => Object.fromEntries(Object.entries(levels).map(([name, level]) => [name, levelOfDetail(attributes, level)]));
 
 export function decodeBody(asset) {
   const attributes = {
@@ -37,7 +43,7 @@ export function decodeBody(asset) {
     skinIndex: new BufferAttribute(unpack(asset.skinIndices, Uint8Array), 4),
     skinWeight: new BufferAttribute(unpack(asset.skinWeights, Uint8Array), 4, true),
   };
-  const levels = levelsOfDetail(attributes, asset), soles = soleVertices(levels.far);
+  const levels = levelsOfDetail(attributes, decodeLevels(asset)), soles = soleVertices(levels.far);
   for (const level of Object.values(levels)) level.userData.soleVertices = soles;
   return { ...levels, bones: asset.bones, inverses: decodeInverses(asset.inverses) };
 }

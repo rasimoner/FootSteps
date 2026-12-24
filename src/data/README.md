@@ -34,7 +34,23 @@ Names for generated players: market and academy players (market), league clubs' 
 
 ## player-faces.json (`PLAYER_FACES`)
 
-The fictional faces a player can wear (`player.face` is an index into `faces`; the heads are in `src/assets/models/footballer-heads.json`, the portraits in `public/assets/portraits`). origins: which names a face suits; ages: from which age to which it is given to someone new (he keeps it as he grows older). A face without an origin belongs to one man of the starting squad (`squad.json`). names: the parts of a name that point to an origin; any other name is of the usualOrigin. usualAge: the age of someone whose age is not known. squadWeight: how many wearers one of our own players counts for when the transfer list and the academy get their faces, so that a newcomer rarely looks like a team-mate.
+Whose face is like whose. names: the parts of a name that point to an origin (`face-origins.json`); any other name is of the usualOrigin. usualAge: the age of someone whose age is not known. faces: the ready-made faces as recipes (`face-recipe.json`), by number: the starting squad (`squad.json`) and careers from before format 18 name a face by its place in this list, and their portraits are in `public/assets/portraits`.
+
+## face-recipe.json (`FACE_RECIPE`)
+
+How a face is written down (`player.face`, `core/players/face-recipe.js`): one of 64 characters per part. parts: every part in its place in the text with its kind — signed: from minus to plus reach, 0 for the plain head; share: from 0 to 1; choice: a name from choices, or a plain number. **New parts and new choices are only ever added at the end**, or every face in every save changes. looks and since are ages counted from youngest: how old the face was made to look, and how old its owner was then. ageing (`core/players/face-look.js`): catchUpYears: after how many years a face made older or younger than its owner has caught up with him; folds: how lines come in with age, faster from a certain age on; balding, greying: between which ages what is laid down in a man comes out, and how far at most; hairline: how far back the highest young hairline lies; hidesHairline: hair that is combed over it; youth: what a boy's face still has more or less of, until he is grown; firstBeards: the most beard anybody has below an age.
+
+## face-origins.json (`FACE_ORIGINS`)
+
+What new faces are made from (`core/players/face-maker.js`). origins: which stocks an origin's people come from, with weights. stocks: african, asian: how much of the two shape targets they have on average (the rest is the plain head); tone: the lightest and the darkest skin; hair, eyes: the colours with their weights; beard: how readily they grow one; curls: the share with curly hair. sliders: the usual value and the spread of every part of the shape, never further out than farthest. straightHair, curlyHair, beards, browShapes, forms: what is worn how often. balding: the share of men who may lose their hair. candidates: how many faces are made up before the one least like the others is taken; difference: how much each thing counts in telling two men apart.
+
+## face-colors.json (`FACE_COLORS`)
+
+The colours of faces. skin: from the lightest to the darkest, each with its place between 0 and 1 (tone). hair: by name; greyStrand: what single hairs turn into; dyed: hair whose owner has beard and brows of another colour, on light and on dark skin. beardWarmth, browShade: how beard and brows differ from the hair. beardShadow, stubble: how strongly a shaved or short beard darkens the skin. eyes: the colours of the editor's buttons (the eyes themselves are pictures).
+
+## portrait-studio.json (`PORTRAIT_STUDIO`)
+
+The studio the game takes its portraits in (`core/presentation/portraits/portrait-studio.js`). edition: raise it when heads, light or camera change, so that devices take their stored portraits again. side: of a portrait in pixels; oversampling: how much larger it is drawn; quality: of the stored picture. camera, sun, sky, edgeLights: how it is taken; pose: how far each bone turns, yaw and pitch. cloth: the shirt while it is photographed. kept: how many portraits a device stores; patienceMs: how long its storage may take to answer. closeAfterMs: after how long without a sitter the studio gives its graphics memory back.
 
 ## player-bodies.json (`PLAYER_BODIES`)
 
@@ -46,7 +62,7 @@ What a player is made of: the profile attributes, a keeper's own three (keeperAt
 
 ## player-editor.json (`PLAYER_EDITOR`)
 
-The player editor under the settings: the lowest and highest age, overall and attribute that can be set, the longest name, the positions in the order they are offered, and the newcomer it starts from: his position, his age, how far from his club's level he is and how much more he may become.
+The player editor under the settings: the lowest and highest age, overall and attribute that can be set, the longest name, the positions in the order they are offered, and the newcomer it starts from: his position, his age, how far from his club's level he is and how much more he may become. face: how many faces the editor suggests, and what it calls the hair, colours, beards, brows and eyes that can be chosen and the parts that can be moved (`face-recipe.json`).
 
 ## player-mirror.json (`PLAYER_MIRROR`)
 
@@ -114,7 +130,7 @@ Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/des
 ## match-sim-view.json
 Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı, kıyafet paleti ve ayrıntı eşikleri `crowd` alanında tutulur.
 
-`footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini, `footballer.figure` boyun, kilonun ve yapının gövdeyi nasıl değiştirdiğini; `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
+`footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini, `footballer.figure` boyun, kilonun ve yapının gövdeyi nasıl değiştirdiğini, `footballer.face` yüz resminin nasıl boyandığını (göz ve kirpik yerleri, benler, kırışık derinliği); `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
 
 Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez.
 

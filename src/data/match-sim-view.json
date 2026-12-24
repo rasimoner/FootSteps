@@ -65,6 +65,16 @@
       "weight": 0.05,
       "readable": 2.6
     },
+    "face": {
+      "eyeTile": [0.4455, 0.884, 0.5545, 0.993],
+      "lashPatch": [0.4836, 0.8672, 0.5156, 0.8789],
+      "eyeColors": 6,
+      "foldDepth": 1.25,
+      "spots": 5,
+      "spotRegion": {"left": 0.17, "right": 0.83, "bottom": 0.27, "top": 0.62},
+      "spotSize": [0.0022, 0.0042],
+      "restMs": 4000
+    },
     "hair": {"seed": 19, "children": 3, "spread": 0.009, "tangle": 0.008, "width": 0.0036},
     "lining": 0.16,
     "boots": ["#ff5a1f", "#e9ff2e", "#f4f4f2", "#16181d", "#19c3d6", "#e6256b"],

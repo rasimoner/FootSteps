@@ -1,6 +1,6 @@
 // Face, eyes and the painted part of the hair. The picture holds colour, its alpha holds where hair grows,
 // the relief picture holds the fine normal and how open each point is to the sky.
-import { Color, MeshStandardMaterial, Vector2 } from 'three';
+import { Color, MeshStandardMaterial, Texture, Vector2 } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { shaderTools } from './kit-shader.js';
 import { lightSurface } from './surface-lighting.js';
@@ -36,11 +36,16 @@ shine = 1. - .8 * hairAmount - .75 * eyeAmount;
 surfaceRoughness = mix(mix(.52 - .1 * forehead, .62, hairAmount), .1, eyeAmount);
 `;
 
-export function createSkinMaterial({ color: map, relief, ready }, tone) {
-  const material = new MeshStandardMaterial({ map, normalMap: relief, normalScale: new Vector2(1, 1),
+// `wear` puts the painted pictures on (face-painter.js); until then the head is its plain skin tone
+export function createSkinMaterial(tone) {
+  const material = new MeshStandardMaterial({ map: new Texture(), normalMap: new Texture(), normalScale: new Vector2(1, 1),
     envMap: stadiumReflections(), envMapIntensity: LIGHT.reflection });
-  const skinTone = new Color().fromArray(tone);
+  const skinTone = new Color().fromArray(tone), ready = { value: 0 };
   const uniforms = { skinTone: { value: skinTone }, skinDarkness: { value: skinDarkness(skinTone) }, pictureReady: ready };
+  material.userData.wear = ({ color: map, relief: normalMap }) => {
+    Object.assign(material, { map, normalMap });
+    ready.value = 1;
+  };
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '');

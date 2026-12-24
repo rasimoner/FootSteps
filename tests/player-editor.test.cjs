@@ -17,8 +17,8 @@ const rivalClub = g => g.run('OPP[0][0]');
 const squadOf = (g, club) => g.json(`S.opponentSquads[${JSON.stringify(club)}]`);
 const set = (g, field, value) => g.click('setPlayerField', { field, value: undefined }, { value: String(value) });
 const choose = (g, field, value) => g.click('setPlayerField', { field, value });
-const CHIPS = ['pos', 'build', 'face', 'type'];
-// goes through the tabs as a user does: { who: { name, age, … }, looks: { … }, skills: { … } }
+const CHIPS = ['pos', 'build', 'face', 'type', 'hair', 'hairColor', 'beard', 'browShape', 'eyes'];
+// goes through the tabs as a user does: { who: { name, age, … }, face: { … }, body: { … }, skills: { … } }
 function fill(g, tabs) {
   for (const [tab, fields] of Object.entries(tabs)) {
     g.click('editorTab', { tab });
@@ -61,14 +61,15 @@ test('a name is found anywhere, typed without its Turkish letters', () => {
 });
 
 test('one of ours: what is set is saved, and still there when the career is opened again', () => {
-  const g = harness(), xi = g.json('S.xi');
+  const g = harness(), xi = g.json('S.xi'), before = g.json('readRecipe(S.players[12].face)');
   open(g, 12);
-  fill(g, { who: { name: '  Kwame   Mensah ', age: 23, pos: 'RW', second: 'ST', number: 9 }, looks: { height: 193, weight: 88, build: 'strong', face: 17 }, skills: { overall: 85, potential: 91, pace: 97 } });
+  fill(g, { who: { name: '  Kwame   Mensah ', age: 23, pos: 'RW', second: 'ST', number: 9 }, face: { hair: 'buzz', beard: 'goatee' }, body: { height: 193, weight: 88, build: 'strong' }, skills: { overall: 85, potential: 91, pace: 97 } });
   assert.deepEqual(g.json('[S.players[12].name,S.players[12].overall]'), ['Mensah', 74], 'nothing is his until it is saved');
   g.click('saveEditedPlayer');
   for (const career of [g, saved(g)]) {
     const p = career.json('S.players[12]');
-    assert.deepEqual([p.id, p.name, p.age, p.pos, p.number, p.face, p.potential, p.pace], [12, 'Kwame Mensah', 23, 'RW/ST', 9, 17, 91, 97]);
+    assert.deepEqual([p.id, p.name, p.age, p.pos, p.number, p.potential, p.pace], [12, 'Kwame Mensah', 23, 'RW/ST', 9, 91, 97]);
+    assert.deepEqual(career.json('readRecipe(S.players[12].face)'), { ...before, hair: 'buzz', beard: 'goatee' });
     assert.deepEqual(p.body, { height: 193, weight: 88, build: 'strong' });
     assert.ok(p.overall >= 85 && p.overall <= 87, `${p.overall}`);
     assert.equal(p.value, p.overall ** 2 * 1200);
@@ -100,9 +101,47 @@ test('the man shown beside the form is dressed as the match dresses him', () => 
     const player=experimentalSourcePlayer(id),slot=player.pos==='GK'?'GK':'ST',club=teamId==='user'?managedClubName():userOpponent()[0];
     const shown=describeCareerActor({id,teamId,number,slot},M,careerSceneClubs(M)),place=club;
     const {key,face,name,kit,keeper,stature}=lookInMatch({...player,id,number,place});
-    return [{key,face,name,kit,keeper,stature},{key:shown.key.replace(/^opponent:.*/,'opponent:'+id),face:shown.faceIndex,name:shown.name,kit:shown.kit,keeper:shown.keeper,stature:shown.stature}];}))`);
+    return [{key,face,name,kit,keeper,stature},{key:shown.key.replace(/^opponent:.*/,'opponent:'+id),face:shown.wornFace,name:shown.name,kit:shown.kit,keeper:shown.keeper,stature:shown.stature}];}))`);
   assert.equal(inMatch.length, 22);
   for (const [editor, match] of inMatch) assert.deepEqual(editor, match);
+});
+
+const offered = g => [...g.html().matchAll(/data-field="face" data-value="([^"]+)"/g)].map(([, face]) => face);
+const pressed = (g, field) => new RegExp(`aria-pressed=true data-action="setPlayerField" data-field="${field}" data-value="([^"]+)"`).exec(g.html())?.[1];
+
+test('faces are offered that suit his name, his own first, and others when none of them is right', () => {
+  const g = harness();
+  open(g, 7);
+  g.click('editorTab', { tab: 'face' });
+  const faces = offered(g), own = g.run('S.players[7].face');
+  assert.equal(faces.length, 8);
+  assert.equal(new Set(faces).size, 8);
+  assert.equal(faces[0], own);
+  assert.equal(pressed(g, 'face'), own);
+  assert.ok(faces.every(face => g.api.lookOf(face).african < .35));
+  choose(g, 'face', faces[3]);
+  assert.deepEqual(offered(g), faces, 'choosing one leaves the others where they are');
+  assert.equal(pressed(g, 'face'), faces[3]);
+  g.click('otherFaces');
+  const others = offered(g);
+  assert.equal(others[0], faces[3], 'the chosen one stays in sight');
+  assert.ok(others.slice(1).every(face => !faces.includes(face)));
+  g.click('saveEditedPlayer');
+  assert.equal(g.run('S.players[7].face'), faces[3]);
+});
+
+test('every part of a face can be set by itself, and only that changes', () => {
+  const g = harness(), before = g.json('readRecipe(S.players[2].face)');
+  open(g, 2);
+  const wanted = { hair: 'sweptBack', hairColor: 'red', beard: 'full', browShape: 'thick', eyes: 'blue' };
+  fill(g, { face: wanted });
+  for (const [field, value] of Object.entries(wanted)) assert.equal(pressed(g, field), value);
+  fill(g, { face: { noseWidth: 80, tone: 10 } });
+  g.click('saveEditedPlayer');
+  const now = g.json('readRecipe(S.players[2].face)');
+  assert.deepEqual({ ...now, noseWidth: 0, tone: 0 }, { ...before, ...wanted, noseWidth: 0, tone: 0 });
+  assert.ok(now.noseWidth > .6 && now.tone < .12);
+  assert.ok(g.html().includes(`face="${now && g.run('S.players[2].face')}@25"`), 'his portrait in the list has it already');
 });
 
 test('leaving without saving changes nothing', () => {
@@ -147,10 +186,10 @@ test('a wonderkid for sale is changed at his club and on the list at once', () =
   g.run('ensureSeasonWonder();revealWonderkid({seed:77,ours:false})');
   const kid = g.json('S.v795.wonderkids[0]');
   open(g, kid.squadId);
-  fill(g, { who: { name: 'Altın Çocuk', pos: 'CM' }, looks: { face: 20 } });
+  fill(g, { who: { name: 'Altın Çocuk', pos: 'CM' }, face: { hair: 'mohawk' } });
   g.click('saveEditedPlayer');
   const offer = g.json(`S.v6.transferPool.find(x=>x.id===${JSON.stringify(kid.poolId)})`);
-  assert.deepEqual([offer.name, offer.pos, offer.face], ['Altın Çocuk', 'CM', 20]);
+  assert.deepEqual([offer.name, offer.pos, g.api.lookOf(offer.face).hair], ['Altın Çocuk', 'CM', 'mohawk']);
   g.run('showAcademy()');
   assert.match(g.html(), /Altın Çocuk/);
   g.run('S.budget=9e8');
@@ -175,7 +214,7 @@ test('someone on the transfer list costs what he is now worth', () => {
 test('a prospect joins the squad as he was set, and no new report replaces him', () => {
   const g = harness(), { id } = g.json('S.v6.academy[2]');
   open(g, id);
-  fill(g, { who: { name: 'Efe Doğan', pos: 'CAM' }, looks: { height: 171 }, skills: { overall: 66, dribbling: 88 } });
+  fill(g, { who: { name: 'Efe Doğan', pos: 'CAM' }, body: { height: 171 }, skills: { overall: 66, dribbling: 88 } });
   g.click('saveEditedPlayer');
   const watched = g.json(`academyRecord(S.v6.academy.find(a=>a.id===${JSON.stringify(id)}))`);
   assert.equal(watched.dribbling, 88);
@@ -190,15 +229,15 @@ test('a new player for our club: he has all a team-mate has and can start the ne
   g.run('showSettings()');
   g.click('newPlayer');
   assert.match(g.html(), /YENİ OYUNCU/);
-  fill(g, { who: { name: 'Rasim Usta', pos: 'ST', number: 99 }, looks: { face: 9 }, skills: { overall: 92 } });
+  fill(g, { who: { name: 'Rasim Usta', pos: 'ST', number: 99 }, face: { hair: 'afro' }, skills: { overall: 92 } });
   g.click('saveEditedPlayer');
   assert.match(g.html(), /Rasim Usta artık Anadolu Hisarı kadrosunda/);
   const p = g.json('S.players.at(-1)');
-  assert.deepEqual([p.id, p.name, p.pos, p.number, p.face, p.overall, p.handmade], [16, 'Rasim Usta', 'ST', 99, 9, 92, 'created']);
+  assert.deepEqual([p.id, p.name, p.pos, p.number, g.api.lookOf(p.face).hair, p.overall, p.handmade], [16, 'Rasim Usta', 'ST', 99, 'afro', 92, 'created']);
   assert.equal(p.wage, g.run('baseWage(92)'));
   g.run('S.xi[S.xi.indexOf(12)]=16;S.positions[16]=[50,13];delete S.positions[12];save();startMatch()');
   assert.equal(g.run('M.simulationNames[16]'), 'Rasim Usta');
-  assert.equal(g.run('matchFace(M,{id:16,teamId:"user"})'), 9);
+  assert.equal(g.run('matchFace(M,{id:16,teamId:"user"})'), g.run('faceOf(playerById(16))'));
 });
 
 test('a new player for a league club plays against us, and stays when the career is opened again', () => {
@@ -297,7 +336,7 @@ test('numbers out of reach are brought back, an emptied box changes nothing', ()
   assert.match(g.html(), / 40 yaş/);
   fill(g, { who: { age: '' } });
   assert.match(g.html(), / 40 yaş/);
-  fill(g, { looks: { height: 300 } });
+  fill(g, { body: { height: 300 } });
   assert.match(g.html(), /2,06 m/);
   fill(g, { skills: { overall: 95, potential: 10 } });
   assert.match(g.html(), /OVR<\/dt><dd>95[^]*POT<\/dt><dd>95/);

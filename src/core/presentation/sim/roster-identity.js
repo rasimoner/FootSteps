@@ -3,6 +3,6 @@
 import { bodyOf } from '../../players/player-body.js';
 import { faceOf } from '../../players/player-faces.js';
 
-export const rosterFaceIndex = ({ faceIndex, id, name }) => faceIndex ?? faceOf({ id, name });
+export const rosterFace = ({ wornFace, id, name }) => wornFace ?? faceOf({ id, name });
 
-export const rosterLooks = actor => ({ face: rosterFaceIndex(actor), stature: actor.stature ?? bodyOf({ id: actor.id, name: actor.name, pos: actor.role }) });
+export const rosterLooks = actor => ({ face: rosterFace(actor), stature: actor.stature ?? bodyOf({ id: actor.id, name: actor.name, pos: actor.role }) });

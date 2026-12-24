@@ -105,7 +105,7 @@ export function stageShow(stage, { assets, player, move, club, hooks }) {
     say: quiet, banner: quiet, flash: quiet, offsideLine: quiet, score: quiet, minute: quiet, whistle: quiet, finished: quiet, star: quiet, ...hooks,
   }, { startIndex: 0 });
   const star = rt.players.find(p => p.side === 'user' && p.id === player.id);
-  Object.assign(star, { faceIndex: player.face, stature: player.stature });
+  Object.assign(star, { wornFace: player.face, stature: player.stature });
   for (const actor of rt.players) dressFootballer(actor, assets.model, rosterLooks(actor));
   stage.runtime = rt;
   return { rt, director, star };
