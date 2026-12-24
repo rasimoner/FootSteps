@@ -5,16 +5,18 @@ import { createTerraces } from '../../crowd/supporters.js';
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../../data/match-sim-view.json';
 
-export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
+export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI', surroundings = 0 }) {
   // ---------- lighting ----------
-  scene.add(new THREE.HemisphereLight(paintColors.paletteSky_95_2, paintColors.paletteLime_26, 1.25));
+  const skylight = new THREE.HemisphereLight(paintColors.paletteSky_95_2, paintColors.paletteLime_26, 1.25);
   const sun = new THREE.DirectionalLight(paintColors.paletteCoral_94_2, 2.2);
   sun.position.set(-30, 60, 40);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 160 });
   sun.shadow.bias = -0.0006;
-  scene.add(sun, sun.target);
+  skylight.layers.enable(surroundings);
+  sun.layers.enable(surroundings);
+  scene.add(skylight, sun, sun.target);
 
   const toonRamp = (() => {
     const t = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1);
@@ -51,16 +53,17 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
   }
   function addPlayingSurface() {
-    if (grass) layBroadcastGrass(scene, grass);
+    const turf = grass ? layBroadcastGrass(scene, grass) : null;
     const material = grass ? new THREE.ShadowMaterial({ opacity: .36 })
       : new THREE.MeshToonMaterial({ map: pitchTexture(), gradientMap: toonRamp });
     const pitch = new THREE.Mesh(new THREE.PlaneGeometry(120, 84), noOutline(material));
     if (grass) pitch.position.y = .002;
     pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
+    return { turf, shade: material };
   }
-  addPlayingSurface();
+  const playingSurface = addPlayingSurface();
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteGreen_29 })));
-  apron.rotation.x = -Math.PI / 2; apron.position.y = -0.02; scene.add(apron);
+  apron.rotation.x = -Math.PI / 2; apron.position.y = -0.02; apron.layers.set(surroundings); scene.add(apron);
 
   // corner flags
   for (const xs of [-1, 1]) for (const zs of [-1, 1]) {
@@ -109,13 +112,13 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     const tex = new THREE.CanvasTexture(boardCanvas); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping;
     tex.repeat.set(len / 40, 1); boardClones.push(tex);
     const b = new THREE.Mesh(new THREE.PlaneGeometry(len, advertising.height), noOutline(new THREE.MeshBasicMaterial({ map: tex })));
-    b.position.set(x, advertising.height / 2, z); b.rotation.y = rotY; scene.add(b);
+    b.position.set(x, advertising.height / 2, z); b.rotation.y = rotY; b.layers.set(surroundings); scene.add(b);
   }
   board(advertising.touchlineLength, 0, advertising.farTouchline, 0);
   board(advertising.goalLineLength, advertising.goalLine, 0, -Math.PI / 2);
   board(advertising.goalLineLength, -advertising.goalLine, 0, Math.PI / 2);
 
-  const { crowdMat, flagMat, buildCrowd } = createTerraces(scene,'stadium');
+  const { crowdMat, flagMat, buildCrowd } = createTerraces(scene,'stadium',surroundings);
 
   // the net gives where the ball hit it and ripples out for a second (hit = runtime S.netHit)
   function updateNets(hit, t) {
@@ -135,5 +138,5 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
       a.needsUpdate = true; net.userData.moved = true;
     }
   }
-  return { sun, toonRamp, noOutline, crowdMat, flagMat, buildCrowd, updateNets };
+  return { sun, ...playingSurface, toonRamp, noOutline, crowdMat, flagMat, buildCrowd, updateNets };
 }

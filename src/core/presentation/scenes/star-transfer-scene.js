@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { V } from '../match3d/newview/runtime.js';
 import { createBroadcastCamera } from '../match3d/newview/camera.js';
 import { presentation } from '../registry.js';
+import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { aimSun, drawBall, fitCanvas, loadFootballers, openShowStage, releaseShowStage, renderStage, setCrowdExcite, stageShow } from './show-stage.js';
 
 // timings (seconds): the whole scene stays short on a phone
@@ -126,12 +127,14 @@ function buildTunnel(scene, stadium, club) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.2), wallMat); b.position.set(x, y, TUNNEL_Z + 0.6); b.receiveShadow = true; g.add(b);
   }
   const clubMat = new THREE.MeshToonMaterial({ color: club.primaryColor, gradientMap: stadium.toonRamp });
-  for (const x of [-2.35, 2.35]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.1, 0.4), clubMat); p.position.set(x, 1.55, TUNNEL_Z - 0.05); p.castShadow = true; p.layers.enable(1); g.add(p); }
+  for (const x of [-2.35, 2.35]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.1, 0.4), clubMat); p.position.set(x, 1.55, TUNNEL_Z - 0.05); p.castShadow = true; g.add(p); }
   const signTex = tunnelTexture(512, 96, (x2) => {
     x2.fillStyle = club.primaryColor; x2.fillRect(0, 0, 512, 96); x2.fillStyle = club.secondaryColor; x2.fillRect(0, 84, 512, 12);
     x2.font = '900 52px "Arial Narrow", "Helvetica Neue", Arial, sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(String(club.name || '').toLocaleUpperCase('tr'), 256, 44, 490);
   });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.95), basic({ map: signTex })); sign.rotation.y = Math.PI; sign.position.set(0, 3.55, TUNNEL_Z - 0.03); g.add(sign);
+  // the tunnel belongs to the stand: once he is out on the grass both go soft behind him
+  g.traverse(part => part.layers.set(SIM_VIEW_DATA.backdrop.layer));
   scene.add(g);
   return g;
 }

@@ -24,7 +24,8 @@ try {
   await page.waitForFunction(()=>document.querySelector('[data-scene-loading]')?.hidden);
   const root=page.locator('[data-sim-scene]');
   assert.equal(Number(await root.getAttribute('data-sim-players')),22);
-  assert.ok(server.requests.some(url=>url.includes('fictional-roster-bank')));
+  for(const model of ['footballer-body','footballer-heads','face-0']) assert.ok(server.requests.some(url=>url.includes(model)),model);
+  assert.ok(!server.requests.some(url=>url.includes('fictional-roster-bank')),'the previous faces are not shipped');
   await page.locator('[data-scene-full]').click();
   const peek=page.locator('[data-pause-look]');
   if(await peek.isVisible()) await peek.click();
@@ -35,5 +36,5 @@ try {
   assert.equal(Number(await root.getAttribute('data-sim-players')),22);
   await page.screenshot({path:directory+'/production-maç.png',timeout:120000});
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({players:22,bankLoaded:true,playerAndManager:true,errors}));
+  console.log(JSON.stringify({players:22,modelsLoaded:true,playerAndManager:true,errors}));
 }finally{await browser?.close();await server.close();}

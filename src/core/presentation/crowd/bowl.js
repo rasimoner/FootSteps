@@ -68,7 +68,7 @@ function tiers(stand) {
   return new T.Mesh(geometry,surface(null));
 }
 
-export function buildBowl(scene, name) {
+export function buildBowl(scene, name, layer) {
   const concrete = surface(paintColors.paletteSky_17_4);
   return stands(name).map(stand => {
     const group = new T.Group();
@@ -76,6 +76,7 @@ export function buildBowl(scene, name) {
     group.translateZ(-stand.offset);
     backing(group,stand,concrete);
     group.add(tiers(stand));
+    for (const part of group.children) part.layers.set(layer);
     scene.add(group);
     const inward = new T.Vector3(Math.sin(stand.yaw),0,Math.cos(stand.yaw));
     return position => {

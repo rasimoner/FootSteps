@@ -15,9 +15,10 @@ export function layBroadcastGrass(scene, image, full = true) {
   scene.add(grass);
   grass.rotation.x = -Math.PI / 2;
   grass.position.x = full ? 30.5 : 21;
-  if (!full) return;
+  if (!full) return [grass];
   const opposite = grass.clone();
   opposite.position.x *= -1;
   opposite.scale.x = -1;
   scene.add(opposite);
+  return [grass, opposite];
 }

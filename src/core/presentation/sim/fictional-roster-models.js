@@ -4,8 +4,10 @@ import { forwardSkullAlignment, installArticulatedNeck } from './articulated-nec
 import { addSantraPilotFabric } from './fictional-kit-pilot.js';
 import { loadFictionalHead } from './fictional-head-pilot.js';
 import { dressFictionalKeeper } from './fictional-keeper-model.js';
+import { rosterFaceIndex } from './roster-identity.js';
 
-const variantCount = 23;
+export { rosterFaceIndex };
+
 const approvedProfile = neckProfiles['neck-shoulder-volume'];
 export const approvedPortraitFit = {
   neckProfile: approvedProfile, anatomy: true, articulated: true, forward: forwardSkullAlignment,
@@ -30,15 +32,6 @@ export function rosterFaceFit(asset, reference) {
   const width = skullHalfWidth(asset);
   if (width <= limit) return approvedPortraitFit;
   return { ...approvedPortraitFit, proportions: { ...approvedPortraitFit.proportions, skullWidthFactor: limit / width } };
-}
-
-export function rosterFaceIndex(player) {
-  if (player.id === 6 && player.side === 'user' && /^Burak\b/i.test(player.name)) return 0;
-  // Opponent slot IDs can change after a substitution. Their club/name remains stable in live and archived matches.
-  let hash = 2166136261;
-  const identity = player.appearanceClub ? player.appearanceClub + ':' + player.name : String(player.name) + ':' + player.id;
-  for (const letter of identity) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
-  return 1 + (hash >>> 0) % variantCount;
 }
 
 function unpack(value, Type, scale = 1) {

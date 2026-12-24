@@ -56,15 +56,17 @@ export function applyKeeperRigPose(actor, pose, lift = 0) {
   actor.model.updateMatrixWorld(true);
 }
 
+function verticesOfSoleParts({ attributes: { position, part } }) {
+  const indices = [];
+  for (let index = 0; index < position.count; index++) {
+    if (KEEPER_ANIMATION_DATA.meshClearanceParts.includes(part.getX(index))) indices.push(index);
+  }
+  return indices;
+}
+
 function keeperBootClearance(actor) {
   const geometry = actor.body.geometry;
-  if (!soleVertices.has(geometry)) {
-    const indices = [];
-    for (let index = 0; index < geometry.attributes.position.count; index++) {
-      if (KEEPER_ANIMATION_DATA.meshClearanceParts.includes(geometry.attributes.part.getX(index))) indices.push(index);
-    }
-    soleVertices.set(geometry, indices);
-  }
+  if (!soleVertices.has(geometry)) soleVertices.set(geometry, geometry.userData.soleVertices ?? verticesOfSoleParts(geometry));
   let lowest = Infinity;
   for (const index of soleVertices.get(geometry)) {
     worldPoint.fromBufferAttribute(geometry.attributes.position, index);

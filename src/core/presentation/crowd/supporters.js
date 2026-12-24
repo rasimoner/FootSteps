@@ -91,19 +91,20 @@ function section(block, shapes, materials) {
   return { far, near, flags, bounds, side:block.side };
 }
 
+// The blurred picture behind close shots (a render target) needs no modelled supporters.
 function visibility(scene, sections, sides) {
   const frustum = new T.Frustum(), matrix = new T.Matrix4();
   const before = scene.onBeforeRender;
   const facing = [];
   scene.onBeforeRender = function(...args) {
     before.apply(this,args);
-    const camera = args[2];
+    const camera = args[2], detailReach = args[3] ? 0 : SIM_VIEW_DATA.crowd.nearDistance;
     for (const [index,side] of sides.entries()) facing[index] = side(camera.position);
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for (const { bounds,near,far,flags,side } of sections) {
       const visible = facing[side] && frustum.intersectsBox(bounds);
       if (flags) flags.visible = visible;
-      if (near) near.visible = visible && bounds.distanceToPoint(camera.position) < SIM_VIEW_DATA.crowd.nearDistance;
+      if (near) near.visible = visible && bounds.distanceToPoint(camera.position) < detailReach;
       far.visible = visible && !near?.visible;
     }
   };
@@ -118,8 +119,9 @@ function configure(uniforms, teams) {
   uniforms.patterns.value.fromArray(teams.map(team => pattern[team.pattern] ?? 0));
 }
 
-export function createTerraces(scene, name) {
-  const sides = buildBowl(scene,name);
+// layer: where a camera finds the stands and their crowd, for views that draw them on their own.
+export function createTerraces(scene, name, layer = 0) {
+  const sides = buildBowl(scene,name,layer);
   const materials = choreography(articulated), sections = [], meshes = [];
   visibility(scene,sections,sides);
   const far = new T.PlaneGeometry(1.28,2.56).translate(0,1.22,0);
@@ -139,6 +141,7 @@ export function createTerraces(scene, name) {
       sections.push(group);
       meshes.push(...[group.far,group.near,group.flags].filter(Boolean));
     }
+    for (const mesh of meshes) mesh.layers.set(layer);
     scene.add(...meshes);
     return meshes.slice();
   }

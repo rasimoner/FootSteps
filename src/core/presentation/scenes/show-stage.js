@@ -11,32 +11,31 @@ import { createDirector } from '../match3d/newview/director.js';
 import { stageRoster } from '../match3d/newview/stage-roster.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
 import { showcaseStandPose, writeStandPose } from '../crowd/stand-pose.js';
+import { dressFootballer, loadFootballerModel } from '../footballer/footballer-model.js';
+import { createMatchBallMaterial, matchBallGeometry } from '../footballer/match-ball.js';
+import { rosterFaceIndex } from '../sim/roster-identity.js';
+import { drawScenePicture, equipPicture } from '../sim/scene-picture.js';
+import { loadTurfPicture, turfPicture } from '../santra/turf-picture.js';
+import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 const SKY = paintColors.paletteSky_72;
 // the visitors on a show stage: plain colours, nobody's club
 export const SHOW_VISITORS = { name: 'Rakip', primaryColor: paintColors.paletteSky_38, secondaryColor: paintColors.paletteNeutral_86, shortName: 'RK' };
 
 let footballers = null;
-// the rigged footballer and his walking, running and sprinting gaits (loaded once)
+// the rigged footballer, his walking, running and sprinting gaits and the turf he plays on (loaded once)
 export function loadFootballers() {
-  footballers ??= fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('rig ' + r.status); return r.json(); }).then(data => {
+  const rigData = () => fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('rig ' + r.status); return r.json(); });
+  footballers ??= Promise.all([rigData(), loadFootballerModel(), loadTurfPicture()]).then(([data, model]) => {
     const rig = loadRig(data), gait = {};
     for (const k of ['walk', 'run', 'sprint']) gait[k] = analyseGait(rig.newInstance().group, rig.clips[k]);
-    return { rig, gait };
+    return { rig, gait, model };
   });
   return footballers;
 }
 
-function ballTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = paintColors.paletteNeutral_98_3; g.fillRect(0, 0, 256, 128); g.fillStyle = paintColors.paletteNeutral_10;
-  for (const [x, y] of [[32, 30], [96, 30], [160, 30], [224, 30], [0, 76], [64, 76], [128, 76], [192, 76], [256, 76], [32, 118], [160, 118]]) { g.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; g.lineTo(x + Math.cos(a) * 13, y + Math.sin(a) * 11); } g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 export function makeBall(scene, stadium) {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), new THREE.MeshToonMaterial({ map: ballTexture(), gradientMap: stadium.toonRamp }));
+  const mesh = new THREE.Mesh(matchBallGeometry(BALL_R), createMatchBallMaterial());
   mesh.castShadow = true; mesh.layers.enable(1); scene.add(mesh);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), stadium.noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteGreen_7, transparent: true, opacity: .45, depthWrite: false })));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
@@ -76,8 +75,9 @@ export function openShowStage(canvas, club) {
   const outline = new OutlineEffect(renderer, { defaultThickness: 0.0042, defaultColor: [0.05, 0.06, 0.08] });
   const scene = new THREE.Scene(); scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 90, 220);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400); camera.layers.enable(1);
-  const stage = { renderer, outline, scene, camera };
-  try { stage.stadium = buildStadium({ scene, renderer, boardName: String(club.name || '').toLocaleUpperCase('tr') }); } catch { releaseShowStage(stage); return null; }
+  const stage = { renderer, outline, scene, camera, look: new THREE.Vector3() }, { layer: surroundings } = SIM_VIEW_DATA.backdrop;
+  try { stage.stadium = buildStadium({ scene, renderer, grass: turfPicture(), boardName: String(club.name || '').toLocaleUpperCase('tr'), surroundings }); } catch { releaseShowStage(stage); return null; }
+  equipPicture(stage);
   stage.crowd = fillTheStands(stage.stadium, club);
   stage.ball = makeBall(scene, stage.stadium);
   return stage;
@@ -106,6 +106,8 @@ export function stageShow(stage, { assets, player, move, club, hooks }) {
   const director = createDirector(rt, { events: [], snaps, meta: { user, opp, teams: { home: club, away: SHOW_VISITORS }, userHome: true } }, {
     say: quiet, banner: quiet, flash: quiet, offsideLine: quiet, score: quiet, minute: quiet, whistle: quiet, finished: quiet, star: quiet, ...hooks,
   }, { startIndex: 0 });
+  for (const actor of rt.players) dressFootballer(actor, assets.model, rosterFaceIndex(actor));
+  stage.runtime = rt;
   return { rt, director, star: rt.players.find(p => p.side === 'user' && p.id === player.id) };
 }
 
@@ -134,15 +136,13 @@ export function fitCanvas(stage) {
   return w / Math.max(1, h);
 }
 
-// the sun follows what the camera looks at (its shadows stay sharp where the eye is)
-export function aimSun(stage, look) { stage.stadium.sun.target.position.copy(look); stage.stadium.sun.position.copy(look).add(new THREE.Vector3(-30, 60, 40)); }
+// the sun, the close grass and the sharpness follow what the camera looks at
+export function aimSun(stage, look) { stage.look.copy(look); }
 
-// one picture: the crowd and the nets move, the players' outlines keep their width, then the outline pass
+// one picture: the crowd and the nets move, then the scene is drawn as in a match
 export function renderStage(stage, { rt, now }) {
-  const { stadium, renderer, scene, camera, outline } = stage, canvas = renderer.domElement;
-  const t3 = now / 1000; stadium.crowdMat.uniforms.uTime.value = t3; stadium.flagMat.uniforms.uTime.value = t3;
+  const { stadium } = stage;
+  stadium.crowdMat.uniforms.uTime.value = stadium.flagMat.uniforms.uTime.value = now / 1000;
   stadium.updateNets(rt.S.netHit, rt.S.t);
-  rt.scaleOutlines(camera, canvas.width, canvas.height);
-  renderer.render(scene, camera);
-  camera.layers.set(1); outline.renderOutline(scene, camera); camera.layers.enable(0);
+  drawScenePicture(stage, stage.look);
 }

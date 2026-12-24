@@ -321,11 +321,18 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 - `reaction.js` tehlikeyi ve golü okur. `sim/scene-atmosphere.js` ile Santra ve deneysel kariyer aynı kareyi yorumlar. Eski 3D sunum kendi gol bildirimini ve top konumunu kullanır.
 - `tests/match-sim-crowd.test.cjs` yerleşimi, taraf eşlemesini, geri sarmayı, takım değişimini ve görüş alanına göre ayrıntı seçimini denetler.
 
+## Maçtaki futbolcu ve yakın çekim
+
+- `src/core/presentation/footballer/` gövdeyi, 24 kafayı, formayı, yazıları, teni, saçı, ortak ışığı ve topu kurar. `footballer-model.js` bunları maçtaki oyuncuya giydirir. Kariyer maçı, yıldız transferi ve "İzle" aynı modeli kullanır.
+- `sim/scene-picture.js` canlı maç, tekrar, arşiv ve transfer sahnesi için bir kareyi aynı şekilde hazırlar. `scene-close-ground.js` yakın çimi, `scene-backdrop.js` bulanık tribünü, `roster-model-detail.js` ayrıntı seviyesini yönetir. `santra/turf-picture.js` çim resmini bir kez yükler.
+- `crowd/supporters.js` ve `match3d/newview/stadium.js` tribünü ve panoları kendi çizim katmanına koyar; arka plan resmi yalnız bu katmanı çizer.
+- `tests/footballer-model.test.cjs` iskelet uyumunu, seviyeleri, yüz resimlerini, yazı renklerini, çözünürlük korumasını ve arka plan bulanıklığını denetler. Ayrıntılar: [footballer-model.md](footballer-model.md).
+
 ## Kariyer maçında oyuncu kontrolü
 
 - `core/match/team-control.js` aynı simülasyondaki seçim, komut, pas devri ve duran top bekleyişini, `pass-aim.js` yön ve hedef hesabını yönetir.
 - `core/presentation/sim/career-pad.js` ve ilgili CSS, 3D maçın kendi alanında çalışır. `santra/derby-input.js`, `controls.js`, `action-labels.js`, `tv-camera.js` ve `grass.js` iki sahada ortaktır. Kariyerin sağdaki yönlü hareket düğmeleri, ilk seçilen hareketi bırakana kadar görsel olarak gösterir; yalnız görsel geri bildirimdir, komut eşlemesi değişmez.
-- `sim/career-footballer.js` saha oyuncularını kariyer kadrosundan giydirir. `santra/footballer-body.js` ve `santra/footballer-pose.js` derbiyle ortak gövdeyi ve iskelet uyarlamasını sağlar. Canlı görüntü ve tekrar aynı pozu kullanır. Kaleciler mevcut modeli korur.
+- Maçtaki oyuncuları `footballer/footballer-model.js` giydirir. `sim/career-footballer.js` önceki gövdeyi yalnız geliştirme karşılaştırması için (`?stadium-model=original`) kurar. `santra/footballer-body.js` ve `santra/footballer-pose.js` derbiyle ortak gövdeyi ve iskelet uyarlamasını sağlar. Canlı görüntü ve tekrar aynı pozu kullanır. Kaleciler mevcut modeli korur.
 - `data/santra.json` ortak oynanış ve görüntü ayarlarını tutar. `data/santra-demo.json` yalnız bağımsız örneklerin kadro ve senaryosudur.
 - `tests/career-control.test.cjs` kayıtlı deplasman maçı, kontrol devri ve sonuç işlemesini denetler. Derlemeden sonra `npm run smoke:career-control` yatay dokunmatik Chromium ile normal maç günü girişini sınar.
 - `santra/match-keyboard.js` derbi ve kariyer tuşlarını ortak kumandaya iletir. `derby-input.js` basışları, güç ölçerini ve kaydırma yönünü işler. `core/sim/cross-delivery.js` orta hedefini, `dribbling.js` ileri dokunuşu hesaplar.
