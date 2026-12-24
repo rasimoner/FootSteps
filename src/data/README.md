@@ -98,7 +98,7 @@ Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/des
 ## match-sim-view.json
 Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı, kıyafet paleti ve ayrıntı eşikleri `crowd` alanında tutulur.
 
-`footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini; `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `backdrop` yakın çekimin bulanık tribününü; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
+`footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini; `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
 
 Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez.
 

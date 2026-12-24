@@ -24,21 +24,8 @@
   },
   "advertisingBoards": { "farTouchline": -36.2, "touchlineLength": 112, "goalLine": 56.5, "goalLineLength": 74, "height": 0.9 },
   "ballExit": { "seconds": 0.48, "fadeOutStart": 0.33, "fadeInSeconds": 0.12, "maximumSpeed": 22, "unboardedRunout": 4.5, "reboundSpeedFactor": 0.25 },
-  "backdrop": {
-    "layer": 2,
-    "scale": 0.42,
-    "nearTouchline": 37.3,
-    "aperture": 0.13,
-    "enterAbove": 0.7,
-    "leaveBelow": 0.5,
-    "maximumBlur": 14,
-    "taps": 20,
-    "dimmedAt": 6,
-    "dim": [0.9, 0.9, 0.95]
-  },
   "closeGround": {
     "seed": 71,
-    "turf": { "halfLength": 61, "width": 80 },
     "closeDistance": 7,
     "wideDistance": 26,
     "tone": [0.5, 0.46, 0.27],
@@ -98,7 +85,7 @@
   },
   "renderer": {
     "maximumPixelRatio": 2,
-    "minimumPixelRatio": 1.25,
+    "minimumPixelRatio": 1.5,
     "pixelRatioStep": 0.25,
     "slowFrameMs": 27,
     "judgedFrames": 45,

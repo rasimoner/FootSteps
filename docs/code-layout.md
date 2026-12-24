@@ -324,9 +324,9 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 ## Maçtaki futbolcu ve yakın çekim
 
 - `src/core/presentation/footballer/` gövdeyi, 24 kafayı, formayı, yazıları, teni, saçı, ortak ışığı ve topu kurar. `footballer-model.js` bunları maçtaki oyuncuya giydirir. Kariyer maçı, yıldız transferi ve "İzle" aynı modeli kullanır.
-- `sim/scene-picture.js` canlı maç, tekrar, arşiv ve transfer sahnesi için bir kareyi aynı şekilde hazırlar. `scene-close-ground.js` yakın çimi, `scene-backdrop.js` bulanık tribünü, `roster-model-detail.js` ayrıntı seviyesini yönetir. `santra/turf-picture.js` çim resmini bir kez yükler.
+- `sim/scene-picture.js` canlı maç, tekrar, arşiv ve transfer sahnesi için bir kareyi aynı şekilde hazırlar. `scene-close-ground.js` yakın çimi, `roster-model-detail.js` ayrıntı seviyesini yönetir. `santra/turf-picture.js` çim resmini bir kez yükler.
 - `crowd/supporters.js` ve `match3d/newview/stadium.js` tribünü ve panoları kendi çizim katmanına koyar; arka plan resmi yalnız bu katmanı çizer.
-- `tests/footballer-model.test.cjs` iskelet uyumunu, seviyeleri, yüz resimlerini, yazı renklerini, çözünürlük korumasını ve arka plan bulanıklığını denetler. Ayrıntılar: [footballer-model.md](footballer-model.md).
+- `tests/footballer-model.test.cjs` iskelet uyumunu, seviyeleri, yüz resimlerini, yazı renklerini, çözünürlük korumasını ve tokalaşmayı denetler. Ayrıntılar: [footballer-model.md](footballer-model.md).
 
 ## Kariyer maçında oyuncu kontrolü
 

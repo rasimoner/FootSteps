@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { R } from '../../random.js';
 
-const { closeGround: settings, backdrop, advertisingBoards: boards } = SIM_VIEW_DATA;
-const { turf, tile, blades, bootShadow } = settings;
+const { closeGround: settings, advertisingBoards: boards } = SIM_VIEW_DATA;
+const { tile, blades, bootShadow } = settings;
 const decimal = value => value.toFixed(4);
 const vector = values => `vec3(${values.map(decimal).join(', ')})`;
 
@@ -46,20 +46,14 @@ function bladeTile() {
   return texture;
 }
 
-// The turf reaches under the stands; behind a blurred backdrop it has to end at the boards. In metres on a half's plane.
-const wholeTurf = [-1e3, -1e3, 1e3, 1e3];
-const turfInsideBoards = [-turf.halfLength / 2, -backdrop.nearTouchline, boards.goalLine - turf.halfLength / 2, -boards.farTouchline];
-
 // Far away the pattern filters to its mean, so the wide camera keeps the turf exactly as painted. Under standing
 // blades it is their shaded floor.
 function detailTurf(material, view) {
-  const pattern = { value: bladeTile() }, kept = { value: new THREE.Vector4(...wholeTurf) };
+  const pattern = { value: bladeTile() };
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, view, { bladePattern: pattern, kept });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 kept; varying vec2 vGround;')
-      .replace('#include <begin_vertex>', `vec3 transformed = vec3(clamp(position.xy, kept.xy, kept.zw), 0.);
-        vMapUv += (mapTransform * vec3((transformed.xy - position.xy) / vec2(${decimal(turf.halfLength)}, ${decimal(turf.width)}), 0.)).xy;
-        vGround = (modelMatrix * vec4(transformed, 1.)).xz;`);
+    Object.assign(shader.uniforms, view, { bladePattern: pattern });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.)).xz;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D bladePattern; varying vec2 vGround;${closeGrass}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
@@ -71,7 +65,6 @@ function detailTurf(material, view) {
         }`);
   };
   material.needsUpdate = true;
-  return { endAtBoards: end => kept.value.set(...(end ? turfInsideBoards : wholeTurf)) };
 }
 
 // Every blade keeps its place on the pitch: a seat repeats over square cells and the copy nearest the focus stands.
@@ -166,10 +159,10 @@ function placeBootShadows(mesh, players) {
 
 export function createCloseGround(scene, { turf: [{ material }], shade }) {
   const view = { closeness: { value: 0 }, standing: { value: 0 }, focus: { value: new THREE.Vector2() } };
-  const { endAtBoards } = detailTurf(material, view), grass = standingBlades(material.map, view), shadows = bootShadows(4 * 26);
+  const grass = standingBlades(material.map, view), shadows = bootShadows(4 * 26);
+  detailTurf(material, view);
   scene.add(grass, shadows);
   return {
-    endAtBoards,
     update({ camera, runtime }, focus) {
       const distance = camera.position.distanceTo(focus), { smoothstep, lerp } = THREE.MathUtils;
       view.standing.value = 1 - smoothstep(distance, blades.cameraDistance * .75, blades.cameraDistance);

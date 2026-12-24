@@ -12,7 +12,7 @@ const footballer = '../src/core/presentation/footballer/';
 const rig = readModel('footballer-rig.json');
 const roster = 24;
 const readData = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data', name), 'utf8'));
-const { renderer: { minimumPixelRatio }, footballer: { detailHeights }, backdrop, matchIntro } = readData('match-sim-view.json');
+const { renderer: { minimumPixelRatio }, footballer: { detailHeights }, matchIntro } = readData('match-sim-view.json');
 const { clubs } = readData('clubs.json');
 
 async function readBody() {
@@ -142,6 +142,7 @@ test('a phone that cannot keep up gives up sharpness until it can, and no furthe
   const weak = await guardedPhone(ratio => 20 + ratio * 12);
   weak.play(2000);
   assert.equal(weak.ratio, minimumPixelRatio);
+  assert.ok(minimumPixelRatio >= 1.5, 'the match stays at least as sharp as release 0.36.0 drew it');
 });
 
 test('a fluent picture, a pause and a phone held at 30 frames a second keep their sharpness', async () => {
@@ -167,16 +168,6 @@ test('light and close grass follow the point of the pitch the camera looks at', 
   camera.lookAt(4, 40, 0);
   camera.updateMatrixWorld();
   assert.ok(Number.isFinite(pictureFocus(camera).length()), 'a camera that looks at the sky still has a focus');
-});
-
-test('the stands go soft behind a close player, but not in the TV picture or when they are the subject', async () => {
-  const { backdropBlur } = await loadScene(), { Vector3 } = await import('three');
-  const blur = (eye, look) => backdropBlur({ position: new Vector3(...eye) }, new Vector3(...look), 195);
-  assert.ok(blur([0, 17, 34], [0, 0, 0]) < backdrop.leaveBelow, 'the broadcast camera keeps sharp stands');
-  assert.ok(blur([4, 1.8, 5], [0, 1, 0]) > backdrop.enterAbove);
-  assert.ok(blur([2, 1.8, 2.5], [0, 1, 0]) > blur([4, 1.8, 5], [0, 1, 0]), 'closer is softer');
-  assert.ok(blur([0, 2, -29], [0, 1, -35.5]) < blur([0, 2, 6.5], [0, 1, 0]) / 3, 'boards right behind the player stay readable');
-  assert.equal(blur([0, 3, -30], [0, 4, -42]), 0, 'a goal cutaway to the crowd is sharp');
 });
 
 test('the captains reach each other: their palms meet between them at handshake height', async () => {

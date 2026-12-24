@@ -3,10 +3,9 @@
 import { Vector3 } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { updateRosterDetail } from './roster-model-detail.js';
-import { createBackdrop } from './scene-backdrop.js';
 import { createCloseGround } from './scene-close-ground.js';
 
-const { renderer: resolution, closeGround: { sun: light }, backdrop: { layer: surroundings } } = SIM_VIEW_DATA;
+const { renderer: resolution, closeGround: { sun: light } } = SIM_VIEW_DATA;
 const forward = new Vector3(), focus = new Vector3();
 const farthestFocus = 60;
 const outlined = 1; // the layer of everything drawn a second time for its outline
@@ -69,16 +68,13 @@ export function createResolutionGuard(renderer) {
   };
 }
 
-// What a stage needs for its pictures: sharp shadows and, on the broadcast turf, close grass and the blurred backdrop.
+// What a stage needs for its pictures: sharp shadows and, on the broadcast turf, close grass.
 export function equipPicture(stage) {
-  const { scene, camera, renderer, stadium: { sun, turf } } = stage;
-  camera.layers.enable(surroundings);
+  const { scene, renderer, stadium: { sun, turf } } = stage;
   sun.shadow.mapSize.setScalar(light.mapSize);
   sun.shadow.normalBias = light.normalBias;
   stage.guardResolution = createResolutionGuard(renderer);
-  if (!turf) return stage;
-  stage.closeGround = createCloseGround(scene, stage.stadium);
-  stage.backdrop = createBackdrop(stage, stage.closeGround);
+  if (turf) stage.closeGround = createCloseGround(scene, stage.stadium);
   return stage;
 }
 
@@ -87,7 +83,6 @@ function prepareScenePicture(stage, look) {
   aimLight(stage, look);
   updateRosterDetail(stage);
   stage.closeGround?.update(stage, look);
-  stage.backdrop?.update(stage.camera, look);
 }
 
 // The first close shot would stand still while its shaders are built, so one is drawn under the loading screen.

@@ -14,12 +14,11 @@ Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen 
 | `footballer/surface-lighting.js`, `stadium-light.js` | Ortak ışık: güneş, tribün ışıkları, yansıma, film tonu |
 | `footballer/match-ball.js` | Yakın çekimde de net kalan top |
 | `footballer/footballer-model.js` | Hepsini maçtaki oyuncuya giydirir |
-| `sim/scene-picture.js` | Bir kareyi hazırlar: ışık, gölge, ayrıntı seviyesi, zemin, arka plan |
+| `sim/scene-picture.js` | Bir kareyi hazırlar: ışık, gölge, ayrıntı seviyesi, zemin |
 | `sim/scene-close-ground.js` | Yakın çekim çimi, ayak altı gölgeleri |
-| `sim/scene-backdrop.js` | Yakın çekimde oyuncunun arkasındaki bulanık tribün ve panolar |
 | `sim/roster-identity.js` | Oyuncuya kalıcı yüzünü seçer; Burak kendi yüzünü korur |
 
-Ayarlar `src/data/match-sim-view.json` içindedir: `footballer`, `footballerLight`, `closeGround`, `backdrop`, `renderer`.
+Ayarlar `src/data/match-sim-view.json` içindedir: `footballer`, `footballerLight`, `closeGround`, `renderer`.
 
 ## Ayrıntı seviyeleri
 
@@ -39,24 +38,24 @@ Düz formada isim, numara ve göğüs yazısı kulübün ikinci rengiyle basıl�
 
 ## Yakın çekim
 
-- **Arka plan:** tribün, panolar ve gökyüzü küçük bir resme çizilir, uzaklığına göre bulanıklaştırılıp oyuncuların arkasına konur. Bulanıklık, oyuncu ile panolar arasındaki farktan hesaplanır; geniş TV kamerasında kapalıdır. Kamera tribünü gösterirken de kapalıdır.
+- **Tribün:** her kamerada nettir. Arka plan bulanıklığı denendi ve kaldırıldı; tribünün ayrıntısını sildiği için oyun daha düşük kaliteli görünüyordu.
 - **Çim:** kamera yaklaştıkça çim koyulaşır, yaprak dokusu belirir; 10 metreden yakında ayakta yapraklar çizilir. Geniş kamerada çim resmi olduğu gibi kalır.
 - **İlk çekim:** yükleme ekranı açıkken bir yakın plan denenir (`rehearseCloseShot`), böylece maçtaki ilk yakın plan gölgelendirici derlemeyi beklemez.
 - **Tokalaşma:** kaptanlar arasındaki mesafe ve bilek hedefi (`matchIntro.lineup`) bu gövdenin kol boyuna göredir; avuçlar ortada buluşur.
 
 ## Telefon yavaş kalırsa
 
-Çözünürlük 45 karelik pencerelerde ölçülür. Kareler yavaşsa çizim 2'den en az 1,25'e adım adım iner. En küçük boy da hızlandırmıyorsa sorun çözünürlük değildir (pil tasarrufu 30 karede tutuyor olabilir) ve tam boy geri gelir.
+Çözünürlük 45 karelik pencerelerde ölçülür. Kareler yavaşsa çizim 2'den en az 1,5'e adım adım iner; 1,5 maçın 0.36.0'daki netliğidir, altına inilmez. En küçük boy da hızlandırmıyorsa sorun çözünürlük değildir (pil tasarrufu 30 karede tutuyor olabilir) ve tam boy geri gelir.
 
 Aynı kayıtlarda, 844×390 ekranda bir karenin yükü. Süreler ekran kartı olmayan bir makinede, yazılımsal WebGL ile ölçüldü; telefon için yalnız iki sürümün oranı anlamlıdır.
 
 | Kamera | 0.36.0 çizim / üçgen | Bu model çizim / üçgen | 0.36.0 süre | Bu model süre |
 |---|---|---|---|---|
-| TV | 187 / 342.844 | 129 / 155.683 | 141 ms | 135 ms |
-| Yakın | 230 / 350.942 | 125 / 192.078 | 140 ms | 148 ms |
-| Gol sevinci | 215 / 1.073.703 | 137 / 323.017 | ölçülmedi | ölçülmedi |
-| Portre | 277 / 1.086.625 | 165 / 301.295 | 153 ms | 201 ms |
-| Tünel | ölçülmedi | ölçülmedi | 243 ms | 327 ms |
+| TV | 187 / 342.844 | 127 / 142.671 | 142 ms | 132 ms |
+| Yakın | 230 / 350.942 | 118 / 159.545 | 137 ms | 138 ms |
+| Gol sevinci | 215 / 980.535 | 125 / 510.560 | ölçülmedi | ölçülmedi |
+| Portre | 277 / 1.086.625 | 156 / 516.730 | 154 ms | 203 ms |
+| Tünel | ölçülmedi | ölçülmedi | 244 ms | 320 ms |
 
 Oyuncular ekranı doldurduğunda piksel başına hesap ağır basar; portre ve tünel bu yüzden daha uzun sürer. **Gerçek telefonda kare hızı henüz ölçülmedi.**
 

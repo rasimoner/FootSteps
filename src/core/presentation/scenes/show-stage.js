@@ -16,7 +16,6 @@ import { createMatchBallMaterial, matchBallGeometry } from '../footballer/match-
 import { rosterFaceIndex } from '../sim/roster-identity.js';
 import { drawScenePicture, equipPicture } from '../sim/scene-picture.js';
 import { loadTurfPicture, turfPicture } from '../santra/turf-picture.js';
-import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 const SKY = paintColors.paletteSky_72;
 // the visitors on a show stage: plain colours, nobody's club
@@ -75,8 +74,8 @@ export function openShowStage(canvas, club) {
   const outline = new OutlineEffect(renderer, { defaultThickness: 0.0042, defaultColor: [0.05, 0.06, 0.08] });
   const scene = new THREE.Scene(); scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 90, 220);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400); camera.layers.enable(1);
-  const stage = { renderer, outline, scene, camera, look: new THREE.Vector3() }, { layer: surroundings } = SIM_VIEW_DATA.backdrop;
-  try { stage.stadium = buildStadium({ scene, renderer, grass: turfPicture(), boardName: String(club.name || '').toLocaleUpperCase('tr'), surroundings }); } catch { releaseShowStage(stage); return null; }
+  const stage = { renderer, outline, scene, camera, look: new THREE.Vector3() };
+  try { stage.stadium = buildStadium({ scene, renderer, grass: turfPicture(), boardName: String(club.name || '').toLocaleUpperCase('tr') }); } catch { releaseShowStage(stage); return null; }
   equipPicture(stage);
   stage.crowd = fillTheStands(stage.stadium, club);
   stage.ball = makeBall(scene, stage.stadium);
