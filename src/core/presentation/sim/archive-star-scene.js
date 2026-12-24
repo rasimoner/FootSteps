@@ -1,4 +1,5 @@
-import { updateRosterDetail, releaseRosterGeometry } from './roster-model-detail.js';
+import { releaseRosterGeometry } from './roster-model-detail.js';
+import { drawScenePicture } from './scene-picture.js';
 import { loadCareerRosterModels, stadiumActorPresentation } from './stadium-pilot-adapter.js';
 import { loadSimulationSceneAssets, createSimulationStage } from './scene-stage.js';
 import { createSimulationActors } from './scene-actors.js';
@@ -7,7 +8,7 @@ import { careerSceneClubs, describeCareerActor, buildCareerSceneCrowd } from './
 import { dressCareerPlayer } from './career-footballer.js';
 import { createArchivedStarPlayback } from './archive-star-playback.js';
 import { archivedNearbyOpponent, fitArchivedPortraitDuel } from './archive-star-camera.js';
-import { aimSun, fitCanvas, releaseShowStage } from '../scenes/show-stage.js';
+import { fitCanvas, releaseShowStage } from '../scenes/show-stage.js';
 import { readStarSceneFrames } from '../../match/star-scene-format.js';
 
 export async function openRecordedStarScene(canvas, recording, signal) {
@@ -48,19 +49,15 @@ function drawArchive(stage, replay, { fraction, mode, opponentId }) {
   const star = stage.runtime.players.find(actor => actor.key === replay.metadata.key)?.model.position;
   const opponent = stage.runtime.players.find(actor => actor.id === opponentId)?.model.position;
   if (mode === 'broadcast') fitArchivedPortraitDuel(stage.camera, { star, opponent, ball: stage.ball.position, aspect });
-  paintArchiveLook(stage, { star, time: replay.metadata.time });
+  animateArchiveCrowd(stage, replay.metadata.time);
   stage.shadow.position.x = stage.ball.position.x;
   stage.shadow.position.z = stage.ball.position.z;
-  updateRosterDetail(stage);
-  stage.outline.render(stage.scene, stage.camera);
+  drawScenePicture(stage, star ? star.clone().lerp(stage.ball.position, .35) : stage.ball.position);
 }
 
-function paintArchiveLook(stage, { star, time }) {
-  const look = star ? star.clone().lerp(stage.ball.position, .35) : stage.ball.position;
-  aimSun(stage, look);
-  stage.stadium.crowdMat.uniforms.uTime.value = time;
-  stage.stadium.flagMat.uniforms.uTime.value = time;
-  stage.runtime.scaleOutlines(stage.camera, stage.renderer.domElement.width, stage.renderer.domElement.height);
+function animateArchiveCrowd({ stadium: { crowdMat, flagMat } }, time) {
+  crowdMat.uniforms.uTime.value = time;
+  flagMat.uniforms.uTime.value = time;
 }
 
 function releaseArchiveStage(stage) {

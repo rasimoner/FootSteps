@@ -1,4 +1,4 @@
-import { introActors, introCamera, introRosters, matchIntroBeat, matchIntroKind } from './match-intro-direction.js';
+import { introActors, introCamera, introClock, introRosters, matchIntroBeat, matchIntroKind } from './match-intro-direction.js';
 import { createMatchIntroOverlay } from './match-intro-overlay.js';
 import { createMatchIntroSet } from './match-intro-set.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -24,13 +24,13 @@ class MatchIntroPlayer {
     this.overlay.open({ kind: this.kind, clubs, teams: this.teams, names: match.simulationNames });
     this.active = true; this.lastShot = null;
     this.surface.dataset.simIntro = 'true';
-    this.started = performance.now();
-    this.draw(this.started);
+    this.clock = introClock();
+    this.draw(performance.now());
   }
 
   draw(now) {
     if (!this.active) return;
-    const elapsed = (now - this.started) / 1000;
+    const elapsed = this.clock(now);
     const beat = matchIntroBeat(elapsed, this.kind);
     if (!beat || !this.surface.isConnected) { this.stop(); return; }
     if (beat.name !== this.lastShot) this.callbacks.cut();

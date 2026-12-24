@@ -24,8 +24,73 @@
   },
   "advertisingBoards": { "farTouchline": -36.2, "touchlineLength": 112, "goalLine": 56.5, "goalLineLength": 74, "height": 0.9 },
   "ballExit": { "seconds": 0.48, "fadeOutStart": 0.33, "fadeInSeconds": 0.12, "maximumSpeed": 22, "unboardedRunout": 4.5, "reboundSpeedFactor": 0.25 },
+  "closeGround": {
+    "seed": 71,
+    "closeDistance": 7,
+    "wideDistance": 26,
+    "tone": [0.5, 0.46, 0.27],
+    "shade": { "wide": 0.36, "close": 0.58 },
+    "tile": { "size": 512, "strokes": 9000, "perMetre": 0.72, "mean": 0.46 },
+    "blades": { "count": 56000, "radius": 5.2, "denseRadius": 2.7, "fullDistance": 2.6, "height": 0.042, "width": 0.0082, "cameraDistance": 10.5, "nearEnd": 34.7, "root": 0.36, "tip": 2.35, "floor": 0.76 },
+    "bootShadow": { "size": 0.42, "opacity": 0.5, "clearHeight": 0.28 },
+    "sun": { "mapSize": 2048, "normalBias": 0.02, "closeHalfWidth": 9, "wideHalfWidth": 22, "closeDistance": 16 }
+  },
+  "footballer": {
+    "detailHeights": [{ "enter": 130, "leave": 105 }, { "enter": 330, "leave": 285 }],
+    "lettering": {
+      "side": 384,
+      "decimetres": 2.65,
+      "bottom": -5.0,
+      "sponsor": {"text": "FOOTSTEPS", "size": 0.56, "width": 2.36, "baseline": -3.82},
+      "chestNumber": {"size": 0.84, "width": 1.2, "baseline": -4.78},
+      "name": {"size": 0.4, "width": 2.3, "baseline": -2.78},
+      "backNumber": {"size": 1.77, "width": 2.13, "baseline": -4.72},
+      "shortsNumber": {"size": 0.8, "baseline": 0.21, "width": 0.28, "height": 0.33, "across": 1.0, "up": -9.55},
+      "crest": {"x": 0.82, "y": -3.0, "size": 0.21},
+      "outline": 0.15,
+      "weight": 0.05,
+      "readable": 2.6
+    },
+    "hair": {"seed": 19, "children": 3, "spread": 0.009, "tangle": 0.008, "width": 0.0036},
+    "lining": 0.16,
+    "boots": ["#ff5a1f", "#e9ff2e", "#f4f4f2", "#16181d", "#19c3d6", "#e6256b"],
+    "ball": {"white": "#f2f3f4", "print": "#14357c", "accent": "#f26a1b"}
+  },
+  "footballerLight": {
+    "panorama": {
+      "sky": [0.62, 0.74, 0.95],
+      "horizon": [0.78, 0.8, 0.82],
+      "stands": [0.2, 0.19, 0.18],
+      "pitch": [0.12, 0.17, 0.08],
+      "lamps": [
+        {"towards": [-0.384, 0.768, 0.512], "size": 0.42, "power": 6.0, "color": [1.0, 0.95, 0.86]},
+        {"towards": [0.78, 0.42, -0.464], "size": 0.3, "power": 10.9, "color": [0.8, 0.89, 1.0]},
+        {"towards": [-0.72, 0.4, -0.567], "size": 0.28, "power": 8.7, "color": [1.0, 0.94, 0.86]},
+        {"towards": [0.7, 0.35, 0.622], "size": 0.3, "power": 2.0, "color": [0.9, 0.94, 1.0]}
+      ]
+    },
+    "standLights": [
+      {"towards": [0.78, 0.42, -0.464], "color": [0.62, 0.7, 0.8]},
+      {"towards": [-0.72, 0.4, -0.567], "color": [0.55, 0.51, 0.46]}
+    ],
+    "reflection": 0.42,
+    "hairSun": 0.45,
+    "hairSky": 0.4,
+    "exposure": 0.9,
+    "sunShare": 0.95,
+    "skyShare": 0.6,
+    "skinWarmth": [1.2, 0.98, 0.86],
+    "keepHue": 0.55,
+    "folds": 2
+  },
   "renderer": {
-    "maximumPixelRatio": 1.5,
+    "maximumPixelRatio": 2,
+    "minimumPixelRatio": 1.5,
+    "pixelRatioStep": 0.25,
+    "slowFrameMs": 27,
+    "judgedFrames": 45,
+    "pauseMs": 200,
+    "worthwhileGain": 0.9,
     "outlineThickness": 0.002,
     "background": "#9fb8cf",
     "fogNear": 90,
@@ -126,11 +191,12 @@
   },
   "matchIntro": {
     "assetWaitMs": 2200,
+    "longestStepMs": 500,
     "seconds": { "exterior": 1.35, "tunnel": 2.3, "handshake": 0.95, "lineup": 2.15, "kickoff": 1.7 },
     "derbyClubs": ["Anadolu Hisarı", "Boğaz Yıldızı", "Kadıköy Rüzgârı", "Üsküdar Martıları", "Hisar Gençlik", "Beykoz Kalesi"],
     "entrance": { "width": 5.2, "height": 3.9, "front": 34.8, "back": 46, "queueSide": 0.85, "queueGap": 1.35, "start": 37.6, "walkDistance": 8.3, "lightRibs": 4 },
-    "lineup": { "gap": 1.4, "innerGap": 1.7, "standingZ": 0, "handshakeGap": 0.55,
-      "handshakePalm": { "spacing": 0.105, "height": 1.13, "cameraSide": 0.075, "reachEnd": 0.39, "releaseStart": 0.63 }, "handshakeZ": 3.4 },
+    "lineup": { "gap": 1.4, "innerGap": 1.7, "standingZ": 0, "handshakeGap": 0.42,
+      "handshakePalm": { "spacing": 0.17, "height": 1.13, "cameraSide": 0.02, "ownSide": 0.05, "reachEnd": 0.39, "releaseStart": 0.63 }, "handshakeZ": 3.4 },
     "camera": {
       "tunnel": {"behind": 2.25, "lead": 1.8, "side": -0.21, "height": 1.89, "rise": 0.23, "focusHeight": 1.47, "fov": 53},
       "lineup": {"x": 7.2, "sweep": 9.8, "y": 5.6, "z": 20.5, "fov": 48, "portraitFov": 63},

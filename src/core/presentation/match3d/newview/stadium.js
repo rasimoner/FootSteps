@@ -51,14 +51,15 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
   }
   function addPlayingSurface() {
-    if (grass) layBroadcastGrass(scene, grass);
+    const turf = grass ? layBroadcastGrass(scene, grass) : null;
     const material = grass ? new THREE.ShadowMaterial({ opacity: .36 })
       : new THREE.MeshToonMaterial({ map: pitchTexture(), gradientMap: toonRamp });
     const pitch = new THREE.Mesh(new THREE.PlaneGeometry(120, 84), noOutline(material));
     if (grass) pitch.position.y = .002;
     pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
+    return { turf, shade: material };
   }
-  addPlayingSurface();
+  const playingSurface = addPlayingSurface();
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), noOutline(new THREE.MeshBasicMaterial({ color: paintColors.paletteGreen_29 })));
   apron.rotation.x = -Math.PI / 2; apron.position.y = -0.02; scene.add(apron);
 
@@ -135,5 +136,5 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
       a.needsUpdate = true; net.userData.moved = true;
     }
   }
-  return { sun, toonRamp, noOutline, crowdMat, flagMat, buildCrowd, updateNets };
+  return { sun, ...playingSurface, toonRamp, noOutline, crowdMat, flagMat, buildCrowd, updateNets };
 }

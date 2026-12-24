@@ -18,6 +18,15 @@ function beats(sample, kind) {
   return [...new Set(Array.from({ length: 85 }, (_, index) => sample(index / 10, kind)?.name).filter(Boolean))];
 }
 
+test('a stalled frame pauses the opening instead of swallowing a beat; a fluent one keeps real time', async () => {
+  const { introClock, matchIntroBeat } = await loadScene(), stalled = introClock(), shown = new Set();
+  for (let now = 0, beat; (beat = matchIntroBeat(stalled(now), 'derby')); now += 1800) shown.add(beat.name);
+  assert.deepEqual([...shown], ['exterior', 'tunnel', 'handshake', 'lineup', 'kickoff']);
+  const fluent = introClock();
+  for (let frame = 0; frame < 60; frame++) fluent(1000 + frame * 50);
+  assert.ok(Math.abs(fluent(4000) - 3) < 1e-9);
+});
+
 test('an intro holds the live simulation and skips back without accumulating elapsed time', () => {
   const game = loadGame({ quiet: true });
   game.ctx.requestAnimationFrame = () => 1;

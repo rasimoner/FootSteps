@@ -15,7 +15,7 @@ import { M, S } from '../../state.js';
 import { presentation } from '../registry.js';
 import { changed } from '../../hooks.js';
 import { pauseLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
-import { loadSimulationSceneAssets, createSimulationStage, renderSimulationStage } from './scene-stage.js';
+import { loadSimulationSceneAssets, createSimulationStage, drawScenePicture } from './scene-stage.js';
 import { createSimulationBallView } from './scene-ball.js';
 import { createSimulationActors, paintSimulationBicycleStatus } from './scene-actors.js';
 import { createSimulationCamera } from './scene-camera.js';
@@ -115,6 +115,7 @@ function loadCareerStage() {
   openingLoadTime ??= performance.now();
   loading ??= Promise.all([loadSimulationSceneAssets(), loadLocalStadiumPilot()]).then(([loaded, pilot]) => {
     stadiumPilot = pilot;
+    pilot?.whenPicturesArrive?.(() => { if (M?.pause && !opening?.active) paintCurrentFrame(); });
     stage = createSimulationStage(canvas, loaded);
     offsideLine = createSimulationOffsideLine(stage.scene);
     opening = createMatchIntroPlayer(stage, surface, { cut: resetOpeningPose, draw: drawOpening, finish: finishOpening });
@@ -241,7 +242,7 @@ function drawOpeningInterior(frame, beat, look) {
   stage.ball.visible = stage.shadow.visible = beat.name === 'kickoff';
   if (stage.ball.visible) ballView.apply(frame);
   animateCareerCrowd(stage.stadium, frame, { userHome: M.userHome, score: [0, 0], showClock: frame.physicsTime });
-  renderSimulationStage(stage, look);
+  drawScenePicture(stage, look);
 }
 
 function paintSceneActors(frame) {
@@ -319,7 +320,7 @@ function paintSceneGeometry(frame, show) {
   surface.dataset.simCrowdTime = String(stage.stadium.flagMat.uniforms.uTime.value);
   surface.dataset.simCameraFov = stage.camera.fov.toFixed(3);
   surface.dataset.simBallRotation = stage.ball.quaternion.toArray().map(value => value.toFixed(5)).join(',');
-  renderSimulationStage(stage, look);
+  drawScenePicture(stage, look);
   surface.querySelector('[data-scene-loading]').hidden = true;
 }
 

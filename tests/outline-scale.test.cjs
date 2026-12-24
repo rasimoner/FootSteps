@@ -26,10 +26,8 @@ test('player outlines: thin and light far away, full close up, never wider than 
   assert.ok(nearPx > 2.5 && nearPx <= 3.21, `close up: a full outline (${nearPx.toFixed(2)} px)`);
   assert.ok(farPx < 1.2, `far away: a thin one (${farPx.toFixed(2)} px; the fixed outline was ${(0.0042 * W / 2).toFixed(1)} px)`);
   assert.ok(far.body.material.userData.outlineParameters.alpha < near.body.material.userData.outlineParameters.alpha, 'and lighter');
-  // the match view and the show stage (the star transfer scene and İzle draw with it) both scale before the outline pass
-  for (const f of ['scene-stage.js', 'show-stage.js']) {
-    const src = require('./support/game.cjs').readSource(f, srcDir);
-    const scale = src.indexOf('scaleOutlines('), outline = Math.max(src.indexOf('renderOutline('),src.indexOf('outline.render('));
-    assert.ok(scale >= 0 && outline > scale, f);
-  }
+  // the match view and the show stage (the star transfer scene and İzle) draw with the same function: it scales before the outline pass
+  const { readSource } = require('./support/game.cjs'), src = readSource('scene-picture.js', srcDir);
+  assert.ok(src.indexOf('scaleOutlines(') >= 0 && src.indexOf('renderOutline(') > src.indexOf('scaleOutlines('));
+  assert.ok(readSource('show-stage.js', srcDir).includes('drawScenePicture('));
 });

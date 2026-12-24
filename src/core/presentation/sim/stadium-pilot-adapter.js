@@ -1,5 +1,5 @@
-import rig from '../santra/rig.json';
 import { goalPlayerCamera } from './goal-celebration-shot.js';
+import { rosterFaceIndex } from './roster-identity.js';
 
 export function stadiumPilotView() {
   return import.meta.env?.DEV ? new URLSearchParams(location.search).get('stadium-angle') : null;
@@ -9,6 +9,7 @@ export function loadLocalStadiumPilot() {
   const model = import.meta.env?.DEV ? new URLSearchParams(location.search).get('stadium-model') : null;
   if (model === 'original') return null;
   if (!model || model === 'roster') return loadCareerRosterModels();
+  if (model === 'roster-before') return loadPreviousRosterModels();
   if (!['candidate', 'before', 'volume', 'proportion', 'anatomy', 'neck-a', 'neck-b', 'neck-c', 'neck-d', 'neck-rig', 'neck-aligned', 'neck-soft', 'neck-nape', 'neck-axis-b', 'neck-face-light', 'neck-shoulder-shell', 'neck-shoulder-ratio', 'neck-shoulder-volume', 'neck-volume-eight', 'neck-volume-twelve', 'neck-volume-three'].includes(model)) return null;
   return import('./stadium-player-pilot.js').then(module => module.loadStadiumPlayerPilot(model));
 }
@@ -25,7 +26,14 @@ export function stadiumPortraitShot(show, aspect) {
   return { ...shot, position, look };
 }
 
-export async function loadCareerRosterModels() {
-  const { loadFictionalRoster, fictionalRosterPresentation } = await import('./fictional-roster-models.js');
+// The faces and bodies up to 0.36.0, to compare with on the development server.
+async function loadPreviousRosterModels() {
+  const { loadFictionalRoster, fictionalRosterPresentation } = await import('./fictional-roster-models.js'), { default: rig } = await import('../santra/rig.json');
   return fictionalRosterPresentation(await loadFictionalRoster(), rig);
+}
+
+export async function loadCareerRosterModels() {
+  const { loadFootballerModel, dressFootballer, onHeadPictures } = await import('../footballer/footballer-model.js');
+  const model = await loadFootballerModel();
+  return { describe: player => player, dress: actor => dressFootballer(actor, model, rosterFaceIndex(actor)), whenPicturesArrive: onHeadPictures };
 }
