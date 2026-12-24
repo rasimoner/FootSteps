@@ -48,3 +48,5 @@ Yenilemeler:
 - Oyuncu düzenleyici: yalnız `screens/settings.html` yenilendi; Maç ve Kariyer kartlarının arasına Oyuncular kartı ("Oyuncu düzenle", "Yeni oyuncu") eklendi. Sezon, kariyer ve diğer ekran kayıtları değişmedi.
 
 - Herkesin kendi yüzü (kayıt formatı 18): `seasons.json`'da rakip kadro, pazar ve kariyer hash'leri (3'er `rivals`, `market`, `careerHash`, `afterSummerHash`) ile yedi ekran (`squad`, `academy`, `transfer`, `formation`, `profile-squad`, `profile-market`, `profile-academy`) yenilendi. Değişen yalnız `face` alanının içeriği ve portrenin `<img>` yerine `<face-picture>` öğesi olmasıdır: `face`, `simulationFaces` ve `schemaVersion` çıkarılınca bir sezon ve yaz sonrasındaki kariyer eskisiyle birebir aynıdır, ekranlarda da portre dışında tek harf değişmez. Puan durumları ve maçlar değişmedi.
+
+- Saha & Diziliş ekranı: yalnız `screens/formation.html` yenilendi. Ekran maçtaki oyuncu değişikliği ekranı gibi çizilir: aynı 11 oyuncu aynı yerlerinde ve aynı yedekler; oyuncular düğme oldu (`pickStarter`, `pickReserve`), kime uyduklarını `data-suits` söyler, yedeklerde kondisyon da yazar. Sezon, kariyer ve diğer ekran kayıtları değişmedi.
