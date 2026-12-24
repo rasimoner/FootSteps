@@ -19,7 +19,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **18** (`SAVE_SCHEMA`).
+Şu anki biçim: **19** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -293,6 +293,15 @@ Aktif maç ve yıldız anı kaydı, yüzlerin yanında isteğe bağlı `simulati
 `face` artık 48 hazır yüzden birinin numarası değil, yüzün metin olarak tarifidir (`core/players/player-faces.js` `partSharedFaces`). Kendi kadromuzdaki herkesin yüzü aynı kalır: numara, o yüzün tarifine çevrilir; bugünkü yaşında bugünkü gibi görünür, bundan sonra oyuncuyla yaşlanır. Rakip kulüplerde, akademide ve transfer listesinde bir yüzü ilk taşıyan oyuncu onu korur; aynı yüzü taşıyan diğerleri isminden, yaşından ve bedeninden üretilen kendi yüzünü alır. Sonuç yalnız kayda bağlıdır: aynı kayıt her açılışta aynı yüzleri verir. Satışa çıkmış harika çocuk, kulübündeki kaydıyla aynı yüzü taşır. Kayıt yaklaşık 26 KB büyür.
 
 `simulationFaces` artık oyuncu kimliği → `tarif@yaş` eşlemesidir; tekrar, oyuncuyu o günkü haliyle gösterir. Eski maç ve kayıtlardaki numaralar olduğu gibi okunur.
+
+### Şema 18 → 19: vuruş hazırlığı
+
+V2 aktif maçının motor kontrol noktası, yalnızca bir vuruş hazırlanırken isteğe bağlı iki alan taşır:
+
+- `ball.strike`: vuran oyuncu (`playerId`), eylem (`action`: `pass`/`shot`), hazırlığın başladığı an (`beganAt`), temas anı (`contactAt`; tuş hâlâ basılıysa `null`), ayak tekniği ve ayak (`technique`, `foot`), Oyuncu modunda istek (`request`, `receiverId`, `crossTarget`), santrada seçilen pas (`pass`).
+- `ball.keeperThrow`: elle atan kaleci (`keeperId`), seçilen alıcı (`outlet`), topun elden çıkacağı adım (`releaseTick`).
+
+Alanın olmaması hazırlık yok demektir; eski açık maçlar skor, fizik saati ve top konumu değişmeden devam eder. Vuran oyuncu topu kaybederse `strike` silinir, kayıtta asılı vuruş kalmaz.
 
 ### Oyuncu düzenleyicinin yazdıkları (biçim değişmez)
 

@@ -29,7 +29,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 18;
+export const SAVE_SCHEMA = 19;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -199,6 +199,7 @@ export const SAVE_MIGRATIONS = [
     about: 'nobody shares a face any more: it is written out as text and ages with its player; our own players keep theirs',
     run(state) { partSharedFaces(peopleOf(state)); },
   },
+  { from: 18, to: 19, about: 'optional strike and keeper throw in progress; earlier matches have none', run() {} },
 ];
 
 const peopleOf = state => ({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy });
