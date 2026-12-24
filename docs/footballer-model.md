@@ -74,7 +74,7 @@ Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki y
 
 - Gövde, kafa ve kemik ağırlıkları MakeHuman'ın CC0 1.0 temel ağından türetildi. Forma, saç, yüz resimleri ve desenler bu proje için üretildi.
 - Ağlar ve resimler bir kez hazırlanıp `src/assets/models/footballer-*` ve `faces/` altına yazıldı. Hazırlama betikleri depoda değildir; modeli yeniden üretmek için ayrıca eklenmeleri gerekir.
-- Bütün oyuncular aynı boydadır; boy ve kilo farkı yoktur.
+- Bütün oyuncular sahada aynı boydadır. Boy, kilo ve yapı oyuncunun kaydındadır (`player.body`) ve profilinde yazar; model henüz okumaz.
 
 ## Oyuncu portreleri
 

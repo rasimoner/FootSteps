@@ -5,7 +5,7 @@
 import { R } from '../random.js';
 import { M, S } from '../state.js';
 import { assignPlayerProfile, refreshPlayerProfile } from '../players/player-profiles.js';
-import { giveFaces } from '../players/player-faces.js';
+import { giveIdentities } from '../players/player-identity.js';
 import { seasonSeedOffset } from '../season/season.js';
 import { opponentsEvolved } from '../hooks.js';
 import { LEAGUE_LIFT, OPP, OPPONENT_FIRST, OPPONENT_LAST, OPPONENT_ROLES } from './rivals.js';
@@ -27,7 +27,7 @@ export function makeOpponentSquads(){
    assignPlayerProfile(p,{seed:731000+teamIndex*1301+index*17});
    return p;
   });
-  giveFaces(squads[team[0]]);
+  giveIdentities(squads[team[0]]);
  });
  return squads;
 }

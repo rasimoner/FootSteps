@@ -21,6 +21,7 @@ import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';
 import { numberSquadKeepingShown } from './players/shirt-numbers.js';
 import { giveCareerFaces } from './players/player-faces.js';
+import { giveCareerBodies } from './players/player-body.js';
 import { snapshotSimulation } from './sim/simulation-checkpoint.js';
 import { packExperimentalMatch, prepareExperimentalMatchArchive, completeExperimentalMatchArchive, unpackMatchSnapshot } from './match/match-storage.js';
 import { packSimulationHistory, restoreSimulationHistory } from './match/history-storage.js';
@@ -28,7 +29,7 @@ import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = "msv4";
-export const SAVE_SCHEMA = 16;
+export const SAVE_SCHEMA = 17;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -186,11 +187,16 @@ export const SAVE_MIGRATIONS = [
   {
     from: 15, to: 16,
     about: 'every player has a face of his own; the starting squad gets its own ones back',
-    run(state) {
-      giveCareerFaces({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy }, STARTING_SQUAD.players);
-    },
+    run(state) { giveCareerFaces(peopleOf(state), STARTING_SQUAD.players); },
+  },
+  {
+    from: 16, to: 17,
+    about: 'every player has a body: his height, his weight and how he is built',
+    run(state) { giveCareerBodies(peopleOf(state), STARTING_SQUAD.players); },
   },
 ];
+
+const peopleOf = state => ({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy });
 
 function restoreCareerMatchProfiles(checkpoint) {
   if (!checkpoint?.teams?.some(team => team.id === 'user')) return false;

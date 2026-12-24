@@ -3,6 +3,7 @@
    face suits: where his name comes from and his age. Pure: the players are passed in. */
 import PLAYER_FACES from '../../data/player-faces.json';
 import { R } from '../random.js';
+import { clubManBehind, starterBehind } from './career-records.js';
 import { hashProfileSeed } from './player-profiles.js';
 import { wearsShirt } from './shirt-numbers.js';
 
@@ -55,7 +56,7 @@ export function giveFaces(players, alongside = []) {
 
 function giveStartersTheirs(players, starters) {
   for (const player of players) {
-    const starter = starters.find(({ id, name }) => id === player.id && name === player.name);
+    const starter = starterBehind(player, starters);
     if (starter && !hasFace(player)) player.face = starter.face;
   }
 }
@@ -63,7 +64,7 @@ function giveStartersTheirs(players, starters) {
 // a wonderkid is on the transfer list and at his club at the same time: one man, one face
 function matchWonderkids(market, rivals) {
   for (const offer of market) {
-    const himself = offer.squadRef && rivals.find(({ id }) => id === offer.squadRef);
+    const himself = clubManBehind(offer, rivals);
     if (himself && !hasFace(offer)) offer.face = himself.face;
   }
 }

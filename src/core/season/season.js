@@ -18,7 +18,8 @@ import { allTeams, ensureLeague, makeLeagueSchedule } from '../league/league.js'
 import { managedClubName } from '../clubs/clubs.js';
 import { save } from '../save.js';
 import { movesNow } from '../players/moves.js';
-import { giveFaces } from '../players/player-faces.js';
+import { growBody } from '../players/player-body.js';
+import { giveIdentities } from '../players/player-identity.js';
 import { pushInbox } from '../inbox.js';
 import { changed, movesLearned, opponentsEvolved, seasonStarted } from '../hooks.js';
 import { LEAGUE_LIFT, OPP, OPPONENT_FIRST, OPPONENT_LAST } from '../league/rivals.js';
@@ -150,6 +151,7 @@ export function retireChance(age, overall, gk) {
 export function isGK(pos) { return String(pos || '').split('/')[0] === 'GK'; }
 export function seasonDevelop(p, pos, rnd, minOverall = 40) {
   p.age++;
+  growBody(p);
   const gk = isGK(pos), before = p.overall;
   p.overall = seasonClamp(p.overall + offseasonChange(p.age, p.overall, p.potential, gk, rnd), minOverall, 99);
   p.potential = agedPotential(p.age, p.overall, p.potential, gk);
@@ -383,7 +385,7 @@ export function seasonRefreshRivals() {
         squad[s.i] = seasonMakeRival(ti, s.i, s.p.position, target - 4 + rnd() * 2, 19 + Math.floor(rnd() * 5), rnd, target + 3); stats.sales++;
       } else break;
     }
-    giveFaces(squad);
+    giveIdentities(squad);
     stats.clubs[team[0]] = +seasonStarterAvg(squad).toFixed(1);
   });
   opponentsEvolved();

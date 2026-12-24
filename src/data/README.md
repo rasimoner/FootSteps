@@ -36,13 +36,17 @@ Names for generated players: market and academy players (market), league clubs' 
 
 The fictional faces a player can wear (`player.face` is an index into `faces`; the heads are in `src/assets/models/footballer-heads.json`, the portraits in `public/assets/portraits`). origins: which names a face suits; ages: from which age to which it is given to someone new (he keeps it as he grows older). A face without an origin belongs to one man of the starting squad (`squad.json`). names: the parts of a name that point to an origin; any other name is of the usualOrigin. usualAge: the age of someone whose age is not known. squadWeight: how many wearers one of our own players counts for when the transfer list and the academy get their faces, so that a newcomer rarely looks like a team-mate.
 
+## player-bodies.json (`PLAYER_BODIES`)
+
+How tall, heavy and built players are (`player.body`). positions: the usual height, its spread and the usual weight per position group, measured on 506 players of Italy's Serie A and B (PMC10299074). typeHeight: how many centimetres a playing type leans. builds: the four builds from light to heavy, what each adds to the weight and below which draw it is given; strengthPerStep: how many points of a type's own strength move that draw by one step. furthest: how far from the usual a draw may go. limits: the shortest and tallest, lightest and heaviest. youth: until which age a youngster grows, and how much a year.
+
 ## players.json (`PLAYER_DATA`)
 
 What a player is made of: the profile attributes, each position's typical shape (offsets from overall) and the attributes it is judged by, the player types with their leanings, which types a position can have (with weights), the wonderkid type per position, training focuses and the attribute groups shown on a profile.
 
 ## squad.json (`STARTING_SQUAD`)
 
-The squad a new career starts with: each player's id, face (`player-faces.json`), base ratings and contract years left (everything else a player carries — fitness, morale, profile… — is given when the career is made); styleEdge: how much more often he is the one who gets the chance against a rival of that style (the quick striker against a high line, the target man against a deep block). The first eleven and bench (by id), their places on the pitch, the captain, and the opening plan (aras: the playmaker's role, the save's own name for it).
+The squad a new career starts with: each player's id, face (`player-faces.json`), body (`player-bodies.json`), base ratings and contract years left (everything else a player carries — fitness, morale, profile… — is given when the career is made); styleEdge: how much more often he is the one who gets the chance against a rival of that style (the quick striker against a high line, the target man against a deep block). The first eleven and bench (by id), their places on the pitch, the captain, and the opening plan (aras: the playmaker's role, the save's own name for it).
 
 ## story.json (`STORY_DATA`)
 
