@@ -55,3 +55,16 @@ export async function isAtRest(page) {
   await page.waitForFunction(() => !document.querySelector('.carried'));
   assert.equal(await page.locator('[data-lifted],[data-receives],[data-under]').count(), 0, 'nothing stays marked');
 }
+
+export async function staysInSight(page, man) {
+  const orders = await page.locator('.starterorders').boundingBox(), him = await man.boundingBox();
+  assert.ok(him.y + him.height <= orders.y || him.y >= orders.y + orders.height || him.x + him.width <= orders.x, 'he stays in sight beside his orders');
+}
+
+export async function ordersMakeWay(page, pointer, substitute) {
+  await carry(pointer, await middle(substitute), await grass(page));
+  assert.equal(await page.locator('.starterorders').isVisible(), false);
+  await pointer.release();
+  await isAtRest(page);
+  assert.equal(await page.locator('.starterorders').isVisible(), true, 'and come back when he is let go');
+}

@@ -112,14 +112,14 @@ test('the substitution screen: the side in its formation, the bench below it', (
     const [left, top] = g.json(`M.matchPositions[${id}]`);
     assert.ok(button(pitch, 'subOut', id).includes(`left:${left}%;top:${top}%`), `player ${id} stands at his place`);
   }
-  assert.match(pitch, /Yedeği, çıkacak oyuncunun üstüne sürükle/);
+  assert.match(pitch, /Yedeği sahaya sürükle/);
   assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!M.active.includes(p.id)).map(faceOf)'));
 });
 
 test('once someone is picked to go off, the bench says who suits his place', () => {
   const g = match();
   g.click('subOut', { id: 9 });
-  assert.match(g.html(), /<b>Kerem<\/b> \(RW\) çıkıyor/);
+  assert.match(g.html(), /<b>Kerem<\/b> \(RW\): yedeğini seç/);
   assert.match(button(g.html(), 'subOut', 9), /aria-pressed=true/);
   assert.match(button(g.html(), 'subOut', 10), /aria-pressed=false/);
   assert.match(button(g.html(), 'doSub', 14), /data-fits/, 'Yasin is a winger');

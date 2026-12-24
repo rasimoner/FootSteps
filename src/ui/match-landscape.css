@@ -90,10 +90,20 @@
     gap: var(--space-sm);
   }
   .in-match .playerorderoverlay > .playerorderhead { grid-column: 1 / -1; }
-  /* The pitch keeps the whole height beside the bench. */
-  .in-match .substitution { grid-template-rows: auto auto auto 1fr; row-gap: var(--space-xs); }
-  .in-match .substitution > .pitch { grid-column: 1; grid-row: 2 / 5; height: clamp(250px, calc(100dvh - 92px), 620px); }
-  .in-match .substitution > :is(h1, p, .card) { grid-column: 2; margin: 0; }
+  /* The pitch keeps the whole height beside the bench, and the orders stand under it. */
+  .in-match .substitution { grid-template: "head head" "pitch title" "pitch guide" "pitch bench" "pitch orders" "pitch ." 1fr / minmax(0, 1fr) minmax(0, 1fr); row-gap: var(--space-xs); }
+  .in-match .substitution > .pitchstage { display: contents; }
+  .in-match .substitution .pitch { grid-area: pitch; height: clamp(250px, calc(100dvh - 92px), 620px); }
+  .in-match .substitution > h1 { grid-area: title; margin: 0; }
+  .in-match .substitution > p { grid-area: guide; margin: 0; }
+  .in-match .substitution > .card { grid-area: bench; margin: 0; }
+  .in-match .substitution .starterorders { grid-area: orders; margin: 0; }
+}
+/* a short screen has no room there: they lie over the pitch, as on a phone held upright */
+@media (--bp-sm) and (--career-short-height) {
+  .in-match .substitution > .pitchstage { display: grid; grid-area: pitch; }
+  .in-match .substitution > .pitchstage > * { grid-area: 1 / 1; }
+  .in-match .substitution .starterorders { margin: var(--space-xs); }
 }
 
 @media (--bp-md) {

@@ -4,7 +4,7 @@
    node --experimental-vm-modules tests/smoke/formation-drag.mjs [folder=dist] */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { DESKTOP, KEREM, MENSAH, OGUZ, PHONE, YASIN, carry, finger, grass, isAtRest, middle, mouse, openGame, says } from './lineup-gestures.mjs';
+import { DESKTOP, KEREM, MENSAH, OGUZ, PHONE, YASIN, carry, finger, isAtRest, middle, mouse, openGame, ordersMakeWay, says, staysInSight } from './lineup-gestures.mjs';
 
 const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
 const SHORT_PHONE = { ...PHONE, viewport: { width: 402, height: 722 } };
@@ -45,16 +45,7 @@ async function tellHowToPlay(page) {
   await onPitch(page, OGUZ).click();
   await page.locator('[data-action=giveOrder][data-key=holdUp]').click();
   assert.match(await onPitch(page, OGUZ).textContent(), /Topu sakla/);
-  const orders = await page.locator('.starterorders').boundingBox(), him = await onPitch(page, OGUZ).boundingBox();
-  assert.ok(him.y + him.height <= orders.y || him.y >= orders.y + orders.height || him.x + him.width <= orders.x, 'he stays in sight beside his orders');
-}
-
-async function ordersMakeWay(page, pointer) {
-  await carry(pointer, await middle(onBench(page, KEREM)), await grass(page));
-  assert.equal(await page.locator('.starterorders').isVisible(), false);
-  await pointer.release();
-  await isAtRest(page);
-  assert.equal(await page.locator('.starterorders').isVisible(), true, 'and come back when he is let go');
+  await staysInSight(page, onPitch(page, OGUZ));
 }
 
 async function everythingFits(page) {
@@ -87,7 +78,7 @@ try {
     await everythingFits(page);
     await changeByCarrying(page, pointer);
     await tellHowToPlay(page);
-    await ordersMakeWay(page, pointer);
+    await ordersMakeWay(page, pointer, onBench(page, KEREM));
   }
   const page = await openScreen(SHORT_PHONE, career(longBench));
   await pageMovesAlong(page, await finger(page));

@@ -33,7 +33,7 @@ import { starFlashCard } from './star-transfer.js';
 import { allTeams, applyTableGame, currentFixture, currentOpponent, ensureLeague, makeSchedule, recordForm, simulateRoundOthers } from '../../core/league/league.js';
 import { crest, fanPhoto, managedClubName, resolveClubIdentity } from '../../core/clubs/clubs.js';
 import { positionPenalty } from '../../core/match/lineup-geometry.js';
-import { closeMatchOverlay, matchAssistantNoteUI, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, switchMatchTab, tacticsControls } from './match-panel.js';
+import { matchAssistantNoteUI, matchDetailsUI, matchFitnessUI, matchStatsUI, setMatchTactic, shoutLive, switchMatchTab, tacticsControls } from './match-panel.js';
 import { movesNow } from '../../core/players/moves.js';
 import { pushInbox } from '../../core/inbox.js';
 import { isStarTarget, seasonEndUI } from './season-end.js';
@@ -43,13 +43,14 @@ import { SKILL_NAMES } from '../../core/players/move-names.js';
 import { MARKET_FIRST_NAMES, MARKET_LAST_NAMES, MARKET_POSITIONS } from './market-names.js';
 import { SLOT_POS } from './lineup-slots.js';
 import { beginFormationVisit, formationScreen } from './formation-screen.js';
-import { substitutionScreen } from './substitution-screen.js';
+import { beginSubstitutionVisit, doSub, setSubOut } from './substitution-screen.js';
+import { playerInstruction, setMatchOrder } from './match-orders.js';
 import { playerPortrait } from '../../ui/player-portrait.js';
 import { experimentalMatchSetting } from './experimental-settings.js';
 import { playerEditorSetting } from './player-editor/editor.js';
 import { experimentalSkipControl } from './experimental-controls.js';
 import { initializeExperimentalMatch } from '../../core/engine/experimental-input.js';
-import { queueExperimentalSubstitution, resumeExperimentalMatch } from '../../core/engine/experimental-match.js';
+import { resumeExperimentalMatch } from '../../core/engine/experimental-match.js';
 import { experimentalPitch } from '../../core/presentation/sim/career-pitch.js';
 import { simulationViewNotice, simulationViewFailure, fallbackSimulationView } from '../../core/presentation/sim/view-status.js';
 import { academyWage, baseWage, startingValue, wageBill, wageBudget, wageFits, wageRoom } from './wages.js';
@@ -408,7 +409,7 @@ export function confirmResetCareer(){
  return confirmGameDialog({ title: 'Kariyeri sıfırla', message: 'Tüm kariyer ilerlemesi bu cihazdan kalıcı olarak silinecek.', action: 'Kariyeri sıfırla' }, resetCareer);
 }
 function resetCareer(){
- localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);subOut=subIn=null;render();
+ localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);beginSubstitutionVisit();render();
 }
 export function contextCards(e){if(e.kind=="matchday"){let r=currentOpponent();return `<div class=card><b>Rakip Analizi</b><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span><span class=pill>${playerById(STORY_DATA.playmaker.playerId)?.name}: ${S.plan.aras}</span></div>`}if(e.kind=="transfer"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>${p.name}</b><p>OVR ${p.overall} • ${p.age} yaş • Değer ${money(p.value)} • Moral ${p.morale}</p></div>`}if(e.kind=="player"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>Oyuncu ilişkisi ${p.relation}/100</b><p>Moral ${p.morale} • Form ${p.form} • Potansiyel ${p.potential}</p></div>`}if(e.kind=="office"){let r=currentOpponent();return `<div class=card><small>BU HAFTAKİ RAKİP</small><h3>${r[0]}</h3><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span></div>`}return ""}
 export function analysis(r){let base=r[9]+`. Hücum ${r[3]}, orta saha ${r[4]}, savunma ${r[5]}, kaleci ${r[6]}.`;if(r[2]=="high")return base+" Savunma çizgisi önde; hızlı koşular arkadaki alanı tehdit edebilir.";if(r[2]=="deep")return base+" Derin blok kuruyor; fiziksel santrfor ve ikinci koşular değerli olabilir.";if(r[2]=="physical")return base+" İkili mücadele ve duran toplarda dikkatli olmak gerekiyor.";return base+" Orta saha üstünlüğü maçın yönünü belirleyebilir."}
@@ -614,14 +615,10 @@ export function matchUI(){
  let body=halfReady?halfTimeUI():M.activeTab==='details'?matchDetailsUI():M.activeTab==='stats'?matchStatsUI():M.activeTab==='tactics'?`<section class=matchtactics><h2>Maç İçi Taktik</h2>${tacticsControls()}<button class=secondary data-action="subUI">🔄 Oyuncu Değişikliği</button></section>`:`${matchFieldView()}`;
  return `<div class="matchscreen premium v72 v73 ${fieldActive?'field-active':''}"><header class=matchscore>${crest(M.home,32)}<div><small><span id=live-clock>${matchClock()}</span> • ${presentationDone?'MAÇ BİTTİ':halfReady?'DEVRE ARASI':M.pause?'MAÇ DURAKLATILDI':'CANLI'}</small><div class=scoreline><span>${M.home}</span><strong id=live-score>${[M.hg,M.ag].join("–")}</strong><span>${M.away}</span></div></div>${crest(M.away,32)}</header>${halfReady?'':`<div class=matchtabs role=tablist aria-label="Maç ekranı">${tabs.map(([key,label])=>`<button id="tab-${key}" role=tab aria-selected="${M.activeTab===key}" aria-controls="match-panel" data-action="switchMatchTab" data-key="${key}">${label}</button>`).join('')}</div>`}<div class=matchbody>${scheduled}<div id=match-panel role=tabpanel>${body}</div>${M.injuryFeedback&&M.pause?`<div class="card substitution-feedback">${escapeHTML(M.injuryFeedback)}</div>`:''}${matchAssistantNoteUI(halfReady)}<section class="card story commentarybox"><div class="row between"><h3>Canlı Maç</h3><div class=liveactions><button class=ghost data-action="toggleCommentary">${M.commentaryOpen?'Küçült':'Tümü'}</button><button class=ghost data-action="subUI" ${M.finished?'disabled':''}>🔄 Değişiklik</button></div></div><div data-live-commentary class="${M.commentaryOpen?'commentaryscroll':'commentaryshort'}">${liveCommentaryLines().map(x=>`<div class=comment>${escapeHTML(x)}</div>`).join('')}</div></section>${fieldActive?`<details class="field-metrics"><summary>Oyuncular ve maç bilgileri</summary>${matchFitnessUI()}<div class=statgrid><div class=stat><small>ŞUT</small><b>${M.shots.join("–")}</b></div><div class=stat><small>TOPLA</small><b>${poss[0]}%–${poss[1]}%</b></div><div class=stat><small>xG</small><b>${M.stats.xg.map(x=>x.toFixed(2)).join("–")}</b></div></div></details>`:''}</div><div class=matchcontrols>${presentationDone?`<button data-action="finishMatch">Maç Sonuna Geç</button>`:halfReady?`<button data-action="startSecondHalf">▶ İKİNCİ YARIYI BAŞLAT</button>`:livePlaybackPaused()?`<button data-action="resumeLive">▶ MAÇA DÖN</button><button class=secondary data-action="openDecisionSheet">📣 Kenardan Seslen / Müdahale</button>`:`<button data-action="pauseLive">⏸ ${fieldActive&&M.experimental&&M.fieldView==='3d'?'DURAKLAT':'MÜDAHALE'}</button>`}${experimentalSkipControl()}<div class="match-playback-options"><div class=speed-options role=group aria-label="Maç hızı">${[0.5,1,2].map(x=>`<button class="${M.speed===x?'active':'secondary'}" aria-pressed="${M.speed===x}" data-action="setMatchSpeed" data-value="${x}">${x}×</button>`).join('')}</div>${matchViewOptions()}</div></div></div>`;
 }
-/* Refactor C2: the match screen, half time, the manager's decisions, player orders and substitutions */
+/* Refactor C2: the match screen, half time, the manager's decisions and player orders */
 defineActions({
  openMatchPlayer:d=>openMatchPlayer(+d.id),
  openOpponentPlayer:d=>openOpponentPlayer(d.id),
- subUI:()=>subUI(),
- subOut:d=>pickForChange({outgoing:+d.id}),
- doSub:d=>pickForChange({incoming:+d.id}),
- dropSub:d=>pickForChange({outgoing:+d.outId,incoming:+d.inId}),
  halfTab:d=>{M.halfTab=d.key;render()},
  teamTalk:d=>teamTalk(d.tone),
  setMatchView:d=>setMatchView(d.view),
@@ -647,9 +644,8 @@ export function startSecondHalf(){if(!M||M.reason!=='half')return;return startEx
 export function openMatchPlayer(id){
  const p=S.players.find(x=>x.id===id);if(!M||!p||!M.active.includes(id))return;
  beginMatchOverlay();ensureMatchState();const role=M.matchRoles[id],cur=M.playerOrders[id]||S.instructions[id]||"Dengeli",opts=matchOrderOptions(role),rating=finite(M.playerStats[id]?.rating,6.5).toFixed(1);
- $("#app").innerHTML=`<section class=playerorderoverlay role=dialog aria-modal=true aria-label="Oyuncu talimatı"><div class=playerorderhead><button class=ghost data-action="closeMatchOverlay">‹ Maça dön</button><span>⏸ ${matchClock()} • ${M.hg}–${M.ag}</span></div><div class=playerhero><div class=profilehead><div><small>${p.pos} • Rol: ${role}</small><h1>${escapeHTML(p.name)}</h1></div>${playerPortrait(p,{size:'lg'})}</div><p>Fitness <b>%${Math.round(p.fitness)}</b> • Maç puanı <b>${rating}</b><br>Şut: <b>${M.playerStats[id]?.shots||0}</b> • Topla buluşma: <b>${M.playerStats[id]?.touches||0}</b><br>Pas: <b>${M.playerStats[id]?.passesCompleted||0}/${M.playerStats[id]?.passesAttempted||0}</b> • Kilit pas: <b>${M.playerStats[id]?.keyPasses||0}</b><br>Dripling: <b>${M.playerStats[id]?.dribbles||0}/${M.playerStats[id]?.dribblesAttempted||0}</b> • Müdahale: <b>${M.playerStats[id]?.tackles||0}</b> • Mesafe: <b>${finite(M.playerStats[id]?.distanceKm,0).toFixed(1)} km</b>${M.experimental?`<br>Topsuz koşu: <b>${M.playerStats[id]?.runs||0}</b> • İlerletici pas: <b>${M.playerStats[id]?.progressivePasses||0}</b>`:''}</p><p>Mevcut talimat: <b>${escapeHTML(cur)}</b></p></div><div class="card decision actions"><small>BİREYSEL TALİMAT</small>${opts.map(o=>`<button ${M.finished?'disabled':''} class="${cur===o.label?'selected':''}" data-action="setMatchOrder" data-id="${id}" data-order="${o.key}">${o.label}<small>${o.desc}</small></button>`).join('')}<button class=secondary data-action="shoutLive" data-shout="brave" data-id="${id}">📣 Daha cesur oyna</button><button class=secondary data-action="subOut" data-id="${id}" ${M.finished?'disabled':''}>Oyuncuyu Değiştir</button></div></section>`;save();
+ $("#app").innerHTML=`<section class=playerorderoverlay role=dialog aria-modal=true aria-label="Oyuncu talimatı"><div class=playerorderhead><button class=ghost data-action="closeMatchOverlay">‹ Maça dön</button><span>⏸ ${matchClock()} • ${M.hg}–${M.ag}</span></div><div class=playerhero><div class=profilehead><div><small>${p.pos} • Rol: ${role}</small><h1>${escapeHTML(p.name)}</h1></div>${playerPortrait(p,{size:'lg'})}</div><p>Fitness <b>%${Math.round(p.fitness)}</b> • Maç puanı <b>${rating}</b><br>Şut: <b>${M.playerStats[id]?.shots||0}</b> • Topla buluşma: <b>${M.playerStats[id]?.touches||0}</b><br>Pas: <b>${M.playerStats[id]?.passesCompleted||0}/${M.playerStats[id]?.passesAttempted||0}</b> • Kilit pas: <b>${M.playerStats[id]?.keyPasses||0}</b><br>Dripling: <b>${M.playerStats[id]?.dribbles||0}/${M.playerStats[id]?.dribblesAttempted||0}</b> • Müdahale: <b>${M.playerStats[id]?.tackles||0}</b> • Mesafe: <b>${finite(M.playerStats[id]?.distanceKm,0).toFixed(1)} km</b>${M.experimental?`<br>Topsuz koşu: <b>${M.playerStats[id]?.runs||0}</b> • İlerletici pas: <b>${M.playerStats[id]?.progressivePasses||0}</b>`:''}</p><p>Mevcut talimat: <b>${escapeHTML(cur)}</b></p></div><div class="card decision actions"><small>BİREYSEL TALİMAT</small>${opts.map(o=>`<button ${M.finished?'disabled':''} class="${cur===o.label?'selected':''}" data-action="setMatchOrder" data-id="${id}" data-order="${o.key}">${o.label}<small>${o.desc}</small></button>`).join('')}<button class=secondary data-action="shoutLive" data-shout="brave" data-id="${id}">📣 Daha cesur oyna</button><button class=secondary data-action="changeMatchPlayer" data-id="${id}" ${M.finished?'disabled':''}>Oyuncuyu Değiştir</button></div></section>`;save();
 }
-export function setMatchOrder(id,key){if(!M||M.finished||!M.active.includes(id))return;const p=S.players.find(x=>x.id===id),option=matchOrderOptions(M.matchRoles[id]).find(x=>x.key===key);if(!option)return;M.orderKeys[id]=key;M.playerOrders[id]=option.label;M.focus=key+":"+id;matchEvent("order",`🧠 ${M.min}' ${p.name}: ${option.label}.`,{playerId:id});save();closeMatchOverlay()}
 export function openDecisionSheet(){if(!M||M.finished)return;M.pause=true;M.reason=M.reason==='injury'?'injury':'manual';save();$("#app").innerHTML=`<div class=decisionoverlay><div class=decisiontop><span>⏸ ${matchClock()} • MAÇ DURAKLATILDI</span><b>${M.home} ${M.hg}–${M.ag} ${M.away}</b><button class=ghost data-action="redraw">✕</button></div>${managerDecisionCard()}</div>`}
 function scheduledPlanCard() {
  const plan = dueMatchPlan();
@@ -659,7 +655,6 @@ function scheduledPlanCard() {
 export function managerDecisionCard(){return `<div class="card decision actions"><h2>🧠 Teknik Direktör Müdahalesi</h2>${M.reason==='injury'?'<p>Sakatlanan oyuncuyu değiştirdikten sonra maça dön.</p>':''}${scheduledPlanCard()}<button data-action="subUI">🔄 Oyuncu değişikliği</button><button data-action="showMatchTactics">⚙ Taktik</button><h3>📣 Kenardan Seslen</h3>${[['calm','Sakin olun!'],['forward','Öne çıkın!'],['press','Presi artırın!'],['hold','Topu tutun!'],['brave','Daha cesur!'],['fight','Sonuna kadar!']].map(([key,label])=>`<button class=secondary data-action="shoutLive" data-shout="${key}">${label}</button>`).join('')}<button data-action="resumeLive">▶ MAÇA DÖN</button></div>`}
 export function matchDecision(){if(M.reason=="half")return `<div class="card decision actions"><small>SOYUNMA ODASI</small><h2>Devre Arası Konuşması</h2><button data-action="teamTalk" data-tone="belief">Bu maçı kazanabiliriz, kendinize güvenin.</button><button data-action="teamTalk" data-tone="calm">Sakin kalın, planımıza devam edin.</button><button data-action="teamTalk" data-tone="angry">Daha fazlasını bekliyorum!</button><button class=secondary data-action="subUI">🔄 Oyuncu değişikliği</button></div>`;if(M.reason=="kickoff")return `<div class="card decision actions"><h2>Son Talimat</h2><button data-action="resume" data-mode="normal">Planı uygula</button><button data-action="resume" data-mode="safe">Risk yok, sakin başlayın</button><button data-action="resume" data-mode="press">İlk dakikadan önde basın</button></div>`;let due=S.scheduled.find(x=>!x.done&&M.min>=x.min),actions=dynamicMatchActions();return `<div class="card decision actions"><h2>${due?"📋 Planladığın talimat":"🧠 Menajer Kararı"}</h2>${due?`<p><b>${due.text}</b> • ${due.min}' civarı</p><button data-action="applyScheduled">Şimdi uygula</button><button data-action="delayScheduled">5 dakika ertele</button>`:""}<button data-action="resume" data-mode="continue">Böyle devam</button>${actions.map(a=>`<button data-action="playerInstruction" data-key="${a.key}" data-id="${a.id}">${a.label}</button>`).join("")}<button data-action="resume" data-mode="attack">Daha cesur oyna</button><button data-action="resume" data-mode="safe">Risk alma</button><button data-action="subUI">🔄 Oyuncu değişikliği</button></div>`}
 export function dynamicMatchActions(){let ps=S.players.filter(p=>M.active.includes(p.id)),a=[];let strikers=ps.filter(p=>p.pos.split("/").includes("ST"));for(let p of strikers){if(p.pace>=80)a.push({key:"runBehind",id:p.id,label:`${p.name} savunma arkasına koşsun`});if(p.physical>=78)a.push({key:"holdUp",id:p.id,label:`${p.name} topu saklasın`});if(p.finishing>=75)a.push({key:"box",id:p.id,label:`${p.name} ceza sahasında kalsın`})}let creators=ps.filter(p=>["CAM","CM"].some(q=>p.pos.split("/").includes(q))&&p.passing>=74);for(let p of creators.slice(0,2))a.push({key:"central",id:p.id,label:`${p.name} merkeze yaklaşıp oyunu kursun`});let wings=ps.filter(p=>["RW","LW"].some(q=>p.pos.split("/").includes(q))&&p.pace>=80);if(wings[0])a.push({key:"wide",id:wings[0].id,label:`${wings[0].name} geniş oynayıp bire bir arasın`});return a.slice(0,5)}
-export function playerInstruction(key,id){const p=S.players.find(x=>x.id===id);if(!p||!M.active.includes(id))return;key=key==='central'?'creator':key;const opt=matchOrderOptions(M.matchRoles[id]).find(o=>o.key===key);if(opt){M.orderKeys[id]=key;M.playerOrders[id]=opt.label;matchEvent('order',`🧠 ${M.min}' ${p.name}: ${opt.label}.`,{playerId:id});}save();render()}
 function teamTalkScore(player) { return player.morale + (player.motivation ?? 50); }
 function applyTeamTalkTone(players, tone) {
  const effects={
@@ -715,7 +710,7 @@ function applyScheduledSubstitution(plan, names) {
   alert('Plana uygun oyuncu bulunamadı. Oyuncu değişikliğini kendin seç.');
   return;
  }
- subOut = outgoing.id;
+ setSubOut(outgoing.id);
  doSub(incoming.id, undefined, () => finishScheduledPlan(plan, M.experimental ? 'Değişiklik talebi alındı' : 'Plan uygulandı'));
 }
 
@@ -751,46 +746,6 @@ export function delayScheduled() {
  M.story.push(`⏱ Plan ${SCHEDULED_DELAY_MINUTES} dakika ertelendi.`);
  save();
  render();
-}
-// picked in the substitution screen: who goes off, and who comes on while nobody is picked to go off
-export let subOut=null;
-let subIn=null;
-export function setSubOut(id){return subOut=id}
-// Whoever is picked first waits for the other; with both known the change is asked for.
-function pickForChange({outgoing=subOut,incoming=subIn}){
- const bothKnown=outgoing!==null&&incoming!==null;
- subOut=outgoing;subIn=bothKnown?null:incoming;subUI();
- if(bothKnown)doSub(incoming);
-}
-export function subUI(){
- if(!M||M.finished)return;beginMatchOverlay();
- if(M.requiredSubstitution&&M.active.includes(M.requiredSubstitution.playerId))subOut=M.requiredSubstitution.playerId;
- const on=S.players.filter(p=>M.active.includes(p.id)),bench=S.players.filter(p=>!M.active.includes(p.id)&&!M.out.includes(p.id)&&!M.sentOff.includes(p.id)&&p.status!=="Transfer oldu"&&p.status!=="Kirada"&&!(p.injury>0)),out=on.find(p=>p.id===subOut),incoming=bench.find(p=>p.id===subIn);
- if(!out)subOut=null;
- if(!incoming)subIn=null;
- $("#app").innerHTML=substitutionScreen({onPitch:on,bench,outgoing:out,incoming});save();
-}
-export function doSub(id, approvedOutId, onAccepted){
- if(!M||M.finished)return false;
- const out=S.players.find(p=>p.id===subOut),incoming=S.players.find(p=>p.id===id);
- if(!out||!M.active.includes(out.id)){alert("Önce çıkacak oyuncuyu seç.");return false}
- if(!incoming||M.active.includes(id)||M.out.includes(id)||M.sentOff.includes(id)||['Kirada','Transfer oldu'].includes(incoming.status)||incoming.injury>0)return false;
- const role=M.matchRoles[out.id],pen=positionPenalty(incoming,role);
- if (pen < 1 && approvedOutId !== out.id) {
-  const message = `${incoming.name} (${incoming.pos}), ${role} rolüne tam uyumlu değil. Tahmini performans etkisi -%${Math.round((1-pen)*100)}.`;
-  return confirmGameDialog({
-   title: 'Pozisyon uyumu', message, action: 'Yine de oynat', fallbackMessage: `${message} YİNE DE OYNAT?`,
-  }, () => doSub(id, out.id, onAccepted));
- }
- const accepted=doExperimentalSubstitution(out.id,id);
- if(accepted)onAccepted?.();
- return accepted;
-}
-function doExperimentalSubstitution(outId,inId){
- if(M.simulation.commands.substitutions.some(command=>command.outId===outId||command.player.id===inId)){
-  alert('Bu oyuncunun değişikliği ilk oyun duruşunu bekliyor.');return false;
- }
- queueExperimentalSubstitution({outId,inId});subOut=null;save();closeMatchOverlay();return true;
 }
 export function pressQuestion(ug,og){return createPostMatchPress(ug,og)}
 export function finishMatch(){if(!M||!M.finished||currentFixture().game.played||M.resultCommitted)return;M.resultCommitted=true;const completedMatch=M;let ug=M.userHome?M.hg:M.ag,og=M.userHome?M.ag:M.hg,game=currentFixture().game;game.hg=M.hg;game.ag=M.ag;game.played=true;applyTableGame(game);recordForm(game);simulateRoundOthers();evolveOpponentSquads(S.fixture);S.results.push({home:M.home,away:M.away,hg:M.hg,ag:M.ag,week:S.fixture+1});S.board=Math.max(20,Math.min(100,S.board+(ug>og?3:ug==og?0:-2)));S.fans=Math.max(20,Math.min(100,S.fans+(ug>og?3:ug==og?0:-2)));let result=ug>og?"galibiyet":ug==og?"beraberlik":"mağlubiyet";S.history.push(`${M.home} ${M.hg}-${M.ag} ${M.away} • ${result}.`);S.v6.academyCounter++;evolvePlayers();seasonWonderTick();if(S.v6.academyCounter>=3+(S.fixture%2))refreshAcademy();if(S.results.length>=3){let recent=S.results.slice(-4),gf=recent.reduce((n,r)=>n+(r.home==managedClubName()?r.hg:r.ag),0),ga=recent.reduce((n,r)=>n+(r.home==managedClubName()?r.ag:r.hg),0),wins=recent.filter(r=>(r.home==managedClubName()?r.hg:r.ag)>(r.home==managedClubName()?r.ag:r.hg)).length;if(wins<=1){let msg=gf<4?`Son ${recent.length} maçta ${gf} gol ürettik. Hücum bağlantıları ve ceza sahası koşuları yetersiz kaldı.`:ga>gf?`Son ${recent.length} maçta ${ga} gol yedik. Özellikle maçların ikinci bölümünde savunma dengemiz bozuluyor.`:`Son ${recent.length} maçta sonuç almakta zorlandık. Orta saha ile hücum arasındaki mesafe açılıyor.`;pushInbox("Yardımcı Antrenör","Son Maçlar Analizi",msg+" Bir sonraki teknik ekip toplantısında planı buna göre gözden geçirelim.","player")}}let pq=pressQuestion(ug,og);S.results[S.results.length-1].matchSummary=matchSummary(completedMatch);if(typeof seasonRecordMatch==='function')seasonRecordMatch(completedMatch,S.results[S.results.length-1]);S.v71.lastMatch=matchSummary(completedMatch);settlePlayerPromises();setMatch(null);setModal(null);delete S.activeMatchV71;S.fixture=Math.min(33,S.fixture+1);S.event={kind:"postpress",title:"🎤 Maç Sonu Röportajı",speaker:"Muhabir",text:pq[0],choices:pq[1],questionId:pq[2],category:pq[3]};save();render()}

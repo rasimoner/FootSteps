@@ -598,8 +598,15 @@
     gap: var(--space-sm);
     align-items: start;
   }
-  .career-theme .formation > .pitch { position: sticky; top: calc(var(--career-header-size) + var(--space-md) + env(safe-area-inset-top)); }
-  .career-theme .starterorders { grid-area: orders; margin: 0; }
+  .career-theme .formation > .pitchstage { display: contents; }
+  .career-theme .formation .pitch { grid-area: pitch; position: sticky; top: calc(var(--career-header-size) + var(--space-md) + env(safe-area-inset-top)); }
+  .career-theme .formation .starterorders { grid-area: orders; margin: 0; }
+}
+/* a short screen has no room for the orders beside the pitch: they lie over it, as on a phone held upright */
+@media (orientation: landscape) and (--bp-sm) and (--career-short-height) {
+  .career-theme .formation > .pitchstage { display: grid; grid-area: pitch; position: sticky; top: calc(var(--career-header-size) + var(--space-md) + env(safe-area-inset-top)); }
+  .career-theme .formation > .pitchstage > * { grid-area: 1 / 1; }
+  .career-theme .formation .starterorders { margin: var(--space-xs); }
 }
 
 /* The player editor: the man stays in sight, above his form while his looks are set and beside it on a wide screen

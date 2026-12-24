@@ -4,15 +4,16 @@
    A starter who is picked can also be told how to play, with the orders a match has for his role. */
 import { S } from '../../core/state.js';
 import { save } from '../../core/save.js';
-import { matchOrderOptions, orderBehind } from '../../core/engine/match-support.js';
+import { orderBehind } from '../../core/engine/match-support.js';
 import { roleAtSlot } from '../../core/match/career-match-state.js';
 import { positionPenalty } from '../../core/match/lineup-geometry.js';
 import { defineActions } from '../../ui/actions.js';
 import { playerById, render } from './app.js';
-import { benchPlayer, carriedFrom, lineupBench, lineupPitch, marksFit, nameTag, outOfPosition, pitchPlayer, playerNote } from './lineup-pitch.js';
+import { orderChoices, orderNamed, orderNote, playerSheet } from './lineup-orders.js';
+import { benchPlayer, carriedFrom, lineupBench, lineupGuide, lineupPitch, marksFit, nameTag, outOfPosition, pitchPlayer, roleTag } from './lineup-pitch.js';
 import { SLOT_POS, openSlots } from './lineup-slots.js';
 
-const elevenSize = 11, halfway = 50, departed = ['Transfer oldu', 'Kirada'];
+const elevenSize = 11, departed = ['Transfer oldu', 'Kirada'];
 const idOf = ({ id }) => id;
 const roleOf = ({ id }) => roleAtSlot(null, S.positions[id]);
 const suits = (player, role) => positionPenalty(player, role) >= 1;
@@ -25,7 +26,6 @@ export function beginFormationVisit() { picked = {}; lastChange = ''; }
 // the places left by starters who were sold or loaned
 const emptyPlaces = () => openSlots(S.xi.map(id => S.positions[id])).slice(0, elevenSize - S.xi.length);
 const givenOrder = player => orderBehind(S.instructions[player.id], roleOf(player));
-const orderNamed = (key, role) => matchOrderOptions(role).find(order => order.key === key);
 
 function lineup() {
   const starters = S.xi.map(playerById), reserves = S.players.filter(({ id, status }) => !S.xi.includes(id) && !departed.includes(status));
@@ -37,9 +37,9 @@ function takenBy(role, { reserves, reserve }) {
 }
 
 function starterOnPitch(player, line) {
-  const role = roleOf(player), order = orderNamed(givenOrder(player), role);
-  return pitchPlayer(player, { place: S.positions[player.id], position: suits(player, role) ? role : `<span class=misplaced>⚠ ${role}</span>`, action: 'pickStarter', selected: player === line.starter,
-    attributes: takenBy(role, line), note: order && order.key !== 'balanced' ? playerNote(order.label) : '' });
+  const role = roleOf(player);
+  return pitchPlayer(player, { place: S.positions[player.id], position: roleTag(role, suits(player, role)), action: 'pickStarter', selected: player === line.starter,
+    attributes: takenBy(role, line), note: orderNote(givenOrder(player), role) });
 }
 
 function emptyPlace(slot, line) {
@@ -54,30 +54,26 @@ function reserveOnBench(player, { starters, places, reserve }) {
   return benchPlayer(player, { action: 'pickReserve', selected: player === reserve, attributes: carriedFrom('bench', fitting) + marksFit(fits), note: waits && !fits ? outOfPosition : '' });
 }
 
-function guide({ starter, reserve, places }) {
-  if (starter) return `${nameTag(starter)} (${roleOf(starter)}): yedeğini seç ya da talimat ver.`;
+function status({ starter, reserve, places }) {
+  if (starter) return lineupGuide.onPitch(starter, roleOf(starter));
   if (isSlot(picked.starter)) return `Boş yer (${roleAtSlot(null, SLOT_POS[picked.starter])}): bir yedek seç.`;
-  if (reserve) return `${nameTag(reserve)} (${reserve.pos}) giriyor. Şimdi çıkacak oyuncuyu seç.`;
+  if (reserve) return lineupGuide.onBench(reserve);
   if (lastChange) return lastChange;
-  return places.length ? 'Boş yer var: bir yedeği oraya sürükle.' : 'Yedeği sahaya sürükle, talimat için dokun.';
+  return places.length ? 'Boş yer var: bir yedeği oraya sürükle.' : lineupGuide.start;
 }
 
-// The orders lie over the half of the pitch he is not in, so that he and the bench stay in sight.
-function ordersOf(player) {
-  const given = givenOrder(player), orders = matchOrderOptions(roleOf(player)), side = S.positions[player.id][1] < halfway ? 'below' : 'above';
-  const choice = ({ key, label }) => `<button aria-pressed=${key === given} data-action="giveOrder" data-id="${player.id}" data-key="${key}">${label}</button>`;
-  return `<section class=starterorders data-side=${side} aria-label="Oyuncu talimatı"><h2>${nameTag(player)} <small>${player.pos} • OVR ${player.overall} • Moral ${player.morale}</small></h2>`
-    + `<button class=ghost data-action="letGo" aria-label="Kapat">✕</button>`
-    + `<div class="choicechips orderchoices">${orders.map(choice).join('')}</div><p>${orders.find(({ key }) => key === given)?.desc ?? ''}</p></section>`;
+function sheetOf(player) {
+  return playerSheet(player, { place: S.positions[player.id], facts: `${player.pos} • OVR ${player.overall} • Moral ${player.morale}`, close: 'letGo',
+    content: orderChoices(player, { role: roleOf(player), given: givenOrder(player), action: 'giveOrder' }) });
 }
 
 export function formationScreen() {
   const line = lineup(), { starters, reserves, places, starter } = line;
   return `<section class="lineupscreen formation" data-drop="changeStarter" aria-label="Saha ve diziliş">`
     + `<div class="row between"><h1>Saha & Diziliş</h1>${S.event?.kind === 'matchday' ? '<button class=goldbtn data-action="startMatch">Maça Geç</button>' : ''}</div>`
-    + `<p role=status>${guide(line)}</p>`
-    + lineupPitch([...starters.map(player => starterOnPitch(player, line)), ...places.map(slot => emptyPlace(slot, line))])
-    + (starter ? ordersOf(starter) : '') + lineupBench(reserves.map(player => reserveOnBench(player, line)))
+    + `<p role=status>${status(line)}</p>`
+    + lineupPitch([...starters.map(player => starterOnPitch(player, line)), ...places.map(slot => emptyPlace(slot, line))], starter && sheetOf(starter))
+    + lineupBench(reserves.map(player => reserveOnBench(player, line)))
     + `<div class="card lineupplan"><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span></div></section>`;
 }
 

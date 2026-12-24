@@ -77,7 +77,7 @@
     "max-statements": 2
   },
   "src/modes/manager/app.js": {
-    "complexity": 15,
+    "complexity": 14,
     "max-lines": 1,
     "max-params": 1,
     "max-statements": 6
