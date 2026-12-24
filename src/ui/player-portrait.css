@@ -3,8 +3,8 @@
 .portrait {
   --portrait-side: 64px;
   /* how close to the face the picture is cropped, and the height that stays in place when it is */
-  --portrait-zoom: 1.45;
-  --portrait-focus: 14%;
+  --portrait-zoom: 1.38;
+  --portrait-focus: 4%;
   position: relative;
   display: block;
   flex: none;
