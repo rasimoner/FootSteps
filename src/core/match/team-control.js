@@ -164,12 +164,12 @@ function strikeCommand(game,base,request) {
   return { ...base, action: request.action, request, receiver };
 }
 
-// What the leg is being drawn back for: the button still held, or a release that waits for the ball.
+// What the leg is being drawn back for: a release that waits for the ball, or else the button still held.
 function preparedStrike(game, input) {
-  const waiting = ['pass','shot'].includes(game.pending?.action) ? game.pending : null, request = waiting ?? input.preparing;
+  const request = ['pass','shot'].includes(game.pending?.action) ? game.pending : input.preparing;
   if (!request) return null;
   const { action, receiver, crossTarget } = strikeCommand(game,{},request);
-  return { action, request, receiver, crossTarget, released: !!waiting };
+  return { action, request, receiver, crossTarget };
 }
 
 function crossCommand(game,base,request) {

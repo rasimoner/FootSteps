@@ -11,7 +11,7 @@ export function prepareManualStrike(simulation, owner, control) {
   if (strikeCommitted(simulation)) return swingThrough(simulation, owner);
   const strike = activeStrike(simulation.ball);
   const command = ['pass', 'shot'].includes(control.action) ? control : control.preparing;
-  if (!command || !ballAtFoot(simulation, owner, command) || windupExpired(simulation, strike, control)) { delete simulation.ball.strike; return false; }
+  if (!command || !ballAtFoot(simulation, owner) || windupExpired(simulation, strike, control)) { delete simulation.ball.strike; return false; }
   const intent = strikeIntent(command);
   const swing = strike ? Object.assign(strike, intent) : beginStrike(simulation, owner, intent);
   if (control.action) commitStrike(simulation, swing);
@@ -31,14 +31,14 @@ function strikeIntent({ action, request, receiver, crossTarget }) {
   return { action, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
 }
 
-function ballAtFoot(simulation, owner, command) {
+function ballAtFoot(simulation, owner) {
   const { ball } = simulation;
   if (ball.ownerId === owner.id) return !(ball.control && ball.height > 0);
-  if (command.released) reclaimOwnTouch(simulation, owner);
+  reclaimOwnTouch(simulation, owner);
   return false;
 }
 
-// His last touch is still within a stride: a strike he has already asked for need not wait for the next touch.
+// His last touch is still within a stride: a strike he prepares need not wait for the next touch.
 function reclaimOwnTouch({ ball, tick }, owner) {
   if (ball.carry?.playerId !== owner.id || ball.carry.skill || pointDistance(ball.position, owner.position) > STRIKE_DATA.reclaimMetres) return;
   ball.controlAfterTick = Math.min(ball.controlAfterTick, tick);
