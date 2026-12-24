@@ -28,6 +28,7 @@ import { simulationOffsideInterference } from './offside.js';
 import { clearSimulationShotLane } from './shot-spacing.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { strikeDue } from './strike-process.js';
 import { observeSimulationOffBallRuns } from './off-ball-run-observation.js';
 import { observePossessionCommentary } from './possession-commentary.js';
 
@@ -64,10 +65,13 @@ function prepareBallMovement(simulation, owned, control) {
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   prepareSimulationBicycle(simulation, control);
-  if (!owned) {
-    captureSimulationPlayerPositions(simulation);
-    return clearSimulationShotLane(simulation, control);
-  }
+  return prepareBallFlight(simulation, owned, control);
+}
+
+// A ball that flies in this step, from the start or from a strike inside it, meets players along their own paths.
+function prepareBallFlight(simulation, owned, control) {
+  if (!owned || strikeDue(simulation)) captureSimulationPlayerPositions(simulation);
+  return owned ? undefined : clearSimulationShotLane(simulation, control);
 }
 
 function finishBallMovement(simulation, owned, { control, yielding }) {

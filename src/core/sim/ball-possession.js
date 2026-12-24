@@ -16,6 +16,7 @@ import { redirectSimulationAerial } from './aerial-contact.js';
 import { simulationFirstTouchStyle } from './first-touch-technique.js';
 import { holdSimulationPassBall } from './pass-technique.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
+import { activeStrike, strikeBallSpot } from './strike-process.js';
 
 const { hypot, max, min, sin, cos, atan2, ceil, abs } = Math;
 
@@ -112,6 +113,7 @@ function recordBallWin(simulation, teamId) {
 export function acquireSimulationBall(simulation, player) {
   clearSimulationOffsideOnControl(simulation, player);
   const ball = simulation.ball;
+  delete ball.strike;
   const restart = ball.restart;
   const returning = ball.carry?.playerId === player.id;
   if (ball.teamId !== player.teamId) recordBallWin(simulation, player.teamId);
@@ -147,21 +149,28 @@ export function followSimulationBallOwner(simulation) {
   const ball = simulation.ball, owner = simulationRuntime(simulation).byId.get(ball.ownerId);
   if (!owner) return;
   if (holdSimulationPassBall(simulation)) return;
-  const offset = usesNaturalMatchClock(simulation) ? carryOffset(owner) : MATCH_SIM_DATA.ball.footOffset, pitch = MATCH_SIM_DATA.pitch;
-  const direction = usesNaturalMatchClock(simulation) ? carryDirection(owner, ball.position) : owner.heading;
-  const target = { x: clampSimValue(owner.position.x + cos(direction) * offset, -pitch.length / 2, pitch.length / 2),
-    y: clampSimValue(owner.position.y + sin(direction) * offset, -pitch.width / 2, pitch.width / 2) };
+  const pitch = MATCH_SIM_DATA.pitch, strike = activeStrike(ball);
+  const spot = strike ? strikeBallSpot(owner, strike) : carriedBallSpot(simulation, owner);
+  const target = { x: clampSimValue(spot.x, -pitch.length / 2, pitch.length / 2), y: clampSimValue(spot.y, -pitch.width / 2, pitch.width / 2) };
   if (followSimulationControl(simulation, owner, target)) return;
-  ball.position = usesNaturalMatchClock(simulation) && ball.heldBy == null ? carriedBallPosition(ball.position, owner, target) : target;
+  ball.position = usesNaturalMatchClock(simulation) && ball.heldBy == null ? rolledBallPosition(ball.position, owner, { target, strike }) : target;
   ball.velocity = { ...owner.velocity };
   ball.height = ball.heldBy != null ? MATCH_SIM_DATA.goalkeeper.carryHeight : 0;
   ball.verticalVelocity = 0;
 }
 
+function carriedBallSpot(simulation, owner) {
+  const natural = usesNaturalMatchClock(simulation);
+  const offset = natural ? carryOffset(owner) : MATCH_SIM_DATA.ball.footOffset;
+  const direction = natural ? carryDirection(owner, simulation.ball.position) : owner.heading;
+  return { x: owner.position.x + cos(direction) * offset, y: owner.position.y + sin(direction) * offset };
+}
+
 // The ball stays under a carrier who is turning on the spot, and slides to his stride only once he moves; it never orbits him.
-function carriedBallPosition(current, owner, target) {
+// Only a strike rolls it round with the body, to where the boot will meet it.
+function rolledBallPosition(current, owner, { target, strike }) {
   const settings = MATCH_SIM_DATA.ball, speed = hypot(owner.velocity.x, owner.velocity.y);
-  const planted = speed < settings.carryPlantedSpeed && hypot(current.x - owner.position.x, current.y - owner.position.y) <= settings.carryPlantedRadius;
+  const planted = !strike && speed < settings.carryPlantedSpeed && hypot(current.x - owner.position.x, current.y - owner.position.y) <= settings.carryPlantedRadius;
   if (planted) return current;
   const step = (speed + settings.carryCatchUpSpeed) * MATCH_SIM_DATA.clock.stepSeconds;
   const distance = hypot(target.x - current.x, target.y - current.y);

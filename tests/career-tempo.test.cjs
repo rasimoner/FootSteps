@@ -80,7 +80,8 @@ test('the existing pass release timing is protected at all tempos', () => {
       const request={toId:receiver.id,target:{...receiver.position},lofted:false};
       sim.ownerDecision.selected='pass';sim.passing.selected=evaluateSimulationPass(sim,request);
       sim.passing.requested=${requested}?request:null;sim.passing.technique=null;
-      const start=sim.tick;for(let i=0;i<30&&sim.ball.ownerId;i++){sim.tick++;sim.time=sim.tick*.1;finishSimulationOwnerStep(sim);}
+      sim.passing.nextEvaluationTick=Infinity;
+      const start=sim.tick;for(let i=0;i<30&&sim.ball.ownerId;i++){sim.tick++;sim.time=sim.tick*.1;prepareSimulationOwner(sim);finishSimulationOwnerStep(sim);}
       return sim.ball.ownerId?Infinity:sim.tick-start;
     })()`);
   }

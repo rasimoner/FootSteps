@@ -25,11 +25,14 @@ for (const seconds of [180, 300, 420, 600]) {
     assert.equal(kickoff.half, 2);
     assert.equal(kickoff.matchTime, 2700);
     assert.equal(kickoff.teamId, simulation.teams[1].id);
-    assert.equal(simulation.rngState === before.rng, false, 'only the real kickoff pass may draw execution error');
+    assert.equal(simulation.rngState, before.rng, 'only the real kickoff pass may draw execution error');
     assert.deepEqual(plain(simulation.teams.map(team => team.players.map(player => player.workload))), before.workload);
     assertKickoffShape({ api, simulation }, kickoff);
     api.stepSimulation(simulation);
     assert.equal(simulation.matchTime, 2700 + 5400 / simulation.clock.totalTicks);
+    for (let index = 0; index < 5 && !simulation.ball.flight; index++) api.stepSimulation(simulation);
+    assert.equal(simulation.events.findLast(event => event.type === 'pass').fromId, kickoff.fromId);
+    assert.notEqual(simulation.rngState, before.rng);
   });
 }
 

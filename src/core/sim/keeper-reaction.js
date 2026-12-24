@@ -23,13 +23,13 @@ function armKeeper(simulation, keeper) {
   const delay = settings.reactionMinimum + (1 - reflexes) * settings.reactionSkillSeconds
     + (keeper.keeper.setSeconds >= settings.setSeconds ? 0 : settings.unsetDelay);
   const ball = simulation.ball;
-  const arrival = simulationShotGoalProjection(simulation) ?? ball;
-  keeper.keeper = { ...keeper.keeper, shotIndex: ball.shot.eventIndex, reactionAt: simulation.time + delay,
+  const arrival = simulationShotGoalProjection(simulation) ?? ball, event = simulation.events[ball.shot.eventIndex];
+  const struckAt = event.strike ? event.time : simulation.time;
+  keeper.keeper = { ...keeper.keeper, shotIndex: ball.shot.eventIndex, reactionAt: struckAt + delay,
     launchPosition: { ...keeper.position }, launchMode: keeper.keeper.mode, target: { ...arrival.position, height: arrival.height }, mode: 'reacting' };
-  simulation.events[ball.shot.eventIndex].keeper = { set: keeper.keeper.setSeconds >= settings.setSeconds, reactionSeconds: delay,
+  event.keeper = { set: keeper.keeper.setSeconds >= settings.setSeconds, reactionSeconds: delay,
     distance: Math.hypot(ball.position.x - keeper.position.x, ball.position.y - keeper.position.y),
     lateralDistance: Math.abs(arrival.position.y - keeper.position.y), contact: false, saved: false };
-  const event = simulation.events[ball.shot.eventIndex];
   const scorpion = planSimulationScorpion(simulation, keeper, event);
   if (scorpion) event.keeper.scorpion = scorpion;
 }

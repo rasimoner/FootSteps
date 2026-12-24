@@ -14,13 +14,21 @@ function shotFrames(direction,manual=false){
   owner.target={...owner.position};
   api.placeSimulationBall(sim,{teamId:owner.teamId,ownerId:owner.id,position:{x:owner.position.x+.35*direction,y:0}});
   sim.ownerDecision.selected='shot';sim.passing.nextEvaluationTick=Infinity;sim.ball.ownerSinceTick=-20;
-  const previous=plain(api.captureSimulationFrame(sim));
-  launchShot(game,owner,{direction,manual});
-  const current=plain(api.captureSimulationFrame(sim));
+  const {previous,current}=shotRelease(api,()=>launchShot(game,owner,{direction,manual}));
   const shot=current.contacts.find(event=>event.type==='shot');
   assert.ok(shot,'owner actually launches a shot');
   const next=()=>{api.stepSimulation(sim);return plain(api.captureSimulationFrame(sim));};
   return {api,previous,current,shot,next};
+}
+
+// The step that carries the contact, and the one before it.
+function shotRelease(api,launch){
+  const sim=api.M.simulation, frames=[plain(api.captureSimulationFrame(sim))];
+  for(let step=0;step<6 && !frames.at(-1).contacts.some(event=>event.type==='shot');step++){
+    if(step)api.stepSimulation(sim);else launch();
+    frames.push(plain(api.captureSimulationFrame(sim)));
+  }
+  return {previous:frames.at(-2),current:frames.at(-1)};
 }
 
 function launchShot(game,owner,{direction,manual}) {
@@ -40,7 +48,7 @@ for(const direction of [-1,1]) for(const manual of [false,true]) test('ordinary 
   const pre=sample(f,f.shot.time-.02);
   scene.actors.apply(pre);
   const actor=scene.runtime.players.find(p=>p.id===f.shot.fromId);
-  assert.ok(['shot','pass'].includes(actor.act?.name),'known strike preparation begins before ball release');
+  assert.ok(['shot','pass','shotLeft','passLeft'].includes(actor.act?.name),'known strike preparation begins before ball release');
   const exact=sample(f,f.shot.time);
   scene.actors.apply(exact);
   const centre=new scene.THREE.Vector3(f.shot.fromPos.x,.11,f.shot.fromPos.y);

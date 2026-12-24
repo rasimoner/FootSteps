@@ -45,7 +45,7 @@ for (const reverse of [false, true]) for (const opponent of [false, true]) {
 
 test('a controlled chance allows the manual shot without a new kickoff', () => {
   const g=finishFixture();
-  g.run('stepSimulation(sim,undefined,hold);stepSimulation(sim,undefined,fire)');
+  g.run('stepSimulation(sim,undefined,hold);stepSimulation(sim,undefined,fire);for(let i=0;i<4;i++)stepSimulation(sim,undefined,hold)');
   assert.equal(g.run('sim.events.filter(e=>e.type==="shot").length'),1);
   g.run('runOut()');
   assert.equal(g.run('sim.match.phase'),'ended');

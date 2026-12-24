@@ -12,8 +12,8 @@ import { recordSimulationGoal } from './match-lifecycle.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-restart.js';
 
-export function advanceSimulationShotBall(simulation, yielding) {
-  let motion = { before: snapshotBall(simulation.ball), startTime: simulation.time - MATCH_SIM_DATA.clock.stepSeconds, seconds: MATCH_SIM_DATA.clock.stepSeconds };
+export function advanceSimulationShotBall(simulation, yielding, seconds = MATCH_SIM_DATA.clock.stepSeconds) {
+  let motion = { before: snapshotBall(simulation.ball), startTime: simulation.time - seconds, seconds };
   for (let count = 0; motion && count < MATCH_SIM_DATA.shooting.maxContactsPerStep; count++) motion = advanceShotSegment(simulation, motion, yielding);
   if (simulation.shooting) simulation.shooting.path.push({ ...simulation.ball.position });
 }
