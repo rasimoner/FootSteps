@@ -174,7 +174,7 @@ test('the career substitution screen sends a new striker into the remapped slot'
   const incoming=game.run('eligibleSubstitutes()[0].id');
   const position=game.json('M.matchPositions['+outgoing+']');
   game.run('subUI();setSubOut('+outgoing+');subUI()');
-  assert.match(game.html(),/Rol: ST/);
+  assert.match(game.html(),/\(ST\) çıkıyor/);
   assert.equal(game.api.doSub(incoming,outgoing),true);
   assert.equal(game.run(team+'.players.find(p=>p.id==='+incoming+').slot'),'LST');
   assert.equal(game.run('M.active.includes('+incoming+') && !M.active.includes('+outgoing+')'),true);

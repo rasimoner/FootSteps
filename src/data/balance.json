@@ -1,5 +1,6 @@
 {
   "league": {"lift":5},
+  "fitnessShown": {"fresh":80,"tired":65},
   "shortMatchFlow": {
     "carrySafetyBonusCapSeconds": 0.5,
     "carryProgressWeight": 1.2,

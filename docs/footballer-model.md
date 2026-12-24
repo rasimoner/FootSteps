@@ -75,3 +75,12 @@ Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki y
 - Gövde, kafa ve kemik ağırlıkları MakeHuman'ın CC0 1.0 temel ağından türetildi. Forma, saç, yüz resimleri ve desenler bu proje için üretildi.
 - Ağlar ve resimler bir kez hazırlanıp `src/assets/models/footballer-*` ve `faces/` altına yazıldı. Hazırlama betikleri depoda değildir; modeli yeniden üretmek için ayrıca eklenmeleri gerekir.
 - Bütün oyuncular aynı boydadır; boy ve kilo farkı yoktur.
+
+## Oyuncu portreleri
+
+Kariyer ekranlarındaki resimler ayrı çizilmez: `tools/build-player-portraits.mjs`, maçtaki futbolcuyu bir stüdyo sahnesinde (`tools/player-portraits/studio.js`) fotoğraflar. Bu yüzden kadroda görülen kişi sahadakiyle aynıdır.
+
+- Her yüz için bir resim (`public/assets/portraits/face-NN.webp`, 400 × 400, saydam zemin): baş ve boyun.
+- Forma herkes için ortaktır ve dört katmandan oluşur: `shirt` (dış çizgi), `shirt-trim` (yaka ve kol ucu), `shirt-stripes` (rakip kulüplerin çizgileri), `shirt-shade` (kıvrım ve ışık). Kulüp rengi resme gömülü değildir; `src/ui/player-portrait.css` maskelerin içini boyar. Renkler maçtaki formayla aynı yerden gelir (`sim/scene-kits.js`): bizim forma düz, rakibinki çizgili, kaleci kendi formasıyla.
+- Kafa, forma veya stüdyo değişince yeniden üretilir: `node tools/build-player-portraits.mjs` (Playwright'ın kendi tarayıcısı yoksa `SMOKE_CHROMIUM=<chrome yolu>`). Tek yüz için sonuna numarası yazılır.
+- Yeni kafa eklemek: `footballer-heads.json`'a kafa, `faces/` altına iki resim, `src/data/player-faces.json`'a kime uyduğu; sonra portre aracı.

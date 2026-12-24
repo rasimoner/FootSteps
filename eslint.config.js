@@ -74,8 +74,8 @@ export default [
     languageOptions: { sourceType: 'module', globals: { ...globals.node } },
   },
   {
-    // the smoke test's page.evaluate callbacks run in the page
-    files: ['tests/smoke/**'],
+    // the smoke test's page.evaluate callbacks run in the page, and so does the portrait studio
+    files: ['tests/smoke/**', 'tools/player-portraits/**', 'tools/build-player-portraits.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

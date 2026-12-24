@@ -82,23 +82,18 @@
   }
   .in-match .decisionoverlay .decision.actions :is(h2,h3,p, [data-action=resumeLive]) { grid-column: 1 / -1; }
   .in-match .decisionoverlay .decision.actions button { margin: 0; min-width: 0; }
-  .in-match .playerorderoverlay:has(.subplayers) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    align-items: start;
-    gap: var(--space-sm);
-  }
-  .in-match .playerorderoverlay:has(.subplayers) > :not(.card:has(.subplayers)) { grid-column: 1 / -1; }
-  .in-match .playerorderoverlay:has(.subplayers) > .card { margin: 0; }
-  .in-match .playerorderoverlay:not(:has(.subplayers)) {
+  .in-match .playerorderoverlay {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-content: start;
     align-items: start;
     gap: var(--space-sm);
   }
-  .in-match .playerorderoverlay:not(:has(.subplayers)) > .playerorderhead { grid-column: 1 / -1; }
+  .in-match .playerorderoverlay > .playerorderhead { grid-column: 1 / -1; }
+  /* The pitch keeps the whole height beside the bench. */
+  .in-match .substitution { grid-template-rows: auto auto auto 1fr; row-gap: var(--space-xs); }
+  .in-match .substitution > .pitch { grid-column: 1; grid-row: 2 / 5; height: max(250px, calc(100dvh - 92px)); }
+  .in-match .substitution > :is(h1, p, .card) { grid-column: 2; margin: 0; }
 }
 
 @media (--bp-md) {

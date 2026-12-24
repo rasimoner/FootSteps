@@ -533,7 +533,6 @@
   .career-theme .career-formation-workspace > p { grid-column: 2; grid-row: 1; margin: 0; font-size: var(--career-copy-size); }
   .career-theme .career-formation-workspace > .pitch { grid-column: 1; grid-row: 1 / 3; height: max(246px, calc(100dvh - 146px)); margin: 0; }
   .career-theme .career-formation-aside { grid-column: 2; grid-row: 2; }
-  .career-theme .career-formation-workspace .pc { padding: 3px; font-size: 10px; line-height: 1.1; min-width: 52px; max-width: 38%; overflow-wrap: anywhere; }
   .career-theme #app > .appcontent > .negotiationhero { min-height: 180px; height: auto; margin: 0; padding: var(--career-card-pad); }
 }
 @media (orientation: landscape) and (--bp-md) {

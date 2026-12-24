@@ -115,4 +115,3 @@ body.career-theme {
   background: linear-gradient(var(--career-tone-light), transparent 35%, var(--career-tone-deep) 85%);
 }
 .career-theme :is(.vscene, .cinematic, .cinematicticker) { background-color: var(--career-surface-sunken); }
-.career-theme .pitch { background: linear-gradient(160deg, var(--career-surface-active), var(--career-surface-sunken)); }
