@@ -21,6 +21,16 @@ export function matchIntroBeat(seconds, kind) {
   return null;
 }
 
+// The opening's own time. A frame that stalls pauses it: the longest step is shorter than any beat, so none is missed.
+export function introClock() {
+  let seconds = 0, previous = null;
+  return now => {
+    if (previous != null) seconds += Math.min(now - previous, tune.longestStepMs) / 1000;
+    previous = now;
+    return seconds;
+  };
+}
+
 export function introRosters(frame, { userHome, captain }) {
   const side = userHome ? 'user' : 'opponent';
   return { home: lineupFor(frame.players, side, captain), away: lineupFor(frame.players, userHome ? 'opponent' : 'user', captain) };

@@ -31,7 +31,7 @@
     "tone": [0.5, 0.46, 0.27],
     "shade": { "wide": 0.36, "close": 0.58 },
     "tile": { "size": 512, "strokes": 9000, "perMetre": 0.72, "mean": 0.46 },
-    "blades": { "count": 56000, "radius": 5.2, "denseRadius": 2.7, "height": 0.042, "width": 0.0082, "cameraDistance": 10.5, "nearEnd": 34.7, "root": 0.36, "tip": 2.35, "floor": 0.76 },
+    "blades": { "count": 56000, "radius": 5.2, "denseRadius": 2.7, "fullDistance": 2.6, "height": 0.042, "width": 0.0082, "cameraDistance": 10.5, "nearEnd": 34.7, "root": 0.36, "tip": 2.35, "floor": 0.76 },
     "bootShadow": { "size": 0.42, "opacity": 0.5, "clearHeight": 0.28 },
     "sun": { "mapSize": 2048, "normalBias": 0.02, "closeHalfWidth": 9, "wideHalfWidth": 22, "closeDistance": 16 }
   },
@@ -64,8 +64,8 @@
       "pitch": [0.12, 0.17, 0.08],
       "lamps": [
         {"towards": [-0.384, 0.768, 0.512], "size": 0.42, "power": 6.0, "color": [1.0, 0.95, 0.86]},
-        {"towards": [0.78, 0.42, -0.464], "size": 0.3, "power": 4.2, "color": [0.84, 0.91, 1.0]},
-        {"towards": [-0.72, 0.4, -0.567], "size": 0.28, "power": 3.4, "color": [1.0, 0.96, 0.9]},
+        {"towards": [0.78, 0.42, -0.464], "size": 0.3, "power": 10.9, "color": [0.8, 0.89, 1.0]},
+        {"towards": [-0.72, 0.4, -0.567], "size": 0.28, "power": 8.7, "color": [1.0, 0.94, 0.86]},
         {"towards": [0.7, 0.35, 0.622], "size": 0.3, "power": 2.0, "color": [0.9, 0.94, 1.0]}
       ]
     },
@@ -191,6 +191,7 @@
   },
   "matchIntro": {
     "assetWaitMs": 2200,
+    "longestStepMs": 500,
     "seconds": { "exterior": 1.35, "tunnel": 2.3, "handshake": 0.95, "lineup": 2.15, "kickoff": 1.7 },
     "derbyClubs": ["Anadolu Hisarı", "Boğaz Yıldızı", "Kadıköy Rüzgârı", "Üsküdar Martıları", "Hisar Gençlik", "Beykoz Kalesi"],
     "entrance": { "width": 5.2, "height": 3.9, "front": 34.8, "back": 46, "queueSide": 0.85, "queueGap": 1.35, "start": 37.6, "walkDistance": 8.3, "lightRibs": 4 },

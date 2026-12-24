@@ -1,32 +1,24 @@
-// Lighting shared by kits and faces: folds from the atlas, light that bleeds through skin, stand lights as rims.
+// Lighting shared by kits and faces: folds from the atlas and light that bleeds through skin. The stand lights reach
+// both through the reflected panorama (stadium-light.js), which costs a pixel nothing extra.
 import { ShaderChunk } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 const { footballerLight: LIGHT } = SIM_VIEW_DATA;
+const sunShare = LIGHT.sunShare.toFixed(3);
 const vector = values => `vec3(${values.map(value => Number(value).toFixed(4)).join(', ')})`;
 
 const directLight = ShaderChunk.lights_physical_pars_fragment
   .replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/, `
 	float facing = dot(geometryNormal, directLight.direction), dotNL = saturate(facing);
-	vec3 irradiance = dotNL * directLight.color * lightShare;
+	vec3 irradiance = dotNL * directLight.color * ${sunShare};
 	vec3 bleed = mix(vec3(.3, .2, .16), vec3(.18, .11, .08), skinDarkness) * skinAmount;
-	vec3 softened = pow(saturate((vec3(facing) + bleed) / (1. + bleed)), vec3(1. + .12 * skinAmount)) * directLight.color * lightShare;`)
+	vec3 softened = pow(saturate((vec3(facing) + bleed) / (1. + bleed)), vec3(1. + .12 * skinAmount)) * directLight.color * ${sunShare};`)
   .replace('reflectedLight.directDiffuse += irradiance *', 'reflectedLight.directDiffuse += softened *');
-
-const standLights = LIGHT.standLights.map(({ towards, color }) => /* glsl */`
-{
-  IncidentLight standLight;
-  standLight.visible = true;
-  standLight.direction = normalize((viewMatrix * vec4(${vector(towards)}, 0.)).xyz);
-  standLight.color = ${vector(color)};
-  RE_Direct(standLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-}`).join('');
 
 // Light that wandered through skin comes out warm, whatever the grass below reflects.
 const ambient = /* glsl */`
 irradiance *= ${LIGHT.skyShare.toFixed(3)};
-irradiance = mix(irradiance, dot(irradiance, vec3(.3, .5, .2)) * ${vector(LIGHT.skinWarmth)}, .7 * skinAmount);
-lightShare = 1.;`;
+irradiance = mix(irradiance, dot(irradiance, vec3(.3, .5, .2)) * ${vector(LIGHT.skinWarmth)}, .7 * skinAmount);`;
 
 const occlusion = /* glsl */`
 float ambientAccess = mix(.14, 1., smoothstep(0., 1., openness)) * (gl_FrontFacing ? 1. : .35);
@@ -82,13 +74,13 @@ export function lightSurface(shader, { vertex, declarations, color, flat = false
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertex.declare)
     .replace('#include <begin_vertex>', '#include <begin_vertex>' + vertex.assign);
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float skinDarkness;\nfloat lightShare = ' + LIGHT.sunShare.toFixed(3) + ';' + declarations + reliefFunction + filmicFunction)
+    .replace('#include <common>', '#include <common>\nuniform float skinDarkness;' + declarations + reliefFunction + filmicFunction)
     .replace('#include <color_fragment>', color)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = surfaceRoughness;')
     .replace('#include <normal_fragment_maps>', (flat ? '' : foldNormal) + raisedNormal)
     .replace('#include <lights_physical_pars_fragment>', directLight)
     .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= shine;\nmaterial.specularF90 *= shine;')
-    .replace('#include <lights_fragment_maps>', ambient + standLights + '\n#include <lights_fragment_maps>')
+    .replace('#include <lights_fragment_maps>', ambient + '\n#include <lights_fragment_maps>')
     .replace('#include <aomap_fragment>', occlusion)
     .replace('#include <opaque_fragment>', 'outgoingLight = filmic(outgoingLight);\n#include <opaque_fragment>');
 }

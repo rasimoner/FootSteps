@@ -11,7 +11,7 @@ const vector = values => `vec3(${values.map(decimal).join(', ')})`;
 
 // A close camera sees deeper, less minty grass than the broadcast picture; painted lines stay white.
 const closeGrass = /* glsl */`
-uniform float closeness, standing; uniform vec2 focus;
+uniform float closeness, standing, bladeWidth; uniform vec2 focus;
 float paintedLine(vec3 turf) { return smoothstep(.35, .75, min(turf.r, turf.b) / max(turf.g, .001)); }
 vec3 closeTone(vec3 turf) { return turf * mix(vec3(1.), mix(${vector(settings.tone)}, vec3(.86), paintedLine(turf)), closeness); }
 float grown(vec2 place, float reach) {
@@ -82,7 +82,7 @@ void main() {
   float turn = seat.z * 6.2832, lean = seat.w * 2. - 1., tall = fract(seat.w * 7.3), shade = fract(seat.z * 5.7);
   float height = ${decimal(blades.height)} * (.5 + .7 * tall) * grown(place, reach);
   vec3 transformed = vec3(place.x, blade.y * height, place.y);
-  transformed.xz += vec2(cos(turn), sin(turn)) * blade.x * ${decimal(blades.width)};
+  transformed.xz += vec2(cos(turn), sin(turn)) * blade.x * bladeWidth;
   transformed.xz += vec2(sin(turn), -cos(turn)) * lean * blade.y * blade.y * height * .9;
   vec2 mirrored = vec2((abs(place.x) + 19.) / 80., place.y / 80. + .5);
   vec3 ground = texture2D(turf, vec2(mirrored.x, 1. - mirrored.y)).rgb;
@@ -157,8 +157,11 @@ function placeBootShadows(mesh, players) {
   strength.needsUpdate = mesh.instanceMatrix.needsUpdate = true;
 }
 
+// A blade keeps its width on screen: from farther away fewer and wider ones make the same lawn.
+const bladeShare = distance => Math.min(1, (blades.fullDistance / distance) ** 2);
+
 export function createCloseGround(scene, { turf: [{ material }], shade }) {
-  const view = { closeness: { value: 0 }, standing: { value: 0 }, focus: { value: new THREE.Vector2() } };
+  const view = { closeness: { value: 0 }, standing: { value: 0 }, bladeWidth: { value: blades.width }, focus: { value: new THREE.Vector2() } };
   const grass = standingBlades(material.map, view), shadows = bootShadows(4 * 26);
   detailTurf(material, view);
   scene.add(grass, shadows);
@@ -168,7 +171,9 @@ export function createCloseGround(scene, { turf: [{ material }], shade }) {
       view.standing.value = 1 - smoothstep(distance, blades.cameraDistance * .75, blades.cameraDistance);
       view.closeness.value = 1 - smoothstep(distance, settings.closeDistance, settings.wideDistance);
       grass.visible = view.standing.value > 0;
-      grass.geometry.instanceCount = Math.ceil(blades.count * Math.min(1, view.standing.value * 1.4));
+      const share = bladeShare(distance);
+      view.bladeWidth.value = blades.width / Math.sqrt(share);
+      grass.geometry.instanceCount = Math.ceil(blades.count * share * Math.min(1, view.standing.value * 1.4));
       shade.opacity = lerp(settings.shade.wide, settings.shade.close, view.closeness.value);
       view.focus.value.set(focus.x, focus.z);
       placeBootShadows(shadows, runtime.players);

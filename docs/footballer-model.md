@@ -42,6 +42,7 @@ Düz formada isim, numara ve göğüs yazısı kulübün ikinci rengiyle basıl�
 - **Çim:** kamera yaklaştıkça çim koyulaşır, yaprak dokusu belirir; 10 metreden yakında ayakta yapraklar çizilir. Geniş kamerada çim resmi olduğu gibi kalır.
 - **İlk çekim:** yükleme ekranı açıkken bir yakın plan denenir (`rehearseCloseShot`), böylece maçtaki ilk yakın plan gölgelendirici derlemeyi beklemez.
 - **Tokalaşma:** kaptanlar arasındaki mesafe ve bilek hedefi (`matchIntro.lineup`) bu gövdenin kol boyuna göredir; avuçlar ortada buluşur.
+- **Takılan kare:** maç açılışı kendi saatiyle ilerler (`introClock`). Uzun süren bir kare açılışı bekletir, hiçbir bölümü yutmaz (`matchIntro.longestStepMs`).
 
 ## Telefon yavaş kalırsa
 
@@ -51,13 +52,19 @@ Aynı kayıtlarda, 844×390 ekranda bir karenin yükü. Süreler ekran kartı ol
 
 | Kamera | 0.36.0 çizim / üçgen | Bu model çizim / üçgen | 0.36.0 süre | Bu model süre |
 |---|---|---|---|---|
-| TV | 187 / 342.844 | 127 / 142.671 | 142 ms | 132 ms |
-| Yakın | 230 / 350.942 | 118 / 159.545 | 137 ms | 138 ms |
-| Gol sevinci | 215 / 980.535 | 125 / 510.560 | ölçülmedi | ölçülmedi |
-| Portre | 277 / 1.086.625 | 156 / 516.730 | 154 ms | 203 ms |
-| Tünel | ölçülmedi | ölçülmedi | 244 ms | 320 ms |
+| TV | 187 / 342.844 | 127 / 142.671 | 151 ms | 138 ms |
+| Yakın | 230 / 350.942 | 118 / 109.392 | 145 ms | 145 ms |
+| Gol sevinci | 215 / 980.535 | 125 / 466.063 | ölçülmedi | ölçülmedi |
+| Portre | 277 / 1.086.625 | 156 / 504.950 | 162 ms | 152 ms |
+| Tokalaşma | ölçülmedi | ölçülmedi | 193 ms | 224 ms |
+| Tünel, 22 oyuncu arka arkaya | ölçülmedi | ölçülmedi | 260 ms | 299 ms |
 
-Oyuncular ekranı doldurduğunda piksel başına hesap ağır basar; portre ve tünel bu yüzden daha uzun sürer. **Gerçek telefonda kare hızı henüz ölçülmedi.**
+Oyuncular ekranı doldurduğunda piksel başına hesap ağır basar; tünel ve tokalaşma bu yüzden daha uzun sürer. Oyun içindeki derbi açılışında ortalama kare her bölümde 0.36.0'ı geçmez. **Gerçek telefonda kare hızı henüz ölçülmedi.**
+
+Yükü düşük tutan iki karar:
+
+- **Çim yaprağı sayısı uzaklığa bağlıdır** (`closeGround.blades.fullDistance`). Bu mesafeden sonra daha az ve daha geniş yaprak çizilir; ekrandaki yaprak genişliği aynı kalır.
+- **Tribün ışıkları yansıma resmindeki lambalardır** (`footballerLight.panorama.lamps`). Forma ve ten için piksel başına ayrı ışık hesaplanmaz. `standLights` yalnız saçın parlaması içindir.
 
 ## Eski görünümle karşılaştırma
 
