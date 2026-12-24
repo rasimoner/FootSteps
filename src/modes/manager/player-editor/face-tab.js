@@ -14,7 +14,7 @@ const setting = (field, value, pressed) => `type=button aria-pressed=${pressed} 
 
 function choices(draft, field) {
   const chosen = valueIn(draft, field);
-  return `<div class=editorchips>${Object.entries(FACE[field]).map(([value, label]) => `<button ${setting(field, value, value === chosen)}>${label}</button>`).join('')}</div>`;
+  return `<div class=choicechips>${Object.entries(FACE[field]).map(([value, label]) => `<button ${setting(field, value, value === chosen)}>${label}</button>`).join('')}</div>`;
 }
 
 function swatches(draft, field) {

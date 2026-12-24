@@ -185,6 +185,12 @@ V2 doğal saatli maçlarda uygun yıldızlı çalımcı, durağan ve geniş ayak
 
 Menajer modunda ve rakip takımlarda kale vuruşunun kısa, orta veya uzun kullanılması takımın pas tarzı ve kaleci talimatına bağlıdır. Kısa ve orta vuruş yerden, uzun vuruş havadan yapılır; oyuncular gerçek pası almak veya kesmek için normal hareket eder. Oyuncu modunda kendi kale vuruşunun yönü, gücü ve türü kullanıcıya aittir. Kalecinin topu elinden dağıtması ayrı bir eylemdir.
 
+### Maçtan önce ilk 11 ve bireysel talimat
+
+Saha & Diziliş ekranında yedek, yerine geçeceği oyuncunun üstüne sürüklenir (ya da ikisine sırayla dokunulur) ve hemen ilk 11'e girer; çıkan oyuncu yedeklere geçer. Bu değişiklik maçtaki değişiklik hakkından sayılmaz ve aynı yolla geri alınır. Kendi mevkisinin dışında oynayan oyuncunun mevkisi ⚠ ile gösterilir. İlk 11'den biri satılır ya da kiraya gönderilirse yeri boş kalır; oraya bir yedek sürüklenmeden maç başlamaz.
+
+Sahadaki oyuncuya dokununca oynadığı mevkinin talimatları açılır; liste maçtakiyle aynıdır, kaleci de dahildir. Yeni yerinde geçerli olmayan talimat uygulanmaz: oyuncu orada dengeli oynar.
+
 ### Oyuncu değişikliğinde bireysel talimat
 
 Yedekten giren futbolcu, maç öncesi kendisine verilen uygun bireysel talimatla oyuna girer. Çıkan oyuncunun talimatını devralmaz; talimatı yoksa dengeli davranır. Oyuna girdikten sonra maç içi talimatı değiştirmek mümkündür. Değişiklik yalnız ilk yasal futbol duruşunda gerçekleşir.

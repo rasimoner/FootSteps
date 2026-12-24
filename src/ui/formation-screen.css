@@ -1,0 +1,70 @@
+/* The formation screen of the career (src/modes/manager/formation-screen.js): the pitch and the bench are those of a
+   substitution (lineup-pitch.css), here between the header and the tab bar. Phones first; career-layout.css puts the
+   pitch beside everything else on a wide screen. */
+.formation {
+  --around-pitch: 338px;
+  --pitch-least: 344px;
+  --pitch-room: calc(100dvh - var(--around-pitch) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --portrait-least: 40px;
+  display: grid;
+  grid-template: "title" "guide" "pitch" "bench" "plan" / minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+.formation:has([data-action=startMatch]) { --around-pitch: 356px; }
+.formation > .row { grid-area: title; }
+.formation > .row > :is(h1, button) { margin: 0; }
+.formation > p { grid-area: guide; margin: 0; }
+.formation > .pitch { grid-area: pitch; }
+.formation > .card { grid-area: bench; margin: 0; padding-block: var(--space-sm); }
+.formation > .lineupplan { grid-area: plan; }
+.formation .benchplayer .portrait { --portrait-side: 46px; }
+.career-theme #app .formation > .card > h3 { margin: 0 0 var(--space-xs); font-size: 14px; }
+body:has(.formation) .navtop { display: none; }
+
+.misplaced { color: var(--career-warning); font-weight: 700; }
+/* somebody was sold or loaned, and nobody has taken his place yet */
+.pitch [data-empty] .portrait { display: grid; place-items: center; border: 2px dashed var(--pitch-line); background: none; font-size: 22px; }
+
+/* What a starter who is picked is told, over the half of the pitch he is not in. It makes way while somebody is carried. */
+.starterorders {
+  grid-area: pitch;
+  z-index: 5;
+  display: grid;
+  grid-template: "man close" "choices choices" "meaning meaning" / minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin: var(--space-xs);
+  padding: var(--space-sm);
+  border: 1px solid var(--career-warning);
+  border-radius: 14px;
+  background: var(--career-surface-raised);
+}
+.starterorders[data-side=above] { align-self: start; }
+.starterorders[data-side=below] { align-self: end; }
+.formation:has([data-lifted]) .starterorders { visibility: hidden; }
+.starterorders > :is(h2, p) { margin: 0; padding-inline-start: var(--space-xs); }
+.starterorders > h2 { grid-area: man; font-size: 15px; font-weight: 700; }
+.starterorders b { font-weight: inherit; }
+.starterorders > button { grid-area: close; margin: 0; }
+.starterorders > p { grid-area: meaning; }
+.starterorders :is(small, p) { color: var(--career-muted); font-size: 13px; font-weight: 400; }
+.orderchoices { grid-area: choices; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.orderchoices:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.career-theme .orderchoices button { --button-block: 2px; --button-inline: var(--space-xs); margin: 0; font-size: 13px; line-height: 1.15; }
+
+/* what the bars cover of the page: somebody who is carried moves it along there (lineup-drag.js) */
+@media (orientation: portrait) {
+  html:has(.career-theme .formation) { scroll-padding: calc(62px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (--career-short-height) {
+  .starterorders { gap: var(--space-xs); padding: 6px; }
+  .career-theme .orderchoices button { --button-height: var(--button-sm-height); }
+}
+@media (orientation: landscape) and (--bp-sm) and (--career-short-height) {
+  .career-theme .starterorders {
+    grid-area: pitch;
+    grid-template: "man meaning close" "choices choices choices" / auto minmax(0, 1fr) auto;
+    margin: var(--space-xs);
+  }
+  .starterorders > p { font-size: 12px; line-height: 1.2; }
+}

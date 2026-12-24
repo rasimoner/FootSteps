@@ -17,7 +17,7 @@ import { crest, managedClubName } from '../../core/clubs/clubs.js';
 import { R } from '../../core/random.js';
 import { CLUBSTYLE } from '../../core/clubs/club-style.js';
 import { MARKET_FIRST_NAMES, MARKET_LAST_NAMES, MARKET_POSITIONS } from './market-names.js';
-import { SLOT_POS } from './lineup-slots.js';
+import { SLOT_POS, openSlots } from './lineup-slots.js';
 import { academyWage, baseWage, wageBill, wageBudget } from './wages.js';
 import { giveShirtNumber } from '../../core/players/shirt-numbers.js';
 import { growBody } from '../../core/players/player-body.js';
@@ -181,18 +181,15 @@ export function seasonPromoteQuiet(a) {
 // gaps in the first eleven (retired, released, sold) are filled with the best fitting man on the bench
 export function seasonFillXI() {
   normalizeFormation();
-  const slots = Object.entries(SLOT_POS), taken = new Set();
-  for (const id of S.xi) { const pos = S.positions[id]; const slot = slots.find(([, xy]) => pos && Math.abs(xy[0] - pos[0]) < 3 && Math.abs(xy[1] - pos[1]) < 3); if (slot) taken.add(slot[0]); }
   const group = key => key === 'GK' ? 'GK' : /CB/.test(key) ? 'CB' : key === 'LB' || key === 'RB' ? key : /CM/.test(key) ? 'CM' : key;
-  for (const [key, xy] of slots) {
+  for (const key of openSlots(S.xi.map(id => S.positions[id]))) {
     if (S.xi.length >= 11) break;
-    if (taken.has(key)) continue;
     const need = group(key);
     const pool = S.players.filter(p => seasonActive(p) && p.status !== 'Kirada' && !S.xi.includes(p.id) && !(p.injury > 0));
     const fit = p => p.pos.split('/').includes(need) ? 2 : need !== 'GK' && !isGK(p.pos) ? (need === 'CB' && /B$/.test(p.pos) ? 1 : 0) : -9;
     const best = pool.sort((a, b) => fit(b) - fit(a) || b.overall - a.overall)[0];
     if (!best || fit(best) < 0) continue;
-    S.xi.push(best.id); S.positions[best.id] = [...xy]; taken.add(key);
+    S.xi.push(best.id); S.positions[best.id] = [...SLOT_POS[key]];
   }
   if (Array.isArray(S.bench)) S.bench = S.players.filter(p => seasonActive(p) && !S.xi.includes(p.id)).map(p => p.id).slice(0, 7);
 }

@@ -124,10 +124,6 @@
 .editornumber input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .editornumber i { min-width: 1.6em; color: var(--career-muted); font-size: 13px; font-style: normal; }
 
-.editorchips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.career-theme .editorchips button { --button-height: 40px; flex: 1 1 56px; border: 1px solid var(--career-line-strong); background: var(--career-surface-sunken); color: var(--brand-ivory); }
-.career-theme .editorchips button[aria-pressed=true] { border-color: var(--brand-violet); background: var(--brand-violet); }
-
 .editorfaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-xs); }
 .career-theme .editorfaces button { --button-height: 0px; --button-block: 3px; --button-inline: 3px; border: 2px solid transparent; border-radius: 22px; background: none; }
 .career-theme .editorfaces button[aria-pressed=true] { border-color: var(--career-accent-light); background: var(--career-surface-active); }

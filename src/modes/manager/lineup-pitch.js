@@ -34,7 +34,7 @@ export const marksFit = fits => (fits ? ' data-fits' : '');
 
 // position: the one he plays in now, when that is not his own; attributes: more of the button's, for the screen that draws it
 export function pitchPlayer(player, { place: [left, top], position = player.pos, action, selected, attributes = '', note = '' }) {
-  return `<button class=pc style="left:${left}%;top:${top}%" data-action="${action}" data-id="${player.id}"${selected === undefined ? '' : ` aria-pressed=${selected}`}${attributes}>${playerPortrait(player, { size: 'sm' })}`
+  return `<button class=pc style="left:${left}%;top:${top}%" data-action="${action}" data-id="${player.id}" aria-pressed=${selected}${attributes}>${playerPortrait(player, { size: 'sm' })}`
     + `<span class=pcname>${nameTag(player)}<small>${position} ${fitnessMark(player)}</small>${note}</span></button>`;
 }
 

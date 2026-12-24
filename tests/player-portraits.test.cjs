@@ -72,7 +72,7 @@ test('he wears the shirt of his club as in the match: ours plain, a rival stripe
   assert.match(portrait({ name: 'Ali Kaya', face: 3, pos: 'ST' }, { club: 'Serbest' }), /--shirt:#/, 'a free agent wears a neutral one');
 });
 
-test('the tactics pitch: the eleven with their portraits at their places, the bench below', () => {
+test('the formation screen: the eleven with their portraits at their places, the bench below', () => {
   const g = career();
   g.run("goMain('formation')");
   const [pitch, bench] = g.html().split('Yedekler');
@@ -80,7 +80,7 @@ test('the tactics pitch: the eleven with their portraits at their places, the be
   assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!S.xi.includes(p.id)).map(faceOf)'));
   for (const id of g.json('S.xi')) {
     const [left, top] = g.json(`S.positions[${id}]`);
-    assert.ok(pitch.includes(`style="left:${left}%;top:${top}%" data-action="lineupPlayer" data-id="${id}"`), `player ${id}`);
+    assert.ok(pitch.includes(`style="left:${left}%;top:${top}%" data-action="pickStarter" data-id="${id}"`), `player ${id}`);
   }
 });
 

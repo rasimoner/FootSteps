@@ -36,7 +36,7 @@ export function filled(name, value) {
 }
 
 function chips(name, choices, chosen) {
-  return `<div class=editorchips>${choices.map(([value, label]) =>
+  return `<div class=choicechips>${choices.map(([value, label]) =>
     `<button type=button aria-pressed=${value === chosen} data-action="setPlayerField" data-field="${name}" data-value="${value}">${label}</button>`).join('')}</div>`;
 }
 
