@@ -146,7 +146,7 @@ Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa 
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 
-Vuruşun 3D görünümü. Motorun temas anını okur, oyunu değiştirmez. Bacağın geri çekilme, inme ve takip süreleri; tuş basılıyken pozun gücü (`heldWeight`, koşarken `heldRunWeight`); `boot`: ayağın topun yolundaki geri çekilme/takip mesafesi, yüksekliği ve tekniğe göre ayağın dönüşü; `support`: destek ayağının topun yanındaki yeri ve süresi.
+Vuruşun 3D görünümü. Motorun temas anını okur, oyunu değiştirmez. Bacağın geri çekilme, inme ve takip süreleri; tuş basılıyken pozun gücü (`heldWeight`, koşarken `heldRunWeight`, kısa dokunuşta `tapWeight`); `boot`: ayağın topun yolundaki geri çekilme/takip mesafesi, yüksekliği ve tekniğe göre ayağın dönüşü; `support`: destek ayağının topun yanındaki yeri ve süresi.
 
 ## match-sim-skills.json
 

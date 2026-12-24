@@ -9,6 +9,7 @@
   "loweringSeconds": 0.2,
   "heldWeight": 0.75,
   "heldRunWeight": 0.45,
+  "tapWeight": 0.4,
   "heldRunSpeed": [1.5, 5],
   "headingBlendSeconds": 0.12,
   "boot": {

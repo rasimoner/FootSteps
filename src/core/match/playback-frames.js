@@ -31,8 +31,8 @@ export function captureSimulationFrame(simulation) {
 function captureStrike(ball) {
   const strike = activeStrike(ball);
   if (!strike) return null;
-  const { playerId, action, style, technique, foot, beganAt, contactAt, target } = strike;
-  return { playerId, action, style, technique, foot, beganAt, contactAt, target: target && { ...target } };
+  const { playerId, action, style, lofted, technique, foot, beganAt, contactAt, target } = strike;
+  return { playerId, action, style, lofted, technique, foot, beganAt, contactAt, target: target && { ...target } };
 }
 
 export function refreshPlaybackFrame(playback, simulation) {

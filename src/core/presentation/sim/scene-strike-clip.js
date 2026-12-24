@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ACTIONS } from '../match3d/newview/actions.js';
 import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 
-const { smoothstep, clamp } = THREE.MathUtils;
+const { smoothstep, clamp, lerp } = THREE.MathUtils;
 
 /* The recorded swing played on the motor's clock: drawn back as long as the wind-up lasts, fastest at the ball,
    then followed through. A swing that ends without a contact lowers the leg again. */
@@ -12,8 +12,9 @@ export function strikeAnimation(actor, strike, { time, speed }) {
   return swing && { name: swing.name, t0: time - swing.clipSeconds, ...(swing.blend == null ? {} : { blend: swing.blend }) };
 }
 
-export function strikeClipName({ action, style, technique, foot }) {
-  const driven = action === 'shot' && !['chip', 'panenka'].includes(style) && technique !== 'heel';
+// A ball hit high or hard takes the long swing of a shot; a pass along the ground and a chip take the short one.
+export function strikeClipName({ action, style, lofted, foot }) {
+  const driven = action === 'shot' ? !['chip', 'panenka'].includes(style) : lofted;
   return (driven ? 'shot' : 'pass') + (foot === 'Left' ? 'Left' : '');
 }
 
@@ -42,11 +43,14 @@ function finishedClip(name, clipSeconds) {
   return clipSeconds < ACTIONS[name].dur ? { name, clipSeconds, struck: true } : null;
 }
 
-// While the button is held the leg waits half drawn, less so on the run; it goes all the way back once he lets go.
+// While the button is held the leg waits half drawn, less so on the run; it goes all the way back once he lets go,
+// as far as the time to the contact allows: a tap is a short swing.
 function swingWeight(strike, { time, drawn, speed }) {
-  const running = smoothstep(speed, ...STRIKE_VIEW.heldRunSpeed), held = STRIKE_VIEW.heldWeight + running * (STRIKE_VIEW.heldRunWeight - STRIKE_VIEW.heldWeight);
+  const held = lerp(STRIKE_VIEW.heldWeight, STRIKE_VIEW.heldRunWeight, smoothstep(speed, ...STRIKE_VIEW.heldRunSpeed));
   if (strike.contactAt == null) return held;
-  return held + (1 - held) * smoothstep(time, Math.max(strike.beganAt, drawn - STRIKE_VIEW.drawSeconds), drawn);
+  const reached = lerp(STRIKE_VIEW.tapWeight, 1, smoothstep(drawn - strike.beganAt, 0, STRIKE_VIEW.drawSeconds));
+  if (time > drawn) return lerp(reached, 1, (time - drawn) / (strike.contactAt - drawn));
+  return lerp(Math.min(held, reached), reached, smoothstep(time, Math.max(strike.beganAt, drawn - STRIKE_VIEW.drawSeconds), drawn));
 }
 
 function loweredSwing(swing, time) {
