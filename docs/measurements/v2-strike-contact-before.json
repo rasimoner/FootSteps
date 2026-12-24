@@ -61,28 +61,28 @@
     "picture": {
       "pass: boot to ball at contact (m)": {
         "count": 1068,
-        "p10": 0.024,
-        "median": 0.04,
-        "p90": 0.04,
-        "maximum": 0.438
+        "p10": 0.013,
+        "median": 0.031,
+        "p90": 0.031,
+        "maximum": 0.432
       },
       "pass: boot drawn back behind the ball (m)": {
         "count": 1068,
         "p10": 0,
-        "median": 0.108,
-        "p90": 0.566,
+        "median": 0.109,
+        "p90": 0.567,
         "maximum": 1.149
       },
       "pass: boot movement in the last picture (m)": {
         "count": 1068,
         "p10": 0.139,
-        "median": 0.516,
+        "median": 0.517,
         "p90": 0.674,
         "maximum": 0.836
       },
       "shot: boot to ball at contact (m)": {
         "count": 143,
-        "p10": 0.099,
+        "p10": 0.092,
         "median": 0.117,
         "p90": 0.121,
         "maximum": 0.181
@@ -90,14 +90,14 @@
       "shot: boot drawn back behind the ball (m)": {
         "count": 143,
         "p10": 0.107,
-        "median": 0.845,
+        "median": 0.817,
         "p90": 1.315,
         "maximum": 2.04
       },
       "shot: boot movement in the last picture (m)": {
         "count": 143,
         "p10": 0.01,
-        "median": 0.034,
+        "median": 0.035,
         "p90": 0.057,
         "maximum": 0.075
       }
@@ -174,10 +174,10 @@
     "picture": {
       "pass: boot to ball at contact (m)": {
         "count": 202,
-        "p10": 0.021,
-        "median": 0.04,
+        "p10": 0.018,
+        "median": 0.031,
         "p90": 0.045,
-        "maximum": 0.407
+        "maximum": 0.307
       },
       "pass: boot drawn back behind the ball (m)": {
         "count": 202,
@@ -266,9 +266,9 @@
     "picture": {
       "pass: boot to ball at contact (m)": {
         "count": 192,
-        "p10": 0.024,
-        "median": 0.04,
-        "p90": 0.04,
+        "p10": 0.018,
+        "median": 0.031,
+        "p90": 0.032,
         "maximum": 0.11
       },
       "pass: boot drawn back behind the ball (m)": {
@@ -287,8 +287,8 @@
       },
       "shot: boot to ball at contact (m)": {
         "count": 198,
-        "p10": 0.087,
-        "median": 0.117,
+        "p10": 0.056,
+        "median": 0.116,
         "p90": 0.117,
         "maximum": 0.124
       },
