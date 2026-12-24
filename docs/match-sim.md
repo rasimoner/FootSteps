@@ -540,6 +540,19 @@ Gol kararı top yüksekliğini motorun duraklama durumunda sıfırlasa da 3D ör
 
 Geniş ekranlı kariyer maçında (telefon yatay veya tablet) ana ekran, Saha/Detaylar/İstatistik/Taktik ve devre arası aynı tam genişlikli kabuğu kullanır. Saha sekmesinde gömülü çizim kullanılabilir yüksekliği doldurur; yorum/fitness bölümü kaydırarak erişilebilir. Geniş ekranda alt kontroller tek satır, saha dışı sekmelerde yorum sağ sütunda, müdahale/oyuncu talimatı/değişiklik panelleri güvenli alanlara uyan tam genişliktedir. Cam duraklatma penceresi ve gerçek 3D tam ekranın davranışı değişmez.
 
+### Vuruş süreci: hazırlık, temas, takip
+
+Kariyer maçında yerden pas ve şut tek bir anlık olay değildir. Motor vuruşu `ball.strike` kaydında yürütür (`sim/strike-process.js`); Oyuncu modu, Menajer modu ve rakip takım aynı yolu kullanır. Modlar yalnız vuruşu kimin istediğinde ayrılır.
+
+1. **Hazırlık.** Oyuncu modunda tuşa basınca başlar (`manual-held-strike.js`), takımın kendi vuruşunda bekleme süresinin içine yerleşir (`planned-strike.js`), bu yüzden oyun yavaşlamaz. Vücut hedefe döner, top en fazla sürme dokunuşu hızıyla vurulacağı noktaya yuvarlanır. Bir adım önde olan top hazırlık için geri alınır; daha uzaktaysa oyuncu ona yetişmeyi bekler.
+2. **Teknik.** `strike-technique.js` topun gideceği açıya, topun durduğu tarafa ve dönme bedeline göre teknik ve ayak seçer: önde ayak üstü/ayak içi, yanda ayak içi/dışı, arkada kısa topuk. Hiçbiri açıyı kapsamıyorsa önce döner. Seçimde zar yoktur.
+3. **Temas.** `contactAt` bırakınca belli olur ve adımın içine düşebilir (pas en erken 0,06 sn, şut 0,14 sn sonra; en az hazırlık 0,10/0,20 sn). Ayak açıya veya topa yetişemezse temas ertelenir. Top tam bu anda çıkar, adımın kalanını uçarak geçirir (`strike-release.js`, `ball-step.js`). Takımın kendi pasında hat temasta yeniden okunur; kapandıysa vuruş yapılmaz.
+4. **İptal.** Kayıt yalnız topun sahibi vuran oyuncuyken geçerlidir. Top kaybı, çalım, tuşu iptal ederek bırakmak veya oyunun durması vuruşu siler; sonradan top çıkmaz.
+
+Santra pası da aynı süreçten geçer: vuruşu yapan topun gerisinde alıcıya dönük bekler, düdükten sonra geri salınır (`dead-ball-pass.js`). Kaleci elle atmadan önce alıcısına döner (`keeper-throw.js`). Kafa, vole, röveşata, frikik, penaltı, taç, korner ve kaleci degajı kendi yollarında kalır. Laboratuvar ve eski referans fikstürleri eski anlık çıkışı kullanır (`usesCareerGameplayRules`).
+
+3D görünüm temas anını kareden okur (`scene-strike-cue.js`), kaydedilmiş salınımı bu saate göre oynatır (`scene-strike-clip.js`) ve ayağı topun yolunda taşır (`scene-strike-feet.js`). Topun ve oyuncunun yeri poza uydurulmaz. Değerler `match-sim-strikes.json` ve `match-sim-strike-view.json` içindedir. Ölçüm: `npm run sim:strike-report`, sonuçlar [vuruş teması raporunda](strike-contact-report.md).
+
 ### Kariyer V2 topsuz konum alma
 
 V1'deki akıllı saha yerleşiminin başarılı tarafları, kişiye sabit LEASH kutusu geri getirilmeden

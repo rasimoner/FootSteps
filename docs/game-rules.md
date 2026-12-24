@@ -151,6 +151,12 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 
 3D Oyuncu modunda normal yerden pas ve ara pasının hızı, çime göre hedefe ve basış süresine bağlı sınırlanır. Top, temas etmeden kendi kendine hızlanmaz; güçlü pas daha fazla yuvarlanır. Havadan pas, duran top ve Menajer modu ayrı kalır.
 
+### Vuruş hazırlığı
+
+Oyuncu modunda Pas, Ara Pası veya Şut tuşuna basınca oyuncu dönmeye ve bacağını geri çekmeye başlar; bırakınca vurur. Kısa dokunuş kısa bir salınım yapar. Top ayak topa değdiği anda çıkar. Yana paslarda oyuncu tam dönmez, ayak içini veya dışını kullanır; arkaya kısa pasta topuk kullanır, uzaksa önce döner. Hazırlık sırasında top kaybedilirse vuruş iptal olur. Tuş 0,8 saniyeden uzun basılı kalırsa oyuncu topu bir kez önüne iter ve yeniden hazırlanır. Menajer modu ve rakip takım aynı kurallarla vurur.
+
+Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci topu elle atmadan önce alıcısına döner.
+
 ### 3D Oyuncu modunda devre arası
 
 Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.

@@ -298,7 +298,7 @@ Aktif maç ve yıldız anı kaydı, yüzlerin yanında isteğe bağlı `simulati
 
 V2 aktif maçının motor kontrol noktası, yalnızca bir vuruş hazırlanırken isteğe bağlı iki alan taşır:
 
-- `ball.strike`: vuran oyuncu (`playerId`), eylem (`action`: `pass`/`shot`), hazırlığın başladığı an (`beganAt`), temas anı (`contactAt`; tuş hâlâ basılıysa `null`), ayak tekniği ve ayak (`technique`, `foot`), Oyuncu modunda istek (`request`, `receiverId`, `crossTarget`), santrada seçilen pas (`pass`).
+- `ball.strike`: vuran oyuncu (`playerId`), eylem (`action`: `pass`/`shot`), hazırlığın başladığı an (`beganAt`), temas anı (`contactAt`; tuş hâlâ basılıysa `null`), ayak tekniği ve ayak (`technique`, `foot`), nişan (`target`, `lofted`, `style`), Oyuncu modunda istek (`request`, `receiverId`, `crossTarget`), santrada seçilen pas (`pass`).
 - `ball.keeperThrow`: elle atan kaleci (`keeperId`), seçilen alıcı (`outlet`), topun elden çıkacağı adım (`releaseTick`).
 
 Alanın olmaması hazırlık yok demektir; eski açık maçlar skor, fizik saati ve top konumu değişmeden devam eder. Vuran oyuncu topu kaybederse `strike` silinir, kayıtta asılı vuruş kalmaz.
