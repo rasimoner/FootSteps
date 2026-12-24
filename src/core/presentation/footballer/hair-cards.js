@@ -5,7 +5,7 @@ import { AddEquation, BufferAttribute, BufferGeometry, Color, CustomBlending, Do
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { R } from '../../random.js';
 import { lightHair } from './hair-lighting.js';
-import { stillGrows } from './head-shape.js';
+import { carriesLooseHair } from './head-shape.js';
 
 const { footballer: MODEL } = SIM_VIEW_DATA;
 const settings = MODEL.hair;
@@ -63,7 +63,7 @@ function placedCards({ strands, cards }, { points, recede, bare }) {
   const placed = cards.position.slice(), { beside, standing } = strands;
   beside.forEach((vertex, guide) => {
     const from = guide * cards.perGuide * 3, until = from + cards.perGuide * 3;
-    if (!stillGrows(recede[vertex], bare)) placed.fill(0, from, until);
+    if (!carriesLooseHair(recede[vertex], bare)) placed.fill(0, from, until);
     else for (let index = from; index < until; index++) placed[index] += points[vertex * 3 + index % 3] - standing[vertex * 3 + index % 3];
   });
   return placed;

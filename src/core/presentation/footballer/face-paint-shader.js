@@ -31,28 +31,16 @@ bool inside(ivec4 box) {
   return texel.x >= 0 && texel.y >= 0 && texel.x < box.z && texel.y < box.w;
 }
 ivec2 hairShift = ivec2(0);
-float skinAt(int index, ivec2 shift) { return tileOf(skinSheet, ivec4(0, 0, textureSize(skinSheet, 0) / 4), ivec2(4), index, shift); }
-float skinOf(int index) { return skinAt(index, ivec2(0)); }
+float skinOf(int index) { return tileOf(skinSheet, ivec4(0, 0, textureSize(skinSheet, 0) / 4), ivec2(4), index, ivec2(0)); }
 float hairOf(int index) { return tileOf(hairSheet, hairBox, ivec2(3, 2), index, hairShift); }
 float beardOf(int index) { return tileOf(beardSheet, beardBox, ivec2(3, 2), index, ivec2(0)); }
 float browOf(int index) { return tileOf(browSheet, browBox, ivec2(5), index + browShape * 5, ivec2(0)); }
 bool within(vec4 tile) { return all(greaterThanEqual(place, tile.xy)) && all(lessThan(place, tile.zw)); }
 float grain(vec2 cell) { return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453); }
 
-// The hairline goes back with the years: the hair is drawn as if it had been pulled back over the scalp, down to where
-// it never leaves. Tile 11 says how far back every point lies: 0 on a boy's hairline, 1 where hair always stays.
-float heightAt(ivec2 shift) { return skinAt(11, shift) * 1.5 - .25; }
-void pullHairBack() {
-  float height = heightAt(ivec2(0)), wanted = (height - bare) / (1. - bare);
-  if (bare <= 0. || height >= 1.) return;
-  vec2 shift = vec2(0.);
-  for (int turn = 0; turn < 4; turn++) {
-    ivec2 at = ivec2(round(shift));
-    vec2 rise = vec2(heightAt(at + ivec2(2, 0)) - heightAt(at - ivec2(2, 0)), heightAt(at + ivec2(0, 2)) - heightAt(at - ivec2(0, 2))) / 4.;
-    shift += clamp(rise / max(dot(rise, rise), 1e-4) * (wanted - heightAt(at)), -24., 24.);
-  }
-  hairShift = ivec2(round(shift));
-}
+// The hairline goes back with the years: the hair is drawn as if it had been pulled back over the scalp. Tile 11 says
+// how far it can have come from at every point.
+void pullHairBack() { hairShift = ivec2(0, -int(round(bare * skinOf(11) * ${PAINT.hairlineReach.toFixed(1)}))); }
 `;
 
 const colorMain = /* glsl */`
@@ -113,7 +101,8 @@ void main() {
   if (scalp) pullHairBack();
   float hairy = scalp ? hairOf(2) : 0.;
   vec2 tilt = (slope(skinOf(12), skinOf(13)) + max(folds, 0.) * slope(skinOf(14), skinOf(15)) * ${PAINT.foldDepth.toFixed(2)}) * (1. - hairy);
-  if (scalp) tilt += slope(hairOf(3), hairOf(4));
+  // beside the hair its relief makes up for the step up to it, which is gone where the hairline has gone back
+  if (scalp) tilt += slope(hairOf(3), hairOf(4)) * mix(1., hairy, min(1., bare * 10.) * smoothstep(.05, .25, skinOf(11)));
   if (bearded && inside(beardBox)) tilt += slope(beardOf(3), beardOf(4)) * beardStrength;
   if (inside(browBox)) tilt += slope(browOf(3), browOf(4)) * browStrength;
   painted = vec4(clamp(tilt, -1., 1.) * .5 + .5, mix(skinOf(7), scalp ? hairOf(5) : 1., hairy), 1.);

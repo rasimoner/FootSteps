@@ -4,7 +4,7 @@
 src/assets/models/faces: grey sheets of tiles, read by src/core/presentation/footballer/face-paint-shader.js. From left
 to right and from top to bottom they hold
   skin.webp      tone, flush, dark under the eyes, lids, freckles, lips, colour of the lips, open to the sky, beard area,
-                 its stubble, nothing, height over the hairline, relief across and up, relief of the folds across and up
+                 its stubble, nothing, how far the hairline can go back, relief across and up, relief of the folds across and up
   hair-*.webp    keep, paint, where hair covers the skin, relief across and up, open to the sky
   beard-*.webp   keep, paint, stubble, relief across and up
   brow.webp      the same five for each shape of the brows, one row each

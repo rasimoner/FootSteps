@@ -30,11 +30,15 @@ def above_hairline(points):
     return points[:, 1] - soft_curve(AZIMUTHS, HAIRLINE, azimuth(points)) + waver(points, 9, 5) * .05
 
 
+def retreat(points):
+    """how far over a boy's hairline a point lies, and how far that line can go back there"""
+    return points[:, 1] - soft_curve(AZIMUTHS, HAIRLINE, azimuth(points)), soft_curve(AZIMUTHS, RETREAT, azimuth(points))
+
+
 def retreat_height(points):
     """how far the hairline has to go back before a point is bare: 0 on it, 1 where hair always stays"""
-    reach = soft_curve(AZIMUTHS, RETREAT, azimuth(points))
-    height = (points[:, 1] - soft_curve(AZIMUTHS, HAIRLINE, azimuth(points))) / np.maximum(reach, .01)
-    return np.where((reach > .01) & (points[:, 1] >= -.9), height, 2)
+    above, reach = retreat(points)
+    return np.where((reach > .01) & (points[:, 1] >= -.9), above / np.maximum(reach, .01), 2)
 
 
 def lips(points, margin=0.):

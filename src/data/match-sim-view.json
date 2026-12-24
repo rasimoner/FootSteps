@@ -70,6 +70,7 @@
       "lashPatch": [0.4836, 0.8672, 0.5156, 0.8789],
       "eyeColors": 6,
       "foldDepth": 1.25,
+      "hairlineReach": 48,
       "spots": 5,
       "spotRegion": {"left": 0.17, "right": 0.83, "bottom": 0.27, "top": 0.62},
       "spotSize": [0.0022, 0.0042],

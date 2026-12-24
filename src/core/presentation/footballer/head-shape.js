@@ -93,11 +93,12 @@ function addTriangle(points, normals, [first, second, third]) {
   }
 }
 
-// whether hair still grows at a height above a boy's hairline; `bare` says how far that has gone back
-export const stillGrows = (height, bare) => height >= bare;
-
-// the hull begins softly behind the hairline, wherever that is now
+// How much of the hull is left at a height above a boy's hairline. `bare` says how far that line has gone back; the hull
+// begins softly behind it.
 const hullLeft = (height, bare) => 1 - Math.min(1, bare * 10) * (1 - smooth(bare - .1, bare + .35, height));
+
+// loose strands need the whole hull under them: over its soft beginning they would hang in front of the forehead
+export const carriesLooseHair = (height, bare) => hullLeft(height, bare) > .98;
 
 function coverWith(points, normals, { hair, beard, recede, bare }) {
   recede.forEach((height, vertex) => {

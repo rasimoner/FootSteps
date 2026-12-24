@@ -3,19 +3,26 @@
 A layer of hair holds `keep`, the share of what lies under it that still shows, and `paint`, how brightly the colour of
 the hair is laid over it, both as they are mixed on a display. A relief is a slope across and one up the picture.
 """
+import json
+import os
+
 import cv2
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 
 from . import growth
 from .mesh import SIDE, corner_triangles, smooth, subdivide_corners, triangles, unit
 from .noise import clouds, dots, noise
 
+with open(os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'data', 'match-sim-view.json'), encoding='utf-8') as settings:
+    HAIRLINE_REACH = json.load(settings)['footballer']['face']['hairlineReach']
 PICTURE = 512                       # the side of the picture the game paints
 GAMMA = 1 / 2.2
 HAIR_RELIEF, STEEPEST = .016, 1.3   # how far the highest hair stands over the lowest, and the steepest slope of a bump
 FURTHEST_STEP = .17                 # a hair that jumps further in the picture runs across one of its seams
 SHAVED, CROPPED, COVERED = .28, .75, .95   # how much of the scalp's colour roots take away: shaved, buzz cut, longer hair
+PULLED_ALONG = 90                   # over how many texels behind a hairline that has gone back the hair gives way
 
 
 def small(picture):
@@ -166,11 +173,25 @@ class Painter:
             'beard': beard,
             'stubble': beard * (.2 + .75 * self.roots),
             'empty': np.zeros(len(x)),
-            'hairline': (np.clip(growth.retreat_height(self.at), -.25, 1.25) + .25) / 1.5,
         }
+        hairline = small(self._hairline())
         pores = (dots(self.at * 66) * .0013 + clouds(self.at * 34) * .0022) * (1 - lip) + lip * grain * .006
         relief, folds = self.relief.of_skin(self._picture(pores)), self.relief.of_bumps(self._picture(self._folds()))
-        return [*(small(self._picture(layer)) for layer in layers.values()), *slopes(relief), *slopes(folds)]
+        return [*(small(self._picture(layer)) for layer in layers.values()), hairline, *slopes(relief), *slopes(folds)]
+
+    def _hairline(self):
+        """How far down the picture a hair above has come from once the hairline has gone all the way back: in every
+        column as far as the line can go there, less and less over the scalp behind it."""
+        (above, reach), scale, row = growth.retreat(self.at), SIDE / PICTURE, np.arange(SIDE)[:, None]
+        above, reach, height = self._picture(above), self._picture(reach), self._picture(self.at[:, 1])
+        front = self.head.atlas.known & (height > -.3) & (reach > .004)
+        lowest = lambda where: np.where(where, row, -1).max(0)
+        line, end, top = lowest(front & (above >= 0)), lowest(front & (above >= reach)), self.head.atlas.known.argmax(0)
+        goes_back = end >= 0
+        end = np.interp(np.arange(SIDE), np.nonzero(goes_back)[0], end[goes_back])
+        far = gaussian_filter1d(np.where(goes_back, line - end, 0), 4 * scale)
+        gives_way = np.clip(end - top, 1, PULLED_ALONG * scale)
+        return far / scale / HAIRLINE_REACH * smooth(end - gives_way, end, row)
 
     def _tone(self, medium):
         patches = np.clip(.5 + (clouds(self.at * 3 + 17) - .5) * 1.1 + (medium - .5) * .7, 0, 1)
