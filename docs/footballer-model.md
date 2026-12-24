@@ -71,6 +71,11 @@ Sahnede ve portrede taşınan yüz `tarif@yaş` biçimindedir (`wornFace`): gös
 - `skin`: ten tonu, kızarıklık, göz altı, göz kapağı, çil, dudak, dudak dokusu, açıklık, sakal bölgesi, tıraş izi, (boş), saç çizgisi yüksekliği, ten kabartması, kırışık kabartması.
 - `hair-*`: tenin ne kadar göründüğü, saçın ışığı, saçlı deri, kabartma, açıklık. `beard-*`: aynı şey, sakal köküyle. `brow`: beş kaş biçimi alt alta. `eyes`: altı göz rengi.
 
+Katmanları ve ortak kafayı (`footballer-heads.json`) `tools/build-face-layers.py` üretir: düz kafanın üstünde her saç telini, sakalı ve kaşı büyütüp resme çizer. Tohumlar sabittir; iki kez çalıştırınca aynı dosyalar çıkar. Yaklaşık iki dakika sürer; `numpy`, `scipy`, `opencv-python` ve `Pillow` ister. Yeni bir saç için:
+
+1. `tools/face_layers/growth.py` içindeki `HAIR` tablosuna uzunluğu, yönü ve sıklığıyla bir satır ekle, aracı çalıştır.
+2. Adını `face-recipe.json` → `choices.hair` listesinin **sonuna** yaz (araya giren ad kayıtlı yüzlerin saçını değiştirir), `face-origins.json` → `straightHair` / `curlyHair` içinde ne sıklıkta görüleceğini, `player-editor.json` içinde ekrandaki adını ver.
+
 Saç çizgisi gerilerken saç silinmez, saçlı deri geriye çekilir: gölgelendirici saç katmanını yükseklik karosuna bakarak kaydırır. Tel uçları bu yüzden doğal kalır.
 
 Boyama, kafa ilk çizildiğinde o sahnenin çizicisinde yapılır (`paintWhenSeen`). Resimler kafanın malzemesine aittir ve onunla birlikte bırakılır. Oyuncu başına grafik belleği eskisiyle aynıdır (2,8 MB); katmanlar son boyamadan birkaç saniye sonra bırakılır. Kaç oyuncu olduğundan bağımsız olarak indirilen dosya aynı kalır.
@@ -118,7 +123,7 @@ Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki y
 ## Kaynak ve sınırlar
 
 - Gövde, kafa ve kemik ağırlıkları MakeHuman'ın CC0 1.0 temel ağından türetildi. Forma, saç, yüz resimleri ve desenler bu proje için üretildi.
-- Gövde ağı ve kumaş resmi bir kez hazırlanıp `src/assets/models/footballer-*` altına yazıldı; hazırlama betikleri depoda değildir.
+- Gövde ağı ve kumaş resmi bir kez hazırlanıp `src/assets/models/footballer-*` altına yazıldı; onların hazırlama betikleri depoda değildir. Kafanın kaynağı `tools/face_layers/source.npz` içindedir; araç, kafa ağının üçgenlerini ve kemik ağırlıklarını var olan dosyadan alır.
 - Boy, kilo ve yapı yalnız görünüştür; hava topuna, ikili mücadeleye ya da hıza etkisi yoktur.
 
 ## Oyuncu portreleri

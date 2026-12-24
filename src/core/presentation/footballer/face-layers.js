@@ -1,5 +1,6 @@
 // The shared layers every face is painted from: grey sheets of tiles for the skin, each hair style, each beard and the
-// brows, and the pictures of the eyes (tools/face-layers says what each tile holds). They load when a face needs them.
+// brows, and the pictures of the eyes (tools/build-face-layers.py makes them and says what each tile holds). They load
+// when a face needs them.
 import { LinearFilter, NearestFilter, NoColorSpace, RedFormat, TextureLoader } from 'three';
 import FACE_RECIPE from '../../../data/face-recipe.json';
 
