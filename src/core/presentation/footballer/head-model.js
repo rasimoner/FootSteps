@@ -68,6 +68,13 @@ export function headPictures(index) {
   return skins.get(index);
 }
 
+// Gives back the graphics memory of a face nobody on screen wears any more; worn again, it is sent there again.
+export function releaseHeadPictures(index) {
+  const { color, relief } = headPictures(index);
+  color.dispose();
+  relief.dispose();
+}
+
 function announceArrival() {
   awaited--;
   if (!awaited) for (const listener of listeners) listener();

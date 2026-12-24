@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadGame, readSource } = require('./support/game.cjs');
+const { loadGame } = require('./support/game.cjs');
 const { FAST } = require('./support/career-sim.cjs');
 
 function harness(storage = new Map()) {
@@ -109,8 +109,6 @@ test('the squad list, the profile and the 3D shirt show the same number', () => 
   assert.ok(g.html().includes(`<span class=shirtno>27</span> <span class=badge>${p.pos}</span>`), 'the squad list');
   g.run(`showPlayerProfile(${p.id})`);
   assert.ok(g.html().includes('<span class=shirtno>27</span>'), 'the profile');
-  // the 3D view reads player.number and nothing else (it needs WebGL, so the source is checked)
-  const view = readSource('career-scene-teams.js');
-  assert.match(view, /no: player\.number\b/);
-  assert.doesNotMatch(view, /indexOf\(p\)\s*\+\s*1/, 'no more squad-place numbers');
+  g.run('startMatch()');
+  assert.equal(g.run(`describeCareerActor(M.simulation.teams.find(team=>team.id==='user').players.find(player=>player.id===${p.id}),M,careerSceneClubs(M)).no`), 27, 'the 3D shirt');
 });

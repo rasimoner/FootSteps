@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadScene } = require('./support/simulation-scene.cjs');
+const { loadScene, sceneFixture } = require('./support/simulation-scene.cjs');
 
 const asset = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/assets/models/footballer-body.json'), 'utf8'));
 const { footballer: { figure } } = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data/match-sim-view.json'), 'utf8'));
@@ -80,4 +80,20 @@ test('shaped again he is only what he is now', async () => {
   const { shapeBody, figureOf, shared, make } = await studio(), own = make({ height: 200, weight: 105, build: 'broad' }), slim = { height: 172, weight: 62, build: 'slim' };
   shapeBody(own, shared, figureOf(slim));
   assert.deepEqual(own.near.attributes.position.array, make(slim).near.attributes.position.array);
+});
+
+test('a man who is changed while he is looked at is only what he is now', async () => {
+  const { runtime } = await sceneFixture(), { giveStature, shapeFootballer, figureOf } = await loadScene(), { shared, make } = await studio();
+  const kit = { shirt: '#123a8c', trim: '#ffffff', stripe: '#ffffff', stripes: 0 }, dressed = (key, stature) => {
+    const actor = runtime.addPlayer({ key, id: key, side: 'user', no: 9, role: 'ST', kit });
+    return Object.assign(actor, { own: giveStature(actor, shared, stature) });
+  };
+  const slim = { height: 172, weight: 62, build: 'slim' }, changed = dressed('changed', { height: 199, weight: 101, build: 'broad' }), slimOne = dressed('slim', slim);
+  shapeFootballer(changed, slim);
+  assert.deepEqual(changed.own.near.attributes.position.array, make(slim).near.attributes.position.array);
+  assert.ok(Math.abs(changed.model.scale.y - figureOf(slim).scale) < 1e-12);
+  for (const bone of ['LeftArm', 'RightArm', 'Head']) {
+    assert.deepEqual(changed.bones[bone].position.toArray(), slimOne.bones[bone].position.toArray(), bone);
+    assert.deepEqual(changed.bones[bone].scale.toArray(), slimOne.bones[bone].scale.toArray(), bone);
+  }
 });

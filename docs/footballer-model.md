@@ -17,6 +17,7 @@ Kariyer maçında, yıldız transfer sahnesinde ve "İzle" sahnesinde görünen 
 | `footballer/footballer-model.js` | Hepsini maçtaki oyuncuya giydirir |
 | `sim/scene-picture.js` | Bir kareyi hazırlar: ışık, gölge, ayrıntı seviyesi, zemin |
 | `sim/scene-close-ground.js` | Yakın çekim çimi, ayak altı gölgeleri |
+| `scenes/player-mirror.js` | Tek futbolcuyu oyuncu düzenleyicide canlı gösterir; gövdeyi yerinde yeniden şekillendirir (`shapeFootballer`), isim ve numarayı yeniden basar (`printShirt`) |
 | `sim/roster-identity.js` | Oyuncunun kariyerdeki yüzünü (`player.face`) ve bedenini (`player.body`) giydirir; sahnelenen figüranlarınki ismine bağlıdır |
 
 Ayarlar `src/data/match-sim-view.json` içindedir: `footballer`, `footballerLight`, `closeGround`, `renderer`.

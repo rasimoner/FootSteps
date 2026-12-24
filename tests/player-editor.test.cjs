@@ -93,6 +93,18 @@ test('a player opened and saved without a change stays exactly the same', () => 
   }
 });
 
+test('the man shown beside the form is dressed as the match dresses him', () => {
+  const g = harness();
+  g.run('startMatch()');
+  const inMatch = g.json(`M.simulation.teams.flatMap(({id:teamId,players})=>players.map(({id,number})=>{
+    const player=experimentalSourcePlayer(id),slot=player.pos==='GK'?'GK':'ST',club=teamId==='user'?managedClubName():userOpponent()[0];
+    const shown=describeCareerActor({id,teamId,number,slot},M,careerSceneClubs(M)),place=club;
+    const {key,face,name,kit,keeper,stature}=lookInMatch({...player,id,number,place});
+    return [{key,face,name,kit,keeper,stature},{key:shown.key.replace(/^opponent:.*/,'opponent:'+id),face:shown.faceIndex,name:shown.name,kit:shown.kit,keeper:shown.keeper,stature:shown.stature}];}))`);
+  assert.equal(inMatch.length, 22);
+  for (const [editor, match] of inMatch) assert.deepEqual(editor, match);
+});
+
 test('leaving without saving changes nothing', () => {
   const g = harness(), before = g.run('JSON.stringify(S)');
   open(g, 9);
@@ -288,5 +300,5 @@ test('numbers out of reach are brought back, an emptied box changes nothing', ()
   fill(g, { looks: { height: 300 } });
   assert.match(g.html(), /2,06 m/);
   fill(g, { skills: { overall: 95, potential: 10 } });
-  assert.match(g.html(), /OVR 95 • POT 95/);
+  assert.match(g.html(), /OVR<\/dt><dd>95[^]*POT<\/dt><dd>95/);
 });

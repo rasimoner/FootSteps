@@ -7,7 +7,8 @@ import { simulationSceneKit } from '../core/presentation/sim/scene-kits.js';
 
 const keepsGoal = player => (player.pos ?? player.position) === 'GK';
 
-function shirtOf(player, club) {
+// the kit of the match
+export function shirtOf(player, club) {
   const teamId = club === managedClubName() ? 'user' : 'opponent';
   return simulationSceneKit(resolveClubIdentity('goal', { teamId: club }), { teamId, slot: keepsGoal(player) ? 'GK' : '' });
 }

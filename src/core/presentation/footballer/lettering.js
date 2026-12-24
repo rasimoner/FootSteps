@@ -90,7 +90,7 @@ function paintShortsNumber(paint, { kit, number }) {
   write(paint, number, { x: box.width / 2, y: layout.side - baseline * box.height, size: size * box.height, width: box.width * .94, ink: against(kit.shorts) });
 }
 
-export function letteringTexture({ kit, no, name }, canvas) {
+function print({ kit, no, name }, canvas) {
   canvas.width = layout.side * 2;
   canvas.height = layout.side;
   const paint = canvas.getContext('2d'), number = String(no ?? ''), colors = letteringColors(kit);
@@ -102,7 +102,17 @@ export function letteringTexture({ kit, no, name }, canvas) {
   writeOnShirt(paint, number, { place: layout.backNumber, colors, offset: layout.side });
   if (kit.crest) paintCrest(paint, kit.crest);
   paintShortsNumber(paint, { kit, number });
-  const texture = new CanvasTexture(canvas);
+}
+
+export function letteringTexture(actor) {
+  const canvas = document.createElement('canvas'), texture = new CanvasTexture(canvas);
+  print(actor, canvas);
   Object.assign(texture, { colorSpace: SRGBColorSpace, premultiplyAlpha: true, anisotropy: 4 });
   return texture;
+}
+
+// the same shirt with the name and the number he has now
+export function reprint(texture, actor) {
+  print(actor, texture.image);
+  texture.needsUpdate = true;
 }

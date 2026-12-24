@@ -605,9 +605,22 @@
   }
 }
 
-/* The player editor: the man stays in sight beside his form (player-editor.css has the rest). */
+/* The player editor: the man stays in sight, above his form while his looks are set and beside it on a wide screen
+   (player-editor.css has the rest). */
+.playereditor[data-tab=looks] :is([data-part=moves], .editorhero > button) { display: none; }
+@media (--career-short-height) and (orientation: portrait) {
+  .playereditor [data-part=moves] p { -webkit-line-clamp: 2; }
+}
+@media (--career-short-height) and (orientation: landscape) {
+  .playereditor [data-part=moves] p { display: none; }
+}
+@media (orientation: portrait) {
+  body:has(.playereditor) .hisarhead .weekstrip { display: none; }
+  .playereditor[data-tab=looks] .editorhero { position: sticky; top: calc(var(--control-min) + var(--space-md) + env(safe-area-inset-top)); z-index: 2; }
+}
 @media (orientation: landscape) and (--bp-sm) {
   .playereditor { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
   .editorhero { position: sticky; top: calc(var(--career-header-size) + var(--space-lg) + env(safe-area-inset-top)); }
+  .playereditor .editorfigure { --figure-height: min(440px, 100svh - var(--career-header-size) - var(--career-wide-nav) - 2 * var(--space-xl)); }
   .editoractions { grid-column: 2; bottom: calc(var(--career-wide-nav) + env(safe-area-inset-bottom)); }
 }

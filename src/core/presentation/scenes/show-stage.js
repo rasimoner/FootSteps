@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { buildStadium } from '../match3d/newview/stadium.js';
 import { createRuntime, analyseGait, BALL_R } from '../match3d/newview/runtime.js';
-import { loadRig } from '../match3d/newview/rig.js';
+import { fetchRig } from '../match3d/newview/rig.js';
 import { createDirector } from '../match3d/newview/director.js';
 import { stageRoster } from '../match3d/newview/stage-roster.js';
 import { CLUBSTYLE } from '../../clubs/club-style.js';
@@ -24,9 +24,8 @@ export const SHOW_VISITORS = { name: 'Rakip', primaryColor: paintColors.paletteS
 let footballers = null;
 // the rigged footballer, his walking, running and sprinting gaits and the turf he plays on (loaded once)
 export function loadFootballers() {
-  const rigData = () => fetch(new URL('../../../assets/models/footballer-rig.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('rig ' + r.status); return r.json(); });
-  footballers ??= Promise.all([rigData(), loadFootballerModel(), loadTurfPicture()]).then(([data, model]) => {
-    const rig = loadRig(data), gait = {};
+  footballers ??= Promise.all([fetchRig(), loadFootballerModel(), loadTurfPicture()]).then(([rig, model]) => {
+    const gait = {};
     for (const k of ['walk', 'run', 'sprint']) gait[k] = analyseGait(rig.newInstance().group, rig.clips[k]);
     return { rig, gait, model };
   });

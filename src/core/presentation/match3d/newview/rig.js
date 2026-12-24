@@ -38,3 +38,12 @@ export function loadRig(data) {
   }
   return { newInstance, clips, source: data.source };
 }
+
+let fetched;
+export function fetchRig() {
+  fetched ??= fetch(new URL('../../../../assets/models/footballer-rig.json', import.meta.url)).then(response => {
+    if (!response.ok) throw new Error(`Footballer rig: ${response.status}`);
+    return response.json();
+  }).then(loadRig);
+  return fetched;
+}

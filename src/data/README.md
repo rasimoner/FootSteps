@@ -48,6 +48,10 @@ What a player is made of: the profile attributes, a keeper's own three (keeperAt
 
 The player editor under the settings: the lowest and highest age, overall and attribute that can be set, the longest name, the positions in the order they are offered, and the newcomer it starts from: his position, his age, how far from his club's level he is and how much more he may become.
 
+## player-mirror.json (`PLAYER_MIRROR`)
+
+The footballer drawn live beside the player editor's form (`core/presentation/scenes/player-mirror.js`). fieldOfView: of the camera, in degrees. views: what it looks at — height: how many metres the picture is high; middle: the height of its middle (the face follows his head bone instead, this far above it); turn: how he is turned, in radians. settlePerSecond: how fast the camera and he get there. framesPerSecond, maximumPixelRatio: what a phone has to draw. shadow: the size, softness and strength of the shadow at his feet. marks: the heights the ruler behind him shows, in metres.
+
 ## squad.json (`STARTING_SQUAD`)
 
 The squad a new career starts with: each player's id, face (`player-faces.json`), body (`player-bodies.json`), base ratings and contract years left (everything else a player carries — fitness, morale, profile… — is given when the career is made); styleEdge: how much more often he is the one who gets the chance against a rival of that style (the quick striker against a high line, the target man against a deep block). The first eleven and bench (by id), their places on the pitch, the captain, and the opening plan (aras: the playmaker's role, the save's own name for it).

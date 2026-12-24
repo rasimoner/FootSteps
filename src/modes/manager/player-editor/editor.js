@@ -7,7 +7,8 @@ import { confirmGameDialog, showGameNotice } from '../../../ui/game-dialog.js';
 import { $, decorateMainScreen, header } from '../app.js';
 import { createPlayer, draftProblem, fittedTo, isClub, isNew, newDraft, openDraft, placeLabel, removalProblem, removePlayer, saveDraft } from './career.js';
 import { changeDraft, valueIn } from './draft.js';
-import { filled, form, headline, moves, panel, portrait } from './form.js';
+import { followFigure, portrait, seeFor, showFigure } from './figure.js';
+import { filled, form, headline, moves, panel } from './form.js';
 import { listScreen, playerRows } from './list.js';
 
 // fields that change what else can be chosen, so the tab is drawn again
@@ -34,7 +35,8 @@ function showList() {
 
 function showForm() {
   drawn = {};
-  show(`${header(['Oyuncular', 'openPlayerList'])}<main class=playereditor>${form(draft, tab)}</main>`);
+  show(`${header(['Oyuncular', 'openPlayerList'])}<main class=playereditor data-tab="${tab}">${form(draft, tab)}</main>`);
+  showFigure(draft);
 }
 
 function openForm(opened) {
@@ -65,14 +67,17 @@ function setField(field, value) {
   if (!$('.playereditor')) return showForm();
   if (RESHAPING.includes(field)) $('.editorpanel').innerHTML = panel(draft, tab);
   followDraft();
+  followFigure(draft, field);
 }
 
 function openTab(name) {
   tab = name;
   const form = $('.playereditor');
   if (!form) return showForm();
+  form.dataset.tab = tab;
   for (const button of form.querySelectorAll('[role=tab]')) button.setAttribute('aria-selected', button.dataset.tab === tab);
   $('.editorpanel').innerHTML = panel(draft, tab);
+  seeFor(tab);
 }
 
 function saveForm() {

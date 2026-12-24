@@ -86,3 +86,22 @@ export function shapeBody(own, body, { girth }) {
   });
   position.needsUpdate = true;
 }
+
+/* Makes him as tall and as broad as `stature` says, his shoulders and his head with him; it can change while he is
+   being looked at. */
+export function shapeFootballer(actor, stature) {
+  const { shared, own, shoulders } = actor.build, figure = figureOf(stature);
+  shapeBody(own, shared, figure);
+  actor.model.scale.setScalar(figure.scale);
+  actor.bones.Head.scale.setScalar(figure.head);
+  for (const [name, x] of Object.entries(shoulders)) actor.bones[name].position.x = x + Math.sign(x) * figure.shoulders;
+}
+
+// The body he is dressed with; without a stature he is the model himself.
+export function giveStature(actor, shared, stature) {
+  if (!stature) return shared;
+  const { LeftArm, RightArm } = actor.bones, own = ownBody(shared);
+  actor.build = { shared, own, shoulders: { LeftArm: LeftArm.position.x, RightArm: RightArm.position.x } };
+  shapeFootballer(actor, stature);
+  return own;
+}

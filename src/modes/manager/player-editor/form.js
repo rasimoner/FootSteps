@@ -14,6 +14,7 @@ import { playerPortrait } from '../../../ui/player-portrait.js';
 import { listStars, recordMoves } from '../app.js';
 import { freeNumbers, isNew, placeLabel, wasCreated } from './career.js';
 import { positionText, rangeOf, valueIn } from './draft.js';
+import { figure } from './figure.js';
 import { options, shirtClub } from './list.js';
 
 export const TABS = { who: 'Kimlik', looks: 'Görünüm', skills: 'Yetenek' };
@@ -78,19 +79,18 @@ export function moves({ pos, abilities }) {
   return `${listStars(skill)}${skill.moves.length ? `<p class=muted>${skill.moves.map(move => SKILL_NAMES[move] ?? move).join(', ')}</p>` : ''}`;
 }
 
-export function portrait(draft) { return playerPortrait(draft, { size: 'lg', club: shirtClub(draft.place) }); }
-
 export function headline(draft) {
   const { overall, potential, type } = draft.abilities;
   return `<small>${[...(isNew(draft) ? ['YENİ OYUNCU'] : []), positionText(draft), `${draft.age} yaş`, ...(isNew(draft) ? [] : [escapeHTML(placeLabel(draft.place))])].join(' • ')}</small>`
     + `<h1>${draft.number ? `<span class=shirtno>${draft.number}</span> ` : ''}${escapeHTML(draft.name || 'İsimsiz')}</h1>`
-    + `<p><b>${PLAYER_TYPES[type].label}</b> • <span class=nowrap>OVR ${overall} • POT ${potential}</span></p><p class=bodyline>${bodyLabel(draft)}</p>`;
+    + `<p><b>${PLAYER_TYPES[type].label}</b></p><p class=bodyline>${bodyLabel(draft)}</p>`
+    + `<dl class=editorscores><div><dt>OVR</dt><dd>${overall}</dd></div><div><dt>POT</dt><dd>${potential}</dd></div></dl>`;
 }
 
 const tabs = open => Object.entries(TABS).map(([tab, label]) => `<button type=button role=tab aria-selected=${tab === open} data-action="editorTab" data-tab="${tab}">${label}</button>`).join('');
 
 export function form(draft, tab) {
-  return `<section class="card profilehero editorhero"><div class=profilehead><div data-part=headline>${headline(draft)}</div><div data-part=portrait>${portrait(draft)}</div></div><div data-part=moves>${moves(draft)}</div>`
+  return `<section class="card profilehero editorhero"><div class=editorabout><div data-part=headline>${headline(draft)}</div><div data-part=moves>${moves(draft)}</div></div>${figure(draft)}`
     + `${isNew(draft) ? '<button type=button class=secondary data-action="anotherPlayer">Başka biri öner</button>' : ''}</section>`
     + `<section class="card editorform"><div class=editortabs role=tablist>${tabs(tab)}</div><div class=editorpanel>${panel(draft, tab)}</div></section>`
     + `<div class=editoractions><button type=button class=secondary data-size=md data-action="leaveEditor">Vazgeç</button>`

@@ -1,5 +1,6 @@
 /* The player editor (modes/manager/player-editor) in a real browser on a phone and a desktop: a slider answers while it
-   is dragged, what is set is what his profile says after the game is opened again, and a new man joins a league club.
+   is dragged, the man himself grows with it, what is set is what his profile says after the game is opened again, and
+   a new man joins a league club.
    node --experimental-vm-modules tests/smoke/player-editor.mjs [folder=dist] */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -38,7 +39,7 @@ async function start(page) {
   await page.locator('.brand-opening').waitFor({ state: 'hidden' });
 }
 
-const headline = page => page.locator('.editorhero .profilehead').innerText();
+const headline = page => page.locator('.editorabout').innerText();
 
 async function fitsTheScreen(page, where) {
   const { width } = page.viewportSize();
@@ -61,6 +62,31 @@ async function dragSlider(page, field, to) {
   return Number(shown);
 }
 
+// How far below the top of his picture the man's head is, as a part of the picture. The canvas can only be read in the
+// frame it was drawn in, after it was drawn, so it is looked at until there is something on it.
+const headAt = page => page.locator('.figurecanvas').evaluate(canvas => new Promise(resolve => {
+  const copy = Object.assign(document.createElement('canvas'), { width: 80, height: 200 }), paint = copy.getContext('2d', { willReadFrequently: true });
+  const read = () => {
+    paint.clearRect(0, 0, copy.width, copy.height);
+    paint.drawImage(canvas, 0, 0, copy.width, copy.height);
+    const pixel = paint.getImageData(0, 0, copy.width, copy.height).data.findIndex((value, index) => index % 4 === 3 && value > 128);
+    if (pixel < 0) setTimeout(() => requestAnimationFrame(read)); else resolve(Math.floor(pixel / 4 / copy.width) / copy.height);
+  };
+  read();
+}));
+
+// the camera and the man come to rest within a second
+const settled = page => page.waitForTimeout(1200);
+
+async function growsBeforeOurEyes(page) {
+  await page.locator('.editorfigure[data-live]').waitFor();
+  await settled(page);
+  const before = await headAt(page), height = await dragSlider(page, 'height', .9);
+  await settled(page);
+  assert.ok(await headAt(page) < before - .03, 'he is taller on the screen too');
+  return height;
+}
+
 async function editMensah(page) {
   await page.locator('[data-action=showSettings]').click();
   await page.locator('.settings-players [data-action=openPlayerList]').click();
@@ -70,12 +96,15 @@ async function editMensah(page) {
   for (const tab of ['who', 'looks', 'skills']) { await page.locator(`[data-tab=${tab}][role=tab]`).click(); await fitsTheScreen(page, tab); }
   const overall = await dragSlider(page, 'overall', .8);
   await page.locator('[data-tab=looks][role=tab]').click();
-  const height = await dragSlider(page, 'height', .9);
+  const height = await growsBeforeOurEyes(page);
   await page.locator('[data-field=face][data-value="17"]').click();
-  assert.match(await headline(page), new RegExp(`OVR ${overall}[^]*${String(height / 100).replace('.', ',')}`));
+  assert.equal(await page.locator('.figureviews [aria-pressed=true]').getAttribute('data-view'), 'face', 'his face is looked at while it is chosen');
+  assert.match(await headline(page), new RegExp(`${(height / 100).toFixed(2).replace('.', ',')} m[^]*OVR\\s+${overall}`));
   if (process.env.EDITOR_SHOT) await page.screenshot({ path: `${process.env.EDITOR_SHOT}-${page.viewportSize().width}.png` });
+  const canvas = await page.locator('.figurecanvas').elementHandle();
   await page.locator('[data-action=saveEditedPlayer]').click();
   await page.getByRole('status').filter({ hasText: 'Kwame Mensah kaydedildi' }).waitFor();
+  await page.waitForFunction(left => left.getContext('webgl2').isContextLost(), canvas);
   return { overall, height };
 }
 

@@ -21,6 +21,6 @@ export function describeCareerActor(player, match, clubs) {
     keeper: player.slot === 'GK', kit: { ...simulationSceneKit(clubs[player.teamId], player), crest: shirtCrest(clubs[player.teamId]) } };
 }
 
-function shirtCrest({ name, primaryColor, secondaryColor, shortName }) {
+export function shirtCrest({ name, primaryColor, secondaryColor, shortName }) {
   return { colors: [primaryColor, secondaryColor], pattern: CLUBSTYLE[name]?.[2] ?? 'v', initials: shortName };
 }
