@@ -2,6 +2,7 @@ import SANTRA_DATA from '../../data/santra.json';
 import { pointDistance } from '../sim/geometry.js';
 import { simulationBoxDelivery } from '../sim/cross-delivery.js';
 import { stepSimulation } from '../sim/simulation-step.js';
+import { strikeCommitted } from '../sim/manual-held-strike.js';
 import { santraDirection, santraReceiver } from './pass-aim.js';
 
 const settings = SANTRA_DATA.derby;
@@ -127,7 +128,7 @@ function queueAction(game, input) {
   if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
   trackShot(game.pending, input);
   const ball = sim.ball;
-  if (ball.ownerId !== game.selectedId || (ball.control && ball.height > 0) || ball.carry?.skill) return null;
+  if (ball.ownerId !== game.selectedId || (ball.control && ball.height > 0) || ball.carry?.skill || strikeCommitted(sim)) return null;
   const request = game.pending;
   game.pending = null;
   return request;
@@ -148,10 +149,27 @@ export function derbyReceiver(game, request) {
 
 function rememberRun(game, control) {
   const sim = game.simulation, flight = sim.ball.flight;
-  if (!control || flight?.launchTick !== sim.tick) return;
-  game.runner = control.request?.kind === 'oneTwo' ? {
+  // The request is read when the button is let go; the ball leaves a wind-up later.
+  if (control.action === 'pass') game.passKind = control.request?.kind ?? null;
+  if (flight?.launchTick !== sim.tick) return;
+  game.runner = game.passKind === 'oneTwo' && flight.teamId === game.team.id ? {
     id:flight.fromId, receiver:flight.toId, until:sim.time + settings.returnSeconds, direction:game.team.direction,
   } : null;
+  game.passKind = null;
+}
+
+function strikeCommand(game,base,request) {
+  if (request.kind === 'cross') return crossCommand(game,base,request);
+  const receiver = request.action === 'pass' ? derbyReceiver(game, request) : null;
+  return { ...base, action: request.action, request, receiver };
+}
+
+// What the leg is being drawn back for: the button still held, or a release that waits for the ball.
+function preparedStrike(game, input) {
+  const waiting = ['pass','shot'].includes(game.pending?.action) ? game.pending : null, request = waiting ?? input.preparing;
+  if (!request) return null;
+  const { action, receiver, crossTarget } = strikeCommand(game,{},request);
+  return { action, request, receiver, crossTarget, released: !!waiting };
 }
 
 function crossCommand(game,base,request) {
@@ -170,10 +188,9 @@ function command(game, input) {
   if (game.defending) return defenseCommand(game,base,input);
   if (isManualChallenge(input.action) || input.action === 'mark') return base;
   const request = queueAction(game, input);
-  if (!request) return base;
-  if (request.kind === 'cross') return crossCommand(game,base,request);
-  const receiver = request.action === 'pass' ? derbyReceiver(game, request) : null;
-  return { ...base, action: request.action, request, receiver };
+  if (request) return strikeCommand(game,base,request);
+  const preparing = preparedStrike(game, input);
+  return preparing ? { ...base, preparing } : base;
 }
 
 const isManualChallenge = action => action === 'slide' || action === 'tackle';

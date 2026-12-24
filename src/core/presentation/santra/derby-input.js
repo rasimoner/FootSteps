@@ -176,6 +176,15 @@ function submit({ pad, actions }, id, rec) {
   pad.request = { action, kind, power:power(rec.start), x:pad.x, y:pad.y };
 }
 
+// The leg is drawn back while the button is still down; a feint looks like the shot it pretends to be.
+function heldStrike({ pad, active, layout }) {
+  if (layout !== 'attack') return null;
+  const id = ['shoot','pass','through'].find(button => active.has(button) && !active.get(button).cancelSwipe);
+  if (!id) return null;
+  const rec = active.get(id);
+  return { action:id === 'shoot' ? 'shot' : 'pass', kind:id === 'through' ? 'through' : rec.kind, power:power(rec.start), x:pad.x, y:pad.y };
+}
+
 function bindButton(context, id) {
   const button = context.el(id);
   button.addEventListener('pointerdown', event => {
@@ -263,6 +272,8 @@ export function bindDerbyControls(actions) {
     const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
     if (active.has('mark') && !input.action && !input.run) input.action = 'mark';
     if (context.career && now < pad.burst) input.burst = true;
+    const preparing = context.career ? heldStrike(context) : null;
+    if (preparing) input.preparing = preparing;
     pad.request = null;
     return input;
   }
