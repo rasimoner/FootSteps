@@ -27,7 +27,7 @@ export function finishStrike(simulation, owner) {
 }
 
 function strikeAim(simulation, owner, strike) {
-  if (strike.action === 'shot') return { target: shotOption(simulation, owner, strike).target, lofted: false };
+  if (strike.action === 'shot') { const { target, style } = shotOption(simulation, owner, strike); return { target, style, lofted: false }; }
   const { request, crossTarget, pass } = strike;
   if (pass) return { target: pass.target, lofted: !!pass.lofted };
   if (!request) { const { target, lofted } = simulation.passing.selected; return { target, lofted }; }

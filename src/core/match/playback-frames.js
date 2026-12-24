@@ -1,6 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { captureSimulationReceivingTurnIntent } from '../sim/receiving-turn.js';
 import { captureSimulationTrapIntent } from '../sim/first-touch-technique.js';
+import { activeStrike } from '../sim/strike-process.js';
 import { captureKeeperPresentation } from './keeper-presentation.js';
 import { capturePresentationContacts } from './presentation-contacts.js';
 import { usesNaturalMatchClock } from '../sim/simulation-clock.js';
@@ -19,12 +20,19 @@ export function captureSimulationFrame(simulation) {
       verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
       ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
         kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}),
-      controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), restart: structuredClone(simulation.ball.restart),
+      strike: captureStrike(simulation.ball), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), restart: structuredClone(simulation.ball.restart),
       passTechnique: structuredClone(simulation.passing.technique ?? null),
       lastTouchId: simulation.ball.lastTouchId, shot: structuredClone(simulation.ball.shot),
       ownerId: simulation.ball.ownerId ?? simulation.ball.carry?.playerId ?? null, teamId: simulation.ball.teamId },
     contacts: capturePresentationContacts(simulation),
     statistics: Object.fromEntries(Object.entries(simulation.statistics.teams).map(([id, stats]) => [id, { ...stats }])) };
+}
+
+function captureStrike(ball) {
+  const strike = activeStrike(ball);
+  if (!strike) return null;
+  const { playerId, action, style, technique, foot, beganAt, contactAt, target } = strike;
+  return { playerId, action, style, technique, foot, beganAt, contactAt, target: target && { ...target } };
 }
 
 export function refreshPlaybackFrame(playback, simulation) {

@@ -1,0 +1,27 @@
+{
+  "followSeconds": 0.5,
+  "drawSeconds": 0.22,
+  "downswingSeconds": { "pass": 0.07, "shot": 0.11 },
+  "backswing": { "pass": 0, "shot": 0.27 },
+  "extension": { "pass": 0.62, "shot": 0.62 },
+  "extensionSeconds": { "pass": 0.16, "shot": 0.18 },
+  "acceleration": 1.7,
+  "loweringSeconds": 0.2,
+  "heldWeight": 0.75,
+  "heldRunWeight": 0.45,
+  "heldRunSpeed": [1.5, 5],
+  "headingBlendSeconds": 0.12,
+  "boot": {
+    "drawMetres": { "pass": 0.42, "shot": 0.6 },
+    "drawHeight": { "pass": 0.14, "shot": 0.3 },
+    "sidewaysDegrees": [25, 75],
+    "followMetres": { "pass": 0.34, "shot": 0.5 },
+    "followHeight": { "pass": 0.14, "shot": 0.34 },
+    "followSeconds": 0.2,
+    "contactMetres": 0.12,
+    "contactAlong": { "laces": 0, "inside": 0.07, "outside": 0.05, "heel": 0.16 },
+    "turnDegrees": { "laces": 0, "inside": 90, "outside": -90, "heel": 180 },
+    "maximumTurnDegrees": 55
+  },
+  "support": { "side": 0.3, "behind": 0.06, "leadSeconds": 0.1, "fullSeconds": 0.04, "holdSeconds": 0.05, "releaseSeconds": 0.14, "settleMetres": 0.05 }
+}

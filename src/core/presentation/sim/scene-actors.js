@@ -7,6 +7,7 @@ import { poseSimulationHands } from './scene-hands.js';
 import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
 import { poseSimulationContactFoot } from './scene-contact-feet.js';
+import { poseStrikeFeet } from './scene-strike-feet.js';
 import { simulationWallLift } from '../../sim/wall-reaction.js';
 import { prepareSimulationSkillFeet, poseSimulationSkillContact } from './scene-skill-feet.js';
 import { poseSimulationPassGaze } from './scene-pass-gaze.js';
@@ -73,7 +74,8 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationKeeper(actor, sample, frame);
   poseSimulationHands(runtime, actor, frame);
   blendSimulationGait(actor, seconds);
-  poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
+  const poseFeet = sample.strike && !sample.celebration ? poseStrikeFeet : poseSimulationContactFoot;
+  poseFeet(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
   poseSimulationBicycle(runtime, actor, frame);

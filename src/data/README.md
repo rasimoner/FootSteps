@@ -144,6 +144,10 @@ Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas ya
 
 Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` tuş basılı kalırsa ayağın geride kalabileceği süre. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
 
+## match-sim-strike-view.json (`STRIKE_VIEW`)
+
+Vuruşun 3D görünümü. Motorun temas anını okur, oyunu değiştirmez. Bacağın geri çekilme, inme ve takip süreleri; tuş basılıyken pozun gücü (`heldWeight`, koşarken `heldRunWeight`); `boot`: ayağın topun yolundaki geri çekilme/takip mesafesi, yüksekliği ve tekniğe göre ayağın dönüşü; `support`: destek ayağının topun yanındaki yeri ve süresi.
+
 ## match-sim-skills.json
 
 Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called.

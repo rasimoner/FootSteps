@@ -5,15 +5,18 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
+import { strikeAnimation } from './scene-strike-clip.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
+  const swing = strikeAnimation(actor, sample.strike, { time: frame.physicsTime, speed: Math.hypot(sample.velocity.x, sample.velocity.z) });
+  if (swing) return { act: swing };
   const pending = pendingSimulationAnimation(sample, frame);
   if (pending) return pending;
   const approach = tackleApproach(sample.duel.tackle);
   if (approach) return approach;
   const strike = observedOpenPlayStrike(sample, frame);
   if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
-  const contact = frame.contacts.findLast(event => event.time <= frame.physicsTime && animationName(event, sample));
+  const contact = frame.contacts.findLast(event => event.time <= frame.physicsTime && !event.strike && animationName(event, sample));
   if (!contact) return {};
   const name = animationName(contact, sample);
   if (MOTIONS[name]) {

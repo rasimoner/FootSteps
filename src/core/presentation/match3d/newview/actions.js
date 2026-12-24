@@ -311,6 +311,7 @@ function mirror(src) {
 }
 ACTIONS.diveLeft = mirror(ACTIONS.diveRight);
 ACTIONS.passLeft = mirror(ACTIONS.pass);
+ACTIONS.shotLeft = mirror(ACTIONS.shot);
 ACTIONS.lungeL = mirror(ACTIONS.lunge);
 ACTIONS.cutLeft = mirror(ACTIONS.cut);
 ACTIONS.feintLeft = mirror(ACTIONS.feint);

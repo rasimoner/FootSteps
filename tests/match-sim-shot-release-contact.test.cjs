@@ -53,7 +53,7 @@ for(const direction of [-1,1]) for(const manual of [false,true]) test('ordinary 
   scene.actors.apply(exact);
   const centre=new scene.THREE.Vector3(f.shot.fromPos.x,.11,f.shot.fromPos.y);
   assert.ok(new scene.THREE.Vector3().copy(exact.ball.position).distanceTo(centre)<.03);
-  const boot=actor.bones.RightToeBase.getWorldPosition(new scene.THREE.Vector3());
+  const boot=actor.bones[f.shot.strike.foot+'ToeBase'].getWorldPosition(new scene.THREE.Vector3());
   assert.ok(boot.distanceTo(centre)<.23,'striking boot reaches the release point: '+boot.distanceTo(centre));
   const next=f.next(),after=sample(f,f.shot.time+.04,{current:next,previous:f.current});
   scene.actors.apply(after);
@@ -69,7 +69,7 @@ test('a replay sampled between physics ticks preserves the shot release without 
   const centre=new scene.THREE.Vector3(f.shot.fromPos.x,.11,f.shot.fromPos.y);
   assert.ok(ball.position.distanceTo(centre)<.035,'replay release is the actual ball contact: '+ball.position.distanceTo(centre));
   const actor=scene.runtime.players.find(player=>player.key===key);
-  const boot=actor.bones.RightToeBase.getWorldPosition(new scene.THREE.Vector3());
+  const boot=actor.bones[f.shot.strike.foot+'ToeBase'].getWorldPosition(new scene.THREE.Vector3());
   assert.ok(boot.distanceTo(centre)<.26,'replayed striking boot reaches release: '+boot.distanceTo(centre));
   replay.seek(.8,1.5);replay.seek((f.shot.time-start)/(end-start),1.5);
   assert.ok(ball.position.distanceTo(centre)<.035);
