@@ -50,6 +50,7 @@
 .pcname b, .benchplayer b { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pcname small, .benchplayer small { display: block; font-size: 11px; white-space: nowrap; }
 .pitch .pc[aria-pressed=true] { z-index: 3; }
+.pitch .pc:is([data-fits], [data-receives=suits]) .portrait { box-shadow: 0 0 0 2px var(--palette-mint-73); }
 .pitch .pc[aria-pressed=true] .portrait { box-shadow: 0 0 0 3px var(--career-warning); }
 .pitch .pc[aria-pressed=true] .pcname { border-color: var(--career-warning); }
 
@@ -73,9 +74,27 @@
   text-align: center;
 }
 .bench button.benchplayer { padding: 5px 2px; border-radius: 12px; }
-.bench button.benchplayer:disabled { opacity: .7; }
-.bench .benchplayer[data-fits] { box-shadow: 0 0 0 2px var(--palette-mint-73); }
+.bench .benchplayer:is([data-fits], [data-receives=suits]) { box-shadow: 0 0 0 2px var(--palette-mint-73); }
+.bench .benchplayer[aria-pressed=true] { box-shadow: 0 0 0 2px var(--career-warning); }
 :is(.pcname, .benchplayer) em { display: block; color: var(--career-warning); font-size: 10px; font-style: normal; font-weight: 700; }
+
+/* A player carried to the other side (modes/manager/substitution-drag.js): his portrait follows the finger, who he suits
+   there is ringed, the others step back, and the one below him comes forward. */
+.substitution [data-carry] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.substitution [data-carry] img { pointer-events: none; }
+.substitution [data-lifted] { opacity: .35; }
+.substitution [data-receives=strays]:not([data-under]) { opacity: .5; }
+.substitution [data-under] { z-index: 4; }
+.substitution [data-under] .portrait { box-shadow: 0 0 0 4px var(--career-warning); scale: 1.14; }
+.portrait.carried[data-size] {
+  --portrait-side: 72px;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 80;
+  box-shadow: 0 0 0 2px var(--pitch-line), 0 12px 26px var(--glass-shadow);
+  pointer-events: none;
+  will-change: transform;
+}
 
 /* The whole change fits one phone screen: the pitch gives up what the title and the bench need. */
 .substitution > h1 { margin: var(--space-xs) 0 0; font-size: 22px; line-height: 1.2; }

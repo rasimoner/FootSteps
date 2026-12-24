@@ -24,10 +24,10 @@ export function shirtName(name) {
   return rest.length ? `${first[0]}. ${rest.join(' ')}` : name;
 }
 
-// position: the one he plays in now, when that is not his own
-export function pitchPlayer(player, { place: [left, top], position = player.pos, action, selected, note = '' }) {
+// position: the one he plays in now, when that is not his own; attributes: more of the button's, for the screen that draws it
+export function pitchPlayer(player, { place: [left, top], position = player.pos, action, selected, attributes = '', note = '' }) {
   const pressed = selected === undefined ? '' : ` aria-pressed=${selected}`;
-  return `<button class=pc style="left:${left}%;top:${top}%" data-action="${action}" data-id="${player.id}"${pressed}>${playerPortrait(player, { size: 'sm' })}`
+  return `<button class=pc style="left:${left}%;top:${top}%" data-action="${action}" data-id="${player.id}"${pressed}${attributes}>${playerPortrait(player, { size: 'sm' })}`
     + `<span class=pcname><b>${escapeHTML(shirtName(player.name))}</b><small>${position} ${fitnessMark(player)}</small>${note}</span></button>`;
 }
 

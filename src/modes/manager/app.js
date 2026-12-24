@@ -405,7 +405,7 @@ export function confirmResetCareer(){
  return confirmGameDialog({ title: 'Kariyeri sıfırla', message: 'Tüm kariyer ilerlemesi bu cihazdan kalıcı olarak silinecek.', action: 'Kariyeri sıfırla' }, resetCareer);
 }
 function resetCareer(){
- localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);subOut=null;render();
+ localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);subOut=subIn=null;render();
 }
 export function contextCards(e){if(e.kind=="matchday"){let r=currentOpponent();return `<div class=card><b>Rakip Analizi</b><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span><span class=pill>${playerById(STORY_DATA.playmaker.playerId)?.name}: ${S.plan.aras}</span></div>`}if(e.kind=="transfer"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>${p.name}</b><p>OVR ${p.overall} • ${p.age} yaş • Değer ${money(p.value)} • Moral ${p.morale}</p></div>`}if(e.kind=="player"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>Oyuncu ilişkisi ${p.relation}/100</b><p>Moral ${p.morale} • Form ${p.form} • Potansiyel ${p.potential}</p></div>`}if(e.kind=="office"){let r=currentOpponent();return `<div class=card><small>BU HAFTAKİ RAKİP</small><h3>${r[0]}</h3><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span></div>`}return ""}
 export function analysis(r){let base=r[9]+`. Hücum ${r[3]}, orta saha ${r[4]}, savunma ${r[5]}, kaleci ${r[6]}.`;if(r[2]=="high")return base+" Savunma çizgisi önde; hızlı koşular arkadaki alanı tehdit edebilir.";if(r[2]=="deep")return base+" Derin blok kuruyor; fiziksel santrfor ve ikinci koşular değerli olabilir.";if(r[2]=="physical")return base+" İkili mücadele ve duran toplarda dikkatli olmak gerekiyor.";return base+" Orta saha üstünlüğü maçın yönünü belirleyebilir."}
@@ -627,8 +627,9 @@ defineActions({
  openMatchPlayer:d=>openMatchPlayer(+d.id),
  openOpponentPlayer:d=>openOpponentPlayer(d.id),
  subUI:()=>subUI(),
- subOut:d=>{subOut=+d.id;subUI()},
- doSub:d=>doSub(+d.id),
+ subOut:d=>pickForChange({outgoing:+d.id}),
+ doSub:d=>pickForChange({incoming:+d.id}),
+ dropSub:d=>pickForChange({outgoing:+d.outId,incoming:+d.inId}),
  halfTab:d=>{M.halfTab=d.key;render()},
  teamTalk:d=>teamTalk(d.tone),
  setMatchView:d=>setMatchView(d.view),
@@ -759,15 +760,23 @@ export function delayScheduled() {
  save();
  render();
 }
-// the player picked to go off in the substitution screen
+// picked in the substitution screen: who goes off, and who comes on while nobody is picked to go off
 export let subOut=null;
+let subIn=null;
 export function setSubOut(id){return subOut=id}
+// Whoever is picked first waits for the other; with both known the change is asked for.
+function pickForChange({outgoing=subOut,incoming=subIn}){
+ const bothKnown=outgoing!==null&&incoming!==null;
+ subOut=outgoing;subIn=bothKnown?null:incoming;subUI();
+ if(bothKnown)doSub(incoming);
+}
 export function subUI(){
  if(!M||M.finished)return;beginMatchOverlay();
  if(M.requiredSubstitution&&M.active.includes(M.requiredSubstitution.playerId))subOut=M.requiredSubstitution.playerId;
- const on=S.players.filter(p=>M.active.includes(p.id)),bench=S.players.filter(p=>!M.active.includes(p.id)&&!M.out.includes(p.id)&&!M.sentOff.includes(p.id)&&p.status!=="Transfer oldu"&&p.status!=="Kirada"&&!(p.injury>0)),out=on.find(p=>p.id===subOut);
+ const on=S.players.filter(p=>M.active.includes(p.id)),bench=S.players.filter(p=>!M.active.includes(p.id)&&!M.out.includes(p.id)&&!M.sentOff.includes(p.id)&&p.status!=="Transfer oldu"&&p.status!=="Kirada"&&!(p.injury>0)),out=on.find(p=>p.id===subOut),incoming=bench.find(p=>p.id===subIn);
  if(!out)subOut=null;
- $("#app").innerHTML=substitutionScreen({onPitch:on,bench,outgoing:out});save();
+ if(!incoming)subIn=null;
+ $("#app").innerHTML=substitutionScreen({onPitch:on,bench,outgoing:out,incoming});save();
 }
 export function doSub(id, approvedOutId, onAccepted){
  if(!M||M.finished)return false;

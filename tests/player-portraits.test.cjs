@@ -94,15 +94,15 @@ function match() {
 }
 const button = (html, action, id) => new RegExp(`<button[^>]*data-action="${action}" data-id="${id}"[\\s\\S]*?</button>`).exec(html)?.[0] ?? '';
 
-test('the substitution screen: the side in its formation, the bench waiting for who goes off', () => {
+test('the substitution screen: the side in its formation, the bench below it', () => {
   const g = match(), [pitch, bench] = g.html().split('Yedekler');
   assert.deepEqual(shownFaces(pitch).sort(), g.json('M.active.map(id=>playerById(id).face)').sort());
   for (const id of g.json('M.active')) {
     const [left, top] = g.json(`M.matchPositions[${id}]`);
     assert.ok(button(pitch, 'subOut', id).includes(`left:${left}%;top:${top}%`), `player ${id} stands at his place`);
   }
-  assert.match(pitch, /Önce çıkacak oyuncuyu seç/);
-  for (const id of g.json('S.players.filter(p=>!M.active.includes(p.id)).map(p=>p.id)')) assert.match(button(bench, 'doSub', id), /disabled/);
+  assert.match(pitch, /Yedeği, çıkacak oyuncunun üstüne sürükle/);
+  assert.deepEqual(shownFaces(bench), g.json('S.players.filter(p=>!M.active.includes(p.id)).map(p=>p.face)'));
 });
 
 test('once someone is picked to go off, the bench says who suits his place', () => {
