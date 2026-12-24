@@ -74,6 +74,7 @@ function releaseReplacedBallOwner(simulation, outgoing) {
   endSimulationCarry(simulation);
   Object.assign(ball, { ownerId: null, heldBy: null, control: null, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0, excludedId: null });
   delete ball.keeperPunt;
+  delete ball.keeperThrow;
   simulation.ownerDecision = { selected: null, forcedPlayerId: null };
   simulation.passing = { options: [], selected: null, requested: null, nextEvaluationTick: simulation.tick };
 }

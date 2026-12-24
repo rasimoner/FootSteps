@@ -55,7 +55,7 @@ export function prepareSimulationKeepers(simulation) {
 
 function prepareTeamKeeper(simulation, team) {
   const keeper = team.players.find(player => player.slot === 'GK');
-  if (holdKeeperPuntStance(simulation, keeper)) return;
+  if (holdKeeperDeliveryStance(simulation, keeper)) return;
   if (keeperUnavailableForPositioning(simulation, keeper)) return;
   if (prepareScorpionKeeper(simulation, keeper) || keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
@@ -68,15 +68,16 @@ function prepareTeamKeeper(simulation, team) {
   prepareKeeperSet(simulation, team, keeper);
 }
 
-// Team positioning runs first; it must not overwrite the planted punt stance.
-function holdKeeperPuntStance(simulation, keeper) {
-  if (!keeper || !hasPuntStance(simulation, keeper)) return false;
+// Team positioning runs first; it must not overwrite the planted stance of a punt or a throw.
+function holdKeeperDeliveryStance(simulation, keeper) {
+  if (!keeper || !hasDeliveryStance(simulation, keeper)) return false;
   keeper.target = { ...keeper.position };
   return true;
 }
 
-function hasPuntStance(simulation, keeper) {
-  if (simulation.ball.keeperPunt?.keeperId === keeper.id) return true;
+function hasDeliveryStance(simulation, keeper) {
+  const { keeperPunt, keeperThrow } = simulation.ball;
+  if ((keeperPunt ?? keeperThrow)?.keeperId === keeper.id) return true;
   const until = keeper.keeper.puntRecoveryUntilTick;
   if (until == null) return false;
   if (simulation.tick <= until && !simulation.ball.shot) return true;
