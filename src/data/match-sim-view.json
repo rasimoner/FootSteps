@@ -279,6 +279,7 @@
     "automaticGapSeconds": 30,
     "automaticSaveDifficulty": 0.75,
     "minimumSeconds": 0.03333333333333333,
+    "strikeSeconds": 0.12,
     "speed": 0.35,
     "goalSpeed": 0.75,
     "goalPreSeconds": 2.25,

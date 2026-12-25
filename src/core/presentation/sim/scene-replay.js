@@ -28,7 +28,7 @@ class RecordedSimulationReplay {
     const key = this.source.players.map(player => player.key).join(':');
     if (this.roster !== key) { this.buffer.clear(); this.latest = null; this.automatic = null; this.roster = key; }
     this.recordObservedContacts(frame);
-    this.buffer.record(this.source, this.ball, forceSample);
+    this.buffer.record(this.source, this.ball, forceSample || strikesAt(this.source.players, frame.physicsTime));
     const event = replayContact(frame);
     if (event) {
       event.key = this.source.players.find(player => player.id === event.fromId)?.key ?? event.key;
@@ -173,6 +173,15 @@ class RecordedSimulationReplay {
   get canStart() { return !!replayRange(this.buffer, this.latest); }
   get count() { return this.buffer.count; }
   get estimatedBytes() { return SIM_VIEW_DATA.replay.frames * (this.source.players.length * SIM_VIEW_DATA.replay.actorStrideBytes + SIM_VIEW_DATA.replay.ballStrideBytes); }
+}
+
+/* The usual spacing of the kept pictures is wider than the step onto the standing foot. Every picture around a strike
+   is kept, or slow motion would draw a slide between two of them. */
+function strikesAt(players, time) {
+  return players.some(({ sceneSwings }) => {
+    const { contactAt } = sceneSwings?.current?.strike ?? {};
+    return contactAt != null && Math.abs(time - contactAt) <= SIM_VIEW_DATA.replay.strikeSeconds;
+  });
 }
 
 function replayContact(frame) {

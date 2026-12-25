@@ -21,22 +21,48 @@ async function filmStrike({ api, simulation, carrier }, controls, { arrange = ()
 }
 
 async function filmPlayer(frames, { playerId, pictureSeconds = PICTURE_SECONDS, measure = () => ({}), size = 1 }) {
-  const scene = await sceneFixture({ sizeOf: () => size }), pictures = [], draw = time => drawPicture(scene, frames, { time, playerId, measure });
-  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += pictureSeconds) pictures.push(draw(time));
+  const scene = await sceneFixture({ sizeOf: () => size }), draw = time => drawPicture(scene, frames, { time, playerId, measure });
+  const pictures = pictureTimes(frames[0].physicsTime, frames.at(-1).physicsTime, pictureSeconds).map(draw);
   return { pictures, scene, draw };
 }
 
-function drawPicture({ runtime, actors, THREE }, frames, { time, playerId, measure }) {
+const pictureTimes = (first, end, pictureSeconds) => Array.from({ length: Math.ceil((end - first) / pictureSeconds) }, (_, index) => first + index * pictureSeconds);
+
+/* The same strike as the slow-motion replay shows it: drawn and recorded live, then played back at the speed of the
+   replay, whose pictures fall between the recorded ones. */
+async function filmReplay(frames, { event, measure = () => ({}) }) {
+  const scene = await sceneFixture(), { THREE, api, runtime } = scene, ball = new THREE.Object3D(), replay = api.createSimulationReplay(runtime, ball, new THREE.PerspectiveCamera());
+  for (const time of pictureTimes(frames[0].physicsTime, frames.at(-1).physicsTime, PICTURE_SECONDS)) replay.record(poseSample(scene, frames, { time, playerId: event.fromId }));
+  const actor = runtime.players.find(player => player.id === event.fromId && !player.offPitch);
+  replay.start({ type: event.type, eventTime: event.time, key: actor.key, fromId: event.fromId, direction: 1 });
+  const { start, end } = replay.metadata, slow = PICTURE_SECONDS * api.replaySpeed(event), pictures = [];
+  for (const time of pictureTimes(start, end, slow)) {
+    replay.seek((time - start) / (end - start), 1);
+    actor.model.updateMatrixWorld(true);
+    pictures.push(readPicture(actor, { THREE, time, ball: ball.position, measure }));
+  }
+  return { pictures, scene };
+}
+
+function drawPicture(scene, frames, { time, playerId, measure }) {
+  const { runtime, THREE } = scene, { ball, players: [sample] } = poseSample(scene, frames, { time, playerId });
+  const actor = runtime.players.find(player => player.id === playerId && !player.offPitch);
+  return { heading: actor.heading, position: { ...sample.position }, act: actor.act && { ...actor.act }, ...readPicture(actor, { THREE, time, ball: ball.position, measure }) };
+}
+
+function poseSample({ actors }, frames, { time, playerId }) {
   const index = Math.max(1, frames.findIndex(frame => frame.physicsTime >= time));
   const [previousFrame, frame] = [frames[index - 1], frames[index]];
   const picture = view().sampleSimulationScene({ previousFrame, frame, accumulatorSeconds: time - previousFrame.physicsTime });
   picture.players = picture.players.filter(player => player.id === playerId);
   actors.apply(picture);
-  const actor = runtime.players.find(player => player.id === playerId && !player.offPitch), sample = picture.players[0];
+  return picture;
+}
+
+function readPicture(actor, { THREE, time, ball, measure }) {
   const bone = name => actor.bones[name].getWorldPosition(new THREE.Vector3());
-  return { time, ball: new THREE.Vector3().copy(picture.ball.position), Left: bone('LeftToeBase'), Right: bone('RightToeBase'),
-    LeftHeel: bone('LeftFoot'), RightHeel: bone('RightFoot'), hip: bone('RightUpLeg'), root: actor.model.position.clone(), heading: actor.heading, position: { ...sample.position }, act: actor.act && { ...actor.act },
-    ...measure(actor) };
+  return { time, ball: new THREE.Vector3().copy(ball), Left: bone('LeftToeBase'), Right: bone('RightToeBase'),
+    LeftHeel: bone('LeftFoot'), RightHeel: bone('RightFoot'), hip: bone('RightUpLeg'), root: actor.model.position.clone(), ...measure(actor) };
 }
 
 /* From the ball's centre to the nearest point of the boot, heel to toe. */
@@ -44,4 +70,4 @@ function bootDistance(picture, side, { THREE }) {
   return new THREE.Line3(picture[`${side}Heel`], picture[side]).closestPointToPoint(picture.ball, true, new THREE.Vector3()).distanceTo(picture.ball);
 }
 
-module.exports = { filmStrike, filmPlayer, captureFrame, bootDistance };
+module.exports = { filmStrike, filmPlayer, filmReplay, captureFrame, bootDistance };
