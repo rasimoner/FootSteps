@@ -290,7 +290,7 @@
     "preSeconds": 1.25,
     "postSeconds": 0.9,
     "minimumSpan": 0.8,
-    "actorStrideBytes": 1300,
+    "actorStrideBytes": 1324,
     "ballStrideBytes": 36,
     "ballRadius": 0.11,
     "camera": {

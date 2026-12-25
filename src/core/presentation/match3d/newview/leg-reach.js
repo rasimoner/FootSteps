@@ -30,6 +30,11 @@ export function kneeWay(actor, side) {
   return out.add(place.set(Math.sin(actor.heading), 0, Math.cos(actor.heading)).multiplyScalar(FORWARDS)).normalize();
 }
 
+// Puts the toe joint somewhere else, with the boot and the knee turned the way the pose has them.
+export function moveToe(actor, side, toe) {
+  reachWithLeg(actor, side, { toe, boot: turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()), poleWant: kneeWay(actor, side) });
+}
+
 // Where the knee gets to on the way to the ankle.
 function bendKnee(actor, poleWant) {
   const upper = hip.distanceTo(knee), lower = knee.distanceTo(heel);
