@@ -9,6 +9,7 @@ Yeniden yapılanma C, D ve E kayıt biçimini değiştirmedi (biçim 1). V7.13.2
 - Yedekler:
   - `msv4-v70-backup` … `msv4-v733-backup`: eski bir sürümün kaydı ilk açıldığında, değiştirilmeden önceki hali (sürüm başına bir kez).
   - `msv4-before-import`: içe aktarmadan önce açık olan kariyer.
+  - Önizleme derlemesinde (`npm run build:preview`) bütün bu adların başına `onizleme:` gelir (`core/storage-names.js`): aynı adresteki canlı oyunun kayıtlarına dokunamaz.
 - Maç ortasında kaydedilirse maç da kayıttadır: `activeMatchV71` (maç durumu ve zarın konumu `rngState`).
 
 V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvası/çapası ve bekleyen değişiklik kuyruğunda saklanır. Kariyerin başlangıç dizilişi değişmez. Mevcut maç içi rol/konum alanları aynalanır; yeni kayıt alanı veya biçim göçü gerektirmez.

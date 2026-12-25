@@ -19,6 +19,7 @@ import { unavailableHistoricalMatch } from './match/historical-save.js';
 import { careerOpened, changed, runHooks } from './hooks.js';
 import { MATCH_TACTICS } from './engine/tactics.js';
 import { GAME_VERSION } from './version.js';
+import { storedName } from './storage-names.js';
 import { numberSquadKeepingShown } from './players/shirt-numbers.js';
 import { giveCareerFaces, partSharedFaces } from './players/player-faces.js';
 import { giveCareerBodies } from './players/player-body.js';
@@ -28,7 +29,8 @@ import { packSimulationHistory, restoreSimulationHistory } from './match/history
 import { presentation } from './presentation/registry.js';
 import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
-export const SAVE_KEY = "msv4";
+export const SAVE_KEY = storedName("msv4");
+const backupName = suffix => storedName(`msv4-${suffix}`);
 export const SAVE_SCHEMA = 19;
 export let saveWarning = false;
 let saveSerial = 0;
@@ -247,6 +249,16 @@ export function migrateSave(state) {
   return state;
 }
 
+const RELEASES_WITH_BACKUP = ["7.2", "7.3", "7.3.1", "7.3.2", "7.3.3"];
+// the save as it was, once per old version, before anything changes it
+function backUpOldCareer(state, raw) {
+  const { version } = state;
+  const backups = RELEASES_WITH_BACKUP.includes(version) ? [`v${version.replaceAll(".", "")}-backup`] : [];
+  if (!state.v71) backups.push("v70-backup");
+  else if (version !== GAME_VERSION) backups.push("v71-backup");
+  for (const suffix of backups) if (!localStorage.getItem(backupName(suffix))) localStorage.setItem(backupName(suffix), raw);
+}
+
 export function loadCareer() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -255,14 +267,7 @@ export function loadCareer() {
     if (!state || !Array.isArray(state.players) || !Array.isArray(state.xi)) throw new Error("Kayıt biçimi tanınamadı.");
     // a career from before V7.8 has no dice salt: it gets one, from the device, when it is opened
     if (state.matchSalt == null) state.matchSalt = newMatchSalt();
-    // the save as it was, once per old version, before anything changes it
-    if (!state.v71 && !localStorage.getItem("msv4-v70-backup")) localStorage.setItem("msv4-v70-backup", raw);
-    if (state.v71 && state.version !== GAME_VERSION && !localStorage.getItem("msv4-v71-backup")) localStorage.setItem("msv4-v71-backup", raw);
-    if (state.version === "7.2" && !localStorage.getItem("msv4-v72-backup")) localStorage.setItem("msv4-v72-backup", raw);
-    if (state.version === "7.3" && !localStorage.getItem("msv4-v73-backup")) localStorage.setItem("msv4-v73-backup", raw);
-    if (state.version === "7.3.1" && !localStorage.getItem("msv4-v731-backup")) localStorage.setItem("msv4-v731-backup", raw);
-    if (state.version === "7.3.2" && !localStorage.getItem("msv4-v732-backup")) localStorage.setItem("msv4-v732-backup", raw);
-    if (state.version === "7.3.3" && !localStorage.getItem("msv4-v733-backup")) localStorage.setItem("msv4-v733-backup", raw);
+    backUpOldCareer(state, raw);
     return migrateSave(state);
   } catch (error) {
     setLoadError(/daha yeni/.test(error?.message || "") ? error.message
@@ -353,7 +358,7 @@ export async function importCareer(file) {
     if (file.size > 8 * 1024 * 1024) throw new Error("Yedek dosyası çok büyük.");
     const data = validateCareerImport(JSON.parse(await file.text()));
     if (S && !await confirmCareerImport()) return;
-    if (S) localStorage.setItem("msv4-before-import", JSON.stringify(S));
+    if (S) localStorage.setItem(backupName("before-import"), JSON.stringify(S));
     setCareer(migrateSave(data)); setMatch(null); setModal(null); setLoadError(""); careerOpened(); restoreActiveMatch(); save(); changed();
   } catch (error) {
     const message = error.message || 'Kariyer yedeği yüklenemedi. Mevcut kayıt korundu.';

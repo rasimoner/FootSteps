@@ -67,7 +67,7 @@
     "max-statements": 3
   },
   "src/core/save.js": {
-    "complexity": 3,
+    "complexity": 2,
     "max-statements": 1
   },
   "src/core/season/season.js": {
