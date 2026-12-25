@@ -1,7 +1,6 @@
 /* A small static server that serves a build the way GitHub Pages does, for the smoke test and release trials:
    the folder at /FootSteps/ (the base), files with Cache-Control: max-age=600 (Pages lets a browser keep a file
-   ~10 minutes), index.html for a folder, 404 otherwise. Other sites of the same address go in `sites`
-   ({ '/footsteps-onizleme/': folder }). The folder can be changed while it runs (setRoot), to
+   ~10 minutes), index.html for a folder, 404 otherwise. The folder can be changed while it runs (setRoot), to
    publish a new release under an open browser.
    node tests/smoke/pages-server.mjs [folder=dist] [port=4173] */
 import { createServer } from 'node:http';
@@ -13,23 +12,16 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
 export const BASE = '/FootSteps/';
 
-export function pagesServer(folder, { port = 4173, log = null, sites = {} } = {}) {
+export function pagesServer(folder, { port = 4173, log = null } = {}) {
   let root = resolve(folder);
-  const others = Object.entries(sites).map(([base, folder]) => [base, resolve(folder)]);
-  // [the folder of the site, the file asked for], or nothing for an address outside every site
-  const fileAt = pathname => {
-    const [base, folder] = [[BASE, root], ...others].find(([start]) => pathname.startsWith(start)) ?? [];
-    return base && [folder, normalize(join(folder, decodeURIComponent(pathname.slice(base.length))))];
-  };
   const requests = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     requests.push(url.pathname + url.search);
     log?.(url.pathname + url.search);
-    const found = fileAt(url.pathname);
-    if (!found) { res.writeHead(404); res.end('not found'); return; }
-    let [folder, file] = found;
-    if (!file.startsWith(folder)) { res.writeHead(403); res.end(); return; }
+    if (!url.pathname.startsWith(BASE)) { res.writeHead(404); res.end('not found'); return; }
+    let file = normalize(join(root, decodeURIComponent(url.pathname.slice(BASE.length))));
+    if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
     try {
       if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
       const body = await readFile(file);

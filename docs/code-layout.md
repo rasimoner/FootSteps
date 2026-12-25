@@ -177,10 +177,13 @@ Genişletme noktaları (`core/hooks.js`):
 
 ## Önizleme derlemesi
 
-- `npm run build:preview` (`vite build --mode preview`, `tools/preview/preview-build.mjs`) yayımlanmamış sürümü telefonda denemek için `dist-preview/`'e yazar. Ayrı bir depodan (`footsteps-onizleme`) yayınlanır: `https://rasimoner.github.io/footsteps-onizleme/`.
-- Canlı oyunla aynı adreste durduğu için tarayıcı deposu ortaktır; önizleme bu yüzden kendi adlarını kullanır (`core/storage-names.js`), service worker üretmez ve kaydetmez, laboratuvarı içermez.
+- `npm run build:preview` yayımlanmamış sürümü telefonda denemek için `dist-preview/`'e yazar (`tools/preview/preview-build.mjs`). Klasör claude.ai'de özel bir sayfa (artifact) olarak yayınlanır; canlı siteye konmaz. Bütün yollar görelidir.
+- `index.html` sahne seçme ekranıdır (`tools/preview/page/`), oyunu (`game.html`) içeride açar ve üstte kare hızını yazar. Oyuncu sahneleri dokunmatik kontrollerle açılır, ilk dokunuşa kadar bekler.
+- Sahnelerin kayıtları derlemede üretilir (`tools/preview/scene-saves.cjs`): gerçek maçlar baştan oynatılır, sahnenin istediği ilk an kaydedilir. Motor değişse de sahne doğru kalır. `open-play-0.36.0.json` eski vuruşlu sayfanın başladığı andır; iki sürüm aynı andan karşılaştırılır.
+- Kart resimleri oyundan çekilir: `tools/preview/scene-pictures.mjs` (`tools/preview/page/pictures/`).
+- Önizleme tarayıcıda kendi adlarını kullanır (`core/storage-names.js`), service worker üretmez ve kaydetmez, laboratuvarı içermez.
 - Her ekranda "ÖNİZLEME <sürüm> · <commit>" şeridi durur (`ui/preview-badge.css`; dokunmayı geçirir). Commit'in sonundaki "+", commit'lenmemiş değişiklikle derlendiğini gösterir.
-- Yayından önce `npm run smoke:preview -- <canlı sürümün build klasörü>`: gerçek canlı build'in kariyeri, yedekleri, portreleri ve çevrimdışı kopyası, önizleme baştan sona oynandıktan sonra bayt bayt aynı kalmalı.
+- Yayından önce `npm run smoke:preview`: telefon boyutunda dikey ve yatay, her sahne başlamalı; şut, pas ve topuk gerçek dokunuşla çıkmalı.
 
 ## Yolları etkileyen kurallar
 

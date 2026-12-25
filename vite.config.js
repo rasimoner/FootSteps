@@ -7,7 +7,7 @@
    - package.json's version is the one place a release is written: the game reads it (src/core/version.js), the
      page title and the web manifest get it here.
    - dist/sw.js is written from src/sw.js with the list of every file this build published (but NOT_CACHED).
-   `npm run build:preview` writes dist-preview/ instead, a build that lives beside the live game without touching it
+   `npm run build:preview` writes dist-preview/ instead, an unreleased version as a page of scenes to try
    (tools/preview/preview-build.mjs). */
 import { build as buildVite, defineConfig } from 'vite';
 import { createHash } from 'node:crypto';
@@ -15,7 +15,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { paintColors } from './src/core/paint-colors.generated.js';
-import { PREVIEW_BASE, previewCommit, previewPage } from './tools/preview/preview-build.mjs';
+import { previewCommit, previewPage } from './tools/preview/preview-build.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -137,7 +137,7 @@ const release = () => site({ base: BASE, outDir: '../dist', plugins: [footSteps(
 function preview() {
   const commit = previewCommit(ROOT);
   return site({
-    base: PREVIEW_BASE,
+    base: './',
     outDir: '../dist-preview',
     plugins: [previewPage({ version, commit, stamp: brandAssets })],
     define: { 'import.meta.env.PREVIEW_COMMIT': JSON.stringify(commit) },

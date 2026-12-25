@@ -85,8 +85,8 @@ Node.js 22. `npm ci` once (Vite, three.js, Playwright for the smoke test).
 | `npm run smoke:keeper-animation` | Real WebGL goalkeeper videos and frame sequences in both phone orientations; isolated engine scenarios and ordinary career evidence |
 | `npm run dev` | Play the sources through Vite's dev server (no service worker there). |
 | `npm run build` | Build `dist/` (what GitHub Pages serves): content-hashed files under `dist/app/`, the service worker with this build's file list. `dist/` is not in the repository. |
-| `npm run build:preview` | Build `dist-preview/`: an unreleased version to try on a phone, published from the repository `footsteps-onizleme` beside the live game. Its own storage names, no service worker, the version and commit on every screen. |
-| `npm run smoke:preview -- <live build>` | Before a preview is published: a live career, its backups, portraits and offline copy stay byte for byte the same while the preview is played. |
+| `npm run build:preview` | Build `dist-preview/`: an unreleased version to try on a phone, as a page of scenes (shot, running pass, back-heel and side pass, open play, a new career) that is published as a private claude.ai artifact, never on the live site. Its own storage names, no service worker, the version and commit on every screen. |
+| `npm run smoke:preview` | The preview page at phone size, upright and sideways: every scene starts, and touches on the stick and the buttons give the strike the scene is for. |
 | `npm run preview` | Serve the build at `/FootSteps/`, as GitHub Pages does. |
 | `npm run lint` | ESLint (`eslint.config.js`) held to `lint-baseline.json`: a new violation fails; fewer violations tighten the baseline (commit it). In CI a baseline that could be tighter fails. |
 | `npm test` | Every test file, as many at a time as there are cores. It plays complete matches: about 12 minutes on 2 cores, less on more. Run it at the end of a piece of work and before main. |

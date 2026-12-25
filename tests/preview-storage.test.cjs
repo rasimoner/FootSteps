@@ -1,4 +1,4 @@
-/* A preview of an unreleased version is served from the same address as the live game, and a browser keeps one
+/* A preview of an unreleased version may be served from an address that another version uses, and a browser keeps one
    storage per address. So nothing a preview does may read, write or delete what the live game keeps there. */
 const test = require('node:test');
 const assert = require('node:assert/strict');

@@ -1,0 +1,170 @@
+/* The preview page (`npm run build:preview`) as it is used on a phone, upright and on its side: every scene opens and
+   starts, and the Player scenes answer to the first touch with the strike they are there for. What was struck is read
+   from the match the browser saved. A phone's frame around the page is not part of this.
+     npm run smoke:preview [-- folder=dist-preview]     PREVIEW_SHOTS=<folder> keeps a picture of each scene. */
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { pagesServer } from './pages-server.mjs';
+
+const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
+const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
+const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
+// `once`: tried upright alone, the scene itself is opened in both positions by the strike before it
+const STRIKES = [
+  { scene: 'shot', button: 'shoot', stick: RIGHT, technique: 'laces', type: 'shot', runs: true },
+  { scene: 'running-pass', button: 'pass', stick: RIGHT, technique: 'inside|outside', type: 'pass', runs: true },
+  { scene: 'heel-pass', button: 'pass', stick: LEFT, technique: 'heel', type: 'pass' },
+  { scene: 'heel-pass', button: 'pass', stick: DOWN, technique: 'inside', type: 'pass', once: true },
+  { scene: 'heel-pass', button: 'pass', stick: RIGHT, technique: 'outside', type: 'pass', once: true },
+];
+
+const server = await pagesServer(folder, { port: 0 });
+const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+if (shots) mkdirSync(shots, { recursive: true });
+
+async function openPage(viewport) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, isMobile: true, hasTouch: true });
+  context.setDefaultTimeout(45000);
+  const page = await context.newPage();
+  await page.clock.install();
+  page.errors = [];
+  page.on('pageerror', error => page.errors.push(error.message));
+  page.on('response', response => { if (response.status() >= 400) page.errors.push(`${response.status()} ${response.url()}`); });
+  await page.goto(server.url);
+  assert.match(await page.locator('main').innerText(), new RegExp(`${version}, commit [0-9a-f]{7}`));
+  return page;
+}
+
+const game = page => page.frameLocator('#field');
+const surface = page => game(page).locator('[data-sim-scene]');
+const tick = async page => Number(await surface(page).getAttribute('data-sim-tick'));
+const cardOf = (page, scene) => page.locator('#scenes button').filter({ has: page.locator(`img[src="pictures/${scene}.jpg"]`) });
+const picture = (page, name) => shots && page.screenshot({ path: join(shots, `${name}.png`) });
+
+async function until(page, holds, what) {
+  for (let tries = 0; tries < 200; tries++) { if (await holds()) return; await page.waitForTimeout(100); }
+  assert.fail(what);
+}
+
+async function openPlayerScene(page, scene) {
+  await cardOf(page, scene).tap();
+  await game(page).locator('.sim-scene-full[data-mode=player]').waitFor();
+  await waitsForTheFirstTouch(page);
+}
+
+async function waitsForTheFirstTouch(page) {
+  await page.locator('#hint').waitFor();
+  const { width, height } = page.viewportSize();
+  for (const control of ['stick', 'shoot', 'pass']) {
+    const box = await surface(page).locator(`[data-pad=${control}]`).boundingBox();
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${control} is on the screen`);
+  }
+  const before = await tick(page);
+  await page.waitForTimeout(600);
+  assert.equal(await tick(page), before, 'the match waits');
+}
+
+async function centreOf(page, control, { x, y } = { x: 0, y: 0 }) {
+  const box = await surface(page).locator(`[data-pad=${control}]`).boundingBox();
+  return { x: box.x + box.width * (0.5 + x * 0.4), y: box.y + box.height * (0.5 + y * 0.4) };
+}
+
+/* Two fingers, as the page tells the player: on the run he steers and then presses; standing he points and presses at
+   once, because a player who is steered for longer turns round instead. The page's clock is moved on by hand, so the
+   fingers are as quick here as on a phone that draws every frame, however slowly this browser draws. */
+async function strike(page, { button, stick, runs }) {
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 100);
+  await touch('touchStart', thumb);
+  await page.clock.runFor(runs ? 400 : 32);
+  await touch('touchStart', thumb, finger);
+  await page.clock.runFor(100);
+  await touch('touchEnd', finger);
+  await page.clock.runFor(350);
+  await touch('touchEnd');
+  await page.clock.resume();
+  await client.detach();
+}
+
+// The match as the browser saved it, opened by the same engine here.
+async function firstStrike(page) {
+  await surface(page).locator('[data-scene-pause]').tap();
+  await page.locator('#back').tap();
+  await page.waitForTimeout(500);
+  const save = await page.evaluate(() => localStorage.getItem('onizleme:msv4'));
+  const { simulation } = loadGame({ quiet: true, storage: new Map([['msv4', save]]) }).api.M;
+  return simulation.events.filter(event => event.strike && event.teamId === 'user' && event.time > page.openedAt)[0];
+}
+
+async function answersWithItsStrike(page, wanted) {
+  await openPlayerScene(page, wanted.scene);
+  page.openedAt = Number(await surface(page).getAttribute('data-sim-physics-time'));
+  await picture(page, `${wanted.scene}-${page.position}`);
+  await strike(page, wanted);
+  assert.equal(await page.locator('#hint').isVisible(), false);
+  const struck = await firstStrike(page);
+  assert.equal(struck?.type, wanted.type);
+  assert.match(struck.strike.technique, new RegExp(wanted.technique));
+  return `${wanted.scene} ${struck.strike.technique}`;
+}
+
+async function goesBackToItsStart(page) {
+  await openPlayerScene(page, 'shot');
+  const start = await tick(page);
+  await strike(page, STRIKES[0]);
+  assert.ok(await tick(page) > start + 5);
+  await page.locator('#again').tap();
+  await game(page).locator('.sim-scene-full[data-mode=player]').waitFor();
+  assert.equal(await tick(page), start);
+  await waitsForTheFirstTouch(page);
+  await page.locator('#back').tap();
+}
+
+async function openPlayRuns(page) {
+  await cardOf(page, 'open-play').tap();
+  await game(page).locator('.sim-scene-full[data-mode=manager]').waitFor();
+  const start = await tick(page);
+  await until(page, async () => await tick(page) > start + 20, 'open play goes on by itself');
+  assert.match(await page.locator('#rate').innerText(), /^\d+ kare\/sn · \d+×\d+$/);
+  assert.match(await game(page).locator('.preview-badge').innerText(), new RegExp(`${version} · [0-9a-f]{7}`));
+  await picture(page, `open-play-${page.position}`);
+  await page.locator('#back').tap();
+}
+
+async function careerStarts(page) {
+  await cardOf(page, 'career').tap();
+  await game(page).locator('.bottomnav').waitFor();
+  assert.match(await game(page).locator('.hisarhead').innerText(), /1\. Hafta/);
+  await picture(page, `career-${page.position}`);
+  await page.locator('#back').tap();
+}
+
+async function everySceneStarts(position) {
+  const page = await openPage(POSITIONS[position]);
+  page.position = position;
+  await picture(page, `choice-${position}`);
+  const strikes = [];
+  for (const wanted of STRIKES.filter(({ once }) => !once || position === 'upright')) strikes.push(await answersWithItsStrike(page, wanted));
+  if (position === 'sideways') await goesBackToItsStart(page);
+  await openPlayRuns(page);
+  await careerStarts(page);
+  assert.deepEqual(page.errors, []);
+  assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
+  await page.context().close();
+  console.log(`ok   ${position}: ${strikes.join(' · ')} · open play · career`);
+}
+
+try {
+  await Promise.all(Object.keys(POSITIONS).map(everySceneStarts));
+} finally {
+  await browser.close();
+  await server.close();
+}
