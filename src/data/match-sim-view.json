@@ -140,7 +140,8 @@
   "keeperPuntLanding": { "plantLeadSeconds": 0.36, "plantFullSeconds": 0.12, "standForward": 0.04, "standWidth": 0.17, "kickForward": 0.19, "kickWidth": 0.16, "peakForward": 0.69, "peakHeight": 0.74, "peakSeconds": 0.16, "loadStartSeconds": 0.48, "loadSetSeconds": 0.20, "loadFadeSeconds": 0.08, "loadBack": 0.17, "loadWidth": 0.19, "loadHeight": 0.17, "landEndSeconds": 0.55 },
   "openPlayStrike": { "leadSeconds": 0.10, "releaseSeconds": 0.18, "extensionMetres": 0.19, "approachClearance": 0.11 },
   "restartFeet": { "approachDistance": 1.0, "approachClearance": 0.11, "extensionSeconds": 0.10, "extensionMetres": 0.19,
-    "supportSetDistance": 0.80, "supportBehind": 0.48, "supportWidth": 0.20, "supportHoldSeconds": 0.065 },
+    "supportSetDistance": 0.80, "supportBehind": 0.48, "supportWidth": 0.20, "supportHoldSeconds": 0.065,
+    "stepSeconds": 0.1, "stepLift": 0.05 },
   "pose": {
     "minimumStepSeconds": 1e-06,
     "stride": 1,
@@ -158,6 +159,7 @@
     "keeperPunch": { "prepareSeconds": 0.1, "recoverSeconds": 0.30, "followMetres": 0.22, "spreadMetres": 0.045, "liftMetres": 0.34, "liftHeight": [1.55, 2] },
     "throwFollow": { "seconds": 0.45, "startForwardMetres": 0.12, "endForwardMetres": 0.5, "startHeightMetres": 2, "endHeightMetres": 1.15, "spreadMetres": 0.14, "fadeFrom": 0.6 },
     "ballContactSeconds": 0.18,
+    "slideReachSeconds": 0.12,
     "ballHoldSeconds": 0.04,
     "maximumFootReachMetres": 1.05,
     "footReachFadeMetres": 0.6,

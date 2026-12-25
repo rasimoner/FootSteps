@@ -20,6 +20,7 @@ export function settleSlideVictimFall(actor, time) {
 
 function orientSlideFall(actor, progress, support) {
   const { heading, model } = actor, settings = SIM_VIEW_DATA.slideReaction;
+  model.rotation.reorder('YXZ');
   const tilt = phaseWeight(progress, settings.bodyTiltTiming), angle = actor.sceneSlideFall.heading - heading;
   const yaw = heading + Math.atan2(Math.sin(angle), Math.cos(angle)) * support;
   const side = actor.act.name === 'slideFallOpposite' ? -1 : 1;

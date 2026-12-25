@@ -562,12 +562,12 @@ Ayak hiçbir karede olmadığı yere konmaz. Bütün paylar son çizilen kareden
 Motor oyuncunun yerini ve hızını söyler; ayaklar yalnız çizimdir. Kaydedilmiş koşu tek hızda ve dümdüz ileri gider, oyuncu ise fren yapar, yan koşar, döner. Bu yüzden her karede şu sırayla çizilir:
 
 1. Adım ritmi gerçek hızdan bulunur (`newview/gait.js`); adım uzunluğu hız ÷ ritimdir. Hız motorda saniyede on kez basamak basamak değişir, çizim onu yumuşatarak izler.
-2. Koşu, gidilen yöne ve bu uzunluğa uydurulur (`scene-stride-fit.js`). Kalçanın zıplaması azaltılır.
+2. Koşu, gidilen yöne ve bu uzunluğa uydurulur (`scene-stride-fit.js`). Kalçanın zıplaması azaltılır; koşarken kalça biraz alçalır, arkadaki ayak yerde daha uzun kalır.
 3. Gövde ivmeye karşı yatar, dizler yükü alır (`scene-balance.js`): frende geriye, dönüşte içeri, kalkışta öne.
 4. Yere basan ayak kalkana kadar yerinde kalır (`scene-footing.js`). Duruşa uymayan, bacağın yetişemediği veya ters dönen ayak sürünmez, kısa bir adım atar; iki ayaktan aynı anda yalnız biri bu yüzden kalkar. Basılan yer itiş yönünün tersine kayar: yön değiştirirken dış ayak dışarı, frende ayak öne basar.
 5. Top, vuruş, müdahale ve beceri bir ayağı devralabilir (`scene-boot-claims.js`); işi bitince ayak bulunduğu yerden adımına devam eder.
 
-Kilit yalnız ayakta olunmayan pozlarda yoktur: kayarak müdahale, düşme, sendeleme, kaleci dalışı, röveşata, akrep. Oyuncu iki kare arasında başka yere taşınırsa (gol sonrası santra) ayaklar yeni yerde yeniden konur. Ölçüm: `npm run sim:foot-report`, sonuçlar [ayak basma raporunda](foot-planting-report.md).
+Kilit yalnız ayakta olunmayan pozlarda yoktur: kayarak müdahale, düşme, sendeleme, kaleci dalışı, röveşata, akrep. Bu pozlara oyuncu son çizilen duruşundan geçer, bir karede yere yatmaz. Oyuncu iki kare arasında başka yere taşınırsa (gol sonrası santra, duran top) ayaklar yeni yerde yeniden konur. Ağır çekim tekrar seyrek kaydedilir; aradaki karelerde de ayak yerinde kalır (`newview/replay-boots.js`). Ölçüm: `npm run sim:foot-report`, sonuçlar [ayak basma raporunda](foot-planting-report.md).
 
 ### Kariyer V2 topsuz konum alma
 

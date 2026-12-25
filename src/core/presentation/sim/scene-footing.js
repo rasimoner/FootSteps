@@ -5,11 +5,11 @@ import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { bendToes, layToes, raisedHeel } from './scene-boot.js';
 import { takeClaims } from './scene-boot-claims.js';
+import { leaveLastPose, rememberPose } from './scene-last-pose.js';
 import { isOffHisFeet } from './scene-off-feet.js';
 import { beginStep, clearanceOf, moveStep, shiftAhead } from './scene-footing-step.js';
 
 const { footing: settings } = FOOTING, SIDES = ['Left', 'Right'], { clamp, degToRad } = THREE.MathUtils;
-const LEG_BONES = SIDES.flatMap(side => ['UpLeg', 'Leg', 'Foot', 'ToeBase'].map(part => side + part));
 const otherSide = { Left: 'Right', Right: 'Left' }, up = new THREE.Vector3(0, 1, 0), upright = { depth: 0, pace: 0 }, across = new THREE.Vector3(1, 0, 0);
 
 /* The boots as they are drawn. Whatever the run, a turn or a reach for the ball asks of them, a boot that is on the
@@ -46,19 +46,14 @@ const isMoved = ({ sceneFooted, sceneBoots }, side) => !!sceneFooted && sceneBoo
 
 // The next picture has nothing to go on from.
 export function forgetFooting(actor) {
-  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneBoots: null, sceneSoles: null, sceneFooted: null, sceneLegs: null, sceneLeaving: null, sceneClaims: {}, sceneClaimed: {} });
+  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneBoots: null, sceneSoles: null, sceneFooted: null, sceneLastPose: null, sceneLeaving: null, sceneClaims: {}, sceneClaimed: {} });
 }
 
-// What he does then has its own way with his legs. They go over to it from how the last picture had them.
+// What he does then has its own way with his body. It goes over to that from how the last picture had it.
 function leaveFooting(actor, seconds) {
-  const { age, from } = actor.sceneLeaving ?? { age: 0, from: actor.sceneLegs };
-  actor.scenePlants = {}; actor.sceneSteps = {}; actor.sceneFootingSink = upright; actor.sceneFooted = null;
-  actor.sceneLeaving = { age: age + seconds, from };
+  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneFooted: null });
   for (const side of SIDES) bendToes(actor, side, 0);
-  const left = 1 - THREE.MathUtils.smoothstep(age + seconds, 0, settings.leaveSeconds);
-  if (!from || left <= 0) return;
-  for (const [name, turn] of from) actor.bones[name].quaternion.slerp(turn, left);
-  actor.model.updateMatrixWorld(true);
+  leaveLastPose(actor, seconds);
 }
 
 function wantedBoot(actor, side) {
@@ -174,11 +169,11 @@ function placeBoot({ actor, seconds }, side, { toe, facing, heelUp, clear = 0, b
   layToes(actor, side, clear);
 }
 
-// Where the picture has his boots and how it bends his legs, whoever did that.
+// Where the picture has his boots, whoever put them there.
 export function rememberLegs(actor) {
   actor.sceneBoots = bootsOf(actor);
   actor.sceneSoles = Object.fromEntries(SIDES.map(side => [side, turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion())]));
-  actor.sceneLegs = LEG_BONES.map(name => [name, actor.bones[name].quaternion.clone()]);
+  rememberPose(actor);
 }
 
 const bootsOf = ({ bones }) => Object.fromEntries(SIDES.map(side => [side, new THREE.Vector3().setFromMatrixPosition(bones[`${side}ToeBase`].matrixWorld)]));

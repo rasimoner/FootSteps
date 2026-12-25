@@ -14,7 +14,19 @@ export function poseRestartApproach(runtime, actor, { sample, frame }) {
   if (!isKickedBy(restart, sample.id)) return;
   const spot = groundSpot(restart.position);
   if (restart.stage === 'runup') poseRunup(runtime, actor, spot);
-  else actor.sceneRestartStand = { ball: spot, spot: actor.bones.LeftToeBase.getWorldPosition(new THREE.Vector3()), down: true, waiting: true };
+  else {
+    actor.sceneRestartStand = { ball: spot, spot: actor.sceneBoots?.Left.clone() ?? actor.bones.LeftToeBase.getWorldPosition(new THREE.Vector3()), down: true, waiting: true };
+    stepToBall(runtime, actor, { spot, frame });
+  }
+}
+
+// During the last moment before it, the boot he will kick with is lifted to the ball.
+function stepToBall(runtime, actor, { spot, frame: { contacts, physicsTime } }) {
+  const kick = contacts.findLast(contact => contact.restartKind && contact.fromId === actor.id && contact.time > physicsTime);
+  const way = kick ? 1 - (kick.time - physicsTime) / settings.stepSeconds : 0;
+  if (way <= 0) return;
+  claimBoot(actor, 'Right', way);
+  runtime.footIK(actor, 'Right', spot.clone().setY(spot.y + settings.stepLift * Math.sin(Math.PI * way)), way);
 }
 
 const isKickedBy = (restart, playerId) => restart?.takerId === playerId && restart.kind !== 'throwIn';

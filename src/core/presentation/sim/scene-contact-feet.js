@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import { nearestBoot, reachPace, withinReach } from './scene-ball-reach.js';
 import { claimBoot, freeBoots } from './scene-boot-claims.js';
 import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
+import { poseSlideFeet } from './scene-slide-feet.js';
 import { poseStandingPokeFeet } from './scene-standing-poke.js';
 import { observedOpenPlayStrike, poseOpenPlayStrike } from './scene-strike.js';
 
@@ -20,7 +22,7 @@ export function poseSimulationContactFoot(runtime, actor, context) {
   if (strike) return poseOpenPlayStrike(runtime, actor, { contact: strike, time: context.frame.physicsTime });
   if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, context);
   actor.scenePokePlant = null;
-  if (actor.motion?.name === 'tackle') return poseSlideContact(runtime, actor, context);
+  if (actor.motion?.name === 'tackle') return poseSlideFeet(actor, context);
   if (!actor.motion) return poseGroundContact(runtime, actor, context);
 }
 
@@ -87,37 +89,6 @@ function groundTouch(sample, frame) {
   return touch.weight <= 0 || touch.position.y > chestControlHeight || sample.strike && touch.time >= sample.strike.beganAt ? null : touch;
 }
 
-/* How much of its way to the ball a boot makes in one picture. A ball that arrives in the middle of a step can be
-   known of too late: a far boot is then still on its way when it is touched. */
-function reachPace(actor, { side, target, seconds }) {
-  if (!(seconds > 0 && seconds <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds)) return 1;
-  const way = actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()).distanceTo(target);
-  return SIM_VIEW_DATA.pose.reachMetresPerSecond * seconds / Math.max(way, Number.EPSILON);
-}
-
-// The boot stretches towards a ball that is just out of reach, and gives up on it little by little as it rolls away.
-function withinReach(actor, { position, weight }) {
-  const { maximumFootReachMetres, footReachFadeMetres, plantHeight } = SIM_VIEW_DATA.pose;
-  const offset = new THREE.Vector3().copy(position).setY(0).sub(actor.pos), beyond = offset.length() - maximumFootReachMetres;
-  return { target: offset.clampLength(0, maximumFootReachMetres).add(actor.pos).setY(Math.max(plantHeight, position.y - MATCH_SIM_DATA.ball.radius)),
-    share: weight * (1 - THREE.MathUtils.smoothstep(beyond, 0, footReachFadeMetres)) };
-}
-
-// A restart can move the ball before the slide clip has finished.
-function poseSlideContact(runtime, actor, { sample, frame }) {
-  const event = frame.contacts.findLast(item => item.type === 'tackle' && item.fromId === sample.id
-    && item.kind === 'sliding' && item.time <= frame.physicsTime);
-  if (!event?.toPos || !['ball', 'player'].includes(event.contact)) return;
-  const settings = SIM_VIEW_DATA.pose, elapsed = frame.physicsTime - event.time;
-  const target = new THREE.Vector3(event.toPos.x, settings.plantHeight, event.toPos.y);
-  if (elapsed >= settings.ballContactSeconds || target.distanceTo(actor.pos) > settings.maximumFootReachMetres) return;
-  if (actor.sceneSlideContactTime !== event.time) {
-    actor.sceneSlideContactTime = event.time;
-    actor.sceneSlideContactFoot = nearestBoot(actor, target);
-  }
-  runtime.footIK(actor, actor.sceneSlideContactFoot, target, 1 - elapsed / settings.ballContactSeconds);
-}
-
 function observedFootContact(sample, frame) {
   const carry = frame.ball.carry;
   if (carry?.playerId === sample.id) {
@@ -133,9 +104,4 @@ function observedFootContact(sample, frame) {
 function isFootContact(event, playerId) {
   if (KICKS.includes(event.type)) return event.fromId === playerId;
   return event.type === 'firstTouch' && event.toId === playerId && event.height < SIM_VIEW_DATA.pose.chestControlHeight;
-}
-
-function nearestBoot(actor, target) {
-  const distance = side => actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()).distanceTo(target);
-  return distance('Left') < distance('Right') ? 'Left' : 'Right';
 }
