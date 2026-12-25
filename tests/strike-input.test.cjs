@@ -1,40 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadGame, sourceDefining } = require('./support/game.cjs');
-
-const controlsModule = sourceDefining('bindDerbyControls', { page: 'derbi.html' }).file;
-
-/* The career match with its real buttons bound to a hand-moved clock: `device` presses with a finger or a key. */
-function careerGame(device) {
-  const { api, run } = loadGame({ quiet: true });
-  const { api: buttons, ctx } = loadGame({ page: 'derbi.html', quiet: true, first: [controlsModule] });
-  run("S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d')");
-  const match = api.M, simulation = match.simulation, listeners = {}, pointers = {}, nodes = {};
-  let now = 0;
-  ctx.performance = { now: () => now };
-  ctx.addEventListener = (type, listener) => { listeners[type] = listener; };
-  const element = id => nodes[id] ??= { style: { setProperty() {}, removeProperty() {} }, firstChild: { style: {} }, lastChild: {}, hidden: false,
-    classList: { add() {}, remove() {} }, addEventListener(type, listener) { pointers[`${id}:${type}`] = listener; }, setPointerCapture() {} };
-  const controls = buttons.bindDerbyControls({ element, compactDefense: true, state: () => api.careerControl(match), enabled: () => true, signal() {} });
-  api.setCareerControl(match, true, controls.read);
-  const keys = { pass: 'KeyS', through: 'KeyW', shoot: 'KeyD' };
-  const touch = (id, type, y = 0) => pointers[`${id}:${type}`]({ type, pointerId: 1, clientX: 0, clientY: y, preventDefault() {} });
-  const key = (id, type) => listeners[type]({ type, code: keys[id], repeat: false, preventDefault() {} });
-  return { api, simulation, session: api.careerControl(match), read: controls.read, touch,
-    press: id => device === 'touch' ? touch(id, 'pointerdown') : key(id, 'keydown'),
-    release: id => device === 'touch' ? touch(id, 'pointerup') : key(id, 'keyup'),
-    step(count = 1) { for (let index = 0; index < count; index++) { now += 100; api.careerDriver(match)(); } } };
-}
-
-function giveBall(game) {
-  const { api, simulation, session } = game, [home, away] = simulation.teams, carrier = home.players.at(-1);
-  for (const [index, player] of away.players.entries()) player.position = { x: -45, y: -28 + index * 5 };
-  Object.assign(carrier, { position: { x: 30 * home.direction, y: 2 }, heading: home.direction > 0 ? 0 : Math.PI, velocity: { x: 0, y: 0 } });
-  carrier.target = { ...carrier.position };
-  api.placeSimulationBall(simulation, { teamId: home.id, ownerId: carrier.id, position: { x: carrier.position.x + 0.35 * home.direction, y: 2 } });
-  Object.assign(session, { selectedId: carrier.id, defending: false, waiting: null });
-  return carrier;
-}
+const { careerGame, giveBall } = require('./support/career-buttons.cjs');
 
 for (const device of ['touch', 'keyboard']) for (const [button, type] of [['pass', 'pass'], ['through', 'pass'], ['shoot', 'shot']]) {
   test(`${device}: holding ${button} winds up before the release and the release strikes`, () => {

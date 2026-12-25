@@ -5,16 +5,17 @@ import { activeStrike, beginStrike, commitStrike, standOverBall, strikeStepStart
 import { continueStrike } from './strike-release.js';
 
 /* The player's strike: pressing the button starts the wind-up, letting go fixes the contact. A tap does both in
-   one step. Returns whether a strike has the body this step; the caller has already read the stick. */
+   one step, and after the longest wind-up the leg comes down by itself. Returns whether a strike has the body this
+   step; the caller has already read the stick. */
 export function prepareManualStrike(simulation, owner, control) {
   if (!usesCareerGameplayRules(simulation)) return false;
   if (strikeCommitted(simulation)) return swingThrough(simulation, owner);
   const strike = activeStrike(simulation.ball);
-  const command = ['pass', 'shot'].includes(control.action) ? control : control.preparing;
-  if (!command || !ballAtFoot(simulation, owner) || windupExpired(simulation, strike, control)) { delete simulation.ball.strike; return false; }
+  const command = strikeCommand(control);
+  if (!command || !ballAtFoot(simulation, owner)) { delete simulation.ball.strike; return false; }
   const intent = strikeIntent(command);
   const swing = strike ? Object.assign(strike, intent) : beginStrike(simulation, owner, intent);
-  if (control.action) commitStrike(simulation, swing);
+  if (control.action || fullyWoundUp(simulation, swing)) commitStrike(simulation, swing);
   continueStrike(simulation, owner);
   return true;
 }
@@ -26,6 +27,8 @@ function swingThrough(simulation, owner) {
 }
 
 export const strikeCommitted = simulation => activeStrike(simulation.ball)?.contactAt != null;
+
+const strikeCommand = control => ['pass', 'shot'].includes(control.action) ? control : control.preparing;
 
 function strikeIntent({ action, request, receiver, crossTarget }) {
   return { action, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
@@ -44,7 +47,5 @@ function reclaimOwnTouch({ ball, tick }, owner) {
   ball.controlAfterTick = Math.min(ball.controlAfterTick, tick);
 }
 
-// A runner cannot keep the ball stuck to a raised foot; after the longest wind-up he has to push it on.
-function windupExpired(simulation, strike, control) {
-  return strike != null && !control.action && strikeStepStart(simulation) - strike.beganAt >= STRIKE_DATA.maximumHoldSeconds;
-}
+// A runner cannot keep the ball stuck to a raised foot, however long the button is down.
+const fullyWoundUp = (simulation, { beganAt }) => strikeStepStart(simulation) - beganAt >= STRIKE_DATA.maximumHoldSeconds;

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { plain } = require('./support/lab.cjs');
 const { strikeFixture, placeReceiver, manualControl, stepUntil, bearingOf } = require('./support/strike.cjs');
 
+const STRIKES = require('../src/data/match-sim-strikes.json'), { maximumHoldSeconds } = STRIKES;
 const STEP = 0.1, WIDEST = 60 * Math.PI / 180, FREE = new Set(['inside', 'outside', 'heel']);
 
 function manualPass(fixture, receiver, request = {}) {
@@ -100,13 +101,13 @@ test('letting go without a strike gives the dribble back', () => {
   assert.equal(fixture.simulation.ball.carry?.playerId, fixture.carrier.id);
 });
 
-test('holding the button is not a way to glue the ball to the foot', () => {
-  const fixture = strikeFixture({ speed: 4 });
+test('holding the button is not a way to glue the ball to the foot: after the longest wind-up it is struck', () => {
+  const fixture = strikeFixture({ speed: 4 }), { simulation, carrier } = fixture;
   const receiver = placeReceiver(fixture, { bearing: 0, distance: 25 });
   const control = manualControl(fixture, { stick: { x: 1, y: 0, strength: 1 }, preparing: { action: 'pass', receiver, request: { action: 'pass' } } });
-  let touched = false;
-  for (let count = 0; count < 14; count++) { fixture.api.stepSimulation(fixture.simulation, undefined, control); touched ||= fixture.simulation.ball.ownerId == null; }
-  assert.ok(touched, 'after the longest wind-up the runner has to push the ball on');
+  for (let count = 0; count < 10; count++) fixture.api.stepSimulation(simulation, undefined, control);
+  const pass = simulation.events.find(event => event.type === 'pass' && event.fromId === carrier.id);
+  assert.ok(Math.abs(pass.time - pass.strike.beganAt - maximumHoldSeconds - STRIKES.pass.downswingSeconds) < 1e-9, `struck after ${pass.time - pass.strike.beganAt} s`);
 });
 
 for (const side of [0, 1]) for (const degrees of [-170, -90, 0, 90, 170]) test(`team ${side}: a manual shot ${degrees} degrees off the body is struck with a technique that reaches it`, () => {

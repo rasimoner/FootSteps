@@ -122,13 +122,18 @@ function trackShot(request, input) {
   request.y = input.y;
 }
 
+// The ball is down at the selected player's foot, and neither a skill nor a strike has it already.
+export function derbyCanStrike({ simulation, selectedId }) {
+  const { ball } = simulation;
+  return ball.ownerId === selectedId && !(ball.control && ball.height > 0) && !ball.carry?.skill && !strikeCommitted(simulation);
+}
+
 function queueAction(game, input) {
   const sim = game.simulation;
   if (input.action) game.pending = bufferAction(game,input);
   if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
   trackShot(game.pending, input);
-  const ball = sim.ball;
-  if (ball.ownerId !== game.selectedId || (ball.control && ball.height > 0) || ball.carry?.skill || strikeCommitted(sim)) return null;
+  if (!derbyCanStrike(game)) return null;
   const request = game.pending;
   game.pending = null;
   return request;
