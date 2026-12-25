@@ -142,13 +142,13 @@ Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas ya
 
 ## match-sim-strikes.json (`STRIKE_DATA`)
 
-Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), nişan diğer tarafa geçince öbür bacağı getirme süresi (`legChangeSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` tuş basılı kalırsa ayağın geride kalabileceği süre. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
+Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), nişan diğer tarafa geçince öbür bacağı getirme süresi (`legChangeSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` ayağın geride kalabileceği en uzun süre: tuş hâlâ basılıysa vuruş kendiliğinden çıkar, takımın kendi vuruşunda yeni hedef aranıyorsa ayak iner. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 
 Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez.
 
-- **Bacağın saati:** `drawSeconds` geri çekilme, `downswingSeconds`/`longestDownswingSeconds` inişin en kısa ve en uzun süresi, `bootSpeed` inişte ayağın ortalama hızı (m/sn), `acceleration` topa yaklaşırken en çok ne kadar hızlandığı, `loweringSeconds` iptal edilen salınımın inişi. `heldShare`/`heldRunShare`: tuş basılıyken bacağın durduğu yer, duran ve `heldRunSpeed` hızında koşan oyuncuda.
+- **Bacağın saati:** `drawSeconds` geri çekilme, `downswingSeconds`/`longestDownswingSeconds` inişin en kısa ve en uzun süresi, `bootSpeed` inişte ayağın ortalama hızı (m/sn), `acceleration` topa yaklaşırken en çok ne kadar hızlandığı, `loweringSeconds` iptal edilen salınımın inişi, `groundingSeconds` bu inişte tabanın çime değdiği an. `heldShare`/`heldRunShare`: tuş basılıyken bacağın durduğu yer, duran ve `heldRunSpeed` hızında koşan oyuncuda.
 - **Klip:** `backswing`, `extension`, `extensionSeconds`, `drawnWeight`, `followSeconds`: kaydedilmiş salınımın hangi parçasının ne kadar çizildiği.
 - **`entry`:** vuruş kayma veya omuz mücadelesi gibi başka bir pozun ortasında başlarsa aradaki farkın eridiği süre.
 - **`boot`:** topun yolundaki geri çekilme ve takip (`drawMetres`, `drawHeight`, `followMetres`, `followHeight`, `followSeconds`), koşan adımın geride bırakabileceği en uzun mesafe (`strideMetres`, `strideShare`), kısa dokunuşta küçük geri çekilme (`shortDrawMetres`, `shortDrawHeight`), temas noktası ve ayağın dönüşü. `drawSpeed` (m/sn) ve `turnRadiansPerSecond` ayağın iki kare arasında gidebileceği en uzun yolu sınırlar.
@@ -160,7 +160,7 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 ## santra.json (`SANTRA_DATA`)
 
-Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
 ## santra-demo.json (`SANTRA_DEMO`)
 

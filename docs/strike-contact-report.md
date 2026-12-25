@@ -113,6 +113,33 @@ Yöntem (`scene-support-foot.js`, `scene-boot.js`): destek ayağı son çizildi�
 
 **Kalanlar:** kesme ve dönüşlerde (oyuncunun koşarken yön değiştirmesi) iki ayağın da havada olduğu koşu kareleri vardır. Vücut çalımında ayak kısa süre 2–4 cm çime girebilir. İkisi de hareket klibinden gelir ve vuruş değildir.
 
+## Basılı tutma, koşu ve boşa giden hazırlık
+
+0.38.0'ın önceki hâlinde (6343a1c) tuş basılı kaldıkça top çıkmıyordu: 0,8 saniyede hazırlık siliniyor, hemen ardından yenisi başlıyordu. Tuşa basıştan temasa kadar geçen süre, rakipsiz sahada, dokunmatik; her basışta bir vuruş çıktı:
+
+| Basış (sn) | 0 | 0,4 | 0,8 | 1,5 | 3 |
+|---|---|---|---|---|---|
+| Şut, önce | 0,20 | 0,54 | 0,94 | 1,64 | 3,14 |
+| Şut, sonra | 0,20 | 0,54 | **0,74** | **0,74** | **0,74** |
+| Pas, Ara Pası ve orta, önce | 0,10–0,33 | 0,46 | 0,86 | 1,56 | 3,06 |
+| Pas, Ara Pası ve orta, sonra | 0,10–0,33 | 0,46 | **0,66** | **0,66** | **0,66** |
+
+Koşarken sıfır saniyelik dokunuşta şut 0,30, pas 0,20 saniyede çıkar; uzun basışlarda süre dururkenkiyle aynıdır. Klavyede sonuç aynıdır (`tests/strike-hold.test.cjs`).
+
+- **Koşu:** yön çubuğu bırakılıp vuruş tuşuna basılınca hız 5,4'ten 2,2 m/sn'ye düşüyordu; artık en az %85'i korunur.
+- **Top kaybı:** kalkık ayak çime 0,15–0,2 yerine yaklaşık 0,1 saniyede iner.
+
+**Takımın kendi hazırlıkları.** 1.500 maç, aynı tohumlar, maç başına:
+
+| | Önce | Sonra |
+|---|---|---|
+| Vuruşla biten hazırlık | 63,0 | 63,1 |
+| Top kaybı veya düdükle biten | 0,9 | 0,7 |
+| Top ayaktayken inen bacak | **30,3** | **1,8** |
+| Aynı oyuncunun üst üste boşa hazırlığı | 10,1 | 0,04 |
+
+Neden: pas, yolu ancak açıkken seçiliyordu; rakip 0,25 saniyelik hazırlık sırasında yolu kapatıyordu. Kalan 1,8 hazırlıkta oyuncu vuracak yer bulamayıp topu saklamaya veya sürmeye geçer. Denge aynı 1.500 maçta örnek hatası içinde kaldı: gol 1,48 / 1,44, şut 8,71 / 8,61, pas 68,2 / 68,4, isabet %81,8 / %81,6, araya girme 5,10 / 5,22. Yalnız top sürme biraz arttı: 52,0 / 53,1.
+
 ## Denge
 
 | | 50 maç: önce / sonra | Fark | 400 maçta fark |

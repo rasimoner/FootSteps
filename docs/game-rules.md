@@ -153,7 +153,11 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 
 ### Vuruş hazırlığı
 
-Oyuncu modunda Pas, Ara Pası veya Şut tuşuna basınca oyuncu dönmeye ve bacağını geri çekmeye başlar; bırakınca vurur. Kısa dokunuş kısa bir salınım yapar. Top ayak topa değdiği anda çıkar. Yana paslarda oyuncu tam dönmez, ayak içini veya dışını kullanır; arkaya kısa pasta topuk kullanır, uzaksa önce döner. Hazırlık sırasında top kaybedilirse vuruş iptal olur. Tuş 0,8 saniyeden uzun basılı kalırsa oyuncu topu bir kez önüne iter ve yeniden hazırlanır. Menajer modu ve rakip takım aynı kurallarla vurur.
+Oyuncu modunda Pas, Ara Pası veya Şut tuşuna basınca oyuncu dönmeye ve bacağını geri çekmeye başlar; bırakınca vurur. Güç çubuğu dolunca (yaklaşık 0,6 saniye) bırakmasa da vurur. Kısa dokunuş kısa bir salınım yapar. Top ayak topa değdiği anda çıkar. Yana paslarda oyuncu tam dönmez, ayak içini veya dışını kullanır; arkaya kısa pasta topuk kullanır, uzaksa önce döner. Hazırlık sırasında top kaybedilirse vuruş iptal olur ve kalkık ayak hemen iner. Menajer modu ve rakip takım aynı kurallarla vurur.
+
+Bir basış bir vuruştur. Vuruştan veya top kaybından sonra parmak hâlâ basılıysa ya da sonradan kalkarsa yeni vuruş, müdahale veya oyuncu değişimi başlamaz; tuşa yeniden basmak gerekir. Çubuk dolmaya yaklaşınca kırmızıya döner. Top henüz ayağa gelmeden basılı tutulan tuş, top gelince vurur. Koşarken yön çubuğu bırakılırsa oyuncu frenlemez, koşusunu vuruşa taşır.
+
+Takımın kendi pasında oyuncu bacağını, pas yolu temas anında da açık kalacaksa kaldırır. Yol bu sırada kapanırsa aynı salınımla başka bir arkadaşını bulur; bulamazsa topu saklar veya sürer.
 
 Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci topu elle atmadan önce alıcısına döner.
 
