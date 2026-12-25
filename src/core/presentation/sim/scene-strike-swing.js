@@ -81,8 +81,10 @@ function followThrough({ strike, kind, name, time }) {
 
 function loweredSwing(swing, time) {
   if (!swing) return null;
-  const loweringSince = swing.loweringSince ?? swing.time, fade = 1 - smoothstep(time - loweringSince, 0, STRIKE_VIEW.loweringSeconds);
-  return fade > 0 && swing.weight > 0 ? { ...swing, time, loweringSince, fade } : null;
+  const loweringSince = swing.loweringSince ?? swing.time, elapsed = time - loweringSince, fade = 1 - smoothstep(elapsed, 0, STRIKE_VIEW.loweringSeconds);
+  // The boot is on the grass before it is back under him: nobody stands about with a leg up once the ball is gone.
+  const grounded = smoothstep(elapsed, 0, STRIKE_VIEW.groundingSeconds);
+  return fade > 0 && swing.weight > 0 ? { ...swing, time, loweringSince, fade, grounded } : null;
 }
 
 // The clip eases between its keys; this is the key position at which that easing has reached the given share.

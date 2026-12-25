@@ -2,8 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { strikeFixture, placeReceiver, manualControl } = require('./support/strike.cjs');
 const { filmStrike, bootDistance } = require('./support/strike-film.cjs');
+const { readLegs } = require('./support/support-foot.cjs');
 
-const VISIBLE_GAP = 0.25, RADIANS = Math.PI / 180;
+const VISIBLE_GAP = 0.25, RADIANS = Math.PI / 180, DOWN_SECONDS = 0.12, NEXT_STEP_SECONDS = 0.2;
 
 function manualRun(fixture, { action, bearing = 0, held = 0, distance = 12, stick }) {
   const receiver = action === 'pass' ? placeReceiver(fixture, { bearing, distance }) : null, { direction } = fixture.team;
@@ -61,6 +62,19 @@ test('the ball never starts before the contact and the root never chases the bal
     const moved = picture.ball.distanceTo(film.pictures[index - 1].ball) * 60;
     assert.ok(moved < 9, `the ball already travels at ${moved.toFixed(1)} m/s before the contact`);
   }
+});
+
+for (const action of ['shot', 'pass']) test(`a ball knocked away during the wind-up of a ${action} puts the raised boot down at once`, async () => {
+  const fixture = strikeFixture({ position: { x: 20, y: 0 } }), { api, simulation } = fixture, held = 4;
+  const [hold] = manualRun(fixture, { action, held }), legs = await readLegs();
+  const knockedAway = () => { Object.assign(simulation.ball, { ownerId: null, velocity: { x: 4, y: 3 }, lastTouchId: null, controlAfterTick: simulation.tick + 5 }); };
+  const film = await filmStrike({ ...fixture, api: { ...api, stepSimulation(...step) { api.stepSimulation(...step); if (simulation.tick === held) knockedAway(); } } },
+    Array(held + 4).fill(hold), legs);
+  const lostAt = held * 0.1 - 0.1, highest = picture => Math.max(picture.soles.Left, picture.soles.Right);
+  assert.ok(highest(film.pictures.findLast(picture => picture.time <= lostAt)) > 0.12, 'the leg was up');
+  assert.equal(strikeOf(fixture, action), undefined);
+  for (const picture of film.pictures) if (picture.time > lostAt + DOWN_SECONDS && picture.time < lostAt + NEXT_STEP_SECONDS)
+    assert.ok(highest(picture) < 0.06, `${(picture.time - lostAt).toFixed(3)} s after the ball had gone a boot is ${highest(picture).toFixed(2)} m up`);
 });
 
 test('a wind-up cut short lowers the leg without a snap', async () => {

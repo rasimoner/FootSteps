@@ -10,6 +10,7 @@
   "acceleration": 1.6,
   "bootSpeed": { "pass": 15, "shot": 19, "heel": 15 },
   "loweringSeconds": 0.2,
+  "groundingSeconds": 0.1,
   "heldShare": 1,
   "heldRunShare": 0.9,
   "heldRunSpeed": [1.5, 5],

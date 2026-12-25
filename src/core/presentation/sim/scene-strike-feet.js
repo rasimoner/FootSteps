@@ -131,11 +131,13 @@ const shortDraw = (from, spot, direction) => clamp(settings.shortDrawMetres - sp
 
 /* A swing broken off lets both boots down from where the last picture showed them, wherever the ball has gone. When
    the other leg takes the strike over, that swing places the foot he stands on. */
-function lowerBoots(runtime, actor, { swing: { strike, toes, yaw, turned = 0, landed, weight, fade }, replaced }) {
+function lowerBoots(runtime, actor, { swing: { strike, toes, yaw, turned = 0, landed, weight, fade, grounded }, replaced }) {
   const held = landed ? weight * fade : fade;
   for (const side of ['Left', 'Right']) {
     const striking = side === strike.foot;
-    if (striking || !replaced) placeBoot(runtime, actor, { side, target: worldFromBody(actor, toes[side]), yaw, turn: striking ? turned : 0, weight: held });
+    const target = worldFromBody(actor, toes[side]);
+    target.y -= grounded * Math.max(0, target.y - pose.plantHeight);
+    if (striking || !replaced) placeBoot(runtime, actor, { side, target, yaw, turn: striking ? Math.max(turned, grounded) : 0, weight: held });
     keepOffGrass(runtime, actor, side);
   }
 }
