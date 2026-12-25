@@ -154,7 +154,7 @@ ff3f664'te koşarken Şut'a basılı tutunca vuran bacak basış boyunca geride 
 | Orta: normal koşudan uzun havada kalma (sn) | 0,32 → **0,07** | 0,44 → **0,12** | 0,38 → **0,08** |
 | Boş çubukla hızlanma (m/sn) | 2,8 → **0** | 1,7 → **0** | 0 → 0 |
 
-Ara Pası pasla aynıdır. Ağır çekim tekrarında kayma en çok 3 cm'dir. Denge ayağının tabanı bütün temaslarda çimin 0,5 cm üstündedir; temastan sonra en derin 7–8 cm yerine 2 cm girer.
+Ara Pası pasla aynıdır. Şut ve pasın ağır çekim tekrarında kayma en çok 3 cm'dir; ayak normalden uzun havada şutta en çok 0,14, pasta 0,11 saniye kalır. Denge ayağının tabanı bütün temaslarda çimin 0,5 cm üstündedir. Şut ve pasta temastan sonraki yarım saniyede denge ayağı koşuda çime girmez, yavaş tempoda canlıda en çok 2, ağır çekimde 4 cm girer; önce şutta 7 cm'yi buluyordu.
 
 Şutta kalan 0,13 saniye uzayan son adımdır: denge ayağı normalden uzun bir adımla topun yanına iner. Adımın sekiz anı denendi, birinde görülür. Ortada oyuncu bazen önce döner.
 
@@ -168,7 +168,7 @@ Basıştan temasa kadar geçen süre (saniye):
 
 Kısa basılan şut 0,1 saniye geç çıkar: gerilme artık bırakınca başlar ve 0,24 saniye sürer. Top basış boyunca normal sürüşteki gibi oyuncunun 0,6 metre önünde (yavaşta 0,5) gider.
 
-**Kalanlar:** çubuk boşken vuruştan sonra duran oyuncunun fren adımları kayar; bu, vuruşsuz duruşta da öyledir. Testler: `tests/strike-on-the-run.test.cjs`; 44 denetimin 33'ü ff3f664'te kalır. Takımların kendi vuruşları değişmedi: 300 maç ff3f664 ile birebir aynıdır.
+**Kalanlar:** çubuk boşken oyuncu vuruştan sonra durur; o dururken ayakları 60 cm'ye kadar kayar ve çime 6 cm'ye kadar girer. Vuruşsuz duruşta da, ff3f664'te de böyledir (yaklaşık 50 ve 6 cm); durma animasyonunun ayrı bir işidir. Testler: `tests/strike-on-the-run.test.cjs`; 44 denetimin 33'ü ff3f664'te kalır. Takımların kendi vuruşları değişmedi: 300 maç ff3f664 ile birebir aynıdır.
 
 ## Denge
 
