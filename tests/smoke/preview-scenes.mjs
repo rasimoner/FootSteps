@@ -177,7 +177,7 @@ async function runsAndStops(page) {
 async function turnsWithTheBall(page) {
   const { start, end, simulation } = await steers(page, 'turn-with-ball', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }, { stick: DOWN, milliseconds: TURN_MILLISECONDS }] });
   assert.ok(end.position.x - start.position.x > 2, 'he has run');
-  assert.ok(Math.abs(end.velocity.y) > Math.abs(end.velocity.x), 'and turned off to the side');
+  assert.ok(Math.abs(end.position.y - start.position.y) > 1, `and turned off to the side, ${(end.position.y - start.position.y).toFixed(1)} m`);
   assert.equal(usersCarrier(simulation)?.id, start.id, 'with the ball');
 }
 
