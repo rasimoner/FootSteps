@@ -1,0 +1,53 @@
+const STEP_SECONDS = 0.1, MATCH_SECONDS = 420, FOOT_METRES = 0.35, EDGE_METRES = { x: 44, y: 26 };
+
+/* One man with the ball and nobody near him: `stick(time, position)` steers him, { x, y } or null for a stick at rest. */
+function recordDribble(api, { seconds, stick }) {
+  const simulation = lonelyCarrier(api), carrier = simulation.teams[0].players.at(-1), frames = [structuredClone(api.captureSimulationFrame(simulation))];
+  const others = simulation.teams.flatMap(({ players }) => players).filter(player => player !== carrier).map(player => ({ player, position: { ...player.position } }));
+  for (let step = 0; step < Math.round(seconds / STEP_SECONDS); step++) {
+    const { x, y } = stick(simulation.time, carrier.position) ?? { x: 0, y: 0 };
+    api.stepSimulation(simulation, undefined, { playerId: carrier.id, stick: { x, y, strength: Math.hypot(x, y) }, run: false, derby: true, career: true, runner: null });
+    for (const { player, position } of others) Object.assign(player, { position: { ...position }, velocity: { x: 0, y: 0 } });
+    frames.push(structuredClone(api.captureSimulationFrame(simulation)));
+  }
+  return frames;
+}
+
+function lonelyCarrier(api) {
+  const scenario = api.createLabScenario({ seed: 3 });
+  scenario.teams[0].id = 'user';
+  scenario.ball.teamId = 'user';
+  const simulation = api.createSimulation({ ...scenario, durationSeconds: MATCH_SECONDS, workload: true });
+  for (const [side, team] of simulation.teams.entries()) for (const [index, player] of team.players.entries()) {
+    const position = { x: (side ? 1 : -1) * 50, y: -28 + index * 5 };
+    Object.assign(player, { position, velocity: { x: 0, y: 0 }, target: { ...position } });
+  }
+  const carrier = simulation.teams[0].players.at(-1), position = { x: -20, y: 0 };
+  Object.assign(carrier, { position, heading: 0, velocity: { x: 0, y: 0 }, target: { ...position } });
+  api.placeSimulationBall(simulation, { teamId: 'user', ownerId: carrier.id, position: { x: position.x + FOOT_METRES, y: 0 } });
+  return simulation;
+}
+
+/* The two runs a thumb makes most: a new direction every little while, and up and down the pitch in one line. */
+function turningStick(random) {
+  let until = 0, direction = null;
+  return (time, position) => {
+    if (time < until) return direction;
+    until = time + 0.4 + random() * 0.9;
+    const angle = random() * 2 * Math.PI, strength = random() < 0.12 ? 0 : 0.5 + random() * 0.5;
+    direction = { x: Math.cos(angle) * strength, y: Math.sin(angle) * strength };
+    if (Math.abs(position.x) > EDGE_METRES.x) direction.x = -Math.sign(position.x) * Math.abs(direction.x);
+    if (Math.abs(position.y) > EDGE_METRES.y) direction.y = -Math.sign(position.y) * Math.abs(direction.y);
+    return direction;
+  };
+}
+
+function straightStick() {
+  let way = 1;
+  return (_, position) => {
+    if (position.x * way > EDGE_METRES.x) way = -way;
+    return { x: way, y: 0 };
+  };
+}
+
+module.exports = { recordDribble, turningStick, straightStick };
