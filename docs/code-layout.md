@@ -48,6 +48,7 @@ Kural: çekirdek modları tanımaz; bağımlılık sadece moddan çekirdeğe aka
 | `core/clubs/clubs.js` | `app.js` (D2) | Kulüp kimliği: arma, taraftar fotoğrafı, kariyerin kulübü (`managedClubName`), ekranın ve maçın gösterdiği kimlik (`resolveClubIdentity`) | `data/clubs.json`'dan; mod bilmez |
 | `core/clubs/club-style.js` | `core/clubs/clubs.js` (E1) | Kulüp renkleri ve desen (`CLUBSTYLE`) | Sadece veriden (döngüden bağımsız) |
 | `core/version.js` | `match-support.js` (E1) | Kodun sürümü (`GAME_VERSION`, kayda yazılır, başlangıç ve ayarlar ekranında): `package.json`'ın `version`'ı (E2) | Sadece `package.json`'ı alır |
+| `core/storage-names.js` | (yeni) | Tarayıcıda saklanan her şeyin adı (`storedName`): yayında ad olduğu gibi, önizlemede `onizleme:` önekiyle | Kayıt (`save.js`) ve portre arşivi (`ui/portrait-store.js`) aynı kuralı kullansın; başka yerde ad yazılmaz (`tests/preview-storage.test.cjs`) |
 | `core/league/opponents-v731.js` | `opponents-v731.js` | Rakip kadroları (lig seviyesi E1'den beri `rivals.js`'te) | Lig |
 | `core/season/season.js` | `season.js` | Sezon sonu adım hattı, kurallar (yaşlanma, emeklilik, gelişim, kulüpten ayrılma), sezon özeti verisi, rakip kadroların yenilenmesi, yeni sezon | Sezon hattı ortak. Teknik direktör adımları ve ekranları D5'te moda gitti; `summary` adımı `screen: true` (ekranı mod çizer) |
 | `core/presentation/match3d/match3d-newview.js` | `match3d-newview.js` | 3D maç görünümü ile oyun arasındaki köprü, HUD, tekrar | Sunum |
@@ -173,6 +174,13 @@ Genişletme noktaları (`core/hooks.js`):
 - Sürüm sadece `package.json`'da: oyun `core/version.js` ile alır; build sayfa başlığındaki ve manifestteki `%APP_VERSION%`'ı ve `sw.js`'in `RELEASE`'ini doldurur.
 - `dist/sw.js` = `RELEASE`, `BUILD` (listenin hash'i), `ASSETS` (build'in yayınladığı her dosya, `NOT_CACHED` ve noktalı dosyalar hariç) + `src/sw.js`. Önbellek adı `footsteps-v<RELEASE>-<BUILD>`. Listede olmayan bir betik isteği (eski sürümün sekmesinden) başarısız sayılır. Test: `tests/service-worker.test.cjs` (gerçek bir build üzerinde).
 - Stil sayfaları `public/` resimlerini kökten anar (`url('/assets/…')`): build onları base'in altına koyar. Göreli yazılsa build'deki stil sayfasının yanına (`app/`) çözülürdü. Aynı sebeple CSS değişkenine konan resim (`--fan-photo`, `--office-photo`) tam adresle verilir (`cssPicture`).
+
+## Önizleme derlemesi
+
+- `npm run build:preview` (`vite build --mode preview`, `tools/preview/preview-build.mjs`) yayımlanmamış sürümü telefonda denemek için `dist-preview/`'e yazar. Ayrı bir depodan (`footsteps-onizleme`) yayınlanır: `https://rasimoner.github.io/footsteps-onizleme/`.
+- Canlı oyunla aynı adreste durduğu için tarayıcı deposu ortaktır; önizleme bu yüzden kendi adlarını kullanır (`core/storage-names.js`), service worker üretmez ve kaydetmez, laboratuvarı içermez.
+- Her ekranda "ÖNİZLEME <sürüm> · <commit>" şeridi durur (`ui/preview-badge.css`; dokunmayı geçirir). Commit'in sonundaki "+", commit'lenmemiş değişiklikle derlendiğini gösterir.
+- Yayından önce `npm run smoke:preview -- <canlı sürümün build klasörü>`: gerçek canlı build'in kariyeri, yedekleri, portreleri ve çevrimdışı kopyası, önizleme baştan sona oynandıktan sonra bayt bayt aynı kalmalı.
 
 ## Yolları etkileyen kurallar
 

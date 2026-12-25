@@ -34,7 +34,7 @@ src/              kaynak (npm run build → dist/, depoda değil)
   main.js         tek giriş: modülleri sırayla yükler, modu çekirdeğe bağlar, oyunu açar
   sw.js           service worker şablonu (build listesini ekleyip dist/sw.js'i yazar)
 public/           olduğu gibi yayınlananlar: ekranların yol ile andığı resimler, ikonlar, web manifesti
-vite.config.js    build: base /ManagerStory/, içerik hash'li dosyalar (dist/app/), sürüm, service worker
+vite.config.js    build: base /FootSteps/, içerik hash'li dosyalar (dist/app/), sürüm, service worker; `--mode preview`: önizleme
 ```
 
 Katmanların işi:

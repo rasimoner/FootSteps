@@ -3,4 +3,5 @@ node_modules/
 test-results/
 docs/qa-*/
 dist/
+dist-preview/
 __pycache__/
