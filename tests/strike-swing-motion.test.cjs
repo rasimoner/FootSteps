@@ -86,6 +86,22 @@ for (const side of [0, 1]) for (const y of [-9, 9]) test(`team ${side}: a shot t
   assertBelowHip(film, event);
 });
 
+for (const [name, strike] of Object.entries(STRIKES)) for (const speed of [STANDING, RUNNING]) for (const early of [0, 1]) {
+  test(`${name} broken off ${early ? 'as he lets go' : 'just before the contact'}, ${speed ? 'running' : 'standing'}: both boots are let down, not dropped`, async () => {
+    const fixture = strikeFixture({ speed, position: { x: strike.action === 'shot' ? 30 : 0, y: 0 } });
+    const film = await filmStrike(fixture, manualRun(fixture, { ...strike, held: 3, speed }), { pictureSeconds: PICTURE_SECONDS, arrange: frames => loseBall(frames, early) });
+    assertNoSnap(film, strikeOf(fixture));
+  });
+}
+
+// `early`: how many steps before the one in which the boot would have met the ball.
+function loseBall(frames, early) {
+  for (const frame of frames.slice(frames.findIndex(({ contacts }) => contacts.some(contact => contact.strike)) - early)) {
+    frame.ball.strike = null;
+    frame.contacts = frame.contacts.filter(contact => !contact.strike);
+  }
+}
+
 test('a strike whose first picture still shows the ball elsewhere, as after a cut, keeps its whole swing', async () => {
   const fixture = strikeFixture({ position: { x: 34, y: 0 } }), { simulation } = fixture;
   simulation.ownerDecision.selected = 'shot';

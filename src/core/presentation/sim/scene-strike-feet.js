@@ -16,7 +16,7 @@ export function poseStrike(runtime, actor, { sample, frame }) {
     way: strike && wayToBall(actor, path, seen) });
   const { current, lowering } = actor.sceneSwings;
   for (const swing of [lowering, current]) if (swing) layOverRun(actor, swing);
-  if (lowering?.boot) lowerBoot(runtime, actor, lowering);
+  if (lowering) lowerBoots(runtime, actor, { swing: lowering, replaced: !!current });
   if (current) poseSwing(runtime, actor, { swing: current, seen, path });
 }
 
@@ -71,7 +71,8 @@ function swingToBall(runtime, actor, { swing, seen, path }) {
   const { kind, side, bearing, yaw, ball } = path, sideways = smoothstep(Math.abs(bearing), ...settings.sidewaysDegrees.map(degToRad));
   const target = bootTarget(actor, path, { from: ball, along: -settings.drawMetres[kind] });
   target.y += settings.drawHeight[kind];
-  reachWith(runtime, actor, { swing, boot: { side, target, yaw, weight: sideways * swing.drawn } });
+  swing.turned = sideways * swing.drawn;
+  placeBoot(runtime, actor, { side, target, yaw, weight: swing.turned });
   shortenStride(runtime, actor, { swing, path });
   liftBoot(runtime, actor, { swing, path });
   if (seen) keepPace(runtime, actor, { swing, seen, side });
@@ -115,19 +116,20 @@ function bringDown(runtime, actor, { swing, seen, path }) {
   swing.short = short;
   const target = from.lerp(spot, swing.down).addScaledVector(direction, -aside);
   target.y += aside / settings.shortDrawMetres * settings.shortDrawHeight;
-  reachWith(runtime, actor, { swing, boot: { side, target, yaw, turn: swing.down, weight: 1 } });
+  swing.turned = swing.down;
+  placeBoot(runtime, actor, { side, target, yaw, turn: swing.turned, weight: 1 });
 }
 
 const shortDraw = (from, spot, direction) => clamp(settings.shortDrawMetres - spot.clone().sub(from).dot(direction), 0, settings.shortDrawMetres);
 
-function reachWith(runtime, actor, { swing, boot }) {
-  swing.boot = { ...boot, target: null, reach: bodyFromWorld(actor, boot.target) };
-  placeBoot(runtime, actor, boot);
-}
-
-// A swing broken off lowers the boot from where it was, wherever the ball has gone.
-function lowerBoot(runtime, actor, { boot, fade }) {
-  placeBoot(runtime, actor, { ...boot, target: worldFromBody(actor, boot.reach), weight: boot.weight * fade });
+/* A swing broken off lets both boots down from where the last picture showed them, wherever the ball has gone. When
+   the other leg takes the strike over, that swing places the foot he stands on. */
+function lowerBoots(runtime, actor, { swing: { strike, toes, yaw, turned = 0, landed, weight, fade }, replaced }) {
+  const held = landed ? weight * fade : fade;
+  for (const side of ['Left', 'Right']) {
+    const striking = side === strike.foot;
+    if (striking || !replaced) placeBoot(runtime, actor, { side, target: worldFromBody(actor, toes[side]), yaw, turn: striking ? turned : 0, weight: held });
+  }
 }
 
 function followBall(runtime, actor, path) {
