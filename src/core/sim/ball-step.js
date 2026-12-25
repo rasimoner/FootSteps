@@ -11,14 +11,26 @@ import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-res
 
 export function advanceSimulationFreeBall(simulation, yielding, control) {
   if (simulation.ball.shot) { advanceSimulationShotBall(simulation, yielding); return; }
+  advanceRollingSegment(simulation, { seconds: MATCH_SIM_DATA.clock.stepSeconds, manualId: control?.playerId });
+}
+
+/* A strike inside the step leaves the rest of it to the ball: whatever stands in its way is met there too. */
+export function advanceStruckBall(simulation, contactTime) {
+  const seconds = simulation.time - contactTime;
+  if (seconds <= MATCH_SIM_DATA.clock.epsilon) return;
+  if (simulation.ball.shot) advanceSimulationShotBall(simulation, null, seconds);
+  else advanceRollingSegment(simulation, { seconds });
+}
+
+function advanceRollingSegment(simulation, { seconds, manualId }) {
   const before = { position: { ...simulation.ball.position }, velocity: { ...simulation.ball.velocity },
     height: simulation.ball.height, verticalVelocity: simulation.ball.verticalVelocity, flight: simulation.ball.flight };
-  const after = predictSimulationBall(before, MATCH_SIM_DATA.clock.stepSeconds);
+  const after = predictSimulationBall(before, seconds), startTime = simulation.time - seconds;
   Object.assign(simulation.ball, after);
-  const motion = { before, after, manualId: control?.playerId };
+  const motion = { before, after, manualId, seconds, startTime };
   const contact = earliestSimulationBallContact(simulation, motion);
-  if (resolveFreeBallFrame(simulation, { before, after }, contact)) return;
-  let continuation = { before, startTime: simulation.time - MATCH_SIM_DATA.clock.stepSeconds, seconds: MATCH_SIM_DATA.clock.stepSeconds };
+  if (resolveFreeBallFrame(simulation, { before, after, seconds }, contact)) return;
+  let continuation = { before, startTime, seconds };
   if (contact && contact.fraction <= simulationBallExitFraction({ before, after })) continuation = controlSimulationBall(simulation, contact, motion) ?? continuation;
   resolveSimulationBallOut(simulation, continuation.before, continuation);
   recordSimulationNutmeg(simulation, before);
@@ -40,8 +52,8 @@ function recordTeamPossession(simulation, seconds) {
 }
 
 function resolveFreeBallFrame(simulation, motion, contact) {
-  const seconds = MATCH_SIM_DATA.clock.stepSeconds;
-  const frame = simulationGoalFrameContact({ ...motion, seconds });
+  const { seconds } = motion;
+  const frame = simulationGoalFrameContact(motion);
   if (!frame || (contact && contact.fraction < frame.fraction)) return false;
   if (frame.fraction > simulationBallExitFraction(motion)) return false;
   const time = simulation.time - seconds + frame.fraction * seconds;

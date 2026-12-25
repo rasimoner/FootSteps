@@ -1,13 +1,15 @@
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance } from './geometry.js';
-import { evaluateSimulationPass, simulationOwnerPressure } from './pass-evaluation.js';
+import { simulationOwnerPressure } from './pass-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { finishManualShot, manualPassFactor } from './manual-strike.js';
+import { finishManualShot, manualPassOption, manualPassTarget } from './manual-strike.js';
+import { prepareManualStrike, strikeAsked, strikeCommitted } from './manual-held-strike.js';
+import { isOnTheRun, runningCourse } from './strike-run.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
@@ -17,20 +19,27 @@ import { prepareOwnedBallShoulder, runningAtChallengeSpeed } from './owned-ball-
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
   cancelReceivingTurn(simulation, control);
-  if (control.action === 'skill') startManualSkill(simulation, owner, control.request);
+  if (control.action === 'skill' && !strikeCommitted(simulation)) startManualSkill(simulation, owner, control.request);
   if (prepareSimulationCarrySkill(simulation, owner)) return;
-  const stick = carryDirection(owner,control);
-  const { position } = owner, ball = simulation.ball, settings = SANTRA_DATA.stick;
-  const distance = settings.reach * stick.strength ** settings.power;
-  const target = { x: position.x + stick.x * distance, y: position.y + stick.y * distance };
-  const recovering = ball.carry && pointDistance(position, ball.position) > MATCH_SIM_DATA.ball.controlRadius;
-  simulation.ownerDecision.selected = distance ? 'dribble' : 'hold';
-  simulation.ownerDecision.dribble = { target };
-  simulation.ownerDecision.pressure = simulationOwnerPressure(simulation, owner);
-  owner.role = 'holder';
-  owner.motionMode = 'dribble';
-  owner.gait = manualGait(control, settings);
-  owner.target = recovering && !(control.career && stick.strength) ? { ...ball.position } : target;
+  steerOwner(simulation, owner, control);
+  prepareManualStrike(simulation, owner, control);
+}
+
+function steerOwner(simulation, owner, control) {
+  const { ball, ownerDecision } = simulation, stick = carryDirection(owner,control), gait = manualGait(control, SANTRA_DATA.stick);
+  const touch = ball.carry && pointDistance(owner.position, ball.position) > MATCH_SIM_DATA.ball.controlRadius ? ball.position : null;
+  const runsOn = !stick.strength && isOnTheRun(owner) && strikeAsked(simulation, control);
+  const course = runsOn ? runningCourse(owner, { gait, touch }) : stickCourse(owner, { stick, gait, touch: control.career && stick.strength ? null : touch });
+  ownerDecision.selected = course.dribbles ? 'dribble' : 'hold';
+  ownerDecision.dribble = { target: course.ahead };
+  ownerDecision.pressure = simulationOwnerPressure(simulation, owner);
+  Object.assign(owner, { role: 'holder', motionMode: 'dribble', gait: course.gait, target: course.target });
+}
+
+function stickCourse({ position }, { stick, gait, touch }) {
+  const { reach, power } = SANTRA_DATA.stick, distance = reach * stick.strength ** power;
+  const ahead = { x: position.x + stick.x * distance, y: position.y + stick.y * distance };
+  return { ahead, dribbles: distance > 0, gait, target: touch ? { ...touch } : ahead };
 }
 
 function cancelReceivingTurn(simulation, control) {
@@ -47,33 +56,17 @@ function manualGait(control, settings) {
   return control.stick.strength > settings.jog ? 'run' : 'walk';
 }
 
-// A tap commits the player's decision, including a risky pass, at the next controlled touch.
-function manualPassTarget(simulation, owner, control) {
-  if (control.crossTarget) return control.crossTarget;
-  const { receiver, request } = control;
-  const lead = request?.kind === 'inside' ? SANTRA_DATA.derby.shortLead : SANTRA_DATA.pass.lead;
-  const target = { x: receiver.position.x + receiver.velocity.x * lead, y: receiver.position.y + receiver.velocity.y * lead };
-  if (request?.kind === 'through') target.x += simulation.teams.find(t => t.id === owner.teamId).direction * SANTRA_DATA.derby.throughLead;
-  return target;
-}
-
 function finishManualPass(simulation, owner, control) {
-  const { receiver, request } = control;
-  const target = manualPassTarget(simulation,owner,control);
-  faceSimulationPlayer(owner, target);
+  faceSimulationPlayer(owner, manualPassTarget(simulation, owner, control));
   followSimulationBallOwner(simulation);
   endSimulationCarry(simulation);
-  const cross = !!control.crossTarget;
-  const option = evaluateSimulationPass(simulation, { toId: receiver.id, target, cross, lofted: cross || request?.kind === 'loft' });
-  if (cross) option.cross = true;
-  if (request) option.powerFactor = manualPassFactor(request);
-  option.charge = request?.power;
-  releaseSimulationPass(simulation, owner, option);
+  releaseSimulationPass(simulation, owner, manualPassOption(simulation, owner, control));
 }
 
 function startManualSkill(simulation, owner, request) {
   const defender = nearestSimulationSkillDefender(simulation, owner);
   if (!defender) return;
+  delete simulation.ball.strike;
   simulation.ownerDecision.dribble ??= { target: { ...owner.position } };
   beginSimulationCarrySkill(simulation, owner, { kind: request.kind, defenderId: defender.id });
 }

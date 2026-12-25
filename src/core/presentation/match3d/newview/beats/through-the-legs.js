@@ -6,6 +6,7 @@ import { V, clamp } from '../runtime.js';
 import { ACTIONS } from '../actions.js';
 import { forwardOf, rightOf } from '../facing.js';
 import { ramp, smooth01 } from '../motion-curves.js';
+import { STANDING_TOE } from '../standing-foot.js';
 import { heelOf } from './footwork.js';
 import { afterBeat, betweenFeet } from './duel-exit.js';
 
@@ -22,8 +23,8 @@ function plantWide({ rt }, { car, def }, { t0, envelope }) {
   def.heading = Math.atan2(car.pos.x - def.pos.x, car.pos.z - def.pos.z); def.face = car.pos; def.faceLock = true;
   def.loopsWant.jockey = 0; def.target.copy(def.pos); def.want = 0; def.vel.multiplyScalar(0.2);
   const dr = rightOf(def), df = forwardOf(def);
-  const fl = def.pos.clone().addScaledVector(dr, -0.44).addScaledVector(df, 0.06).setY(0.03), fr = def.pos.clone().addScaledVector(dr, 0.44).addScaledVector(df, 0.06).setY(0.03);
-  def.feet = { Left: { at: () => fl, w: ramp(t0, envelope) }, Right: { at: () => fr, w: ramp(t0, envelope) } };
+  const fl = def.pos.clone().addScaledVector(dr, -0.44).addScaledVector(df, 0.06).setY(STANDING_TOE), fr = def.pos.clone().addScaledVector(dr, 0.44).addScaledVector(df, 0.06).setY(STANDING_TOE);
+  def.feet = { Left: { stands: true, at: () => fl, w: ramp(t0, envelope) }, Right: { stands: true, at: () => fr, w: ramp(t0, envelope) } };
   rt.startAction(def, 'spread');
   return def.pos.clone().addScaledVector(df, 0.06).setY(0);
 }

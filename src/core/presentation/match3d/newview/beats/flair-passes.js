@@ -5,6 +5,7 @@
 import { V, clamp } from '../runtime.js';
 import { forwardOf, rightOf } from '../facing.js';
 import { ramp, smooth01, spline } from '../motion-curves.js';
+import { STANDING_TOE } from '../standing-foot.js';
 import { heelOf, toeGap } from './footwork.js';
 
 const angleOff = d => Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
@@ -35,10 +36,10 @@ function* backheelSetUp({ ball, rt, until }, p, toW) {
 
 // the right boot steps over the ball, the heel comes down onto its far side
 export function backheelFeet({ ball }, { t0, b0, f, r }) {
-  const plantL = b0.clone().addScaledVector(r, -0.22).addScaledVector(f, -0.06).setY(0.03);
+  const plantL = b0.clone().addScaledVector(r, -0.22).addScaledVector(f, -0.06).setY(STANDING_TOE);
   const side = b0.clone().addScaledVector(r, 0.15).setY(0.05), over = b0.clone().addScaledVector(f, 0.27).addScaledVector(r, 0.03).setY(0.16);
   return {
-    Left: { w: ramp(t0, [0, 0.08, 0.6, 0.8]), at: () => plantL },
+    Left: { stands: true, w: ramp(t0, [0, 0.08, 0.6, 0.8]), at: () => plantL },
     Right: { w: ramp(t0, [0, 0.06, 0.55, 0.75]), at: t => {
       const u = t - t0;
       if (u < 0.2) { const k = smooth01(u / 0.2); return side.clone().lerp(over, k); }               // over the ball
@@ -91,7 +92,7 @@ export function rabonaFeet({ ball }, m) {
   const behind = plantL.clone().addScaledVector(aim, -0.19).addScaledVector(rA, -0.02).setY(0.13);
   const hit = () => ball.p.clone().addScaledVector(aim, -0.12).addScaledVector(rA, -0.03).setY(0.06);
   return {
-    Left: { w: ramp(t0, [0, 0.1, 0.55, 0.75]), at: () => plantL },
+    Left: { stands: true, w: ramp(t0, [0, 0.1, 0.55, 0.75]), at: () => plantL },
     Right: { w: ramp(t0, [0, 0.08, 0.5, 0.7]), at: t => {
       const u = t - t0;
       if (u < 0.22) return back;                                                     // drawn back, outside the standing leg
@@ -116,7 +117,7 @@ export function* rabonaKick(beat, p, toW) {
   const t0 = S.t, b0 = ball.p.clone();
   hooks.slow(0.4);
   p.vel.multiplyScalar(0.2); p.target.copy(p.pos); p.want = 0.2; ball.v.set(0, 0, 0); ball.through = t0 + 1.2;
-  const m = { t0, aim, rA, plantL: b0.clone().addScaledVector(rA, 0.2).addScaledVector(aim, -0.03).setY(0.03), audit: { kind: 'rabona', behind: 9 } };
+  const m = { t0, aim, rA, plantL: b0.clone().addScaledVector(rA, 0.2).addScaledVector(aim, -0.03).setY(STANDING_TOE), audit: { kind: 'rabona', behind: 9 } };
   p.feet = rabonaFeet(beat, m);
   yield* until(() => {
     const u = S.t - t0, toe = p.feet.Right.last;

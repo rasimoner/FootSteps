@@ -11,6 +11,12 @@ const browser = await chromium.launch({executablePath:process.env.SMOKE_CHROMIUM
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const errors = [];
 
+// A team mate running past would take a ball that a skill sets loose.
+const PASSING_RUNNER_METRES = 5;
+function hasRoom(team, player) {
+  return team.players.every(mate=>mate===player || Math.hypot(mate.position.x-player.position.x,mate.position.y-player.position.y)>PASSING_RUNNER_METRES);
+}
+
 // Play the opening pass and let the nearest opponent approach the receiver.
 function savedPossession(fixture = game) {
   const { api } = fixture;
@@ -20,7 +26,7 @@ function savedPossession(fixture = game) {
   for(let i=0;i<150;i++) {
     api.advanceExperimentalPlayback(.1,{maxSteps:1});
     const player = session.team.players.find(p=>p.id===session.simulation.ball.ownerId);
-    if(player && api.nearestSimulationSkillDefender(session.simulation,player))break;
+    if(player && hasRoom(session.team,player) && api.nearestSimulationSkillDefender(session.simulation,player))break;
   }
   assert.equal(session.simulation.match.phase,'playing');
   api.pauseLive();

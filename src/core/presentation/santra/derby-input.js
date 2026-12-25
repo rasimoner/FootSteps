@@ -1,5 +1,5 @@
 import SANTRA_DATA from '../../../data/santra.json';
-import { derbyInputPhase, derbyCanChallenge } from '../../match/team-control.js';
+import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick } from './controls.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
@@ -62,8 +62,13 @@ function layout(actions) {
   return derbyInputPhase(game) ?? (game.defending ? 'defense' : 'attack');
 }
 
-// A held button belongs to the layout where the finger landed, even if possession changes twice.
 function syncPanel(context) {
+  syncLayout(context);
+  if (context.career) endFinishedPress(context);
+}
+
+// A held button belongs to the layout where the finger landed, even if possession changes twice.
+function syncLayout(context) {
   const next = layout(context.actions);
   if (context.layout === next) return;
   context.layout = next;
@@ -176,6 +181,33 @@ function submit({ pad, actions }, id, rec) {
   pad.request = { action, kind, power:power(rec.start), x:pad.x, y:pad.y };
 }
 
+function heldStrikeButton({ active, layout }) {
+  return layout === 'attack' ? ['shoot','pass','through'].find(button => active.has(button) && !active.get(button).cancelSwipe) : null;
+}
+
+/* A press is good for one strike. A full bar has nothing left to wait for, so with the ball at his foot the button
+   lets go by itself; and once the ball he drew his leg back for is gone, the press is over too. The finger that is
+   still down, or comes up later, then asks for nothing more. */
+function endFinishedPress(context) {
+  const { active, actions } = context, id = heldStrikeButton(context);
+  if (!id) return;
+  const rec = active.get(id), state = actions.state(), atFoot = derbyCanStrike(state), full = power(rec.start) >= 1;
+  const waiting = atFoot ? !full : !rec.hadBall || derbyRunsAfterTouch(state);
+  rec.hadBall ||= atFoot;
+  if (waiting) return;
+  active.delete(id);
+  clearButton(context.el(id), rec);
+  if (atFoot) submit(context,id,rec);
+}
+
+// The leg is drawn back while the button is still down; a feint looks like the shot it pretends to be.
+function heldStrike(context) {
+  const { pad, active } = context, id = heldStrikeButton(context);
+  if (!id) return null;
+  const rec = active.get(id);
+  return { action:id === 'shoot' ? 'shot' : 'pass', kind:id === 'through' ? 'through' : rec.kind, power:power(rec.start), x:pad.x, y:pad.y };
+}
+
 function bindButton(context, id) {
   const button = context.el(id);
   button.addEventListener('pointerdown', event => {
@@ -237,8 +269,11 @@ function meter(context) {
   syncPanel(context);
   const { active } = context;
   const rec = context.layout !== 'defense' && (active.get('shoot') ?? active.get('pass') ?? active.get('through'));
-  context.el('meter').hidden = !rec;
-  if (rec) context.el('meter').firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
+  const bar = context.el('meter');
+  bar.hidden = !rec;
+  if (!rec) return;
+  bar.dataset.almostFull = power(rec.start) >= settings.almostFullCharge;
+  bar.firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
 }
 
 export function bindDerbyControls(actions) {
@@ -263,6 +298,8 @@ export function bindDerbyControls(actions) {
     const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
     if (active.has('mark') && !input.action && !input.run) input.action = 'mark';
     if (context.career && now < pad.burst) input.burst = true;
+    const preparing = context.career ? heldStrike(context) : null;
+    if (preparing) input.preparing = preparing;
     pad.request = null;
     return input;
   }

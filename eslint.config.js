@@ -35,7 +35,7 @@ const CLEAN_CODE = {
 };
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'test-results/**', '.sites-runtime/**'] },
+  { ignores: ['dist/**', 'dist-preview/**', 'node_modules/**', 'test-results/**', '.sites-runtime/**'] },
   js.configs.recommended,
   {
     plugins: { local: { rules: { 'no-commented-out-code': noCommentedOutCode } } },

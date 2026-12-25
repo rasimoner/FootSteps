@@ -2,17 +2,19 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { plantSimulationFeet } from './scene-footwork.js';
-import { poseFreeKickApproach, poseFreeKickFeet } from './scene-free-kick-feet.js';
+import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
 import { poseStandingPokeFeet } from './scene-standing-poke.js';
 import { observedOpenPlayStrike, poseOpenPlayStrike } from './scene-strike.js';
 
+const KICKS = ['shot', 'pass'];
+
 export function poseSimulationContactFoot(runtime, actor, context) {
   if (actor.sceneBicycle) { actor.scenePlants = {}; return; }
-  const contact = freeKickStrike(actor, context);
-  if (contact) return poseFreeKickContact(runtime, actor, { contact, time: context.frame.physicsTime });
+  const contact = restartKick(actor, context);
+  if (contact) return poseRestartKick(runtime, actor, { contact, time: context.frame.physicsTime });
   plantSimulationFeet(runtime, actor, context.seconds);
   if (actor.keeper) return;
-  poseFreeKickApproach(runtime, actor, context);
+  poseRestartApproach(runtime, actor, context);
   const strike = openPlayStrikeContact(actor, context);
   if (strike) return poseOpenPlayStrike(runtime, actor, { contact: strike, time: context.frame.physicsTime });
   if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, context);
@@ -22,33 +24,82 @@ export function poseSimulationContactFoot(runtime, actor, context) {
 }
 
 function openPlayStrikeContact(actor, { sample, frame }) {
-  return ['shot', 'pass'].includes(actor.act?.name) ? observedOpenPlayStrike(sample, frame) : null;
+  return KICKS.includes(actor.act?.name) ? observedOpenPlayStrike(sample, frame) : null;
 }
 
-function freeKickStrike(actor, { sample, frame }) {
-  if (actor.keeper || !['shot', 'pass'].includes(actor.act?.name)) return null;
+function restartKick(actor, { sample, frame }) {
+  if (actor.keeper || !KICKS.includes(actor.act?.name)) return null;
   const last = frame.contacts.findLast(item => isFootContact(item, sample.id) && item.time <= frame.physicsTime);
-  return last?.type === 'shot' && last.restartKind === 'freeKick' ? last : null;
+  return KICKS.includes(last?.type) && last.restartKind && last.restartKind !== 'throwIn' ? last : null;
 }
 
-function poseFreeKickContact(runtime, actor, { contact, time }) {
-  poseFreeKickFeet(runtime, actor, { contact, elapsed: time - contact.time });
+function poseRestartKick(runtime, actor, { contact, time }) {
+  poseRestartFeet(runtime, actor, { contact, elapsed: time - contact.time });
   actor.scenePlants = {};
 }
 
-function poseGroundContact(runtime, actor, { sample, frame }) {
-  const time = observedFootContact(sample, frame);
-  const elapsed = frame.physicsTime - time, settings = SIM_VIEW_DATA.pose;
-  if (elapsed < 0 || elapsed >= settings.ballContactSeconds || frame.ball.position.y > settings.chestControlHeight) return;
-  const target = new THREE.Vector3().copy(frame.ball.position);
-  if (target.clone().setY(0).distanceTo(actor.pos) > settings.maximumFootReachMetres) return;
-  if (actor.sceneTouchTime !== time) {
-    actor.sceneTouchTime = time;
-    actor.sceneTouchFoot = nearestBoot(actor, target);
+function poseGroundContact(runtime, actor, { sample, frame, seconds }) {
+  const touch = groundTouch(sample, frame), reached = actor.sceneReach ?? {};
+  if (touch) noteTouch(actor, touch);
+  actor.sceneReach = {};
+  if (touch?.made && isDribbling(actor, sample, frame)) return stepOffBall(runtime, actor, reached);
+  for (const side of ['Left', 'Right']) {
+    const { target, share } = withinReach(actor, touchOf(actor, side, touch) ?? { position: frame.ball.position, weight: 0 });
+    const before = reached[side] ?? 0, pace = reachPace(actor, { side, target, seconds });
+    const weight = THREE.MathUtils.clamp(share, before - pace, before + pace);
+    if (weight > 0) reachForBall(runtime, actor, { side, target, weight });
   }
-  delete actor.scenePlants?.[actor.sceneTouchFoot];
-  target.y = Math.max(settings.plantHeight, target.y - MATCH_SIM_DATA.ball.radius);
-  runtime.footIK(actor, actor.sceneTouchFoot, target, 1 - elapsed / settings.ballContactSeconds);
+}
+
+// One boot meets the ball: the one that was nearest to it when the touch came into sight.
+function noteTouch(actor, { time, position }) {
+  if (actor.sceneTouch?.time !== time) actor.sceneTouch = { time, side: nearestBoot(actor, position), spot: { ...position } };
+}
+
+const touchOf = (actor, side, touch) => side === actor.sceneTouch?.side ? touch : null;
+
+const isDribbling = (actor, sample, frame) => frame.ball.carry?.playerId === sample.id && actor.vel.length() >= SIM_VIEW_DATA.pose.minimumPlantSpeed;
+
+/* A runner's touch is part of his step: the boot that has met the ball stays where it met it and goes down onto the
+   grass there, or on with its swing. It never rides along on the ball. */
+function stepOffBall(runtime, actor, reached) {
+  const { side, spot } = actor.sceneTouch, weight = reached[side] ?? 0;
+  if (!weight) return;
+  const { target } = withinReach(actor, { position: spot, weight });
+  actor.scenePlants[side] = { target, heading: actor.heading, weight };
+  runtime.footIK(actor, side, target, weight);
+}
+
+function reachForBall(runtime, actor, { side, target, weight }) {
+  actor.sceneReach[side] = weight;
+  if (actor.scenePlants?.[side]) actor.scenePlants[side].releasing = true;
+  runtime.footIK(actor, side, target, weight);
+}
+
+/* The boot goes out to a touch during the step before it, and lets go of the ball again after it. From the wind-up
+   on the boots belong to the strike; a touch in between is only the ball rolling with him. */
+function groundTouch(sample, frame) {
+  const { ballContactSeconds, minimumStepSeconds, chestControlHeight } = SIM_VIEW_DATA.pose, time = observedFootContact(sample, frame), next = frame.ball.touch;
+  const since = frame.physicsTime - time, leaving = since < -minimumStepSeconds ? 0 : 1 - Math.max(0, since) / ballContactSeconds;
+  const reaching = next?.playerId === sample.id ? 1 - (next.time - frame.physicsTime) / MATCH_SIM_DATA.clock.stepSeconds : 0;
+  const touch = reaching > leaving ? { ...next, weight: reaching } : { time, position: frame.ball.position, weight: leaving, made: since > minimumStepSeconds };
+  return touch.weight <= 0 || touch.position.y > chestControlHeight || sample.strike && touch.time >= sample.strike.beganAt ? null : touch;
+}
+
+/* How much of its way to the ball a boot makes in one picture. A ball that arrives in the middle of a step can be
+   known of too late: a far boot is then still on its way when it is touched. */
+function reachPace(actor, { side, target, seconds }) {
+  if (!(seconds > 0 && seconds <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds)) return 1;
+  const way = actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()).distanceTo(target);
+  return SIM_VIEW_DATA.pose.reachMetresPerSecond * seconds / Math.max(way, Number.EPSILON);
+}
+
+// The boot stretches towards a ball that is just out of reach, and gives up on it little by little as it rolls away.
+function withinReach(actor, { position, weight }) {
+  const { maximumFootReachMetres, footReachFadeMetres, plantHeight } = SIM_VIEW_DATA.pose;
+  const offset = new THREE.Vector3().copy(position).setY(0).sub(actor.pos), beyond = offset.length() - maximumFootReachMetres;
+  return { target: offset.clampLength(0, maximumFootReachMetres).add(actor.pos).setY(Math.max(plantHeight, position.y - MATCH_SIM_DATA.ball.radius)),
+    share: weight * (1 - THREE.MathUtils.smoothstep(beyond, 0, footReachFadeMetres)) };
 }
 
 // A restart can move the ball before the slide clip has finished.
@@ -79,7 +130,7 @@ function observedFootContact(sample, frame) {
 }
 
 function isFootContact(event, playerId) {
-  if (['pass', 'shot'].includes(event.type)) return event.fromId === playerId;
+  if (KICKS.includes(event.type)) return event.fromId === playerId;
   return event.type === 'firstTouch' && event.toId === playerId && event.height < SIM_VIEW_DATA.pose.chestControlHeight;
 }
 

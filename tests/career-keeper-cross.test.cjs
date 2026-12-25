@@ -89,7 +89,7 @@ for (const rivalKeeper of [false, true]) test(`automatic distribution chooses a 
   const c = career({ rivalKeeper });
   const { free } = outlets(c);
   c.sim.tick += 40;
-  c.api.advanceSimulationKeeperPossession(c.sim);
+  for (let tick = 0; tick < 20 && c.sim.ball.heldBy != null; tick++) { c.api.advanceSimulationKeeperPossession(c.sim); c.sim.tick++; }
   const event = c.sim.events.find(e => e.type === 'keeperDistribution');
   assert.equal(event.toId, free.id);
   assert.equal(event.kind, 'throw');

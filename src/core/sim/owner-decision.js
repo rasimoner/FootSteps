@@ -2,6 +2,10 @@ import { effectiveCareerSkill } from './career-attributes.js';
 import { motivatedReactionTicks } from './coach-response.js';
 import { stabilizeSimulationOwnerPlan } from './owner-continuity.js';
 import { prepareManualOwner, finishManualAction } from './manual-owner.js';
+import { continuePlannedStrike, beginPlannedStrike } from './planned-strike.js';
+import { activeStrike } from './strike-process.js';
+import { finishStrike } from './strike-release.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { releaseOpenPlayShot } from './shot-execution.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -42,6 +46,7 @@ export function prepareSimulationOwner(simulation, control) {
 }
 
 function prepareAutonomousOwner(simulation, owner) {
+  if (continuePlannedStrike(simulation, owner, () => refreshSimulationOwnerPlan(simulation, owner))) return;
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   if (prepareOwnerFirstControl(simulation, owner)) return;
   if (simulation.ball.ownerId != null && simulation.tick >= simulation.passing.nextEvaluationTick) refreshSimulationOwnerPlan(simulation, owner);
@@ -57,6 +62,7 @@ function prepareAutonomousOwner(simulation, owner) {
   }
   if (decision.selected === 'shield') { owner.target = simulationShieldTarget(simulation, owner); owner.motionMode = 'shield'; }
   prepareSimulationPassTechnique(simulation, owner);
+  beginPlannedStrike(simulation, owner, passHoldSeconds(simulation, owner));
 }
 
 function prepareOwnerFirstControl(simulation, owner) {
@@ -87,6 +93,7 @@ export function finishSimulationOwnerStep(simulation, control) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId);
   if (!owner) return;
   if (ownerAwaitsAirControl(simulation)) { followSimulationBallOwner(simulation); return; }
+  if (activeStrike(simulation.ball)) return finishStrike(simulation, owner);
   if (control?.playerId === owner.id) return finishManualAction(simulation, owner, control);
   finishPlannedAction(simulation, owner);
 }
@@ -117,16 +124,21 @@ function releaseCurrentOwnerPass(simulation, owner, option) {
   } else { simulation.passing.selected = null; simulation.passing.nextEvaluationTick = simulation.tick; }
 }
 
-function ownerCanRelease(simulation, owner, option) {
+function passHoldSeconds(simulation, owner) {
   const settings = MATCH_SIM_DATA.passing;
-  const reaction = owner.limits.reactionSeconds;
   const skill = (owner.attributes.reactions + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
-  const hold = max(reaction, settings.holdMinimumSeconds + (1 - skill) * settings.holdSkillSeconds - simulationOwnerPressure(simulation, owner) * settings.pressureHoldReduction);
+  return max(owner.limits.reactionSeconds, settings.holdMinimumSeconds + (1 - skill) * settings.holdSkillSeconds - simulationOwnerPressure(simulation, owner) * settings.pressureHoldReduction);
+}
+
+// Career passes leave through a strike; only a flair technique and the reference fixtures still release here.
+function ownerCanRelease(simulation, owner, option) {
+  if (usesCareerGameplayRules(simulation) && !simulation.passing.technique) return false;
+  const settings = MATCH_SIM_DATA.passing;
   const waiting = (simulation.tick - simulation.ball.ownerSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
   const target = simulationPassFacingTarget(simulation, owner, option);
   const angle = atan2(target.y - owner.position.y, target.x - owner.position.x) - owner.heading;
   const aligned = abs(atan2(sin(angle), cos(angle))) <= settings.angleTolerance;
-  return waiting >= hold && aligned && simulationPassTechniqueReady(simulation) && hypot(owner.velocity.x, owner.velocity.y) <= settings.recoverySpeedThreshold && pointDistance(owner.position, option.target) > MATCH_SIM_DATA.movement.arrivalRadius;
+  return waiting >= passHoldSeconds(simulation, owner) && aligned && simulationPassTechniqueReady(simulation) && hypot(owner.velocity.x, owner.velocity.y) <= settings.recoverySpeedThreshold && pointDistance(owner.position, option.target) > MATCH_SIM_DATA.movement.arrivalRadius;
 }
 
 function carryMovementTarget(simulation, owner) {

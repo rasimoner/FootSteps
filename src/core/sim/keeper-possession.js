@@ -9,6 +9,7 @@ import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { beginKeeperPunt, stepKeeperPunt } from './keeper-punt.js';
+import { beginKeeperThrow, stepKeeperThrow } from './keeper-throw.js';
 
 export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
   const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
@@ -22,6 +23,7 @@ export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
   Object.assign(simulation.ball, { heldBy: keeper.id, heldSinceTick: simulation.tick, shot: null, assist: null, backpassTeamId: null,
     flight: null, carry: null, height: MATCH_SIM_DATA.goalkeeper.carryHeight });
   delete simulation.ball.keeperPunt;
+  delete simulation.ball.keeperThrow;
   delete keeper.keeper.puntRecoveryUntilTick;
   keeper.keeper.mode = 'holding';
   emitSimulationEvent(simulation, { type: 'keeperClaim', time: result.time ?? simulation.time, fromId: keeper.id, fromPos: { ...simulation.ball.position },
@@ -35,16 +37,21 @@ export function advanceSimulationKeeperPossession(simulation, control) {
   ball.position = { ...keeper.position };
   ball.velocity = { ...keeper.velocity };
   ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight;
-  if (ball.keeperPunt?.keeperId === keeper.id) {
-    const outlet = stepKeeperPunt(simulation, keeper);
-    if (outlet) releaseKeeperDistribution(simulation, keeper, outlet);
-    return;
-  }
+  if (continueKeeperDelivery(simulation, keeper)) return;
   const waiting = (simulation.tick - ball.heldSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
   if (control?.derby && control.playerId === keeper.id && control.receiver) {
     return distributeKeeperBall(simulation, keeper, control);
   }
   if (waiting >= MATCH_SIM_DATA.goalkeeper.holdSeconds) distributeKeeperBall(simulation, keeper);
+}
+
+function continueKeeperDelivery(simulation, keeper) {
+  const { keeperPunt, keeperThrow } = simulation.ball;
+  const step = keeperPunt?.keeperId === keeper.id ? stepKeeperPunt : keeperThrow?.keeperId === keeper.id ? stepKeeperThrow : null;
+  if (!step) return false;
+  const outlet = step(simulation, keeper);
+  if (outlet) releaseKeeperDistribution(simulation, keeper, outlet);
+  return true;
 }
 
 function outletKind(keeper, distance, control) {
@@ -59,8 +66,9 @@ function distributeKeeperBall(simulation, keeper, control) {
   const distance = pointDistance(keeper.position, receiver.position);
   const kind = outletKind(keeper, distance, control);
   const outlet = { toId: receiver.id, target: { ...receiver.position }, kind };
-  if (kind === 'punt' && usesCareerGameplayRules(simulation)) { beginKeeperPunt(simulation, keeper, outlet); return; }
-  releaseKeeperDistribution(simulation, keeper, outlet);
+  if (!usesCareerGameplayRules(simulation)) releaseKeeperDistribution(simulation, keeper, outlet);
+  else if (kind === 'punt') beginKeeperPunt(simulation, keeper, outlet);
+  else beginKeeperThrow(simulation, keeper, outlet);
 }
 
 function releaseKeeperDistribution(simulation, keeper, { toId, target, kind }) {

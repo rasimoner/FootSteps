@@ -4,3 +4,5 @@
 import { version } from '../../package.json';
 
 export const GAME_VERSION = version;
+// The commit a preview was built from (vite.config.js); a release has none, nor have the sources.
+export const PREVIEW_COMMIT = import.meta.env?.PREVIEW_COMMIT ?? null;

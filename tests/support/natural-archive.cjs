@@ -1,7 +1,7 @@
 const { loadGame } = require('./game.cjs');
 const { loadNativeGame } = require('./native.cjs');
 
-const seeds = [82, 80, 73, 74, 75, 76, 77, 78, 79, 81, 83, 84];
+const seeds = [100, 109, 118, 131, 133, 136, 82, 80, 73, 74, 75, 76, 77, 78, 79, 81, 83, 84];
 const searchTicks = 1800;
 
 function career(seed) {

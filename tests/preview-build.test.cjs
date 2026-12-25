@@ -1,0 +1,66 @@
+/* `npm run build:preview` makes a page of scenes to try an unreleased version on a phone. What a player sees must say so
+   on every screen, nothing on it may ask for a file of the live game, and it installs nothing that outlives the visit. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const { build, buildPreview, ROOT } = require('./support/build.cjs');
+const { loadGame } = require('./support/game.cjs');
+const { usersCarrier, goalInView } = require('./support/preview-scenes.cjs');
+const { version } = require('../package.json');
+
+const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
+const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
+
+test('a preview asks for its own files alone, wherever its folder is put', () => {
+  const preview = buildPreview();
+  assert.match(preview.read('game.html'), /src="\.\/app\/index-[\w-]+\.js"/);
+  for (const file of preview.files.filter(name => /\.(?:html|css|m?js|json)$/.test(name)))
+    assert.doesNotMatch(preview.read(file), /["'(`]\/(?:FootSteps|assets|app)\//, `${file} asks for a file outside the preview`);
+});
+
+test('a preview says what it is: the version and the commit on both pages, "Önizleme" where the phone shows a name', () => {
+  const preview = buildPreview(), game = preview.read('game.html'), manifest = JSON.parse(preview.read('manifest.json'));
+  const shown = commit.replace('+', '\\+');
+  assert.match(game, new RegExp(`<div class="preview-badge"[^>]*>ÖNİZLEME ${version} · ${shown}</div>`));
+  assert.match(game, /<title>ÖNİZLEME /);
+  assert.match(game, /name="apple-mobile-web-app-title" content="Önizleme"/);
+  assert.match(preview.read('index.html'), new RegExp(`Sürüm <b>${version}</b>, commit <b>${shown}</b>`));
+  assert.doesNotMatch(preview.read('index.html'), /%[A-Z_]+%/);
+  assert.equal(manifest.short_name, 'Önizleme');
+  assert.match(manifest.name, /^ÖNİZLEME /);
+});
+
+test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
+  const preview = buildPreview();
+  const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
+  assert.deepEqual(scenes, ['shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
+  assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
+  const opened = scene => loadGame({ quiet: true, storage: new Map([['msv4', preview.read(`saves/${scene}.json`)]]) }).api;
+  assert.ok(opened('open-play').M.pause);
+  for (const scene of ['shot', 'running-pass', 'heel-pass']) {
+    const { simulation, pause } = opened(scene).M;
+    assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
+  }
+  const api = opened('shot');
+  assert.ok(await goalInView(api, api.M.simulation), 'a phone held upright shows both posts from the first picture of the shot scene on');
+});
+
+test('a preview keeps its things under names of its own, and has no offline worker and no laboratory', () => {
+  const preview = buildPreview();
+  assert.match(scripts(preview), /onizleme:/);
+  assert.doesNotMatch(scripts(preview), /serviceWorker\.register|caches\.(?:open|delete|keys)/);
+  assert.deepEqual(preview.files.filter(file => /^(?:sw\.js|lab)/.test(file)), []);
+});
+
+test('the release has none of it', () => {
+  const release = build();
+  assert.ok(release.files.includes('sw.js'));
+  assert.deepEqual(release.files.filter(file => /^(?:game\.html|pictures|saves)/.test(file)), []);
+  assert.doesNotMatch(release.read('index.html'), /preview-badge|ÖNİZLEME/);
+  assert.doesNotMatch(release.read('manifest.json'), /nizleme/i);
+  for (const file of release.files.filter(name => name.endsWith('.css'))) assert.doesNotMatch(release.read(file), /preview-badge/);
+  assert.match(scripts(release), /serviceWorker\.register/);
+  assert.doesNotMatch(scripts(release), /onizleme/);
+});

@@ -34,7 +34,7 @@ src/              kaynak (npm run build → dist/, depoda değil)
   main.js         tek giriş: modülleri sırayla yükler, modu çekirdeğe bağlar, oyunu açar
   sw.js           service worker şablonu (build listesini ekleyip dist/sw.js'i yazar)
 public/           olduğu gibi yayınlananlar: ekranların yol ile andığı resimler, ikonlar, web manifesti
-vite.config.js    build: base /ManagerStory/, içerik hash'li dosyalar (dist/app/), sürüm, service worker
+vite.config.js    build: base /FootSteps/, içerik hash'li dosyalar (dist/app/), sürüm, service worker; `--mode preview`: önizleme
 ```
 
 Katmanların işi:
@@ -131,6 +131,8 @@ Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - 3D ayar panelinde geçici "Hız ayarları" (gerçek hızlar telefonda ayarlanınca kalkar).
 - Eski (V5) transfer listesi (`bidPlayer`, `S.transferList`) yeni oyuncuya maaş ve forma numarası veriyor ama maaş alanına bakmıyor; ekranına sadece eski bir olay akışı (`newSigningRole`) götürüyor. Kaldırılması ya da yeni pazara bağlanması ayrı iş (V7.13.2).
 - "Transfer oldu" durumu `core/players/shirt-numbers.js`'te ayrıca yazılı (sezon modülünü almasın, kayıt zinciri döngüsüz kalsın diye); durum adları tek bir veri/çekirdek sabitine toplanınca kalkar.
+- Oyuncuların baskın ayağı yok: vuruş ayağı yalnız geometriyle seçilir (`strike-technique.js`); `choice.weakFootCost` iki ayağa eşit davranan küçük bir sol ayak bedelidir. Özellik eklenince oradan okunmalı.
+- Özel stilli paslar (topuk, rabona, bakmadan pas hazırlığı) `sim/pass-technique.js`'teki kendi süresini kullanır; `strike-process.js` ile birleştirilmedi.
 
 
 ## Faz 4: saniyelik simülasyon ve laboratuvar
@@ -213,6 +215,8 @@ Maç içi coşku rastgele seçilmez. Tehlikeli hücum ve yakın şut, hücum ede
 Maç günü ve ilk 11 ekranı aynı kariyer simülasyonunu açar. Kadrolar ve taktikler `experimental-input.js` üzerinden aktif kayıttan gelir. Rakip için maç içi yuva ile gerçek oyuncu kimliği arasındaki bağ `M.oppLineup` içinde kalır. Kayıttan dönen eski maç kendi motoruyla devam eder.
 
 `continuous-playback.js` her 100 ms fizik adımında ya motoru doğrudan çağırır ya da aynı motora bir oyuncunun komutunu iletir. Komutu veren takım her zaman `user` kimliğiyle bulunur. Menajer ve Oyuncu geçişleri simülasyonu veya kare geçmişini yeniden kurmaz. Parmak bilgisi, bekleyen istek ve kumanda biçimi geçicidir. Hazır vuruşta komut beklenirken süre birikmez.
+
+Basılı pas/şut tuşu motora her adımda `preparing` olarak gider, bırakma `action` olur. Hazırlık, temas anı ve iptal motorun `ball.strike` kaydındadır; sunum bu kaydı okur, kendi zamanlamasını kurmaz. Giriş katmanı yalnız hangi tuşun basılı olduğunu söyler.
 
 Kariyerin 3D sahası Santra ile yayın kamerasını, çim yüzeyini, dört tuşun anlamını ve tribünleri paylaşır. Sunum yalnızca kare okur ve girdi toplar. Demo maçının kadroları, taraftar renkleri, dizilişi ve maç döngüsü kariyer paketine girmez.
 

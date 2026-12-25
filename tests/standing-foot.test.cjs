@@ -1,0 +1,121 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { skillFixture } = require('./support/ground-skills.cjs');
+const { movingReceiver } = require('./reproductions/receiving-turn-fixture.cjs');
+const { passFixture, untilPass } = require('./support/flair-pass.cjs');
+const { deadBall } = require('./support/free-kick.cjs');
+const { puntFixture, advance } = require('./support/keeper-punt.cjs');
+const { strikeFixture } = require('./support/strike.cjs');
+const { loadScene } = require('./support/simulation-scene.cjs');
+const { filmPlayer, captureFrame } = require('./support/strike-film.cjs');
+const SKILL_DATA = require('../src/data/match-sim-skills.json');
+const { readLegs, STANDING_SOLE } = require('./support/support-foot.cjs');
+
+/* Whatever one foot does, the other one stands on the grass meanwhile. `stands` says from when until when, in seconds
+   from the moment the move is counted from, and `slide` how far that boot may move over the grass in between. */
+const SLIDE = 0.02, STEP_SECONDS = 0.1;
+
+async function assertStands({ frames, playerId }, { side, from, stands, slide = SLIDE }) {
+  const { pictures } = await filmPlayer(frames, { playerId, ...await readLegs() });
+  for (const [start, end] of stands) {
+    const standing = pictures.filter(({ time }) => time >= from + start && time <= from + end), first = standing[0]?.[side];
+    assert.ok(standing.length >= 2, `pictures from ${start} to ${end} s`);
+    for (const picture of standing) {
+      const sole = picture.soles[side], slid = Math.hypot(picture[side].x - first.x, picture[side].z - first.z), when = `${(picture.time - from).toFixed(2)} s after the start`;
+      assert.ok(sole <= STANDING_SOLE.highest && sole >= STANDING_SOLE.deepest, `the sole is ${(sole * 100).toFixed(1)} cm from the grass, ${when}`);
+      assert.ok(slid <= slide, `the boot has slid ${(slid * 100).toFixed(1)} cm, ${when}`);
+      assert.ok(onHisSide(picture, side) > 0, `the legs are crossed, ${when}`);
+    }
+  }
+}
+
+// How far the boot is to its own side of the body.
+const onHisSide = ({ heading, root, ...boots }, side) => ((boots[side].x - root.x) * Math.cos(heading) - (boots[side].z - root.z) * Math.sin(heading)) * (side === 'Left' ? 1 : -1);
+
+const otherSide = { Left: 'Right', Right: 'Left' };
+
+function playOn({ api, simulation }, steps) {
+  const frames = [captureFrame(simulation)];
+  for (let step = 0; step < steps; step++) {
+    api.stepSimulation(simulation);
+    frames.push(captureFrame(simulation));
+  }
+  return frames;
+}
+
+const SKILLS = { stepover: { stands: [[0.15, 0.5]] }, elastico: { stands: [[0.15, 0.5]] }, cruyff: { stands: [[0.15, 0.5]] }, croqueta: { stands: [[0.2, 0.3]] },
+  sombrero: { stands: [[0.15, 0.4]], air: true }, rainbow: { stands: [[0.1, 0.2]], air: true }, juggle: { stands: [[0.15, 0.48]], air: true } };
+
+// The data names the foot that plays a move to his right.
+const standingFoot = (kind, side) => ((SKILL_DATA.ground[kind] ?? SKILL_DATA.air[kind]).feet[0] === 'Left') === side > 0 ? 'Right' : 'Left';
+
+for (const [kind, { stands, air }] of Object.entries(SKILLS)) for (const direction of [-1, 1]) test(`${kind}, attacking ${direction}: he stands on the other foot`, async () => {
+  const fixture = skillFixture(direction), { api, simulation, owner, defender } = fixture;
+  const begin = air ? api.beginSimulationAirSkill : api.beginSimulationGroundSkill;
+  assert.equal(begin(simulation, owner, { kind, defenderId: defender.id }), true);
+  const { side, startedAt } = simulation.ball.carry.skill;
+  await assertStands({ frames: playOn(fixture, 11), playerId: owner.id }, { side: standingFoot(kind, side), from: startedAt, stands });
+});
+
+test('a nutmeg with the heel: he stands on the other foot', async () => {
+  const fixture = skillFixture(), { api, simulation, owner, defender } = fixture;
+  Object.assign(defender, { position: { ...defender.position, y: 0 }, motionMode: 'jockey', heading: Math.PI });
+  defender.target = { ...defender.position };
+  Object.assign(defender.duel, { state: 'jockey', nextPlanTick: 10 });
+  assert.equal(api.beginSimulationGroundSkill(simulation, owner, { kind: 'flairnutmeg', defenderId: defender.id }), true);
+  const { side } = simulation.ball.carry.skill, frames = playOn(fixture, 14), touch = frames.map(({ ball }) => ball.carry?.skill).find(skill => skill?.phase === 1).lastTouch;
+  await assertStands({ frames, playerId: owner.id }, { side: side < 0 ? 'Right' : 'Left', from: touch, stands: [[-0.05, 0.02]] });
+});
+
+test('a turn with the first touch: he stands on the other foot', async () => {
+  const fixture = movingReceiver(1), frames = playOn(fixture, 6), touch = fixture.simulation.events.find(event => event.type === 'firstTouch');
+  assert.equal(touch.style, 'pirouette');
+  const skill = frames.map(({ ball }) => ball.carry?.skill).find(Boolean), { receivingTurnBootSide } = await loadScene();
+  await assertStands({ frames, playerId: fixture.player.id }, { side: otherSide[receivingTurnBootSide(skill)], from: touch.time, stands: [[0, 0.04]] });
+});
+
+for (const kind of ['backheel', 'rabona']) for (const direction of [-1, 1]) test(`a special pass, ${kind}, attacking ${direction}: he stands on the other foot`, async () => {
+  const fixture = passFixture(kind, direction), frames = [captureFrame(fixture.simulation)], step = fixture.api.stepSimulation;
+  const recording = { ...fixture, api: { stepSimulation: simulation => { step(simulation); frames.push(captureFrame(simulation)); } } };
+  const pass = untilPass(recording), { readyAt } = pass.technique;
+  frames.push(...playOn(fixture, 3).slice(1));
+  await assertStands({ frames: frames.slice(-16), playerId: fixture.owner.id }, { side: 'Left', from: readyAt, stands: [[0.15, 0.5]] });
+});
+
+const AT_GOAL = { action: 'shot', power: 0.6, x: 0, y: 0 };
+const KICKS = { 'a free kick at goal the team plans': { kind: 'freeKick', x: 27, y: 2 }, 'a free kick at goal by the player': { kind: 'freeKick', x: 27, y: 2, input: AT_GOAL },
+  'a free kick to a team-mate': { kind: 'freeKick', x: -20, y: 3, standing: true }, 'a corner': { kind: 'corner', x: 52, y: 33.5 }, 'a penalty': { kind: 'penalty', x: 41.5, y: 0 } };
+
+for (const [name, { kind, x, y, input, standing }] of Object.entries(KICKS)) for (const direction of [-1, 1]) test(`${name}, attacking ${direction}: he stands on the other foot`, async () => {
+  const fixture = deadBall({ kind, position: { x: x * direction, y }, direction }), { api, simulation, owner } = fixture, frames = [captureFrame(simulation)];
+  if (input) simulation.ball.restart.input = input;
+  while (simulation.ball.restart) {
+    api.stepSimulation(simulation);
+    frames.push(captureFrame(simulation));
+  }
+  frames.push(...playOn(fixture, 3).slice(1));
+  const kick = simulation.events.findLast(event => event.restartKind === kind && ['shot', 'pass'].includes(event.type));
+  assert.equal(kick.fromId, owner.id);
+  await assertStands({ frames: frames.slice(-12), playerId: owner.id }, { side: 'Left', from: kick.time, stands: [[standing ? -0.1 : -0.05, 0.06]] });
+});
+
+for (const direction of [-1, 1]) for (const manual of [false, true]) test(`a keeper's punt ${manual ? 'by the player' : 'the team plans'}, attacking ${direction}: he stands on the other foot`, async () => {
+  const { api, sim, keeper } = puntFixture({ direction, manual }), kickAt = sim.ball.keeperPunt.kickTick * STEP_SECONDS, frames = [captureFrame(sim)];
+  while (sim.time < kickAt + 0.7) {
+    advance(api, sim);
+    frames.push(captureFrame(sim));
+  }
+  await assertStands({ frames, playerId: keeper.id }, { side: 'Right', from: kickAt, stands: [[-0.1, 0.5]] });
+});
+
+const WATCHED_STEPS = 1800, STEPS_AROUND = 6;
+
+test('every standing tackle both teams make in the first three minutes: he stands on the other foot', async () => {
+  const fixture = strikeFixture(), frames = playOn(fixture, WATCHED_STEPS);
+  const tackles = fixture.simulation.events.filter(event => event.type === 'tackle' && event.kind === 'standing');
+  assert.equal(new Set(tackles.map(event => event.fromId.split('-')[0])).size, 2, 'both teams tackle');
+  for (const event of tackles) {
+    const step = frames.findIndex(frame => frame.physicsTime >= event.time);
+    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { side: 'Left', from: event.time, stands: [[0, 0.04]] });
+  }
+});

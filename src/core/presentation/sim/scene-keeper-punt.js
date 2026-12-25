@@ -1,10 +1,16 @@
 import * as THREE from 'three';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { standOnGrass } from './scene-boot.js';
 import { simulationWorldPoint } from './scene-frame.js';
 
 const { ball, goalkeeper } = MATCH_SIM_DATA;
 const landing = SIM_VIEW_DATA.keeperPuntLanding;
+
+// The ball drops in front of his left foot (data/match-sim.json), so that one kicks it and he stands on the other.
+const KICKING = 'Left', STANDING = 'Right';
+export const PUNT_ACTION = 'gkVolleyLeft';
 
 export function keeperPuntHandTarget(actor, frame) {
   const punt = frame.ball.keeperPunt;
@@ -41,7 +47,7 @@ function keeperPuntStrike(actor, frame) {
 
 function plantSupportFoot(runtime, actor, elapsed) {
   const weight = THREE.MathUtils.smoothstep(elapsed, -landing.plantLeadSeconds, -landing.plantFullSeconds);
-  if (weight > 0) runtime.footIK(actor, 'Left', plantPoint(actor, landing.leftForward, -landing.leftWidth), weight);
+  standOnGrass(runtime, actor, { side: STANDING, spot: grassPoint(actor, landing.standForward, -landing.standWidth), weight });
 }
 
 function followKickingFoot(runtime, actor, { point, height, elapsed }) {
@@ -49,24 +55,24 @@ function followKickingFoot(runtime, actor, { point, height, elapsed }) {
   const hit = point ? strikeToePoint(actor, point, height) : expectedStrikeToePoint(actor, height);
   if (elapsed < 0) {
     const weight = THREE.MathUtils.smoothstep(elapsed, -landing.loadStartSeconds, -landing.loadStartSeconds + landing.loadFadeSeconds);
-    runtime.footIK(actor, 'Right', prepareToePoint(actor, hit, elapsed), weight);
+    runtime.footIK(actor, KICKING, prepareToePoint(actor, hit, elapsed), weight);
     return;
   }
   // Keep one continuous toe path. Handing the boot back to the high legacy
   // swing in mid-air reintroduces its raised pose before the landing blend.
-  runtime.footIK(actor, 'Right', recoverToePoint(actor, hit, elapsed), 1);
+  runtime.footIK(actor, KICKING, recoverToePoint(actor, hit, elapsed), 1);
 }
 
 function prepareToePoint(actor, hit, elapsed) {
-  const loaded = plantPoint(actor, -landing.loadBack, landing.loadWidth);
+  const loaded = grassPoint(actor, -landing.loadBack, landing.loadWidth);
   loaded.y = landing.loadHeight;
   if (elapsed >= -landing.loadSetSeconds) return loaded.lerp(hit, THREE.MathUtils.smoothstep(elapsed, -landing.loadSetSeconds, 0));
-  const start = plantPoint(actor, landing.rightForward, landing.rightWidth);
+  const start = grassPoint(actor, landing.kickForward, landing.kickWidth);
   return start.lerp(loaded, THREE.MathUtils.smoothstep(elapsed, -landing.loadStartSeconds, -landing.loadSetSeconds));
 }
 
 function expectedStrikeToePoint(actor, height) {
-  const point = plantPoint(actor, goalkeeper.punt.forward - ball.radius, goalkeeper.punt.right);
+  const point = grassPoint(actor, goalkeeper.punt.forward - ball.radius, goalkeeper.punt.right);
   point.y = height + ball.radius;
   return point;
 }
@@ -77,15 +83,16 @@ function strikeToePoint(actor, point, height) {
 }
 
 function recoverToePoint(actor, hit, elapsed) {
-  const peak = plantPoint(actor, landing.peakForward, landing.rightWidth);
+  const peak = grassPoint(actor, landing.peakForward, landing.kickWidth);
   peak.y = landing.peakHeight;
   if (elapsed <= landing.peakSeconds) return hit.lerp(peak, THREE.MathUtils.smoothstep(elapsed, 0, landing.peakSeconds));
-  const end = plantPoint(actor, landing.rightForward, landing.rightWidth);
+  const end = grassPoint(actor, landing.kickForward, landing.kickWidth);
   return peak.lerp(end, THREE.MathUtils.smoothstep(elapsed, landing.peakSeconds, landing.landEndSeconds));
 }
 
-function plantPoint(actor, forward, right) {
+// `aside` counts towards the ball.
+function grassPoint(actor, forward, aside) {
   const sin = Math.sin(actor.heading), cos = Math.cos(actor.heading);
-  return new THREE.Vector3(actor.pos.x + sin * forward + cos * right,
-    SIM_VIEW_DATA.pose.plantHeight, actor.pos.z + cos * forward - sin * right);
+  return new THREE.Vector3(actor.pos.x + sin * forward + cos * aside,
+    STANDING_TOE, actor.pos.z + cos * forward - sin * aside);
 }

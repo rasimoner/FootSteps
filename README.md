@@ -1,9 +1,11 @@
-# FootSteps V0.37.0
+# FootSteps V0.38.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.38.0](docs/v0.38.0-release.md): Pas ve şut gerçekten ayaktan çıkar: hazırlık, temas anı, açıya göre teknik ve sol ayak.
+
 - [0.37.0](docs/v0.37.0-release.md): Her oyuncuya kendi yüzü ve bedeni, oyuncu düzenleme, sürükle bırak diziliş ve oyuncu değişikliği.
 
 - [0.36.0](docs/v0.36.0-release.md): Ceza sahası savunma kararları, penaltı/açık oyun xG ve kaleci erişim dengesi.
@@ -83,6 +85,8 @@ Node.js 22. `npm ci` once (Vite, three.js, Playwright for the smoke test).
 | `npm run smoke:keeper-animation` | Real WebGL goalkeeper videos and frame sequences in both phone orientations; isolated engine scenarios and ordinary career evidence |
 | `npm run dev` | Play the sources through Vite's dev server (no service worker there). |
 | `npm run build` | Build `dist/` (what GitHub Pages serves): content-hashed files under `dist/app/`, the service worker with this build's file list. `dist/` is not in the repository. |
+| `npm run build:preview` | Build `dist-preview/`: an unreleased version to try on a phone, as a page of scenes (shot, running pass, back-heel and side pass, open play, a new career) that is published as a private claude.ai artifact, never on the live site. Its own storage names, no service worker, the version and commit on every screen. |
+| `npm run smoke:preview` | The preview page at phone size, upright and sideways: every scene starts, and touches on the stick and the buttons give the strike the scene is for. |
 | `npm run preview` | Serve the build at `/FootSteps/`, as GitHub Pages does. |
 | `npm run lint` | ESLint (`eslint.config.js`) held to `lint-baseline.json`: a new violation fails; fewer violations tighten the baseline (commit it). In CI a baseline that could be tighter fails. |
 | `npm test` | Every test file, as many at a time as there are cores. It plays complete matches: about 12 minutes on 2 cores, less on more. Run it at the end of a piece of work and before main. |

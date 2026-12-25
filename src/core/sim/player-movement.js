@@ -1,6 +1,7 @@
 import { careerAgeFactor } from './career-attributes.js';
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
 import { accelerateInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
 
@@ -88,17 +89,28 @@ function desiredPlayerVelocity(player, turning) {
   const movement = MATCH_SIM_DATA.movement;
   if (distance <= movement.arrivalRadius) return { x: 0, y: 0 };
   const targetHeading = atan2(offset.y, offset.x);
-  const jockey = player.motionMode === 'jockey';
-  const facing = jockey ? atan2(player.facingTarget.y - player.position.y, player.facingTarget.x - player.position.x) : targetHeading;
-  if (!turning) turnPlayerTowards(player, facing);
+  if (!turning) turnMovingBody(player, targetHeading);
   const arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - movement.arrivalRadius));
   const desiredSpeed = min(player.limits.maxSpeed * movement.gaits[player.gait] * playerMotionSpeedRatio(player), arrivalSpeed);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.
-  const directSteering = jockey || player.motionMode === 'manualSteering';
-  const alignment = directSteering ? 1 : max(0, cos(player.heading - targetHeading));
+  const directSteering = ['jockey', 'strike', 'manualSteering'].includes(player.motionMode);
+  const alignment = travelAlignment(player, targetHeading, directSteering);
   const speed = desiredSpeed * alignment;
   const travelHeading = directSteering ? targetHeading : player.heading;
   return { x: cos(travelHeading) * speed, y: sin(travelHeading) * speed };
+}
+
+// A strike has already turned the body to the ball's path; the legs carry it on along the run.
+function turnMovingBody(player, targetHeading) {
+  if (player.motionMode === 'strike') return;
+  if (player.motionMode !== 'jockey') turnPlayerTowards(player, targetHeading);
+  else faceSimulationPlayer(player, player.facingTarget);
+}
+
+function travelAlignment(player, targetHeading, directSteering) {
+  const forward = cos(player.heading - targetHeading);
+  if (player.motionMode === 'strike') return max(STRIKE_DATA.minimumStride, forward);
+  return directSteering ? 1 : max(0, forward);
 }
 
 function turnPlayerTowards(player, targetHeading) {
@@ -117,7 +129,7 @@ export function faceSimulationPlayer(player, point) {
 
 function playerMotionSpeedRatio(player) {
   let ratio = 1;
-  if (player.motionMode === 'dribble') ratio = player.carrySpeedRatio;
+  if (player.motionMode === 'dribble' || player.motionMode === 'strike') ratio = player.carrySpeedRatio;
   if (player.motionMode === 'shield') ratio = MATCH_SIM_DATA.dribbling.shieldSpeedRatio;
   if (player.motionMode === 'jockey') ratio = MATCH_SIM_DATA.duels.jockeySpeedRatio;
   return ratio * (player.shoulderSpeedRatio ?? 1);

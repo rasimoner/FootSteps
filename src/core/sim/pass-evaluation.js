@@ -28,9 +28,20 @@ export function evaluateSimulationPass(simulation, request, prepared) {
   return option;
 }
 
+/* The same pass as it will stand in a moment, everyone having run on the way he runs now: a boot that has yet to come
+   down meets that lane, not the one the passer is looking at. */
+export function evaluateSimulationPassAhead(simulation, request, seconds) {
+  const scope = createPassEvaluationScope(simulation, request), later = player => runOn(player, seconds);
+  const receiver = later(simulationRuntime(simulation).byId.get(request.toId));
+  return evaluateSimulationPass(simulation, request, preparePassEvaluation(simulation, request, { ...scope, receiver, opponents: scope.opponents.map(later) }));
+}
+
+const runOn = (player, seconds) => ({ ...player,
+  position: { x: player.position.x + player.velocity.x * seconds, y: player.position.y + player.velocity.y * seconds } });
+
 function preparePassEvaluation(simulation, request, scope) {
   const { owner: passer, team, opponents, fromPos } = scope ?? createPassEvaluationScope(simulation, request);
-  const receiver = simulationRuntime(simulation).byId.get(request.toId);
+  const receiver = scope?.receiver ?? simulationRuntime(simulation).byId.get(request.toId);
   validatePassParticipants(passer, receiver);
   const target = { ...(request.target ?? receiver.position) };
   return { passer, receiver, team, opponents, target, fromPos, distance: planningDistance(fromPos, target),

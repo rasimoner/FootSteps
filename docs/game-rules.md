@@ -151,6 +151,16 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 
 3D Oyuncu modunda normal yerden pas ve ara pasının hızı, çime göre hedefe ve basış süresine bağlı sınırlanır. Top, temas etmeden kendi kendine hızlanmaz; güçlü pas daha fazla yuvarlanır. Havadan pas, duran top ve Menajer modu ayrı kalır.
 
+### Vuruş hazırlığı
+
+Oyuncu modunda dururken Pas, Ara Pası veya Şut tuşuna basınca oyuncu dönmeye ve bacağını geri çekmeye başlar; bırakınca vurur. Koşarken basınca iki ayağıyla koşmayı ve topu sürmeyi sürdürür; bırakınca vuruşu son adımına sığdırır: bir ayak topun yanına basar, öbürü o sırada gerilip iner. Şut bırakıldıktan en çok 0,25, pas en çok 0,07 saniye sonra çıkar. Güç çubuğu dolunca (yaklaşık 0,6 saniye) bırakmasa da vurur. Kısa dokunuş kısa bir salınım yapar. Top ayak topa değdiği anda çıkar. Yana paslarda oyuncu tam dönmez, ayak içini veya dışını kullanır; arkaya kısa pasta topuk kullanır, uzaksa önce döner. Hazırlık sırasında top kaybedilirse vuruş iptal olur ve kalkık ayak hemen iner. Menajer modu ve rakip takım aynı kurallarla vurur.
+
+Bir basış bir vuruştur. Vuruştan veya top kaybından sonra parmak hâlâ basılıysa ya da sonradan kalkarsa yeni vuruş, müdahale veya oyuncu değişimi başlamaz; tuşa yeniden basmak gerekir. Çubuk dolmaya yaklaşınca kırmızıya döner. Top henüz ayağa gelmeden basılı tutulan tuş, top gelince vurur. Koşarken yön çubuğu bırakılırsa oyuncu ne frenler ne hızlanır, koşusunu vuruşa taşır.
+
+Takımın kendi pasında oyuncu bacağını, pas yolu temas anında da açık kalacaksa kaldırır. Yol bu sırada kapanırsa aynı salınımla başka bir arkadaşını bulur; bulamazsa topu saklar veya sürer.
+
+Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci topu elle atmadan önce alıcısına döner.
+
 ### 3D Oyuncu modunda devre arası
 
 Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.

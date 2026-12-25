@@ -46,7 +46,7 @@ test('stepover circles around the ball before its first release', async () => {
     const frame = game.api.sampleSimulationScene({ frame: game.api.captureSimulationFrame(simulation) }, { immediate: true });
     scene.actors.apply(frame);
     const actor = scene.runtime.players.find(actor => actor.id === owner.id);
-    positions.push(actor.bones.LeftToeBase.getWorldPosition(new scene.THREE.Vector3()));
+    positions.push(actor.bones.RightToeBase.getWorldPosition(new scene.THREE.Vector3()));
     assert.equal(simulation.ball.carry.touchTick, null, 'circling the ball is not a kick');
   }
   assert.ok(Math.max(...positions.map(point => point.y)) > .15, 'the circling boot must lift');

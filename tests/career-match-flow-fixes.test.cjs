@@ -89,6 +89,7 @@ test('after the goal the match still waits for a manual kickoff when our side re
   api.stepDerby(session, {});
   assert.equal(sim.matchTime, time);
   api.stepDerby(session, { action: 'pass', power: .18 });
+  for (let index = 0; index < 5 && !sim.ball.flight; index++) api.stepDerby(session, {});
   assert.ok(sim.ball.flight);
   assert.equal(sim.match.phase, 'playing');
 });

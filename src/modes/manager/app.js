@@ -12,7 +12,7 @@ import STORY_DATA from '../../data/story.json';
 import { R, newMatchSalt, sessionRandom } from '../../core/random.js';
 import { M, S, loadError, modal, setCareer, setLoadError, setMatch, setModal } from '../../core/state.js';
 import { presentation } from '../../core/presentation/registry.js';
-import { exportCareer, importCareer, migrateSave, save } from '../../core/save.js';
+import { exportCareer, importCareer, migrateSave, save, SAVE_KEY } from '../../core/save.js';
 import { dueMatchPlan, normalizePlanText, scheduledSubstitution, scheduledTeamTactic, SCHEDULED_DELAY_MINUTES } from '../../core/engine/scheduled-plans.js';
 import { GAME_VERSION } from '../../core/version.js';
 import { actionData, defineActions, runAction } from '../../ui/actions.js';
@@ -409,7 +409,7 @@ export function confirmResetCareer(){
  return confirmGameDialog({ title: 'Kariyeri sıfırla', message: 'Tüm kariyer ilerlemesi bu cihazdan kalıcı olarak silinecek.', action: 'Kariyeri sıfırla' }, resetCareer);
 }
 function resetCareer(){
- localStorage.removeItem("msv4");setLoadError("");setCareer(null);setMatch(null);setModal(null);beginSubstitutionVisit();render();
+ localStorage.removeItem(SAVE_KEY);setLoadError("");setCareer(null);setMatch(null);setModal(null);beginSubstitutionVisit();render();
 }
 export function contextCards(e){if(e.kind=="matchday"){let r=currentOpponent();return `<div class=card><b>Rakip Analizi</b><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span><span class=pill>${playerById(STORY_DATA.playmaker.playerId)?.name}: ${S.plan.aras}</span></div>`}if(e.kind=="transfer"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>${p.name}</b><p>OVR ${p.overall} • ${p.age} yaş • Değer ${money(p.value)} • Moral ${p.morale}</p></div>`}if(e.kind=="player"){let p=S.players.find(x=>x.id==e.player);return `<div class=card><b>Oyuncu ilişkisi ${p.relation}/100</b><p>Moral ${p.morale} • Form ${p.form} • Potansiyel ${p.potential}</p></div>`}if(e.kind=="office"){let r=currentOpponent();return `<div class=card><small>BU HAFTAKİ RAKİP</small><h3>${r[0]}</h3><p>${analysis(r)}</p><span class=pill>${S.plan.mentality}</span><span class=pill>${S.plan.press} pres</span></div>`}return ""}
 export function analysis(r){let base=r[9]+`. Hücum ${r[3]}, orta saha ${r[4]}, savunma ${r[5]}, kaleci ${r[6]}.`;if(r[2]=="high")return base+" Savunma çizgisi önde; hızlı koşular arkadaki alanı tehdit edebilir.";if(r[2]=="deep")return base+" Derin blok kuruyor; fiziksel santrfor ve ikinci koşular değerli olabilir.";if(r[2]=="physical")return base+" İkili mücadele ve duran toplarda dikkatli olmak gerekiyor.";return base+" Orta saha üstünlüğü maçın yönünü belirleyebilir."}

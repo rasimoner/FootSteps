@@ -1,30 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { labFixture, plain } = require('./support/lab.cjs');
+const { plain } = require('./support/lab.cjs');
+const { passFixture, untilPass } = require('./support/flair-pass.cjs');
 const { loadGame } = require('./support/game.cjs');
 const { sceneFixture } = require('./support/simulation-scene.cjs');
-
-function passFixture(kind, direction = 1) {
-  const { api, input } = labFixture({ seed: 73 });
-  input.match = false; input.durationSeconds = 420;
-  input.teams.forEach((team, index) => { team.direction = index ? -direction : direction; });
-  const simulation = api.createSimulation(input), owner = simulation.teams[0].players.at(-1), receiver = simulation.teams[0].players.find(player => player.slot === 'CAM');
-  for (const team of simulation.teams) for (const player of team.players) { player.position = { x: -40 * direction, y: 25 }; player.target = { ...player.position }; }
-  owner.position = { x: 20 * direction, y: 0 }; owner.heading = (direction < 0 ? Math.PI : 0) + (kind === 'backheel' ? Math.PI : 0);
-  receiver.position = { x: (kind === 'backheel' ? 31 : 40) * direction, y: 3 };
-  Object.assign(owner.attributes, { passing: 95, technique: 95, firstTouch: 95, vision: 95 });
-  api.placeSimulationBall(simulation, { teamId: owner.teamId, ownerId: owner.id, position: { x: owner.position.x + Math.cos(owner.heading) * .35, y: owner.position.y + Math.sin(owner.heading) * .35 } });
-  api.requestSimulationPass(simulation, { toId: receiver.id, lofted: kind === 'rabona', target: { ...receiver.position } });
-  return { api, simulation, owner, receiver, kind };
-}
-
-function untilPass(fixture) {
-  const { api, simulation } = fixture;
-  for (let tick = 0; tick < 90 && !simulation.events.some(event => event.type === 'pass'); tick++) api.stepSimulation(simulation);
-  const pass = simulation.events.find(event => event.type === 'pass');
-  assert.ok(pass, 'a special pass must release through the live owner path');
-  return pass;
-}
 
 for (const kind of ['backheel', 'rabona']) for (const direction of [-1, 1]) {
   test(`${kind} is physically prepared in live play, direction ${direction}`, () => {
@@ -41,6 +20,19 @@ for (const kind of ['backheel', 'rabona']) for (const direction of [-1, 1]) {
     assert.deepEqual(plain(api.readSimulation(restored)), plain(api.readSimulation(simulation)));
   });
 }
+
+for (const direction of [-1, 1]) test(`a new receiver while a rabona is prepared does not get it over the shoulder, direction ${direction}`, () => {
+  const fixture = passFixture('rabona', direction), { api, simulation, owner } = fixture;
+  for (let tick = 0; tick < 6; tick++) api.stepSimulation(simulation);
+  assert.equal(simulation.passing.technique?.kind, 'rabona');
+  const other = simulation.teams[0].players.find(player => player.slot === 'LCM');
+  other.position = { x: owner.position.x - 18 * direction, y: 4 }; other.target = { ...other.position };
+  api.requestSimulationPass(simulation, { toId: other.id, lofted: true, target: { ...other.position } });
+  const pass = untilPass(fixture), aim = Math.atan2(pass.toPos.y - pass.fromPos.y, pass.toPos.x - pass.fromPos.x);
+  assert.equal(pass.toId, other.id);
+  const turn = Math.abs(Math.atan2(Math.sin(aim - owner.heading), Math.cos(aim - owner.heading))) * 180 / Math.PI;
+  assert.ok(turn <= 60, `the pass leaves ${turn.toFixed(0)} degrees off the way he faces`);
+});
 
 test('weak technique retains an ordinary pass rather than receiving a special label', () => {
   for (const kind of ['backheel', 'rabona']) {
@@ -73,8 +65,6 @@ for (const kind of ['backheel', 'rabona']) {
     assert.deepEqual(plain(api.snapshotSimulation(simulation)), before);
   });
 }
-
-module.exports = { passFixture, untilPass };
 
 test('a rabona stance outside the pitch falls back to the ordinary live pass', () => {
   const { api, simulation, owner, receiver } = passFixture('rabona');

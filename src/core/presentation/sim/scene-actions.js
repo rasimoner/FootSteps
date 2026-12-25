@@ -5,15 +5,18 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
+import { PUNT_ACTION } from './scene-keeper-punt.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
+  // A strike is laid over the run afterwards; no other action plays under it.
+  if (sample.strike) return {};
   const pending = pendingSimulationAnimation(sample, frame);
   if (pending) return pending;
   const approach = tackleApproach(sample.duel.tackle);
   if (approach) return approach;
   const strike = observedOpenPlayStrike(sample, frame);
   if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
-  const contact = frame.contacts.findLast(event => event.time <= frame.physicsTime && animationName(event, sample));
+  const contact = lastAnimatedContact(sample, frame);
   if (!contact) return {};
   const name = animationName(contact, sample);
   if (MOTIONS[name]) {
@@ -22,6 +25,12 @@ export function simulationContactAnimation(sample, frame, actor) {
   }
   const act = actionAt(name, contact.time);
   return frame.physicsTime - act.t0 <= ACTIONS[name].dur ? { act } : {};
+}
+
+// What came before his own strike is over: a fall he got up from to strike does not go on afterwards.
+function lastAnimatedContact(sample, frame) {
+  const last = frame.contacts.findLast(event => event.time <= frame.physicsTime && (event.strike ? event.fromId === sample.id : animationName(event, sample)));
+  return last?.strike ? null : last;
 }
 
 function tackleApproach(tackle) {
@@ -39,7 +48,7 @@ function actionAt(name, time) {
 
 function pendingSimulationAnimation(sample, frame) {
   const punt = frame.ball.keeperPunt;
-  if (punt?.keeperId === sample.id && frame.physicsTime < punt.kickAt) return { act: actionAt('gkVolley', punt.kickAt) };
+  if (punt?.keeperId === sample.id && frame.physicsTime < punt.kickAt) return { act: actionAt(PUNT_ACTION, punt.kickAt) };
   return pendingRestartAnimation(sample, frame.ball.restart) ?? pendingFlairPassAnimation(sample, frame) ?? technicalTurnAnimation(sample, frame) ?? pendingSkillAnimation(sample, frame);
 }
 
@@ -87,7 +96,7 @@ function ownerAnimationName(contact) {
   const move = movementAnimationName(contact);
   if (move) return move;
   if (contact.type === 'pass') return passAnimationName(contact);
-  if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : 'gkVolley';
+  if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : PUNT_ACTION;
   if (contact.type === 'tackle' && contact.kind === 'standing') return 'standingPoke';
   if (contact.type === 'tackle') return contact.kind === 'sliding' ? 'tackle' : 'lunge';
   if (contact.type === 'block') return 'lunge';

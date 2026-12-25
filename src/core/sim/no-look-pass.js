@@ -25,7 +25,7 @@ function canLookAway(simulation, owner, option) {
 }
 
 function ordinaryFootPass(simulation, owner, option) {
-  return simulation.clock.pauseHalfPreparation && owner.slot !== 'GK' && !option.lofted && !option.restartKind && option.contactTime == null;
+  return simulation.clock.pauseHalfPreparation && owner.slot !== 'GK' && !option.lofted && !option.restartKind && (option.contactTime == null || !!option.strike);
 }
 
 function visibleDecoy(owner, player, direction) {

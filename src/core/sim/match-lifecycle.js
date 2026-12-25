@@ -4,12 +4,14 @@ import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { endSimulationCarry } from './dribbling.js';
 import { acquireSimulationBall } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { integrateSimPlayer } from './player-movement.js';
+import { integrateSimPlayer, faceSimulationPlayer } from './player-movement.js';
 import { pointDistance } from './geometry.js';
 import { isPostGoalKickoff, usesNaturalMatchClock } from './simulation-clock.js';
 
 import { shouldDelayFinalWhistle } from './final-whistle.js';
 import { manualRestartPass } from './manual-strike.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { beginDeadBallPass, deadBallStance } from './dead-ball-pass.js';
 
 export function createSimulationMatch(input) {
   return { enabled: input.match === true, phase: input.match === true && input.ball.ownerId == null ? 'kickoff' : 'playing', half: 1,
@@ -25,6 +27,7 @@ export function prepareSimulationMatch(simulation, control) {
   if (match.phase === 'goal' && usesNaturalMatchClock(simulation)) return prepareCareerGoalRestart(simulation);
   prepareKickoffPlayers(simulation);
   for (const team of simulation.teams) for (const player of team.players) { recoverSimulationDefender(simulation, player); integrateSimPlayer(player); }
+  faceKickoffReceiver(simulation);
   acceptKickoffInput(match.restart, control);
   if (kickoffReady(simulation)) stageKickoff(simulation, control);
   return true;
@@ -76,6 +79,10 @@ export function relocateTeamsToKickoff(simulation) {
     player.velocity = { x: 0, y: 0 };
     player.heading = team.direction > 0 ? 0 : Math.PI;
   }
+  if (usesCareerGameplayRules(simulation)) {
+    const { taker, receiver } = kickoffPair(simulation);
+    taker.heading = Math.atan2(receiver.position.y - taker.position.y, receiver.position.x - taker.position.x);
+  }
 }
 
 function endSimulationMatch(simulation) {
@@ -90,6 +97,7 @@ function stopSimulationAttack(simulation) {
   Object.assign(simulation.ball, { ownerId: null, heldBy: null, flight: null, shot: null, assist: null, carry: null, restart: null, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0 });
   if (simulation.ball.control) simulation.ball.control = null;
   delete simulation.ball.keeperPunt;
+  delete simulation.ball.keeperThrow;
   simulation.referee.advantage = null;
   simulation.referee.stoppage = null;
   simulation.ownerDecision.selected = null;
@@ -124,8 +132,9 @@ function kickoffParticipants(simulation) {
 
 function kickoffTarget(simulation, team, player) {
   const settings = MATCH_SIM_DATA.match, restart = simulation.match.restart;
-  if (player.id === restart.takerId) return { x: 0, y: 0 };
-  if (player.id === restart.receiverId) return { x: -settings.kickoffReceiverBack * team.direction, y: settings.kickoffReceiverSide };
+  const receiving = { x: -settings.kickoffReceiverBack * team.direction, y: settings.kickoffReceiverSide };
+  if (player.id === restart.takerId) return usesCareerGameplayRules(simulation) ? deadBallStance({ x: 0, y: 0 }, receiving) : { x: 0, y: 0 };
+  if (player.id === restart.receiverId) return receiving;
   if (player.slot === 'GK') return { x: (-MATCH_SIM_DATA.pitch.length / 2 + MATCH_SIM_DATA.goalkeeper.threatDepth) * team.direction, y: 0 };
   const localX = Math.min(-settings.kickoffOwnHalfMargin, player.anchor.x * MATCH_SIM_DATA.shape.attacking.length - MATCH_SIM_DATA.shape.attacking.length / 2);
   const y = player.anchor.y * MATCH_SIM_DATA.shape.defending.width;
@@ -169,17 +178,30 @@ function stageKickoff(simulation, control) {
 
 function releaseSimulationKickoff(simulation, input) {
   const team = simulation.teams.find(candidate => candidate.id === simulation.match.kickoffTeamId);
-  const restart = simulation.match.restart;
-  const taker = team.players.find(player => player.id === restart.takerId), receiver = team.players.find(player => player.id === restart.receiverId);
+  const restart = simulation.match.restart, { taker, receiver } = kickoffPair(simulation);
   acquireSimulationBall(simulation, taker);
   simulation.ball.position = { x: 0, y: 0 };
   const pass = input ? manualRestartPass(simulation, { ...restart, position: simulation.ball.position, kind: 'kickoff', teamId: team.id }, input)
     : { toId: receiver.id, target: { ...receiver.position }, lofted: false };
   emitSimulationEvent(simulation, { type: 'kickoff', fromId: taker.id, toId: pass.toId, teamId: team.id,
     fromPos: { x: 0, y: 0 }, toPos: { ...pass.target }, success: true, half: simulation.match.half });
-  releaseSimulationPass(simulation, taker, pass);
+  if (usesCareerGameplayRules(simulation)) beginDeadBallPass(simulation, taker, pass);
+  else releaseSimulationPass(simulation, taker, pass);
   simulation.match.phase = 'playing';
   simulation.match.restart = null;
+}
+
+function kickoffPair(simulation) {
+  const { takerId, receiverId } = simulation.match.restart;
+  const team = simulation.teams.find(candidate => candidate.id === simulation.match.kickoffTeamId), find = id => team.players.find(player => player.id === id);
+  return { taker: find(takerId), receiver: find(receiverId) };
+}
+
+// The taker waits on the far side of the ball, looking at the man he will play it to.
+function faceKickoffReceiver(simulation) {
+  if (!usesCareerGameplayRules(simulation)) return;
+  const { taker, receiver } = kickoffPair(simulation);
+  if (pointDistance(taker.position, taker.target) <= MATCH_SIM_DATA.movement.arrivalRadius) faceSimulationPlayer(taker, receiver.position);
 }
 
 function matchClockStopped(simulation) {

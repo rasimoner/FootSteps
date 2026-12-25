@@ -76,7 +76,7 @@ function touchPad(game) {
   const ui=loadGame({page:'derbi.html',quiet:true,first:[locate('derby-input.js')]});
   const nodes={};
   ui.ctx.document.getElementById=id=>nodes[id]??={
-    style:{},firstChild:{style:{}},classList:{add(){},remove(){}},
+    style:{},dataset:{},firstChild:{style:{}},classList:{add(){},remove(){}},
     setPointerCapture(){},addEventListener(type,listener){this[type]=listener;},
   };
   ui.ctx.addEventListener=()=>{};

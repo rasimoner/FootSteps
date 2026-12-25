@@ -6,13 +6,16 @@
      can never mix a file it kept from an older release with the new ones (this replaced the ?v=<release> stamp).
    - package.json's version is the one place a release is written: the game reads it (src/core/version.js), the
      page title and the web manifest get it here.
-   - dist/sw.js is written from src/sw.js with the list of every file this build published (but NOT_CACHED). */
+   - dist/sw.js is written from src/sw.js with the list of every file this build published (but NOT_CACHED).
+   `npm run build:preview` writes dist-preview/ instead, an unreleased version as a page of scenes to try
+   (tools/preview/preview-build.mjs). */
 import { build as buildVite, defineConfig } from 'vite';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { paintColors } from './src/core/paint-colors.generated.js';
+import { previewCommit, previewPage } from './tools/preview/preview-build.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -103,23 +106,42 @@ function footSteps() {
   };
 }
 
-export default defineConfig({
-  root: 'src',
-  base: BASE,
-  publicDir: '../public',
-  plugins: [footSteps(), rejectHistoricalEngine()],
-  build: {
-    outDir: '../dist',
-    emptyOutDir: true,
-    assetsDir: 'app',
-    // the 3D rig and the page's pictures stay files (never inlined into a script)
-    assetsInlineLimit: 0,
-    // what only the 3D match and the star scene load, on demand: three.js (~520 KB) and the 3D view they share
-    rolldownOptions: { output: { codeSplitting: { groups: [
-      { name: 'three', test: /node_modules[\\/]three[\\/]/ },
-      { name: 'newview', test: /src[\\/]core[\\/]presentation[\\/]match3d[\\/]newview[\\/]/ },
-    ] } } },
-    chunkSizeWarningLimit: 600,
-  },
-  server: { host: '0.0.0.0', allowedHosts: ['terminal.local'] },
-});
+// what only the 3D match and the star scene load, on demand: three.js (~520 KB) and the 3D view they share
+const CHUNKS = [
+  { name: 'three', test: /node_modules[\\/]three[\\/]/ },
+  { name: 'newview', test: /src[\\/]core[\\/]presentation[\\/]match3d[\\/]newview[\\/]/ },
+];
+
+function site({ base, outDir, plugins, define }) {
+  return {
+    root: 'src',
+    base,
+    define,
+    publicDir: '../public',
+    plugins: [...plugins, rejectHistoricalEngine()],
+    build: {
+      outDir,
+      emptyOutDir: true,
+      assetsDir: 'app',
+      // the 3D rig and the page's pictures stay files (never inlined into a script)
+      assetsInlineLimit: 0,
+      rolldownOptions: { output: { codeSplitting: { groups: CHUNKS } } },
+      chunkSizeWarningLimit: 600,
+    },
+    server: { host: '0.0.0.0', allowedHosts: ['terminal.local'] },
+  };
+}
+
+const release = () => site({ base: BASE, outDir: '../dist', plugins: [footSteps()] });
+
+function preview() {
+  const commit = previewCommit(ROOT);
+  return site({
+    base: './',
+    outDir: '../dist-preview',
+    plugins: [previewPage({ version, commit, stamp: brandAssets })],
+    define: { 'import.meta.env.PREVIEW_COMMIT': JSON.stringify(commit) },
+  });
+}
+
+export default defineConfig(({ mode }) => mode === 'preview' ? preview() : release());

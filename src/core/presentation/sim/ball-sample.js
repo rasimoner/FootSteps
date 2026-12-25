@@ -22,13 +22,14 @@ export function sampleSceneBall(previous, current, time) {
 
 function contactAnchor(event, previousHeight) {
   const position = ballContactPosition(event);
-  const height = event.height ?? (event.type === 'shot' ? previousHeight : null);
+  const height = event.height ?? (event.strike || event.type === 'shot' ? previousHeight : null);
   return position && height != null ? { time: event.time, position, height } : null;
 }
 
 function ballContactPosition(event) {
   // A save's fromPos is the keeper's root; toPos is the actual ball/glove contact.
   if (event.type === 'goal' || event.type === 'keeperPunch' || event.type === 'save' && event.success) return event.toPos;
+  if (event.strike) return event.fromPos;
   return ['firstTouch', 'aerialContact', 'shot', 'keeperPuntDrop', 'keeperDistribution'].includes(event.type) ? event.fromPos : null;
 }
 

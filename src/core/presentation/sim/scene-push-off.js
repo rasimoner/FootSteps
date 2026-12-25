@@ -1,0 +1,33 @@
+import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { raisedHeel, stepTowards } from './scene-boot-step.js';
+import { drawnToe, toeFromBody, worldFromBody } from './scene-boot.js';
+
+const { pushOff: settings } = STRIKE_VIEW;
+
+/* A runner strikes with a boot that has a step of its own to finish. It pushes off the grass it stands on, or comes
+   down once more when it was about to, and only then goes back for the ball. Returns where that boot is on the grass,
+   or on its way there; null once it is free to swing. */
+export function finishOwnStep(actor, { swing: { strike, kind, time, onTheRun }, seen, stood, velocity }) {
+  const before = seen ? seen.time : strike.beganAt, side = strike.foot, leaves = strike.dueAt - settings.leadSeconds[kind];
+  if (!onTheRun || time >= leaves) return null;
+  const step = seen ? seen.ownStep : beginOwnStep(actor, { side, stood: stood[side], before, leaves, velocity });
+  if (!step) return null;
+  if (step.down) return { ...step, heelUp: raisedHeel(actor, step) };
+  return { ...step, ...stepTowards({ foot: worldFromBody(actor, drawnToe(actor, seen, side)), spot: step.spot, time, before, lands: step.lands }) };
+}
+
+/* Once it has pushed off, how far its heel is still up: it comes level again on the way back. Null for a boot that did
+   not push off in this strike. */
+export function heelAfterPushOff(actor, { swing: { strike, ownStep, time }, seen, stood }) {
+  if (ownStep) return ownStep.heelUp ?? 0;
+  const side = strike.foot, left = seen ? seen.heelUp : stood[side] && raisedHeel(actor, { side, target: stood[side] });
+  return left == null ? null : left * Math.max(0, 1 - (time - (seen ? seen.time : strike.beganAt)) / settings.levelSeconds);
+}
+
+function beginOwnStep(actor, { side, stood, before, leaves, velocity }) {
+  if (stood) return { side, target: stood, down: true };
+  const toe = toeFromBody(actor, side), lands = before + (toe.y - STANDING_TOE) / settings.dropSpeed;
+  if (toe.z < settings.aheadMetres || lands + settings.shortestSeconds > leaves) return null;
+  return { side, spot: worldFromBody(actor, toe).addScaledVector(velocity, lands - before).setY(STANDING_TOE), lands };
+}

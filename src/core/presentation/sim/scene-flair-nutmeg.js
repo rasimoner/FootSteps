@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import SKILL_DATA from '../../../data/match-sim-skills.json';
+import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { boneOffset } from '../match3d/newview/rig.js';
+import { rightAlong } from '../match3d/newview/facing.js';
+import { standOnGrass } from './scene-boot.js';
+
+const { standing } = SIM_VIEW_DATA.pose;
 
 // The ankle is behind the toe. Aim the actual heel at the fixed side of the
 // ball, rather than the generic toe IK target which contacts the wrong face.
@@ -33,9 +38,9 @@ function poseFlairSupport(runtime, actor, { skill, since }) {
   const config = SKILL_DATA.flairNutmeg;
   const side = skill.side < 0 ? 'Right' : 'Left';
   const forward = new THREE.Vector3(-Math.cos(skill.heading), 0, -Math.sin(skill.heading));
-  const right = new THREE.Vector3(forward.z, 0, -forward.x);
-  const point = actor.pos.clone().addScaledVector(forward, config.supportForward)
-    .addScaledVector(right, config.supportLateral * (side === 'Right' ? 1 : -1)).setY(SKILL_DATA.pose.plantHeight);
-  const weight = since < 0 ? Math.min(1, 1 + since / config.supportLead) : 1 - since / SKILL_DATA.contactSeconds;
-  runtime.footIK(actor, side, point, weight);
+  const spot = actor.pos.clone().addScaledVector(forward, config.supportForward)
+    .addScaledVector(rightAlong(forward), config.supportLateral * (side === 'Right' ? 1 : -1));
+  const weight = since < 0 ? THREE.MathUtils.smoothstep(since, -config.supportLead, -standing.settledSeconds)
+    : 1 - THREE.MathUtils.smoothstep(since, standing.holdSeconds, SKILL_DATA.contactSeconds);
+  standOnGrass(runtime, actor, { side, spot, weight });
 }

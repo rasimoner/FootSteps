@@ -4,6 +4,7 @@ import { evaluateSimulationShot, simulationShotBody } from './shot-evaluation.js
 import { releaseSimulationShot, releaseOpenPlayShot, markSimulationPenaltyShot } from './shot-execution.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
+import { evaluateSimulationPass } from './pass-evaluation.js';
 import { freeKickAimMetres, freeKickBendMetres } from './free-kick-curve.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -61,8 +62,27 @@ export function finishManualShot(simulation, player, input) {
   releaseOpenPlayShot(simulation, player, manualShotOption(simulation, player, input));
 }
 
-export function manualPassFactor(input) {
+function manualPassFactor(input) {
   return settings.minPass + settings.passGain * powerOf(input);
+}
+
+// A tap commits the player's decision, including a risky pass, at the next controlled touch.
+export function manualPassTarget(simulation, owner, { receiver, request, crossTarget }) {
+  if (crossTarget) return crossTarget;
+  const lead = request?.kind === 'inside' ? settings.shortLead : SANTRA_DATA.pass.lead;
+  const target = { x: receiver.position.x + receiver.velocity.x * lead, y: receiver.position.y + receiver.velocity.y * lead };
+  if (request?.kind === 'through') target.x += simulation.teams.find(team => team.id === owner.teamId).direction * settings.throughLead;
+  return target;
+}
+
+export function manualPassOption(simulation, owner, command) {
+  const { receiver, request } = command, cross = !!command.crossTarget;
+  const option = evaluateSimulationPass(simulation, { toId: receiver.id, target: manualPassTarget(simulation, owner, command), cross,
+    lofted: cross || request?.kind === 'loft' });
+  if (cross) option.cross = true;
+  if (request) option.powerFactor = manualPassFactor(request);
+  option.charge = request?.power;
+  return option;
 }
 
 function restartDirection(restart, input, fallback) {

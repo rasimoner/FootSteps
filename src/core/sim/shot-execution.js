@@ -4,6 +4,7 @@ import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { endSimulationCarry } from './dribbling.js';
+import { strikeContactFields } from './pass-execution.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { armSimulationKeepers } from './keeper-reaction.js';
 import { launchFreeKickCurve } from './free-kick-curve.js';
@@ -31,7 +32,7 @@ export function releaseSimulationShot(simulation, owner, option) {
   if (ball.control) ball.control = null;
   const assistId = ball.assist?.teamId === owner.teamId && ball.assist.toId === owner.id ? ball.assist.fromId : null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'shot', fromId: owner.id, fromPos, toPos: { ...option.target },
-    ...(option.contactTime != null ? { time: option.contactTime, height: ball.height } : {}),
+    ...strikeContactFields({ contactTime: option.contactTime, strike: option.strike }, ball),
     ...(usesCareerGameplayRules(simulation) ? { assistId } : {}),
     teamId: owner.teamId, xg: option.xg, distance: option.distance, angle: option.angle, blocked: option.blocked, pressure: option.pressure,
     power: Math.hypot(flight.velocity.x, flight.velocity.y), target: { ...option.target }, style: option.style, onTarget: false });

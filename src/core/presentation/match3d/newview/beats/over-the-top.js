@@ -4,6 +4,7 @@
 import { BALL_R } from '../runtime.js';
 import { forwardOf, rightOf } from '../facing.js';
 import { ramp } from '../motion-curves.js';
+import { STANDING_TOE } from '../standing-foot.js';
 import { heelOf, squareUp, toeGap } from './footwork.js';
 import { collectAir, landing, overWatch } from './duel-exit.js';
 
@@ -31,7 +32,7 @@ function rainbowFeet({ ball }, car, { f, r, t0 }) {
   const rel = (a, l, y) => car.pos.clone().addScaledVector(f, a).addScaledVector(r, l).setY(y);
   return {
     Right: { w: t => { const u = t - t0; return u < 0.05 ? u / 0.05 : u < 0.42 ? 1 : 0; }, at: t => (t - t0) < 0.26 ? ball.p.clone().setY(0.2) : ball.p.clone().addScaledVector(f, 0.12).setY(Math.max(0.05, ball.p.y - 0.06)) },
-    Left: { w: t => { const u = t - t0; return u < 0.3 ? Math.min(1, u / 0.1) : u < 0.62 ? 1 : Math.max(0, 1 - (u - 0.62) / 0.12); }, at: t => (t - t0) < 0.34 ? rel(-0.02, -0.14, 0.03) : ball.p.clone().addScaledVector(f, 0.17 - 0.1).setY(ball.p.y) },
+    Left: { w: t => { const u = t - t0; return u < 0.3 ? Math.min(1, u / 0.1) : u < 0.62 ? 1 : Math.max(0, 1 - (u - 0.62) / 0.12); }, at: t => (t - t0) < 0.34 ? rel(-0.02, -0.14, STANDING_TOE) : ball.p.clone().addScaledVector(f, 0.17 - 0.1).setY(ball.p.y) },
   };
 }
 
@@ -73,9 +74,9 @@ export function* rainbowBeat(beat, duel) {
 // ---- sombrero: face to face with the defender, the toe scoops the ball up over his head; round him and
 // collect it behind him ----
 export function sombreroFeet({ ball }, car, { f, r, t0 }) {
-  const plantL = ball.p.clone().addScaledVector(r, -0.25).addScaledVector(f, -0.08).setY(0.03);
+  const plantL = ball.p.clone().addScaledVector(r, -0.25).addScaledVector(f, -0.08).setY(STANDING_TOE);
   return {
-    Left: { w: ramp(t0, [0, 0.08, 0.45, 0.6]), at: () => plantL },
+    Left: { stands: true, w: ramp(t0, [0, 0.08, 0.45, 0.6]), at: () => plantL },
     Right: { w: ramp(t0, [0, 0.06, 0.4, 0.55]), at: () => ball.p.clone().addScaledVector(f, -0.1).setY(0.03) },
   };
 }
@@ -113,9 +114,9 @@ export function* sombreroBeat(beat, duel) {
 // lunging leg, and he skips past ----
 function juggleFeet({ ball }, car, m) {
   const { f, r, t0 } = m;
-  const plantL = car.pos.clone().addScaledVector(r, -0.14).addScaledVector(f, 0.12).setY(0.03);
+  const plantL = car.pos.clone().addScaledVector(r, -0.14).addScaledVector(f, 0.12).setY(STANDING_TOE);
   return {
-    Left: { w: ramp(t0, [0, 0.08, 0.8, 0.95]), at: () => plantL },
+    Left: { stands: true, w: ramp(t0, [0, 0.08, 0.8, 0.95]), at: () => plantL },
     Right: { w: ramp(t0, [0, 0.06, 0.82, 0.95]), at: () => m.stage === 0 ? ball.p.clone().addScaledVector(f, -0.12).setY(0.03) : ball.p.clone().addScaledVector(f, -0.05).setY(Math.max(0.05, ball.p.y - 0.12)) },
   };
 }

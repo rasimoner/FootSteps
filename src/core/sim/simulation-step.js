@@ -28,6 +28,8 @@ import { simulationOffsideInterference } from './offside.js';
 import { clearSimulationShotLane } from './shot-spacing.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { strikeDue } from './strike-process.js';
+import { readyManualStrike } from './manual-held-strike.js';
 import { observeSimulationOffBallRuns } from './off-ball-run-observation.js';
 import { observePossessionCommentary } from './possession-commentary.js';
 
@@ -36,10 +38,8 @@ export function stepSimulation(simulation, replayBall, control) {
   if (replayBall !== undefined) applyOffBallReplay(simulation, replayBall);
   advanceSimulationClock(simulation);
   if (prepareLiveSimulationStep(simulation, replayBall, control)) return simulation;
-  for (const team of simulation.teams) {
-    updateSimPhase(simulation, team);
-    updateOffBallDecisions(simulation, team, control?.playerId);
-  }
+  updateTeamDecisions(simulation, control);
+  if (replayBall === undefined) readyManualStrike(simulation, control);
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
@@ -53,6 +53,13 @@ export function stepSimulation(simulation, replayBall, control) {
   return simulation;
 }
 
+function updateTeamDecisions(simulation, control) {
+  for (const team of simulation.teams) {
+    updateSimPhase(simulation, team);
+    updateOffBallDecisions(simulation, team, control?.playerId);
+  }
+}
+
 function prepareBallMovement(simulation, owned, control) {
   const sharedRules = usesCareerGameplayRules(simulation);
   if (sharedRules) prepareSimulationShoulders(simulation);
@@ -64,10 +71,13 @@ function prepareBallMovement(simulation, owned, control) {
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   prepareSimulationBicycle(simulation, control);
-  if (!owned) {
-    captureSimulationPlayerPositions(simulation);
-    return clearSimulationShotLane(simulation, control);
-  }
+  return prepareBallFlight(simulation, owned, control);
+}
+
+// A ball that flies in this step, from the start or from a strike inside it, meets players along their own paths.
+function prepareBallFlight(simulation, owned, control) {
+  if (!owned || strikeDue(simulation)) captureSimulationPlayerPositions(simulation);
+  return owned ? undefined : clearSimulationShotLane(simulation, control);
 }
 
 function finishBallMovement(simulation, owned, { control, yielding }) {

@@ -1,0 +1,375 @@
+{
+  "manager": {
+    "angles": {
+      "kickoff": {
+        "count": 69,
+        "over45": 62,
+        "over60": 62,
+        "over90": 61,
+        "unsuited": 62
+      },
+      "pass": {
+        "count": 950,
+        "over45": 0,
+        "over60": 0,
+        "over90": 0,
+        "unsuited": 0
+      },
+      "styledPass": {
+        "count": 25,
+        "over45": 6,
+        "over60": 5,
+        "over90": 4,
+        "unsuited": 3
+      },
+      "shot": {
+        "count": 143,
+        "over45": 37,
+        "over60": 30,
+        "over90": 16,
+        "unsuited": 30
+      },
+      "keeperThrow": {
+        "count": 19,
+        "over45": 15,
+        "over60": 14,
+        "over90": 12,
+        "unsuited": 0
+      },
+      "cross": {
+        "count": 10,
+        "over45": 0,
+        "over60": 0,
+        "over90": 0,
+        "unsuited": 0
+      },
+      "keeperPass": {
+        "count": 8,
+        "over45": 0,
+        "over60": 0,
+        "over90": 0,
+        "unsuited": 0
+      },
+      "keeperPunt": {
+        "count": 6,
+        "over45": 0,
+        "over60": 0,
+        "over90": 0,
+        "unsuited": 0
+      }
+    },
+    "picture": {
+      "pass: boot to ball at contact (m)": {
+        "count": 1068,
+        "p10": 0.013,
+        "median": 0.031,
+        "p90": 0.031,
+        "maximum": 0.432
+      },
+      "pass: boot drawn back behind the ball (m)": {
+        "count": 1068,
+        "p10": 0,
+        "median": 0.071,
+        "p90": 0.561,
+        "maximum": 0.953
+      },
+      "pass: furthest boot movement between two pictures (m)": {
+        "count": 1068,
+        "p10": 0.446,
+        "median": 0.682,
+        "p90": 0.709,
+        "maximum": 1.062,
+        "jumps": 995
+      },
+      "pass: highest boot above the hip (m)": {
+        "count": 1068,
+        "p10": -0.861,
+        "median": -0.843,
+        "p90": -0.757,
+        "maximum": -0.42
+      },
+      "shot: boot to ball at contact (m)": {
+        "count": 143,
+        "p10": 0.093,
+        "median": 0.117,
+        "p90": 0.12,
+        "maximum": 0.2
+      },
+      "shot: boot drawn back behind the ball (m)": {
+        "count": 143,
+        "p10": 0.11,
+        "median": 0.677,
+        "p90": 1.327,
+        "maximum": 1.576
+      },
+      "shot: furthest boot movement between two pictures (m)": {
+        "count": 143,
+        "p10": 0.182,
+        "median": 0.44,
+        "p90": 0.745,
+        "maximum": 1.013,
+        "jumps": 84
+      },
+      "shot: highest boot above the hip (m)": {
+        "count": 143,
+        "p10": -0.856,
+        "median": -0.635,
+        "p90": -0.453,
+        "maximum": -0.167
+      }
+    }
+  },
+  "player": {
+    "angles": {
+      "pass": {
+        "count": 200,
+        "over45": 35,
+        "over60": 25,
+        "over90": 12,
+        "unsuited": 25
+      },
+      "keeperPass": {
+        "count": 1,
+        "over45": 0,
+        "over60": 0,
+        "over90": 0,
+        "unsuited": 0
+      },
+      "keeperThrow": {
+        "count": 31,
+        "over45": 29,
+        "over60": 26,
+        "over90": 21,
+        "unsuited": 0
+      },
+      "styledPass": {
+        "count": 1,
+        "over45": 0,
+        "over60": 0,
+        "over90": 0,
+        "unsuited": 0
+      },
+      "shot": {
+        "count": 7,
+        "over45": 1,
+        "over60": 1,
+        "over90": 0,
+        "unsuited": 1
+      }
+    },
+    "release": {
+      "pass": {
+        "count": 177,
+        "p10": 0.133,
+        "median": 0.217,
+        "p90": 0.467,
+        "maximum": 0.5
+      },
+      "pass, large turn": {
+        "count": 25,
+        "p10": 0.117,
+        "median": 0.183,
+        "p90": 0.35,
+        "maximum": 0.5
+      },
+      "shot": {
+        "count": 6,
+        "p10": 0.15,
+        "median": 0.183,
+        "p90": 0.4,
+        "maximum": 0.4
+      },
+      "shot, large turn": {
+        "count": 1,
+        "p10": 0.133,
+        "median": 0.133,
+        "p90": 0.133,
+        "maximum": 0.133
+      }
+    },
+    "picture": {
+      "pass: boot to ball at contact (m)": {
+        "count": 202,
+        "p10": 0.018,
+        "median": 0.031,
+        "p90": 0.048,
+        "maximum": 0.307
+      },
+      "pass: boot drawn back behind the ball (m)": {
+        "count": 202,
+        "p10": 0,
+        "median": 0.436,
+        "p90": 1.177,
+        "maximum": 1.46
+      },
+      "pass: furthest boot movement between two pictures (m)": {
+        "count": 202,
+        "p10": 0.452,
+        "median": 0.735,
+        "p90": 1.177,
+        "maximum": 1.463,
+        "jumps": 193
+      },
+      "pass: highest boot above the hip (m)": {
+        "count": 202,
+        "p10": -0.849,
+        "median": -0.693,
+        "p90": -0.454,
+        "maximum": -0.426
+      },
+      "shot: boot to ball at contact (m)": {
+        "count": 7,
+        "p10": 0.103,
+        "median": 0.117,
+        "p90": 0.117,
+        "maximum": 0.117
+      },
+      "shot: boot drawn back behind the ball (m)": {
+        "count": 7,
+        "p10": 0.24,
+        "median": 0.471,
+        "p90": 1.018,
+        "maximum": 1.077
+      },
+      "shot: furthest boot movement between two pictures (m)": {
+        "count": 7,
+        "p10": 0.159,
+        "median": 0.347,
+        "p90": 0.401,
+        "maximum": 0.822,
+        "jumps": 2
+      },
+      "shot: highest boot above the hip (m)": {
+        "count": 7,
+        "p10": -0.826,
+        "median": -0.764,
+        "p90": -0.532,
+        "maximum": -0.516
+      }
+    }
+  },
+  "drill": {
+    "angles": {
+      "pass": {
+        "count": 193,
+        "over45": 55,
+        "over60": 43,
+        "over90": 27,
+        "unsuited": 43
+      },
+      "shot": {
+        "count": 199,
+        "over45": 110,
+        "over60": 96,
+        "over90": 63,
+        "unsuited": 96
+      }
+    },
+    "release": {
+      "pass": {
+        "count": 150,
+        "p10": 0.117,
+        "median": 0.2,
+        "p90": 0.467,
+        "maximum": 0.5
+      },
+      "pass, large turn": {
+        "count": 43,
+        "p10": 0.117,
+        "median": 0.15,
+        "p90": 0.2,
+        "maximum": 0.5
+      },
+      "shot": {
+        "count": 103,
+        "p10": 0.133,
+        "median": 0.2,
+        "p90": 0.467,
+        "maximum": 0.5
+      },
+      "shot, large turn": {
+        "count": 96,
+        "p10": 0.117,
+        "median": 0.167,
+        "p90": 0.4,
+        "maximum": 0.5
+      }
+    },
+    "picture": {
+      "pass: boot to ball at contact (m)": {
+        "count": 192,
+        "p10": 0.02,
+        "median": 0.031,
+        "p90": 0.031,
+        "maximum": 0.128
+      },
+      "pass: boot drawn back behind the ball (m)": {
+        "count": 192,
+        "p10": 0,
+        "median": 0.341,
+        "p90": 1.05,
+        "maximum": 1.402
+      },
+      "pass: furthest boot movement between two pictures (m)": {
+        "count": 192,
+        "p10": 0.465,
+        "median": 0.672,
+        "p90": 1.131,
+        "maximum": 1.501,
+        "jumps": 182
+      },
+      "pass: highest boot above the hip (m)": {
+        "count": 192,
+        "p10": -0.859,
+        "median": -0.743,
+        "p90": -0.549,
+        "maximum": -0.447
+      },
+      "shot: boot to ball at contact (m)": {
+        "count": 198,
+        "p10": 0.059,
+        "median": 0.115,
+        "p90": 0.117,
+        "maximum": 0.155
+      },
+      "shot: boot drawn back behind the ball (m)": {
+        "count": 198,
+        "p10": 0.101,
+        "median": 0.224,
+        "p90": 0.783,
+        "maximum": 1.291
+      },
+      "shot: furthest boot movement between two pictures (m)": {
+        "count": 198,
+        "p10": 0.208,
+        "median": 0.312,
+        "p90": 0.568,
+        "maximum": 1.308,
+        "jumps": 61
+      },
+      "shot: highest boot above the hip (m)": {
+        "count": 198,
+        "p10": -0.853,
+        "median": -0.734,
+        "p90": -0.566,
+        "maximum": -0.406
+      }
+    }
+  },
+  "balance": {
+    "total": {
+      "matches": 50,
+      "goals": 65,
+      "shots": 398,
+      "shotsOnTarget": 199,
+      "saves": 134,
+      "blocks": 77,
+      "xg": 68.3,
+      "passes": 3269,
+      "passAccuracy": 79.63,
+      "dribbles": 2590,
+      "tackles": 1398,
+      "fouls": 365
+    }
+  }
+}

@@ -54,6 +54,7 @@ test('passing straight after winning the ball remains available', () => {
   winBall(fixture);
   const { sim, defender, step } = fixture;
   step({ action: 'pass', x: -1, power: .18 });
+  for (let count = 0; count < 6; count++) step({});
   assert.ok(sim.events.some(event => event.type === 'pass' && event.fromId === defender.id));
 });
 

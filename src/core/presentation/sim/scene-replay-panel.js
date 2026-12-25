@@ -117,6 +117,7 @@ class SimulationReplayPanel {
   renderFrame() {
     this.stage.shadow.position.x = this.stage.ball.position.x;
     this.stage.shadow.position.z = this.stage.ball.position.z;
+    this.callbacks.drawn(this.replay.metadata.time);
     drawScenePicture(this.stage);
   }
 

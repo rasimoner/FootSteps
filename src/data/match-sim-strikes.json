@@ -1,0 +1,31 @@
+{
+  "pass": { "windupSeconds": 0.1, "downswingSeconds": 0.06, "legChangeSeconds": 0.08, "plannedWindupSeconds": 0.25 },
+  "shot": { "windupSeconds": 0.2, "lastStepSeconds": 0.24, "downswingSeconds": 0.14, "legChangeSeconds": 0.16, "plannedWindupSeconds": 0.3 },
+  "maximumHoldSeconds": 0.8,
+  "reachMetres": 0.8,
+  "reclaimMetres": 0.9,
+  "bearingToleranceDegrees": 1,
+  "turnMarginDegrees": 6,
+  "comfortableDegrees": 35,
+  "runningSpeed": 1.2,
+  "minimumStride": 0.4,
+  "ballSpot": { "forward": 0.38, "side": 0.12, "leadSeconds": 0.03 },
+  "choice": { "turnCost": 1, "weakFootCost": 12, "ballSideCost": 60, "keepBonus": 10 },
+  "techniques": {
+    "pass": {
+      "inside": { "centre": 45, "half": 55, "cost": 0, "strain": 0.05 },
+      "laces": { "centre": 5, "half": 35, "cost": 8, "strain": 0.2 },
+      "outside": { "centre": -45, "half": 30, "cost": 4, "strain": 0.25, "maximumDistance": 20 },
+      "heel": { "centre": 180, "half": 60, "cost": 10, "strain": 0.05, "maximumDistance": 14 }
+    },
+    "loft": {
+      "laces": { "centre": 5, "half": 35, "cost": 0, "strain": 0.05 },
+      "inside": { "centre": 25, "half": 35, "cost": 4, "strain": 0.05 }
+    },
+    "shot": {
+      "laces": { "centre": 5, "half": 35, "cost": 0, "strain": 0.05 },
+      "inside": { "centre": 25, "half": 35, "cost": 4, "strain": 0.05 },
+      "outside": { "centre": -30, "half": 15, "cost": 6, "strain": 0.1 }
+    }
+  }
+}

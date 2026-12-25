@@ -1,32 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadGame } = require('./support/game.cjs');
-
-function fixture({ manual = false, opponent = false, direction = 1, turn = 0 } = {}) {
-  const { api, run } = loadGame({ quiet: true });
-  run('S=fresh();init();S.matchSalt=73;startMatch()');
-  const sim = api.M.simulation;
-  const team = sim.teams.find(t => t.id === (opponent ? 'opponent' : 'user'));
-  for (const side of sim.teams) side.direction = side === team ? direction : -direction;
-  const keeper = team.players.find(p => p.slot === 'GK');
-  const receiver = team.players.find(p => p.slot === 'ST');
-  keeper.position = { x: -44 * direction, y: 0 };
-  keeper.heading = (direction > 0 ? 0 : Math.PI) + turn;
-  keeper.instruction = 'longGK';
-  receiver.position = { x: 3 * direction, y: 4 };
-  api.claimSimulationKeeperBall(sim, keeper);
-  sim.tick += 40;
-  sim.physicsTime = sim.time = sim.tick * .1;
-  const control = manual ? { derby: true, playerId: keeper.id, receiver, request: { kind: 'loft' } } : undefined;
-  api.advanceSimulationKeeperPossession(sim, control);
-  return { api, sim, keeper, receiver };
-}
-
-function advance(api, sim) {
-  sim.tick++;
-  sim.physicsTime = sim.time = sim.tick * .1;
-  api.advanceSimulationKeeperPossession(sim);
-}
+const { puntFixture: fixture, advance } = require('./support/keeper-punt.cjs');
 
 for (const manual of [false, true]) for (const direction of [-1, 1]) {
   test(`career punt falls before one physical strike: manual ${manual}, direction ${direction}`, () => {
@@ -87,14 +61,14 @@ for (const direction of [-1, 1]) test(`rig reaches the ball at keeper punt conta
   }
   const actor = scene.runtime.players.find(player => player.id === keeper.id);
   const center = world(sim.ball.position, sim.ball.height + radius);
-  const distance = actor.bones.RightToeBase.getWorldPosition(new ball()).distanceTo(center);
+  const distance = actor.bones.LeftToeBase.getWorldPosition(new ball()).distanceTo(center);
   assert.ok(distance < .17, `ball-to-boot gap ${distance}`);
-  assert.ok(actor.model.position.distanceTo(world(keeper.position)) < .01);
+  assert.ok(actor.model.position.clone().setY(0).distanceTo(world(keeper.position)) < .01, 'the body only comes down onto the foot he stands on');
   verifySingleFollowThrough(scene, actor, sample());
 });
 
 function verifySingleFollowThrough(scene, actor, frame) {
-  const toe = actor.bones.RightToeBase;
+  const toe = actor.bones.LeftToeBase;
   const position = () => toe.getWorldPosition(new scene.THREE.Vector3());
   let previous = position();
   for (let index = 1; index <= 30; index++) {

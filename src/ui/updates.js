@@ -4,13 +4,15 @@
    it is reloaded. So when a new worker takes over a page that already had one, the page says so: "Yeni sürüm
    hazır" with a button that saves the career and reloads into the new release. The first worker (a first visit)
    brings nothing new and says nothing.
-   Only in the build: the dev server serves the sources, and the test harness has no navigator. */
+   Only in a release: the dev server serves the sources, the test harness has no navigator, and a preview leaves
+   nothing behind on the phone it was tried on. */
 import { defineActions } from './actions.js';
 import { S } from '../core/state.js';
 import { save } from '../core/save.js';
+import { PREVIEW_COMMIT } from '../core/version.js';
 
 export function installServiceWorker() {
-  if (!import.meta.env?.PROD || typeof navigator === 'undefined' || !navigator.serviceWorker) return;
+  if (!import.meta.env?.PROD || PREVIEW_COMMIT || typeof navigator === 'undefined' || !navigator.serviceWorker) return;
   const updating = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) showUpdateNotice(); });
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)

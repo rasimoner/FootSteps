@@ -16,4 +16,16 @@ function receivingFixture(direction = 1) {
   return { api, simulation, player, defender, direction };
 }
 
-module.exports = { receivingFixture };
+function movingReceiver(direction, offset = .6) {
+  const fixture = receivingFixture(direction);
+  const { api, simulation, player, defender } = fixture;
+  simulation.clock = api.createSimulationClock(420);
+  player.velocity = { x: 0, y: 1.8 };
+  defender.velocity = { x: -1.5 * direction, y: 0 };
+  defender.position = { x: 31.8 * direction, y: offset };
+  defender.target = { ...defender.position };
+  defender.duel.nextTackleTick = 0;
+  return fixture;
+}
+
+module.exports = { receivingFixture, movingReceiver };

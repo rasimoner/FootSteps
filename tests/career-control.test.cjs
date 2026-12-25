@@ -57,6 +57,8 @@ function manualKickoff() {
   assert.equal(M.simulation.tick,at);
   next={action:'pass',power:.18};
   step();
+  assert.ok(M.simulation.ball.strike,'the taker swings before the ball leaves');
+  for(let i=0;i<5 && !M.simulation.ball.flight;i++)step();
   assert.ok(M.simulation.ball.flight);
   return { game, M, session, step, read, at, taker };
 }

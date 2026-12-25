@@ -28,7 +28,7 @@ export function releaseSimulationPass(simulation, owner, { autonomous, ...option
   if (ball.control) ball.control = null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'pass', fromId: owner.id, toId: option.toId, fromPos,
     ...(simulationPassTechniqueCue(simulation, owner) ?? simulationNoLookPass(simulation, owner, option)),
-    ...(option.contactTime != null ? { time: option.contactTime, style: option.style, height: ball.height } : {}),
+    ...strikeContactFields(option, ball),
     ...(option.restartKind ? { restartKind: option.restartKind, temporaryRestart: false } : {}),
     ...(usesCareerGameplayRules(simulation) ? { direction: simulation.teams.find(team => team.id === owner.teamId).direction } : {}),
     toPos: { ...option.target }, teamId: owner.teamId, lofted: option.lofted, leadDistance: pointDistance(option.target, simulationRuntime(simulation).byId.get(option.toId).position), distance: pointDistance(fromPos, option.target) });
@@ -42,6 +42,12 @@ export function releaseSimulationPass(simulation, owner, { autonomous, ...option
   if (simulation.passing.technique) simulation.passing.technique = null;
   recordSimulationCross(simulation, owner, option);
   return eventIndex;
+}
+
+// A ground strike names its technique; an aerial contact names its style and the height of the ball.
+export function strikeContactFields({ contactTime, strike, style }, ball) {
+  if (contactTime == null) return {};
+  return strike ? { time: contactTime, strike } : { time: contactTime, ...(style ? { style } : {}), height: ball.height };
 }
 
 function applyPassError(simulation, owner, { flight, speedLimit, autonomous }) {

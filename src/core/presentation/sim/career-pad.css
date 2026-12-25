@@ -29,6 +29,7 @@
 .sim-pad small{display:block;font-size:12px}
 .sim-pad [data-pad=meter]{top:71%;width:140px;padding:3px}
 .sim-pad [data-pad=meter] i{display:block;height:6px;background:var(--palette-amber-64-4);transform-origin:left}
+.sim-pad [data-pad=meter][data-almost-full=true] i{background:var(--palette-rose-61-2)}
 @media(--pad-compact-width){
  .sim-scene .sim-scene-tools{gap:3px}
  .sim-scene .sim-scene-score>*{font-size:11px;padding:6px 4px}

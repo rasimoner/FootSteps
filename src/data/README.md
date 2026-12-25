@@ -132,7 +132,7 @@ Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı
 
 `footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini, `footballer.figure` boyun, kilonun ve yapının gövdeyi nasıl değiştirdiğini, `footballer.face` yüz resminin nasıl boyandığını (göz ve kirpik yerleri, benler, kırışık derinliği, saç çizgisinin resimde en çok kaç piksel gerileyebileceği; son sayı değişirse katmanlar yeniden üretilir); `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
 
-Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez.
+Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez. `pose.reachMetresPerSecond` ayağın sürülen topa uzanma hızı, `footReachFadeMetres` erişim dışına çıkan topu bırakma mesafesi, `bodyTurnRadiansPerSecond` çizilen vücudun en hızlı dönüşü.
 
 ## match-sim-restarts.json (`RESTART_DATA`)
 
@@ -140,13 +140,27 @@ Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas ya
 
 `match-sim-restarts.json`: frikikte kapalı açıklığın beceri maliyeti, gerçek penaltı erken yönelim/Panenka koşulları ve ofsaytın noktasal mücadele/görüş/kasti oyun ölçüleri. Hareket ve sonuç mevcut fiziktedir. `match-sim-view.json.replay`: 180 kare sınırı, 0,35× görsel tekrar ve eski yıldız kadraj ölçüleri; `offside`: eski sarı çizgi ve görünür olay kadrajı.
 
+## match-sim-strikes.json (`STRIKE_DATA`)
+
+Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), koşarken şutun sığdığı son adım (`shot.lastStepSeconds`), nişan diğer tarafa geçince öbür bacağı getirme süresi (`legChangeSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` ayağın geride kalabileceği en uzun süre: tuş hâlâ basılıysa vuruş kendiliğinden çıkar, takımın kendi vuruşunda yeni hedef aranıyorsa ayak iner. `runningSpeed`: bu hızın üstündeki oyuncu tuş basılıyken bacağını germez, koşar. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
+
+## match-sim-strike-view.json (`STRIKE_VIEW`)
+
+Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez. `support`: denge ayağının adımı ve duruşu. `pushOff`: koşan oyuncunun vuran ayağının çimden kalkışı. `firstStep`: vuruştan sonra o ayağın çimin üstünden geçişi ve inişi. Koşunun vuruşa hazırlığı `match-sim-view.json.pose` içindedir: `strideTiming` bacak döngüsünü topa ve vuruşa denk getirir, `shortSteps` pas tuşu basılıyken adımları kısaltır. `match-sim-view.json.replay.strikeSeconds/strikeSampleSeconds`: ağır çekimin vuruş çevresinde sık sakladığı kareler.
+
+- **Bacağın saati:** `drawSeconds` geri çekilme, `downswingSeconds`/`longestDownswingSeconds` inişin en kısa ve en uzun süresi, `bootSpeed` inişte ayağın ortalama hızı (m/sn), `acceleration` topa yaklaşırken en çok ne kadar hızlandığı, `loweringSeconds` iptal edilen salınımın inişi, `groundingSeconds` bu inişte tabanın çime değdiği an. `heldShare`/`heldRunShare`: tuş basılıyken bacağın durduğu yer, duran ve `heldRunSpeed` hızında koşan oyuncuda.
+- **Klip:** `backswing`, `extension`, `extensionSeconds`, `drawnWeight`, `followSeconds`: kaydedilmiş salınımın hangi parçasının ne kadar çizildiği.
+- **`entry`:** vuruş kayma veya omuz mücadelesi gibi başka bir pozun ortasında başlarsa aradaki farkın eridiği süre.
+- **`boot`:** topun yolundaki geri çekilme ve takip (`drawMetres`, `drawHeight`, `followMetres`, `followHeight`, `followSeconds`), koşan adımın geride bırakabileceği en uzun mesafe (`strideMetres`, `strideShare`), kısa dokunuşta küçük geri çekilme (`shortDrawMetres`, `shortDrawHeight`), temas noktası ve ayağın dönüşü. `drawSpeed` (m/sn) ve `turnRadiansPerSecond` ayağın iki kare arasında gidebileceği en uzun yolu sınırlar.
+- **`support`:** destek ayağının topun yanındaki yeri, adım süresi ve hızı, vücudun topa çökme payı.
+
 ## match-sim-skills.json
 
-Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called.
+Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called. `flairPass.maximumAimDrift` (radians) is how far the chosen pass may turn away from the one a back-heel, rabona or stepover pass was prepared for; beyond it the player prepares anew.
 
 ## santra.json (`SANTRA_DATA`)
 
-Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
 ## santra-demo.json (`SANTRA_DEMO`)
 
