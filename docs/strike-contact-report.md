@@ -75,6 +75,44 @@ Bulunan nedenler:
 
 **Testin sınırı** gerçek bir bacağın hızından gelir. Tam şutta ayak topa yaklaşık 20 m/sn ile gelir: 16 ms karede 0,32 m. Pas yaklaşık yarım metreden 0,06 saniyede iner: ortalama 8, topta 16 m/sn, karede 0,26 m. Hızlı iniş dışında koşan bacağın toparlanma hızı geçerlidir: 10 m/sn, karede 0,16 m. Test basılı tutmayı, kısa dokunuşu, topuğu, sol ayağı, nişan değişimini ve iptali hem dururken hem koşarken dener (`tests/strike-swing-motion.test.cjs`).
 
+## Destek ayağı yere basar
+
+0.38.0'ın önceki hâlinde vuruş anında destek ayağı çimin üstünde asılı kalıyordu. Destek noktası, adımı fark etmek için kullanılan 7 cm'lik eşiğe konuyordu; yere basan ayağın yüksekliği ise 0,4 cm'dir. Ayrıca ayağın inişi yatay adım sınırına bağlıydı: topa yetişemeyen ayak havada donuyordu.
+
+Ölçü, çizilen ayakkabının çiviler dahil en alt noktasıdır. Menajer 3 maç, Oyuncu 4 maç, aynı tohumlar; tekrar aynı vuruşları 0,35 hızda yeniden çizer.
+
+| Temasta taban (cm) | Önce en az / medyan / en çok | Sonra en az / medyan / en çok | 1,5 cm üstü (önce → sonra) |
+|---|---|---|---|
+| Menajer, 195 vuruş | 6,2 / 6,8 / 7,4 | 0,5 / 0,5 / 0,5 | 195 → **0** |
+| Oyuncu, 85 vuruş | 2,2 / 6,2 / 20,4 | 0,5 / 0,5 / 0,5 | 85 → **0** |
+| Ağır çekim, Menajer | 6,1 / 7,0 / 7,7 | 0,3 / 0,4 / 0,5 | 127 / 127 → **0** / 195 |
+| Ağır çekim, Oyuncu | 4,2 / 6,8 / 17,1 | 0,3 / 0,5 / 0,5 | 62 / 62 → **0** / 85 |
+
+- **Temastan önce:** ayak 0,05 saniye önce çimdedir (medyan 0,5 ve 0,9 cm). Oyuncu modunda 85 vuruşun 3'ünde daha geç, temastan yaklaşık 0,03 saniye önce basar: koşarken kısa dokunuşta topa yetişmek için 0,06 saniye vardır.
+- **Kayma:** temastan önceki 0,05 saniyede medyan 7,2 → 0,0 cm (Menajer), 25,8 → 0,1 cm (Oyuncu); temastan sonraki 0,05 saniyede 0.
+- **Tekrar sayısı:** tekrar kaydı artık her vuruşun bütün karelerini tutar; önceden 280 vuruşun yalnız 189'u ölçülebiliyordu.
+
+Diğer hareketler, aynı 10 maçta temas anında:
+
+| Taban (cm) | Önce medyan / en çok | Sonra medyan / en çok |
+|---|---|---|
+| Ayakta müdahale (214) | 7,1 / 7,1 | 0,5 / 0,5 |
+| Frikik pası (71) | 6,5 / 7,1 | 0,5 / 0,5 |
+| Frikik şutu (6) | 7,1 / 7,1 | 0,5 / 0,5 |
+| Penaltı (8) | 0,2 / 1,7 | 0,5 / 0,5 |
+| Korner (7) | −2,7 / −2,0 | 0,5 / 0,5 |
+| Rabona (2) | 3,1 / 3,1 | 0,5 / 0,5 |
+| Kaleci degajı (1) | 7,1 / 7,1 | 0,5 / 0,5 |
+| Aut (5) | 1,1 / 1,6 | 1,1 / 1,6 (değişmedi) |
+
+Sahnelenmiş becerilerde (makas, elastico, Cruyff, sombrero, gökkuşağı, sektirme, La Croqueta) taban 3–15 cm yukarıdaydı; şimdi en çok 1,5 cm. Aynı işte üç hata daha bulundu ve düzeldi: bazı becerilerde ve topuk pasında bacaklar çaprazlanıyordu, kaleci degajı bastığı ayakla vuruyordu, kornerde ayak çimin 3 cm altındaydı.
+
+**Koşan ayak.** Koşarken basan ayak da çimin üstünde duruyordu: medyan 5,0–5,4 → 0,5 cm. 1,5 cm'yi aşan basışların payı yürürken %78 → %20, hafif koşuda %95 → %12, koşuda %99 → %17.
+
+Yöntem (`scene-support-foot.js`, `scene-boot.js`): destek ayağı son çizildiği yerden, bir ayağın adım atabileceği hızla topun yanına gider ve oraya varamıyorsa vardığı yere basar. Vücut ayağın üstüne iner, bu yüzden diz ve kalça hafifçe çöker. Top gidene kadar ayak yerinden oynamaz. Vücut üstünden geçince topuk kalkar.
+
+**Kalanlar:** kesme ve dönüşlerde (oyuncunun koşarken yön değiştirmesi) iki ayağın da havada olduğu koşu kareleri vardır. Vücut çalımında ayak kısa süre 2–4 cm çime girebilir. İkisi de hareket klibinden gelir ve vuruş değildir.
+
 ## Denge
 
 | | 50 maç: önce / sonra | Fark | 400 maçta fark |
