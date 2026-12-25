@@ -46,7 +46,7 @@ export function prepareSimulationOwner(simulation, control) {
 }
 
 function prepareAutonomousOwner(simulation, owner) {
-  if (continuePlannedStrike(simulation, owner)) return;
+  if (continuePlannedStrike(simulation, owner, () => refreshSimulationOwnerPlan(simulation, owner))) return;
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   if (prepareOwnerFirstControl(simulation, owner)) return;
   if (simulation.ball.ownerId != null && simulation.tick >= simulation.passing.nextEvaluationTick) refreshSimulationOwnerPlan(simulation, owner);

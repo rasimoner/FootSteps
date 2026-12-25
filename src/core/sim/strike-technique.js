@@ -27,6 +27,9 @@ export function strikeReaches(request) {
   return Math.abs(strikeTurn(request)) <= bearingToleranceDegrees * RADIANS;
 }
 
+// A ball hit another way than planned, high or at the goal, may have no use for the technique he was drawn back for.
+export const isTechniqueFor = (request, technique) => technique in techniquesFor(request);
+
 function techniquesFor({ action, lofted }) {
   return STRIKE_DATA.techniques[action === 'pass' && lofted ? 'loft' : action];
 }

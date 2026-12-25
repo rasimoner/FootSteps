@@ -3,7 +3,7 @@ import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { chooseStrikeTechnique, strikeReaches, strikeTurn } from './strike-technique.js';
+import { chooseStrikeTechnique, isTechniqueFor, strikeReaches, strikeTurn } from './strike-technique.js';
 
 /* A strike is a process the motor owns: wind-up, a contact time known beforehand, release. `ball.strike` lives
    from the first step of the wind-up to the contact; `committedAt` and `contactAt` are null while a button is
@@ -59,7 +59,7 @@ export function prepareStrike(simulation, owner, aim) {
    keeps it unless the turn it asks for would delay the contact more than bringing the other leg round. */
 function strikingLeg({ owner, strike, request, ballSide, start }) {
   const best = chooseStrikeTechnique({ ...request, ballSide, current: strike }), turnSeconds = leg => Math.abs(leg.turn) / owner.limits.turnRate;
-  if (strike.committedAt == null || strike.foot == null) return { ...best, seconds: turnSeconds(best) };
+  if (strike.committedAt == null || !isTechniqueFor(request, strike.technique)) return { ...best, seconds: turnSeconds(best) };
   const { technique, foot } = strike, drawn = { technique, foot, turn: strikeTurn({ ...request, technique, foot }) };
   const kept = turnSeconds(drawn), changed = Math.max(turnSeconds(best), isSameSwing(drawn, best) ? 0 : STRIKE_DATA[strike.action].legChangeSeconds);
   return kept <= Math.max(changed, strike.contactAt - start) ? { ...drawn, seconds: kept } : { ...best, seconds: changed };

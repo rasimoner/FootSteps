@@ -23,7 +23,8 @@ export function finishStrike(simulation, owner) {
   simulation.ball.position = contact.position;
   delete simulation.ball.strike;
   const { technique, foot, lofted, beganAt, committedAt } = strike, cue = { contactTime: contact.time, strike: { technique, foot, lofted, beganAt, committedAt } };
-  if (releaseStrike(simulation, owner, { strike, cue })) advanceStruckBall(simulation, contact.time);
+  releaseStrike(simulation, owner, { strike, cue });
+  advanceStruckBall(simulation, contact.time);
 }
 
 function strikeAim(simulation, owner, strike) {
@@ -41,12 +42,10 @@ function shotOption(simulation, owner, { request }) {
 const manualCommand = (simulation, { receiverId, request, crossTarget }) => ({ receiver: simulationRuntime(simulation).byId.get(receiverId), request, crossTarget });
 
 function releaseStrike(simulation, owner, { strike, cue }) {
-  if (strike.action === 'shot') { releaseOpenPlayShot(simulation, owner, { ...shotOption(simulation, owner, strike), ...cue }); return true; }
+  if (strike.action === 'shot') { releaseOpenPlayShot(simulation, owner, { ...shotOption(simulation, owner, strike), ...cue }); return; }
   const option = passOption(simulation, owner, strike);
-  if (!option) { reconsiderPass(simulation); return false; }
   endSimulationCarry(simulation);
   releaseSimulationPass(simulation, owner, { ...option, ...cue });
-  return true;
 }
 
 function passOption(simulation, owner, strike) {
@@ -54,13 +53,8 @@ function passOption(simulation, owner, strike) {
   return strike.request ? manualPassOption(simulation, owner, manualCommand(simulation, strike)) : plannedPassOption(simulation);
 }
 
-// The lane is read again at the contact: a pass that has just been closed stays an unfinished swing.
+// The lane was judged while the leg was up; the boot that meets the ball plays the pass.
 function plannedPassOption(simulation) {
-  const { requested, selected } = simulation.passing, current = evaluateSimulationPass(simulation, selected);
-  return requested || (current.reachable && current.safe) ? { ...current, autonomous: !requested } : null;
-}
-
-function reconsiderPass(simulation) {
-  simulation.passing.selected = null;
-  simulation.passing.nextEvaluationTick = simulation.tick;
+  const { requested, selected } = simulation.passing;
+  return { ...evaluateSimulationPass(simulation, selected), autonomous: !requested };
 }
