@@ -46,8 +46,7 @@ export function createSimulationActors(runtime, describe, dress) {
       runtime.ball.v.copy(frame.ball.velocity);
       runtime.ball.owner = actors.get(frame.ball.ownerId) ?? null;
       for (const sample of frame.players) poseSimulationActor(runtime, actors.get(sample.id), { sample, frame, seconds });
-      dribble.meet(actors, frame.physicsTime);
-      return frame;
+      return dribble.meet(frame, actors);
     },
   };
 }

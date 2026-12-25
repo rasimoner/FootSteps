@@ -23,7 +23,12 @@ export function createDribbleBall() {
       ball.motor = motor;
       return { ...frame, ball: { ...frame.ball, struckAt: frame.ball.position, position: { ...ball.position }, ...carrier && { boot: bootAtBall(ball, carrier, frame.physicsTime), stepsDown: takeStep(ball) } } };
     },
-    meet(actors, time) { if (ball?.touch) meetBoot(ball, actors, time); },
+    // Once everybody is drawn: a boot that is at the ball plays it, and it lies off the boots that stand on the grass.
+    meet(frame, actors) {
+      if (ball.touch) meetBoot(ball, actors, frame.physicsTime);
+      if (rollsFree(frame)) goRoundBoots(ball, actors);
+      return { ...frame, ball: { ...frame.ball, position: { ...ball.position } } };
+    },
   };
 }
 
@@ -36,7 +41,6 @@ function moveOn(ball, { frame, carrier, actors, motor, seconds }) {
   if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, seconds, time: frame.physicsTime });
   else if (isLeftBehind(frame)) rollBack(ball, { motor, seconds });
   else settleDown(ball, { motor, seconds, left: secondsToStrike(frame) });
-  if (rollsFree(frame)) goRoundBoots(ball, actors);
 }
 
 // A keeper, and whoever is about to strike it, has his own way with the ball.
@@ -71,9 +75,15 @@ function rollAlong(ball, { carrier, actor, motor, seconds, time }) {
   ball.position.copy(rolled(ball, seconds)).setY(motor.y);
   ball.velocity.copy(slowed(ball.velocity, seconds));
   ball.path = path;
-  if (actor.scenePlants[ball.lifted]) ball.lifted = null;
+  if (isDown(actor, ball.lifted)) ball.lifted = null;
   ball.touch = nextTouch(ball, path, { time });
   if (!ball.touch && !ball.held) comeBack(ball, path, seconds);
+}
+
+// A boot plays the ball once, and stands on the grass before it does so again.
+function isDown({ scenePlants, sceneBoots }, side) {
+  const plant = scenePlants[side];
+  return !!plant && sceneBoots[side].y - plant.target.y < FOOTING.footing.movedMetres;
 }
 
 function nextTouch(ball, path, { time }) {

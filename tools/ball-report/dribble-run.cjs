@@ -1,12 +1,13 @@
 const STEP_SECONDS = 0.1, MATCH_SECONDS = 420, FOOT_METRES = 0.35, EDGE_METRES = { x: 44, y: 26 };
 
-/* One man with the ball and nobody near him: `stick(time, position)` steers him, { x, y } or null for a stick at rest. */
+/* One man with the ball and nobody near him: `stick(time, position)` steers him, { x, y } or null for a stick at rest, with
+   `run` while the sprint button is down. */
 function recordDribble(api, { seconds, stick }) {
   const simulation = lonelyCarrier(api), carrier = simulation.teams[0].players.at(-1), frames = [structuredClone(api.captureSimulationFrame(simulation))];
   const others = simulation.teams.flatMap(({ players }) => players).filter(player => player !== carrier).map(player => ({ player, position: { ...player.position } }));
   for (let step = 0; step < Math.round(seconds / STEP_SECONDS); step++) {
-    const { x, y } = stick(simulation.time, carrier.position) ?? { x: 0, y: 0 };
-    api.stepSimulation(simulation, undefined, { playerId: carrier.id, stick: { x, y, strength: Math.hypot(x, y) }, run: false, derby: true, career: true, runner: null });
+    const { x, y, run = false } = stick(simulation.time, carrier.position) ?? { x: 0, y: 0 };
+    api.stepSimulation(simulation, undefined, { playerId: carrier.id, stick: { x, y, strength: Math.hypot(x, y) }, run, derby: true, career: true, runner: null });
     for (const { player, position } of others) Object.assign(player, { position: { ...position }, velocity: { x: 0, y: 0 } });
     frames.push(structuredClone(api.captureSimulationFrame(simulation)));
   }
@@ -42,12 +43,19 @@ function turningStick(random) {
   };
 }
 
-function straightStick() {
+function straightStick({ strength = 1, run = false } = {}) {
   let way = 1;
   return (_, position) => {
     if (position.x * way > EDGE_METRES.x) way = -way;
-    return { x: way, y: 0 };
+    return { x: way * strength, y: 0, run };
   };
 }
 
-module.exports = { recordDribble, turningStick, straightStick };
+// One leg after the other: { seconds, x, y, run }, nothing for a stick at rest.
+function plannedStick(legs) {
+  let begins = 0;
+  const plan = legs.map(leg => { const from = begins; begins += leg.seconds; return { ...leg, from }; });
+  return time => { const { x = 0, y = 0, run } = plan.findLast(({ from }) => time >= from - Number.EPSILON); return { x, y, run }; };
+}
+
+module.exports = { recordDribble, turningStick, straightStick, plannedStick };

@@ -4,7 +4,7 @@ import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { sizeOf } from '../match3d/newview/rig.js';
 
 const { carry: settings, touch: limits } = DRIBBLE_VIEW, { rollingDeceleration } = MATCH_SIM_DATA.ball, { lerp, clamp } = THREE.MathUtils;
-const STYLES = ['low', 'sole'], HIP_ACROSS = 0.085, TOE_AHEAD = 0.1, BOOT_BEHIND_BALL = 0.2, sideSign = { Left: 1, Right: -1 }, otherSide = { Left: 'Right', Right: 'Left' };
+const up = new THREE.Vector3(0, 1, 0), STYLES = ['low', 'sole'], HIP_ACROSS = 0.085, TOE_AHEAD = 0.1, BOOT_BEHIND_BALL = 0.2, sideSign = { Left: 1, Right: -1 }, otherSide = { Left: 'Right', Right: 'Left' };
 
 /* The next touch of a dribble: with which boot, when, where the ball is then and which way it is sent. A ball that
    will still lie well a step later is left to roll. */
@@ -41,9 +41,10 @@ export function liesWell(ball, path, after) {
   return ahead > behind && ahead < before && Math.abs(off.dot(leftOf(direction))) < settings.acrossMetres;
 }
 
-function rests({ position, velocity }, path) {
-  const off = position.clone().sub(path.positionAt(0)).setY(0), distance = off.length();
-  if (velocity.length() >= limits.leastPush || path.velocityAt(0).length() >= limits.leastPush) return false;
+// A man who stands leaves the ball alone if it comes to a stop beside him by itself.
+function rests(ball, path) {
+  if (path.velocityAt(0).length() >= limits.leastPush) return false;
+  const off = rolled(ball, Infinity).sub(path.positionAt(0)).setY(0), distance = off.length();
   return path.guarded ? off.distanceTo(path.guarded) < settings.guardedMetres : distance > settings.restNear && distance < settings.restFar && off.dot(path.facing) > 0;
 }
 
@@ -88,7 +89,7 @@ export function velocityAfter({ style, velocity, path, after, ...touch }) {
 function wantedVelocity({ met, path, after, half, side }) {
   const turns = path.directionAt(after).dot(path.directionAt(after + 2 * half)) < Math.cos(settings.straightRadians) || path.velocityAt(after + half).distanceTo(path.velocityAt(after)) > settings.steadySpeed;
   const seconds = turns ? half : 2 * half, body = path.positionAt(after + seconds), from = met.clone().sub(path.positionAt(after)).setY(0);
-  const to = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(body), way = roundBody(from, to, path.directionAt(after + seconds)).add(body).sub(met).setY(0);
+  const to = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(body), way = roundBody(from, to).add(body).sub(met).setY(0);
   return way.divideScalar(seconds).addScaledVector(way.clone().normalize(), rollingDeceleration * seconds / 2);
 }
 
@@ -106,13 +107,14 @@ function leadAt(speed) {
   return lerp(low, high, clamp((speed - from) / (to - from), 0, 1));
 }
 
-/* The ball never goes through the man himself: from behind or beside him it is first brought round, past the side it is
-   on already. Both places are seen from him. */
-function roundBody(from, to, direction) {
+/* The ball never goes through the man himself: from behind or beside him it goes past him first, as close as it can, on
+   the side that is nearer. Both places are seen from him. */
+function roundBody(from, to) {
   const way = to.clone().sub(from), share = clamp(-from.dot(way) / Math.max(way.lengthSq(), Number.EPSILON), 0, 1), nearest = from.clone().addScaledVector(way, share);
   if (nearest.length() > settings.bodyMetres || share === 0) return to;
-  const left = leftOf(direction), side = Math.sign(from.dot(left)) || 1;
-  return left.multiplyScalar(side * settings.besideMetres);
+  const distance = from.length(), turn = Math.asin(Math.min(1, settings.bodyMetres / distance)), inward = from.clone().normalize().negate();
+  const [past, other] = [turn, -turn].map(angle => inward.clone().applyAxisAngle(up, angle));
+  return from.clone().addScaledVector(past.dot(way) > other.dot(way) ? past : other, Math.sqrt(Math.max(0, distance ** 2 - settings.bodyMetres ** 2)) + settings.bodyMetres);
 }
 
 export function rolled({ position, velocity }, seconds) {
