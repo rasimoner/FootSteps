@@ -1,112 +1,112 @@
 {
-  "milliseconds": 439932.39999999997,
-  "seconds": 439.9324,
-  "overallMilliseconds": 442782,
-  "node": "v22.23.4",
+  "milliseconds": 448598.8,
+  "seconds": 448.5988,
+  "overallMilliseconds": 448628,
+  "node": "v22.24.0",
   "cpuThrottle": 4,
   "viewport": [
     390,
     844
   ],
-  "frames": 14030,
-  "medianFrameMs": 33.29999999998836,
-  "p95FrameMs": 66.69999999999709,
-  "maximumFrameMs": 2733.2000000000007,
+  "frames": 20873,
+  "medianFrameMs": 16.700000000000728,
+  "p95FrameMs": 49.90000000002328,
+  "maximumFrameMs": 933.4000000000233,
   "longFrames": [
     {
-      "milliseconds": 2733.2000000000007,
-      "gameSecond": 9,
-      "physicsSecond": 0.7000000000000001,
-      "phase": "natural",
-      "status": "00:09 • CANLI"
-    },
-    {
-      "milliseconds": 1066.6999999999534,
+      "milliseconds": 933.4000000000233,
       "gameSecond": 5400,
-      "physicsSecond": 423,
+      "physicsSecond": 435,
       "phase": "natural",
       "status": "90:00 • MAÇ BİTTİ"
     },
     {
-      "milliseconds": 716.7000000000116,
+      "milliseconds": 566.7000000000116,
       "gameSecond": 2700,
-      "physicsSecond": 210,
+      "physicsSecond": 216,
       "phase": "natural",
       "status": "45:00 • CANLI"
     },
     {
-      "milliseconds": 333.29999999998836,
-      "gameSecond": 617,
-      "physicsSecond": 48,
+      "milliseconds": 266.70000000001164,
+      "gameSecond": 3600,
+      "physicsSecond": 292,
       "phase": "natural",
-      "status": "10:17 • CANLI"
+      "status": "60:00 • CANLI"
     },
     {
-      "milliseconds": 300,
-      "gameSecond": 15,
-      "physicsSecond": 1.2000000000000002,
+      "milliseconds": 233.29999999998836,
+      "gameSecond": 2880,
+      "physicsSecond": 233,
       "phase": "natural",
-      "status": "00:15 • CANLI"
+      "status": "48:00 • CANLI"
     },
     {
-      "milliseconds": 250,
-      "gameSecond": 1980,
-      "physicsSecond": 154,
-      "phase": "natural",
-      "status": "33:00 • CANLI"
-    },
-    {
-      "milliseconds": 249.89999999999418,
-      "gameSecond": 2400,
-      "physicsSecond": 186.70000000000002,
-      "phase": "natural",
-      "status": "40:00 • CANLI"
-    },
-    {
-      "milliseconds": 233.39999999996508,
+      "milliseconds": 233.29999999998836,
       "gameSecond": 4140,
-      "physicsSecond": 325,
+      "physicsSecond": 334,
       "phase": "natural",
       "status": "69:00 • CANLI"
     },
     {
-      "milliseconds": 233.29999999998836,
-      "gameSecond": 3011,
-      "physicsSecond": 237.20000000000002,
+      "milliseconds": 216.70000000001164,
+      "gameSecond": 2640,
+      "physicsSecond": 211.4,
       "phase": "natural",
-      "status": "50:11 • CANLI"
+      "status": "44:00 • CANLI"
     },
     {
-      "milliseconds": 216.70000000001164,
-      "gameSecond": 2160,
-      "physicsSecond": 168,
+      "milliseconds": 200.10000000000582,
+      "gameSecond": 1860,
+      "physicsSecond": 147.70000000000002,
       "phase": "natural",
-      "status": "36:00 • CANLI"
+      "status": "31:00 • CANLI"
+    },
+    {
+      "milliseconds": 200,
+      "gameSecond": 1980,
+      "physicsSecond": 157,
+      "phase": "natural",
+      "status": "33:00 • CANLI"
+    },
+    {
+      "milliseconds": 200,
+      "gameSecond": 4440,
+      "physicsSecond": 360.40000000000003,
+      "phase": "natural",
+      "status": "74:00 • CANLI"
+    },
+    {
+      "milliseconds": 200,
+      "gameSecond": 5220,
+      "physicsSecond": 421,
+      "phase": "natural",
+      "status": "87:00 • CANLI"
     }
   ],
   "phases": {
-    "natural": 14032
+    "natural": 20875
   },
   "backwards": false,
-  "activeMilliseconds": 439932.39999999997,
+  "activeMilliseconds": 448598.8,
   "waitingMilliseconds": 0,
   "seed": 8873,
-  "physicsSeconds": 423,
+  "physicsSeconds": 435,
   "matchSeconds": 5400,
-  "ticks": 4230,
-  "stoppedTicks": 30,
+  "ticks": 4350,
+  "stoppedTicks": 150,
   "score": [
-    0,
-    0
+    2,
+    2
   ],
-  "savedUtf16Bytes": 647526,
+  "savedUtf16Bytes": 872792,
   "simulationMetrics": {
-    "realSeconds": 423.5320000000603,
-    "frames": 14038,
-    "steps": 4230,
-    "budgetLimitedFrames": 17,
+    "realSeconds": 435.0156000000765,
+    "frames": 20874,
+    "steps": 4350,
+    "budgetLimitedFrames": 0,
     "phaseSeconds": {
-      "natural": 423.5320000000603
+      "natural": 435.0156000000765
     }
   }
 }
