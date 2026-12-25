@@ -30,7 +30,7 @@ test('the existing body-and-ball recorder replays the actual shot without touchi
 test('record storage stays bounded and a changed roster clears old player records',async()=>{
  const {replay,scene,simulation}=await recordedShot();
  for(let i=0;i<350;i++){scene.runtime.S.t=2+i*.05;replay.record({physicsTime:scene.runtime.S.t,contacts:[]});}
- assert.ok(replay.count<=180);assert.ok(replay.estimatedBytes<8*1024*1024);
+ assert.ok(replay.count<=360);assert.ok(replay.estimatedBytes<8*1024*1024);
  scene.runtime.players.pop();replay.record({physicsTime:30,contacts:[]});assert.equal(replay.count,1);
  assert.equal(simulation.match.score.home,0);
 });

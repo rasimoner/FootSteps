@@ -280,19 +280,17 @@
     "cameraHalfSpan": 8
   },
   "replay": {
-    "frames": 180,
+    "frames": 360,
     "automaticGapSeconds": 30,
     "automaticSaveDifficulty": 0.75,
-    "minimumSeconds": 0.03333333333333333,
-    "strikeSeconds": 0.3,
-    "strikeSampleSeconds": 0.015,
+    "minimumSeconds": 0.015,
     "speed": 0.35,
     "goalSpeed": 0.75,
     "goalPreSeconds": 2.25,
     "preSeconds": 1.25,
     "postSeconds": 0.9,
     "minimumSpan": 0.8,
-    "actorStrideBytes": 1324,
+    "actorStrideBytes": 420,
     "ballStrideBytes": 36,
     "ballRadius": 0.11,
     "camera": {
