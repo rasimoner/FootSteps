@@ -69,37 +69,53 @@
       "pass: boot drawn back behind the ball (m)": {
         "count": 1068,
         "p10": 0,
-        "median": 0.109,
-        "p90": 0.567,
-        "maximum": 1.149
+        "median": 0.071,
+        "p90": 0.561,
+        "maximum": 0.953
       },
-      "pass: boot movement in the last picture (m)": {
+      "pass: furthest boot movement between two pictures (m)": {
         "count": 1068,
-        "p10": 0.139,
-        "median": 0.517,
-        "p90": 0.674,
-        "maximum": 0.836
+        "p10": 0.446,
+        "median": 0.682,
+        "p90": 0.709,
+        "maximum": 1.062,
+        "jumps": 995
+      },
+      "pass: highest boot above the hip (m)": {
+        "count": 1068,
+        "p10": -0.861,
+        "median": -0.843,
+        "p90": -0.757,
+        "maximum": -0.42
       },
       "shot: boot to ball at contact (m)": {
         "count": 143,
-        "p10": 0.092,
+        "p10": 0.093,
         "median": 0.117,
-        "p90": 0.121,
-        "maximum": 0.181
+        "p90": 0.12,
+        "maximum": 0.2
       },
       "shot: boot drawn back behind the ball (m)": {
         "count": 143,
-        "p10": 0.107,
-        "median": 0.817,
-        "p90": 1.315,
-        "maximum": 2.04
+        "p10": 0.11,
+        "median": 0.677,
+        "p90": 1.327,
+        "maximum": 1.576
       },
-      "shot: boot movement in the last picture (m)": {
+      "shot: furthest boot movement between two pictures (m)": {
         "count": 143,
-        "p10": 0.01,
-        "median": 0.035,
-        "p90": 0.057,
-        "maximum": 0.075
+        "p10": 0.182,
+        "median": 0.44,
+        "p90": 0.745,
+        "maximum": 1.013,
+        "jumps": 84
+      },
+      "shot: highest boot above the hip (m)": {
+        "count": 143,
+        "p10": -0.856,
+        "median": -0.635,
+        "p90": -0.453,
+        "maximum": -0.167
       }
     }
   },
@@ -176,22 +192,30 @@
         "count": 202,
         "p10": 0.018,
         "median": 0.031,
-        "p90": 0.045,
+        "p90": 0.048,
         "maximum": 0.307
       },
       "pass: boot drawn back behind the ball (m)": {
         "count": 202,
         "p10": 0,
-        "median": 0.449,
-        "p90": 1.219,
-        "maximum": 1.495
+        "median": 0.436,
+        "p90": 1.177,
+        "maximum": 1.46
       },
-      "pass: boot movement in the last picture (m)": {
+      "pass: furthest boot movement between two pictures (m)": {
         "count": 202,
-        "p10": 0.205,
-        "median": 0.528,
-        "p90": 1.294,
-        "maximum": 1.576
+        "p10": 0.452,
+        "median": 0.735,
+        "p90": 1.177,
+        "maximum": 1.463,
+        "jumps": 193
+      },
+      "pass: highest boot above the hip (m)": {
+        "count": 202,
+        "p10": -0.849,
+        "median": -0.693,
+        "p90": -0.454,
+        "maximum": -0.426
       },
       "shot: boot to ball at contact (m)": {
         "count": 7,
@@ -202,17 +226,25 @@
       },
       "shot: boot drawn back behind the ball (m)": {
         "count": 7,
-        "p10": 0.234,
-        "median": 0.297,
-        "p90": 1.136,
-        "maximum": 1.232
+        "p10": 0.24,
+        "median": 0.471,
+        "p90": 1.018,
+        "maximum": 1.077
       },
-      "shot: boot movement in the last picture (m)": {
+      "shot: furthest boot movement between two pictures (m)": {
         "count": 7,
-        "p10": 0.019,
-        "median": 0.029,
-        "p90": 0.036,
-        "maximum": 0.045
+        "p10": 0.159,
+        "median": 0.347,
+        "p90": 0.401,
+        "maximum": 0.822,
+        "jumps": 2
+      },
+      "shot: highest boot above the hip (m)": {
+        "count": 7,
+        "p10": -0.826,
+        "median": -0.764,
+        "p90": -0.532,
+        "maximum": -0.516
       }
     }
   },
@@ -266,45 +298,61 @@
     "picture": {
       "pass: boot to ball at contact (m)": {
         "count": 192,
-        "p10": 0.018,
+        "p10": 0.02,
         "median": 0.031,
-        "p90": 0.032,
-        "maximum": 0.11
+        "p90": 0.031,
+        "maximum": 0.128
       },
       "pass: boot drawn back behind the ball (m)": {
         "count": 192,
         "p10": 0,
-        "median": 0.245,
-        "p90": 0.994,
-        "maximum": 1.385
+        "median": 0.341,
+        "p90": 1.05,
+        "maximum": 1.402
       },
-      "pass: boot movement in the last picture (m)": {
+      "pass: furthest boot movement between two pictures (m)": {
         "count": 192,
-        "p10": 0.14,
-        "median": 0.539,
-        "p90": 1.058,
-        "maximum": 1.482
+        "p10": 0.465,
+        "median": 0.672,
+        "p90": 1.131,
+        "maximum": 1.501,
+        "jumps": 182
+      },
+      "pass: highest boot above the hip (m)": {
+        "count": 192,
+        "p10": -0.859,
+        "median": -0.743,
+        "p90": -0.549,
+        "maximum": -0.447
       },
       "shot: boot to ball at contact (m)": {
         "count": 198,
-        "p10": 0.056,
-        "median": 0.116,
+        "p10": 0.059,
+        "median": 0.115,
         "p90": 0.117,
-        "maximum": 0.124
+        "maximum": 0.155
       },
       "shot: boot drawn back behind the ball (m)": {
         "count": 198,
-        "p10": 0.073,
-        "median": 0.222,
-        "p90": 0.837,
-        "maximum": 1.366
+        "p10": 0.101,
+        "median": 0.224,
+        "p90": 0.783,
+        "maximum": 1.291
       },
-      "shot: boot movement in the last picture (m)": {
+      "shot: furthest boot movement between two pictures (m)": {
         "count": 198,
-        "p10": 0.01,
-        "median": 0.019,
-        "p90": 0.045,
-        "maximum": 0.06
+        "p10": 0.208,
+        "median": 0.312,
+        "p90": 0.568,
+        "maximum": 1.308,
+        "jumps": 61
+      },
+      "shot: highest boot above the hip (m)": {
+        "count": 198,
+        "p10": -0.853,
+        "median": -0.734,
+        "p90": -0.566,
+        "maximum": -0.406
       }
     }
   },
