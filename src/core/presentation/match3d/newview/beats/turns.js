@@ -4,6 +4,7 @@
 import { V, clamp, BALL_R } from '../runtime.js';
 import { forwardOf, rightOf } from '../facing.js';
 import { ramp, smooth01 } from '../motion-curves.js';
+import { STANDING_TOE } from '../standing-foot.js';
 import { keepOffTouchline, slipWatch, squareUp, toeGap } from './footwork.js';
 import { afterBeat } from './duel-exit.js';
 
@@ -14,7 +15,7 @@ export function cruyffFeet({ ball }, m) {
   const rel = (a, l, y) => ball.p.clone().addScaledVector(f, a).addScaledVector(r, l).setY(y);
   const back = b0.clone().addScaledVector(f, -0.34).addScaledVector(r, 0.12).setY(0.3);
   return {
-    Left: { w: ramp(t0, [0, 0.1, 0.9, 1.05]), at: () => m.plantL },
+    Left: { stands: true, w: ramp(t0, [0, 0.1, 0.9, 1.05]), at: () => m.plantL },
     Right: { w: ramp(t0, [0, 0.08, 0.9, 1.05]), at: t => {
       const u = t - t0;
       if (u < 0.28) return back;                                                    // the shot is shaped: boot back and up
@@ -57,7 +58,7 @@ export function* cruyffBeat(beat, duel) {
   car.target.copy(car.pos); car.want = 0.3; car.vel.multiplyScalar(0.3); ball.v.copy(f).multiplyScalar(0.08);
   car.face = car.pos.clone().addScaledVector(f, 30); car.faceLock = true;
   ball.through = t0 + 1.2; def.target.copy(def.pos); def.want = 0.5;
-  const m = { f, r, t0, b0, plantL: b0.clone().addScaledVector(f, 0.16).addScaledVector(r, -0.26).setY(0.03), audit: { kind: 'cruyff', fake: 0, swingGap: 9 } };
+  const m = { f, r, t0, b0, plantL: b0.clone().addScaledVector(f, 0.16).addScaledVector(r, -0.26).setY(STANDING_TOE), audit: { kind: 'cruyff', fake: 0, swingGap: 9 } };
   car.feet = cruyffFeet(beat, m);
   m.slip = slipWatch(beat, { player: car, side: 'Left', after: 0.12, t0 });
   yield* until(() => cruyffSwingStep(beat, duel, m), 0.68);

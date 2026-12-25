@@ -4,6 +4,7 @@
 import { V, clamp } from '../runtime.js';
 import { forwardOf, rightOf } from '../facing.js';
 import { ramp, spline } from '../motion-curves.js';
+import { STANDING_TOE } from '../standing-foot.js';
 import { keepOffTouchline, squareUp, toeGap } from './footwork.js';
 import { afterBeat } from './duel-exit.js';
 
@@ -29,14 +30,14 @@ const STEPOVER_PATH = [[-0.2, -0.1], [0.04, -0.22], [0.27, 0.0], [0.13, 0.3]];
 export function stepoverFeet({ ball }, m) {
   const { f, r, t0, b0 } = m;
   const at = (a, l, y = 0.03) => ball.p.clone().addScaledVector(f, a).addScaledVector(r, l).setY(y);
-  const plantL = b0.clone().addScaledVector(r, -0.27).addScaledVector(f, -0.12).setY(0.03); let plantL2 = null;
+  const plantL = b0.clone().addScaledVector(r, -0.27).addScaledVector(f, -0.12).setY(STANDING_TOE); let plantL2 = null;
   return {
-    Left: { w: ramp(t0, [0, 0.1, 0.95, 1.1]), at: t => {
+    Left: { stands: true, w: ramp(t0, [0, 0.1, 0.95, 1.1]), at: t => {
       if (t - t0 < 0.52) return plantL;
       // re-planted beside the ball for the take: a short low step, not a slide
-      plantL2 ||= ball.p.clone().addScaledVector(r, -0.26).addScaledVector(f, -0.1).setY(0.03);
+      plantL2 ||= ball.p.clone().addScaledVector(r, -0.26).addScaledVector(f, -0.1).setY(STANDING_TOE);
       const k = clamp((t - t0 - 0.52) / 0.14, 0, 1);
-      return plantL.clone().lerp(plantL2, k * k * (3 - 2 * k)).setY(0.03 + 0.07 * Math.sin(Math.PI * k));
+      return plantL.clone().lerp(plantL2, k * k * (3 - 2 * k)).setY(STANDING_TOE + 0.07 * Math.sin(Math.PI * k));
     } },
     Right: { w: ramp(t0, [0, 0.08, 0.95, 1.1]), at: t => {
       const u = (t - t0) / 0.5;
@@ -137,10 +138,10 @@ const ELASTICO_OUT = 0.2, ELASTICO_BACK = 0.44;                          // push
 export function elasticoFeet({ ball }, m) {
   const { f, r, t0, b0 } = m;
   const rel = (a, l, y) => ball.p.clone().addScaledVector(f, a).addScaledVector(r, l).setY(y);
-  const plantL = b0.clone().addScaledVector(r, -0.27).addScaledVector(f, -0.14).setY(0.03);
+  const plantL = b0.clone().addScaledVector(r, -0.27).addScaledVector(f, -0.14).setY(STANDING_TOE);
   // the boot round the ball: from its left side, round the front, to its right side (lifted a touch)
   return {
-    Left: { w: ramp(t0, [0, 0.1, 0.9, 1.05]), at: () => plantL },
+    Left: { stands: true, w: ramp(t0, [0, 0.1, 0.9, 1.05]), at: () => plantL },
     Right: { w: ramp(t0, [0, 0.08, 0.9, 1.05]), at: t => {
       const u = t - t0;
       if (u < ELASTICO_OUT) { const k = clamp(u / ELASTICO_OUT, 0, 1); return rel(-0.08 + 0.06 * k, -0.2 + 0.07 * k, 0.04); }       // onto the ball's inside
@@ -204,7 +205,7 @@ export function croquetaFeet({ ball }, car, m) {
   const rel = (a, l, y) => ball.p.clone().addScaledVector(f, a).addScaledVector(r, l).setY(y);
   return {
     Right: { w: ramp(t0, [0, 0.06, 0.32, 0.45]), at: () => rel(-0.02, 0.12, 0.05) },
-    Left: { w: ramp(t0, [0, 0.06, 0.62, 0.78]), at: () => m.touched ? rel(-0.1, -0.1, 0.05) : car.pos.clone().addScaledVector(f, 0.1).addScaledVector(r, -0.2).setY(0.03) },
+    Left: { w: ramp(t0, [0, 0.06, 0.62, 0.78]), at: () => m.touched ? rel(-0.1, -0.1, 0.05) : car.pos.clone().addScaledVector(f, 0.1).addScaledVector(r, -0.2).setY(STANDING_TOE) },
   };
 }
 

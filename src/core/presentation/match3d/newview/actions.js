@@ -351,6 +351,7 @@ ACTIONS.gkVolley = {
     { t: 1, p: { RightUpLeg: [-12, 0, 0], RightLeg: [22, 0, 0], LeftLeg: [12, 0, 0], Spine: [4, 0, 0] } },
   ],
 };
+ACTIONS.gkVolleyLeft = mirror(ACTIONS.gkVolley);
 
 const MASKS = {
   all: null,

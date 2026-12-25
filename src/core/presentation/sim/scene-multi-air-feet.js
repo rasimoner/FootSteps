@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import SKILL_DATA from '../../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { boneOffset } from '../match3d/newview/rig.js';
+import { rightAlong } from '../match3d/newview/facing.js';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 
 const tune = SKILL_DATA.multiAirPose;
 const radius = MATCH_SIM_DATA.ball.radius;
@@ -71,8 +73,8 @@ function poseBoots(runtime, context) {
 
 function supportPoint({ actor, forward }, side) {
   const sign = side === 'Left' ? -1 : 1;
-  const right = new THREE.Vector3(forward.z, 0, -forward.x);
-  return actor.pos.clone().addScaledVector(forward, tune.supportForward).addScaledVector(right, sign * tune.supportSide).setY(SKILL_DATA.pose.plantHeight);
+  const right = rightAlong(forward);
+  return actor.pos.clone().addScaledVector(forward, tune.supportForward).addScaledVector(right, sign * tune.supportSide).setY(STANDING_TOE);
 }
 
 function planted(context, nominal) {
@@ -101,7 +103,7 @@ function rainbowRoll({ ball }) {
 function pinchingBoot({ skill, ball, forward }, nominal) {
   const profile = tune.choreography.rainbow;
   const receiver = nominal === 'Left';
-  const across = new THREE.Vector3(forward.z, 0, -forward.x);
+  const across = rightAlong(forward);
   const lateral = actualSide(skill, nominal) === 'Left' ? -1 : 1;
   const point = ball.clone().addScaledVector(forward, receiver ? radius + profile.heelDepth : -profile.rearToeDepth);
   point.addScaledVector(across, lateral * profile.ankleSide);
@@ -111,7 +113,7 @@ function pinchingBoot({ skill, ball, forward }, nominal) {
 
 function rainbowFollow({ actor, skill, forward }, nominal) {
   const profile = tune.choreography.rainbow, receiver = nominal === 'Left';
-  const across = new THREE.Vector3(forward.z, 0, -forward.x);
+  const across = rightAlong(forward);
   const lateral = actualSide(skill, nominal) === 'Left' ? -1 : 1;
   return actor.pos.clone().addScaledVector(forward, receiver ? profile.heelFollowBack : profile.rearFollowBack)
     .addScaledVector(across, lateral * profile.followSide).setY(receiver ? profile.heelFollowHeight : profile.rearFollowHeight);

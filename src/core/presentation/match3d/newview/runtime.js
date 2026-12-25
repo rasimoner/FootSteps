@@ -6,6 +6,7 @@ import { buildFootballerGeometry, buildNumberGeometry } from './footballer.js';
 import { ACTIONS, applyAction, envelope, footClearance } from './actions.js';
 import { restorePoseBase, rememberPoseBase, stableArmPole, blendArmPose } from './pose-base.js';
 import { boneOffset, sizeOf } from './rig.js';
+import { settleOnFoot } from './standing-foot.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -542,7 +543,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   // ---- foot targets (two-bone IK) ----
   // A skill move says where a boot must be (round the ball, on it, planted on the grass); the
   // hip-knee-ankle chain of the recorded skeleton is turned so the toe reaches that point, the knee
-  // bending forwards, the boot flat along his heading. p.feet = { Left|Right: { at(t) -> point, w(t) -> 0..1 } }
+  // bending forwards, the boot flat along his heading. p.feet = { Left|Right: { at(t) -> point, w(t) -> 0..1, stands } }
   const ikQ = new THREE.Quaternion(), ikQ2 = new THREE.Quaternion(), yUp = V(0, 1, 0);
   function footIK(p, side, target, weight, poleWant = null) {
     const upper = p.bones[side + 'UpLeg'], lower = p.bones[side + 'Leg'], foot = p.bones[side + 'Foot'], toe = p.bones[side + 'ToeBase'];
@@ -614,11 +615,13 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   }
   function applyFeet(p) {
     if (!p.feet) return;
-    for (const side of ['Left', 'Right']) {
-      const f = p.feet[side]; if (!f) continue;
-      const w = f.w(S.t); if (w <= 0.001) continue;
-      const at = f.at(S.t); if (at) f.last = footIK(p, side, at, w, f.pole ? f.pole(S.t) : null);
-    }
+    const reaches = ['Left', 'Right'].filter(side => p.feet[side]).map(side => footReach(p, side));
+    for (const { side, foot, at, weight } of reaches) if (at) foot.last = footIK(p, side, at, weight, foot.pole ? foot.pole(S.t) : null);
+  }
+  // where a boot has to be now; the body comes down onto the one he stands on before either is put in its place
+  function footReach(p, side) {
+    const foot = p.feet[side], weight = foot.w(S.t), at = weight > 0.001 ? foot.at(S.t) : null;
+    return { side, foot, at, weight: at && foot.stands ? settleOnFoot(p, { side, target: at, weight }) : weight };
   }
 
   const qNod = new THREE.Quaternion(), qTmp = new THREE.Quaternion(), xAxis = V(1, 0, 0);

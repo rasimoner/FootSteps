@@ -5,6 +5,7 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
+import { PUNT_ACTION } from './scene-keeper-punt.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
   // A strike is laid over the run afterwards; no other action plays under it.
@@ -47,7 +48,7 @@ function actionAt(name, time) {
 
 function pendingSimulationAnimation(sample, frame) {
   const punt = frame.ball.keeperPunt;
-  if (punt?.keeperId === sample.id && frame.physicsTime < punt.kickAt) return { act: actionAt('gkVolley', punt.kickAt) };
+  if (punt?.keeperId === sample.id && frame.physicsTime < punt.kickAt) return { act: actionAt(PUNT_ACTION, punt.kickAt) };
   return pendingRestartAnimation(sample, frame.ball.restart) ?? pendingFlairPassAnimation(sample, frame) ?? technicalTurnAnimation(sample, frame) ?? pendingSkillAnimation(sample, frame);
 }
 
@@ -95,7 +96,7 @@ function ownerAnimationName(contact) {
   const move = movementAnimationName(contact);
   if (move) return move;
   if (contact.type === 'pass') return passAnimationName(contact);
-  if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : 'gkVolley';
+  if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : PUNT_ACTION;
   if (contact.type === 'tackle' && contact.kind === 'standing') return 'standingPoke';
   if (contact.type === 'tackle') return contact.kind === 'sliding' ? 'tackle' : 'lunge';
   if (contact.type === 'block') return 'lunge';

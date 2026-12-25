@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 import { applyAction, footClearance } from '../match3d/newview/actions.js';
-import { sizeOf } from '../match3d/newview/rig.js';
+import { roomBelowHips } from '../match3d/newview/standing-foot.js';
 import { advanceStrikeSwings, strikeKind } from './scene-strike-swing.js';
-import { bendToes, bodyFromWorld, drawnToe, hipAboveReach, keepOffGrass, placeBoot, toeFromBody, worldFromBody } from './scene-strike-leg.js';
+import { bendToes, bodyFromWorld, drawnToe, hipAboveStance, keepOffGrass, placeBoot, toeFromBody, worldFromBody } from './scene-boot.js';
 import { standBesideBall, supportShare } from './scene-support-foot.js';
 
 const { smoothstep, clamp, degToRad } = THREE.MathUtils;
@@ -156,12 +156,12 @@ function bootTarget(actor, { direction, technique, yaw }, { from, along }) {
 /* He sinks into the strike as his weight comes onto the leg he stands on, and further for a ball or a stand that a
    nearly straight leg would not reach. */
 function settleOverBall(actor, { swing, path }) {
-  const { settleMetres, bendMetres, settledSeconds, loadedSeconds, loadedLegShare, lowestHipMetres } = STRIKE_VIEW.support, { support } = swing, stands = supportShare(path), share = swing.landed ? stands : swing.down;
+  const { settleMetres, bendMetres, settledSeconds, loadedSeconds, loadedLegShare } = STRIKE_VIEW.support, { support } = swing, stands = supportShare(path), share = swing.landed ? stands : swing.down;
   const target = bootTarget(actor, path, { from: path.elapsed < 0 ? path.ball : path.point, along: 0 });
-  const forBall = share * clamp(hipAboveReach(actor, { side: path.side, target, yaw: path.yaw }), settleMetres, bendMetres);
+  const forBall = share * clamp(hipAboveStance(actor, { side: path.side, target, yaw: path.yaw }), settleMetres, bendMetres);
   const loaded = 1 - (1 - loadedLegShare) * smoothstep(path.elapsed, -settledSeconds, loadedSeconds);
-  const forStand = support ? stands * hipAboveReach(actor, { ...support, share: loaded }) : 0;
-  actor.model.position.y -= Math.max(0, forBall, Math.min(forStand, hipHeight(actor) - lowestHipMetres * sizeOf(actor)));
+  const forStand = support ? stands * hipAboveStance(actor, { ...support, share: loaded }) : 0;
+  actor.model.position.y -= Math.max(0, forBall, Math.min(forStand, roomBelowHips(actor, hipHeight(actor))));
   actor.model.updateMatrixWorld(true);
 }
 

@@ -111,7 +111,7 @@ test('keeper gloves enclose the held mesh in both directions and release on a re
     frame.physicsTime = .2; frame.ball.heldBy = null;
     frame.contacts = [{ type: 'keeperDistribution', time: .1, fromId: keeper.id, kind: 'punt' }];
     fixture.actors.apply(frame);
-    assert.equal(actor.act?.name, 'gkVolley');
+    assert.equal(actor.act?.name, 'gkVolleyLeft');
     assert.equal(fixture.runtime.ball.held ?? null, null);
   }
 });

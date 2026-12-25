@@ -1,21 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { receivingFixture } = require('./reproductions/receiving-turn-fixture.cjs');
+const { receivingFixture, movingReceiver } = require('./reproductions/receiving-turn-fixture.cjs');
 const { plain } = require('./support/lab.cjs');
 const { loadGame } = require('./support/game.cjs');
 const { sceneFixture } = require('./support/simulation-scene.cjs');
-
-function movingReceiver(direction, offset = .6) {
-  const fixture = receivingFixture(direction);
-  const { api, simulation, player, defender } = fixture;
-  simulation.clock = api.createSimulationClock(420);
-  player.velocity = { x: 0, y: 1.8 };
-  defender.velocity = { x: -1.5 * direction, y: 0 };
-  defender.position = { x: 31.8 * direction, y: offset };
-  defender.target = { ...defender.position };
-  defender.duel.nextTackleTick = 0;
-  return fixture;
-}
 
 for (const direction of [-1, 1]) test(`a moving Bergkamp reception traverses actual opposite sides and regains the ball, direction ${direction}`, async t => {
   const fixture = movingReceiver(direction);

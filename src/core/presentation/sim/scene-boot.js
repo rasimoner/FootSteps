@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { footClearance } from '../match3d/newview/actions.js';
 import { boneOffset } from '../match3d/newview/rig.js';
+import { hipAboveReach, settleOnFoot, STANDING_TOE } from '../match3d/newview/standing-foot.js';
 
 const up = new THREE.Vector3(0, 1, 0), across = new THREE.Vector3(1, 0, 0);
 
@@ -38,13 +39,16 @@ export function keepOffGrass(runtime, actor, side) {
   placeBoot(runtime, actor, { side, target: toe.setY(toe.y + depth), turn: 0, weight: 1 });
 }
 
-/* How far the hip is above the height from which the leg still reaches a boot that stands like that. A leg that is
-   to stay bent reaches with a `share` of its length. */
-export function hipAboveReach(actor, { share = 1, ...stance }) {
-  const [hip, knee, foot] = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[stance.side + part].getWorldPosition(new THREE.Vector3()));
-  const leg = share * (hip.distanceTo(knee) + knee.distanceTo(foot)), { ankle } = bootStance(actor, stance);
-  return hip.y - ankle.y - Math.sqrt(Math.max(0, leg ** 2 - (ankle.x - hip.x) ** 2 - (ankle.z - hip.z) ** 2));
+/* He stands on this foot at `spot`, flat on the grass, while the other one plays. The body comes down onto it first, so
+   the other boot has to be placed after it. */
+export function standOnGrass(runtime, actor, { side, spot, weight }) {
+  if (weight <= 0) return;
+  const target = spot.clone().setY(STANDING_TOE);
+  placeBoot(runtime, actor, { side, target, weight: settleOnFoot(actor, { side, target, weight }) });
 }
+
+// The same for a boot that stands as told, with its heel up or turned.
+export const hipAboveStance = (actor, { share, ...stance }) => hipAboveReach(actor, { side: stance.side, ankle: bootStance(actor, stance).ankle, share });
 
 export const toeFromBody = (actor, side) => bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()));
 // Where the last picture showed the boot; without one, where the run has it.

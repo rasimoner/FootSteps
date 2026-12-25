@@ -22,7 +22,7 @@
       ],
       "action": "stepover",
       "feet": [
-        "Right"
+        "Left"
       ]
     },
     "elastico": {
@@ -45,8 +45,8 @@
       ],
       "action": "elastico",
       "feet": [
-        "Right",
-        "Right"
+        "Left",
+        "Left"
       ]
     },
     "cruyff": {
@@ -63,7 +63,7 @@
       ],
       "action": "pass",
       "feet": [
-        "Right"
+        "Left"
       ]
     },
     "croqueta": {
@@ -193,10 +193,10 @@
   },
   "contactSeconds": 0.18,
   "pose": {
-    "plantForward": 0.16,
+    "plantForward": 0.02,
     "plantSide": -0.26,
     "plantHeight": 0.03,
-    "supportSideOffset": 0.3
+    "supportSideOffset": 0.2
   },
   "feintStartSeconds": 0.2,
   "feintReadDistance": 1.5,
@@ -216,7 +216,6 @@
     "maximumPressure": 0.7,
     "maximumAimDrift": 0.8,
     "poseSeconds": 0.85,
-    "plantHeight": 0.03,
     "backheel": {
       "minimumDistance": 4,
       "maximumDistance": 18,
@@ -377,7 +376,6 @@
     "stanceSide": 0.4,
     "stanceForward": 0.06,
     "footRadius": 0.12,
-    "footHeight": 0.03,
     "maximumStanceSpeed": 2,
     "maximumHeight": 0.25,
     "aroundForward": 0.3,

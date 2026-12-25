@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
-import { drawnToe, worldFromBody } from './scene-strike-leg.js';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { drawnToe, worldFromBody } from './scene-boot.js';
 
 const { smoothstep, clamp, degToRad } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
-const { support: settings } = STRIKE_VIEW, { standingHeight, plantTurnLimitRadians } = SIM_VIEW_DATA.pose;
+const { support: settings } = STRIKE_VIEW, { plantTurnLimitRadians } = SIM_VIEW_DATA.pose;
 
 /* The boot he stands on while the other one strikes. It is on the grass a moment before the contact, wherever it has
    got to by then, and does not move again until the ball is away: the body goes on over it. Each picture takes it on
@@ -52,10 +53,10 @@ const shortestStep = ({ before }, way) => before + Math.max(0, way - settings.sh
 function stepOn(moment, lands) {
   const { actor, side, last, foot, time, before } = moment, share = time < lands ? (time - before) / (lands - before) : 1;
   const way = spotBeside(moment, lands).sub(foot), farthest = settings.stepSpeed * (time - before), ahead = Math.hypot(way.x, way.z) * (1 - share);
-  const height = share < 1 ? standingHeight + Math.min(settings.liftMetres, ahead * settings.liftShare) : standingHeight;
+  const height = share < 1 ? STANDING_TOE + Math.min(settings.liftMetres, ahead * settings.liftShare) : STANDING_TOE;
   const drop = clamp((height - foot.y) * share, -farthest, farthest);
   const target = way.setY(0).multiplyScalar(share).clampLength(0, Math.sqrt(farthest ** 2 - drop ** 2)).add(foot).setY(foot.y + drop);
-  const turn = last?.turn ?? 0, down = share === 1 && target.y <= standingHeight;
+  const turn = last?.turn ?? 0, down = share === 1 && target.y <= STANDING_TOE;
   return { side, target, facing: actor.heading, turn: turn + (1 - turn) * share, lands: down ? null : lands };
 }
 
@@ -67,7 +68,7 @@ function spotBeside({ actor, path, side, time }, lands) {
   const flat = boneOffset(actor, `${side}ToeBase`).applyAxisAngle(up, actor.heading).setY(0);
   const right = new THREE.Vector3(-forward.z, 0, forward.x), beneath = hip.add(flat).setY(0);
   return met.addScaledVector(forward, -settings.behind).addScaledVector(right, inward * settings.side).setY(0)
-    .sub(beneath).clampLength(0, settings.reachMetres * sizeOf(actor)).add(beneath).setY(standingHeight);
+    .sub(beneath).clampLength(0, settings.reachMetres * sizeOf(actor)).add(beneath).setY(STANDING_TOE);
 }
 
 // Once the body has gone on over the boot, the heel comes up and he pushes off his toes.

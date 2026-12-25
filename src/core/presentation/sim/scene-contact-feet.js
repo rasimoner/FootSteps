@@ -2,17 +2,19 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { plantSimulationFeet } from './scene-footwork.js';
-import { poseFreeKickApproach, poseFreeKickFeet } from './scene-free-kick-feet.js';
+import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
 import { poseStandingPokeFeet } from './scene-standing-poke.js';
 import { observedOpenPlayStrike, poseOpenPlayStrike } from './scene-strike.js';
 
+const KICKS = ['shot', 'pass'];
+
 export function poseSimulationContactFoot(runtime, actor, context) {
   if (actor.sceneBicycle) { actor.scenePlants = {}; return; }
-  const contact = freeKickStrike(actor, context);
-  if (contact) return poseFreeKickContact(runtime, actor, { contact, time: context.frame.physicsTime });
+  const contact = restartKick(actor, context);
+  if (contact) return poseRestartKick(runtime, actor, { contact, time: context.frame.physicsTime });
   plantSimulationFeet(runtime, actor, context.seconds);
   if (actor.keeper) return;
-  poseFreeKickApproach(runtime, actor, context);
+  poseRestartApproach(runtime, actor, context);
   const strike = openPlayStrikeContact(actor, context);
   if (strike) return poseOpenPlayStrike(runtime, actor, { contact: strike, time: context.frame.physicsTime });
   if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, context);
@@ -22,17 +24,17 @@ export function poseSimulationContactFoot(runtime, actor, context) {
 }
 
 function openPlayStrikeContact(actor, { sample, frame }) {
-  return ['shot', 'pass'].includes(actor.act?.name) ? observedOpenPlayStrike(sample, frame) : null;
+  return KICKS.includes(actor.act?.name) ? observedOpenPlayStrike(sample, frame) : null;
 }
 
-function freeKickStrike(actor, { sample, frame }) {
-  if (actor.keeper || !['shot', 'pass'].includes(actor.act?.name)) return null;
+function restartKick(actor, { sample, frame }) {
+  if (actor.keeper || !KICKS.includes(actor.act?.name)) return null;
   const last = frame.contacts.findLast(item => isFootContact(item, sample.id) && item.time <= frame.physicsTime);
-  return last?.type === 'shot' && last.restartKind === 'freeKick' ? last : null;
+  return KICKS.includes(last?.type) && last.restartKind && last.restartKind !== 'throwIn' ? last : null;
 }
 
-function poseFreeKickContact(runtime, actor, { contact, time }) {
-  poseFreeKickFeet(runtime, actor, { contact, elapsed: time - contact.time });
+function poseRestartKick(runtime, actor, { contact, time }) {
+  poseRestartFeet(runtime, actor, { contact, elapsed: time - contact.time });
   actor.scenePlants = {};
 }
 
@@ -111,7 +113,7 @@ function observedFootContact(sample, frame) {
 }
 
 function isFootContact(event, playerId) {
-  if (['pass', 'shot'].includes(event.type)) return event.fromId === playerId;
+  if (KICKS.includes(event.type)) return event.fromId === playerId;
   return event.type === 'firstTouch' && event.toId === playerId && event.height < SIM_VIEW_DATA.pose.chestControlHeight;
 }
 

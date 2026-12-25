@@ -8,6 +8,9 @@ import { cruyffFeet, rouletteFeet } from '../match3d/newview/beats/turns.js';
 import { simulationNutmegFeet } from '../../sim/nutmeg-geometry.js';
 import { nutmegFeet } from '../match3d/newview/beats/through-the-legs.js';
 import { sombreroFeet } from '../match3d/newview/beats/over-the-top.js';
+import { rightAlong, rightOf } from '../match3d/newview/facing.js';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { standOnGrass } from './scene-boot.js';
 import { usesMultiAirPose, poseMultiAirSkill } from './scene-multi-air-feet.js';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 
@@ -29,19 +32,19 @@ function simulationNutmegDefenderFeet(sample, frame) {
   const feet = simulationNutmegFeet({ ...sample, heading: Math.PI / 2 - sample.heading,
     velocity: { x: sample.velocity.x, y: sample.velocity.z } });
   if (!feet) return null;
-  const at = offset => new THREE.Vector3(sample.position.x + offset.x, SKILL_DATA.nutmeg.footHeight, sample.position.z + offset.y);
-  return { Left: { w: () => 1, at: () => at(feet[0]) }, Right: { w: () => 1, at: () => at(feet[1]) } };
+  const at = offset => new THREE.Vector3(sample.position.x + offset.x, STANDING_TOE, sample.position.z + offset.y);
+  return { Left: { stands: true, w: () => 1, at: () => at(feet[0]) }, Right: { stands: true, w: () => 1, at: () => at(feet[1]) } };
 }
 
 function createSkillFeet(runtime, actor, skill) {
-  const f = new THREE.Vector3(Math.cos(skill.heading), 0, Math.sin(skill.heading));
-  const r = new THREE.Vector3(f.z, 0, -f.x).multiplyScalar(skill.side);
+  const f = new THREE.Vector3(Math.cos(skill.heading), 0, Math.sin(skill.heading)), leftFooted = contactSide({ ...skill, phase: 1 }) === 'Left';
+  const r = rightAlong(f).multiplyScalar(leftFooted ? -1 : 1);
   const b0 = new THREE.Vector3(skill.position.x, MATCH_SIM_DATA.ball.radius, skill.position.y);
   const pose = SKILL_DATA.pose;
-  const m = { f, r, b0, t0: skill.startedAt, plantL: b0.clone().addScaledVector(f, pose.plantForward).addScaledVector(r, pose.plantSide).setY(pose.plantHeight) };
+  const m = { f, r, b0, t0: skill.startedAt, plantL: b0.clone().addScaledVector(f, pose.plantForward).addScaledVector(r, pose.plantSide).setY(STANDING_TOE) };
   const context = { ball: runtime.ball };
   const feet = skillFeetFor(context, actor, { skill, m });
-  return { state: m, feet: skill.side < 0 && feet ? { Left: feet.Right, Right: feet.Left } : feet };
+  return { state: m, feet: leftFooted && feet ? { Left: feet.Right, Right: feet.Left } : feet };
 }
 
 function skillFeetFor(context, actor, { skill, m }) {
@@ -55,17 +58,20 @@ function skillFeetFor(context, actor, { skill, m }) {
 
 export function poseSimulationSkillContact(runtime, actor, { sample, frame }) {
   if (frame.ball.carry?.playerId === sample.id && usesMultiAirPose(frame.ball.carry.skill?.kind)) return poseMultiAirSkill(runtime, actor, frame);
-  const contact = activeSkillContact(sample, frame);
   const special = specialContactPose(frame.ball.carry?.skill?.kind);
   if (special) return special(runtime, actor, { sample, frame });
-  if (!contact) return;
-  const { skill, elapsed } = contact;
+  const contact = activeSkillContact(sample, frame);
+  if (contact) poseTouch(runtime, actor, { ...contact, frame });
+}
+
+function poseTouch(runtime, actor, { skill, elapsed, frame }) {
   const side = contactSide(skill);
   const target = contactFootTarget(frame.ball.position);
-  if (skill.kind === 'croqueta') plantCroquetaSupport(runtime, actor, { target, side });
+  if (skill.kind === 'croqueta') standBesideCroqueta(runtime, actor, { skill, side: side === 'Right' ? 'Left' : 'Right' });
   runtime.footIK(actor, side, target, 1 - elapsed / SKILL_DATA.contactSeconds);
 }
 
+// The data names the foot of each touch for a move to his right; to his left he plays it with the other one.
 function contactSide(skill) {
   const side = simulationCarrySkillData(skill.kind).feet[skill.phase - 1];
   return skill.side < 0 ? (side === 'Right' ? 'Left' : 'Right') : side;
@@ -88,9 +94,12 @@ function activeSkillContact(sample, frame) {
   return elapsed >= 0 && elapsed <= SKILL_DATA.contactSeconds ? { skill, elapsed } : null;
 }
 
-function plantCroquetaSupport(runtime, actor, { target, side }) {
-  const offset = SKILL_DATA.pose.supportSideOffset * (side === 'Right' ? -1 : 1);
-  const support = target.clone().add(new THREE.Vector3(Math.cos(actor.heading) * offset, 0, -Math.sin(actor.heading) * offset));
-  support.y = SKILL_DATA.pose.plantHeight;
-  runtime.footIK(actor, side === 'Right' ? 'Left' : 'Right', support, 1);
+// The ball goes from one foot to the other in front of him: each time he stands under his own hip, where he is then.
+function standBesideCroqueta(runtime, actor, { skill, side }) {
+  const plan = actor.sceneSkill;
+  if (plan.standing?.phase !== skill.phase) {
+    const spot = actor.pos.clone().addScaledVector(rightOf(actor), SKILL_DATA.pose.supportSideOffset * (side === 'Right' ? 1 : -1));
+    plan.standing = { phase: skill.phase, spot };
+  }
+  standOnGrass(runtime, actor, { side, spot: plan.standing.spot, weight: 1 });
 }

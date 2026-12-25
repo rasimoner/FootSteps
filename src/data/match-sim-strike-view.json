@@ -49,7 +49,6 @@
     "releaseSeconds": 0.2,
     "loadedSeconds": 0.03,
     "loadedLegShare": 0.95,
-    "lowestHipMetres": 0.78,
     "heelUpDegrees": 65,
     "heelUpMetres": [0.1, 0.5],
     "settleMetres": 0.05,
