@@ -8,13 +8,21 @@ import { faceSimulationPlayer } from './player-movement.js';
 export function prepareSimulationPassTechnique(simulation, owner) {
   const option = simulation.passing.selected;
   if (simulation.ownerDecision.selected !== 'pass' || !option) { if (simulation.passing.technique) simulation.passing.technique = null; return; }
-  simulation.passing.technique ??= selectPassTechnique(simulation, owner, option);
+  if (!isPreparedFor(simulation.passing.technique, option)) simulation.passing.technique = selectPassTechnique(simulation, owner, option);
   const technique = simulation.passing.technique;
   if (!technique) return;
   owner.motionMode = 'jockey'; owner.gait = 'walk';
   owner.target = technique.stance;
   owner.facingTarget = simulationPassFacingTarget(simulation, owner, option);
   settlePassTechnique(simulation, owner, technique);
+}
+
+// He has turned for one pass; when the choice falls on a team-mate elsewhere, he has to prepare anew.
+function isPreparedFor(technique, option) {
+  if (!technique) return false;
+  const bearing = target => Math.atan2(target.y - technique.position.y, target.x - technique.position.x);
+  const drift = bearing(option.target) - bearing(technique.target);
+  return Math.abs(Math.atan2(Math.sin(drift), Math.cos(drift))) <= SKILL_DATA.flairPass.maximumAimDrift;
 }
 
 function settlePassTechnique(simulation, owner, technique) {

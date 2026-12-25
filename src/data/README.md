@@ -156,7 +156,7 @@ Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oy
 
 ## match-sim-skills.json
 
-Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called.
+Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called. `flairPass.maximumAimDrift` (radians) is how far the chosen pass may turn away from the one a back-heel, rabona or stepover pass was prepared for; beyond it the player prepares anew.
 
 ## santra.json (`SANTRA_DATA`)
 

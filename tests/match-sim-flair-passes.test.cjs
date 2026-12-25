@@ -42,6 +42,19 @@ for (const kind of ['backheel', 'rabona']) for (const direction of [-1, 1]) {
   });
 }
 
+for (const direction of [-1, 1]) test(`a new receiver while a rabona is prepared does not get it over the shoulder, direction ${direction}`, () => {
+  const fixture = passFixture('rabona', direction), { api, simulation, owner } = fixture;
+  for (let tick = 0; tick < 6; tick++) api.stepSimulation(simulation);
+  assert.equal(simulation.passing.technique?.kind, 'rabona');
+  const other = simulation.teams[0].players.find(player => player.slot === 'LCM');
+  other.position = { x: owner.position.x - 18 * direction, y: 4 }; other.target = { ...other.position };
+  api.requestSimulationPass(simulation, { toId: other.id, lofted: true, target: { ...other.position } });
+  const pass = untilPass(fixture), aim = Math.atan2(pass.toPos.y - pass.fromPos.y, pass.toPos.x - pass.fromPos.x);
+  assert.equal(pass.toId, other.id);
+  const turn = Math.abs(Math.atan2(Math.sin(aim - owner.heading), Math.cos(aim - owner.heading))) * 180 / Math.PI;
+  assert.ok(turn <= 60, `the pass leaves ${turn.toFixed(0)} degrees off the way he faces`);
+});
+
 test('weak technique retains an ordinary pass rather than receiving a special label', () => {
   for (const kind of ['backheel', 'rabona']) {
     const fixture = passFixture(kind); fixture.owner.attributes.technique = 25;

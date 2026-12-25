@@ -214,6 +214,7 @@
     "maximumHeight": 0.12,
     "maximumSpeed": 2,
     "maximumPressure": 0.7,
+    "maximumAimDrift": 0.8,
     "poseSeconds": 0.85,
     "plantHeight": 0.03,
     "backheel": {
