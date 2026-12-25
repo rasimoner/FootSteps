@@ -124,9 +124,9 @@ Yöntem (`scene-support-foot.js`, `scene-boot.js`): destek ayağı son çizildi�
 | Pas, Ara Pası ve orta, önce | 0,10–0,33 | 0,46 | 0,86 | 1,56 | 3,06 |
 | Pas, Ara Pası ve orta, sonra | 0,10–0,33 | 0,46 | **0,66** | **0,66** | **0,66** |
 
-Koşarken sıfır saniyelik dokunuşta şut 0,30, pas 0,20 saniyede çıkar; uzun basışlarda süre dururkenkiyle aynıdır. Klavyede sonuç aynıdır (`tests/strike-hold.test.cjs`).
+Tablo duran oyuncu içindir; koşarken geçen süreler sonraki bölümdedir. Klavyede sonuç aynıdır (`tests/strike-hold.test.cjs`).
 
-- **Koşu:** yön çubuğu bırakılıp vuruş tuşuna basılınca hız 5,4'ten 2,2 m/sn'ye düşüyordu; artık en az %85'i korunur.
+- **Koşu:** yön çubuğu bırakılıp vuruş tuşuna basılınca hız 5,4'ten 2,2 m/sn'ye düşüyordu; artık hızını olduğu gibi korur (sonraki bölüm).
 - **Top kaybı:** kalkık ayak çime 0,15–0,2 yerine yaklaşık 0,1 saniyede iner.
 
 **Takımın kendi hazırlıkları.** 1.500 maç, aynı tohumlar, maç başına:
@@ -139,6 +139,36 @@ Koşarken sıfır saniyelik dokunuşta şut 0,30, pas 0,20 saniyede çıkar; uzu
 | Aynı oyuncunun üst üste boşa hazırlığı | 10,1 | 0,04 |
 
 Neden: pas, yolu ancak açıkken seçiliyordu; rakip 0,25 saniyelik hazırlık sırasında yolu kapatıyordu. Kalan 1,8 hazırlıkta oyuncu vuracak yer bulamayıp topu saklamaya veya sürmeye geçer. Denge aynı 1.500 maçta örnek hatası içinde kaldı: gol 1,48 / 1,44, şut 8,71 / 8,61, pas 68,2 / 68,4, isabet %81,8 / %81,6, araya girme 5,10 / 5,22. Yalnız top sürme biraz arttı: 52,0 / 53,1.
+
+## Koşarken basılı tutma
+
+ff3f664'te koşarken Şut'a basılı tutunca vuran bacak basış boyunca geride bekliyor, oyuncu öbür ayağının üstünde sekerek kayıyordu. Artık iki ayağıyla koşar ve vuruşu son adımına sığdırır. Dokunmatik, yön çubuğu bırakılmış; yavaş 2,0, koşu 5,4, hızlı koşu 7,1 m/sn; 0,2, 0,4, 0,6 ve 3 saniyelik basış; adımın dört ayrı anında. Her hücre bu 16 basışın en kötüsüdür:
+
+| Önce → sonra | Yavaş | Koşu | Hızlı koşu |
+|---|---|---|---|
+| Şut: çime basan ayağın kayması (cm) | 110 → **1** | 232 → **0** | 223 → **0** |
+| Pas: çime basan ayağın kayması (cm) | 95 → **1** | 150 → **0** | 184 → **0** |
+| Orta: çime basan ayağın kayması (cm) | 131 → **1** | 129 → **0** | 193 → **0** |
+| Şut: normal koşudan uzun havada kalma (sn) | 0,40 → **yok** | 0,52 → **0,13** | 0,42 → **0,11** |
+| Pas: normal koşudan uzun havada kalma (sn) | 0,32 → **yok** | 0,44 → **0,03** | 0,34 → **0,02** |
+| Orta: normal koşudan uzun havada kalma (sn) | 0,32 → **0,07** | 0,44 → **0,12** | 0,38 → **0,08** |
+| Boş çubukla hızlanma (m/sn) | 2,8 → **0** | 1,7 → **0** | 0 → 0 |
+
+Ara Pası pasla aynıdır. Ağır çekim tekrarında kayma en çok 3 cm'dir. Denge ayağının tabanı bütün temaslarda çimin 0,5 cm üstündedir; temastan sonra en derin 7–8 cm yerine 2 cm girer.
+
+Şutta kalan 0,13 saniye uzayan son adımdır: denge ayağı normalden uzun bir adımla topun yanına iner. Adımın sekiz anı denendi, birinde görülür. Ortada oyuncu bazen önce döner.
+
+Basıştan temasa kadar geçen süre (saniye):
+
+| Basış | 0,2 | 0,4 | 0,6 | 3 |
+|---|---|---|---|---|
+| Şut, önce → sonra | 0,34 → 0,44 | 0,54 → 0,64 | 0,74 → 0,74 | 0,74 → 0,74 |
+| Pas ve Ara Pası, önce → sonra | 0,26 → 0,26 | 0,46 → 0,46 | 0,66 → 0,66 | 0,66 → 0,66 |
+| Orta, koşu ve hızlı koşu, önce → sonra | 0,26–0,69 → 0,26–0,38 | 0,46–0,89 → 0,46–0,59 | 0,66–0,89 → 0,66–0,70 | 0,66–0,89 → 0,66–0,70 |
+
+Kısa basılan şut 0,1 saniye geç çıkar: gerilme artık bırakınca başlar ve 0,24 saniye sürer. Top basış boyunca normal sürüşteki gibi oyuncunun 0,6 metre önünde (yavaşta 0,5) gider.
+
+**Kalanlar:** çubuk boşken vuruştan sonra duran oyuncunun fren adımları kayar; bu, vuruşsuz duruşta da öyledir. Testler: `tests/strike-on-the-run.test.cjs`; 44 denetimin 33'ü ff3f664'te kalır. Takımların kendi vuruşları değişmedi: 300 maç ff3f664 ile birebir aynıdır.
 
 ## Denge
 
