@@ -128,3 +128,15 @@ test('time that starts over, as in a new match, leaves nothing of the last strik
   const event = strikeOf(fixture), again = { pictures: film.pictures.filter(picture => picture.time < event.time + FOLLOWED_SECONDS / 2).map(picture => film.draw(picture.time)) };
   assertNoSnap(again, event);
 });
+
+test('a running keeper moves his legs in every picture, also in the pass he plays on the run', async () => {
+  const fixture = strikeFixture({ speed: RUNNING }), { carrier } = fixture;
+  const film = await filmStrike(fixture, manualRun(fixture, { action: 'pass', held: 2, speed: RUNNING }), { pictureSeconds: PICTURE_SECONDS, arrange: frames => {
+    for (const { players } of frames) Object.assign(players.find(player => player.id === carrier.id), { slot: 'GK', keeper: { mode: 'rush' } });
+  } });
+  // His own running stride is recorded for a keeper who comes out at full speed: his legs recover as fast as a shot.
+  for (let index = 2; index < film.pictures.length; index++) for (const side of ['Left', 'Right']) {
+    const moved = fromBody(film.pictures[index], side).distanceTo(fromBody(film.pictures[index - 1], side));
+    assert.ok(moved > 0.001 && moved <= BOOT_SPEED.shot * PICTURE_SECONDS, `the ${side} boot goes ${moved.toFixed(3)} m in the picture at ${film.pictures[index].time.toFixed(3)} s`);
+  }
+});

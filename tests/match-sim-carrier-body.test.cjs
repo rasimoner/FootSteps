@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadLab } = require('./support/lab.cjs');
+const { loadGame } = require('./support/game.cjs');
 
 const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -56,7 +57,7 @@ test('a carrier who turns on the spot does not make the ball orbit him', () => {
 });
 
 test('the scene turns a running carrier\'s body toward his path, but leaves a jockeying defender facing the ball', () => {
-  const { loadGame } = require('./support/game.cjs'), game = loadGame({ quiet: true });
+  const game = loadGame({ quiet: true });
   const runner = id => ({ id, heading: 0.9, position: { x: 0, y: 0 }, velocity: { x: 5, y: 0 } });
   const frame = physicsTime => ({ tick: 1, half: 1, phase: 'play', physicsTime, matchTime: 10, players: [runner('carrier'), runner('defender')], contacts: [],
     ball: { position: { x: 0.35, y: 0 }, height: 0, velocity: { x: 5, y: 0 }, ownerId: 'carrier' } });
@@ -84,4 +85,12 @@ test('a carrier at speed keeps the ball a little ahead of him, not under his fee
   assert.ok(distances.length >= 500, `only ${distances.length} fast carried ticks`);
   assert.ok(median >= 0.45, `the median ball distance of a fast carrier is ${median.toFixed(2)} m`);
   assert.ok(wide <= 1.4, `the ball of a fast carrier is often ${wide.toFixed(2)} m away`);
+});
+
+test('a keeper with the ball in his hands is seen turning to the team-mate he throws to, also while he still walks', () => {
+  const { api } = loadGame({ quiet: true }), at = heading => ({ id: 'GK', slot: 'GK', position: { x: -45, y: 0 }, velocity: { x: 3, y: 0 }, heading, distanceMetres: 0 });
+  const frame = (tick, heading) => ({ tick, physicsTime: tick / 10, phase: 'playing', contacts: [], players: [at(heading)],
+    ball: { ownerId: 'GK', heldBy: 'GK', position: { x: -45, y: 0 }, velocity: { x: 0, y: 0 }, height: 1, carry: null } });
+  const [keeper] = api.sampleSimulationScene({ previousFrame: frame(1, 1.2), frame: frame(2, 1.8), accumulatorSeconds: 0.05 }).players;
+  assert.ok(Math.abs(wrap(Math.PI / 2 - keeper.heading - 1.5)) < 1e-6, `drawn facing ${(Math.PI / 2 - keeper.heading).toFixed(2)}, the motor has him at 1.50`);
 });

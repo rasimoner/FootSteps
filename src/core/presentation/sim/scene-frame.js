@@ -22,7 +22,7 @@ export function sampleSimulationScene(playback, options = {}) {
   return { tick: current.tick, half: current.half, phase: current.phase, teamsRelocated: current.teamsRelocated, alpha,
     physicsTime, matchTime: current.matchTime,
     players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, strike: sceneStrikeCue(player.id, current, physicsTime),
-      carrying: player.id === current.ball.ownerId && player.id !== current.ball.keeperPunt?.keeperId })),
+      carrying: isDribbling(player, current.ball) })),
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
 
@@ -30,6 +30,9 @@ export function sampleSimulationScene(playback, options = {}) {
 export function careerScenePicture(frame, show) {
   return { ...(show?.frame ?? frame), goalScene: true, goalCelebrationActive: !!show };
 }
+
+// A keeper with the ball in his hands faces the team-mate he is about to serve, whichever way he still walks.
+const isDribbling = ({ id }, { ownerId, heldBy, keeperPunt }) => id === ownerId && id !== heldBy && id !== keeperPunt?.keeperId;
 
 // No player runs this far between two frames, so a jump this large is a relocation and must not be drawn as a slide.
 function isRelocation(from, to) { return Math.hypot(to.x - from.x, to.y - from.y) > SIM_VIEW_DATA.relocationMetres; }
@@ -44,6 +47,7 @@ function scenePlayer(player, previous = player, { alpha, cut, carrying, strike }
   // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
   return { ...player, strike, relocated: cut, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
     position: simulationWorldPoint(isRelocation(previous.position, player.position) ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
+    distanceMetres: interpolateSceneValue(previous.distanceMetres, player.distanceMetres, alpha),
     velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity) : heading) };
 }
 
