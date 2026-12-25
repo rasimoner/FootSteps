@@ -125,6 +125,8 @@
   "carrierBody": { "minimumSpeed": 1.5, "maximumRadians": 0.45 },
   "freeKickCamera": { "back": 8.5, "shoulderOffset": 1.85, "height": 3.85, "focusHeight": 1.05, "fov": 48, "portraitFov": 66, "portraitAspect": 1.25, "returnSeconds": 0.48 },
   "penaltyCamera": { "back": 7.5, "height": 3.6, "focusFromLine": 3.1, "focusHeight": 0.85, "fov": 40, "portraitFov": 59, "portraitAspect": 1.25 },
+  "turfSpray": { "minimumPower": 20, "maximumBallHeight": 0.2, "count": 22, "lifeSeconds": 1.4, "fadeFrom": 1.0, "speed": [0.6, 3.2], "rise": [0.9, 2.6], "spreadRadians": 0.7,
+    "gravity": 9.81, "size": [0.015, 0.038], "spin": 14, "colors": ["#6fae45", "#93c25c", "#6b5532"] },
   "camera": {
     "maximumFrameSeconds": 0.1,
     "margin": 0.8,

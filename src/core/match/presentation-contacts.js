@@ -66,6 +66,7 @@ function copyPresentationContact(event, cue) {
     ...(event.gazeTarget ? { gazeTargetId: event.gazeTargetId, gazeTarget: { ...event.gazeTarget } } : {}),
     ...(event.technique ? { technique: structuredClone(event.technique) } : {}),
     ...(event.strike ? { strike: { ...event.strike } } : {}),
+    ...(event.type === 'shot' ? { power: event.power } : {}),
     ...(event.ballExit ? { ballExit: structuredClone(event.ballExit) } : {}),
     ...keeperContactPresentation(event),
     ...duelPresentation(event),
