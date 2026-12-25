@@ -118,6 +118,16 @@ for (const action of ['pass', 'shot']) test(`a ${action} straight after a slide:
   assertNoSnap(film, strikeOf(fixture));
 });
 
+for (const action of ['pass', 'shot']) for (const beside of [-1, 1]) test(`a ${action} by a player just brought down from ${beside > 0 ? 'the left' : 'the right'}: he gets up into the swing`, async () => {
+  const fixture = strikeFixture({ position: { x: 25, y: 0 } }), { simulation, carrier } = fixture, controls = manualRun(fixture, { action, held: 2 });
+  const rival = simulation.teams.find(team => team.id !== carrier.teamId).players.at(-1), from = { x: carrier.position.x, y: carrier.position.y + beside };
+  simulation.events.push({ type: 'tackle', kind: 'sliding', contact: 'player', bodyContact: true, fromId: rival.id, toId: carrier.id, time: simulation.time,
+    fromPos: from, toPos: { ...carrier.position }, victimPosition: { ...carrier.position }, victimHeading: carrier.heading });
+  const film = await filmStrike(fixture, controls, { pictureSeconds: PICTURE_SECONDS });
+  assert.ok(film.pictures.some(picture => picture.act?.name.startsWith('slideFall')), 'he falls first');
+  assertNoSnap(film, strikeOf(fixture));
+});
+
 for (const [from, to] of [[70, -70], [-70, 70], [100, -20], [20, 170]]) for (const speed of [STANDING, RUNNING]) for (const settling of [3, 0]) {
   test(`the aim moves from ${from} to ${to} degrees ${settling ? 'under the button' : 'as he lets go'}, ${speed ? 'running' : 'standing'}: the leg follows, it does not jump`, async () => {
     const fixture = strikeFixture({ speed }), stick = speed ? { x: fixture.team.direction, y: 0, strength: 1 } : undefined;

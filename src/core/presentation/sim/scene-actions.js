@@ -15,7 +15,7 @@ export function simulationContactAnimation(sample, frame, actor) {
   if (approach) return approach;
   const strike = observedOpenPlayStrike(sample, frame);
   if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
-  const contact = frame.contacts.findLast(event => event.time <= frame.physicsTime && !event.strike && animationName(event, sample));
+  const contact = lastAnimatedContact(sample, frame);
   if (!contact) return {};
   const name = animationName(contact, sample);
   if (MOTIONS[name]) {
@@ -24,6 +24,12 @@ export function simulationContactAnimation(sample, frame, actor) {
   }
   const act = actionAt(name, contact.time);
   return frame.physicsTime - act.t0 <= ACTIONS[name].dur ? { act } : {};
+}
+
+// What came before his own strike is over: a fall he got up from to strike does not go on afterwards.
+function lastAnimatedContact(sample, frame) {
+  const last = frame.contacts.findLast(event => event.time <= frame.physicsTime && (event.strike ? event.fromId === sample.id : animationName(event, sample)));
+  return last?.strike ? null : last;
 }
 
 function tackleApproach(tackle) {
