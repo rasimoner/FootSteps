@@ -28,7 +28,8 @@ function readMoment(actor, { swing: { strike, time }, seen, path, stood }) {
   return { actor, path, side, last, stands, foot, time, before: seen ? seen.time : strike.beganAt, contactAt: strike.dueAt };
 }
 
-const standingOn = (actor, side, target) => target && { side, target, facing: actor.heading, turn: 1, lands: null };
+// He may have been just putting that boot down.
+const standingOn = (actor, side, target) => target && { side, target: target.clone().setY(STANDING_TOE), facing: actor.heading, turn: 1, lands: null };
 
 /* How much of the leg is his stand: all of it until a moment after the contact, then it goes over into the run; sooner
    when the boot is left so far behind that it would hold the body down. */

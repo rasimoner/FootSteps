@@ -15,15 +15,24 @@ const { gait: settings } = FOOTING, { lerp } = THREE.MathUtils, SIDES = ['Left',
    goes, so that a boot on the grass moves back under him exactly as fast as he passes over it; and his body is put
    where the change of pace pushes it. */
 export function fitStride(actor, { seconds }) {
-  if (isOffHisFeet(actor) || actor.feet) return void Object.assign(actor, { sceneGaitShare: 0, sceneHipHeight: null });
+  const runs = !isOffHisFeet(actor) && !actor.feet, drop = hipDrop(actor, { seconds, wanted: runs ? actor.gait.share : 0 });
+  if (!runs) return leaveStride(actor, drop);
   const upright = runsFreely(actor), balance = feelPush(actor, { seconds, upright }), share = actor.sceneGaitShare = gaitShare(actor, { seconds, upright });
-  if (balance.share === 0 && share === 0) return;
+  if (balance.share === 0 && share === 0 && drop === 0) return;
   const spots = SIDES.map(side => fittedToe(actor, side, share)), boots = SIDES.map(side => ({ boot: turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()), poleWant: kneeWay(actor, side) }));
   const level = levelHips(actor, { seconds, share });
   leanInto(actor, balance);
-  actor.model.position.y += level + share * roomForShorterSteps(actor) - hipsGive(actor, balance);
+  actor.model.position.y += level + share * roomForShorterSteps(actor) - drop - hipsGive(actor, balance);
   actor.model.updateMatrixWorld(true);
   SIDES.forEach((side, index) => reachWithLeg(actor, side, { toe: spots[index], ...boots[index] }));
+}
+
+// What he does instead brings its own legs; only his hips are still on their way up to it.
+function leaveStride(actor, drop) {
+  Object.assign(actor, { sceneGaitShare: 0, sceneHipHeight: null });
+  if (drop === 0) return;
+  actor.model.position.y -= drop;
+  actor.model.updateMatrixWorld(true);
 }
 
 function runsFreely(actor) {
@@ -33,8 +42,19 @@ function runsFreely(actor) {
 const swingsLeg = ({ sceneSwings }) => !!sceneSwings?.current && !sceneSwings.current.landed;
 
 function gaitShare(actor, { seconds, upright }) {
-  const before = actor.sceneGaitShare ?? 0, ease = seconds / FOOTING.balance.easeSeconds, wanted = upright ? actor.gait.share * (1 - actor.loops.jockey) : 0;
-  return seconds > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds ? wanted : THREE.MathUtils.clamp(wanted, before - ease, before + ease);
+  return eased(actor.sceneGaitShare, { seconds, wanted: upright ? actor.gait.share * (1 - actor.loops.jockey) : 0 });
+}
+
+function eased(before = 0, { seconds, wanted }) {
+  const most = seconds / FOOTING.balance.easeSeconds;
+  return seconds > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds ? wanted : THREE.MathUtils.clamp(wanted, before - most, before + most);
+}
+
+/* He runs a little lower than recorded, and strikes the ball out of that run as low: the leg behind him has the grass
+   for longer. */
+function hipDrop(actor, { seconds, wanted }) {
+  actor.sceneHipDrop = eased(actor.sceneHipDrop, { seconds, wanted });
+  return actor.sceneHipDrop * settings.hipDropMetres * sizeOf(actor);
 }
 
 function fittedToe(actor, side, share) {
