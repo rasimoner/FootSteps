@@ -1,0 +1,47 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { strikeFixture, placeReceiver, manualControl } = require('./support/strike.cjs');
+const { filmStrike, bootDistance } = require('./support/strike-film.cjs');
+
+/* A touch on the ball lasts one picture, but the boot has to get there. It reaches at most a metre, and the motor
+   knows of the touch one step of 0.1 s ahead: 10 m/s on average, on top of what the running leg does itself. */
+const PICTURE_SECONDS = 0.016, BOOT_SPEED = 16, TOUCH_DISTANCE = 0.2, RECEIVING_DISTANCE = 0.4, STEP_SECONDS = 0.1;
+const fromBody = (picture, bone) => picture[bone].clone().sub(picture.root.clone().setY(0));
+
+function assertNoSnap(pictures) {
+  for (let index = 2; index < pictures.length; index++) for (const side of ['Left', 'Right']) {
+    const moved = fromBody(pictures[index], side).distanceTo(fromBody(pictures[index - 1], side));
+    assert.ok(moved <= BOOT_SPEED * PICTURE_SECONDS, `the ${side} boot goes ${moved.toFixed(2)} m in one picture at ${pictures[index].time.toFixed(3)} s`);
+  }
+}
+
+function assertBootAtBall({ draw, scene }, times) {
+  assert.ok(times.length > 0, 'the ball is touched');
+  for (const time of times) {
+    const picture = draw(time), gap = Math.min(...['Left', 'Right'].map(side => bootDistance(picture, side, scene)));
+    assert.ok(gap <= TOUCH_DISTANCE, `the ball is touched at ${time.toFixed(2)} s with the nearest boot ${gap.toFixed(2)} m away`);
+  }
+}
+
+for (const speed of [2, 5, 8]) for (const turn of [0, 0.04, -0.04]) test(`dribbling at ${speed} m/s, turning ${turn} a step: the boot goes to the ball for every touch`, async () => {
+  const fixture = strikeFixture({ position: { x: -20, y: 0 }, speed }), touches = [];
+  const controls = Array.from({ length: 30 }, (_, step) => manualControl(fixture, { run: speed > 5, stick: { x: Math.cos(turn * step), y: Math.sin(turn * step), strength: speed / 8 } }));
+  const film = await filmStrike(fixture, controls, { pictureSeconds: PICTURE_SECONDS, arrange: frames => {
+    for (const { ball, physicsTime, tick } of frames) if (ball.carry?.touchTick === tick) touches.push(physicsTime);
+  } });
+  assertNoSnap(film.pictures);
+  assertBootAtBall({ ...film, draw: time => film.pictures.findLast(picture => picture.time <= time) }, touches);
+});
+
+for (const bearing of [0, 1.2, -2]) test(`a ball played to him from ${bearing} rad: the boot goes out to it`, async () => {
+  const fixture = strikeFixture(), { simulation, carrier } = fixture, passer = placeReceiver(fixture, { bearing, distance: 9 });
+  fixture.api.placeSimulationBall(simulation, { teamId: fixture.team.id, ownerId: passer.id, position: { x: passer.position.x, y: passer.position.y } });
+  const pass = manualControl({ carrier: passer }, { action: 'pass', receiver: carrier, request: { action: 'pass', power: 0.5, x: 1, y: 0 } });
+  const film = await filmStrike(fixture, [pass, ...Array(25).fill(undefined)], { pictureSeconds: PICTURE_SECONDS });
+  const touches = simulation.events.filter(event => event.type === 'firstTouch' && event.toId === carrier.id).map(event => event.time);
+  assertNoSnap(film.pictures.filter(picture => picture.time < touches[0] + 0.3));
+  // He takes the ball a metre in front of him, further than a leg reaches: the boot is out there, not under him.
+  const reached = film.pictures.filter(picture => picture.time >= touches[0] && picture.time < touches[0] + STEP_SECONDS);
+  const gap = Math.min(...reached.flatMap(picture => ['Left', 'Right'].map(side => bootDistance(picture, side, film.scene))));
+  assert.ok(gap <= RECEIVING_DISTANCE, `the nearest boot stays ${gap.toFixed(2)} m from the ball`);
+});

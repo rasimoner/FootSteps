@@ -39,7 +39,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, scenePlants: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null });
+  Object.assign(actor, { sceneSampled: false, scenePlants: {}, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null });
 }
 
 // Observed on the rendered rig, not inferred from a motor event or caption.
