@@ -183,7 +183,7 @@ Genişletme noktaları (`core/hooks.js`):
 
 - `npm run build:preview` yayımlanmamış sürümü telefonda denemek için `dist-preview/`'e yazar (`tools/preview/preview-build.mjs`). Klasör claude.ai'de özel bir sayfa (artifact) olarak yayınlanır; canlı siteye konmaz. Bütün yollar görelidir.
 - `index.html` sahne seçme ekranıdır (`tools/preview/page/`), oyunu (`game.html`) içeride açar ve üstte kare hızını yazar. Oyuncu sahneleri dokunmatik kontrollerle açılır, ilk dokunuşa kadar bekler.
-- Sahnelerin kayıtları derlemede üretilir (`tools/preview/scene-saves.cjs`): gerçek maçlar baştan oynatılır, sahnenin istediği ilk an kaydedilir. Motor değişse de sahne doğru kalır. Şut sahnesinde oyuncu bulunan andan sonra kaleye koşturulur (`tools/preview/run-at-goal.cjs`), ta ki dikey telefonda iki direk de ekrana girsin. `open-play-0.36.0.json` eski vuruşlu sayfanın başladığı andır; iki sürüm aynı andan karşılaştırılır.
+- Sahneler kayıtlı maçlardır (`tools/preview/page/saves/`), her derlemeye olduğu gibi girer: aynı hata iki önizlemede aynı andan denenir, motor değişse de sahne kaybolmaz. Kayıt biçimi ilerlerse oyun onları kariyer kaydı gibi yükseltir. Şut sahnesi dikey telefonda iki direk de ekrandayken başlar. `open-play.json` eski vuruşlu (0.36.0) sayfanın başladığı andır; iki sürüm aynı andan karşılaştırılır.
 - Kart resimleri oyundan çekilir: `tools/preview/scene-pictures.mjs` (`tools/preview/page/pictures/`).
 - Önizleme tarayıcıda kendi adlarını kullanır (`core/storage-names.js`), service worker üretmez ve kaydetmez, laboratuvarı içermez.
 - Her ekranda "ÖNİZLEME <sürüm> · <commit>" şeridi durur (`ui/preview-badge.css`; dokunmayı geçirir). Commit'in sonundaki "+", commit'lenmemiş değişiklikle derlendiğini gösterir.

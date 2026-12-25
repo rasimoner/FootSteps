@@ -5,8 +5,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { sceneSaves, carrierView } = require('../tools/preview/scene-saves.cjs');
-const { goalInView } = require('../tools/preview/run-at-goal.cjs');
+const { usersCarrier, goalInView } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
 
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
@@ -33,16 +32,18 @@ test('a preview says what it is: the version and the commit on both pages, "Öni
 });
 
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
-  const preview = buildPreview(), saves = await sceneSaves();
+  const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
   assert.deepEqual(scenes, ['shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
-  assert.deepEqual(Object.keys(saves).sort(), scenes.filter(scene => scene !== 'career').sort());
+  assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
+  const opened = scene => loadGame({ quiet: true, storage: new Map([['msv4', preview.read(`saves/${scene}.json`)]]) }).api;
+  assert.ok(opened('open-play').M.pause);
   for (const scene of ['shot', 'running-pass', 'heel-pass']) {
-    const { simulation, pause } = loadGame({ quiet: true, storage: new Map([['msv4', saves[scene]]]) }).api.M;
-    assert.ok(pause && carrierView(simulation), `${scene} waits with the ball at the feet of the user's player`);
+    const { simulation, pause } = opened(scene).M;
+    assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
-  const { api } = loadGame({ quiet: true, storage: new Map([['msv4', saves.shot]]) });
+  const api = opened('shot');
   assert.ok(await goalInView(api, api.M.simulation), 'a phone held upright shows both posts from the first picture of the shot scene on');
 });
 

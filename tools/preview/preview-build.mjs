@@ -1,6 +1,6 @@
 /* A preview of an unreleased version (`npm run build:preview`), to try on a phone before a release: one folder that is
    published as a private page on claude.ai, never on the live site. Its first page (page/index.html) offers scenes to
-   try, saved by scene-saves.cjs, and opens the game, game.html, inside itself. The game takes nothing of a live game:
+   try, the saved matches of page/saves, and opens the game, game.html, inside itself. The game takes nothing of a live game:
    the commit it is given switches its names in the browser's storage (src/core/storage-names.js) and leaves out the
    offline worker. Every screen says the version and the commit. */
 import { execFileSync } from 'node:child_process';
