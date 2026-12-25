@@ -9,8 +9,9 @@ const SLIDE_METRES = 0.03, DEPTH_METRES = 0.02, STANDING_METRES = 0.01, EPSILON 
 // A boot that only brushes the grass on its way through is not one he stands on.
 const STANDS_SECONDS = 0.04;
 /* How much longer than in his run a boot may be in the air up to the contact: the last step of a shot is a long one, and
-   a cross can have him turn first. */
-const LONGER_SECONDS = { shoot: 0.16, pass: 0.05, through: 0.05, cross: 0.12 };
+   a cross can have him turn first. A slow man's steps are so short that waiting for the ball takes longer than one. */
+const LONGER_SECONDS = { shoot: 0.16, pass: 0.05, through: 0.05, cross: 0.12 }, SLOW_FLIGHT_SECONDS = 0.68;
+const longestFlight = (usual, { button, pace }) => Math.max(usual + LONGER_SECONDS[button], pace === 'slow' ? SLOW_FLIGHT_SECONDS : 0);
 const SECONDS_TO_CONTACT = { tap: 0.25, pass: 0.07 }, FULL_BAR_SECONDS = 0.62;
 
 const each = (lists, run) => lists.reduce((rows, list) => rows.flatMap(row => list.map(item => [...row, item])), [[]]).forEach(row => run(...row));
@@ -21,11 +22,11 @@ const flightsOf = pictures => SIDES.flatMap(side => airOf(pictures, side));
 // Slow motion begins too late to hold a whole step of the run, so it is measured against the live run.
 const usualFlight = (live, press) => Math.max(...flightsOf(live).filter(({ from, to }) => from > live[0].time && to < press.pressedAt).map(({ from, to }) => to - from));
 
-function assertRunsOnBothFeet(pictures, { press, usual, longer }) {
+function assertRunsOnBothFeet(pictures, { press, usual, longest }) {
   const [event] = press.struck, flights = flightsOf(pictures);
   for (const { side, from, to } of flights.filter(flight => flight.to > press.pressedAt && flight.from < event.time)) {
     const seconds = Math.min(to, event.time) - from;
-    assert.ok(seconds <= usual + longer, `the ${side} boot is in the air for ${seconds.toFixed(2)} s, in his run for ${usual.toFixed(2)} s`);
+    assert.ok(seconds <= longest, `the ${side} boot is in the air for ${seconds.toFixed(2)} s, in his run for ${usual.toFixed(2)} s`);
   }
 }
 
@@ -40,7 +41,8 @@ each([BUTTONS, PACES], (button, pace) => test(`${button}, ${pace}: with the butt
   for (const seconds of HOLDS) for (const later of MOMENTS) {
     const press = pressOnTheRun({ button, seconds, pace, later }), [event] = press.struck, { pictures } = await filmPress(press);
     assert.equal(press.struck.length, 1, 'one strike for one press');
-    assertRunsOnBothFeet(pictures, { press, usual: usualFlight(pictures, press), longer: LONGER_SECONDS[button] });
+    const usual = usualFlight(pictures, press);
+    assertRunsOnBothFeet(pictures, { press, usual, longest: longestFlight(usual, { button, pace }) });
     assertStandsWithoutSliding(pictures, { from: press.pressedAt, to: event.time });
     const contact = pictures.find(picture => picture.time >= event.time - EPSILON);
     assert.ok(contact.soles[supportOf(event)] <= STANDING_METRES, 'he stands beside the ball when he strikes it');
@@ -50,7 +52,8 @@ each([BUTTONS, PACES], (button, pace) => test(`${button}, ${pace}: with the butt
 each([['shoot', 'pass'], PACES], (button, pace) => test(`${button}, ${pace}: slow motion shows the same steps`, async () => {
   for (const seconds of [0.2, 0.6]) {
     const press = pressOnTheRun({ button, seconds, pace, later: MOMENTS[0] }), [event] = press.struck, live = await filmPress(press), { pictures } = await filmPress(press, { replay: true });
-    assertRunsOnBothFeet(pictures, { press, usual: usualFlight(live.pictures, press), longer: LONGER_SECONDS[button] });
+    const usual = usualFlight(live.pictures, press);
+    assertRunsOnBothFeet(pictures, { press, usual, longest: longestFlight(usual, { button, pace }) });
     assertStandsWithoutSliding(pictures.filter(({ time }) => time <= event.time), { from: press.pressedAt, to: event.time });
   }
 }));

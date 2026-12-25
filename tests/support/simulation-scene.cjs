@@ -24,7 +24,7 @@ async function sceneFixture({ sizeOf = () => 1 } = {}) {
   const rig = api.loadRig(JSON.parse(fs.readFileSync(path.join(SRC, locate('footballer-rig.json')), 'utf8')));
   const gait = {};
   for (const name of ['walk', 'run', 'sprint']) gait[name] = api.analyseGait(rig.newInstance().group, rig.clips[name]);
-  const runtime = api.createRuntime({ scene: new THREE.Scene(), rig, gait, ramp: null, retainPoseBase: true });
+  const runtime = api.createRuntime({ scene: new THREE.Scene(), rig, gait, ramp: null, matchesPace: true, retainPoseBase: true });
   const club = { primaryColor: '#e2bc12', secondaryColor: '#d72231' };
   const actors = api.createSimulationActors(runtime, player => ({ key: String(player.id), id: player.id, no: player.number,
     keeper: player.slot === 'GK', role: player.slot, kit: api.simulationSceneKit(club, player) }),

@@ -146,13 +146,22 @@ Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa 
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 
-Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez. `support`: denge ayağının adımı ve duruşu. `pushOff`: koşan oyuncunun vuran ayağının çimden kalkışı. `firstStep`: vuruştan sonra o ayağın çimin üstünden geçişi ve inişi. Koşunun vuruşa hazırlığı `match-sim-view.json.pose` içindedir: `strideTiming` bacak döngüsünü topa ve vuruşa denk getirir, `shortSteps` pas tuşu basılıyken adımları kısaltır. `match-sim-view.json.replay.strikeSeconds/strikeSampleSeconds`: ağır çekimin vuruş çevresinde sık sakladığı kareler.
+Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez. `support`: denge ayağının adımı ve duruşu. `pushOff`: koşan oyuncunun vuran ayağının çimden kalkışı. Vuruştan sonra ayağı `match-sim-footing.json` devralır. Koşunun vuruşa hazırlığı `match-sim-view.json.pose` içindedir: `strideTiming` bacak döngüsünü topa ve vuruşa denk getirir, `shortSteps` pas tuşu basılıyken adımları kısaltır. `match-sim-view.json.replay.strikeSeconds/strikeSampleSeconds`: ağır çekimin vuruş çevresinde sık sakladığı kareler.
 
 - **Bacağın saati:** `drawSeconds` geri çekilme, `downswingSeconds`/`longestDownswingSeconds` inişin en kısa ve en uzun süresi, `bootSpeed` inişte ayağın ortalama hızı (m/sn), `acceleration` topa yaklaşırken en çok ne kadar hızlandığı, `loweringSeconds` iptal edilen salınımın inişi, `groundingSeconds` bu inişte tabanın çime değdiği an. `heldShare`/`heldRunShare`: tuş basılıyken bacağın durduğu yer, duran ve `heldRunSpeed` hızında koşan oyuncuda.
 - **Klip:** `backswing`, `extension`, `extensionSeconds`, `drawnWeight`, `followSeconds`: kaydedilmiş salınımın hangi parçasının ne kadar çizildiği.
 - **`entry`:** vuruş kayma veya omuz mücadelesi gibi başka bir pozun ortasında başlarsa aradaki farkın eridiği süre.
 - **`boot`:** topun yolundaki geri çekilme ve takip (`drawMetres`, `drawHeight`, `followMetres`, `followHeight`, `followSeconds`), koşan adımın geride bırakabileceği en uzun mesafe (`strideMetres`, `strideShare`), kısa dokunuşta küçük geri çekilme (`shortDrawMetres`, `shortDrawHeight`), temas noktası ve ayağın dönüşü. `drawSpeed` (m/sn) ve `turnRadiansPerSecond` ayağın iki kare arasında gidebileceği en uzun yolu sınırlar.
 - **`support`:** destek ayağının topun yanındaki yeri, adım süresi ve hızı, vücudun topa çökme payı.
+
+## match-sim-footing.json (`FOOTING`)
+
+Oyuncunun yere basışı; yalnız çizim, hız ve oyun kuralı değildir. Kaleciler de aynı ayarları kullanır.
+
+- **`stepsPerSecond`:** gerçek hıza göre (m/sn) saniyedeki adım sayısı. Adım uzunluğu hız ÷ adım sayısından çıkar.
+- **`gait`:** duruş, yürüyüş, koşu ve depar kliplerinin hangi hızda birbirine karıştığı (`standingSpeed`, `runSpeed`, `sprintSpeed`), geri geri koşu (`backwards`), klibin bacağı en çok ne kadar açabileceği (`longestShare`, `contactReachMetres`), frende adımların sıklaşması (`brakingRate`), yan koşuda bacakların çaprazlanmaması (`sidewaysShorter`, `sidewaysSpread`) ve kalçanın inip kalkmasının ne kadarının kaldığı (`hipBounce`; ortalama yükseklik `hipFollowSeconds` süresinde izlenir).
+- **`balance`:** çizimin gerçek hızı ne kadar arkadan izlediği (`followSeconds`), en sert sayılan fren (`hardestBrake`, m/sn²), gövdenin ivmeye karşı yatması (`leanShare`, `steepestDegrees`), dizlerin esnemesi (`sinkMetres`, `sinkAcceleration`, `forwardSinkShare`) ve ayağın itiş yönünün tersine basması (`footShare`, `farthestFootMetres`).
+- **`footing`:** basan ayağın ne zaman kalkacağı (`liftHeight`, `strayMetres`, `strayRadians`), adımın süresi ve yüksekliği (`stepSeconds`, `secondsPerSpeed`, `secondsPerTurn`, `liftMetres`, `liftShare`, `highestMetres`, `clearMetres`), ayağın iki kare arasında gidebileceği en uzun yol (`swingSpeed`, `reachSpeed`, `climbSpeed`, `bootTurnSpeed`), çime inişi (`landHeight`, `dropHeight`, `settleSpeed`, `touchdownSpeed`, `settleSeconds`) ve kalçanın basan ayağa inmesi (`sinkMetres`, `sinkSpeed`, `sinkSeconds`, `sinkAcceleration`, `legShare`). `followSeconds`: temastan sonra vuran ayağın topa bırakıldığı süre. `elsewhereMetres`: oyuncu bundan uzağa taşınırsa (santra, duran top) ayaklar yeniden konur, peşinden sürünmez. `offFeet`: ayakta olmadığı pozlar; bunlarda ayak kilidi yoktur.
 
 ## match-sim-skills.json
 

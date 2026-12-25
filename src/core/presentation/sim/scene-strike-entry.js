@@ -40,8 +40,7 @@ export function blendStrikeEntry(actor, frame) {
 
 // Where the boots are that have the grass under them: the strike goes on from there, whatever the body does.
 function standingBoots({ bones, scenePlants }) {
-  const stands = side => scenePlants?.[side] && !scenePlants[side].releasing;
-  return Object.fromEntries(['Left', 'Right'].filter(stands).map(side => [side, bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3())]));
+  return Object.fromEntries(['Left', 'Right'].filter(side => scenePlants?.[side]).map(side => [side, bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3())]));
 }
 
 function drawnPose(actor) {

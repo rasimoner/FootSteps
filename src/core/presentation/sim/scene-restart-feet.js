@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import RESTART_DATA from '../../../data/match-sim-restarts.json';
 import { forwardOf, rightOf } from '../match3d/newview/facing.js';
+import { claimBoot } from './scene-boot-claims.js';
 import { keepOffGrass, standOnGrass } from './scene-boot.js';
 
 const pose = SIM_VIEW_DATA.pose, settings = SIM_VIEW_DATA.restartFeet;
@@ -26,6 +27,7 @@ function poseRunup(runtime, actor, spot) {
   const phase = 1 - THREE.MathUtils.smoothstep(distance, RESTART_DATA.runup.contactDistance, settings.approachDistance);
   if (phase === 0) return;
   const target = spot.addScaledVector(forward, -settings.approachClearance);
+  claimBoot(actor, 'Right', phase * phase);
   runtime.footIK(actor, 'Right', target, phase * phase);
 }
 
@@ -40,11 +42,14 @@ export function poseRestartFeet(runtime, actor, { contact, elapsed }) {
   const forward = forwardOf(actor);
   const extension = THREE.MathUtils.smoothstep(elapsed, 0, settings.extensionSeconds) * settings.extensionMetres;
   const target = spot.addScaledVector(forward, extension);
-  if (target.distanceTo(actor.pos) <= pose.maximumFootReachMetres) runtime.footIK(actor, 'Right', target, weight);
+  if (target.distanceTo(actor.pos) > pose.maximumFootReachMetres) return;
+  claimBoot(actor, 'Right', weight);
+  runtime.footIK(actor, 'Right', target, weight);
 }
 
 function plantSupportBoot(runtime, actor, { spot, weight }) {
   if (weight <= 0) return;
+  claimBoot(actor, 'Left', weight);
   standOnGrass(runtime, actor, { side: 'Left', spot: besideBall(actor, spot, weight), weight });
   keepOffGrass(runtime, actor, 'Left');
 }

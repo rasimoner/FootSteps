@@ -46,17 +46,18 @@ function nextLanding(moment) {
   const way = wayTo(moment, time + settings.stepSeconds), seconds = Math.max(settings.stepSeconds, way / settings.stepSpeed);
   if (contactAt < Infinity && time + seconds < settled) return stands ? null : inTime(moment, settled);
   const lands = inTime(moment, before + seconds);
-  return stands && staysPut(moment, { lands, isTooLate: shortestStep(moment, way) > settled }) ? null : lands;
+  return stands && staysPut(moment, lands) ? null : lands;
 }
 
 /* A boot that has taken its step for this contact stays there, and so does one that could only slip a little way in the
-   time left. While nobody knows when the contact will be, and when it has been put off, it goes on once it is left
+   time left, unless his leg would no longer reach it at the contact. While nobody knows when the contact will be, and when it has been put off, it goes on once it is left
    behind. */
-function staysPut(moment, { lands, isTooLate }) {
-  const { before, contactAt, path, last: { landedFor } } = moment, { slipSeconds, nearMetres, strideMetres } = settings;
+function staysPut(moment, lands) {
+  const { before, contactAt, path, last: { landedFor } } = moment, { slipSeconds, nearMetres, strideMetres, leftBehindMetres: [, farthestMetres] } = settings;
   if (path.elapsed >= 0) return true;
   if (contactAt === Infinity || contactAt - landedFor > slipSeconds) return wayTo(moment, lands) < strideMetres;
-  return landedFor != null || isTooLate || lands - before < slipSeconds || wayTo(moment, lands) < nearMetres;
+  if (landedFor != null) return true;
+  return moment.foot.distanceTo(beneathHip(moment, contactAt)) < farthestMetres && (lands - before < slipSeconds || wayTo(moment, lands) < nearMetres);
 }
 
 /* He would rather stand a little behind the ball than step late; but a boot he leaves too far behind him cannot carry
@@ -76,14 +77,18 @@ function stepOn(moment, lands) {
 }
 
 // Beside the ball where he will meet it, or as near to that as his leg gets when the boot comes down.
-function spotBeside({ actor, path, side, time }, lands) {
-  const { ball, point, recorded, velocity, inward, elapsed } = path, forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading));
+function spotBeside(moment, lands) {
+  const { actor, path, time } = moment, { ball, point, recorded, velocity, inward, elapsed } = path, forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading));
   const met = recorded ? point.clone() : ball.clone().addScaledVector(velocity, elapsed > -Infinity ? -elapsed : lands - time);
-  const hip = actor.bones[`${side}UpLeg`].getWorldPosition(new THREE.Vector3()).addScaledVector(velocity, lands - time);
-  const flat = boneOffset(actor, `${side}ToeBase`).applyAxisAngle(up, actor.heading).setY(0);
-  const right = new THREE.Vector3(-forward.z, 0, forward.x), beneath = hip.add(flat).setY(0);
+  const right = new THREE.Vector3(-forward.z, 0, forward.x), beneath = beneathHip(moment, lands);
   return met.addScaledVector(forward, -settings.behind).addScaledVector(right, inward * settings.side).setY(0)
     .sub(beneath).clampLength(0, settings.reachMetres * sizeOf(actor)).add(beneath).setY(STANDING_TOE);
+}
+
+// Where the boot stands that is right under him by then.
+function beneathHip({ actor, path: { velocity }, side, time }, then) {
+  const hip = actor.bones[`${side}UpLeg`].getWorldPosition(new THREE.Vector3()).addScaledVector(velocity, then - time);
+  return hip.add(boneOffset(actor, `${side}ToeBase`).applyAxisAngle(up, actor.heading)).setY(0);
 }
 
 // The boot gives a little when the body turns over it.

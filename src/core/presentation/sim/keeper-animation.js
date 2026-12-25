@@ -4,7 +4,6 @@ import { MOTIONS } from '../match3d/newview/runtime.js';
 import { sampleKeeperClip, blendKeeperPoses, mirrorKeeperPose, applyKeeperRigPose, applyKeeperAngles } from './keeper-rig-pose.js';
 import KEEPER_ANIMATION_DATA from '../../../data/match-sim-keeper-animation.json';
 import { poseScorpionSave } from './keeper-scorpion-pose.js';
-import { sizeOf } from '../match3d/newview/rig.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 
 const { timing, pose: settings } = KEEPER_ANIMATION_DATA;
@@ -18,8 +17,10 @@ for (const name of ['transfer', 'extend', 'land', 'settle', 'tuck', 'push', 'sta
 export function poseSimulationKeeper(actor, sample, frame) {
   if (sample.slot !== 'GK') return;
   const base = keeperBasePose(actor, sample, frame);
+  actor.sceneDiving = false;
   const cue = sample.keeperPresentation?.scorpion;
   if (cue) {
+    actor.sceneDiving = true;
     if (!poseScorpionSave(actor, base, { cue, time: frame.physicsTime })) applyKeeperRigPose(actor, base);
     return;
   }
@@ -28,8 +29,12 @@ export function poseSimulationKeeper(actor, sample, frame) {
   if (!attempt && !previous) { applyKeeperRigPose(actor, base); return; }
   const animated = interruptKeeperAttempt(actor, base, { attempt, previous });
   const release = keeperReleaseWeight(sample, frame, attempt ?? previous);
+  actor.sceneDiving = release < 1 && [attempt, previous].some(liesDown);
   applyKeeperRigPose(actor, blendKeeperPoses(animated.pose, base, release), animated.lift * (1 - release));
 }
+
+// From the push into the dive until he has pushed himself up again.
+const liesDown = attempt => !!attempt?.full && attempt.elapsed <= end.push;
 
 function interruptKeeperAttempt(actor, base, { attempt, previous }) {
   if (!previous) return keeperAttemptPose(actor, base, attempt);
@@ -49,7 +54,7 @@ function previousKeeperAttempt(sample, time) {
 
 function keeperBasePose(actor, sample, frame) {
   const time = frame.physicsTime;
-  let pose = keeperLocomotionPose(actor, sample, time);
+  let pose = keeperLocomotionPose(actor, time);
   const ready = keeperReadyWeight(sample.keeper);
   if (ready) pose = blendKeeperPoses(pose, sampleKeeperClip(actor, 'gkReady', time % actor.A.gkReady.getClip().duration), ready);
   if (ready) applyAction(pose, 'keeperHands', 0, ready);
@@ -63,14 +68,13 @@ function keeperReadyWeight(state) {
   return settings.readyWeight * clamp((state.setSeconds ?? 0) / MATCH_SIM_DATA.goalkeeper.setSeconds, 0, 1);
 }
 
-function keeperLocomotionPose(actor, sample, time) {
-  const speed = Math.hypot(sample.velocity.x, sample.velocity.z), phase = sample.distanceMetres / (settings.strideMetres * sizeOf(actor));
+// He walks and runs in the same rhythm as everyone else.
+function keeperLocomotionPose(actor, time) {
+  const { share, runs } = actor.gait;
   const idle = sampleKeeperClip(actor, 'idle', time % actor.A.idle.getClip().duration);
-  const walk = sampleKeeperClip(actor, 'walk', (phase % 1) * actor.A.walk.getClip().duration);
-  const run = sampleKeeperClip(actor, 'run', (phase % 1) * actor.A.run.getClip().duration);
-  const walking = THREE.MathUtils.smoothstep(speed, ...settings.walkBlendRange);
-  const running = THREE.MathUtils.smoothstep(speed, ...settings.runBlendRange);
-  return blendKeeperPoses(blendKeeperPoses(idle, walk, walking), run, running);
+  const walk = sampleKeeperClip(actor, 'walk', actor.phase * actor.A.walk.getClip().duration);
+  const run = sampleKeeperClip(actor, 'run', actor.phase * actor.A.run.getClip().duration);
+  return blendKeeperPoses(blendKeeperPoses(idle, walk, share), run, runs);
 }
 
 function keeperContactPose(actor, pose, time) {
@@ -95,7 +99,7 @@ function keeperAttempt(sample, time) {
   const height = clamp(((state.target.height ?? settings.lowHeight) - settings.lowHeight) / (settings.highHeight - settings.lowHeight), 0, 1);
   const distance = state.launchLateralDistance ?? Math.abs(state.target.y - launch.y);
   const localYaw = Math.atan2(Math.sin(heading - sample.heading), Math.cos(heading - sample.heading));
-  return { elapsed, side: lateral >= 0 ? 1 : -1, height, localYaw, full: distance > MATCH_SIM_DATA.goalkeeper.stepReach };
+  return { startedAt: state.reactionAt, elapsed, side: lateral >= 0 ? 1 : -1, height, localYaw, full: distance > MATCH_SIM_DATA.goalkeeper.stepReach };
 }
 
 function keeperAttemptActive(sample, time) {
@@ -106,8 +110,16 @@ function keeperAttemptActive(sample, time) {
 
 function keeperAttemptPose(actor, base, attempt) {
   const animated = keeperTimelinePose(actor, base, attempt);
-  if (attempt.full) orientKeeperBody(animated.pose, attempt);
+  if (attempt.full) orientKeeperBody(animated.pose, { ...attempt, localYaw: steadyYaw(actor, attempt) });
   return animated;
+}
+
+// A keeper who turns past facing his own goal goes on turning the same way.
+function steadyYaw(actor, { startedAt, localYaw }) {
+  const last = actor.sceneDiveYaw?.startedAt === startedAt ? actor.sceneDiveYaw.yaw : localYaw;
+  const yaw = last + Math.atan2(Math.sin(localYaw - last), Math.cos(localYaw - last));
+  actor.sceneDiveYaw = { startedAt, yaw };
+  return yaw;
 }
 
 function orientKeeperBody(pose, attempt) {

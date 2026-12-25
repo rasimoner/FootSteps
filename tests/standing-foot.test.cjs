@@ -15,7 +15,7 @@ const { readLegs, STANDING_SOLE } = require('./support/support-foot.cjs');
    from the moment the move is counted from, and `slide` how far that boot may move over the grass in between. */
 const SLIDE = 0.02, STEP_SECONDS = 0.1;
 
-async function assertStands({ frames, playerId }, { side, from, stands, slide = SLIDE }) {
+async function assertStands({ frames, playerId }, { side, from, stands, slide = SLIDE, unplanned = false }) {
   const { pictures } = await filmPlayer(frames, { playerId, ...await readLegs() });
   for (const [start, end] of stands) {
     const standing = pictures.filter(({ time }) => time >= from + start && time <= from + end), first = standing[0]?.[side];
@@ -24,9 +24,16 @@ async function assertStands({ frames, playerId }, { side, from, stands, slide = 
       const sole = picture.soles[side], slid = Math.hypot(picture[side].x - first.x, picture[side].z - first.z), when = `${(picture.time - from).toFixed(2)} s after the start`;
       assert.ok(sole <= STANDING_SOLE.highest && sole >= STANDING_SOLE.deepest, `the sole is ${(sole * 100).toFixed(1)} cm from the grass, ${when}`);
       assert.ok(slid <= slide, `the boot has slid ${(slid * 100).toFixed(1)} cm, ${when}`);
-      assert.ok(onHisSide(picture, side) > 0, `the legs are crossed, ${when}`);
+      if (!unplanned) assert.ok(onHisSide(picture, side) > 0, `the legs are crossed, ${when}`);
     }
+    if (unplanned) assertPutDownUncrossed(pictures, { side, from, first: standing[0] });
   }
+}
+
+// He may have been standing with his legs crossed, or run over the boot since; but he does not put it down that way.
+function assertPutDownUncrossed(pictures, { side, from, first }) {
+  const before = pictures.findLast(({ time }) => time < from), stoodThere = before.soles[side] <= STANDING_SOLE.highest && Math.hypot(first[side].x - before[side].x, first[side].z - before[side].z) <= SLIDE;
+  assert.ok(stoodThere || onHisSide(first, side) > 0, 'he puts the boot down with his legs crossed');
 }
 
 // How far the boot is to its own side of the body.
@@ -116,6 +123,7 @@ test('every standing tackle both teams make in the first three minutes: he stand
   assert.equal(new Set(tackles.map(event => event.fromId.split('-')[0])).size, 2, 'both teams tackle');
   for (const event of tackles) {
     const step = frames.findIndex(frame => frame.physicsTime >= event.time);
-    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { side: 'Left', from: event.time, stands: [[0, 0.04]] });
+    // The picture learns of a tackle as it is made: a boot in the air comes down first.
+    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { side: 'Left', from: event.time, stands: [[0.02, 0.07]], unplanned: true });
   }
 });

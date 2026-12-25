@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { buildFootballerGeometry, buildNumberGeometry } from './footballer.js';
 import { ACTIONS, applyAction, envelope, footClearance } from './actions.js';
 import { restorePoseBase, rememberPoseBase, stableArmPole, blendArmPose } from './pose-base.js';
-import { boneOffset, sizeOf } from './rig.js';
+import { sizeOf } from './rig.js';
 import { settleOnFoot } from './standing-foot.js';
+import { headingTurn, reachWithLeg } from './leg-reach.js';
+import { matchGait } from './gait.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -91,7 +93,7 @@ function playerAppearance(descriptor, hashValue) {
   return { style, skin: descriptor.closeupSkin ?? SKINS[(hashValue >>> 8) % SKINS.length] };
 }
 
-export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence = 1, stride = 1, retainPoseBase = false }) {
+export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence = 1, stride = 1, matchesPace = false, retainPoseBase = false }) {
   const clips = rig.clips;
   const template = rig.newInstance();
   // the jog cycle's average pose per limb bone: a compact stride swings less far either side of it
@@ -544,32 +546,11 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   // A skill move says where a boot must be (round the ball, on it, planted on the grass); the
   // hip-knee-ankle chain of the recorded skeleton is turned so the toe reaches that point, the knee
   // bending forwards, the boot flat along his heading. p.feet = { Left|Right: { at(t) -> point, w(t) -> 0..1, stands } }
-  const ikQ = new THREE.Quaternion(), ikQ2 = new THREE.Quaternion(), yUp = V(0, 1, 0);
+  const ikQ = new THREE.Quaternion(), ikQ2 = new THREE.Quaternion();
   function footIK(p, side, target, weight, poleWant = null) {
-    const upper = p.bones[side + 'UpLeg'], lower = p.bones[side + 'Leg'], foot = p.bones[side + 'Foot'], toe = p.bones[side + 'ToeBase'];
-    if (!upper || !lower || !foot || !toe) return null;
-    const yaw = new THREE.Quaternion().setFromAxisAngle(yUp, p.heading);
-    const current = toe.getWorldPosition(V()), wanted = current.clone().lerp(target, clamp(weight, 0, 1));
-    const ankle = wanted.clone().sub(boneOffset(p, side + 'ToeBase').applyQuaternion(yaw));
-    const hip = upper.getWorldPosition(V()), knee = lower.getWorldPosition(V()), heel = foot.getWorldPosition(V());
-    const l1 = hip.distanceTo(knee), l2 = knee.distanceTo(heel), v = ankle.clone().sub(hip);
-    const dist = clamp(v.length(), 0.08, l1 + l2 - 0.005), dir = v.normalize();
-    // the knee bends forwards (or where a move says: a scorpion folds the leg up behind him)
-    let pole = poleWant ? poleWant.clone() : V(Math.sin(p.heading), 0, Math.cos(p.heading)); pole.addScaledVector(dir, -pole.dot(dir));
-    if (pole.lengthSq() < 0.01) pole.set(1, 0, 0); pole.normalize();
-    const along = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist), high = Math.sqrt(Math.max(1e-5, l1 * l1 - along * along));
-    const bend = hip.clone().addScaledVector(dir, along).addScaledVector(pole, high);
-    const turn = (bone, from, to) => {
-      ikQ.setFromUnitVectors(from.normalize(), to.normalize());
-      const world = bone.getWorldQuaternion(ikQ2).premultiply(ikQ);
-      bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
-      p.model.updateMatrixWorld(true);
-    };
-    turn(upper, knee.clone().sub(hip), bend.clone().sub(hip));
-    const k2 = lower.getWorldPosition(V());
-    turn(lower, foot.getWorldPosition(V()).sub(k2), ankle.clone().sub(k2));
-    foot.quaternion.copy(foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(yaw));
-    p.model.updateMatrixWorld(true);
+    const toe = p.bones[side + 'ToeBase'];
+    if (!toe) return null;
+    reachWithLeg(p, side, { toe: toe.getWorldPosition(V()).lerp(target, clamp(weight, 0, 1)), boot: headingTurn(p.heading, ikQ), poleWant });
     return toe.getWorldPosition(V());
   }
   // the same two-bone reach for an arm: shoulder-elbow-wrist turned so the hand meets a point (a keeper's
@@ -621,7 +602,8 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   // where a boot has to be now; the body comes down onto the one he stands on before either is put in its place
   function footReach(p, side) {
     const foot = p.feet[side], weight = foot.w(S.t), at = weight > 0.001 ? foot.at(S.t) : null;
-    return { side, foot, at, weight: at && foot.stands ? settleOnFoot(p, { side, target: at, weight }) : weight };
+    foot.share = at && foot.stands ? settleOnFoot(p, { side, target: at, weight }) : weight;
+    return { side, foot, at, weight: foot.share };
   }
 
   const qNod = new THREE.Quaternion(), qTmp = new THREE.Quaternion(), xAxis = V(1, 0, 0);
@@ -672,17 +654,19 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     });
   }
   function pose(p, dt) {
-    const sp = p.vel.length(), Wk = gait.walk, R = gait.run, Sp = gait.sprint;
-    const along = sp > 0.05 ? (p.vel.x * Math.sin(p.heading) + p.vel.z * Math.cos(p.heading)) / sp : 1;
+    const going = p.pace ?? p.vel, sp = going.length(), Wk = gait.walk, R = gait.run, Sp = gait.sprint;
+    const along = sp > 0.05 ? (going.x * Math.sin(p.heading) + going.z * Math.cos(p.heading)) / sp : 1;
     const dirSign = along < -0.25 ? -1 : 1;       // moving against the facing plays the cycle backwards
-    const wIdle = 1 - smooth(sp, 0.1, 0.65);
+    const matched = matchesPace ? matchGait(p, { speed: sp, along, side: Math.sqrt(Math.max(0, 1 - along * along)), gait, hurry: p.hurry }) : null;
+    const wIdle = matched?.idle ?? 1 - smooth(sp, 0.1, 0.65);
     const fwd = dirSign < 0 ? 0 : 1;
     // the open (CC0) jog clip is a long-striding run: full weight from ~3 m/s, cadence kept
     // natural at football speeds by shortening its stride up to 30% (a little foot slip, no shuffle)
-    const r = clamp((sp - 1.4) / 1.8, 0, 1) * fwd;
-    const r2 = clamp((sp - 6.2) / 1.6, 0, 1) * fwd;
+    const r = matched?.runs ?? clamp((sp - 1.4) / 1.8, 0, 1) * fwd;
+    const r2 = matched?.sprints ?? clamp((sp - 6.2) / 1.6, 0, 1) * fwd;
     const runDist = R.dist * clamp(sp / R.speed, 0.7, 1), sprintDist = Sp.dist * clamp(sp / Sp.speed, 0.75, 1);
-    const cycle = sizeOf(p) * lerp(lerp(Wk.dist, runDist, r), sprintDist, r2) / (1 + (cadence - 1) * r);
+    const cycle = matched?.cycle ?? sizeOf(p) * lerp(lerp(Wk.dist, runDist, r), sprintDist, r2) / (1 + (cadence - 1) * r);
+    if (matched) p.gait = { share: 1 - wIdle, runs: r, scale: matched.scale, turnsBack: dirSign < 0 };
     if (sp > 0.05) p.phase = ((p.phase + dirSign * dt * sp / cycle) % 1 + 1) % 1;
     p.idleT += dt;
     p.A.idle.time = p.idleT % clips.idle.duration;

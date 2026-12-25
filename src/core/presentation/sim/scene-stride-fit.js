@@ -1,0 +1,69 @@
+import * as THREE from 'three';
+import FOOTING from '../../../data/match-sim-footing.json';
+import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { ACTIONS } from '../match3d/newview/actions.js';
+import { kneeWay, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
+import { sizeOf } from '../match3d/newview/rig.js';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { isOffHisFeet } from './scene-off-feet.js';
+import { bodyFromWorld, worldFromBody } from './scene-boot.js';
+import { feelPush, hipsGive, leanInto } from './scene-balance.js';
+
+const { gait: settings } = FOOTING, { lerp } = THREE.MathUtils, SIDES = ['Left', 'Right'];
+
+/* The recorded run goes straight ahead at one speed. Here his feet are made to go the way he goes and as far as he
+   goes, so that a boot on the grass moves back under him exactly as fast as he passes over it; and his body is put
+   where the change of pace pushes it. */
+export function fitStride(actor, { seconds }) {
+  if (isOffHisFeet(actor) || actor.feet) return void Object.assign(actor, { sceneGaitShare: 0, sceneHipHeight: null });
+  const upright = runsFreely(actor), balance = feelPush(actor, { seconds, upright }), share = actor.sceneGaitShare = gaitShare(actor, { seconds, upright });
+  if (balance.share === 0 && share === 0) return;
+  const spots = SIDES.map(side => fittedToe(actor, side, share)), boots = SIDES.map(side => ({ boot: turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()), poleWant: kneeWay(actor, side) }));
+  const level = levelHips(actor, { seconds, share });
+  leanInto(actor, balance);
+  actor.model.position.y += level + share * roomForShorterSteps(actor) - hipsGive(actor, balance);
+  actor.model.updateMatrixWorld(true);
+  SIDES.forEach((side, index) => reachWithLeg(actor, side, { toe: spots[index], ...boots[index] }));
+}
+
+function runsFreely(actor) {
+  return !actor.motion && !swingsLeg(actor) && !(actor.act && ACTIONS[actor.act.name].mask === 'all');
+}
+
+const swingsLeg = ({ sceneSwings }) => !!sceneSwings?.current && !sceneSwings.current.landed;
+
+function gaitShare(actor, { seconds, upright }) {
+  const before = actor.sceneGaitShare ?? 0, ease = seconds / FOOTING.balance.easeSeconds, wanted = upright ? actor.gait.share * (1 - actor.loops.jockey) : 0;
+  return seconds > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds ? wanted : THREE.MathUtils.clamp(wanted, before - ease, before + ease);
+}
+
+function fittedToe(actor, side, share) {
+  const toe = bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3())), { scale, turnsBack } = actor.gait;
+  const way = travelAngle(actor, turnsBack), across = Math.sin(way), length = toe.z * lerp(1, scale, share);
+  const spread = share * Math.abs(across) * settings.sidewaysSpread * scale * settings.contactReachMetres * Math.sign(toe.x);
+  toe.x += spread + length * across * share;
+  toe.z = lerp(toe.z, length * Math.cos(way), share);
+  toe.y = STANDING_TOE + (toe.y - STANDING_TOE) * lerp(1, Math.sqrt(scale), share);
+  return worldFromBody(actor, toe);
+}
+
+/* The recorded man bounds: his hips go up and down more than twice as far as a footballer's. Here they stay nearer to the
+   height they have been at for the last steps. */
+function levelHips(actor, { seconds, share }) {
+  const height = actor.bones.Hips.getWorldPosition(new THREE.Vector3()).y, before = actor.sceneHipHeight ?? height;
+  const usual = actor.sceneHipHeight = seconds > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds ? height : lerp(height, before, Math.exp(-seconds / settings.hipFollowSeconds));
+  return share * (1 - settings.hipBounce) * (usual - height);
+}
+
+// How far off the way he looks he goes; one who goes back has his run played backwards.
+function travelAngle({ pace, heading }, turnsBack) {
+  if (pace.lengthSq() < Number.EPSILON) return 0;
+  const angle = Math.atan2(pace.x, pace.z) - heading + (turnsBack ? Math.PI : 0);
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+// Over shorter steps his hips stay higher: the leg he stands on is as straight as it was recorded.
+function roomForShorterSteps(actor) {
+  const leg = (actor.bones.LeftLeg.position.length() + actor.bones.LeftFoot.position.length()) * sizeOf(actor), reach = settings.contactReachMetres * sizeOf(actor);
+  return Math.max(0, Math.sqrt(leg ** 2 - (reach * actor.gait.scale) ** 2) - Math.sqrt(leg ** 2 - reach ** 2));
+}

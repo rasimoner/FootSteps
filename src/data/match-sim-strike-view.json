@@ -17,6 +17,7 @@
   "boot": {
     "strideMetres": { "pass": 0.75, "shot": 1.15, "heel": 0.75 },
     "strideShare": 0.4,
+    "liftShare": 0.05,
     "shortDrawMetres": 0.3,
     "shortDrawHeight": 0.1,
     "drawMetres": { "pass": 0.5, "shot": 0.6, "heel": 0.36 },
@@ -33,8 +34,7 @@
     "climbShare": 0.4,
     "turnRadiansPerSecond": 12
   },
-  "pushOff": { "leadSeconds": { "pass": 0.1, "shot": 0.16, "heel": 0.1 }, "dropSpeed": 8, "shortestSeconds": 0.03, "levelSeconds": 0.08, "aheadMetres": 0.35 },
-  "firstStep": { "clearMetres": 0.06, "lowestShare": 0.25, "landSeconds": 0.04, "aheadMetres": 0.42 },
+  "pushOff": { "leadSeconds": { "pass": 0.12, "shot": 0.16, "heel": 0.1 }, "dropSpeed": 8, "shortestSeconds": 0.03, "levelSeconds": 0.08, "aheadMetres": 0.35 },
   "support": {
     "side": 0.3,
     "behind": 0.06,
