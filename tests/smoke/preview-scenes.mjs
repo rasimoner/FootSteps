@@ -14,9 +14,12 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-// `once`: tried upright alone, the scene itself is opened in both positions by the strike before it
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1;
+/* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
+   stays down that long, far beyond the full bar, and the ball goes all the same. */
 const STRIKES = [
   { scene: 'shot', button: 'shoot', stick: RIGHT, technique: 'laces', type: 'shot', runs: true },
+  { scene: 'shot', button: 'shoot', stick: RIGHT, technique: 'laces', type: 'shot', runs: true, held: 2400 },
   { scene: 'running-pass', button: 'pass', stick: RIGHT, technique: 'inside|outside', type: 'pass', runs: true },
   { scene: 'heel-pass', button: 'pass', stick: LEFT, technique: 'heel', type: 'pass' },
   { scene: 'heel-pass', button: 'pass', stick: DOWN, technique: 'inside', type: 'pass', once: true },
@@ -78,7 +81,7 @@ async function centreOf(page, control, { x, y } = { x: 0, y: 0 }) {
 /* Two fingers, as the page tells the player: on the run he steers and then presses; standing he points and presses at
    once, because a player who is steered for longer turns round instead. The page's clock is moved on by hand, so the
    fingers are as quick here as on a phone that draws every frame, however slowly this browser draws. */
-async function strike(page, { button, stick, runs }) {
+async function strike(page, { button, stick, runs, held }) {
   const client = await page.context().newCDPSession(page);
   const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
@@ -86,12 +89,18 @@ async function strike(page, { button, stick, runs }) {
   await touch('touchStart', thumb);
   await page.clock.runFor(runs ? 400 : 32);
   await touch('touchStart', thumb, finger);
-  await page.clock.runFor(100);
+  await page.clock.runFor(held ?? TAP_MILLISECONDS);
+  if (held) await assertLetGo(page, button);
   await touch('touchEnd', finger);
   await page.clock.runFor(350);
   await touch('touchEnd');
   await page.clock.resume();
   await client.detach();
+}
+
+async function assertLetGo(page, button) {
+  assert.equal(await surface(page).locator(`[data-pad=${button}].down`).count(), 0, `${button} is up although the finger is on it`);
+  assert.equal(await surface(page).locator('[data-pad=meter]').isVisible(), false, 'the bar has closed');
 }
 
 // The match as the browser saved it, opened by the same engine here.
@@ -113,7 +122,8 @@ async function answersWithItsStrike(page, wanted) {
   const struck = await firstStrike(page);
   assert.equal(struck?.type, wanted.type);
   assert.match(struck.strike.technique, new RegExp(wanted.technique));
-  return `${wanted.scene} ${struck.strike.technique}`;
+  if (wanted.held) assert.ok(struck.strike.committedAt - struck.strike.beganAt < BY_ITSELF_SECONDS, 'the ball did not wait for the finger');
+  return `${wanted.scene} ${struck.strike.technique}${wanted.held ? ' held' : ''}`;
 }
 
 async function goesBackToItsStart(page) {
