@@ -47,16 +47,16 @@ main>p{margin:10px 0 20px;max-width:58ch}
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Destek ayağı artık çimde</h2>
-<p>Temas anında ayakkabı tabanının çimden yüksekliği, santimetre: ortanca (en yüksek).</p>
+<h2>Basılı tutunca da vuruyor</h2>
+<p>Güç çubuğu 0,62 saniyede dolar, vuruş kendiliğinden çıkar. Tuşa basıştan topun çıkışına kadar geçen saniye:</p>
 <table>
-<thead><tr><th>Hareket</th><th>Önce</th><th>Sonra</th></tr></thead>
+<thead><tr><th>Tuş basılı</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
-<tr><td>Oyuncu modu, 85 vuruş</td><td>6,2 (20,4)</td><td>0,5 (0,5)</td></tr>
-<tr><td>Menajer modu, 195 vuruş</td><td>6,8 (7,4)</td><td>0,5 (0,5)</td></tr>
-<tr><td>Ağır çekim tekrar</td><td>7,0 (17,1)</td><td>0,5 (0,5)</td></tr>
-<tr><td>Frikik şutu, degaj, müdahale</td><td>7,1 (7,1)</td><td>0,5 (0,5)</td></tr>
-<tr><td>Rabona</td><td>3,1 (3,1)</td><td>0,5 (0,5)</td></tr>
+<tr><td>Şut, 0,4 sn</td><td>0,54</td><td>0,54</td></tr>
+<tr><td>Şut, 0,8 sn</td><td>0,94</td><td>0,74</td></tr>
+<tr><td>Şut, 3 sn</td><td>3,14</td><td>0,74</td></tr>
+<tr><td>Pas, Ara Pası ve orta, 3 sn</td><td>3,06</td><td>0,66</td></tr>
+<tr><td>Yapay zekânın boşa kalkan ayağı, maç başına</td><td>30</td><td>2</td></tr>
 </tbody>
 </table>
 </section>
@@ -70,7 +70,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
-  {id:'shot',name:'Şut',text:'Oyuncu modu. Kaleye 18 metre, önün açık, koşuyorsun: Şut’a bas, basılı tuttukça sertleşir',hint:'Joystick ile yön ver, Şut’a bas. Dokununca oyun başlar.'},
+  {id:'shot',name:'Şut',text:'Oyuncu modu. Kaleye 18 metre, önün açık, koşuyorsun: Şut’a bas, basılı tuttukça sertleşir, çubuk dolunca kendiliğinden çıkar',hint:'Joystick ile yön ver, Şut’a bas. Dokununca oyun başlar.'},
   {id:'running-pass',name:'Koşarken pas',text:'Oyuncu modu. Topla koşuyorsun, önünde boş arkadaşın var: yönü ver, Pas’a ya da Ara Pası’na bas',hint:'Joysticki sağa it, koşarken Pas’a bas. Dokununca oyun başlar.'},
   {id:'heel-pass',name:'Topuk ve yan pas',text:'Oyuncu modu. Yüzün sağa dönük. Yönü verip hemen Pas’a bas: sola topuk, aşağı ayak içi, sağa ayak dışı. Geç basarsan önce döner',hint:'Yönü ver, hemen Pas’a bas. Sola: topuk. Aşağı: ayak içi. Sağa: ayak dışı.'},
   {id:'open-play',name:'Açık oyun',text:'Menajer modu. Kendiliğinden oynar, yakın kamerayla açılır; Yayın’a da geçebilirsin',camera:'close'},
