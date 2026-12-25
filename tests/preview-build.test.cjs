@@ -34,16 +34,16 @@ test('a preview says what it is: the version and the commit on both pages, "Öni
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
   const opened = scene => loadGame({ quiet: true, storage: new Map([['msv4', preview.read(`saves/${scene}.json`)]]) }).api;
   assert.ok(opened('open-play').M.pause);
-  for (const scene of ['run-stop-turn', 'shot', 'running-pass', 'heel-pass']) {
+  for (const scene of ['turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass']) {
     const { simulation, pause } = opened(scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
-  assert.ok(roomAround(opened('run-stop-turn').M.simulation) > 12, 'he has room to run, stop and turn');
+  for (const scene of ['turn-with-ball', 'run-stop-turn']) assert.ok(roomAround(opened(scene).M.simulation) > 12, `${scene}: he has room to run and turn`);
   const api = opened('shot');
   assert.ok(await goalInView(api, api.M.simulation), 'a phone held upright shows both posts from the first picture of the shot scene on');
 });
