@@ -13,7 +13,7 @@ const { sceneFixture } = require('./support/simulation-scene.cjs');
 /* Whoever dribbles, the ball meets his boots from outside: no leg goes through it, and it turns only where a boot is at
    it. Measured on the mesh the phone draws, for the user's player, his team-mates and the other team alike. */
 const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS = 0.015;
-const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5;
+const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: { seed: 1, skipSeconds: 20, seconds: 25 }, player: { seed: 3, skipSeconds: 20, seconds: 25 } };
@@ -36,6 +36,12 @@ for (const [mode, stretch] of Object.entries(MATCHES)) test(`${mode}: in a match
   const pictures = await drawn(recordStretch(await loadStrikeGame(), { mode, ...stretch }));
   assert.ok(new Set(pictures.filter(({ carrier }) => carrier).map(({ carrier }) => carrier.split('-')[0])).size === 2, 'both teams have the ball');
   assertMetFromOutside(pictures);
+});
+
+test('a high ball he has taken stays with him, and does not roll on as fast as it came', async () => {
+  const pictures = await drawn(recordStretch(await loadStrikeGame(), { mode: 'player', seed: 3, skipSeconds: 88, seconds: 5 }));
+  const farthest = Math.max(...pictures.filter(({ carrier }) => carrier === 'away-RW').map(({ away }) => away));
+  assert.ok(farthest < FARTHEST_AFTER_A_CROSS, `the ball is drawn ${farthest.toFixed(1)} m from him`);
 });
 
 // Between two kept pictures a leg takes the shortest way, which cuts a little off its way round the ball.

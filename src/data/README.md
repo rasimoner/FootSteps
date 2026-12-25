@@ -170,8 +170,8 @@ Top sürmenin çizimi; motor bunu okumaz, topun yeri, hız ve denge değişmez. 
 - **`leg`:** topun içine girmemesi gereken bacağın biçimi: ayakkabı için dört yuvarlatılmış blok (parmak ekleminden ölçülür, ilki parmaklarla bükülür), kaval kemiği ve arkasındaki baldır için yuvarlak birer çubuk (`shin`, `calf`). Telefonda çizilen modele göre ölçülmüştür; model değişirse yeniden ölçülmelidir.
 - **`clearance`:** bacağın topun etrafından dolanması: hangi uzaklıktan ve hangi yükseklikten aşağıda bakıldığı, topla arasında bırakılan boşluk, bir karede kaç kez düzeltildiği.
 - **`touch`:** bir dokunuş. `leadSeconds`: ayağın yola çıktığı an. `stepSeconds`, `hurryCost`, `standingCost`, `stepBonus`, `styleCost`, `stretchCost`: hangi ayağın, ne zaman, ayağın üstüyle mi tabanıyla mı dokunacağını seçen ağırlıklar. `frontPhase`: adımın topa denk gelen anı. `farthest`: bacağın uzanabileceği yer. `lungeMetres`, `leanMetres`: uzaktaki topa uzanırken kalçanın inip yana kayması. `holdSeconds`, `dragSeconds`, `slipMetres`: tabanın topu ne kadar süre çektiği.
-- **`carry`:** topun oyuncunun önünde durduğu yer (`leads`: hıza göre mesafe), hangi aralıkta kendi hâline bırakıldığı (`aheadMetres`, `steadyAheadMetres`, `acrossMetres`), duran oyuncuda ayağın yanındaki yeri (`restNear`, `restFar`), vücudun etrafından geçirilmesi (`bodyMetres`, `besideMetres`).
-- **`settle`:** çizilen topun motorun topuna geri dönmesi. `lostMetres`: bacağın yetişemediği uzaklık. `bendSpeed` (radyan/sn): kimsenin değmediği topun yolunu en çok ne kadar bükebileceği.
+- **`carry`:** topun oyuncunun önünde durduğu yer (`leads`: hıza göre mesafe), hangi aralıkta kendi hâline bırakıldığı (`aheadMetres`, `steadyAheadMetres`, `acrossMetres`), duran oyuncuda ayağın yanındaki yeri (`restNear`, `restFar`), vücudun etrafından geçirilmesi (`bodyMetres`).
+- **`settle`:** çizilen topun motorun topuna geri dönmesi. `lostMetres`: bacağın yetişemediği uzaklık. `tamedSpeed`: ayakta durdurulabilecek en hızlı pas; daha hızlısını motor zaten almıştır. `bendSpeed` (radyan/sn): kimsenin değmediği topun yolunu en çok ne kadar bükebileceği.
 
 ## match-sim-skills.json
 

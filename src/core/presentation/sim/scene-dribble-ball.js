@@ -39,6 +39,7 @@ const restart = motor => ({ position: motor.clone(), velocity: new THREE.Vector3
 const isElsewhere = ({ motor: before }, motor, seconds) => before.distanceTo(motor) > settle.jumpMetres + settle.jumpSpeed * seconds;
 
 function moveOn(ball, { frame, carrier, actors, motor, seconds }) {
+  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, played: frame.ball.velocity });
   if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, seconds, time: frame.physicsTime });
   else if (isLeftBehind(frame)) rollBack(ball, { motor, seconds });
   else settleDown(ball, { motor, seconds, left: secondsToStrike(frame) });
@@ -66,9 +67,17 @@ function secondsToStrike({ players, physicsTime }) {
   return strike?.contactAt == null ? null : Math.max(0, strike.contactAt - physicsTime);
 }
 
+/* A pass he can play is met by his own boots. One that comes faster than that he has taken already: it goes the way the
+   motor says he has played it. */
+function takeOver(ball, { carrier, played }) {
+  Object.assign(ball, { carrierId: carrier.id, touch: null, held: null, acceleration: new THREE.Vector3(), carried: runOf(carrier) });
+  if (ball.velocity.distanceTo(ball.carried) > settle.tamedSpeed) ball.velocity.set(played.x, 0, played.z);
+}
+
+const runOf = ({ velocity: { x, z } }) => new THREE.Vector3(x, 0, z);
+
 function rollAlong(ball, { carrier, actor, motor, seconds, time }) {
-  const velocity = new THREE.Vector3(carrier.velocity.x, 0, carrier.velocity.z);
-  if (ball.carrierId !== carrier.id) Object.assign(ball, { carrierId: carrier.id, touch: null, held: null, acceleration: new THREE.Vector3(), carried: velocity });
+  const velocity = runOf(carrier);
   if (velocity.distanceTo(ball.carried) > 0) ball.acceleration.copy(velocity).sub(ball.carried).divideScalar(seconds);
   ball.carried = velocity;
   const path = carrierPath(actor, carrier, { acceleration: ball.acceleration, motorBall: motor });
