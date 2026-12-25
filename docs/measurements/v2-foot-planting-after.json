@@ -1,0 +1,132 @@
+{
+  "manager": {
+    "stands": {
+      "accelerating": {
+        "stands": 1234,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "braking": {
+        "stands": 1346,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "keeper": {
+        "stands": 241,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "off his feet": {
+        "stands": 10,
+        "heldPercent": 30,
+        "slidesPerMinute": 2,
+        "longestCentimetres": 36
+      },
+      "running": {
+        "stands": 1427,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "standing": {
+        "stands": 271,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 2
+      },
+      "turning": {
+        "stands": 202,
+        "heldPercent": 99.5,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 4
+      },
+      "walking": {
+        "stands": 446,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 2
+      },
+      "all on their feet": {
+        "stands": 5167,
+        "heldPercent": 99.98,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 4
+      }
+    },
+    "picture": {
+      "deepestCentimetres": 0.7,
+      "deeperThanOneCentimetrePercent": 0,
+      "jumps": 0,
+      "jerkyHipsPercent": 1.17,
+      "millisecondsPerPicture": 1.5
+    }
+  },
+  "player": {
+    "stands": {
+      "accelerating": {
+        "stands": 1408,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "braking": {
+        "stands": 1462,
+        "heldPercent": 99.93,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 7
+      },
+      "keeper": {
+        "stands": 199,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "off his feet": {
+        "stands": 23,
+        "heldPercent": 52.17,
+        "slidesPerMinute": 6,
+        "longestCentimetres": 217
+      },
+      "running": {
+        "stands": 1348,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "standing": {
+        "stands": 216,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "turning": {
+        "stands": 246,
+        "heldPercent": 100,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 1
+      },
+      "walking": {
+        "stands": 583,
+        "heldPercent": 99.83,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 16
+      },
+      "all on their feet": {
+        "stands": 5462,
+        "heldPercent": 99.96,
+        "slidesPerMinute": 0,
+        "longestCentimetres": 16
+      }
+    },
+    "picture": {
+      "deepestCentimetres": 1.3,
+      "deeperThanOneCentimetrePercent": 0,
+      "jumps": 1,
+      "jerkyHipsPercent": 0.98,
+      "millisecondsPerPicture": 1.33
+    }
+  }
+}
