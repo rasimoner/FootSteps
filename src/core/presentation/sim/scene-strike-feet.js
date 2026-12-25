@@ -5,10 +5,10 @@ import { runningSpeed } from '../../../data/match-sim-strikes.json';
 import { applyAction, footClearance } from '../match3d/newview/actions.js';
 import { roomBelowHips, STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { advanceStrikeSwings, strikeKind } from './scene-strike-swing.js';
-import { bendToes, bodyFromWorld, drawnToe, hipAboveStance, hipHeight, keepOffGrass, placeBoot, raiseBoot, toeFromBody, worldFromBody } from './scene-boot.js';
+import { claimBoot } from './scene-boot-claims.js';
+import { bendToes, bodyFromWorld, drawnToe, hipAboveStance, hipHeight, keepOffGrass, layToes, placeBoot, raiseBoot, toeFromBody, worldFromBody } from './scene-boot.js';
 import { standBesideBall, supportShare } from './scene-support-foot.js';
 import { finishOwnStep, heelAfterPushOff } from './scene-push-off.js';
-import { takeFirstStep } from './scene-first-step.js';
 
 const { smoothstep, clamp, degToRad } = THREE.MathUtils;
 const up = new THREE.Vector3(0, 1, 0), pose = SIM_VIEW_DATA.pose, settings = STRIKE_VIEW.boot;
@@ -20,7 +20,6 @@ export function poseStrike(runtime, actor, { sample, frame }) {
   actor.sceneSwings = advanceStrikeSwings(actor.sceneSwings, strike, { time: frame.physicsTime, way: strike && wayToBall(actor, path, seen),
     onTheRun: Math.hypot(sample.velocity.x, sample.velocity.z) >= runningSpeed });
   const { current, lowering } = actor.sceneSwings;
-  for (const side of ['Left', 'Right']) bendToes(actor, side, 0);
   for (const swing of [lowering, current]) if (swing) layOverRun(actor, swing);
   if (lowering) lowerBoots(runtime, actor, { swing: lowering, replaced: !!current });
   if (current) poseSwing(runtime, actor, { swing: current, seen, path });
@@ -43,12 +42,13 @@ function poseSwing(runtime, actor, { swing, seen, path }) {
   if (swing.support) standOn(runtime, actor, swing.support);
   if (swing.landed) followBall(runtime, actor, path);
   else swingToBall(runtime, actor, { swing, seen, path });
-  if (swing.landed && swing.onTheRun) takeFirstStep(runtime, actor, { swing, seen });
   for (const side of ['Left', 'Right']) keepOffGrass(runtime, actor, side);
+  layToes(actor, path.side);
   swing.toes = { Left: toeFromBody(actor, 'Left'), Right: toeFromBody(actor, 'Right') };
 }
 
 function standOn(runtime, actor, support) {
+  claimBoot(actor, support.side, support.weight);
   bendToes(actor, support.side, (support.heelUp ?? 0) * support.weight);
   placeBoot(runtime, actor, support);
   if (support.weight > 0 && support.weight < 1) raiseBoot(runtime, actor, { side: support.side, lowest: STANDING_TOE + STRIKE_VIEW.support.leaveMetres * Math.sqrt(1 - support.weight) });
@@ -61,6 +61,7 @@ function wayToBall(actor, path, seen) {
 /* The recorded swing belongs to a man who stands: on the run it moves the striking leg and the upper body, and the
    other leg goes on running until it is put beside the ball, and again after it. */
 function layOverRun(actor, { name, strike, onTheRun, clipShare, weight, fade }) {
+  for (const side of ['Left', 'Right']) bendToes(actor, side, 0);
   const other = strike.foot === 'Left' ? 'Right' : 'Left', leg = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[other + part]), run = leg.map(bone => bone.quaternion.clone());
   applyAction(actor.bones, name, clipShare, weight * fade);
   if (onTheRun) leg.forEach((bone, index) => bone.quaternion.copy(run[index]));
@@ -100,10 +101,10 @@ function swingToBall(runtime, actor, { swing, seen, path }) {
   if (seen) keepPace(runtime, actor, { swing, seen, side });
 }
 
-// A short swing has little of the recorded one in it; the boot still leaves the grass on its way back, and a runner's
-// at once.
+// A short swing has little of the recorded one in it; the boot still leaves the grass before it goes back, and a
+// runner's at once.
 function liftBoot(runtime, actor, { swing, path }) {
-  const { side, kind } = path, back = Math.min(1, swing.drawn / settings.strideShare);
+  const { side, kind } = path, back = Math.min(1, swing.drawn / settings.liftShare);
   raiseBoot(runtime, actor, { side, lowest: pose.plantHeight + settings.drawHeight[kind] * swing.drawn, weight: swing.onTheRun ? 1 : back, ...bootAfterPushOff(swing) });
 }
 
@@ -158,7 +159,7 @@ function lowerBoots(runtime, actor, { swing: { strike, toes, yaw, turned = 0, la
   for (const side of ['Left', 'Right']) {
     const striking = side === strike.foot;
     const target = worldFromBody(actor, toes[side]);
-    target.y -= grounded * Math.max(0, target.y - pose.plantHeight);
+    target.y -= grounded * Math.max(0, target.y - STANDING_TOE);
     if (striking || !replaced) placeBoot(runtime, actor, { side, target, yaw, turn: striking ? Math.max(turned, grounded) : 0, weight: held });
     keepOffGrass(runtime, actor, side);
   }

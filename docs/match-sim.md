@@ -553,9 +553,21 @@ Santra pası da aynı süreçten geçer: vuruşu yapan topun gerisinde alıcıya
 
 3D görünüm hazırlık, karar ve temas anlarını kareden okur (`scene-strike-cue.js`). Salınım koşunun üstüne binen bir katmandır: `scene-strike-swing.js` bacağın o anda ne kadar geride olduğunu hesaplar, `scene-strike-feet.js` ayağı topun yolunda taşır, `scene-support-foot.js` diğer ayağı temastan önce topun yanında çime bastırır ve top gidene kadar orada tutar, `scene-strike-entry.js` vuruş başka bir pozun ortasında başladığında aradaki farkı eritir. Topun ve oyuncunun yeri poza uydurulmaz.
 
-Koşudan vuruşa geçişte iki ayağın da bir işi vardır. `scene-stride-timing.js` bacakların döngüsünü biraz hızlandırıp yavaşlatır: sürme dokunuşunda bir ayak önde, vuruşta denge ayağı vücudun altında olur. Pas tuşu basılıyken adımlar kısalır (`scene-short-steps.js`), çünkü pas bırakınca hemen çıkar ve basılacak ayak yere yakın olmalıdır. Vuran ayak önce kendi adımını bitirir ve çimden iterek kalkar (`scene-push-off.js`); denge ayağı uzun bir adımla topun yanına iner (`scene-boot-step.js` bir adımın yolunu çizer). Temastan sonra vuran ayak çimin üstünden geçer ve koşu onu bastığında olduğu yere iner, geri çekilmez (`scene-first-step.js`). Temas ertelenirse geride kalan denge ayağı yeniden adım atar. Ağır çekim, basıştan ilk adıma kadar her kareyi saklar; seyrek kareler arasında çizilen ayak kayıyordu.
+Koşudan vuruşa geçişte iki ayağın da bir işi vardır. `scene-stride-timing.js` bacakların döngüsünü biraz hızlandırıp yavaşlatır: sürme dokunuşunda bir ayak önde, vuruşta denge ayağı vücudun altında olur. Pas tuşu basılıyken adımlar kısalır (`scene-short-steps.js`), çünkü pas bırakınca hemen çıkar ve basılacak ayak yere yakın olmalıdır. Vuran ayak önce kendi adımını bitirir ve çimden iterek kalkar (`scene-push-off.js`); denge ayağı uzun bir adımla topun yanına iner (`scene-boot-step.js` bir adımın yolunu çizer). Temastan sonra vuran ayak çimin üstünden geçer ve koşu onu bastığında olduğu yere iner, geri çekilmez (`scene-footing.js`). Temas ertelenirse geride kalan denge ayağı yeniden adım atar. Ağır çekim, basıştan ilk adıma kadar her kareyi saklar; seyrek kareler arasında çizilen ayak kayıyordu.
 
 Ayak hiçbir karede olmadığı yere konmaz. Bütün paylar son çizilen kareden devam eder: tuş bırakılınca iniş o anki yerden ve o andan başlar, süresi ayağın gerçek yolundan ve hızından çıkar. Karardan sonra geri çekilmiş bacak yalnız öbürü daha çabuk yetişecekse değişir. Top sürerken ve ilk kontrolde ayak topa bir önceki adımda uzanmaya başlar (`scene-touch-cue.js`); vücut kazanılan topa bir anda değil dönerek yönelir. Değerler `match-sim-strikes.json` ve `match-sim-strike-view.json` içindedir. Ölçüm: `npm run sim:strike-report`, sonuçlar [vuruş teması raporunda](strike-contact-report.md).
+
+### Yere basan ayak
+
+Motor oyuncunun yerini ve hızını söyler; ayaklar yalnız çizimdir. Kaydedilmiş koşu tek hızda ve dümdüz ileri gider, oyuncu ise fren yapar, yan koşar, döner. Bu yüzden her karede şu sırayla çizilir:
+
+1. Adım ritmi gerçek hızdan bulunur (`newview/gait.js`); adım uzunluğu hız ÷ ritimdir. Hız motorda saniyede on kez basamak basamak değişir, çizim onu yumuşatarak izler.
+2. Koşu, gidilen yöne ve bu uzunluğa uydurulur (`scene-stride-fit.js`). Kalçanın zıplaması azaltılır; koşarken kalça biraz alçalır, arkadaki ayak yerde daha uzun kalır.
+3. Gövde ivmeye karşı yatar, dizler yükü alır (`scene-balance.js`): frende geriye, dönüşte içeri, kalkışta öne.
+4. Yere basan ayak kalkana kadar yerinde kalır (`scene-footing.js`). Duruşa uymayan, bacağın yetişemediği veya ters dönen ayak sürünmez, kısa bir adım atar; iki ayaktan aynı anda yalnız biri bu yüzden kalkar. Basılan yer itiş yönünün tersine kayar: yön değiştirirken dış ayak dışarı, frende ayak öne basar.
+5. Top, vuruş, müdahale ve beceri bir ayağı devralabilir (`scene-boot-claims.js`); işi bitince ayak bulunduğu yerden adımına devam eder.
+
+Kilit yalnız ayakta olunmayan pozlarda yoktur: kayarak müdahale, düşme, sendeleme, kaleci dalışı, röveşata, akrep. Bu pozlara oyuncu son çizilen duruşundan geçer, bir karede yere yatmaz. Oyuncu iki kare arasında başka yere taşınırsa (gol sonrası santra, duran top) ayaklar yeni yerde yeniden konur. Ağır çekim tekrar seyrek kaydedilir; aradaki karelerde de ayak yerinde kalır (`newview/replay-boots.js`). Ölçüm: `npm run sim:foot-report`, sonuçlar [ayak basma raporunda](foot-planting-report.md).
 
 ### Kariyer V2 topsuz konum alma
 

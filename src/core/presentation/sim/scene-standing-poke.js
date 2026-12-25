@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
-import { keepOffGrass, standOnGrass } from './scene-boot.js';
+import { claimBoot } from './scene-boot-claims.js';
+import { bodyFromWorld, keepOffGrass, standOnGrass } from './scene-boot.js';
 
 const settings = SIM_VIEW_DATA.standingPoke, pose = SIM_VIEW_DATA.pose;
 const toe = new THREE.Vector3();
@@ -17,14 +18,16 @@ export function poseStandingPokeFeet(runtime, actor, { sample, frame }) {
 
 function plantSupportBoot(runtime, actor, elapsed) {
   actor.bones.LeftToeBase.getWorldPosition(toe);
-  if (actor.scenePokePlant?.time !== actor.act.t0) {
-    actor.scenePokePlant = { time: actor.act.t0, point: toe.clone().setY(0) };
-  }
-  const { point } = actor.scenePokePlant;
-  const fade = 1 - THREE.MathUtils.smoothstep(elapsed, settings.releaseStart, settings.releaseEnd);
-  const drift = Math.hypot(toe.x - point.x, toe.z - point.z);
-  const weight = fade * Math.min(1, settings.maximumDrift / Math.max(settings.maximumDrift, drift));
-  standOnGrass(runtime, actor, { side: 'Left', spot: point, weight });
+  if (actor.scenePokePlant?.time !== actor.act.t0) actor.scenePokePlant = { time: actor.act.t0, point: spotToStand(actor, actor.sceneBoots?.Left) };
+  const { point } = actor.scenePokePlant, weight = 1 - THREE.MathUtils.smoothstep(elapsed, settings.releaseStart, settings.releaseEnd);
+  claimBoot(actor, 'Left', standOnGrass(runtime, actor, { side: 'Left', spot: point, weight }));
+}
+
+/* The boot stays where it stands, or comes down where the last picture had it; one that is just crossing over the other
+   comes down where the recorded poke has it. */
+function spotToStand(actor, last) {
+  const stays = last && (actor.scenePlants.Left || bodyFromWorld(actor, last).x > settings.ownSideMetres);
+  return (stays ? last : toe).clone().setY(0);
 }
 
 function alignContactBoot(runtime, actor, {hit,time}) {
@@ -32,7 +35,8 @@ function alignContactBoot(runtime, actor, {hit,time}) {
   const elapsed = time - hit.time;
   if (elapsed >= settings.touchFadeSeconds) return;
   const target = new THREE.Vector3(hit.toPos.x, pose.plantHeight, hit.toPos.y);
-  if (target.distanceTo(actor.pos) <= pose.maximumFootReachMetres) {
-    runtime.footIK(actor, 'Right', target, 1 - elapsed / settings.touchFadeSeconds);
-  }
+  if (target.distanceTo(actor.pos) > pose.maximumFootReachMetres) return;
+  const weight = 1 - elapsed / settings.touchFadeSeconds;
+  claimBoot(actor, 'Right', weight);
+  runtime.footIK(actor, 'Right', target, weight);
 }

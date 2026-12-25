@@ -9,12 +9,12 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 
-const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
+const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { usersCarrier } = require('../support/preview-scenes.cjs');
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1;
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, SLOWEST_ANSWER_MILLISECONDS = 2000;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. */
 const STRIKES = [
@@ -73,6 +73,9 @@ async function waitsForTheFirstTouch(page) {
   assert.equal(await tick(page), before, 'the match waits');
 }
 
+// The clock cannot be held at a moment that has passed by the time this browser hears of it.
+const holdClock = async page => page.clock.pauseAt(await page.evaluate(() => Date.now()) + SLOWEST_ANSWER_MILLISECONDS);
+
 async function centreOf(page, control, { x, y } = { x: 0, y: 0 }) {
   const box = await surface(page).locator(`[data-pad=${control}]`).boundingBox();
   return { x: box.x + box.width * (0.5 + x * 0.4), y: box.y + box.height * (0.5 + y * 0.4) };
@@ -85,7 +88,7 @@ async function strike(page, { button, stick, runs, held }) {
   const client = await page.context().newCDPSession(page);
   const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
-  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 100);
+  await holdClock(page);
   await touch('touchStart', thumb);
   await page.clock.runFor(runs ? 400 : 32);
   await touch('touchStart', thumb, finger);
@@ -104,12 +107,16 @@ async function assertLetGo(page, button) {
 }
 
 // The match as the browser saved it, opened by the same engine here.
-async function firstStrike(page) {
+async function savedMatch(page) {
   await surface(page).locator('[data-scene-pause]').tap();
   await page.locator('#back').tap();
   await page.waitForTimeout(500);
   const save = await page.evaluate(() => localStorage.getItem('onizleme:msv4'));
-  const { simulation } = loadGame({ quiet: true, storage: new Map([['msv4', save]]) }).api.M;
+  return loadGame({ quiet: true, storage: new Map([['msv4', save]]) }).api.M.simulation;
+}
+
+async function firstStrike(page) {
+  const simulation = await savedMatch(page);
   return simulation.events.filter(event => event.strike && event.teamId === 'user' && event.time > page.openedAt)[0];
 }
 
@@ -138,6 +145,24 @@ async function goesBackToItsStart(page) {
   await page.locator('#back').tap();
 }
 
+// He runs to the right and stands still again once the thumb is off the stick, seen from near enough to look at his boots.
+async function runsAndStops(page) {
+  await openPlayerScene(page, 'run-stop-turn');
+  assert.equal(await surface(page).locator('[data-scene-camera=close]').getAttribute('aria-pressed'), 'true');
+  await picture(page, `run-stop-turn-${page.position}`);
+  const client = await page.context().newCDPSession(page), start = usersCarrier(loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, 'saves/run-stop-turn.json'), 'utf8')]]) }).api.M.simulation);
+  await holdClock(page);
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 1, ...await centreOf(page, 'stick', RIGHT) }] });
+  await page.clock.runFor(RUN_MILLISECONDS);
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.clock.runFor(STOP_MILLISECONDS);
+  await page.clock.resume();
+  await client.detach();
+  const { position, velocity } = (await savedMatch(page)).teams.flatMap(({ players }) => players).find(({ id }) => id === start.id);
+  assert.ok(position.x - start.position.x > 2, 'he has run');
+  assert.ok(Math.hypot(velocity.x, velocity.y) < 0.5, 'and stands');
+}
+
 async function openPlayRuns(page) {
   await cardOf(page, 'open-play').tap();
   await game(page).locator('.sim-scene-full[data-mode=manager]').waitFor();
@@ -161,6 +186,7 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
+  await runsAndStops(page);
   const strikes = [];
   for (const wanted of STRIKES.filter(({ once }) => !once || position === 'upright')) strikes.push(await answersWithItsStrike(page, wanted));
   if (position === 'sideways') await goesBackToItsStart(page);
@@ -169,7 +195,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {

@@ -43,10 +43,10 @@ function scenePlayer(player, previous = player, { alpha, cut, carrying, strike }
   const velocity = interpolateScenePoint(previous.velocity, player.velocity, alpha);
   const heading = previous.heading + turn * alpha;
   // A striker opens his body to the target, off his running line.
-  const bodyFollowsTravel = !strike && (carrying || observed.motionMode === 'manualSteering');
+  const bodyFollowsTravel = !strike && (carrying || observed.motionMode === 'manualSteering'), relocated = cut || isRelocation(previous.position, player.position);
   // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
-  return { ...player, strike, relocated: cut, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
-    position: simulationWorldPoint(isRelocation(previous.position, player.position) ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
+  return { ...player, strike, relocated, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
+    position: simulationWorldPoint(relocated ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
     distanceMetres: interpolateSceneValue(previous.distanceMetres, player.distanceMetres, alpha),
     velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity) : heading) };
 }

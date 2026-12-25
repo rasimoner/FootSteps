@@ -1,5 +1,5 @@
 /* The pictures on the cards of the preview page: each scene as the built page opens it, without the badge and the hint.
-     npm run build:preview, then node tools/preview/scene-pictures.mjs, then build again */
+     npm run build:preview, then node tools/preview/scene-pictures.mjs [scene…], then build again */
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { pagesServer } from '../../tests/smoke/pages-server.mjs';
@@ -12,8 +12,11 @@ const server = await pagesServer('dist-preview', { port: 0 });
 const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
+const wanted = process.argv.slice(2);
+
 async function takePicture(page, card) {
   const name = (await card.locator('img').getAttribute('src')).replace('pictures/', '');
+  if (wanted.length && !wanted.includes(name.replace('.jpg', ''))) return;
   await card.tap();
   const game = page.frameLocator('#field');
   await game.locator('.sim-scene-full, .bottomnav').first().waitFor();

@@ -1,5 +1,5 @@
 {
-  "standingPoke": { "plantStart": 0, "releaseStart": 0.24, "releaseEnd": 0.35, "maximumDrift": 0.48, "touchFadeSeconds": 0.07 },
+  "standingPoke": { "plantStart": 0, "releaseStart": 0.24, "releaseEnd": 0.35, "ownSideMetres": 0.08, "touchFadeSeconds": 0.07 },
   "slideReaction": { "heavyContactSpeed": 8.2, "plantWeight": [0.13, 0.30, 0.68, 0.90], "bodyTiltTiming": [0.08, 0.31, 0.51, 0.78], "sideTilt": 0.67, "forwardTilt": 0.18, "groundClearance": 0.048 },
   "crowd": {
     "seed": 70231, "seatWidth": 0.62, "rowDepth": 0.82, "platform": 1.25,
@@ -140,7 +140,8 @@
   "keeperPuntLanding": { "plantLeadSeconds": 0.36, "plantFullSeconds": 0.12, "standForward": 0.04, "standWidth": 0.17, "kickForward": 0.19, "kickWidth": 0.16, "peakForward": 0.69, "peakHeight": 0.74, "peakSeconds": 0.16, "loadStartSeconds": 0.48, "loadSetSeconds": 0.20, "loadFadeSeconds": 0.08, "loadBack": 0.17, "loadWidth": 0.19, "loadHeight": 0.17, "landEndSeconds": 0.55 },
   "openPlayStrike": { "leadSeconds": 0.10, "releaseSeconds": 0.18, "extensionMetres": 0.19, "approachClearance": 0.11 },
   "restartFeet": { "approachDistance": 1.0, "approachClearance": 0.11, "extensionSeconds": 0.10, "extensionMetres": 0.19,
-    "supportSetDistance": 0.80, "supportBehind": 0.48, "supportWidth": 0.20, "supportHoldSeconds": 0.065 },
+    "supportSetDistance": 0.80, "supportBehind": 0.48, "supportWidth": 0.20, "supportHoldSeconds": 0.065,
+    "stepSeconds": 0.1, "stepLift": 0.05 },
   "pose": {
     "minimumStepSeconds": 1e-06,
     "stride": 1,
@@ -148,12 +149,8 @@
     "strideTiming": { "touchPhase": 0.43, "paceShare": 0.4, "strikePhase": 0.06, "quickerShare": 0.1 },
     "plantHeight": 0.07,
     "standingHeight": 0.004,
-    "stepSettleMetresPerSecond": 1.2,
     "standing": { "lowestHipMetres": 0.78, "legShare": 0.985, "letGoMetres": 0.08, "settledSeconds": 0.05, "holdSeconds": 0.06 },
-    "releaseHeight": 0.14,
-    "maximumPlantDrift": 0.4,
-    "maximumPlantStretchMetres": 0.02,
-    "minimumPlantSpeed": 0.4,
+    "dribblingSpeed": 0.4,
     "maximumAnimationGapSeconds": 0.5,
     "chestControlHeight": 0.9,
     "headContactMetres": 1.7,
@@ -162,11 +159,12 @@
     "keeperPunch": { "prepareSeconds": 0.1, "recoverSeconds": 0.30, "followMetres": 0.22, "spreadMetres": 0.045, "liftMetres": 0.34, "liftHeight": [1.55, 2] },
     "throwFollow": { "seconds": 0.45, "startForwardMetres": 0.12, "endForwardMetres": 0.5, "startHeightMetres": 2, "endHeightMetres": 1.15, "spreadMetres": 0.14, "fadeFrom": 0.6 },
     "ballContactSeconds": 0.18,
+    "slideReachSeconds": 0.12,
+    "ballHoldSeconds": 0.04,
     "maximumFootReachMetres": 1.05,
     "footReachFadeMetres": 0.6,
     "reachMetresPerSecond": 11,
     "bodyTurnRadiansPerSecond": 9,
-    "plantFadeSeconds": 0.08,
     "plantTurnLimitRadians": 0.35,
     "gaitBlendSeconds": 0.035,
     "gaitBones": [
@@ -294,7 +292,7 @@
     "preSeconds": 1.25,
     "postSeconds": 0.9,
     "minimumSpan": 0.8,
-    "actorStrideBytes": 1300,
+    "actorStrideBytes": 1324,
     "ballStrideBytes": 36,
     "ballRadius": 0.11,
     "camera": {

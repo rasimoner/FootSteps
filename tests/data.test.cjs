@@ -11,14 +11,17 @@ const path = require('node:path');
 const { loadGame, gameSources, SRC } = require('./support/game.cjs');
 
 const { loadLab } = require('./support/lab.cjs');
-const dataSources = () => [...gameSources(), ...gameSources({ page: 'lab.html' }), ...gameSources({ page: 'derbi.html' })];
+// the pictures are loaded once a match needs them, so no page reaches them from its first module
+const sceneSources = () => fs.readdirSync(path.join(SRC, 'core/presentation'), { recursive: true }).filter(file => file.endsWith('.js'))
+  .map(file => 'core/presentation/' + file).map(file => ({ file, code: fs.readFileSync(path.join(SRC, file), 'utf8') }));
+const dataSources = () => [...gameSources(), ...gameSources({ page: 'lab.html' }), ...gameSources({ page: 'derbi.html' }), ...sceneSources()];
 
 const files = fs.readdirSync(path.join(SRC, 'data')).filter(f => f.endsWith('.json')).sort().map(f => 'data/' + f);
 const read = file => JSON.parse(fs.readFileSync(path.join(SRC, file), 'utf8'));
 // the name a data file goes by: what the modules that import it call it
-const nameOf = file => {
+const nameOf = (file, modules = dataSources()) => {
   const names = new Set();
-  for (const s of dataSources()) for (const m of s.code.matchAll(/import\s+([A-Za-z_$][\w$]*)\s+from\s+['"](\.{1,2}\/[^'"]+\.json)['"]/g)) {
+  for (const s of modules) for (const m of s.code.matchAll(/import\s+([A-Za-z_$][\w$]*)\s+from\s+['"](\.{1,2}\/[^'"]+\.json)['"]/g)) {
     if (path.posix.normalize(path.posix.join(path.posix.dirname(s.file), m[2])) === file) names.add(m[1]);
   }
   return [...names];
@@ -46,6 +49,7 @@ test('the game reads the same values the data files hold', () => {
   for (const f of files) {
     const name = nameOf(f)[0];
     const page = [g, lab, demo].find(entry => name in entry.api);
+    if (!page && nameOf(f, sceneSources()).length) continue; // only the pictures read it
     assert.ok(page, f);
     assert.deepEqual(page.json(name), read(f), f);
   }

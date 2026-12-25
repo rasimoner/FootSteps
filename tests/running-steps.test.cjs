@@ -16,7 +16,7 @@ async function filmRunner() {
     api.stepSimulation(simulation, undefined, input);
     frames.push(captureFrame(simulation));
   }
-  const legs = await readLegs(), held = ({ scenePlants }, side) => scenePlants?.[side] && !scenePlants[side].releasing ? scenePlants[side].target.x : null;
+  const legs = await readLegs(), held = ({ scenePlants }, side) => scenePlants?.[side]?.target.x ?? null;
   const { pictures } = await filmPlayer(frames, { playerId: runner.id, ...legs, measure: actor => ({ ...legs.measure(actor), held: { Left: held(actor, 'Left'), Right: held(actor, 'Right') } }) });
   return pictures;
 }

@@ -52,7 +52,7 @@
     "max-lines": 1,
     "max-lines-per-function": 3,
     "max-params": 7,
-    "max-statements": 12
+    "max-statements": 11
   },
   "src/core/presentation/match3d/newview/stadium.js": {
     "max-lines-per-function": 1,

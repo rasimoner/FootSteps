@@ -16,6 +16,12 @@ function usersCarrier({ ball, match, teams }) {
   return openPlay && carrier?.slot !== 'GK' ? carrier : undefined;
 }
 
+// How far the nearest opponent is from the user's man on the ball.
+function roomAround(simulation) {
+  const { position } = usersCarrier(simulation), opponents = simulation.teams.find(({ id }) => id !== 'user').players.filter(({ sentOff }) => !sentOff);
+  return Math.min(...opponents.map(opponent => Math.hypot(opponent.position.x - position.x, opponent.position.y - position.y)));
+}
+
 // Where the two posts stand on the phone's screen: -1 is its left edge, 1 its right one.
 async function postsOnScreen({ captureSimulationFrame, sampleSimulationScene }, simulation) {
   const { followBall } = await loadScene(), { PerspectiveCamera, Vector3 } = await import('three');
@@ -27,4 +33,4 @@ async function postsOnScreen({ captureSimulationFrame, sampleSimulationScene }, 
 
 const goalInView = async (api, simulation) => (await postsOnScreen(api, simulation)).every(x => Math.abs(x) <= POST_INSIDE);
 
-module.exports = { usersCarrier, goalInView };
+module.exports = { usersCarrier, roomAround, goalInView };

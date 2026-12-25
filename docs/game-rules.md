@@ -161,6 +161,8 @@ Takımın kendi pasında oyuncu bacağını, pas yolu temas anında da açık ka
 
 Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci topu elle atmadan önce alıcısına döner.
 
+Kaleci, takım arkadaşının sürdüğü topu iki dokunuş arasında almaz. Topa ancak arkadaşı yere düşerse ya da top onun en uzun dokunuşundan (2,7 metre) daha uzağa giderse dokunur. Kural iki modda ve iki takımda aynıdır.
+
 ### 3D Oyuncu modunda devre arası
 
 Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.

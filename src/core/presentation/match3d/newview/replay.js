@@ -2,6 +2,7 @@
 // special move can be shown again straight away, slowly, from a close camera. Only the picture is
 // replayed: the match itself (engine, director, clock) waits while it plays.
 import * as THREE from 'three';
+import { BOOT_VALUES, placeBoots, writeBoots } from './replay-boots.js';
 
 export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   const times = new Float64Array(frames), recs = new Map(), ballRec = new Float32Array(frames * 7);
@@ -9,8 +10,8 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   const layout = p => {
     let r = recs.get(p.key);
     if (!r) {
-      const bones = Object.values(p.bones), stride = 3 + 4 + 3 + bones.length * 4 + 1;
-      r = { bones, stride, hips: p.bones.Hips, data: new Float32Array(frames * stride) };
+      const bones = Object.values(p.bones), boots = 3 + 4 + 3 + bones.length * 4, stride = boots + BOOT_VALUES + 1;
+      r = { bones, boots, stride, hips: p.bones.Hips, data: new Float32Array(frames * stride) };
       recs.set(p.key, r);
     }
     return r;
@@ -35,7 +36,8 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
       const h = r.hips.position; d[o + 7] = h.x; d[o + 8] = h.y; d[o + 9] = h.z;
       let k = o + 10;
       for (const b of r.bones) { d[k++] = b.quaternion.x; d[k++] = b.quaternion.y; d[k++] = b.quaternion.z; d[k++] = b.quaternion.w; }
-      d[k] = m.visible && !p.offPitch ? 1 : 0;
+      writeBoots(p, d, o + r.boots);
+      d[o + r.stride - 1] = m.visible && !p.offPitch ? 1 : 0;
     }
     // a player not on the pitch in this frame (added later, or gone) is hidden in it
     for (const [key, r] of recs) if (!rt.players.some(p => p.key === key)) r.data[i * r.stride + r.stride - 1] = 0;
@@ -71,6 +73,7 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
       r.hips.position.set(lerp(d, a + 7, b + 7, k), lerp(d, a + 8, b + 8, k), lerp(d, a + 9, b + 9, k));
       let o = 10;
       for (const bone of r.bones) { slerpInto(bone.quaternion, d, a + o, b + o, k); o += 4; }
+      placeBoots(p, d, { from: a + r.boots, to: b + r.boots, share: k });
     }
     const a = i * 7, b = j * 7;
     ballMesh.position.set(lerp(ballRec, a, b, k), lerp(ballRec, a + 1, b + 1, k), lerp(ballRec, a + 2, b + 2, k));

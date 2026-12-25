@@ -158,8 +158,11 @@ function poseBicycleArms(runtime, actor, { elapsed, progress, forward, limbs }) 
   }
 }
 
+// How much room each part of him needs above the grass: a boot may stand on it.
+const { plantHeight, standingHeight } = SIM_VIEW_DATA.pose;
+const ROOM = { LeftToeBase: standingHeight, RightToeBase: standingHeight, Head: plantHeight, Hips: plantHeight, LeftHand: plantHeight, RightHand: plantHeight, LeftLeg: plantHeight, RightLeg: plantHeight };
+
 function keepBicycleBodyAboveGround(actor) {
-  const low = Math.min(...['LeftToeBase', 'RightToeBase', 'Head', 'Hips', 'LeftHand', 'RightHand', 'LeftLeg', 'RightLeg']
-    .map(name => actor.bones[name].getWorldPosition(new THREE.Vector3()).y));
-  if (low < SIM_VIEW_DATA.pose.plantHeight) actor.bones.Hips.position.y += (SIM_VIEW_DATA.pose.plantHeight - low) / sizeOf(actor);
+  const sunk = Math.max(...Object.entries(ROOM).map(([name, room]) => room - actor.bones[name].getWorldPosition(new THREE.Vector3()).y));
+  if (sunk > 0) actor.bones.Hips.position.y += sunk / sizeOf(actor);
 }

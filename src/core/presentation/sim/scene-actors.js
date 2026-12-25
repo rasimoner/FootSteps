@@ -1,11 +1,15 @@
 import { simulationCelebration } from './scene-atmosphere.js';
 import { groundGoalCelebration } from './goal-celebration-shot.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import FOOTING from '../../../data/match-sim-footing.json';
 import { poseSimulationKeeper } from './keeper-animation.js';
 import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
 import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
+import { fitStride } from './scene-stride-fit.js';
+import { brakingShare, followPace } from './scene-balance.js';
+import { forgetFooting, keepFooting, rememberLegs } from './scene-footing.js';
 import { shortenSteps } from './scene-short-steps.js';
 import { timeStride } from './scene-stride-timing.js';
 import { poseSimulationContactFoot } from './scene-contact-feet.js';
@@ -41,7 +45,8 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, scenePlants: {}, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneRhythm: null, sceneShortSteps: 0 });
+  Object.assign(actor, { sceneSampled: false, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneRhythm: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null });
+  forgetFooting(actor);
 }
 
 // Observed on the rendered rig, not inferred from a motor event or caption.
@@ -68,6 +73,7 @@ function synchronizeSceneRoster(runtime, { actors, alternateActors }, { frame, d
 
 function addDressedActor(runtime, description, dress) {
   const actor = runtime.addPlayer(description);
+  forgetActorPose(actor);
   dress?.(actor);
   return actor;
 }
@@ -76,22 +82,39 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   if (actor.sceneSampled && sameActorPose(actor, sample, frame)) return;
   beginStrikeEntry(actor, sample, frame);
   sampleActorVelocity(actor, sample, seconds);
+  followPace(actor, { seconds, starts: !actor.sceneSampled || sample.relocated });
+  actor.hurry = brakingShare(actor);
   prepareActorPose(actor, sample, { frame, seconds });
   prepareActorFeet(runtime, actor, { sample, frame, seconds });
   runtime.pose(actor, seconds);
   poseSimulationKeeper(actor, sample, frame);
   poseSimulationHands(runtime, actor, frame);
   blendSimulationGait(actor, seconds);
+  fitStride(actor, { seconds });
   shortenSteps(runtime, actor, { sample, frame, seconds });
   poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
-  blendStrikeEntry(actor, frame);
-  poseStrike(runtime, actor, { sample, frame });
+  poseFeetAndStrike(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
   poseSimulationBicycle(runtime, actor, frame);
   poseKeeperPuntFoot(runtime, actor, frame);
   finishActorPose(actor, sample, frame);
 }
+
+/* Until the ball is away a strike has both boots where it needs them, and starts from where the run has put them down.
+   After that it is the grass that has them again, whatever is left of the swing. */
+function poseFeetAndStrike(runtime, actor, { sample, frame, seconds }) {
+  const swings = isBeforeContact(sample, frame);
+  if (swings) keepFooting(actor, { seconds, swings });
+  blendStrikeEntry(actor, frame);
+  poseStrike(runtime, actor, { sample, frame });
+  if (!swings) keepFooting(actor, { seconds, follows: followingBoot(sample, frame) });
+}
+
+// No step is as quick as a boot that goes through the ball.
+const followingBoot = ({ strike }, { physicsTime }) => strike?.target && physicsTime - strike.contactAt < FOOTING.footing.followSeconds ? strike.foot : null;
+
+const isBeforeContact = ({ strike }, { physicsTime }) => !!strike?.target && (strike.contactAt == null || physicsTime < strike.contactAt);
 
 function prepareActorFeet(runtime, actor, context) {
   prepareSimulationSkillFeet(runtime, actor, context);
@@ -109,6 +132,7 @@ function finishActorPose(actor, sample, frame) {
   groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
   actor.model.updateMatrixWorld(true);
+  rememberLegs(actor);
 }
 
 /* The motor turns a player at his own pace, but the way he faces can also change at once: when he wins the ball, or

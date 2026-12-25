@@ -34,7 +34,7 @@ export function createSimulationStage(canvas, loaded) {
   camera.layers.enable(1);
   const stadium = buildStadium({ scene, renderer, grass: loaded.grass });
   const runtime = createRuntime({ scene, ...loaded, ramp: stadium.toonRamp, numberTexture: simulationNumberTexture,
-    stride: SIM_VIEW_DATA.pose.stride, retainPoseBase: true });
+    stride: SIM_VIEW_DATA.pose.stride, matchesPace: true, retainPoseBase: true });
   const { ball, shadow } = createMatchBall({ ramp: stadium.toonRamp, noOutline: stadium.noOutline });
   refineBall(ball);
   scene.add(ball, shadow);

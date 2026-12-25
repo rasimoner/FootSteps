@@ -5,6 +5,7 @@ import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall } from './ball-physics.js';
+import { pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
@@ -13,6 +14,7 @@ import { pendingFreeSkillContact, freeSkillContactFraction, juggleRecoveryMotion
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 const { max, min, sqrt } = Math;
+const { touchMinimum, touchSpeedDistance, touchSkillDistance } = MATCH_SIM_DATA.dribbling, LONGEST_TOUCH = touchMinimum + touchSpeedDistance + touchSkillDistance;
 
 export function captureSimulationPlayerPositions(simulation) {
   const runtime = simulationRuntime(simulation);
@@ -62,7 +64,7 @@ function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
   if (!simulationPlayerAvailable(player) || recoveringFromContact(simulation, player)) return false;
   if (ball.heldBy != null) return false;
-  if (keeperAwaitsShotContact(simulation, player)) return false;
+  if (keeperAwaitsShotContact(simulation, player) || keeperLeavesToCarrier(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;
   return ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick || canRecoverStartingCarry(simulation, player);
 }
@@ -148,6 +150,15 @@ function keeperAwaitsShotContact(simulation, player) {
   const shot = simulation.ball.shot;
   if (!shot || shot.saved || shot.rebound || player.slot !== 'GK') return false;
   return simulationPenaltyAreaContains(simulation.teams.find(team => team.id === player.teamId), player.position);
+}
+
+// Between two touches the ball is loose, but it is still his team-mate's: the keeper takes it only once that man is down
+// or has let it run further than he ever pushes it ahead of him.
+function keeperLeavesToCarrier(simulation, player) {
+  const { carry, position } = simulation.ball;
+  if (!usesCareerGameplayRules(simulation) || player.slot !== 'GK' || carry?.teamId !== player.teamId || carry.playerId === player.id) return false;
+  const carrier = simulationRuntime(simulation).byId.get(carry.playerId);
+  return simulationPlayerAvailable(carrier) && pointDistance(carrier.position, position) <= LONGEST_TOUCH;
 }
 
 function playerSegmentStart(runtime, index, motion) {

@@ -69,7 +69,7 @@ test('running boots plant on the grass instead of dragging through the stance', 
     const actor = fixture.runtime.players[0];
     for (const side of ['Left', 'Right']) {
       const toe = actor.bones[`${side}ToeBase`].getWorldPosition(new fixture.THREE.Vector3());
-      if (previous[side]?.y < .055 && toe.y < .055) { worst = Math.max(worst, toe.distanceTo(previous[side])); planted++; }
+      if (previous[side]?.y < .055 && toe.y < .055) { worst = Math.max(worst, Math.hypot(toe.x - previous[side].x, toe.z - previous[side].z)); planted++; }
       previous[side] = toe;
     }
     assert.equal(actor.model.position.x, frame.players[0].position.x);
