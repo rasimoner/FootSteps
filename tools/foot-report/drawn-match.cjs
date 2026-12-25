@@ -2,18 +2,16 @@ const path = require('node:path');
 const { readBootPoints } = require('./boot-points.cjs');
 
 const PICTURES_PER_SECOND = 60, SIDES = ['Left', 'Right'], KEEPER_DOWN_SECONDS = 1.8, NANOSECONDS_PER_MILLISECOND = 1e6;
+const SLOW_MOTION = 0.5, REPLAY_MARGIN_SECONDS = 1.2, REPLAY_GAP_SECONDS = 0.05;
 const OFF_HIS_FEET = /dive|cheer|fall|slide|bicycle|scorpion/i;
 
 /* Draws every picture of a recorded stretch as a phone shows it and keeps where the boots are. `view` is the checkout
    whose view draws them, so that two versions can be asked about the same match. The scripted keyboard holds
    `performance.now` still, so the cost is read from the process clock. */
 async function drawStretch(frames, { api, view }) {
-  const { sceneFixture } = require(path.join(view, 'tests/support/simulation-scene.cjs')), { SRC, locate } = require(path.join(view, 'tests/support/game.cjs'));
-  const scene = await sceneFixture({ sizeOf: shirtSize }), soleOf = await readBootPoints({ SRC, locate, THREE: scene.THREE }), pictures = [];
-  let drawingMilliseconds = 0, index = 1;
-  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += 1 / PICTURES_PER_SECOND) {
-    while (frames[index].physicsTime < time) index++;
-    const sample = api.sampleSimulationScene({ previousFrame: frames[index - 1], frame: frames[index], accumulatorSeconds: time - frames[index - 1].physicsTime });
+  const { scene, soleOf } = await openView(view), pictures = [];
+  let drawingMilliseconds = 0;
+  for (const { time, sample } of samplesOf(frames, api)) {
     const started = process.hrtime.bigint();
     scene.actors.apply(sample);
     drawingMilliseconds += Number(process.hrtime.bigint() - started) / NANOSECONDS_PER_MILLISECOND;
@@ -22,13 +20,55 @@ async function drawStretch(frames, { api, view }) {
   return { pictures, millisecondsPerPicture: drawingMilliseconds / pictures.length };
 }
 
+/* The same stretch the way a goal is shown again: its last seconds, kept a few pictures apart, played back slowly. */
+async function drawReplay(frames, { api, view }) {
+  const { scene, soleOf } = await openView(view), { runtime, THREE } = scene, replay = scene.api.createSimulationReplay(runtime, new THREE.Object3D(), new THREE.PerspectiveCamera()), offHisFeet = new Map();
+  for (const { time, sample } of samplesOf(frames, api)) {
+    scene.actors.apply(sample);
+    replay.record(sample);
+    offHisFeet.set(time, new Set(sample.players.filter(player => isOffHisFeet(actorOf(runtime, player.id), { sample: player, time })).map(({ id }) => id)));
+  }
+  const shown = runtime.players.filter(player => !player.offPitch), end = frames.at(-1).physicsTime - REPLAY_MARGIN_SECONDS;
+  if (!replay.start({ type: 'goal', eventTime: end, key: shown[0].key, fromId: shown[0].id, direction: 1 })) throw new Error('there is nothing to show again');
+  return playBack(replay, { shown, soleOf, THREE, isDown: (id, time) => [...offHisFeet].some(([at, ids]) => Math.abs(at - time) < REPLAY_GAP_SECONDS && ids.has(id)) });
+}
+
+function playBack(replay, { shown, soleOf, THREE, isDown }) {
+  const { start, end } = replay.metadata, pictures = [];
+  for (let time = start; time < end; time += SLOW_MOTION / PICTURES_PER_SECOND) {
+    replay.seek((time - start) / (end - start), 1);
+    pictures.push({ time, players: shown.map(actor => { actor.model.updateMatrixWorld(true); return { ...readBody(actor, { soleOf, THREE }), relocated: false, offHisFeet: isDown(actor.id, time) }; }) });
+  }
+  return pictures;
+}
+
+async function openView(view) {
+  const { sceneFixture } = require(path.join(view, 'tests/support/simulation-scene.cjs')), { SRC, locate } = require(path.join(view, 'tests/support/game.cjs'));
+  const scene = await sceneFixture({ sizeOf: shirtSize });
+  return { scene, soleOf: await readBootPoints({ SRC, locate, THREE: scene.THREE }) };
+}
+
+function* samplesOf(frames, api) {
+  let index = 1;
+  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += 1 / PICTURES_PER_SECOND) {
+    while (frames[index].physicsTime < time) index++;
+    yield { time, sample: api.sampleSimulationScene({ previousFrame: frames[index - 1], frame: frames[index], accumulatorSeconds: time - frames[index - 1].physicsTime }) };
+  }
+}
+
 // Men of different heights, the same ones in every version.
 const shirtSize = ({ no }) => 0.95 + no % 5 * 0.025;
 
+const actorOf = (runtime, id) => runtime.players.find(player => player.id === id && !player.offPitch);
+
 function readPlayer({ scene: { runtime, THREE }, soleOf, time }, sample) {
-  const actor = runtime.players.find(player => player.id === sample.id && !player.offPitch), placeOf = bone => actor.bones[bone].getWorldPosition(new THREE.Vector3());
-  return { id: sample.id, keeper: !!actor.keeper, x: actor.model.position.x, z: actor.model.position.z, heading: actor.heading, hips: placeOf('Hips').y,
-    relocated: !!sample.relocated, offHisFeet: isOffHisFeet(actor, { sample, time }),
+  const actor = actorOf(runtime, sample.id);
+  return { ...readBody(actor, { soleOf, THREE }), relocated: !!sample.relocated, offHisFeet: isOffHisFeet(actor, { sample, time }) };
+}
+
+function readBody(actor, { soleOf, THREE }) {
+  const placeOf = bone => actor.bones[bone].getWorldPosition(new THREE.Vector3());
+  return { id: actor.id, keeper: !!actor.keeper, x: actor.model.position.x, z: actor.model.position.z, heading: actor.heading, hips: placeOf('Hips').y,
     boots: Object.fromEntries(SIDES.map(side => { const { x, y, z } = placeOf(`${side}ToeBase`); return [side, { x, y, z, sole: soleOf(actor, side) }]; })) };
 }
 
@@ -40,4 +80,4 @@ function isOffHisFeet({ motion, act, keeper }, { sample, time }) {
 
 const reactionsOf = ({ keeper, keeperPresentation }) => [keeper?.reactionAt, keeperPresentation?.previousSave?.reactionAt].filter(at => at != null);
 
-module.exports = { drawStretch };
+module.exports = { drawStretch, drawReplay };
