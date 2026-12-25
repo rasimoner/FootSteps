@@ -269,8 +269,11 @@ function meter(context) {
   syncPanel(context);
   const { active } = context;
   const rec = context.layout !== 'defense' && (active.get('shoot') ?? active.get('pass') ?? active.get('through'));
-  context.el('meter').hidden = !rec;
-  if (rec) context.el('meter').firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
+  const bar = context.el('meter');
+  bar.hidden = !rec;
+  if (!rec) return;
+  bar.dataset.almostFull = power(rec.start) >= settings.almostFullCharge;
+  bar.firstChild.style.transform = 'scaleX(' + power(rec.start) + ')';
 }
 
 export function bindDerbyControls(actions) {

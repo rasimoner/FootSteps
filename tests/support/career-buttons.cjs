@@ -32,10 +32,13 @@ function padSurface() {
 
 function padElement(addEventListener) {
   const classes = new Set();
-  return { style: { setProperty() {}, removeProperty() {} }, firstChild: { style: {} }, lastChild: {}, dataset: {}, hidden: false, addEventListener, setPointerCapture() {},
+  return { style: { setProperty() {}, removeProperty() {} }, firstChild: { style: {} }, lastChild: {}, dataset: domDataset(), hidden: false, addEventListener, setPointerCapture() {},
     getBoundingClientRect: () => STICK_BOX,
     classList: { add: (...names) => names.forEach(name => classes.add(name)), remove: (...names) => names.forEach(name => classes.delete(name)), contains: name => classes.has(name) } };
 }
+
+// A page keeps every data attribute as text.
+const domDataset = () => new Proxy({}, { set: (values, name, value) => { values[name] = String(value); return true; } });
 
 // A finger lofts a pass by swiping up; the keyboard has a key of its own for the cross.
 function hands(device, { touch, key }) {

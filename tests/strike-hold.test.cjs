@@ -51,6 +51,21 @@ for (const device of ['touch', 'keyboard']) {
     assert.equal(game.element('meter').hidden, true);
   });
 
+  test(`${device}: the bar changes colour shortly before the strike goes by itself`, () => {
+    const game = careerGame(device), almostFull = () => { game.draw(); return game.element('meter').dataset.almostFull; };
+    giveBall(game);
+    game.press('shoot');
+    game.step(2);
+    assert.equal(almostFull(), 'false');
+    game.step(steps(FULL_SECONDS) - 3);
+    assert.equal(almostFull(), 'true');
+    game.release('shoot');
+    game.step(12);
+    giveBall(game);
+    game.press('pass');
+    assert.equal(almostFull(), 'false', 'the next press starts from the beginning');
+  });
+
   test(`${device}: a finger left on the button after the strike starts nothing until it presses again`, () => {
     const game = careerGame(device);
     giveBall(game);

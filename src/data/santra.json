@@ -15,6 +15,7 @@
     "runAcceleration": 0.72,
     "switchSeconds": 1.8,
     "minimumCharge": 0.18,
+    "almostFullCharge": 0.7,
     "straightAim": 0.035,
     "placedReach": 3.33,
     "shotReach": 2.64,
