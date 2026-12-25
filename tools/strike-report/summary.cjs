@@ -1,6 +1,6 @@
 const { angleTable } = require('./angles.cjs');
 
-const LARGE_TURN_DEGREES = 60;
+const LARGE_TURN_DEGREES = 60, JUMP_METRES = 0.4;
 const NOT_KICKED = ['keeperThrow'], NOT_TIMED = ['kickoff', 'keeperThrow', 'keeperPunt'];
 
 function quantile(values, share) {
@@ -28,7 +28,8 @@ function pictureTable(strikes) {
     const pictures = strikes.filter(strike => strike.type === type && strike.picture && !NOT_KICKED.includes(strike.group)).map(strike => strike.picture);
     table[`${type}: boot to ball at contact (m)`] = spread(pictures.map(picture => picture.distance));
     table[`${type}: boot drawn back behind the ball (m)`] = spread(pictures.map(picture => picture.swing));
-    table[`${type}: boot movement in the last picture (m)`] = spread(pictures.map(picture => picture.jump));
+    table[`${type}: furthest boot movement between two pictures (m)`] = { ...spread(pictures.map(picture => picture.jump)), jumps: pictures.filter(picture => picture.jump > JUMP_METRES).length };
+    table[`${type}: highest boot above the hip (m)`] = spread(pictures.map(picture => picture.raised));
   }
   return table;
 }
