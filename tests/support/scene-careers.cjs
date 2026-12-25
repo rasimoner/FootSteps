@@ -63,12 +63,24 @@ function syntheticGoalCareer() {
   return sceneCareerSnapshot(game);
 }
 
+// A late clock changes what the players decide, so it is set only once the ball is on its way into the goal.
+const BUILD_UP_TICKS = { 'knee-slide': 3, other: 33 }, LATE_GOAL_SHARE = .955;
+
+// Every change of the engine moves the goals of the fixed seed, so the first one is looked for.
+function firstGoalTick() {
+  const game = startSceneCareer(), { simulation } = game.api.M;
+  while (simulation.tick < FIRST_HALF_TICKS) {
+    game.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+    if (game.api.M.hg + game.api.M.ag > 0) return simulation.tick;
+  }
+  throw new Error('the fixture match has no goal in the first half');
+}
+
 function recordedGoalReplayCareer(kind = 'fist-pump', { pausedOnCelebration = false, stillTicks = 40 } = {}) {
-  const game = startSceneCareer();
-  // For the fixed seed the first goal is at tick 1833. Start at tick 1800 to record the build-up.
-  game.run('for(let tick=0;tick<1800;tick++)advanceExperimentalPlayback(.1,{maxSteps:1});');
+  const goalTick = firstGoalTick(), game = startSceneCareer();
+  game.run(`for(let tick=0;tick<${goalTick - (BUILD_UP_TICKS[kind] ?? BUILD_UP_TICKS.other)};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
   assert.equal(game.api.M.hg + game.api.M.ag, 0, 'the fixture starts before the goal');
-  configureCelebrationScore(game, kind);
+  configureCelebrationScore(game, kind, goalTick);
   if (pausedOnCelebration) game.run(`for(let tick=0;tick<${stillTicks};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
   return sceneCareerSnapshot(game);
 }
@@ -106,14 +118,15 @@ function beforeReplayGoal(game, goalTick) {
   return game.storage.get('msv4');
 }
 
-function configureCelebrationScore(game, kind) {
+function configureCelebrationScore(game, kind, goalTick) {
+  const { stepSeconds } = game.api.MATCH_SIM_DATA.clock, durationSeconds = Math.ceil(goalTick * stepSeconds / LATE_GOAL_SHARE);
   if (kind === 'retrieve') game.run('M.hg=2;M.simulation.match.score.user=2;M.simulation.statistics.teams.user.goals=2;');
   // Retain the shot and the physics steps. Only the test fixture clock makes it a late goal.
   if (kind === 'knee-slide') game.run(`
-    M.simulation.clock.durationSeconds=192;
-    M.simulation.clock.totalTicks=1920;
+    M.simulation.clock.durationSeconds=${durationSeconds};
+    M.simulation.clock.totalTicks=${Math.round(durationSeconds / stepSeconds)};
     M.simulation.match.half=2;
-    M.simulation.matchTime=(M.simulation.tick-M.simulation.clock.stoppedTicks)*5400/1920;
+    M.simulation.matchTime=(M.simulation.tick-M.simulation.clock.stoppedTicks)*5400/M.simulation.clock.totalTicks;
     M.matchElapsedSeconds=M.simulation.matchTime;
     M.min=Math.floor(M.matchElapsedSeconds/60);
   `);
