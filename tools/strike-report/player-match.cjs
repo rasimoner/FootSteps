@@ -123,4 +123,4 @@ function letGo(hands) {
 
 const selectedPlayer = ({ team, selectedId }) => team.players.find(player => player.id === selectedId);
 
-module.exports = { playKeyboardMatch, playUntilStrike, createKeyboardGame };
+module.exports = { playKeyboardMatch, playUntilStrike, createKeyboardGame, createScriptedHands, moveHands };
