@@ -7,12 +7,22 @@ const { filmStrike } = require('./support/strike-film.cjs');
    - Swinging down: a professional's boot meets the ball at about 20 m/s in a full shot. A pass is drawn back about
      half a metre and has the 0.06 s between button and contact to come down: 8 m/s on average, twice that at the
      ball because the leg keeps gaining speed.
+     On the run the leg is wherever the stride has it when he lets go: a ninth faster still brings it to the ball.
    - Before that: a running leg recovers at up to 8 m/s at this speed; drawing it back must look no faster.
    A boot that is further than this from where it was has not moved there, it has been put there. */
 const PICTURE_SECONDS = 0.016, RADIANS = Math.PI / 180, STANDING = 0, RUNNING = 5;
-const BOOT_SPEED = { shot: 20, pass: 16, drawing: 10 }, DOWNSWING_SECONDS = { shot: 0.12, pass: 0.08 }, FOLLOWED_SECONDS = 0.7;
-// A tap leaves a tenth of a second for both ways, so the boot goes back by less than its own length.
-const SHORT_DRAW = 0.18;
+const BOOT_SPEED = { shot: 20, pass: 16, passInStride: 18, drawing: 10 }, DOWNSWING_SECONDS = { shot: 0.12, pass: 0.08 }, FOLLOWED_SECONDS = 0.7;
+// A tap leaves a tenth of a second for both ways, so the boot goes back by less than its own length; a pass out of the
+// stride leaves less than that, and the boot may be in front of him already.
+const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1 };
+
+// A pass let go of on the run after a wait: the only strike that has to come out of whatever the legs are doing.
+const isInStride = ({ type }, { held, speed }) => type === 'pass' && speed === RUNNING && held > 0;
+
+function drawnBackAtLeast(event, press) {
+  if (isInStride(event, press)) return DRAWN.inStride;
+  return press.held > 1 ? DRAWN.full : DRAWN.short;
+}
 
 function manualRun(fixture, { action, bearing = 0, held = 0, speed, distance = 12 }) {
   const receiver = action === 'pass' ? placeReceiver(fixture, { bearing: bearing * RADIANS, distance }) : null, { direction } = fixture.team;
@@ -34,12 +44,12 @@ function assertTurnsSmoothly(film, { strike }) {
   }
 }
 
-function assertNoSnap(film, { time, type, strike }) {
+function assertNoSnap(film, { time, type, strike }, { inStride = false } = {}) {
   assertTurnsSmoothly(film, { strike });
   const since = Math.max(1, film.pictures.findIndex(picture => picture.time >= strike.beganAt));
   for (let index = since; index < film.pictures.length && film.pictures[index].time < time + FOLLOWED_SECONDS; index++) for (const side of ['Left', 'Right']) {
     const picture = film.pictures[index], swinging = picture.time > time - DOWNSWING_SECONDS[type];
-    const limit = (swinging ? BOOT_SPEED[type] : BOOT_SPEED.drawing) * PICTURE_SECONDS;
+    const limit = (swinging ? BOOT_SPEED[inStride ? 'passInStride' : type] : BOOT_SPEED.drawing) * PICTURE_SECONDS;
     const moved = fromBody(picture, side).distanceTo(fromBody(film.pictures[index - 1], side));
     assert.ok(moved <= limit, `the ${side} boot goes ${moved.toFixed(3)} m in one picture, ${(time - picture.time).toFixed(3)} s before the contact (limit ${limit.toFixed(2)})`);
   }
@@ -70,8 +80,8 @@ for (const [name, strike] of Object.entries(STRIKES)) for (const [press, held] o
     const event = strikeOf(fixture);
     if (strike.foot) assert.equal(event.strike.foot, strike.foot);
     if (strike.standingTechnique && !speed) assert.equal(event.strike.technique, strike.standingTechnique);
-    assertNoSnap(film, event);
-    assertDrawnBack(film, event, held > 1 ? 0.3 : SHORT_DRAW);
+    assertNoSnap(film, event, { inStride: isInStride(event, { held, speed }) });
+    assertDrawnBack(film, event, drawnBackAtLeast(event, { held, speed }));
     if (event.type === 'shot') assertBelowHip(film, event);
   });
 }
@@ -136,7 +146,7 @@ for (const [from, to] of [[70, -70], [-70, 70], [100, -20], [20, 170]]) for (con
     const film = await filmStrike(fixture, controls.map(control => manualControl(fixture, { ...control, stick })), { pictureSeconds: PICTURE_SECONDS });
     const event = strikeOf(fixture);
     assert.equal(event.toId, second.receiver.id);
-    assertNoSnap(film, event);
+    assertNoSnap(film, event, { inStride: speed === RUNNING });
   });
 }
 
@@ -152,7 +162,7 @@ test('a carrier who strikes while his run dies out turns into the strike, he is 
 test('time that starts over, as in a new match, leaves nothing of the last strike in the legs', async () => {
   const fixture = strikeFixture({ speed: RUNNING }), film = await filmStrike(fixture, manualRun(fixture, { action: 'pass', bearing: -60, held: 3, speed: RUNNING }), { pictureSeconds: PICTURE_SECONDS });
   const event = strikeOf(fixture), again = { pictures: film.pictures.filter(picture => picture.time < event.time + FOLLOWED_SECONDS / 2).map(picture => film.draw(picture.time)) };
-  assertNoSnap(again, event);
+  assertNoSnap(again, event, { inStride: true });
 });
 
 test('a running keeper moves his legs in every picture, also in the pass he plays on the run', async () => {

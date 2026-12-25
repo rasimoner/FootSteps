@@ -6,6 +6,8 @@ import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
 import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
+import { shortenSteps } from './scene-short-steps.js';
+import { timeStride } from './scene-stride-timing.js';
 import { poseSimulationContactFoot } from './scene-contact-feet.js';
 import { poseStrike } from './scene-strike-feet.js';
 import { beginStrikeEntry, blendStrikeEntry } from './scene-strike-entry.js';
@@ -39,7 +41,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, scenePlants: {}, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null });
+  Object.assign(actor, { sceneSampled: false, scenePlants: {}, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneRhythm: null, sceneShortSteps: 0 });
 }
 
 // Observed on the rendered rig, not inferred from a motor event or caption.
@@ -75,13 +77,12 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   beginStrikeEntry(actor, sample, frame);
   sampleActorVelocity(actor, sample, seconds);
   prepareActorPose(actor, sample, { frame, seconds });
-  prepareSimulationSkillFeet(runtime, actor, { sample, frame });
-  prepareSimulationPassFeet(runtime, actor, { sample, frame });
-  prepareSimulationTrapFeet(runtime, actor, { sample, frame });
+  prepareActorFeet(runtime, actor, { sample, frame, seconds });
   runtime.pose(actor, seconds);
   poseSimulationKeeper(actor, sample, frame);
   poseSimulationHands(runtime, actor, frame);
   blendSimulationGait(actor, seconds);
+  shortenSteps(runtime, actor, { sample, frame, seconds });
   poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
   blendStrikeEntry(actor, frame);
   poseStrike(runtime, actor, { sample, frame });
@@ -90,6 +91,13 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationBicycle(runtime, actor, frame);
   poseKeeperPuntFoot(runtime, actor, frame);
   finishActorPose(actor, sample, frame);
+}
+
+function prepareActorFeet(runtime, actor, context) {
+  prepareSimulationSkillFeet(runtime, actor, context);
+  prepareSimulationPassFeet(runtime, actor, context);
+  prepareSimulationTrapFeet(runtime, actor, context);
+  timeStride(actor, context);
 }
 
 function finishActorPose(actor, sample, frame) {

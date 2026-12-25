@@ -25,14 +25,15 @@ function nextPictureOf(swing, time) {
 const isSameStrike = (swing, next) => swing?.strike.beganAt === next.strike.beganAt;
 const isSameLeg = (swing, next) => isSameStrike(swing, next) && swing.name === next.name && swing.kind === next.kind;
 
-function swingAt(strike, seen, { time, speed, way }) {
+function swingAt(strike, seen, { time, way, onTheRun }) {
   const kind = strikeKind(strike), name = (kind === 'heel' ? 'pass' : kind) + (strike.foot === 'Left' ? 'Left' : '');
   const swing = { strike, kind, name, time, fade: 1 }, last = isSameLeg(seen, swing) ? seen : null;
+  swing.onTheRun = isSameStrike(seen, swing) ? seen.onTheRun : onTheRun;
   // A leg he changes to under the button starts from the ground.
   swing.startedAt = last?.startedAt ?? (isSameStrike(seen, swing) ? time : strike.beganAt);
   swing.descent = descentOf(swing, { last, way });
   swing.landed = strike.contactAt != null && time >= strike.contactAt;
-  return Object.assign(swing, swing.landed ? followThrough(swing) : approach(swing, speed));
+  return Object.assign(swing, swing.landed ? followThrough(swing) : approach(swing));
 }
 
 /* Which recorded swing it is: the long one for a ball hit high or hard, the short one for a pass along the ground
@@ -56,27 +57,25 @@ function descentOf({ strike, kind, time }, { last, way }) {
   return { contactAt, since, from: last?.travelled ?? 0, gain, begun: time > since, spare: Math.max(0, farthest / gain - way) };
 }
 
-function approach(swing, speed) {
+function approach(swing) {
   const { kind, name, time, descent } = swing, { contact } = ACTIONS[name], back = STRIKE_VIEW.backswing[kind];
   const down = descent?.begun ? ((time - descent.since) / (descent.contactAt - descent.since)) ** descent.gain : 0;
-  const travelled = descent ? lerp(descent.from, 1, down) : 0, drawn = drawnShare(swing, speed);
+  const travelled = descent ? lerp(descent.from, 1, down) : 0, drawn = drawnShare(swing);
   return { drawn, down, travelled, clipShare: back + (contact - back) * unease(travelled), weight: lerp(drawn * STRIKE_VIEW.drawnWeight[kind], 1, travelled) };
 }
 
-/* How far back the leg is. It is drawn at one pace; under the button it waits part of the way, less far on the run
-   because a runner needs that leg, and goes on from there once he lets go. A tap has time for a short swing only. */
-function drawnShare({ strike, startedAt, time, descent }, speed) {
-  const until = descent ? Math.min(time, descent.since) : time, pace = STRIKE_VIEW.drawSeconds;
-  const waiting = lerp(STRIKE_VIEW.heldShare, STRIKE_VIEW.heldRunShare, smoothstep(speed, ...STRIKE_VIEW.heldRunSpeed));
-  const allowed = descent ? waiting + Math.max(0, until - (strike.committedAt ?? strike.beganAt)) / pace : waiting;
-  return Math.min(smoothstep(until - startedAt, 0, pace), allowed, 1);
+/* How far back the leg is. A man who stands draws it at one pace, and a tap leaves him time for a short swing only. On
+   the run the whole swing goes into the last step. */
+function drawnShare({ strike, kind, onTheRun, startedAt, time, descent }) {
+  const { drawSeconds, shortestDrawSeconds, downswingSeconds } = STRIKE_VIEW, left = strike.dueAt - downswingSeconds[kind] - startedAt;
+  return smoothstep((descent ? Math.min(time, descent.since) : time) - startedAt, 0, onTheRun ? clamp(left, shortestDrawSeconds, drawSeconds) : drawSeconds);
 }
 
-function followThrough({ strike, kind, name, time }) {
+function followThrough({ strike, kind, name, time, onTheRun }) {
   const { contact } = ACTIONS[name], elapsed = time - strike.contactAt, seconds = STRIKE_VIEW.extensionSeconds[kind];
   const extended = 1 - (1 - clamp(elapsed / seconds, 0, 1)) ** 2;
   return { drawn: 1, down: 1, travelled: 1, clipShare: contact + (STRIKE_VIEW.extension[kind] - contact) * unease(extended),
-    weight: 1 - smoothstep(elapsed, seconds, STRIKE_VIEW.followSeconds) };
+    weight: 1 - smoothstep(elapsed, seconds, onTheRun ? STRIKE_VIEW.runningFollowSeconds : STRIKE_VIEW.followSeconds) };
 }
 
 function loweredSwing(swing, time) {

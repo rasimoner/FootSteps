@@ -31,12 +31,14 @@ function kneeBend(actor, side) {
 }
 
 /* A pass let go of after a wait meets the ball 0.06 s later: the picture that shows it first comes a little too late to
-   stand for the whole 0.05 s. A tap on the run can find the foot more than a metre from where it has to be. */
-const settledBefore = midStride => (midStride ? support.latestSeconds : support.settledSeconds) - PICTURE_SECONDS;
+   stand for the whole 0.05 s. A tap on the run can find the foot more than a metre from where it has to be, and so can
+   a pass out of the stride, which stands on it for the strike itself and runs on. */
+const STANCES = { settled: { before: support.settledSeconds, after: support.holdSeconds }, midStride: { before: support.latestSeconds, after: support.holdSeconds },
+  inStride: { before: support.latestSeconds, after: 0.03 } };
 
-function assertStandsFirm({ pictures }, { time, strike }, { midStride = false } = {}) {
-  const side = otherSide[strike.foot], standing = pictures.filter(picture => picture.time > time - settledBefore(midStride) && picture.time < time + support.holdSeconds);
-  assert.ok(standing.length >= 5, 'the pictures around the contact are there');
+function assertStandsFirm({ pictures }, { time, strike }, { stance = 'settled' } = {}) {
+  const side = otherSide[strike.foot], { before, after } = STANCES[stance], standing = pictures.filter(picture => picture.time > time - before + PICTURE_SECONDS && picture.time < time + after);
+  assert.ok(standing.length >= Math.floor((before + after) / PICTURE_SECONDS) - 1, 'the pictures around the contact are there');
   for (const picture of standing) {
     const when = `${(picture.time - time).toFixed(3)} s from the contact`, slide = Math.hypot(picture[side].x - standing[0][side].x, picture[side].z - standing[0][side].z);
     assert.ok(picture.soles[side] <= HIGHEST, `the sole is ${(picture.soles[side] * 100).toFixed(1)} cm off the grass, ${when}`);

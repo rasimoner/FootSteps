@@ -1,6 +1,8 @@
 {
   "followSeconds": 0.5,
+  "runningFollowSeconds": 0.38,
   "drawSeconds": 0.24,
+  "shortestDrawSeconds": 0.1,
   "downswingSeconds": { "pass": 0.07, "shot": 0.11, "heel": 0.07 },
   "longestDownswingSeconds": { "pass": 0.11, "shot": 0.16, "heel": 0.11 },
   "backswing": { "pass": 0, "shot": 0.27, "heel": 0.62 },
@@ -11,9 +13,6 @@
   "bootSpeed": { "pass": 15, "shot": 19, "heel": 15 },
   "loweringSeconds": 0.2,
   "groundingSeconds": 0.1,
-  "heldShare": 1,
-  "heldRunShare": 0.9,
-  "heldRunSpeed": [1.5, 5],
   "entry": { "poseSeconds": 0.24 },
   "boot": {
     "strideMetres": { "pass": 0.75, "shot": 1.15, "heel": 0.75 },
@@ -31,8 +30,11 @@
     "turnDegrees": { "laces": 0, "inside": 90, "outside": -90, "heel": 180 },
     "maximumTurnDegrees": 55,
     "drawSpeed": 9.4,
+    "climbShare": 0.4,
     "turnRadiansPerSecond": 12
   },
+  "pushOff": { "leadSeconds": { "pass": 0.1, "shot": 0.16, "heel": 0.1 }, "dropSpeed": 8, "shortestSeconds": 0.03, "levelSeconds": 0.08, "aheadMetres": 0.35 },
+  "firstStep": { "clearMetres": 0.06, "lowestShare": 0.25, "landSeconds": 0.04, "aheadMetres": 0.42 },
   "support": {
     "side": 0.3,
     "behind": 0.06,
@@ -43,16 +45,22 @@
     "stepSpeed": 9.5,
     "strideMetres": 0.45,
     "nearMetres": 0.2,
+    "slipSeconds": 0.04,
     "shortMetres": 0.3,
-    "liftMetres": 0.05,
-    "liftShare": 0.25,
+    "liftMetres": 0.16,
+    "liftShare": 0.5,
+    "riseShare": 0.35,
     "holdSeconds": 0.08,
     "releaseSeconds": 0.2,
+    "leaveMetres": 0.12,
+    "leftBehindMetres": [0.4, 0.6],
+    "landedMetres": 0.02,
     "loadedSeconds": 0.03,
     "loadedLegShare": 0.95,
     "heelUpDegrees": 65,
     "heelUpMetres": [0.1, 0.5],
     "settleMetres": 0.05,
-    "bendMetres": 0.11
+    "bendMetres": 0.11,
+    "hipSpeed": 3.5
   }
 }

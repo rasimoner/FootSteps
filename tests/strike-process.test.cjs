@@ -41,12 +41,12 @@ test('a released pass leaves within a tenth of a second and one short wind-up', 
   assert.ok(event.time - event.strike.beganAt >= 0.08, 'even a tap draws the foot back');
 });
 
-test('a held button turns the time held into wind-up', () => {
-  const fixture = strikeFixture({ speed: 4 });
+test('standing, a held button turns the time held into wind-up', () => {
+  const fixture = strikeFixture();
   const { api, simulation } = fixture;
   const receiver = placeReceiver(fixture, { bearing: 0.2, distance: 12 });
   const preparing = { action: 'pass', receiver, request: { action: 'pass', power: 0.3 } };
-  for (let count = 0; count < 3; count++) api.stepSimulation(simulation, undefined, manualControl(fixture, { preparing, stick: { x: 1, y: 0, strength: 1 } }));
+  for (let count = 0; count < 3; count++) api.stepSimulation(simulation, undefined, manualControl(fixture, { preparing }));
   assert.equal(simulation.ball.strike.contactAt, null, 'nothing is committed while the button is down');
   assert.equal(simulation.ball.ownerId, fixture.carrier.id, 'no dribble touch takes the ball off the foot');
   const releasedAt = simulation.time;
@@ -55,9 +55,9 @@ test('a held button turns the time held into wind-up', () => {
   assert.ok(event.time - event.strike.beganAt > 0.3);
 });
 
-test('the moment the strike is decided on is recorded, and the leg that swings then is the leg that strikes', () => {
+test('standing, the moment the strike is decided on is recorded, and the leg that swings then is the leg that strikes', () => {
   for (const degrees of [-100, -60, 20, 60, 100, 180]) {
-    const fixture = strikeFixture({ speed: 4 }), { api, simulation, carrier } = fixture;
+    const fixture = strikeFixture(), { api, simulation, carrier } = fixture;
     const receiver = placeReceiver(fixture, { bearing: degrees * Math.PI / 180, distance: 10 }), command = manualPass(fixture, receiver);
     const preparing = { action: 'pass', receiver, request: command.request };
     for (let step = 0; step < 2; step++) api.stepSimulation(simulation, undefined, manualControl(fixture, { preparing }));
@@ -76,11 +76,11 @@ test('the moment the strike is decided on is recorded, and the leg that swings t
   }
 });
 
-test('letting go keeps the leg already drawn back, unless the other one reaches the ball sooner', () => {
+test('standing, letting go keeps the leg already drawn back, unless the other one reaches the ball sooner', () => {
   // The last two aims move to his other side: the turn the drawn leg asks for takes longer than changing legs.
   for (const { held, released, kept } of [{ held: 60, released: 20, kept: true }, { held: -60, released: 0, kept: true }, { held: 40, released: 130, kept: true },
     { held: 60, released: -90, kept: false }, { held: 100, released: -60, kept: false }]) {
-    const fixture = strikeFixture({ speed: 4 }), { api, simulation, carrier } = fixture;
+    const fixture = strikeFixture(), { api, simulation, carrier } = fixture;
     const [first, second] = [held, released].map((degrees, index) => placeReceiver(fixture, { bearing: degrees * Math.PI / 180, distance: 10, index: 5 + index }));
     for (let step = 0; step < 3; step++) api.stepSimulation(simulation, undefined, manualControl(fixture, { preparing: { action: 'pass', receiver: first, request: manualPass(fixture, first).request } }));
     const { foot } = simulation.ball.strike, releasedAt = simulation.time;
@@ -101,10 +101,10 @@ test('letting go without a strike gives the dribble back', () => {
   assert.equal(fixture.simulation.ball.carry?.playerId, fixture.carrier.id);
 });
 
-test('holding the button is not a way to glue the ball to the foot: after the longest wind-up it is struck', () => {
-  const fixture = strikeFixture({ speed: 4 }), { simulation, carrier } = fixture;
+test('standing, holding the button is not a way to glue the ball to the foot: after the longest wind-up it is struck', () => {
+  const fixture = strikeFixture(), { simulation, carrier } = fixture;
   const receiver = placeReceiver(fixture, { bearing: 0, distance: 25 });
-  const control = manualControl(fixture, { stick: { x: 1, y: 0, strength: 1 }, preparing: { action: 'pass', receiver, request: { action: 'pass' } } });
+  const control = manualControl(fixture, { preparing: { action: 'pass', receiver, request: { action: 'pass' } } });
   for (let count = 0; count < 10; count++) fixture.api.stepSimulation(simulation, undefined, control);
   const pass = simulation.events.find(event => event.type === 'pass' && event.fromId === carrier.id);
   assert.ok(Math.abs(pass.time - pass.strike.beganAt - maximumHoldSeconds - STRIKES.pass.downswingSeconds) < 1e-9, `struck after ${pass.time - pass.strike.beganAt} s`);

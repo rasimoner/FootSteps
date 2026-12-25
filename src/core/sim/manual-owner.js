@@ -9,7 +9,7 @@ import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { finishManualShot, manualPassOption, manualPassTarget } from './manual-strike.js';
 import { prepareManualStrike, strikeAsked, strikeCommitted } from './manual-held-strike.js';
-import { runIntoStrike } from './strike-run.js';
+import { isOnTheRun, runningCourse } from './strike-run.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
@@ -26,19 +26,20 @@ export function prepareManualOwner(simulation, owner, control) {
 }
 
 function steerOwner(simulation, owner, control) {
-  const stick = carryDirection(owner,control);
-  const { position, gait } = owner, ball = simulation.ball, settings = SANTRA_DATA.stick;
-  const distance = settings.reach * stick.strength ** settings.power;
-  const target = { x: position.x + stick.x * distance, y: position.y + stick.y * distance };
-  const recovering = ball.carry && pointDistance(position, ball.position) > MATCH_SIM_DATA.ball.controlRadius;
-  simulation.ownerDecision.selected = distance ? 'dribble' : 'hold';
-  simulation.ownerDecision.dribble = { target };
-  simulation.ownerDecision.pressure = simulationOwnerPressure(simulation, owner);
-  owner.role = 'holder';
-  owner.motionMode = 'dribble';
-  owner.gait = manualGait(control, settings);
-  owner.target = recovering && !(control.career && stick.strength) ? { ...ball.position } : target;
-  if (!stick.strength && strikeAsked(simulation, control)) runIntoStrike(owner, { gait, touch: recovering ? ball.position : null });
+  const { ball, ownerDecision } = simulation, stick = carryDirection(owner,control), gait = manualGait(control, SANTRA_DATA.stick);
+  const touch = ball.carry && pointDistance(owner.position, ball.position) > MATCH_SIM_DATA.ball.controlRadius ? ball.position : null;
+  const runsOn = !stick.strength && isOnTheRun(owner) && strikeAsked(simulation, control);
+  const course = runsOn ? runningCourse(owner, { gait, touch }) : stickCourse(owner, { stick, gait, touch: control.career && stick.strength ? null : touch });
+  ownerDecision.selected = course.dribbles ? 'dribble' : 'hold';
+  ownerDecision.dribble = { target: course.ahead };
+  ownerDecision.pressure = simulationOwnerPressure(simulation, owner);
+  Object.assign(owner, { role: 'holder', motionMode: 'dribble', gait: course.gait, target: course.target });
+}
+
+function stickCourse({ position }, { stick, gait, touch }) {
+  const { reach, power } = SANTRA_DATA.stick, distance = reach * stick.strength ** power;
+  const ahead = { x: position.x + stick.x * distance, y: position.y + stick.y * distance };
+  return { ahead, dribbles: distance > 0, gait, target: touch ? { ...touch } : ahead };
 }
 
 function cancelReceivingTurn(simulation, control) {

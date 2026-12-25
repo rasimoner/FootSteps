@@ -11,5 +11,5 @@ export function deadBallStance(ball, target) {
 // The whistle has gone in this step; the wind-up starts with the next one.
 export function beginDeadBallPass(simulation, taker, pass) {
   const beganAt = simulation.time;
-  commitStrike(simulation, beginStrike(simulation, taker, { action: 'pass', beganAt, pass }), beganAt + STRIKE_DATA.pass.plannedWindupSeconds);
+  commitStrike(simulation, beginStrike(simulation, taker, { action: 'pass', beganAt, pass }), { earliest: beganAt + STRIKE_DATA.pass.plannedWindupSeconds });
 }

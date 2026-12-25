@@ -2,7 +2,8 @@ import SANTRA_DATA from '../../data/santra.json';
 import { pointDistance } from '../sim/geometry.js';
 import { simulationBoxDelivery } from '../sim/cross-delivery.js';
 import { stepSimulation } from '../sim/simulation-step.js';
-import { strikeCommitted } from '../sim/manual-held-strike.js';
+import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
+import { simulationRuntime } from '../sim/simulation-runtime.js';
 import { santraDirection, santraReceiver } from './pass-aim.js';
 
 const settings = SANTRA_DATA.derby;
@@ -122,11 +123,13 @@ function trackShot(request, input) {
   request.y = input.y;
 }
 
-// The ball is down at the selected player's foot, and neither a skill nor a strike has it already.
-export function derbyCanStrike({ simulation, selectedId }) {
-  const { ball } = simulation;
-  return ball.ownerId === selectedId && !(ball.control && ball.height > 0) && !ball.carry?.skill && !strikeCommitted(simulation);
-}
+const selectedPlayer = ({ simulation, selectedId }) => simulationRuntime(simulation).byId.get(selectedId);
+
+// The ball is the selected player's to strike now, and neither a skill nor a strike has it already.
+export const derbyCanStrike = game => canStrikeBall(game.simulation, selectedPlayer(game));
+
+// His own touch has rolled further than a stride: he still has to reach it, but nobody has taken it off him.
+export const derbyRunsAfterTouch = game => runsAfterOwnTouch(game.simulation, selectedPlayer(game));
 
 function queueAction(game, input) {
   const sim = game.simulation;

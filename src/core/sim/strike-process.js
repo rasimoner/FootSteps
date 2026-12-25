@@ -28,8 +28,8 @@ export function beginStrike(simulation, owner, intent) {
 }
 
 /* The earliest contact: the leg needs its downswing from now and its whole wind-up from the start. */
-export function commitStrike(simulation, strike, earliest = 0) {
-  const { windupSeconds, downswingSeconds } = STRIKE_DATA[strike.action];
+export function commitStrike(simulation, strike, { earliest = 0, windupSeconds = STRIKE_DATA[strike.action].windupSeconds } = {}) {
+  const { downswingSeconds } = STRIKE_DATA[strike.action];
   strike.committedAt = Math.max(strikeStepStart(simulation), strike.beganAt);
   strike.contactAt = Math.max(earliest, strikeStepStart(simulation) + downswingSeconds, strike.beganAt + windupSeconds);
 }
@@ -69,7 +69,7 @@ function strikingLeg({ owner, strike, request, ballSide, start }) {
 const isSameSwing = (one, other) => one.foot === other.foot && (one.technique === 'heel') === (other.technique === 'heel');
 
 function turnTowardsStrike(owner, strike, request) {
-  const heading = owner.heading + (strike.contactAt == null ? heldTurn(owner, preparedTurn(request)) : preparedTurn(request));
+  const heading = owner.heading + preparedTurn(request);
   faceSimulationPlayer(owner, { x: owner.position.x + Math.cos(heading), y: owner.position.y + Math.sin(heading) });
 }
 
@@ -79,13 +79,6 @@ function preparedTurn(request) {
   if (request.technique === 'heel') return needed;
   const comfortable = Math.sign(request.bearing) * Math.max(0, Math.abs(request.bearing) - STRIKE_DATA.comfortableDegrees * RADIANS);
   return Math.abs(comfortable) > Math.abs(needed) ? comfortable : needed;
-}
-
-// With the button still down a runner opens up only as far as he can go on running.
-function heldTurn(owner, turn) {
-  if (Math.hypot(owner.velocity.x, owner.velocity.y) < STRIKE_DATA.heldTurnSpeed) return turn;
-  const offPath = wrap(owner.heading + turn - Math.atan2(owner.velocity.y, owner.velocity.x)), limit = STRIKE_DATA.heldTurnDegrees * RADIANS;
-  return turn - offPath + clampSimValue(offPath, -limit, limit);
 }
 
 /* The contact inside this step, or null when the body or the ball is not there yet: the strike then goes on. */

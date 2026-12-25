@@ -49,7 +49,8 @@ function hands(device, { touch, key }) {
   return { touch,
     press(id) { touch(button(id), 'pointerdown'); if (id === 'cross') touch('pass', 'pointermove', lift(id)); },
     release: id => touch(button(id), 'pointerup', lift(id)),
-    steer: direction => touch('stick', 'pointerdown', { ...thumb, x: direction > 0 ? STICK_BOX.width : 0 }),
+    steer: (direction, share = 1) => touch('stick', 'pointerdown', { ...thumb, x: STICK_BOX.width * (1 + direction * share) / 2 }),
+    sprint: () => touch('run', 'pointerdown', { pointer: 3 }),
     letGoStick: () => touch('stick', 'pointerup', thumb) };
 }
 

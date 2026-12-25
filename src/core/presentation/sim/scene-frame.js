@@ -65,7 +65,8 @@ function sceneBall(previous, current, alpha) {
     && event.time > previous.physicsTime && event.time <= time);
   const observed = alpha < 1 && !changed ? previous.ball : current.ball;
   const exit = sampleBallExit(previous, current, time);
-  return { ...observed, position: exit?.position ?? sampleSceneBall(previous, current, time),
+  // The finger is down from the start of the step that ends in `current`.
+  return { ...observed, readied: current.ball.readied ?? observed.readied, position: exit?.position ?? sampleSceneBall(previous, current, time),
     touch: sceneTouchCue(previous, current, time), exitOpacity: exit?.opacity ?? 1, velocity: simulationWorldPoint(observed.velocity) };
 }
 

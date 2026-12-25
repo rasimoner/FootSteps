@@ -42,7 +42,7 @@ function leftBehind(actor, side, { target }) {
 function losesGrip(actor, plant, toe) {
   const { releaseHeight, maximumPlantDrift, plantTurnLimitRadians } = SIM_VIEW_DATA.pose;
   const turn = Math.abs(Math.atan2(Math.sin(actor.heading - plant.heading), Math.cos(actor.heading - plant.heading)));
-  return toe.y > releaseHeight || toe.distanceTo(plant.target) > maximumPlantDrift || turn > plantTurnLimitRadians;
+  return toe.y > releaseHeight || !plant.outOfStrike && toe.distanceTo(plant.target) > maximumPlantDrift || turn > plantTurnLimitRadians;
 }
 
 function canPlantFeet(actor, seconds) {

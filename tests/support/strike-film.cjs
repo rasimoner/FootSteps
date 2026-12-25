@@ -5,16 +5,22 @@ const { sceneFixture } = require('./simulation-scene.cjs');
 const PICTURE_SECONDS = 1 / 60;
 let career;
 const view = () => (career ??= loadGame({ quiet: true })).api;
-const captureFrame = simulation => plain(view().captureSimulationFrame(simulation));
+
+/* `api` is the motor that plays the match: only that one knows which button the player holds. */
+function captureFrame(simulation, api) {
+  const frame = plain(view().captureSimulationFrame(simulation));
+  if (api) frame.ball.readied = plain(api.readiedStrike(simulation));
+  return frame;
+}
 
 /* What the 3D view draws of one player over a stretch of the match: every picture's boots, ball and root, read
    from the posed skeleton. `controls` gives the motor its input step by step, `arrange` may change what was captured,
    `measure` adds what it reads from the posed player to each picture, `size` is his height beside the rig's. */
 async function filmStrike({ api, simulation, carrier }, controls, { arrange = () => {}, ...options } = {}) {
-  const frames = [captureFrame(simulation)];
+  const frames = [captureFrame(simulation, api)];
   for (const control of controls) {
     api.stepSimulation(simulation, undefined, control);
-    frames.push(captureFrame(simulation));
+    frames.push(captureFrame(simulation, api));
   }
   arrange(frames);
   return filmPlayer(frames, { playerId: carrier.id, ...options });

@@ -1,5 +1,5 @@
 import SANTRA_DATA from '../../../data/santra.json';
-import { derbyInputPhase, derbyCanChallenge, derbyCanStrike } from '../../match/team-control.js';
+import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick } from './controls.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
@@ -191,9 +191,9 @@ function heldStrikeButton({ active, layout }) {
 function endFinishedPress(context) {
   const { active, actions } = context, id = heldStrikeButton(context);
   if (!id) return;
-  const rec = active.get(id), atFoot = derbyCanStrike(actions.state()), full = power(rec.start) >= 1;
-  const waiting = atFoot ? !full : !rec.drawn;
-  rec.drawn ||= atFoot;
+  const rec = active.get(id), state = actions.state(), atFoot = derbyCanStrike(state), full = power(rec.start) >= 1;
+  const waiting = atFoot ? !full : !rec.hadBall || derbyRunsAfterTouch(state);
+  rec.hadBall ||= atFoot;
   if (waiting) return;
   active.delete(id);
   clearButton(context.el(id), rec);

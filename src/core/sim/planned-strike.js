@@ -19,7 +19,7 @@ export function beginPlannedStrike(simulation, owner, passHoldSeconds) {
   if (action === 'pass' && waited > swung + epsilon) return false;
   const contactAt = Math.max(swung, waited);
   if (!laneOpenAt(simulation, action, contactAt)) { reconsiderPass(simulation); return false; }
-  commitStrike(simulation, beginStrike(simulation, owner, { action }), contactAt);
+  commitStrike(simulation, beginStrike(simulation, owner, { action }), { earliest: contactAt });
   swingOn(simulation, owner);
   return true;
 }
@@ -55,7 +55,7 @@ function changesTarget(simulation, strike, thinkAgain) {
   const contactAt = Math.max(now + downswingSeconds, strike.beganAt + plannedWindupSeconds), open = laneOpenAt(simulation, action, contactAt);
   if (!open && now - strike.beganAt >= STRIKE_DATA.maximumHoldSeconds) return false;
   strike.action = action;
-  commitStrike(simulation, strike, open ? contactAt : now + stepSeconds + plannedWindupSeconds);
+  commitStrike(simulation, strike, { earliest: open ? contactAt : now + stepSeconds + plannedWindupSeconds });
   return true;
 }
 

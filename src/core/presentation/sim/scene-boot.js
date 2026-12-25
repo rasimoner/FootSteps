@@ -28,6 +28,12 @@ export function placeBoot(runtime, actor, { weight, ...stance }) {
   actor.model.updateMatrixWorld(true);
 }
 
+// The leg goes over into the run with its boot clear of the grass, or with all of it on there; it never drags along.
+export function raiseBoot(runtime, actor, { side, lowest, weight = 1, ...stance }) {
+  const target = worldFromBody(actor, toeFromBody(actor, side));
+  if (target.y < lowest) placeBoot(runtime, actor, { side, target: target.setY(lowest), weight, turn: 0, ...stance });
+}
+
 // No recorded motion moves the toes, so they stay as they were last put: straight, or flat on the grass under a raised heel.
 export const bendToes = (actor, side, heelUp) => actor.bones[`${side}ToeBase`].quaternion.setFromAxisAngle(across, -heelUp);
 
@@ -50,6 +56,7 @@ export function standOnGrass(runtime, actor, { side, spot, weight }) {
 // The same for a boot that stands as told, with its heel up or turned.
 export const hipAboveStance = (actor, { share, ...stance }) => hipAboveReach(actor, { side: stance.side, ankle: bootStance(actor, stance).ankle, share });
 
+export const hipHeight = actor => actor.bones.LeftUpLeg.getWorldPosition(new THREE.Vector3()).add(actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3())).y / 2;
 export const toeFromBody = (actor, side) => bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()));
 // Where the last picture showed the boot; without one, where the run has it.
 export const drawnToe = (actor, seen, side) => seen?.toes[side] ?? toeFromBody(actor, side);

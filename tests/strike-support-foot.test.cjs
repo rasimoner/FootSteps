@@ -6,6 +6,12 @@ const { strikeInput, strikeOf, readLegs, assertStandsFirm } = require('./support
 
 const STANDING = 0, RUNNING = 5;
 
+function stanceOf({ action, held, speed }) {
+  if (speed !== RUNNING) return 'settled';
+  if (!held) return 'midStride';
+  return action === 'pass' ? 'inStride' : 'settled';
+}
+
 // The motor back-heels and shoots with the right foot from here; `drawnWith` hands the picture the same strike with the other one.
 const STRIKES = { 'a pass': { action: 'pass', beside: 0.12, foot: 'Right' }, 'a pass with the left foot': { action: 'pass', bearing: 60, foot: 'Left' },
   'a back-heel': { action: 'pass', bearing: -170, technique: 'heel', beside: 0.12, foot: 'Right' }, 'a back-heel with the left foot': { action: 'pass', bearing: 170, technique: 'heel', drawnWith: 'Left' },
@@ -22,7 +28,7 @@ for (const [name, strike] of Object.entries(STRIKES)) for (const [press, held] o
     if (strike.drawnWith) event.strike = { ...event.strike, foot: strike.drawnWith };
     else assert.equal(event.strike.foot, strike.foot);
     if (strike.technique && !speed) assert.equal(event.strike.technique, strike.technique);
-    assertStandsFirm(film, event, { midStride: !held && speed === RUNNING });
+    assertStandsFirm(film, event, { stance: stanceOf({ action: strike.action, held, speed }) });
   });
 }
 
@@ -33,7 +39,7 @@ function strikeWith(frames, foot) {
 for (const size of [0.93, 1.08]) for (const action of ['pass', 'shot']) test(`a ${action} on the run by a man of ${size} times the usual height: he stands on the other foot`, async () => {
   const fixture = strikeFixture({ speed: RUNNING, position: { x: action === 'shot' ? 30 : 0, y: 0 } });
   const film = await filmSoles(fixture, strikeInput(fixture, { action, held: 1, speed: RUNNING }), { size });
-  assertStandsFirm(film, strikeOf(fixture));
+  assertStandsFirm(film, strikeOf(fixture), { stance: stanceOf({ action, held: 1, speed: RUNNING }) });
 });
 
 for (const side of [0, 1]) for (const speed of [STANDING, RUNNING]) test(`team ${side}: a shot the team plans, ${speed ? 'running' : 'standing'}: he stands on the other foot`, async () => {
@@ -72,11 +78,11 @@ test('the slow-motion replay of a strike the team planned shows him standing jus
 });
 
 for (const action of ['pass', 'shot']) for (const held of [1, 3]) test(`the slow-motion replay of a ${action} by the player, held for ${held} steps on the run, shows him standing just as firmly`, async () => {
-  const fixture = strikeFixture({ speed: RUNNING, position: { x: action === 'shot' ? 30 : 0, y: 0 } }), frames = [captureFrame(fixture.simulation)];
+  const fixture = strikeFixture({ speed: RUNNING, position: { x: action === 'shot' ? 30 : 0, y: 0 } }), frames = [captureFrame(fixture.simulation, fixture.api)];
   for (const control of [...Array(6).fill(undefined), ...strikeInput(fixture, { action, held, speed: RUNNING })]) {
     fixture.api.stepSimulation(fixture.simulation, undefined, control);
-    frames.push(captureFrame(fixture.simulation));
+    frames.push(captureFrame(fixture.simulation, fixture.api));
   }
   const event = strikeOf(fixture);
-  assertStandsFirm(await filmReplay(frames, { event, ...await readLegs() }), event);
+  assertStandsFirm(await filmReplay(frames, { event, ...await readLegs() }), event, { stance: stanceOf({ action, held, speed: RUNNING }) });
 });

@@ -40,17 +40,34 @@ function poseRestartKick(runtime, actor, { contact, time }) {
 
 function poseGroundContact(runtime, actor, { sample, frame, seconds }) {
   const touch = groundTouch(sample, frame), reached = actor.sceneReach ?? {};
-  if (touch && actor.sceneTouchTime !== touch.time) {
-    actor.sceneTouchTime = touch.time;
-    actor.sceneTouchFoot = nearestBoot(actor, touch.position);
-  }
+  if (touch) noteTouch(actor, touch);
   actor.sceneReach = {};
+  if (touch?.made && isDribbling(actor, sample, frame)) return stepOffBall(runtime, actor, reached);
   for (const side of ['Left', 'Right']) {
-    const { target, share } = withinReach(actor, touch && side === actor.sceneTouchFoot ? touch : { position: frame.ball.position, weight: 0 });
+    const { target, share } = withinReach(actor, touchOf(actor, side, touch) ?? { position: frame.ball.position, weight: 0 });
     const before = reached[side] ?? 0, pace = reachPace(actor, { side, target, seconds });
     const weight = THREE.MathUtils.clamp(share, before - pace, before + pace);
     if (weight > 0) reachForBall(runtime, actor, { side, target, weight });
   }
+}
+
+// One boot meets the ball: the one that was nearest to it when the touch came into sight.
+function noteTouch(actor, { time, position }) {
+  if (actor.sceneTouch?.time !== time) actor.sceneTouch = { time, side: nearestBoot(actor, position), spot: { ...position } };
+}
+
+const touchOf = (actor, side, touch) => side === actor.sceneTouch?.side ? touch : null;
+
+const isDribbling = (actor, sample, frame) => frame.ball.carry?.playerId === sample.id && actor.vel.length() >= SIM_VIEW_DATA.pose.minimumPlantSpeed;
+
+/* A runner's touch is part of his step: the boot that has met the ball stays where it met it and goes down onto the
+   grass there, or on with its swing. It never rides along on the ball. */
+function stepOffBall(runtime, actor, reached) {
+  const { side, spot } = actor.sceneTouch, weight = reached[side] ?? 0;
+  if (!weight) return;
+  const { target } = withinReach(actor, { position: spot, weight });
+  actor.scenePlants[side] = { target, heading: actor.heading, weight };
+  runtime.footIK(actor, side, target, weight);
 }
 
 function reachForBall(runtime, actor, { side, target, weight }) {
@@ -65,7 +82,7 @@ function groundTouch(sample, frame) {
   const { ballContactSeconds, minimumStepSeconds, chestControlHeight } = SIM_VIEW_DATA.pose, time = observedFootContact(sample, frame), next = frame.ball.touch;
   const since = frame.physicsTime - time, leaving = since < -minimumStepSeconds ? 0 : 1 - Math.max(0, since) / ballContactSeconds;
   const reaching = next?.playerId === sample.id ? 1 - (next.time - frame.physicsTime) / MATCH_SIM_DATA.clock.stepSeconds : 0;
-  const touch = reaching > leaving ? { ...next, weight: reaching } : { time, position: frame.ball.position, weight: leaving };
+  const touch = reaching > leaving ? { ...next, weight: reaching } : { time, position: frame.ball.position, weight: leaving, made: since > minimumStepSeconds };
   return touch.weight <= 0 || touch.position.y > chestControlHeight || sample.strike && touch.time >= sample.strike.beganAt ? null : touch;
 }
 

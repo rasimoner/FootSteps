@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadLab, plain } = require('./support/lab.cjs');
 const { bearingOf } = require('./support/strike.cjs');
+const { pass: { plannedWindupSeconds } } = require('../src/data/match-sim-strikes.json');
 
 function career(seed = 5) {
   const { api } = loadLab(), scenario = api.createLabScenario({ seed });
@@ -21,7 +22,7 @@ for (const kickoffTeam of [0, 1]) test(`team ${kickoffTeam}: the kick-off is str
   }
   const taker = playerOf(simulation, pass.fromId);
   assert.equal(whistle.fromId, taker.id);
-  assert.ok(pass.time > whistle.time, 'a wind-up follows the whistle');
+  assert.ok(pass.time - whistle.time >= plannedWindupSeconds - 1e-6, 'the whole wind-up follows the whistle');
   assert.ok(Math.abs(bearingOf(taker.heading, pass.fromPos, pass.toPos)) < Math.PI / 3, 'the taker faces his pass');
   assert.ok(Math.hypot(pass.fromPos.x, pass.fromPos.y) < 0.35, 'the ball is still on the spot');
 });

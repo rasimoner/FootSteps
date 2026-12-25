@@ -5,6 +5,8 @@ const { filmStrike, bootDistance } = require('./support/strike-film.cjs');
 const { readLegs } = require('./support/support-foot.cjs');
 
 const VISIBLE_GAP = 0.25, RADIANS = Math.PI / 180, DOWN_SECONDS = 0.12, NEXT_STEP_SECONDS = 0.2;
+// Out of the stride a pass leaves 0.06 s after the button: the boot swings from wherever the run has it.
+const DRAWN_BACK = { standing: 0.3, running: 0.1 };
 
 function manualRun(fixture, { action, bearing = 0, held = 0, distance = 12, stick }) {
   const receiver = action === 'pass' ? placeReceiver(fixture, { bearing, distance }) : null, { direction } = fixture.team;
@@ -36,7 +38,7 @@ for (const side of [0, 1]) for (const speed of [0, 5]) for (const bearing of [0,
     const event = strikeOf(fixture, 'pass');
     assertStruckByBoot(film, event);
     const before = film.pictures.filter(picture => picture.time > event.time - 0.3 && picture.time < event.time);
-    assert.ok(Math.max(...before.map(picture => behindBall(picture, event))) > 0.3, 'the boot goes back first');
+    assert.ok(Math.max(...before.map(picture => behindBall(picture, event))) > DRAWN_BACK[speed ? 'running' : 'standing'], 'the boot goes back first');
   });
 }
 

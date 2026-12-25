@@ -144,6 +144,8 @@
   "pose": {
     "minimumStepSeconds": 1e-06,
     "stride": 1,
+    "shortSteps": { "easeSeconds": 0.1, "hipMetres": 0.88, "trailMetres": 0.35, "clearMetres": 0.16 },
+    "strideTiming": { "touchPhase": 0.43, "paceShare": 0.4, "strikePhase": 0.06, "quickerShare": 0.1 },
     "plantHeight": 0.07,
     "standingHeight": 0.004,
     "stepSettleMetresPerSecond": 1.2,
@@ -284,7 +286,8 @@
     "automaticGapSeconds": 30,
     "automaticSaveDifficulty": 0.75,
     "minimumSeconds": 0.03333333333333333,
-    "strikeSeconds": 0.12,
+    "strikeSeconds": 0.3,
+    "strikeSampleSeconds": 0.015,
     "speed": 0.35,
     "goalSpeed": 0.75,
     "goalPreSeconds": 2.25,

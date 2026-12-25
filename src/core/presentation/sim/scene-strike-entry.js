@@ -12,7 +12,7 @@ export function beginStrikeEntry(actor, sample, frame) {
   const strike = sample.strike?.beganAt ?? null, last = actor.sceneStrikeEntry ?? { strike: null };
   if (last.strike === strike) return;
   const drawn = strike != null && followsLastPicture(actor, sample, frame) ? drawnPose(actor) : null;
-  actor.sceneStrikeEntry = { strike, time: drawn ? actor.scenePoseTime : frame.physicsTime, drawn };
+  actor.sceneStrikeEntry = { strike, time: drawn ? actor.scenePoseTime : frame.physicsTime, drawn, stood: drawn ? standingBoots(actor) : {} };
   // The stride's own smoothing would hide part of the difference and wear it off at its own, faster pace.
   if (drawn) actor.sceneGaitPose = null;
 }
@@ -36,6 +36,12 @@ export function blendStrikeEntry(actor, frame) {
   // Halfway between lying and standing the legs would reach into the grass.
   actor.model.position.y -= Math.min(0, footClearance(actor.bones));
   actor.model.updateMatrixWorld(true);
+}
+
+// Where the boots are that have the grass under them: the strike goes on from there, whatever the body does.
+function standingBoots({ bones, scenePlants }) {
+  const stands = side => scenePlants?.[side] && !scenePlants[side].releasing;
+  return Object.fromEntries(['Left', 'Right'].filter(stands).map(side => [side, bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3())]));
 }
 
 function drawnPose(actor) {
