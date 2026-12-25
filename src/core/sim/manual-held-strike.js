@@ -30,6 +30,11 @@ export const strikeCommitted = simulation => activeStrike(simulation.ball)?.cont
 
 const strikeCommand = control => ['pass', 'shot'].includes(control.action) ? control : control.preparing;
 
+// From the press to the contact, also while he is still running after the ball.
+export function strikeAsked(simulation, control) {
+  return usesCareerGameplayRules(simulation) && (strikeCommitted(simulation) || !!strikeCommand(control));
+}
+
 function strikeIntent({ action, request, receiver, crossTarget }) {
   return { action, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
 }

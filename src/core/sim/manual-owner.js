@@ -8,7 +8,8 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { finishManualShot, manualPassOption, manualPassTarget } from './manual-strike.js';
-import { prepareManualStrike, strikeCommitted } from './manual-held-strike.js';
+import { prepareManualStrike, strikeAsked, strikeCommitted } from './manual-held-strike.js';
+import { runIntoStrike } from './strike-run.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
@@ -20,8 +21,13 @@ export function prepareManualOwner(simulation, owner, control) {
   cancelReceivingTurn(simulation, control);
   if (control.action === 'skill' && !strikeCommitted(simulation)) startManualSkill(simulation, owner, control.request);
   if (prepareSimulationCarrySkill(simulation, owner)) return;
+  steerOwner(simulation, owner, control);
+  prepareManualStrike(simulation, owner, control);
+}
+
+function steerOwner(simulation, owner, control) {
   const stick = carryDirection(owner,control);
-  const { position } = owner, ball = simulation.ball, settings = SANTRA_DATA.stick;
+  const { position, gait } = owner, ball = simulation.ball, settings = SANTRA_DATA.stick;
   const distance = settings.reach * stick.strength ** settings.power;
   const target = { x: position.x + stick.x * distance, y: position.y + stick.y * distance };
   const recovering = ball.carry && pointDistance(position, ball.position) > MATCH_SIM_DATA.ball.controlRadius;
@@ -32,7 +38,7 @@ export function prepareManualOwner(simulation, owner, control) {
   owner.motionMode = 'dribble';
   owner.gait = manualGait(control, settings);
   owner.target = recovering && !(control.career && stick.strength) ? { ...ball.position } : target;
-  prepareManualStrike(simulation, owner, control);
+  if (!stick.strength && strikeAsked(simulation, control)) runIntoStrike(owner, { gait, touch: recovering ? ball.position : null });
 }
 
 function cancelReceivingTurn(simulation, control) {
