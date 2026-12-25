@@ -14,7 +14,7 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400;
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, SLOWEST_ANSWER_MILLISECONDS = 2000;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. */
 const STRIKES = [
@@ -73,6 +73,9 @@ async function waitsForTheFirstTouch(page) {
   assert.equal(await tick(page), before, 'the match waits');
 }
 
+// The clock cannot be held at a moment that has passed by the time this browser hears of it.
+const holdClock = async page => page.clock.pauseAt(await page.evaluate(() => Date.now()) + SLOWEST_ANSWER_MILLISECONDS);
+
 async function centreOf(page, control, { x, y } = { x: 0, y: 0 }) {
   const box = await surface(page).locator(`[data-pad=${control}]`).boundingBox();
   return { x: box.x + box.width * (0.5 + x * 0.4), y: box.y + box.height * (0.5 + y * 0.4) };
@@ -85,7 +88,7 @@ async function strike(page, { button, stick, runs, held }) {
   const client = await page.context().newCDPSession(page);
   const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
-  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 100);
+  await holdClock(page);
   await touch('touchStart', thumb);
   await page.clock.runFor(runs ? 400 : 32);
   await touch('touchStart', thumb, finger);
@@ -148,7 +151,7 @@ async function runsAndStops(page) {
   assert.equal(await surface(page).locator('[data-scene-camera=close]').getAttribute('aria-pressed'), 'true');
   await picture(page, `run-stop-turn-${page.position}`);
   const client = await page.context().newCDPSession(page), start = usersCarrier(loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, 'saves/run-stop-turn.json'), 'utf8')]]) }).api.M.simulation);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 100);
+  await holdClock(page);
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 1, ...await centreOf(page, 'stick', RIGHT) }] });
   await page.clock.runFor(RUN_MILLISECONDS);
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
