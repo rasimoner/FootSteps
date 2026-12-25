@@ -4,7 +4,7 @@ import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { turnOf } from '../match3d/newview/leg-reach.js';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 
-const { blocks, shin } = DRIBBLE_VIEW.leg, { radius } = MATCH_SIM_DATA.ball, { clamp } = THREE.MathUtils, TRIES = 4;
+const { blocks, shin, calf } = DRIBBLE_VIEW.leg, { radius } = MATCH_SIM_DATA.ball, { clamp } = THREE.MathUtils, TRIES = 4, across = new THREE.Vector3();
 
 // A leg as the last picture has it, from the knee down.
 export function drawnLeg(actor, side) {
@@ -20,10 +20,10 @@ export function movedLeg(actor, side, { toe, boot }) {
 }
 
 /* How far the ball is from the surface of a leg, less than nothing when it is inside, and which way the leg lies from
-   the ball. The boot is four rounded blocks, of which the first bends with the toes, and the shin a round bar, measured
-   on the mesh the phone draws. */
+   the ball. The boot is four rounded blocks, of which the first bends with the toes, the shin and the calf behind it are
+   round bars; all measured on the mesh the phone draws. */
 export function ballGap(leg, ball) {
-  const [toes, ...rest] = blocks, nearest = [fromBlock({ ...leg, boot: leg.front }, ball, toes), ...rest.map(block => fromBlock(leg, ball, block)), fromShin(leg, ball)].reduce((best, part) => part.distance < best.distance ? part : best);
+  const [toes, ...rest] = blocks, nearest = [fromBlock({ ...leg, boot: leg.front }, ball, toes), ...rest.map(block => fromBlock(leg, ball, block)), ...shinAndCalf(leg).map(bar => fromBar(bar, ball))].reduce((best, part) => part.distance < best.distance ? part : best);
   return { gap: nearest.distance - radius, away: nearest.away };
 }
 
@@ -35,11 +35,16 @@ function fromBlock({ side, size, toe, boot }, ball, { from, to, round }) {
   return { distance: (length - round) * size, away: length > 0 ? way.divideScalar(length).applyQuaternion(boot) : new THREE.Vector3(0, 1, 0) };
 }
 
-function fromShin({ side, size, boot, ankle, knee }, ball) {
-  const [x, y, z] = shin.offset, start = new THREE.Vector3(side === 'Left' ? x : -x, y, z).multiplyScalar(size).applyQuaternion(boot).add(ankle);
-  const up = knee.clone().sub(ankle).normalize(), along = clamp(ball.clone().sub(start).dot(up), 0, shin.length * size);
-  const way = start.addScaledVector(up, along).sub(ball), length = way.length();
-  return { distance: length - shin.round * size, away: length > 0 ? way.divideScalar(length) : new THREE.Vector3(0, 1, 0) };
+function shinAndCalf({ side, size, boot, ankle, knee }) {
+  const up = knee.clone().sub(ankle).normalize(), back = up.clone().cross(across.set(1, 0, 0).applyQuaternion(boot)).normalize(), [x, y, z] = shin.offset;
+  const front = new THREE.Vector3(side === 'Left' ? x : -x, y, z).multiplyScalar(size).applyQuaternion(boot).add(ankle), behind = ankle.clone().addScaledVector(back, calf.behind * size);
+  return [{ from: front, to: front.clone().addScaledVector(up, shin.length * size), round: shin.round * size },
+    { from: behind.clone().addScaledVector(up, calf.heights[0] * size), to: behind.addScaledVector(up, calf.heights[1] * size), round: calf.round * size }];
+}
+
+function fromBar({ from, to, round }, ball) {
+  const way = new THREE.Line3(from, to).closestPointToPoint(ball, true, new THREE.Vector3()).sub(ball), length = way.length();
+  return { distance: length - round, away: length > 0 ? way.divideScalar(length) : new THREE.Vector3(0, 1, 0) };
 }
 
 /* Where the toe goes so that the leg is `gap` off the ball: the shortest way out of it, over the ball or beside it but
