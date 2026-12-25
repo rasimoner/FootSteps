@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { bendWay, rollBack, settleDown } from './scene-ball-return.js';
 import { carrierPath } from './scene-carrier-path.js';
 import { ballGap, drawnLeg } from './scene-leg-shape.js';
@@ -81,10 +82,7 @@ function rollAlong(ball, { carrier, actor, motor, seconds, time }) {
 }
 
 // A boot plays the ball once, and stands on the grass before it does so again.
-function isDown({ scenePlants, sceneBoots }, side) {
-  const plant = scenePlants[side];
-  return !!plant && sceneBoots[side].y - plant.target.y < FOOTING.footing.movedMetres;
-}
+const isDown = ({ scenePlants, sceneBoots }, side) => !!scenePlants[side] && sceneBoots[side].y - STANDING_TOE < FOOTING.footing.movedMetres;
 
 function nextTouch(ball, path, { time }) {
   if (ball.held) return null;
@@ -144,8 +142,8 @@ function takeStep(ball) {
 function meetBoot(ball, actors, time) {
   const { touch, path } = ball, actor = actors.get(ball.carrierId);
   if (!actor || time < touch.time - limits.earlySeconds || ballGap(drawnLeg(actor, touch.side), ball.position).gap > limits.gapMetres) return;
-  const goal = velocityAfter({ ...touch, met: ball.position, velocity: ball.velocity, path, after: 0 });
+  ball.velocity.copy(velocityAfter({ ...touch, met: ball.position, velocity: ball.velocity, path, after: 0 }));
   if (touch.style === 'sole' && actor.scenePlants[otherSide[touch.side]]) ball.held = { ...touch, since: time, until: time + limits.dragSeconds };
-  else Object.assign(ball, { stepsDown: path.runs && touch.style === 'low' ? touch.side : null }).velocity.copy(goal);
+  else ball.stepsDown = path.runs && touch.style === 'low' ? touch.side : null;
   Object.assign(ball, { touch: null, lifted: touch.side });
 }

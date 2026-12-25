@@ -20,9 +20,9 @@ function nextMeeting({ id, strike }, { boot }) {
   return boot?.time && boot.playerId === id ? { time: boot.time, phase: touchPhase + (boot.side === 'Left' ? HALF_STRIDE : 0), period: 1, share: paceShare, quicker: 0 } : null;
 }
 
-// Strides a second, as the last picture ran them.
+// Strides a second, as the last picture ran them; none when his legs settle back into a stand.
 export function naturalPace({ phase, sceneStride: last }) {
-  return last?.seconds > 0 && last.seconds <= maximumAnimationGapSeconds ? turned(phase - last.phase) / last.seconds : 0;
+  return last?.seconds > 0 && last.seconds <= maximumAnimationGapSeconds ? Math.max(0, nearest(phase - last.phase, 1)) / last.seconds : 0;
 }
 
 /* Whichever way is shorter; but he rather gets a quick step in before a strike than hold his legs back, by `quicker`. */
