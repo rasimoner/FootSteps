@@ -142,7 +142,7 @@ Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas ya
 
 ## match-sim-strikes.json (`STRIKE_DATA`)
 
-Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` tuş basılı kalırsa ayağın geride kalabileceği süre. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
+Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), nişan diğer tarafa geçince öbür bacağı getirme süresi (`legChangeSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` tuş basılı kalırsa ayağın geride kalabileceği süre. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 

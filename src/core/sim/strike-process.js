@@ -6,8 +6,8 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { chooseStrikeTechnique, strikeReaches, strikeTurn } from './strike-technique.js';
 
 /* A strike is a process the motor owns: wind-up, a contact time known beforehand, release. `ball.strike` lives
-   from the first step of the wind-up to the contact; `contactAt` is null while a button is still held. The
-   record is plain data, so a match saved in the middle of it goes on with the same swing. */
+   from the first step of the wind-up to the contact; `committedAt` and `contactAt` are null while a button is
+   still held. The record is plain data, so a match saved in the middle of it goes on with the same swing. */
 const RADIANS = Math.PI / 180;
 const { stepSeconds, epsilon } = MATCH_SIM_DATA.clock;
 
@@ -23,13 +23,14 @@ export function strikeDue(simulation) {
 export const strikeStepStart = simulation => simulation.time - stepSeconds;
 
 export function beginStrike(simulation, owner, intent) {
-  simulation.ball.strike = { playerId: owner.id, beganAt: strikeStepStart(simulation), contactAt: null, technique: null, foot: null, ...intent };
+  simulation.ball.strike = { playerId: owner.id, beganAt: strikeStepStart(simulation), committedAt: null, contactAt: null, technique: null, foot: null, ...intent };
   return simulation.ball.strike;
 }
 
 /* The earliest contact: the leg needs its downswing from now and its whole wind-up from the start. */
 export function commitStrike(simulation, strike, earliest = 0) {
   const { windupSeconds, downswingSeconds } = STRIKE_DATA[strike.action];
+  strike.committedAt = Math.max(strikeStepStart(simulation), strike.beganAt);
   strike.contactAt = Math.max(earliest, strikeStepStart(simulation) + downswingSeconds, strike.beganAt + windupSeconds);
 }
 
@@ -48,11 +49,24 @@ export function prepareStrike(simulation, owner, aim) {
   owner.motionMode = 'strike';
   const bearing = bearingFrom(owner.heading, ball.position, aim.target);
   const request = { action: strike.action, lofted: aim.lofted, distance: pointDistance(ball.position, aim.target), bearing };
-  const { technique, foot, turn } = chooseStrikeTechnique({ ...request, ballSide: ballSide(owner, ball.position), current: strike });
+  const { technique, foot, seconds } = strikingLeg({ owner, strike, request, ballSide: ballSide(owner, ball.position), start: strikeStepStart(simulation) });
   Object.assign(strike, { technique, foot, lofted: aim.lofted, style: aim.style, target: { ...aim.target } });
-  if (strike.contactAt != null) strike.contactAt = Math.max(strike.contactAt, strikeStepStart(simulation) + Math.abs(turn) / owner.limits.turnRate);
+  if (strike.contactAt != null) strike.contactAt = Math.max(strike.contactAt, strikeStepStart(simulation) + seconds);
   turnTowardsStrike(owner, strike, { ...request, technique, foot });
 }
+
+/* The boot he strikes with and the time it still needs. Once the strike is decided on, one leg is drawn back: he
+   keeps it unless the turn it asks for would delay the contact more than bringing the other leg round. */
+function strikingLeg({ owner, strike, request, ballSide, start }) {
+  const best = chooseStrikeTechnique({ ...request, ballSide, current: strike }), turnSeconds = leg => Math.abs(leg.turn) / owner.limits.turnRate;
+  if (strike.committedAt == null || strike.foot == null) return { ...best, seconds: turnSeconds(best) };
+  const { technique, foot } = strike, drawn = { technique, foot, turn: strikeTurn({ ...request, technique, foot }) };
+  const kept = turnSeconds(drawn), changed = Math.max(turnSeconds(best), isSameSwing(drawn, best) ? 0 : STRIKE_DATA[strike.action].legChangeSeconds);
+  return kept <= Math.max(changed, strike.contactAt - start) ? { ...drawn, seconds: kept } : { ...best, seconds: changed };
+}
+
+// A back-heel is drawn forwards, every other strike backwards: going from one to the other is a new swing too.
+const isSameSwing = (one, other) => one.foot === other.foot && (one.technique === 'heel') === (other.technique === 'heel');
 
 function turnTowardsStrike(owner, strike, request) {
   const heading = owner.heading + (strike.contactAt == null ? heldTurn(owner, preparedTurn(request)) : preparedTurn(request));

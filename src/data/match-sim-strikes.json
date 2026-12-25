@@ -1,6 +1,6 @@
 {
-  "pass": { "windupSeconds": 0.1, "downswingSeconds": 0.06, "plannedWindupSeconds": 0.25 },
-  "shot": { "windupSeconds": 0.2, "downswingSeconds": 0.14, "plannedWindupSeconds": 0.3 },
+  "pass": { "windupSeconds": 0.1, "downswingSeconds": 0.06, "legChangeSeconds": 0.08, "plannedWindupSeconds": 0.25 },
+  "shot": { "windupSeconds": 0.2, "downswingSeconds": 0.14, "legChangeSeconds": 0.16, "plannedWindupSeconds": 0.3 },
   "maximumHoldSeconds": 0.8,
   "reachMetres": 0.8,
   "reclaimMetres": 0.9,

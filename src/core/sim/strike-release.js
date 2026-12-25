@@ -22,7 +22,7 @@ export function finishStrike(simulation, owner) {
   if (!contact) return;
   simulation.ball.position = contact.position;
   delete simulation.ball.strike;
-  const { technique, foot, lofted, beganAt } = strike, cue = { contactTime: contact.time, strike: { technique, foot, lofted, beganAt } };
+  const { technique, foot, lofted, beganAt, committedAt } = strike, cue = { contactTime: contact.time, strike: { technique, foot, lofted, beganAt, committedAt } };
   if (releaseStrike(simulation, owner, { strike, cue })) advanceStruckBall(simulation, contact.time);
 }
 

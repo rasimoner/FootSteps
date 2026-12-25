@@ -54,6 +54,42 @@ test('a held button turns the time held into wind-up', () => {
   assert.ok(event.time - event.strike.beganAt > 0.3);
 });
 
+test('the moment the strike is decided on is recorded, and the leg that swings then is the leg that strikes', () => {
+  for (const degrees of [-100, -60, 20, 60, 100, 180]) {
+    const fixture = strikeFixture({ speed: 4 }), { api, simulation, carrier } = fixture;
+    const receiver = placeReceiver(fixture, { bearing: degrees * Math.PI / 180, distance: 10 }), command = manualPass(fixture, receiver);
+    const preparing = { action: 'pass', receiver, request: command.request };
+    for (let step = 0; step < 2; step++) api.stepSimulation(simulation, undefined, manualControl(fixture, { preparing }));
+    assert.equal(simulation.ball.strike.committedAt, null, 'the button is still down');
+    const releasedAt = simulation.time;
+    api.stepSimulation(simulation, undefined, command);
+    const decided = simulation.ball.strike && plain(simulation.ball.strike);
+    for (let step = 0; step < 8 && simulation.ball.strike; step++) {
+      // The receiver runs across: the aim moves, the swing already under way does not change legs.
+      receiver.position.y += 1.5;
+      api.stepSimulation(simulation, undefined, manualControl(fixture, {}));
+    }
+    const { strike } = simulation.events.findLast(event => event.type === 'pass' && event.fromId === carrier.id);
+    assert.ok(Math.abs(strike.committedAt - releasedAt) < 1e-9);
+    if (decided) assert.deepEqual([strike.technique, strike.foot], [decided.technique, decided.foot]);
+  }
+});
+
+test('letting go keeps the leg already drawn back, unless the other one reaches the ball sooner', () => {
+  // The last two aims move to his other side: the turn the drawn leg asks for takes longer than changing legs.
+  for (const { held, released, kept } of [{ held: 60, released: 20, kept: true }, { held: -60, released: 0, kept: true }, { held: 40, released: 130, kept: true },
+    { held: 60, released: -90, kept: false }, { held: 100, released: -60, kept: false }]) {
+    const fixture = strikeFixture({ speed: 4 }), { api, simulation, carrier } = fixture;
+    const [first, second] = [held, released].map((degrees, index) => placeReceiver(fixture, { bearing: degrees * Math.PI / 180, distance: 10, index: 5 + index }));
+    for (let step = 0; step < 3; step++) api.stepSimulation(simulation, undefined, manualControl(fixture, { preparing: { action: 'pass', receiver: first, request: manualPass(fixture, first).request } }));
+    const { foot } = simulation.ball.strike, releasedAt = simulation.time;
+    const { event } = stepUntil(fixture, manualPass(fixture, second), { type: 'pass' });
+    assert.equal(event.fromId, carrier.id);
+    assert.equal(event.strike.foot === foot, kept, `aim ${held} -> ${released}`);
+    assert.ok(event.time - releasedAt <= 0.1, `aim ${held} -> ${released}: struck ${(event.time - releasedAt).toFixed(3)} s after letting go`);
+  }
+});
+
 test('letting go without a strike gives the dribble back', () => {
   const fixture = strikeFixture({ speed: 4 });
   const receiver = placeReceiver(fixture, { bearing: 0, distance: 12 });
