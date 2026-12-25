@@ -26,7 +26,12 @@ async function filmPlayer(frames, { playerId, pictureSeconds = PICTURE_SECONDS, 
   return { pictures, scene, draw };
 }
 
-const pictureTimes = (first, end, pictureSeconds) => Array.from({ length: Math.ceil((end - first) / pictureSeconds) }, (_, index) => first + index * pictureSeconds);
+// Added up picture by picture, as the game's own clock is.
+function pictureTimes(first, end, pictureSeconds) {
+  const times = [];
+  for (let time = first; time < end; time += pictureSeconds) times.push(time);
+  return times;
+}
 
 /* The same strike as the slow-motion replay shows it: drawn and recorded live, then played back at the speed of the
    replay, whose pictures fall between the recorded ones. */
