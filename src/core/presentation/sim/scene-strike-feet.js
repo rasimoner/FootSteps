@@ -72,7 +72,7 @@ function layOverRun(actor, { name, strike, onTheRun, clipShare, weight, fade }) 
 }
 
 function describePath(actor, strike, { frame, velocity }) {
-  const kind = strikeKind(strike), side = strike.foot, ball = new THREE.Vector3().copy(frame.ball.position).setY(0);
+  const kind = strikeKind(strike), side = strike.foot, ball = new THREE.Vector3().copy(frame.ball.struckAt).setY(0);
   const point = strike.point ? new THREE.Vector3(strike.point.x, 0, strike.point.y) : ball.clone();
   const direction = new THREE.Vector3(strike.target.x, 0, strike.target.y).sub(point).normalize();
   const inward = side === 'Left' ? 1 : -1, bearing = wrap(actor.heading - Math.atan2(direction.x, direction.z));

@@ -1,0 +1,38 @@
+import * as THREE from 'three';
+import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
+import { sizeOf } from '../match3d/newview/rig.js';
+import { claimBoot } from './scene-boot-claims.js';
+import { drawnLeg, movedLeg, toeAtBall } from './scene-leg-shape.js';
+
+const { touch: settings } = DRIBBLE_VIEW, up = new THREE.Vector3(0, 1, 0), across = new THREE.Vector3(1, 0, 0), down = new THREE.Vector3(0, -1, 0);
+
+/* The boot that plays the ball of a dribble meets it from the side it is sent away from, or with its sole from above.
+   `share` says how far it is on its way there; the hips come down as far as the leg needs it to get there. */
+export function poseDribbleTouch(actor, { boot, stepsDown }) {
+  actor.sceneReach = {};
+  if (stepsDown) stepDown(actor, stepsDown);
+  if (boot?.share > 0) reachForTouch(actor, boot);
+}
+
+/* A runner's touch is part of his step: the boot that has met the ball goes down onto the grass where it met it. It
+   never rides along on the ball. */
+function stepDown(actor, side) {
+  actor.scenePlants[side] = { target: actor.sceneBoots[side].clone(), facing: actor.heading };
+  delete actor.sceneSteps[side];
+}
+
+function reachForTouch(actor, { side, style, push, met, share }) {
+  const sole = style === 'sole', heelUp = sole ? soleTurn(actor, met) : settings.heelUp, way = sole ? down : push, free = drawnLeg(actor, side);
+  const boot = new THREE.Quaternion().setFromAxisAngle(up, actor.heading).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
+  const start = met.clone().addScaledVector(way, -settings.startMetres);
+  if (!sole) start.y = settings.toeHeight;
+  const toe = toeAtBall(movedLeg(actor, side, { toe: start, boot }), met, way);
+  actor.sceneLunge = { side, toe, facing: actor.heading, heelUp, wanted: { toe: free.toe.lerp(toe, share), boot: free.boot.slerp(boot, share) } };
+  claimBoot(actor, side, share);
+}
+
+// He pulls his toes up over a ball that is near, and points them at one he only just gets to.
+function soleTurn(actor, { x, z }) {
+  const { near, far, heelUp: [raised, pointed] } = settings.sole;
+  return THREE.MathUtils.lerp(raised, pointed, THREE.MathUtils.smoothstep(Math.hypot(x - actor.pos.x, z - actor.pos.z) / sizeOf(actor), near, far));
+}

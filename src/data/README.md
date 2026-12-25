@@ -138,7 +138,7 @@ Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/rada
 
 Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas yarıçapı; frikik çıkış hızı ve barajın tepki/sıçrama zarfı. Sonuç zarı yoktur. Aynı ortak top uçuşu ve oyuncu hareket sınırlarını kullanır.
 
-`match-sim-restarts.json`: frikikte kapalı açıklığın beceri maliyeti, gerçek penaltı erken yönelim/Panenka koşulları ve ofsaytın noktasal mücadele/görüş/kasti oyun ölçüleri. Hareket ve sonuç mevcut fiziktedir. `match-sim-view.json.replay`: 180 kare sınırı, 0,35× görsel tekrar ve eski yıldız kadraj ölçüleri; `offside`: eski sarı çizgi ve görünür olay kadrajı.
+`match-sim-restarts.json`: frikikte kapalı açıklığın beceri maliyeti, gerçek penaltı erken yönelim/Panenka koşulları ve ofsaytın noktasal mücadele/görüş/kasti oyun ölçüleri. Hareket ve sonuç mevcut fiziktedir. `match-sim-view.json.replay`: 360 kare sınırı (ekranın gösterdiği sıklıkta, yaklaşık 6 sn), 0,35× görsel tekrar ve eski yıldız kadraj ölçüleri; `offside`: eski sarı çizgi ve görünür olay kadrajı.
 
 ## match-sim-strikes.json (`STRIKE_DATA`)
 
@@ -146,7 +146,7 @@ Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa 
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 
-Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez. `support`: denge ayağının adımı ve duruşu. `pushOff`: koşan oyuncunun vuran ayağının çimden kalkışı. Vuruştan sonra ayağı `match-sim-footing.json` devralır. Koşunun vuruşa hazırlığı `match-sim-view.json.pose` içindedir: `strideTiming` bacak döngüsünü topa ve vuruşa denk getirir, `shortSteps` pas tuşu basılıyken adımları kısaltır. `match-sim-view.json.replay.strikeSeconds/strikeSampleSeconds`: ağır çekimin vuruş çevresinde sık sakladığı kareler.
+Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez. `support`: denge ayağının adımı ve duruşu. `pushOff`: koşan oyuncunun vuran ayağının çimden kalkışı. Vuruştan sonra ayağı `match-sim-footing.json` devralır. Koşunun vuruşa hazırlığı `match-sim-view.json.pose` içindedir: `strideTiming` bacak döngüsünü topa ve vuruşa denk getirir, `shortSteps` pas tuşu basılıyken adımları kısaltır.
 
 - **Bacağın saati:** `drawSeconds` geri çekilme, `downswingSeconds`/`longestDownswingSeconds` inişin en kısa ve en uzun süresi, `bootSpeed` inişte ayağın ortalama hızı (m/sn), `acceleration` topa yaklaşırken en çok ne kadar hızlandığı, `loweringSeconds` iptal edilen salınımın inişi, `groundingSeconds` bu inişte tabanın çime değdiği an. `heldShare`/`heldRunShare`: tuş basılıyken bacağın durduğu yer, duran ve `heldRunSpeed` hızında koşan oyuncuda.
 - **Klip:** `backswing`, `extension`, `extensionSeconds`, `drawnWeight`, `followSeconds`: kaydedilmiş salınımın hangi parçasının ne kadar çizildiği.
@@ -162,6 +162,16 @@ Oyuncunun yere basışı; yalnız çizim, hız ve oyun kuralı değildir. Kaleci
 - **`gait`:** duruş, yürüyüş, koşu ve depar kliplerinin hangi hızda birbirine karıştığı (`standingSpeed`, `runSpeed`, `sprintSpeed`), geri geri koşu (`backwards`), klibin bacağı en çok ne kadar açabileceği (`longestShare`, `contactReachMetres`), frende adımların sıklaşması (`brakingRate`), yan koşuda bacakların çaprazlanmaması (`sidewaysShorter`, `sidewaysSpread`) ve kalçanın inip kalkmasının ne kadarının kaldığı (`hipBounce`; ortalama yükseklik `hipFollowSeconds` süresinde izlenir) ve koşarken kalçanın ne kadar alçak durduğu (`hipDropMetres`; arkadaki ayak böylece yerde daha uzun kalır).
 - **`balance`:** çizimin gerçek hızı ne kadar arkadan izlediği (`followSeconds`), en sert sayılan fren (`hardestBrake`, m/sn²), gövdenin ivmeye karşı yatması (`leanShare`, `steepestDegrees`), dizlerin esnemesi (`sinkMetres`, `sinkAcceleration`, `forwardSinkShare`) ve ayağın itiş yönünün tersine basması (`footShare`, `farthestFootMetres`).
 - **`footing`:** basan ayağın ne zaman kalkacağı (`liftHeight`, `strayMetres`, `strayRadians`), adımın süresi ve yüksekliği (`stepSeconds`, `secondsPerSpeed`, `secondsPerTurn`, `liftMetres`, `liftShare`, `highestMetres`, `clearMetres`), ayağın iki kare arasında gidebileceği en uzun yol (`swingSpeed`, `reachSpeed`, `climbSpeed`, `bootTurnSpeed`), çime inişi (`landHeight`, `dropHeight`, `settleSpeed`, `touchdownSpeed`, `settleSeconds`) ve kalçanın basan ayağa inmesi (`sinkMetres`, `sinkSpeed`, `sinkSeconds`, `sinkAcceleration`, `legShare`). `followSeconds`: temastan sonra vuran ayağın topa bırakıldığı süre. `elsewhereMetres`: oyuncu bundan uzağa taşınırsa (santra, duran top) ayaklar yeniden konur, peşinden sürünmez. `offFeet`: ayakta olmadığı pozlar; bunlarda ayak kilidi yoktur. `fallSeconds`: kaymaya veya düşmeye son duruşundan ne kadar sürede geçtiği; `leaveSeconds` dalışta ve röveşatada yalnız bacaklar için aynı süre.
+
+## match-sim-dribble-view.json (`DRIBBLE_VIEW`)
+
+Top sürmenin çizimi; motor bunu okumaz, topun yeri, hız ve denge değişmez. Ölçüler metre, saniye ve oyuncunun boyuna göredir.
+
+- **`leg`:** topun içine girmemesi gereken bacağın biçimi: ayakkabı için dört yuvarlatılmış blok (parmak ekleminden ölçülür, ilki parmaklarla bükülür), baldır için yuvarlak bir çubuk. Telefonda çizilen modele göre ölçülmüştür; model değişirse yeniden ölçülmelidir.
+- **`clearance`:** bacağın topun etrafından dolanması: hangi uzaklıktan ve hangi yükseklikten aşağıda bakıldığı, topla arasında bırakılan boşluk, bir karede kaç kez düzeltildiği.
+- **`touch`:** bir dokunuş. `leadSeconds`: ayağın yola çıktığı an. `stepSeconds`, `hurryCost`, `standingCost`, `stepBonus`, `styleCost`, `stretchCost`: hangi ayağın, ne zaman, ayağın üstüyle mi tabanıyla mı dokunacağını seçen ağırlıklar. `frontPhase`: adımın topa denk gelen anı. `farthest`: bacağın uzanabileceği yer. `lungeMetres`, `leanMetres`: uzaktaki topa uzanırken kalçanın inip yana kayması. `holdSeconds`, `dragSeconds`, `slipMetres`: tabanın topu ne kadar süre çektiği.
+- **`carry`:** topun oyuncunun önünde durduğu yer (`leads`: hıza göre mesafe), hangi aralıkta kendi hâline bırakıldığı (`aheadMetres`, `steadyAheadMetres`, `acrossMetres`), duran oyuncuda ayağın yanındaki yeri (`restNear`, `restFar`), vücudun etrafından geçirilmesi (`bodyMetres`, `besideMetres`).
+- **`settle`:** çizilen topun motorun topuna geri dönmesi. `lostMetres`: bacağın yetişemediği uzaklık. `bendSpeed` (radyan/sn): kimsenin değmediği topun yolunu en çok ne kadar bükebileceği.
 
 ## match-sim-skills.json
 

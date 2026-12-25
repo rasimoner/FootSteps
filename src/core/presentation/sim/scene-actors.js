@@ -22,30 +22,39 @@ import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
 import { settleSlideVictimFall } from './scene-slide-fall.js';
+import { ballOnGrass, finishOffBall } from './scene-ball-clearance.js';
+import { createDribbleBall } from './scene-dribble-ball.js';
 import { extraRise } from '../match3d/newview/rig.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
 export function createSimulationActors(runtime, describe, dress) {
   const actors = new Map(), alternateActors = new Map();
-  let previousTime = null;
+  let previousTime = null, dribble = createDribbleBall();
   return {
-    apply(frame) {
-      const seconds = previousTime == null ? 0 : Math.max(0, frame.physicsTime - previousTime);
-      if (frame.physicsTime < previousTime) for (const actor of actors.values()) forgetActorPose(actor);
-      previousTime = frame.physicsTime;
-      runtime.S.t = frame.physicsTime;
-      synchronizeSceneRoster(runtime, { actors, alternateActors }, { frame, describe, dress });
+    // Draws everybody, and says what is drawn: at somebody's feet the ball is not where the motor has it.
+    apply(motorFrame) {
+      const seconds = previousTime == null ? 0 : Math.max(0, motorFrame.physicsTime - previousTime);
+      if (motorFrame.physicsTime < previousTime) {
+        for (const actor of actors.values()) forgetActorPose(actor);
+        dribble = createDribbleBall();
+      }
+      previousTime = motorFrame.physicsTime;
+      runtime.S.t = motorFrame.physicsTime;
+      synchronizeSceneRoster(runtime, { actors, alternateActors }, { frame: motorFrame, describe, dress });
+      const frame = dribble.follow(motorFrame, { seconds, actors });
       runtime.ball.p.copy(frame.ball.position);
       runtime.ball.v.copy(frame.ball.velocity);
       runtime.ball.owner = actors.get(frame.ball.ownerId) ?? null;
       for (const sample of frame.players) poseSimulationActor(runtime, actors.get(sample.id), { sample, frame, seconds });
+      dribble.meet(actors, frame.physicsTime);
+      return frame;
     },
   };
 }
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneRhythm: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null });
+  Object.assign(actor, { sceneSampled: false, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null });
   forgetFooting(actor);
 }
 
@@ -98,17 +107,17 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationPassGaze(actor, sample, frame);
   poseSimulationBicycle(runtime, actor, frame);
   poseKeeperPuntFoot(runtime, actor, frame);
-  finishActorPose(actor, sample, frame);
+  finishActorPose(actor, { sample, frame, seconds });
 }
 
 /* Until the ball is away a strike has both boots where it needs them, and starts from where the run has put them down.
    After that it is the grass that has them again, whatever is left of the swing. */
 function poseFeetAndStrike(runtime, actor, { sample, frame, seconds }) {
   const swings = isBeforeContact(sample, frame);
-  if (swings) keepFooting(actor, { seconds, swings });
+  if (swings) keepFooting(actor, { seconds, swings, ball: ballOnGrass(frame) });
   blendStrikeEntry(actor, frame);
   poseStrike(runtime, actor, { sample, frame });
-  if (!swings) keepFooting(actor, { seconds, follows: followingBoot(sample, frame) });
+  if (!swings) keepFooting(actor, { seconds, follows: followingBoot(sample, frame), ball: ballOnGrass(frame) });
 }
 
 // No step is as quick as a boot that goes through the ball.
@@ -123,7 +132,7 @@ function prepareActorFeet(runtime, actor, context) {
   timeStride(actor, context);
 }
 
-function finishActorPose(actor, sample, frame) {
+function finishActorPose(actor, { sample, frame, seconds }) {
   actor.model.position.y += simulationWallLift(sample, frame.physicsTime);
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
@@ -132,6 +141,7 @@ function finishActorPose(actor, sample, frame) {
   groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
   actor.model.updateMatrixWorld(true);
+  finishOffBall(actor, { sample, frame, seconds });
   rememberLegs(actor);
 }
 

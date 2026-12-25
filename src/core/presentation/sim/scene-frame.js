@@ -48,7 +48,7 @@ function scenePlayer(player, previous = player, { alpha, cut, carrying, strike }
   return { ...player, strike, relocated, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
     position: simulationWorldPoint(relocated ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
     distanceMetres: interpolateSceneValue(previous.distanceMetres, player.distanceMetres, alpha),
-    velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity) : heading) };
+    velocity: simulationWorldPoint(velocity), facing: simulationWorldHeading(heading), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity) : heading) };
 }
 
 // A cut can turn travel before the simulation heading catches up. Keep the rig from running sideways.

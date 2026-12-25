@@ -64,6 +64,7 @@ export function standOnGrass(runtime, actor, { side, spot, weight }) {
   if (weight <= 0) return 0;
   const target = spot.clone().setY(STANDING_TOE), held = settleOnFoot(actor, { side, target, weight });
   placeBoot(runtime, actor, { side, target, weight: held });
+  if (held > 0) actor.sceneStandsOn = side;
   return held;
 }
 

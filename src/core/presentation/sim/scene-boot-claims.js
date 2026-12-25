@@ -6,7 +6,7 @@ export function claimBoot(actor, side, share) {
   actor.sceneClaims[side] = Math.max(actor.sceneClaims[side] ?? 0, share);
 }
 
-export const freeBoots = actor => { actor.sceneClaims = {}; };
+export const freeBoots = actor => { actor.sceneClaims = {}; actor.sceneLunge = null; };
 
 /* The claims of this picture. A new one begins with a step of its own. One that grows less is over: the boot goes on
    from where it is, as in any other step, and is not led back. */

@@ -61,19 +61,19 @@ function drawPicture(scene, frames, { time, playerId, measure }) {
   return { heading: actor.heading, position: { ...sample.position }, act: actor.act && { ...actor.act }, ...readPicture(actor, { THREE, time, ball: ball.position, measure }) };
 }
 
+// What is drawn: at somebody's feet the ball is not exactly where the motor has it.
 function poseSample({ actors }, frames, { time, playerId }) {
   const index = Math.max(1, frames.findIndex(frame => frame.physicsTime >= time));
   const [previousFrame, frame] = [frames[index - 1], frames[index]];
   const picture = view().sampleSimulationScene({ previousFrame, frame, accumulatorSeconds: time - previousFrame.physicsTime });
   picture.players = picture.players.filter(player => player.id === playerId);
-  actors.apply(picture);
-  return picture;
+  return actors.apply(picture);
 }
 
 function readPicture(actor, { THREE, time, ball, measure }) {
   const bone = name => actor.bones[name].getWorldPosition(new THREE.Vector3());
   return { time, ball: new THREE.Vector3().copy(ball), Left: bone('LeftToeBase'), Right: bone('RightToeBase'),
-    LeftHeel: bone('LeftFoot'), RightHeel: bone('RightFoot'), hip: bone('RightUpLeg'), root: actor.model.position.clone(), ...measure(actor) };
+    LeftHeel: bone('LeftFoot'), RightHeel: bone('RightFoot'), hip: bone('RightUpLeg'), root: actor.model.position.clone(), ...measure(actor, ball) };
 }
 
 /* From the ball's centre to the nearest point of the boot, heel to toe. */
