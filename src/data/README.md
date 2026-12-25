@@ -132,7 +132,7 @@ Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı
 
 `footballer` futbolcunun yazı yerleşimi, saç, krampon ve ayrıntı eşiklerini, `footballer.figure` boyun, kilonun ve yapının gövdeyi nasıl değiştirdiğini, `footballer.face` yüz resminin nasıl boyandığını (göz ve kirpik yerleri, benler, kırışık derinliği, saç çizgisinin resimde en çok kaç piksel gerileyebileceği; son sayı değişirse katmanlar yeniden üretilir); `footballerLight` ten ve formanın ışığını; `closeGround` yakın çimi ve gölgeyi; `renderer` çözünürlük korumasını taşır. Ayrıntılar: `docs/footballer-model.md`.
 
-Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez.
+Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez. `pose.bodyTurnRadiansPerSecond` çizilen vücudun en hızlı dönüşü.
 
 ## match-sim-restarts.json (`RESTART_DATA`)
 
@@ -146,7 +146,13 @@ Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa 
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 
-Vuruşun 3D görünümü. Motorun temas anını okur, oyunu değiştirmez. Bacağın geri çekilme, inme ve takip süreleri; tuş basılıyken pozun gücü (`heldWeight`, koşarken `heldRunWeight`, kısa dokunuşta `tapWeight`); `boot`: ayağın topun yolundaki geri çekilme/takip mesafesi, yüksekliği ve tekniğe göre ayağın dönüşü; `support`: destek ayağının topun yanındaki yeri ve süresi.
+Vuruşun 3D görünümü. Motorun hazırlık, karar ve temas anlarını okur, oyunu değiştirmez.
+
+- **Bacağın saati:** `drawSeconds` geri çekilme, `downswingSeconds`/`longestDownswingSeconds` inişin en kısa ve en uzun süresi, `bootSpeed` inişte ayağın ortalama hızı (m/sn), `acceleration` topa yaklaşırken en çok ne kadar hızlandığı, `loweringSeconds` iptal edilen salınımın inişi. `heldShare`/`heldRunShare`: tuş basılıyken bacağın durduğu yer, duran ve `heldRunSpeed` hızında koşan oyuncuda.
+- **Klip:** `backswing`, `extension`, `extensionSeconds`, `drawnWeight`, `followSeconds`: kaydedilmiş salınımın hangi parçasının ne kadar çizildiği.
+- **`entry`:** vuruş kayma veya omuz mücadelesi gibi başka bir pozun ortasında başlarsa aradaki farkın eridiği süre.
+- **`boot`:** topun yolundaki geri çekilme ve takip (`drawMetres`, `drawHeight`, `followMetres`, `followHeight`, `followSeconds`), koşan adımın geride bırakabileceği en uzun mesafe (`strideMetres`, `strideShare`), kısa dokunuşta küçük geri çekilme (`shortDrawMetres`, `shortDrawHeight`), temas noktası ve ayağın dönüşü. `drawSpeed` (m/sn) ve `turnRadiansPerSecond` ayağın iki kare arasında gidebileceği en uzun yolu sınırlar.
+- **`support`:** destek ayağının topun yanındaki yeri, adım süresi ve hızı, vücudun topa çökme payı.
 
 ## match-sim-skills.json
 

@@ -7,7 +7,8 @@ import { poseSimulationHands } from './scene-hands.js';
 import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
 import { poseSimulationContactFoot } from './scene-contact-feet.js';
-import { poseStrikeFeet } from './scene-strike-feet.js';
+import { poseStrike } from './scene-strike-feet.js';
+import { beginStrikeEntry, blendStrikeEntry } from './scene-strike-entry.js';
 import { simulationWallLift } from '../../sim/wall-reaction.js';
 import { prepareSimulationSkillFeet, poseSimulationSkillContact } from './scene-skill-feet.js';
 import { poseSimulationPassGaze } from './scene-pass-gaze.js';
@@ -24,6 +25,7 @@ export function createSimulationActors(runtime, describe, dress) {
   return {
     apply(frame) {
       const seconds = previousTime == null ? 0 : Math.max(0, frame.physicsTime - previousTime);
+      if (frame.physicsTime < previousTime) for (const actor of actors.values()) forgetActorPose(actor);
       previousTime = frame.physicsTime;
       runtime.S.t = frame.physicsTime;
       synchronizeSceneRoster(runtime, { actors, alternateActors }, { frame, describe, dress });
@@ -33,6 +35,11 @@ export function createSimulationActors(runtime, describe, dress) {
       for (const sample of frame.players) poseSimulationActor(runtime, actors.get(sample.id), { sample, frame, seconds });
     },
   };
+}
+
+// What the last picture showed is no longer where the next one starts from.
+export function forgetActorPose(actor) {
+  Object.assign(actor, { sceneSampled: false, scenePlants: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null });
 }
 
 // Observed on the rendered rig, not inferred from a motor event or caption.
@@ -65,8 +72,9 @@ function addDressedActor(runtime, description, dress) {
 
 function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   if (actor.sceneSampled && sameActorPose(actor, sample, frame)) return;
+  beginStrikeEntry(actor, sample, frame);
   sampleActorVelocity(actor, sample, seconds);
-  prepareActorPose(actor, sample, frame);
+  prepareActorPose(actor, sample, { frame, seconds });
   prepareSimulationSkillFeet(runtime, actor, { sample, frame });
   prepareSimulationPassFeet(runtime, actor, { sample, frame });
   prepareSimulationTrapFeet(runtime, actor, { sample, frame });
@@ -74,8 +82,9 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationKeeper(actor, sample, frame);
   poseSimulationHands(runtime, actor, frame);
   blendSimulationGait(actor, seconds);
-  const poseFeet = sample.strike && !sample.celebration ? poseStrikeFeet : poseSimulationContactFoot;
-  poseFeet(runtime, actor, { sample, frame, seconds });
+  poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
+  blendStrikeEntry(actor, frame);
+  poseStrike(runtime, actor, { sample, frame });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseSimulationPassGaze(actor, sample, frame);
   poseSimulationBicycle(runtime, actor, frame);
@@ -94,7 +103,21 @@ function finishActorPose(actor, sample, frame) {
   actor.model.updateMatrixWorld(true);
 }
 
-function prepareActorPose(actor, sample, frame) {
+/* The motor turns a player at his own pace, but the way he faces can also change at once: when he wins the ball, or
+   strikes it off his running line. The drawn body turns there no faster than a player can. A keeper's pose depends
+   on the time alone, so that a dive looks the same at any speed. */
+function drawnHeading(actor, sample, seconds) {
+  if (actor.keeper || !actor.sceneSampled || sample.relocated || !isNextPicture(seconds)) return sample.heading;
+  const turn = Math.atan2(Math.sin(sample.heading - actor.heading), Math.cos(sample.heading - actor.heading));
+  const farthest = SIM_VIEW_DATA.pose.bodyTurnRadiansPerSecond * seconds;
+  return Math.abs(turn) <= farthest ? sample.heading : actor.heading + Math.sign(turn) * farthest;
+}
+
+function isNextPicture(seconds) {
+  return seconds > SIM_VIEW_DATA.pose.minimumStepSeconds && seconds <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds;
+}
+
+function prepareActorPose(actor, sample, { frame, seconds }) {
   const firstSample = !actor.sceneSampled;
   actor.poseSettings = SIM_VIEW_DATA.pose;
   actor.pos.copy(sample.position);
@@ -102,7 +125,8 @@ function prepareActorPose(actor, sample, frame) {
   actor.scenePoseTime = frame.physicsTime;
   actor.sceneCelebrationAction = sample.celebration?.action;
   actor.scenePoseKey = actorPoseKey(sample, frame);
-  actor.heading = sample.heading;
+  actor.sceneHeading = sample.heading;
+  actor.heading = drawnHeading(actor, sample, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
   const shield = simulationShieldAnimation(actor, sample, frame);
@@ -123,7 +147,7 @@ function celebrationAction(cue) { return cue ? { name: cue.action, t0: cue.time 
 
 function sameActorPose(actor, sample, frame) {
   return actor.scenePoseTime === frame.physicsTime && actor.pos.x === sample.position.x
-    && actor.pos.z === sample.position.z && actor.heading === sample.heading && actor.scenePoseKey === actorPoseKey(sample, frame);
+    && actor.pos.z === sample.position.z && actor.sceneHeading === sample.heading && actor.scenePoseKey === actorPoseKey(sample, frame);
 }
 
 function actorPoseKey(sample, frame) {

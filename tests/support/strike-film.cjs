@@ -8,15 +8,16 @@ const view = () => (career ??= loadGame({ quiet: true })).api;
 const captureFrame = simulation => plain(view().captureSimulationFrame(simulation));
 
 /* What the 3D view draws of one player over a stretch of the match: every picture's boots, ball and root, read
-   from the posed skeleton. `controls` gives the motor its input step by step. */
-async function filmStrike({ api, simulation, carrier }, controls) {
+   from the posed skeleton. `controls` gives the motor its input step by step, `arrange` may change what was captured. */
+async function filmStrike({ api, simulation, carrier }, controls, { pictureSeconds = PICTURE_SECONDS, arrange = () => {} } = {}) {
   const frames = [captureFrame(simulation)];
   for (const control of controls) {
     api.stepSimulation(simulation, undefined, control);
     frames.push(captureFrame(simulation));
   }
+  arrange(frames);
   const scene = await sceneFixture(), pictures = [];
-  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += PICTURE_SECONDS) pictures.push(drawPicture(scene, frames, { time, playerId: carrier.id }));
+  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += pictureSeconds) pictures.push(drawPicture(scene, frames, { time, playerId: carrier.id }));
   return { pictures, scene, draw: time => drawPicture(scene, frames, { time, playerId: carrier.id }) };
 }
 
@@ -29,7 +30,7 @@ function drawPicture({ runtime, actors, THREE }, frames, { time, playerId }) {
   const actor = runtime.players.find(player => player.id === playerId && !player.offPitch), sample = picture.players[0];
   const bone = name => actor.bones[name].getWorldPosition(new THREE.Vector3());
   return { time, ball: new THREE.Vector3().copy(picture.ball.position), Left: bone('LeftToeBase'), Right: bone('RightToeBase'),
-    LeftHeel: bone('LeftFoot'), RightHeel: bone('RightFoot'), root: actor.model.position.clone(), position: { ...sample.position }, act: actor.act && { ...actor.act } };
+    LeftHeel: bone('LeftFoot'), RightHeel: bone('RightFoot'), hip: bone('RightUpLeg'), root: actor.model.position.clone(), heading: actor.heading, position: { ...sample.position }, act: actor.act && { ...actor.act } };
 }
 
 /* From the ball's centre to the nearest point of the boot, heel to toe. */

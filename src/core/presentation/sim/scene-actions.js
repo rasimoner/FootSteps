@@ -5,11 +5,10 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
-import { strikeAnimation } from './scene-strike-clip.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
-  const swing = strikeAnimation(actor, sample.strike, { time: frame.physicsTime, speed: Math.hypot(sample.velocity.x, sample.velocity.z) });
-  if (swing) return { act: swing };
+  // A strike is laid over the run afterwards; no other action plays under it.
+  if (sample.strike) return {};
   const pending = pendingSimulationAnimation(sample, frame);
   if (pending) return pending;
   const approach = tackleApproach(sample.duel.tackle);

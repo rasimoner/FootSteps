@@ -38,6 +38,8 @@ function poseFreeKickContact(runtime, actor, { contact, time }) {
 
 function poseGroundContact(runtime, actor, { sample, frame }) {
   const time = observedFootContact(sample, frame);
+  // From the wind-up on the boots belong to the strike; a touch in between is only the ball rolling with him.
+  if (sample.strike && time >= sample.strike.beganAt) return;
   const elapsed = frame.physicsTime - time, settings = SIM_VIEW_DATA.pose;
   if (elapsed < 0 || elapsed >= settings.ballContactSeconds || frame.ball.position.y > settings.chestControlHeight) return;
   const target = new THREE.Vector3().copy(frame.ball.position);

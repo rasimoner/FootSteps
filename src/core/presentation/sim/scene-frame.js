@@ -3,7 +3,6 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { sampleSceneBall } from './ball-sample.js';
 import { sampleBallExit } from './ball-exit.js';
 import { sceneStrikeCue } from './scene-strike-cue.js';
-import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 
 // The simulation uses metres with +x along the pitch; the rig faces +z at heading zero.
 export function simulationWorldPoint(position, height = null) {
@@ -21,7 +20,7 @@ export function sampleSimulationScene(playback, options = {}) {
   const physicsTime = interpolateSceneValue(previous.physicsTime, current.physicsTime, alpha);
   return { tick: current.tick, half: current.half, phase: current.phase, teamsRelocated: current.teamsRelocated, alpha,
     physicsTime, matchTime: current.matchTime,
-    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, time: physicsTime, strike: sceneStrikeCue(player.id, current, physicsTime),
+    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, strike: sceneStrikeCue(player.id, current, physicsTime),
       carrying: player.id === current.ball.ownerId && player.id !== current.ball.keeperPunt?.keeperId })),
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
@@ -34,30 +33,25 @@ export function careerScenePicture(frame, show) {
 // No player runs this far between two frames, so a jump this large is a relocation and must not be drawn as a slide.
 function isRelocation(from, to) { return Math.hypot(to.x - from.x, to.y - from.y) > SIM_VIEW_DATA.relocationMetres; }
 
-function scenePlayer(player, previous = player, { alpha, cut, carrying, strike, time }) {
+function scenePlayer(player, previous = player, { alpha, cut, carrying, strike }) {
   const turn = Math.atan2(Math.sin(player.heading - previous.heading), Math.cos(player.heading - previous.heading));
   const observed = alpha < 1 ? previous : player;
   const velocity = interpolateScenePoint(previous.velocity, player.velocity, alpha);
   const heading = previous.heading + turn * alpha;
-  const bodyFollowsTravel = carrying || observed.motionMode === 'manualSteering';
+  // A striker opens his body to the target, off his running line.
+  const bodyFollowsTravel = !strike && (carrying || observed.motionMode === 'manualSteering');
   // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
   return { ...player, strike, relocated: cut, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
     position: simulationWorldPoint(isRelocation(previous.position, player.position) ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
-    velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity, strikeOpening(strike, time)) : heading) };
+    velocity: simulationWorldPoint(velocity), heading: simulationWorldHeading(bodyFollowsTravel ? bodyHeadingAlongPath(heading, velocity) : heading) };
 }
 
 // A cut can turn travel before the simulation heading catches up. Keep the rig from running sideways.
-function bodyHeadingAlongPath(heading, velocity, opening) {
+function bodyHeadingAlongPath(heading, velocity) {
   const settings = SIM_VIEW_DATA.carrierBody;
   if (Math.hypot(velocity.x, velocity.y) < settings.minimumSpeed) return heading;
   const path = Math.atan2(velocity.y, velocity.x), gap = Math.atan2(Math.sin(heading - path), Math.cos(heading - path));
-  const limit = settings.maximumRadians + (Math.PI - settings.maximumRadians) * opening;
-  return path + Math.max(-limit, Math.min(limit, gap));
-}
-
-// A striker opens his body to the target off his running line; the picture lets it go with the wind-up.
-function strikeOpening(strike, time) {
-  return strike ? Math.min(1, (time - strike.beganAt) / STRIKE_VIEW.headingBlendSeconds) : 0;
+  return path + Math.max(-settings.maximumRadians, Math.min(settings.maximumRadians, gap));
 }
 
 function sceneBall(previous, current, alpha) {

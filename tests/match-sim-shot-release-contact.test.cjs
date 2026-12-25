@@ -48,7 +48,7 @@ for(const direction of [-1,1]) for(const manual of [false,true]) test('ordinary 
   const pre=sample(f,f.shot.time-.02);
   scene.actors.apply(pre);
   const actor=scene.runtime.players.find(p=>p.id===f.shot.fromId);
-  assert.ok(['shot','pass','shotLeft','passLeft'].includes(actor.act?.name),'known strike preparation begins before ball release');
+  assert.ok(['shot','pass','shotLeft','passLeft'].includes(actor.sceneSwings.current?.name),'known strike preparation begins before ball release');
   const exact=sample(f,f.shot.time);
   scene.actors.apply(exact);
   const centre=new scene.THREE.Vector3(f.shot.fromPos.x,.11,f.shot.fromPos.y);

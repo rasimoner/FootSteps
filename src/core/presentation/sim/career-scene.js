@@ -17,7 +17,7 @@ import { changed } from '../../hooks.js';
 import { pauseLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
 import { loadSimulationSceneAssets, createSimulationStage, drawScenePicture } from './scene-stage.js';
 import { createSimulationBallView } from './scene-ball.js';
-import { createSimulationActors, paintSimulationBicycleStatus } from './scene-actors.js';
+import { createSimulationActors, forgetActorPose, paintSimulationBicycleStatus } from './scene-actors.js';
 import { createSimulationCamera } from './scene-camera.js';
 import { paintSimulationRadar } from './scene-radar.js';
 import { careerSceneClubs, buildCareerSceneCrowd, describeCareerActor } from './career-scene-teams.js';
@@ -210,9 +210,7 @@ function openingTeams() {
 }
 
 function resetOpeningPose() {
-  for (const actor of stage.runtime.players) {
-    actor.sceneSampled = false; actor.scenePlants = {}; actor.sceneGaitPose = {};
-  }
+  for (const actor of stage.runtime.players) forgetActorPose(actor);
 }
 
 function finishOpening(redraw) {
