@@ -1,6 +1,6 @@
 const { ball: { radius } } = require('../../src/data/match-sim.json');
 
-const POKED_METRES = 0.05, ALLOWED_METRES = 0.02, TOUCHED_METRES = 0.02;
+const POKED_METRES = 0.05, ALLOWED_METRES = 0.02, TOUCHED_METRES = 0.02, LOWEST_FLIGHT_METRES = 0.03;
 const TURN_RADIANS = 35 * Math.PI / 180, TURN_PICTURES = 3, MOVING_METRES_PER_SECOND = 0.6;
 
 /* What the pictures of a stretch say about the ball at the feet. A poke is an unbroken time one leg is more than 5 cm
@@ -10,13 +10,17 @@ function readTouches(pictures) {
   const carried = played.filter(isCarried), minutes = carried.length * seconds / 60, turns = turnsOf(played, seconds);
   return { carriedSeconds: round(carried.length * seconds), pokesPerMinute: round(pokesOf(pictures) / minutes), pokedPercent: percent(carried.filter(({ depth }) => depth > POKED_METRES).length, carried.length),
     overTwoCentimetresPercent: percent(carried.filter(({ depth }) => depth > ALLOWED_METRES).length, carried.length), deepestCentimetres: round(100 * Math.max(0, ...carried.map(({ depth }) => depth))),
-    turns: turns.length, turnsWithoutAFoot: turns.filter(({ touched }) => !touched).length };
+    awayMetres: ['median', 'most'].map((_, index) => share(carried.map(({ away }) => away), [0.5, 0.98][index])).join(' / '), fromMotorMetres: share(carried.map(({ ball, motorBall }) => Math.hypot(ball.x - motorBall.x, ball.z - motorBall.z)), 0.98), turns: turns.length, turnsWithoutAFoot: turns.filter(({ touched }) => !touched).length };
 }
 
+const share = (values, part) => Number(values.toSorted((left, right) => left - right)[Math.floor(part * (values.length - 1))]?.toFixed(2));
 const depthOf = ({ legs }) => Math.max(0, ...legs.map(({ distance }) => radius - distance));
 
 // In somebody's feet, and not being struck.
 const isCarried = ({ carrier, held, struck }) => carrier != null && !held && !struck;
+
+// A ball that comes down from his chest is played by more than his feet.
+const isOnGrass = ({ ball }) => ball.y < radius + LOWEST_FLIGHT_METRES;
 
 function pokesOf(pictures) {
   const inside = new Set();
@@ -32,7 +36,8 @@ function pokesOf(pictures) {
 /* The way the ball goes over the last pictures against the way it goes over the next ones. One turn is counted once, where
    it is sharpest. */
 function turnsOf(pictures, seconds) {
-  const angles = pictures.map((picture, index) => isCarried(picture) ? angleAt(pictures, index, seconds) : 0);
+  const rolls = pictures.map(picture => isCarried(picture) && isOnGrass(picture)), rollsAround = index => rolls.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1).every(Boolean);
+  const angles = pictures.map((_, index) => rollsAround(index) ? angleAt(pictures, index, seconds) : 0);
   return angles.flatMap((angle, index) => {
     const around = angles.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1);
     if (angle < TURN_RADIANS || angle < Math.max(...around) || angles.slice(Math.max(0, index - TURN_PICTURES), index).includes(angle)) return [];

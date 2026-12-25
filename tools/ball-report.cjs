@@ -23,7 +23,6 @@ const STRETCHES = {
 async function report() {
   const api = await loadStrikeGame(), view = path.resolve(option('view') ?? path.join(__dirname, '..')), seconds = Number(option('seconds') ?? SECONDS), output = {};
   for (const [name, record] of Object.entries(STRETCHES)) output[name] = readTouches(await drawBall(record(api, seconds), { api, view }));
-  console.table(output);
   const destination = process.argv.slice(2).find(argument => !argument.startsWith('--'));
   if (destination) fs.writeFileSync(destination, JSON.stringify(output, null, 2) + '\n');
 }

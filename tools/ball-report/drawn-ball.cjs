@@ -11,11 +11,16 @@ async function drawBall(frames, { api, view }) {
   return [...samplesOf(frames, api)].map(({ time, sample }) => {
     const shown = scene.actors.apply(sample) ?? sample;
     return { time, ball: { ...shown.ball.position }, motorBall: { ...sample.ball.position }, held: sample.ball.heldBy != null, carrier: carrierOf(sample.ball), skill: sample.ball.carry?.skill?.kind ?? null, struck: strikes(sample, time),
-      legs: legsNear(scene.runtime, shown.ball.position, { surfaceOf, soleOf }) };
+      away: distanceToCarrier(sample, shown.ball.position), legs: legsNear(scene.runtime, shown.ball.position, { surfaceOf, soleOf }) };
   });
 }
 
 const carrierOf = ({ ownerId, carry }) => ownerId ?? carry?.playerId ?? null;
+
+const distanceToCarrier = ({ players, ball }, { x, z }) => {
+  const carrier = players.find(({ id }) => id === carrierOf(ball));
+  return carrier ? Math.hypot(carrier.position.x - x, carrier.position.z - z) : null;
+};
 
 // From the wind-up on, and just after the contact, the ball belongs to the strike.
 const strikes = ({ players, ball, contacts }, time) => !!ball.strike || players.some(({ strike }) => strike) || contacts.some(event => ['pass', 'shot'].includes(event.type) && time >= event.time && time - event.time < 0.2);
