@@ -32,5 +32,27 @@
     "drawSpeed": 9.4,
     "turnRadiansPerSecond": 12
   },
-  "support": { "side": 0.3, "behind": 0.06, "stepSeconds": 0.12, "stepSpeed": 8, "holdSeconds": 0.05, "releaseSeconds": 0.2, "settleMetres": 0.05, "bendMetres": 0.11 }
+  "support": {
+    "side": 0.3,
+    "behind": 0.06,
+    "reachMetres": 0.4,
+    "settledSeconds": 0.05,
+    "latestSeconds": 0.025,
+    "stepSeconds": 0.1,
+    "stepSpeed": 9.5,
+    "strideMetres": 0.45,
+    "nearMetres": 0.2,
+    "shortMetres": 0.3,
+    "liftMetres": 0.05,
+    "liftShare": 0.25,
+    "holdSeconds": 0.08,
+    "releaseSeconds": 0.2,
+    "loadedSeconds": 0.03,
+    "loadedLegShare": 0.95,
+    "lowestHipMetres": 0.78,
+    "heelUpDegrees": 65,
+    "heelUpMetres": [0.1, 0.5],
+    "settleMetres": 0.05,
+    "bendMetres": 0.11
+  }
 }

@@ -1,8 +1,8 @@
 const { loadLab } = require('./lab.cjs');
 
 /* A career match in open play with one carrier and nobody near him, so a strike is decided by the strike alone.
-   `side` is the attacking team: 0 is the user's team, 1 the opponent. */
-function strikeFixture({ side = 0, position = { x: 0, y: 0 }, heading = 0, speed = 0 } = {}) {
+   `side` is the attacking team: 0 is the user's team, 1 the opponent. `beside` puts the ball that far to his right. */
+function strikeFixture({ side = 0, position = { x: 0, y: 0 }, heading = 0, speed = 0, beside = 0 } = {}) {
   const { api } = loadLab();
   const scenario = api.createLabScenario({ seed: 3 });
   scenario.teams[0].id = 'user';
@@ -13,7 +13,7 @@ function strikeFixture({ side = 0, position = { x: 0, y: 0 }, heading = 0, speed
   const velocity = { x: Math.cos(heading) * speed, y: Math.sin(heading) * speed };
   Object.assign(carrier, { position: { ...position }, heading, velocity, target: { ...position } });
   api.placeSimulationBall(simulation, { teamId: team.id, ownerId: carrier.id,
-    position: { x: position.x + Math.cos(heading) * 0.35, y: position.y + Math.sin(heading) * 0.35 } });
+    position: { x: position.x + Math.cos(heading) * 0.35 - Math.sin(heading) * beside, y: position.y + Math.sin(heading) * 0.35 + Math.cos(heading) * beside } });
   return { api, simulation, team, carrier };
 }
 

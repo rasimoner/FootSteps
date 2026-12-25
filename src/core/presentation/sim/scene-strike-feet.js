@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 import { applyAction, footClearance } from '../match3d/newview/actions.js';
-import { boneOffset } from '../match3d/newview/rig.js';
+import { sizeOf } from '../match3d/newview/rig.js';
 import { advanceStrikeSwings, strikeKind } from './scene-strike-swing.js';
+import { bendToes, bodyFromWorld, drawnToe, hipAboveReach, keepOffGrass, placeBoot, toeFromBody, worldFromBody } from './scene-strike-leg.js';
+import { standBesideBall, supportShare } from './scene-support-foot.js';
 
 const { smoothstep, clamp, degToRad } = THREE.MathUtils;
 const up = new THREE.Vector3(0, 1, 0), pose = SIM_VIEW_DATA.pose, settings = STRIKE_VIEW.boot;
@@ -11,10 +13,11 @@ const up = new THREE.Vector3(0, 1, 0), pose = SIM_VIEW_DATA.pose, settings = STR
 /* The strike is laid over the run the player is in: the recorded swing first, then the striking boot along the
    ball's path and the other boot beside the ball. Neither the ball nor the player's root moves to make this fit. */
 export function poseStrike(runtime, actor, { sample, frame }) {
-  const strike = drawnStrike(actor, sample), path = strike && describePath(actor, strike, frame), seen = strike && lastSwing(actor, strike);
+  const strike = drawnStrike(actor, sample), path = strike && describePath(actor, strike, { frame, velocity: sample.velocity }), seen = strike && lastSwing(actor, strike);
   actor.sceneSwings = advanceStrikeSwings(actor.sceneSwings, strike, { time: frame.physicsTime, speed: Math.hypot(sample.velocity.x, sample.velocity.z),
     way: strike && wayToBall(actor, path, seen) });
   const { current, lowering } = actor.sceneSwings;
+  for (const side of ['Left', 'Right']) bendToes(actor, side, 0);
   for (const swing of [lowering, current]) if (swing) layOverRun(actor, swing);
   if (lowering) lowerBoots(runtime, actor, { swing: lowering, replaced: !!current });
   if (current) poseSwing(runtime, actor, { swing: current, seen, path });
@@ -29,19 +32,23 @@ function lastSwing(actor, { beganAt }) {
 
 function poseSwing(runtime, actor, { swing, seen, path }) {
   path.yaw = turnedBoot(swing, seen, path.yaw);
+  swing.support = standBesideBall(actor, { swing, seen, path });
   settleOverBall(actor, { swing, path });
-  plantSupportFoot(runtime, actor, { swing, seen, path });
+  if (swing.support) standOn(runtime, actor, { ...swing.support, weight: supportShare(path) });
   if (swing.landed) followBall(runtime, actor, path);
   else swingToBall(runtime, actor, { swing, seen, path });
+  for (const side of ['Left', 'Right']) keepOffGrass(runtime, actor, side);
   swing.toes = { Left: toeFromBody(actor, 'Left'), Right: toeFromBody(actor, 'Right') };
+}
+
+function standOn(runtime, actor, support) {
+  bendToes(actor, support.side, support.heelUp * support.weight);
+  placeBoot(runtime, actor, support);
 }
 
 function wayToBall(actor, path, seen) {
   return bodyFromWorld(actor, bootTarget(actor, path, { from: path.ball, along: 0 })).distanceTo(drawnToe(actor, seen, path.side));
 }
-
-// Where the last picture showed the boot; without one, where the run has it.
-const drawnToe = (actor, seen, side) => seen?.toes[side] ?? toeFromBody(actor, side);
 
 function layOverRun(actor, { name, clipShare, weight, fade }) {
   applyAction(actor.bones, name, clipShare, weight * fade);
@@ -50,13 +57,13 @@ function layOverRun(actor, { name, clipShare, weight, fade }) {
   actor.model.updateMatrixWorld(true);
 }
 
-function describePath(actor, strike, frame) {
+function describePath(actor, strike, { frame, velocity }) {
   const kind = strikeKind(strike), side = strike.foot, ball = new THREE.Vector3().copy(frame.ball.position).setY(0);
   const point = strike.point ? new THREE.Vector3(strike.point.x, 0, strike.point.y) : ball.clone();
   const direction = new THREE.Vector3(strike.target.x, 0, strike.target.y).sub(point).normalize();
   const inward = side === 'Left' ? 1 : -1, bearing = wrap(actor.heading - Math.atan2(direction.x, direction.z));
-  const elapsed = strike.contactAt == null ? -Infinity : frame.physicsTime - strike.contactAt, notice = strike.contactAt - (strike.committedAt ?? strike.beganAt);
-  return { technique: strike.technique, kind, side, inward, point, ball, direction, bearing, elapsed, notice, yaw: bootYaw({ technique: strike.technique, inward, bearing }) };
+  const elapsed = strike.contactAt == null ? -Infinity : frame.physicsTime - strike.contactAt;
+  return { technique: strike.technique, kind, side, inward, point, recorded: !!strike.point, ball, direction, bearing, elapsed, velocity: new THREE.Vector3().copy(velocity).setY(0), yaw: bootYaw({ technique: strike.technique, inward, bearing }) };
 }
 
 // The part of the boot that meets the ball faces the ball's path, as far as an ankle and a hip allow.
@@ -129,6 +136,7 @@ function lowerBoots(runtime, actor, { swing: { strike, toes, yaw, turned = 0, la
   for (const side of ['Left', 'Right']) {
     const striking = side === strike.foot;
     if (striking || !replaced) placeBoot(runtime, actor, { side, target: worldFromBody(actor, toes[side]), yaw, turn: striking ? turned : 0, weight: held });
+    keepOffGrass(runtime, actor, side);
   }
 }
 
@@ -145,64 +153,18 @@ function bootTarget(actor, { direction, technique, yaw }, { from, along }) {
     .addScaledVector(axis, settings.contactAlong[technique]).setY(pose.plantHeight);
 }
 
-/* The rig's reach keeps a boot flat and pointing where the body looks. A strike turns it about the ankle by `turn`
-   of the way to its yaw, so the reach is asked for the spot that brings the turned toe to the target. The whole leg
-   is then blended towards that by `weight`: a reach that has only just begun leaves the leg where it was. */
-function placeBoot(runtime, actor, { side, target, yaw = 0, turn = 1, weight }) {
-  if (weight <= 0) return;
-  const leg = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[side + part]), foot = leg.at(-1), free = leg.map(bone => bone.quaternion.clone());
-  const world = foot.getWorldQuaternion(new THREE.Quaternion()), toe = actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3());
-  toe.sub(foot.getWorldPosition(new THREE.Vector3())).applyQuaternion(world.clone().invert());
-  world.slerp(new THREE.Quaternion().setFromAxisAngle(up, actor.heading - yaw), turn);
-  const flat = boneOffset(actor, `${side}ToeBase`).applyAxisAngle(up, actor.heading);
-  runtime.footIK(actor, side, target.clone().sub(toe.applyQuaternion(world)).add(flat), 1);
-  foot.quaternion.copy(foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
-  leg.forEach((bone, index) => bone.quaternion.copy(free[index].slerp(bone.quaternion, Math.min(1, weight))));
-  actor.model.updateMatrixWorld(true);
-}
-
-/* He sinks into the strike a little, and further for a ball that a nearly straight leg would not reach. */
+/* He sinks into the strike as his weight comes onto the leg he stands on, and further for a ball or a stand that a
+   nearly straight leg would not reach. */
 function settleOverBall(actor, { swing, path }) {
-  const { settleMetres, bendMetres, holdSeconds, releaseSeconds } = STRIKE_VIEW.support;
-  const share = swing.landed ? 1 - smoothstep(path.elapsed, holdSeconds, releaseSeconds) : swing.down;
-  if (share <= 0) return;
-  const [hip, knee, ankle, toe] = ['UpLeg', 'Leg', 'Foot', 'ToeBase'].map(part => actor.bones[path.side + part].getWorldPosition(new THREE.Vector3()));
-  const target = bootTarget(actor, path, { from: path.elapsed < 0 ? path.ball : path.point, along: 0 }), leg = hip.distanceTo(knee) + knee.distanceTo(ankle);
-  const away = Math.max(0, target.distanceTo(new THREE.Vector3(hip.x, target.y, hip.z)) - toe.distanceTo(ankle));
-  const reached = Math.sqrt(Math.max(0, leg ** 2 - away ** 2)) - boneOffset(actor, `${path.side}ToeBase`).y + target.y;
-  actor.model.position.y -= share * clamp(hip.y - reached, settleMetres, bendMetres);
+  const { settleMetres, bendMetres, settledSeconds, loadedSeconds, loadedLegShare, lowestHipMetres } = STRIKE_VIEW.support, { support } = swing, stands = supportShare(path), share = swing.landed ? stands : swing.down;
+  const target = bootTarget(actor, path, { from: path.elapsed < 0 ? path.ball : path.point, along: 0 });
+  const forBall = share * clamp(hipAboveReach(actor, { side: path.side, target, yaw: path.yaw }), settleMetres, bendMetres);
+  const loaded = 1 - (1 - loadedLegShare) * smoothstep(path.elapsed, -settledSeconds, loadedSeconds);
+  const forStand = support ? stands * hipAboveReach(actor, { ...support, share: loaded }) : 0;
+  actor.model.position.y -= Math.max(0, forBall, Math.min(forStand, hipHeight(actor) - lowestHipMetres * sizeOf(actor)));
   actor.model.updateMatrixWorld(true);
 }
 
-/* The other boot steps in beside the ball from where the stride left it, no faster than a foot can step: with
-   little notice it gets only part of the way. */
-function plantSupportFoot(runtime, actor, { swing, seen, path }) {
-  const { stepSeconds, stepSpeed, holdSeconds, releaseSeconds } = STRIKE_VIEW.support, notice = Math.min(path.notice, stepSeconds);
-  // A contact the motor postpones does not send this foot back.
-  const stepped = Math.max(seen?.stepped ?? 0, smoothstep(path.elapsed, -notice, 0)), weight = 1 - smoothstep(path.elapsed, holdSeconds, releaseSeconds);
-  if (Math.min(stepped, weight) <= 0) return;
-  const side = path.side === 'Left' ? 'Right' : 'Left', beside = besideBall(actor, path);
-  swing.stepped = stepped;
-  swing.stood = seen?.stood ?? drawnToe(actor, seen, side);
-  if (path.elapsed < 0) swing.stand = stepTowards(worldFromBody(actor, swing.stood), beside, { stepped, reach: stepSpeed * notice });
-  else swing.stand = seen?.stand ?? beside;
-  placeBoot(runtime, actor, { side, target: swing.stand, turn: stepped, weight });
-}
-
-function stepTowards(from, to, { stepped, reach }) {
-  return from.lerp(to, stepped * Math.min(1, reach / Math.max(reach, from.distanceTo(to))));
-}
-
-function besideBall(actor, { inward, elapsed, point, ball }) {
-  const forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading)), right = new THREE.Vector3(-forward.z, 0, forward.x);
-  const { behind, side } = STRIKE_VIEW.support;
-  return (elapsed < 0 ? ball : point).clone().addScaledVector(forward, -behind).addScaledVector(right, inward * side).setY(pose.plantHeight);
-}
-
-const toeFromBody = (actor, side) => bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()));
-// Measured from the grass he stands on: the body sinks into a strike, or gets up into it, and the boot does not.
-const standsOn = actor => actor.model.position.clone().setY(0);
-const bodyFromWorld = (actor, point) => point.clone().sub(standsOn(actor)).applyAxisAngle(up, -actor.heading);
-const worldFromBody = (actor, point) => point.clone().applyAxisAngle(up, actor.heading).add(standsOn(actor));
+const hipHeight = actor => actor.bones.LeftUpLeg.getWorldPosition(new THREE.Vector3()).add(actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3())).y / 2;
 
 function wrap(angle) { return Math.atan2(Math.sin(angle), Math.cos(angle)); }

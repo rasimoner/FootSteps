@@ -412,9 +412,9 @@ export function applyAction(bones, name, u, weight) {
 // Lowest point of the boots in model space; the model is lowered or raised so a crouch keeps the
 // feet on the grass instead of floating or sinking.
 const gv = new THREE.Vector3();
-export function footClearance(bones) {
+export function footClearance(bones, sides = ['Left', 'Right']) {
   let y = Infinity;
-  for (const s of ['Left', 'Right']) {
+  for (const s of sides) {
     const toe = bones[s + 'ToeBase'], foot = bones[s + 'Foot'];
     if (toe) { toe.getWorldPosition(gv); y = Math.min(y, gv.y - 0.004); }
     if (foot) { foot.getWorldPosition(gv); y = Math.min(y, gv.y - 0.074); }

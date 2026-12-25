@@ -143,6 +143,7 @@
     "minimumStepSeconds": 1e-06,
     "stride": 1,
     "plantHeight": 0.07,
+    "standingHeight": 0.004,
     "releaseHeight": 0.14,
     "maximumPlantDrift": 0.4,
     "minimumPlantSpeed": 0.4,
