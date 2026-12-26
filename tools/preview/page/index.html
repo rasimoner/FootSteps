@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FootSteps %APP_VERSION% top sürme sahneleri</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try how the players dribble: the ball meets the boots from outside and turns only where a foot is on it. A launcher opens seven scenes in the page with the frame rate above them: turning with the ball and run, stop and turn from close up, a shot, a pass on the run and a back-heel, all with a touch joystick, open play watched as the manager, and a new career. A table compares how often a leg went through the ball before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try whether the legs of a dribbling player look human: hips, knees and ankles stay within what a man can do. A launcher opens seven scenes in the page with the frame rate above them: turning with the ball and run, stop and turn from close up, a shot, a pass on the run and a back-heel, all with a touch joystick, open play watched as the manager, and a new career. A table compares how often a joint went too far before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -42,23 +42,25 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Top artık ayağın içinden geçmiyor</h1>
+<h1>Bacaklar artık insan gibi bükülüyor</h1>
 <p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.39.0).</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Top sürerken önce ve sonra</h2>
-<p>Telefonun çizdiği ayak ve bacakla ölçüldü, her satır 75 saniyelik oyun; canlı sürüm (0.39.0) ve bu sürüm. İlk dört satır: bacağın topa 5 cm’den fazla girmesi, dakikada.</p>
+<h2>Eklemler, önce ve sonra</h2>
+<p>Önceki önizleme (0.40.0) ve bu sürüm. İlk altı satır: kalçanın, dizin ya da bileğin insan sınırını aştığı karelerin payı.</p>
 <table>
 <thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
-<tr><td>Sürekli dönerken</td><td>130 kez</td><td>0</td></tr>
-<tr><td>Düz koşuda</td><td>150 kez</td><td>0</td></tr>
-<tr><td>Yürürken</td><td>218 kez</td><td>0</td></tr>
-<tr><td>Maçta, iki takım (Menajer, Oyuncu)</td><td>74 kez</td><td>0</td></tr>
-<tr><td>Maçta en derin iç içe geçme</td><td>10,8 cm</td><td>2,2 cm</td></tr>
-<tr><td>Ayak değmeden yön değiştiren top (ağır çekim hariç)</td><td>40 / 103</td><td>0 / 148</td></tr>
-<tr><td>Bir karenin hesabı, 22 oyuncu (bilgisayarda)</td><td>1,7 ms</td><td>1,8 ms</td></tr>
+<tr><td>Topla sürekli dönerken</td><td>%28,4</td><td>%0</td></tr>
+<tr><td>Koşup dururken</td><td>%34,2</td><td>%0</td></tr>
+<tr><td>Maçta top ayaktayken</td><td>%40,9</td><td>%0</td></tr>
+<tr><td>Maçta topsuz</td><td>%16,4</td><td>%0</td></tr>
+<tr><td>Çalımlarda</td><td>%26,5</td><td>%0</td></tr>
+<tr><td>Ağır çekimde</td><td>%41,3</td><td>%0</td></tr>
+<tr><td>Joystick çevrilince gövdenin yarı yolu</td><td>0,62 sn</td><td>0,42 sn</td></tr>
+<tr><td>Bacağın topa en derin girişi</td><td>3,1 cm</td><td>2,2 cm</td></tr>
+<tr><td>Bir karenin hesabı, 22 oyuncu (bilgisayarda)</td><td>1,5 ms</td><td>2,0 ms</td></tr>
 </tbody>
 </table>
 </section>
@@ -72,7 +74,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
-  {id:'turn-with-ball',name:'Topla dönüş',text:'Oyuncu modu, yakın kamera. Önün boş: topla koş, joysticki yana ve geriye çevir, sonra bırak. Topa ve dokunan ayağa bak',hint:'Joysticki sağa it, sonra aşağı ve sola çevir. Dokununca oyun başlar.',camera:'close'},
+  {id:'turn-with-ball',name:'Topla dönüş',text:'Oyuncu modu, yakın kamera. Önün boş: topla koş, joysticki yana ve geriye çevir, sonra bırak. Bacaklara, bileklere ve topa bak',hint:'Joysticki sağa it, sonra aşağı ve sola çevir. Dokununca oyun başlar.',camera:'close'},
   {id:'run-stop-turn',name:'Koş, dur, dön',text:'Oyuncu modu, yakın kamera. Önün boş: joystickle koş, birden bırak, sonra ters yöne dön. Ayaklara bak',hint:'Joysticki sağa it, bırak, sonra sola it. Dokununca oyun başlar.',camera:'close'},
   {id:'shot',name:'Şut',text:'Oyuncu modu. Kaleye 18 metre, önün açık, koşuyorsun: Şut’a bas, basılı tuttukça sertleşir, çubuk dolunca kendiliğinden çıkar',hint:'Joystick ile yön ver, Şut’a bas. Dokununca oyun başlar.'},
   {id:'running-pass',name:'Koşarken pas',text:'Oyuncu modu. Topla koşuyorsun, önünde boş arkadaşın var: yönü ver, Pas’a ya da Ara Pası’na bas',hint:'Joysticki sağa it, koşarken Pas’a bas. Dokununca oyun başlar.'},
