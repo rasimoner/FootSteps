@@ -10,6 +10,7 @@ const toe = new THREE.Vector3();
 const POKING = { standingPoke: 'Right', standingPokeLeft: 'Left' }, otherSide = { Left: 'Right', Right: 'Left' }, sideSign = { Left: 1, Right: -1 };
 
 export const isPoking = ({ act }) => !!POKING[act?.name];
+export const isOnOneLeg = actor => isPoking(actor) && actor.scenePokePlant?.time === actor.act.t0 && actor.scenePokePlant.weight > 0;
 
 // He pokes at the ball with the foot that is on its side, and ends with the one he has begun with.
 export function pokeWith(actor, time, aim) {

@@ -139,6 +139,8 @@ Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı
 
 Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez. `pose.reachMetresPerSecond` ayağın sürülen topa uzanma hızı, `footReachFadeMetres` erişim dışına çıkan topu bırakma mesafesi, `bodyTurnRadiansPerSecond` çizilen vücudun en hızlı dönüşü, `takingHeight` rakibin topuna ayakla uzanılan en yüksek top, `slideReachSeconds` kayan oyuncunun ayağını temastan ne kadar önce topa uzatmaya başladığı, `slideAheadMetres` kayarken bacağın gövdenin en az ne kadar önünde kaldığı, `actionEntrySeconds` çalım, kafa ve müdahale pozuna son kareden geçme süresi. `carrierBody`: topla dönen oyuncunun gövdesi gittiği yönden en çok ne kadar ayrılır (`[m/sn, radyan]`): koşarken az, yavaşladıkça çok; `turnedAwayInTrick` çalım sırasında. `restartFeet.stepSeconds` ve `stepLift`: koşusuz duran topta vuran ayağın topa adımının süresi ve yüksekliği.
 
+`standingPoke` ayakta müdahalenin çizimi: denge ayağı `plantStart` anında ya da topa uzanınca `standSeconds` içinde yere basar, müdahaleden önce durduğu yerden en çok `farthestMetres` ayrılır, `releaseStart`-`releaseEnd` arasında bırakılır. O ayak üstündeyken gövde en çok `turnRadiansPerSecond` ile döner; böylece basan ayak kalkmaz. `falls` düşüşlerin çizimi: motorun söylediği yön oyuncunun önünden en çok `aheadRadians` saparsa öne (`fallForward`), arkasından en çok `behindRadians` saparsa geriye (`fallBack`), arada kalırsa yana düşer. `tilts` gövdenin öne ve yana eğimi, `tiltTiming` ve `restWeight` bu eğimin ve yere yatmanın düşüş süresindeki payları, `groundClearance` ve `hipsMetres` yere değen kemiklerin çimden yüksekliği.
+
 ## match-sim-bodies.json (`BODY_DATA`)
 
 Oyuncuların birbirine değmesi ve rakibin topunu almak. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir.
@@ -162,6 +164,7 @@ Temasın çizimi; motorun kaydettiği itişi okur, oyunu değiştirmez. Uzunlukl
 - **`arms`:** `between` iki gövde arasında bükülen kol, `balance` denge için öbür yana açılan kol, `guard` top saklayanın rakibe uzattığı kol (`farMetres` yakınındaki rakip için; önündeki rakibe uzanmaz: `frontCosine`). `share`: kolun oraya ne kadar gittiği.
 - **`room`:** `nearMetres` yakınındaki oyuncunun gövdesine baş `headMetres` yaklaşırsa sırt en çok `straightensRadians` dikleşir.
 - **`step`:** itildiği yana attığı denge adımının boyu ve bu sırada ayakların ne kadar çabuklaştığı.
+- **`staggers`:** dengesini kaybedenin sendelemesi ne kadar belli olur: omuz mücadelesini kaybedende `outmuscled`, boşa müdahale edende `lunge`. Sürenin son `fadesShare` kadarında yavaş yavaş biter.
 
 ## match-sim-restarts.json (`RESTART_DATA`)
 

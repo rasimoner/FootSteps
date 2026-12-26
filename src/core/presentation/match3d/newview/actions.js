@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import TECHNICAL_TURN_ACTIONS from '../../../../assets/models/technical-turn-poses.json' with { type: 'json' };
 import CELEBRATION_ACTIONS from '../../../../assets/models/goal-celebration-poses.json' with { type: 'json' };
+import { FALL_ACTIONS } from './fall-actions.js';
 
 const D2R = Math.PI / 180;
 const BASE = {
@@ -20,6 +21,7 @@ const BASE = {
 export const ACTIONS = {
   ...CELEBRATION_ACTIONS,
   ...TECHNICAL_TURN_ACTIONS,
+  ...FALL_ACTIONS,
   pass: {
     dur: 0.62, contact: 0.36, mask: 'all',
     keys: [
@@ -62,6 +64,11 @@ export const ACTIONS = {
   jockey: {
     loop: true, mask: 'jockey',
     keys: [{ t: 0, p: { LeftUpLeg: [-28, 0, 6], RightUpLeg: [-28, 0, -6], LeftLeg: [48, 0, 0], RightLeg: [48, 0, 0], LeftFoot: [-14, 0, 0], RightFoot: [-14, 0, 0], Spine: [24, 0, 0], Head: [-14, 0, 0], LeftArm: [-12, 0, -52], RightArm: [-12, 0, 52], LeftForeArm: [0, -38, 0], RightForeArm: [0, 38, 0] } }],
+  },
+  // he keeps his weight low between his feet, knees well bent, so that nobody moves him off the ball
+  shield: {
+    loop: true, mask: 'all',
+    keys: [{ t: 0, p: { LeftUpLeg: [-46, 0, 13], RightUpLeg: [-46, 0, -13], LeftLeg: [74, 0, 0], RightLeg: [74, 0, 0], LeftFoot: [-28, 0, 0], RightFoot: [-28, 0, 0], Spine: [27, 0, 0], Head: [-18, 0, 0], LeftArm: [-14, 0, -46], RightArm: [-14, 0, 46], LeftForeArm: [0, -34, 0], RightForeArm: [0, 34, 0] } }],
   },
   // defender buys the feint and lunges to his right with the right leg
   lunge: {
@@ -312,6 +319,7 @@ function mirror(src) {
 ACTIONS.diveLeft = mirror(ACTIONS.diveRight);
 ACTIONS.passLeft = mirror(ACTIONS.pass);
 ACTIONS.shotLeft = mirror(ACTIONS.shot);
+ACTIONS.kneelLeft = mirror(ACTIONS.kneel);
 ACTIONS.standingPokeLeft = mirror(ACTIONS.standingPoke);
 ACTIONS.lungeL = mirror(ACTIONS.lunge);
 ACTIONS.cutLeft = mirror(ACTIONS.cut);

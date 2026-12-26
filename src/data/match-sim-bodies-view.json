@@ -7,5 +7,6 @@
     "guard": { "share": 0.9, "farMetres": 1.35, "nearMetres": 0.95, "reachMetres": 0.52, "down": 0.2, "frontCosine": 0.75 }
   },
   "room": { "nearMetres": 1, "headMetres": 0.36, "straightensRadians": 0.7 },
-  "step": { "metres": 0.26, "hurry": 0.8 }
+  "step": { "metres": 0.26, "hurry": 0.8 },
+  "staggers": { "outmuscled": 0.9, "lunge": 1.2, "fadesShare": 0.6 }
 }

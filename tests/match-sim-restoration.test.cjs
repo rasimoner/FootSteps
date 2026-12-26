@@ -184,14 +184,14 @@ function advanceBall(view, frame, input) {
   view.apply(frame);
 }
 
-test('shielding uses the existing body-protection pose only while the engine selects shield', async () => {
+test('he stands low over the ball only while the engine has him shield it', async () => {
   const fixture = await sceneFixture(), frame = scene();
   frame.players[0].motionMode = 'shield';
   fixture.actors.apply(frame);
-  assert.equal(fixture.runtime.players[0].act?.name, 'shoulder');
+  assert.equal(fixture.runtime.players[0].loopsWant.shield, 1);
   frame.physicsTime = .2; frame.players[0].motionMode = 'run';
   fixture.actors.apply(frame);
-  assert.equal(fixture.runtime.players[0].act, null);
+  assert.equal(fixture.runtime.players[0].loopsWant.shield, 0);
 });
 
 test('an observed goal remains visible at double speed even when many contacts follow it', async () => {

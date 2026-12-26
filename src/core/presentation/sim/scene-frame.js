@@ -22,7 +22,7 @@ export function sampleSimulationScene(playback, options = {}) {
   const physicsTime = interpolateSceneValue(previous.physicsTime, current.physicsTime, alpha);
   return { tick: current.tick, half: current.half, phase: current.phase, teamsRelocated: current.teamsRelocated, alpha,
     physicsTime, matchTime: current.matchTime,
-    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, strike: sceneStrikeCue(player.id, current, physicsTime),
+    players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, time: physicsTime, strike: sceneStrikeCue(player.id, current, physicsTime),
       carrying: isDribbling(player, current.ball), inTrick: !!current.ball.carry?.skill })),
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
@@ -38,7 +38,7 @@ const isDribbling = ({ id }, { ownerId, heldBy, keeperPunt }) => id === ownerId 
 // No player runs this far between two frames, so a jump this large is a relocation and must not be drawn as a slide.
 function isRelocation(from, to) { return Math.hypot(to.x - from.x, to.y - from.y) > SIM_VIEW_DATA.relocationMetres; }
 
-function scenePlayer(player, previous = player, { alpha, cut, carrying, inTrick, strike }) {
+function scenePlayer(player, previous = player, { alpha, cut, time, carrying, inTrick, strike }) {
   const turn = Math.atan2(Math.sin(player.heading - previous.heading), Math.cos(player.heading - previous.heading));
   const observed = alpha < 1 ? previous : player;
   const velocity = interpolateScenePoint(previous.velocity, player.velocity, alpha);
@@ -46,11 +46,14 @@ function scenePlayer(player, previous = player, { alpha, cut, carrying, inTrick,
   // A striker opens his body to the target, off his running line.
   const bodyFollowsTravel = !strike && (carrying || observed.motionMode === 'manualSteering'), relocated = cut || isRelocation(previous.position, player.position);
   // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
-  return { ...player, strike, relocated, duel: observed.duel, keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
+  return { ...player, strike, relocated, duel: observed.duel, unsteady: unsteadyAt(player, previous, time), keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
     position: simulationWorldPoint(relocated ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
     distanceMetres: interpolateSceneValue(previous.distanceMetres, player.distanceMetres, alpha),
     velocity: simulationWorldPoint(velocity), facing, heading: bodyFollowsTravel ? bodyHeading({ facing, velocity: simulationWorldPoint(velocity), inTrick }) : facing };
 }
+
+// A blow that falls in the middle of this step takes him from that moment on.
+const unsteadyAt = ({ duel }, before, time) => duel?.unsteady?.sinceTick * MATCH_SIM_DATA.clock.stepSeconds <= time ? duel.unsteady : before.duel?.unsteady;
 
 const CHANGES_BALL = ['firstTouch', 'keeperClaim', 'keeperPunch', 'keeperPuntDrop', 'keeperDistribution', 'pass', 'shot', 'tackle'];
 

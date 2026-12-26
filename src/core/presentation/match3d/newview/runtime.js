@@ -150,7 +150,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       model, mixer, A, bones: inst.bones, body,
       pos: V(), vel: V(), heading: 0, target: V(), want: 0, face: null, faceLock: false,
       phase: (h % 1000) / 1000, idleT: (h % 300) / 100, lean: 0, lastTouch: -9,
-      act: null, motion: null, loops: { jockey: 0, keeperReady: 0, throwHold: 0 }, loopsWant: { jockey: 0, keeperReady: 0, throwHold: 0 },
+      act: null, motion: null, loops: { jockey: 0, shield: 0, keeperReady: 0, throwHold: 0 }, loopsWant: { jockey: 0, shield: 0, keeperReady: 0, throwHold: 0 },
       warp: null, dive: null, ground: 0, busy: false, gkPh: 0, gkSide: 0,
     }, d);
     p.toes = [p.bones.LeftToeBase, p.bones.RightToeBase];
@@ -688,7 +688,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     }
     for (const k of Object.keys(MOTIONS)) if (p.A[k]) p.A[k].setEffectiveWeight(p.motion?.name === k ? mw : 0);
     // (a keeper with the ball at his feet runs with it like anyone else: no set position while he has it)
-    for (const k of ['jockey', 'keeperReady', 'throwHold']) p.loops[k] = lerp(p.loops[k], k === 'keeperReady' && ball.owner === p && !ball.held ? 0 : p.loopsWant[k], Math.min(1, dt * (k === 'keeperReady' && ball.owner === p && !ball.held ? 20 : 5)));
+    for (const k of ['jockey', 'shield', 'keeperReady', 'throwHold']) p.loops[k] = lerp(p.loops[k], k === 'keeperReady' && ball.owner === p && !ball.held ? 0 : p.loopsWant[k], Math.min(1, dt * (k === 'keeperReady' && ball.owner === p && !ball.held ? 20 : 5)));
     // a keeper in his set position stays square to the ball: he side-steps across and backpedals in a
     // half crouch (recorded clips), and only runs when he has to cover ground fast
     const K = keeperFootwork(p, dt, sp, mw);
@@ -719,7 +719,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     }
     let groundW = 0;
     if (K > 0) { applyAction(p.bones, 'keeperHands', 0, K); groundW = Math.max(groundW, K); }
-    for (const k of ['jockey', 'keeperReady', 'throwHold']) {
+    for (const k of ['jockey', 'shield', 'keeperReady', 'throwHold']) {
       const w = p.loops[k] * (1 - mw) * (k === 'keeperReady' && p.A.gkReady ? 0 : 1);
       // a looping stance with several keys is played through its cycle (each player at his own phase)
       const per = ACTIONS[k].period, ph = per ? ((S.t / per + (p.idleT || 0) / 3) % 1) : 0;

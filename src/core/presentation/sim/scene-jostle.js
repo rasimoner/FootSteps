@@ -1,21 +1,22 @@
 import * as THREE from 'three';
 import BODY_DATA from '../../../data/match-sim-bodies.json';
+import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import BODY_VIEW from '../../../data/match-sim-bodies-view.json';
 import { placeOf, refreshBody, refreshBone } from '../match3d/newview/body-matrices.js';
 import { turnOf } from '../match3d/newview/leg-reach.js';
 import { sizeOf } from '../match3d/newview/rig.js';
 
-const { touch, torso, arms, step, room } = BODY_VIEW, { degToRad, smoothstep, clamp } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
+const { touch, torso, arms, step, room, staggers } = BODY_VIEW, { degToRad, smoothstep, clamp } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
 const FAINT = 0.01, sideSign = { Left: 1, Right: -1 };
 
 /* What another body against his does to the way he stands. `push` is where he is shoved to, 1 being as hard as one staggers
    from; `brace` where he leans, on the one who gives way to him; `guard` how far his arm is out to keep an opponent off the
    ball. They come quickly and go slowly. */
 export function feelBodies(actor, { sample, frame, seconds }) {
-  const meets = isMet(sample.push, frame.physicsTime) || sample.motionMode === 'shield';
+  const meets = isMet(sample.push, frame.physicsTime) || sample.motionMode === 'shield' || staggers[sample.unsteady?.kind] > 0 || !!runsShoulderToShoulderWith(sample, frame);
   if (!actor.sceneJostle && !meets) return;
   const jostle = actor.sceneJostle ?? { push: new THREE.Vector3(), brace: new THREE.Vector3(), towards: new THREE.Vector3(), guard: 0, guarded: null, leftShare: null };
-  followFeeling(jostle, { ...contactOf(sample, frame), ...guardOf(sample, frame) }, seconds);
+  followFeeling(jostle, { ...contactOf(sample, frame), ...staggerOf(sample, frame), ...guardOf(sample, frame) }, seconds);
   followSide(jostle, actor, follow(seconds, touch.comesSeconds));
   actor.sceneJostle = meets || isTouched(jostle) ? jostle : null;
 }
@@ -39,13 +40,29 @@ const isTouched = ({ push, brace, guard }) => push.length() + brace.length() + g
 
 const follow = (seconds, time) => 1 - Math.exp(-Math.max(0, seconds) / time);
 
-function contactOf({ push, position }, { players, physicsTime }) {
-  const none = { push: new THREE.Vector3(), brace: new THREE.Vector3(), towards: null };
-  const other = isMet(push, physicsTime) && players.find(({ id }) => id === push.byId);
-  if (!other) return none;
+function contactOf(sample, frame) {
+  const { position } = sample, push = isMet(sample.push, frame.physicsTime) ? sample.push : { x: 0, y: 0 };
+  const other = frame.players.find(({ id }) => id === push.byId) ?? runsShoulderToShoulderWith(sample, frame);
+  if (!other) return { push: new THREE.Vector3(), brace: new THREE.Vector3(), towards: null };
   const way = new THREE.Vector3(other.position.x - position.x, 0, other.position.z - position.z), near = 1 - smoothstep(way.length(), touch.nearMetres, touch.farMetres);
   const force = clamp(Math.hypot(push.x, push.y) / BODY_DATA.push.staggerSpeed, 0, 1), towards = way.normalize();
   return { push: new THREE.Vector3(push.x, 0, push.y).setLength(force * near), brace: towards.clone().multiplyScalar(near * (1 - force)), towards };
+}
+
+// The two lean on each other all the way they run together, also while neither gives way.
+function runsShoulderToShoulderWith(sample, { ball, players }) {
+  const isCarrier = sample.id === ball.ownerId;
+  if (!isCarrier && sample.motionMode !== 'shoulderRun') return null;
+  return players.find(({ id, motionMode }) => isCarrier ? motionMode === 'shoulderRun' : id === ball.ownerId);
+}
+
+/* Beaten to it shoulder to shoulder, or after a tackle at nothing, he staggers the way it took him until he has his balance
+   back: the body goes there first and the boots come after it. */
+function staggerOf({ unsteady }, { physicsTime }) {
+  const most = staggers[unsteady?.kind], way = most > 0 && new THREE.Vector3(unsteady.x, 0, unsteady.y);
+  if (!way || way.lengthSq() === 0) return {};
+  const [since, until] = [unsteady.sinceTick, unsteady.untilTick].map(tick => tick * MATCH_SIM_DATA.clock.stepSeconds), left = clamp((until - physicsTime) / (until - since), 0, 1);
+  return { push: way.setLength(most * smoothstep(left, 0, staggers.fadesShare)), towards: way.clone().negate().normalize() };
 }
 
 // Whoever shields the ball feels for the nearest opponent behind or beside him, and keeps him off with an outstretched arm.
@@ -68,10 +85,13 @@ export function poseJostle(runtime, actor, { sample, frame }) {
 
 function leanTorso(actor, { push, brace, towards }) {
   const turn = towards.dot(leftOf(actor)) * (push.length() * torso.shovedTurnDegrees - brace.length() * torso.braceTurnDegrees);
-  turnBone(actor.bones.Spine, leaning(push, torso.shovedDegrees).multiply(leaning(brace, torso.braceDegrees)).multiply(new THREE.Quaternion().setFromAxisAngle(up, degToRad(turn))));
+  turnBone(actor.bones.Spine, leaning(push, torso.shovedDegrees).multiply(leaning(brace, torso.braceDegrees)).multiply(new THREE.Quaternion().setFromAxisAngle(backOf(actor), degToRad(turn))));
   turnBone(actor.bones.Head, leaning(push, -torso.headShare * torso.shovedDegrees).multiply(leaning(brace, -torso.headShare * torso.braceDegrees)));
   refreshBody(actor);
 }
+
+// He turns his shoulders about his own back: about the upright, one who runs bent forwards would swing away from the other.
+const backOf = ({ bones }) => placeOf(bones.Neck, new THREE.Vector3()).sub(placeOf(bones.Spine, new THREE.Vector3())).normalize();
 
 function reachWithArms(runtime, actor, { push, brace, guard, guarded, leftShare }) {
   const shoved = push.length();

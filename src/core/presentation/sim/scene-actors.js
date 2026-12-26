@@ -6,15 +6,17 @@ import { poseSimulationKeeper } from './keeper-animation.js';
 import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
 import { easeIntoAction } from './scene-action-entry.js';
-import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
+import { simulationContactAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
 import { fitStride } from './scene-stride-fit.js';
 import { brakingShare, followPace } from './scene-balance.js';
 import { catchingHurry, feelBodies, poseJostle } from './scene-jostle.js';
 import { forgetFooting, keepFooting, rememberLegs } from './scene-footing.js';
+import { isOffHisFeet } from './scene-off-feet.js';
 import { shortenSteps } from './scene-short-steps.js';
 import { timeStride } from './scene-stride-timing.js';
 import { poseSimulationContactFoot } from './scene-contact-feet.js';
+import { isOnOneLeg } from './scene-standing-poke.js';
 import { poseStrike } from './scene-strike-feet.js';
 import { beginStrikeEntry, blendStrikeEntry } from './scene-strike-entry.js';
 import { simulationWallLift } from '../../sim/wall-reaction.js';
@@ -23,7 +25,7 @@ import { poseSimulationPassGaze } from './scene-pass-gaze.js';
 import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
-import { settleSlideVictimFall } from './scene-slide-fall.js';
+import { settleFall } from './scene-falls.js';
 import { ballOnGrass, finishOffBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
 import { turnedTowards } from './scene-body-heading.js';
@@ -66,7 +68,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null });
   forgetFooting(actor);
 }
 
@@ -130,7 +132,7 @@ function feelForces(actor, { sample, frame, seconds }) {
 }
 
 // A recorded move, a keeper's dive or a throw has the whole body for itself.
-const keepsHisFeet = ({ keeper, motion, sceneBicycle, act }) => !keeper && !motion && !sceneBicycle && act?.name !== 'throwIn';
+const keepsHisFeet = actor => !actor.keeper && !actor.motion && !isOffHisFeet(actor) && actor.act?.name !== 'throwIn';
 
 /* Until the ball is away a strike has both boots where it needs them, and starts from where the run has put them down.
    After that it is the grass that has them again, whatever is left of the swing. */
@@ -159,7 +161,7 @@ function finishActorPose(actor, { sample, frame, seconds }) {
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
   actor.model.position.z = sample.position.z;
-  settleSlideVictimFall(actor, frame.physicsTime);
+  settleFall(actor, frame.physicsTime);
   groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
   refreshBody(actor);
@@ -170,11 +172,13 @@ function finishActorPose(actor, { sample, frame, seconds }) {
 }
 
 /* The motor turns a player at his own pace, but the way he faces can also change at once: when he wins the ball, or
-   strikes it off his running line. The drawn body turns there no faster than a player can. A keeper's pose depends
-   on the time alone, so that a dive looks the same at any speed. */
+   strikes it off his running line. The drawn body turns there no faster than a player can, and hardly at all on the one leg
+   he stands on while he pokes at the ball. A keeper's pose depends on the time alone, so that a dive looks the same at any
+   speed. */
 function drawnHeading(actor, sample, seconds) {
   if (actor.keeper || !actor.sceneSampled || sample.relocated || !isNextPicture(seconds)) return sample.heading;
-  return turnedTowards(actor.heading, sample.heading, SIM_VIEW_DATA.pose.bodyTurnRadiansPerSecond * seconds);
+  const pace = isOnOneLeg(actor) ? SIM_VIEW_DATA.standingPoke.turnRadiansPerSecond : SIM_VIEW_DATA.pose.bodyTurnRadiansPerSecond;
+  return turnedTowards(actor.heading, sample.heading, pace * seconds);
 }
 
 function isNextPicture(seconds) {
@@ -193,10 +197,10 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.heading = drawnHeading(actor, sample, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
-  const shield = simulationShieldAnimation(actor, sample, frame);
-  const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
+  const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame);
   Object.assign(actor, easeIntoAction(actor, { act, motion: sample.celebration ? null : recordedMotion(actor, animation.motion) }, { time: frame.physicsTime, firstSample }));
   actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
+  actor.loopsWant.shield = Number(sample.motionMode === 'shield');
   actor.loopsWant.keeperReady = Number(sample.slot === 'GK' && ['set', 'reacting', 'step', 'dive'].includes(sample.keeper.mode));
   actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);
   if (firstSample) Object.assign(actor.loops, actor.loopsWant);

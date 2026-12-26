@@ -84,3 +84,59 @@ test('he runs up to another man: his head does not go into him', async () => {
   const nearest = Math.min(...heads.map(({ joints: { Head } }, index) => Math.hypot(Head.x - bodies[index].at.x, Head.z - bodies[index].at.z)));
   assert.ok(nearest > 0.25 && nearest < 0.7, `his head comes ${(nearest * 100).toFixed(0)} cm near`);
 });
+
+const DEGREES = 180 / Math.PI, SETTLED_PICTURES = 40;
+
+// How far a knee is bent: 0 is a straight leg.
+function kneeBend({ bones, pos }, side) {
+  const [hip, knee, ankle] = ['UpLeg', 'Leg', 'Foot'].map(name => bones[side + name].getWorldPosition(pos.clone()));
+  return knee.clone().sub(hip).angleTo(ankle.sub(knee)) * DEGREES;
+}
+
+test('he shields the ball low: his knees are bent and his weight is down, and he keeps it there', async () => {
+  const stance = async motionMode => {
+    const fixture = createBodyDuel(), { simulation, home: [owner], away: [rival] } = fixture;
+    stand(owner, { x: 0, y: 0 });
+    Object.assign(owner, { heading: 0, motionMode });
+    stand(rival, { x: -0.8, y: 0 });
+    fixture.api.placeSimulationBall(simulation, { teamId: simulation.teams[0].id, ownerId: owner.id, position: { x: 0.4, y: 0 } });
+    const measure = actor => ({ hips: actor.bones.Hips.getWorldPosition(actor.pos.clone()).y, knees: SIDES.map(side => kneeBend(actor, side)) });
+    return (await filmPlayer(playSteps(fixture, 15), { playerId: owner.id, beside: [rival.id], measure })).pictures.slice(-SETTLED_PICTURES);
+  };
+  const [low, upright] = [await stance('shield'), await stance(null)], hips = pictures => pictures.map(picture => picture.hips);
+  assert.ok(Math.max(...hips(low)) < Math.min(...hips(upright)) - 0.1, `his hips are ${Math.max(...hips(low)).toFixed(2)} m high, ${Math.min(...hips(upright)).toFixed(2)} m when he only stands`);
+  assert.ok(Math.min(...low.flatMap(({ knees }) => knees)) > 45, `a knee is bent only ${Math.min(...low.flatMap(({ knees }) => knees)).toFixed(0)} degrees`);
+  assert.ok(Math.max(...hips(low)) - Math.min(...hips(low)) < 0.05, 'he does not bob up and down');
+});
+
+const chestOverHips = ({ at, heading, joints }) => toHisLeft({ at, heading, joints }, 'Neck') - toHisLeft({ at, heading, joints }, 'Hips');
+
+for (const kind of ['outmuscled', 'lunge']) test(`${kind === 'lunge' ? 'a tackle at nothing' : 'beaten to it shoulder to shoulder'}: he staggers the way it took him and finds his balance`, async () => {
+  const film = async unsteady => {
+    const fixture = createBodyDuel(), { simulation, home: [player] } = fixture;
+    running(player, { from: { x: 0, y: 0 }, to: { x: 20, y: 0 }, speed: 3 });
+    const frames = playSteps(fixture, 18), sinceTick = simulation.tick - 17, left = { x: 0, y: -1 };
+    if (unsteady) for (const frame of frames.filter(({ tick }) => tick > sinceTick && tick <= sinceTick + 6)) frame.players.find(({ id }) => id === player.id).duel.unsteady = { kind, ...left, sinceTick, untilTick: sinceTick + 6 };
+    return (await filmPlayer(frames, { playerId: player.id, measure: joints })).pictures;
+  };
+  const [thrown, steady] = [await film(true), await film(false)], leans = thrown.map((picture, index) => chestOverHips(picture) - chestOverHips(steady[index]));
+  assert.ok(Math.max(...leans) > 0.05, `his chest goes ${(Math.max(...leans) * 100).toFixed(0)} cm`);
+  assert.ok(Math.abs(leans.at(-1)) < 0.02, 'he has his balance back');
+});
+
+// Their chests sway with every stride: only the mean over a few of them shows the lean.
+test('two who run shoulder to shoulder lean on each other also while neither gives way', async () => {
+  const chests = async motionMode => {
+    const fixture = createBodyDuel(), { simulation, home: [defender], away: [carrier] } = fixture, men = [defender, carrier];
+    men.forEach((man, index) => running(man, { from: { x: 0, y: index * 0.5 }, to: { x: 30, y: index * 0.5 }, speed: 5 }));
+    Object.assign(defender, { motionMode, facingTarget: { x: 30, y: 0 }, limits: carrier.limits });
+    fixture.api.placeSimulationBall(simulation, { teamId: simulation.teams[1].id, ownerId: carrier.id, position: { x: 0.6, y: 0.5 } });
+    const frames = withoutPushes(playSteps(fixture, 14));
+    const mean = pictures => pictures.reduce((sum, picture) => sum + chestOverHips(picture), 0) / pictures.length;
+    return Promise.all(men.map(async ({ id }) => mean((await filmPlayer(frames, { playerId: id, beside: men.map(man => man.id).filter(other => other !== id), measure: joints })).pictures.slice(-SETTLED_PICTURES))));
+  };
+  const [leaning, apart] = [await chests('shoulderRun'), await chests(null)];
+  // Running up the pitch, the other one is at the defender's right and at the carrier's left.
+  assert.ok(leaning[0] < apart[0] - 0.02, `the defender leans ${((apart[0] - leaning[0]) * 100).toFixed(1)} cm`);
+  assert.ok(leaning[1] > apart[1] + 0.02, `the carrier leans ${((leaning[1] - apart[1]) * 100).toFixed(1)} cm`);
+});

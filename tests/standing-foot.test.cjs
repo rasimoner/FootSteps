@@ -131,8 +131,8 @@ test('every standing tackle both teams make in the first four and a half minutes
   assert.equal(new Set(tackles.map(event => event.fromId.split('-')[0])).size, 2, 'both teams tackle');
   for (const event of tackles) {
     const step = frames.findIndex(frame => frame.physicsTime >= event.time);
-    // The picture learns of a tackle as it is made: a boot in the air comes down first.
-    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { from: event.time, stands: [[0.02, 0.07]], unplanned: true });
+    // Before it the picture may still have to put down a boot that was in the air; after it he runs on.
+    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { from: event.time, stands: [[0, 0.045]], unplanned: true });
   }
 });
 
