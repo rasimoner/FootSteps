@@ -15,8 +15,8 @@ const { readLegs, STANDING_SOLE } = require('./support/support-foot.cjs');
    from the moment the move is counted from, and `slide` how far that boot may move over the grass in between. */
 const SLIDE = 0.02, STEP_SECONDS = 0.1;
 
-async function assertStands({ frames, playerId }, { side, from, stands, slide = SLIDE, unplanned = false }) {
-  const { pictures } = await filmPlayer(frames, { playerId, ...await readLegs() });
+async function assertStands({ frames, playerId }, { side: known, from, stands, slide = SLIDE, unplanned = false }) {
+  const { pictures } = await filmPlayer(frames, { playerId, ...await readLegs() }), side = known ?? besidePoke(pictures, from);
   for (const [start, end] of stands) {
     const standing = pictures.filter(({ time }) => time >= from + start && time <= from + end), first = standing[0]?.[side];
     assert.ok(standing.length >= 2, `pictures from ${start} to ${end} s`);
@@ -28,6 +28,12 @@ async function assertStands({ frames, playerId }, { side, from, stands, slide = 
     }
     if (unplanned) assertPutDownUncrossed(pictures, { side, from, first: standing[0] });
   }
+}
+
+// He pokes with the foot that is on the ball's side.
+function besidePoke(pictures, from) {
+  const { act } = pictures.find(({ time }) => time >= from);
+  return act.name === 'standingPokeLeft' ? 'Right' : 'Left';
 }
 
 // He may have been standing with his legs crossed, or run over the boot since; but he does not put it down that way.
@@ -126,7 +132,7 @@ test('every standing tackle both teams make in the first four and a half minutes
   for (const event of tackles) {
     const step = frames.findIndex(frame => frame.physicsTime >= event.time);
     // The picture learns of a tackle as it is made: a boot in the air comes down first.
-    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { side: 'Left', from: event.time, stands: [[0.02, 0.07]], unplanned: true });
+    await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { from: event.time, stands: [[0.02, 0.07]], unplanned: true });
   }
 });
 
@@ -147,5 +153,5 @@ function pokeOnTheRun({ metres, speed }) {
 
 for (const run of [{ metres: 3.6, speed: 1.6 }, { metres: 3.4, speed: 3.2 }]) test(`a ball won with a poke from a run of ${run.metres} m at ${run.speed} m/s: he stands on the other foot while his boot gets to it`, async () => {
   const { frames, runner, poke } = pokeOnTheRun(run);
-  await assertStands({ frames, playerId: runner.id }, { side: 'Left', from: poke.time, stands: [[-0.02, 0.07]], unplanned: true });
+  await assertStands({ frames, playerId: runner.id }, { from: poke.time, stands: [[-0.02, 0.07]], unplanned: true });
 });

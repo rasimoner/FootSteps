@@ -52,10 +52,15 @@ function scenePlayer(player, previous = player, { alpha, cut, carrying, inTrick,
     velocity: simulationWorldPoint(velocity), facing, heading: bodyFollowsTravel ? bodyHeading({ facing, velocity: simulationWorldPoint(velocity), inTrick }) : facing };
 }
 
+const CHANGES_BALL = ['firstTouch', 'keeperClaim', 'keeperPunch', 'keeperPuntDrop', 'keeperDistribution', 'pass', 'shot', 'tackle'];
+
+// A boot that is at the ball as a step begins has it from that very moment, which is also the one the frame before ends with.
+const isNew = ({ time, type, fromId, toId }, { physicsTime, contacts }) => time > physicsTime
+  || time === physicsTime && !contacts.some(known => known.time === time && known.type === type && known.fromId === fromId && known.toId === toId);
+
 function sceneBall(previous, current, alpha) {
   const time = interpolateSceneValue(previous.physicsTime, current.physicsTime, alpha);
-  const changed = current.contacts.some(event => ['firstTouch', 'keeperClaim', 'keeperPunch', 'keeperPuntDrop', 'keeperDistribution', 'pass', 'shot', 'tackle'].includes(event.type)
-    && event.time > previous.physicsTime && event.time <= time);
+  const changed = current.contacts.some(event => CHANGES_BALL.includes(event.type) && event.time <= time && isNew(event, previous));
   const observed = alpha < 1 && !changed ? previous.ball : current.ball;
   const exit = sampleBallExit(previous, current, time);
   // The finger is down from the start of the step that ends in `current`.

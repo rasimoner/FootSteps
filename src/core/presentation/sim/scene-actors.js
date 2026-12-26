@@ -66,7 +66,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null });
   forgetFooting(actor);
 }
 

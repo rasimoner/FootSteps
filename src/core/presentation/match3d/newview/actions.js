@@ -125,7 +125,7 @@ ACTIONS.shoulder = {
     { t: 1, p: {} },
   ],
 };
-// A short foot poke: left boot supports the weight, right toes lift and then retract.
+// A short poke with the right foot: left boot supports the weight, right toes lift and then retract.
 ACTIONS.standingPoke = {
   dur: 0.40, contact: 0.50, mask: 'all',
   keys: [
@@ -312,6 +312,7 @@ function mirror(src) {
 ACTIONS.diveLeft = mirror(ACTIONS.diveRight);
 ACTIONS.passLeft = mirror(ACTIONS.pass);
 ACTIONS.shotLeft = mirror(ACTIONS.shot);
+ACTIONS.standingPokeLeft = mirror(ACTIONS.standingPoke);
 ACTIONS.lungeL = mirror(ACTIONS.lunge);
 ACTIONS.cutLeft = mirror(ACTIONS.cut);
 ACTIONS.feintLeft = mirror(ACTIONS.feint);

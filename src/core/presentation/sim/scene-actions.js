@@ -5,6 +5,7 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
+import { pokeWith } from './scene-standing-poke.js';
 import { PUNT_ACTION } from './scene-keeper-punt.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
@@ -12,7 +13,7 @@ export function simulationContactAnimation(sample, frame, actor) {
   if (sample.strike) return {};
   const pending = pendingSimulationAnimation(sample, frame);
   if (pending) return pending;
-  const approach = tackleApproach(sample.duel.tackle);
+  const approach = tackleApproach(sample.duel.tackle, actor);
   if (approach) return approach;
   const strike = observedOpenPlayStrike(sample, frame);
   if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
@@ -23,9 +24,11 @@ export function simulationContactAnimation(sample, frame, actor) {
     const motion = motionAt(name, contact.time);
     return frame.physicsTime - motion.t0 < actor.A[name].getClip().duration ? { motion } : {};
   }
-  const act = actionAt(name, contact.time);
+  const act = actionAt(footedName(name, contact, actor), contact.time);
   return frame.physicsTime - act.t0 <= ACTIONS[name].dur ? { act } : {};
 }
+
+const footedName = (name, { time, toPos }, actor) => name === 'standingPoke' ? pokeWith(actor, time, toPos) : name;
 
 // What came before his own strike is over: a fall he got up from to strike does not go on afterwards.
 function lastAnimatedContact(sample, frame) {
@@ -33,11 +36,11 @@ function lastAnimatedContact(sample, frame) {
   return last?.strike ? null : last;
 }
 
-function tackleApproach(tackle) {
+function tackleApproach(tackle, actor) {
   if (!tackle) return null;
   const time = tackle.contactTick * MATCH_SIM_DATA.clock.stepSeconds;
   if (tackle.kind === 'sliding') return { motion: motionAt('tackle', time) };
-  if (tackle.kind === 'standing') return { act: actionAt('standingPoke', time) };
+  if (tackle.kind === 'standing') return { act: actionAt(pokeWith(actor, time, tackle.aim), time) };
   return null;
 }
 

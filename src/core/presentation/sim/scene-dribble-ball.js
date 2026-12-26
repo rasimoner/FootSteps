@@ -35,22 +35,34 @@ export function createDribbleBall() {
 }
 
 // Shown for the first time, or after a cut, it is where the motor has it, and at somebody's feet it goes along with him.
-const restart = (motor, { x, z }) => ({ position: motor.clone(), velocity: new THREE.Vector3(x, 0, z), acceleration: new THREE.Vector3(), motor, touch: null, held: null, stepsDown: null, carrierId: null });
+const restart = (motor, { x, z }) => ({ position: motor.clone(), velocity: new THREE.Vector3(x, 0, z), acceleration: new THREE.Vector3(), motor, touch: null, held: null, stepsDown: null, carrierId: null, hastens: false });
 
 // Nobody kicks a ball this far in one picture.
 const isElsewhere = ({ motor: before }, motor, seconds) => before.distanceTo(motor) > settle.jumpMetres + settle.jumpSpeed * seconds;
 
 function moveOn(ball, { frame, carrier, actors, motor, seconds }) {
-  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, played: frame.ball.velocity, taking: actors.get(carrier.id).sceneTaking });
   const taken = secondsToTaking(frame, carrier);
-  if (taken != null) settleDown(ball, { motor, seconds, left: taken });
+  if (taken == null && ball.hastens) stopHastening(ball, { motor, seconds });
+  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, played: frame.ball.velocity, taking: actors.get(carrier.id).sceneTaking });
+  if (taken != null) hastenToTaker(ball, { motor, seconds, left: taken });
   else if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, seconds, time: frame.physicsTime });
   else if (isLeftBehind(frame)) rollBack(ball, { motor, seconds });
   else settleDown(ball, { motor, seconds, left: secondsToStrike(frame) });
 }
 
 /* An opponent is about to have his boot on it: until then the drawn ball comes to where the motor has it, so that he takes
-   the one everybody sees. */
+   the one everybody sees. The haste it does that with is its own: his boot may be there sooner than anybody could tell, and
+   then it goes on no faster than the motor's. */
+function hastenToTaker(ball, { motor, seconds, left }) {
+  settleDown(ball, { motor, seconds, left });
+  ball.hastens = true;
+}
+
+function stopHastening(ball, { motor, seconds }) {
+  ball.velocity.copy(motor).sub(ball.motor).setY(0).divideScalar(seconds);
+  ball.hastens = false;
+}
+
 function secondsToTaking({ ball: { touch }, players, physicsTime }, carrier) {
   if (!carrier || !touch || touch.playerId === carrier.id) return null;
   const taker = players.find(({ id }) => id === touch.playerId);
