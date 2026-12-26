@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **20** (`SAVE_SCHEMA`).
+Şu anki biçim: **21** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -313,6 +313,17 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı üç alan taşır:
 - `ball.taking`: rakibin topuna ayağıyla giden oyuncu (`playerId`) ve en geç varacağı adım (`untilTick`). Top el değiştirince silinir.
 
 Bu alanların olmaması kilosu bilinmeyen, itilmemiş oyuncu ve kimsenin gitmediği top demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.
+
+### Şema 20 → 21: ikili mücadele
+
+V2 aktif maçının motor kontrol noktası isteğe bağlı alanlar taşır:
+
+- `player.duel.unsteady`: dengesini kaybetmiş oyuncu. Türü (`kind`: omuzda geçilen `outmuscled`, boşa müdahale eden `lunge`, tek dizi yerde `knee`, düşen `fall`), savrulduğu yön (`x`, `y`), başladığı ve biteceği adım (`sinceTick`, `untilTick`).
+- `player.push.blow`, `player.push.punished`: itişin ne kadar sert geldiği (m/sn) ve bu itişe faul çalınıp çalınmadığı.
+- `defending.shoulderRun`: omuz omuza koşan iki oyuncu (`defenderId`, `carrierId`), başladığı ve sonuçlanacağı adım (`sinceTick`, `untilTick`), savunmacının birikmiş üstünlüğü (`gained`) ve mücadelenin küçük şans payı (`luck`).
+- `defending.standing`: topla duran oyuncu (`playerId`), ne zamandır durduğu (`sinceTick`, `stoodTick`), baskının başladığı adım (`pressedSinceTick`), tek savunmacının denediği yan ve sıradaki yan değiştirme adımı (`way`, `feintTick`).
+
+Bu alanların olmaması dengede oyuncu, mücadelesiz koşu ve duran kimsenin olmaması demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.
 
 ### Pil dostu ayarı (kayda girmez)
 

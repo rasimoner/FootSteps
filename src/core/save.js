@@ -31,7 +31,7 @@ import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = storedName("msv4");
 const backupName = suffix => storedName(`msv4-${suffix}`);
-export const SAVE_SCHEMA = 20;
+export const SAVE_SCHEMA = 21;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -203,6 +203,7 @@ export const SAVE_MIGRATIONS = [
   },
   { from: 18, to: 19, about: 'optional strike and keeper throw in progress; earlier matches have none', run() {} },
   { from: 19, to: 20, about: 'optional weight and last push of a player, and the boot on its way to the ball; earlier matches have none', run() {} },
+  { from: 20, to: 21, about: 'optional balance a player has lost, run shoulder to shoulder and man who stands on the ball; earlier matches have none', run() {} },
 ];
 
 const peopleOf = state => ({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy });
