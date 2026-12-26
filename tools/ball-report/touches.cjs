@@ -1,7 +1,7 @@
 const { ball: { radius } } = require('../../src/data/match-sim.json');
 
 const POKED_METRES = 0.05, ALLOWED_METRES = 0.02, TOUCHED_METRES = 0.02, LOWEST_FLIGHT_METRES = 0.03;
-const TURN_RADIANS = 35 * Math.PI / 180, TURN_PICTURES = 3, MOVING_METRES_PER_SECOND = 0.6;
+const TURN_RADIANS = 35 * Math.PI / 180, TURN_PICTURES = 3, CUT_PICTURES = 2, MOVING_METRES_PER_SECOND = 0.6;
 
 /* What the pictures of a stretch say about the ball at the feet. A poke is an unbroken time one leg is more than 5 cm
    inside the ball; a turn is a place where the ball goes another way, which only a foot on it can make it do. */
@@ -36,7 +36,7 @@ function pokesOf(pictures) {
 /* The way the ball goes over the last pictures against the way it goes over the next ones. One turn is counted once, where
    it is sharpest. */
 function turnsOf(pictures, seconds) {
-  const rolls = pictures.map(picture => isCarried(picture) && isOnGrass(picture)), rollsAround = index => rolls.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1).every(Boolean);
+  const rolls = pictures.map((picture, index) => isCarried(picture) && isOnGrass(picture) && !isCut(pictures, index, seconds)), rollsAround = index => rolls.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1).every(Boolean);
   const angles = pictures.map((_, index) => rollsAround(index) ? angleAt(pictures, index, seconds) : 0);
   return angles.flatMap((angle, index) => {
     const around = angles.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1);
@@ -45,6 +45,9 @@ function turnsOf(pictures, seconds) {
     return [{ time: pictures[index].time, degrees: angle * 180 / Math.PI, touched: near.some(({ gap }) => gap < TOUCHED_METRES) }];
   });
 }
+
+// Where one replay ends and the next one begins the ball is somewhere else, and has not turned.
+const isCut = (pictures, index, seconds) => index > 0 && pictures[index].time - pictures[index - 1].time > CUT_PICTURES * seconds;
 
 function angleAt(pictures, index, seconds) {
   const before = pictures[index - TURN_PICTURES], here = pictures[index], after = pictures[index + TURN_PICTURES];
