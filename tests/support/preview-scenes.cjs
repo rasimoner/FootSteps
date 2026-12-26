@@ -1,7 +1,7 @@
 /* What a preview scene is about: who has the ball, whether a phone held upright has the goal on it from the first
    picture on, and whether the opponent gets at him. The view is the game's own broadcast camera. */
 const { loadScene } = require('./simulation-scene.cjs');
-const { clock, pitch } = require('../../src/data/match-sim.json');
+const { clock, duels, pitch } = require('../../src/data/match-sim.json');
 
 const PHONE_ASPECT = 390 / 844;
 // Beyond this share of the half width a post would stand on the very edge of the screen.
@@ -39,12 +39,25 @@ function touchesAnOpponent(api, { stick, seconds }) {
   api.setCareerControl(api.M, true);
   const { simulation } = api.M, carrier = usersCarrier(simulation), control = api.careerControl(api.M);
   const bodies = simulation.teams.flatMap(({ players }) => players);
-  const touching = () => carrier.push?.lastTick === simulation.tick || bodies.some(({ push }) => push?.byId === carrier.id && push.lastTick === simulation.tick);
+  const pushes = () => carrier.push?.lastTick === simulation.tick || bodies.some(({ push }) => push?.byId === carrier.id && push.lastTick === simulation.tick);
+  const leansOnHim = ({ motionMode, position }) => motionMode === 'shoulderRun' && Math.hypot(position.x - carrier.position.x, position.y - carrier.position.y) <= duels.ownedBallShoulder.touchMetres;
   for (let step = 0; step < Math.round(seconds / clock.stepSeconds); step++) {
     api.stepDerby(control, stick);
-    if (touching()) return true;
+    if (pushes() || bodies.some(leansOnHim)) return true;
   }
   return false;
 }
 
-module.exports = { usersCarrier, roomAround, goalInView, touchesAnOpponent };
+// How long the user keeps the ball when he touches nothing, and how near the two nearest opponents have come by then.
+function standsStill(api, longestSeconds) {
+  api.resumeLive();
+  api.setCareerControl(api.M, true);
+  const { simulation } = api.M, carrier = usersCarrier(simulation), control = api.careerControl(api.M), { ball, referee } = simulation;
+  const opponents = simulation.teams.find(({ id }) => id !== 'user').players;
+  let steps = 0;
+  while (ball.ownerId === carrier.id && !referee.stoppage && steps < longestSeconds / clock.stepSeconds) { api.stepDerby(control, { x: 0, y: 0 }); steps++; }
+  const nearest = opponents.map(({ position }) => Math.hypot(position.x - carrier.position.x, position.y - carrier.position.y)).toSorted((left, right) => left - right).slice(0, 2);
+  return { nearest, seconds: steps * clock.stepSeconds };
+}
+
+module.exports = { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill };
