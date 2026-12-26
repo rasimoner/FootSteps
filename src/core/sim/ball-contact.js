@@ -90,7 +90,7 @@ function recoveringFromContact(simulation, player) {
 }
 
 // A man needs his balance, and a leg to spare, to play the ball: the one of a tackle is on its way to it already.
-const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady || !!player.duel.tackle;
+const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady || !!player.duel.tackle && usesCareerGameplayRules(simulation);
 
 const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
 
