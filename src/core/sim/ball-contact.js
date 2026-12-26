@@ -28,7 +28,7 @@ export function captureSimulationPlayerPositions(simulation) {
 export function earliestSimulationBallContact(simulation, motion) {
   if (takerOf(simulation)) return contactOnTheWay(simulation, motion, takerOf(simulation));
   const carrier = simulationRuntime(simulation).byId.get(simulation.ball.carry?.playerId), waits = player => takesWithBoot(simulation, player) && !mayGoForBall(simulation, player, carrier);
-  const first = earliestContactWithin(simulation, motion, player => !waits(player)), atHisFeet = earliestBootContact(simulation, motion, waits);
+  const first = earliestContactWithin(simulation, motion, player => !waits(player)), atHisFeet = earliestBootContact(simulation, { ...motion, shielded: true }, waits);
   if (atHisFeet && contactPrecedes(simulation, atHisFeet, first)) return atHisFeet;
   if (!first || !takesWithBoot(simulation, first.player)) return first;
   goForBall(simulation, first.player);
@@ -89,8 +89,8 @@ function recoveringFromContact(simulation, player) {
     && simulation.ball.excludedId === contact.defenderId;
 }
 
-// A man needs his balance, and a leg to spare, to play the ball.
-const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady;
+// A man needs his balance, and a leg to spare, to play the ball: the one of a tackle is on its way to it already.
+const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady || !!player.duel.tackle;
 
 const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
 

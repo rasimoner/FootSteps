@@ -70,8 +70,8 @@ function prepareBallMovement(simulation, owned, control) {
   const sharedRules = usesCareerGameplayRules(simulation);
   if (sharedRules) prepareSimulationShoulders(simulation);
   prepareSimulationDefenders(simulation, control);
-  sendTakerToBall(simulation, control);
   if (!owned && !simulation.referee.stoppage) updateSimulationBallChasers(simulation);
+  sendTakerToBall(simulation, control);
   if (simulation.ball.heldBy == null) prepareSimulationOwner(simulation, control);
   prepareSimulationKeepers(simulation);
   if (!sharedRules) prepareSimulationShoulders(simulation);
