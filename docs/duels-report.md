@@ -4,7 +4,7 @@ Topla duran oyuncuya baskı ve ikili mücadelenin ikinci bölümü. Önceki böl
 
 ## Savunma açığı
 
-**Önce kendi ölçümüm.** Senin sayıların doğrulandı: 0.41.0'da 30 başlangıcın 25-27'sinde top 20 saniye sonra hâlâ duran oyuncudaydı.
+**Önce kendi ölçümüm.** Senin sayıların doğrulandı: 0.41.0'da 30 başlangıcın 25-27'sinde (ölçüme göre) top 20 saniye sonra hâlâ duran oyuncudaydı.
 
 **Neden.** Topu saklayanın gövdesinin içinden uzanılmaz; rakip bu yüzden önünde durup bekliyordu. Etrafından dolanmasını isteyen bir kural yoktu, ikinci rakibe de iş verilmemişti.
 
@@ -78,9 +78,9 @@ Temas anlarından şeritler yakından bakıldı: baskı, omuz koşusu, sendeleme
 | O anda çizilen top ile motordaki topun arası (ortanca / en geç onda bir) | 4 / 18 cm | 2 / 8 cm |
 | Şut ve pasta ayağın topa uzaklığı | aynı | aynı |
 
-Hariç: hava topu, düşen ve kayan oyuncu. Sahnelenmiş 16 korner ve frikikte de 35 cm'den yakın an yok; en yakın iki gövde 48 cm.
+Hariç: hava topu, düşen ve kayan oyuncu. Sahnelenmiş 16 korner ve frikikte de 35 cm'den yakın an yok; en yakın iki gövde 48 cm. Ham sonuçlar: [önce](measurements/v2-body-contact-after.json), [sonra](measurements/v2-duels-bodies.json).
 
-**Joystick.** Tepki yavaşlamadı. 64 yönde ölçüldü: yakında rakip yokken oyuncu eskisi gibi 0,44 saniyede harekete geçer; rakip yanındayken 0,44 yerine 0,34 saniyede. Hiçbir yönde takılıp kalmadı. Rakip yanında koşarken 3 saniyede olanlar, 24'er sahnelenmiş koşu:
+**Joystick.** Tepki yavaşlamadı. 64 denemede, 16 yönde ölçüldü: yakında rakip yokken oyuncu eskisi gibi 0,44 saniyede harekete geçer; rakip yanındayken 0,44 yerine 0,34 saniyede. Hiçbir yönde takılıp kalmadı. Rakip yanında koşarken 3 saniyede olanlar, 24'er sahnelenmiş koşu:
 
 | Joystick | Topu kaybetme, 0.41.0 | 0.42.0 | Alınan yol, 0.41.0 / 0.42.0 |
 |---|---|---|---|
