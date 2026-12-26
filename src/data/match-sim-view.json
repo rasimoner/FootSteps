@@ -146,6 +146,7 @@
     "minimumStepSeconds": 1e-06,
     "stride": 1,
     "actionEntrySeconds": 0.1,
+    "unseen": { "everySeconds": 0.1, "ballMetres": 6, "bodyCentreMetres": 1, "bodyRadiusMetres": 2.5 },
     "shortSteps": { "easeSeconds": 0.1, "hipMetres": 0.88, "trailMetres": 0.35, "clearMetres": 0.16 },
     "strideTiming": { "touchPhase": 0.43, "paceShare": 0.4, "strikePhase": 0.06, "quickerShare": 0.1 },
     "plantHeight": 0.07,

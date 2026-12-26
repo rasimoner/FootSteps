@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 import { BOOT_VALUES, placeBoots, writeBoots } from './replay-boots.js';
 
+// What a kept picture has of a player: he was not there, was posed for it, or still had the pose of an earlier one.
+const GONE = 0, POSED = 1, RESTED = 2;
+
 export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   const times = new Float64Array(frames), recs = new Map(), ballRec = new Float32Array(frames * 7);
   let head = 0, count = 0;
@@ -37,10 +40,10 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
       let k = o + 10;
       for (const b of r.bones) { d[k++] = b.quaternion.x; d[k++] = b.quaternion.y; d[k++] = b.quaternion.z; d[k++] = b.quaternion.w; }
       writeBoots(p, d, o + r.boots);
-      d[o + r.stride - 1] = m.visible && !p.offPitch ? 1 : 0;
+      d[o + r.stride - 1] = !m.visible || p.offPitch ? GONE : p.sceneRested > 0 ? RESTED : POSED;
     }
     // a player not on the pitch in this frame (added later, or gone) is hidden in it
-    for (const [key, r] of recs) if (!rt.players.some(p => p.key === key)) r.data[i * r.stride + r.stride - 1] = 0;
+    for (const [key, r] of recs) if (!rt.players.some(p => p.key === key)) r.data[i * r.stride + r.stride - 1] = GONE;
     const b = i * 7, bq = ballMesh.quaternion;
     ballRec[b] = rt.ball.p.x; ballRec[b + 1] = rt.ball.p.y; ballRec[b + 2] = rt.ball.p.z;
     ballRec[b + 3] = bq.x; ballRec[b + 4] = bq.y; ballRec[b + 5] = bq.z; ballRec[b + 6] = bq.w;
@@ -57,23 +60,35 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
     const a = at(lo), b = at(hi), ta = times[a], tb = times[b];
     return [a, b, tb > ta ? (t - ta) / (tb - ta) : 0];
   }
+  const stateOf = (r, i) => r.data[i * r.stride + r.stride - 1];
+  // The two pictures around `t` he was posed for, seeking on from the two that were found for everybody.
+  function posedAround(r, [i, j, k], t) {
+    if (stateOf(r, i) !== RESTED && stateOf(r, j) !== RESTED) return [i, j, k];
+    const from = posedFrom(r, i, -1), to = posedFrom(r, j, 1), a = from ?? to ?? i, b = to ?? from ?? j;
+    return [a, b, times[b] > times[a] ? (t - times[a]) / (times[b] - times[a]) : 0];
+  }
+  function posedFrom(r, start, way) {
+    for (let order = (start - at(0) + frames) % frames; order >= 0 && order < count; order += way) if (stateOf(r, at(order)) !== RESTED) return at(order);
+    return null;
+  }
   const lerp = (d, a, b, k) => d[a] + (d[b] - d[a]) * k;
   function slerpInto(target, d, a, b, k) { THREE.Quaternion.slerpFlat(arr, 0, d, a, d, b, k); target.set(arr[0], arr[1], arr[2], arr[3]); }
 
   // put the pitch back as it was at sim time t
   function apply(rt, ballMesh, t) {
-    const [i, j, k] = find(t);
+    const found = find(t), [i, j, k] = found;
     for (const p of rt.players) {
       const r = recs.get(p.key); if (!r) { p.model.visible = false; continue; }
-      const d = r.data, a = i * r.stride, b = j * r.stride, m = p.model;
-      const vis = d[a + r.stride - 1] > 0.5 && d[b + r.stride - 1] > 0.5;
+      const [from, to, share] = posedAround(r, found, t);
+      const d = r.data, a = from * r.stride, b = to * r.stride, m = p.model;
+      const vis = stateOf(r, from) !== GONE && stateOf(r, to) !== GONE;
       m.visible = vis; if (!vis) continue;
-      m.position.set(lerp(d, a, b, k), lerp(d, a + 1, b + 1, k), lerp(d, a + 2, b + 2, k));
-      slerpInto(m.quaternion, d, a + 3, b + 3, k);
-      r.hips.position.set(lerp(d, a + 7, b + 7, k), lerp(d, a + 8, b + 8, k), lerp(d, a + 9, b + 9, k));
+      m.position.set(lerp(d, a, b, share), lerp(d, a + 1, b + 1, share), lerp(d, a + 2, b + 2, share));
+      slerpInto(m.quaternion, d, a + 3, b + 3, share);
+      r.hips.position.set(lerp(d, a + 7, b + 7, share), lerp(d, a + 8, b + 8, share), lerp(d, a + 9, b + 9, share));
       let o = 10;
-      for (const bone of r.bones) { slerpInto(bone.quaternion, d, a + o, b + o, k); o += 4; }
-      placeBoots(p, d, { from: a + r.boots, to: b + r.boots, share: k });
+      for (const bone of r.bones) { slerpInto(bone.quaternion, d, a + o, b + o, share); o += 4; }
+      placeBoots(p, d, { from: a + r.boots, to: b + r.boots, share });
     }
     const a = i * 7, b = j * 7;
     ballMesh.position.set(lerp(ballRec, a, b, k), lerp(ballRec, a + 1, b + 1, k), lerp(ballRec, a + 2, b + 2, k));
@@ -83,7 +98,7 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   // where a player stood at sim time t
   function posOf(key, t, out = new THREE.Vector3()) {
     const r = recs.get(key); if (!r || !count) return null;
-    const [i, j, k] = find(t), d = r.data, a = i * r.stride, b = j * r.stride;
+    const [i, j, k] = posedAround(r, find(t), t), d = r.data, a = i * r.stride, b = j * r.stride;
     return out.set(lerp(d, a, b, k), 0, lerp(d, a + 2, b + 2, k));
   }
   function clear() { head = count = 0; recs.clear(); }

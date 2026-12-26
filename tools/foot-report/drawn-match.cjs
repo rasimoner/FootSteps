@@ -20,11 +20,12 @@ async function drawStretch(frames, { view }) {
   return { pictures, millisecondsPerPicture: drawingMilliseconds / pictures.length };
 }
 
-/* The same stretch the way a goal is shown again: its last seconds, kept a few pictures apart, played back slowly. */
-async function drawReplay(frames, { view }) {
+/* The same stretch the way a goal is shown again: its last seconds, kept a few pictures apart, played back slowly. `watch`
+   says through which camera a picture was seen live; without one everybody was in it. */
+async function drawReplay(frames, { view, watch }) {
   const { scene, soleOf, sampler } = await openView(view), { runtime, THREE } = scene, replay = scene.api.createSimulationReplay(runtime, new THREE.Object3D(), new THREE.PerspectiveCamera()), offHisFeet = new Map();
   for (const { time, sample } of samplesOf(frames, sampler)) {
-    scene.actors.apply(sample);
+    scene.actors.apply(sample, watch?.(sample));
     replay.record(sample);
     offHisFeet.set(time, new Set(sample.players.filter(player => isOffHisFeet(actorOf(runtime, player.id), { sample: player, time })).map(({ id }) => id)));
   }

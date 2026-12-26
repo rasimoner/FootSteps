@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { updateRosterDetail } from './roster-model-detail.js';
 import { createCloseGround } from './scene-close-ground.js';
+import { pictureOf } from './scene-in-picture.js';
 
 const { renderer: resolution, closeGround: { sun: light } } = SIM_VIEW_DATA;
 const forward = new Vector3(), focus = new Vector3();
@@ -100,13 +101,21 @@ function rehearseCloseShot(stage) {
   camera.copy(view);
 }
 
+// Who is neither in the picture nor throws a shadow into it.
+function outsidePicture({ camera, runtime: { players } }) {
+  const inPicture = pictureOf(camera);
+  return players.filter(({ model, body }) => model.visible && !body.castShadow && !inPicture(model.position)).map(({ model }) => model);
+}
+
 export function drawScenePicture(stage, look = pictureFocus(stage.camera)) {
   if (!stage.rehearsed) rehearseCloseShot(stage);
   prepareScenePicture(stage, look);
-  const { scene, camera, renderer, outline } = stage, { layers: { mask } } = camera;
+  const { scene, camera, renderer, outline } = stage, { layers: { mask } } = camera, outside = outsidePicture(stage);
+  for (const model of outside) model.visible = false;
   stage.runtime.scaleOutlines(camera, renderer.domElement.width, renderer.domElement.height);
   renderer.render(scene, camera);
   camera.layers.set(outlined);
   outline.renderOutline(scene, camera);
   camera.layers.mask = mask;
+  for (const model of outside) model.visible = true;
 }

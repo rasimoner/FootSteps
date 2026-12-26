@@ -26,6 +26,7 @@ import { settleSlideVictimFall } from './scene-slide-fall.js';
 import { ballOnGrass, finishOffBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
 import { turnedTowards } from './scene-body-heading.js';
+import { createRests } from './scene-in-picture.js';
 import { keepLegsHuman } from './scene-boot.js';
 import { keepAnklePace } from './scene-ankle-pace.js';
 import { refreshBody } from '../match3d/newview/body-matrices.js';
@@ -36,8 +37,9 @@ export function createSimulationActors(runtime, describe, dress) {
   const actors = new Map(), alternateActors = new Map();
   let previousTime = null, dribble = createDribbleBall();
   return {
-    // Draws everybody, and says what is drawn: at somebody's feet the ball is not where the motor has it.
-    apply(motorFrame) {
+    /* Draws everybody, and says what is drawn: at somebody's feet the ball is not where the motor has it. Whoever is not in
+       the picture of `camera` is not posed for each one; without a camera everybody is. */
+    apply(motorFrame, camera) {
       const seconds = previousTime == null ? 0 : Math.max(0, motorFrame.physicsTime - previousTime);
       if (motorFrame.physicsTime < previousTime) {
         for (const actor of actors.values()) forgetActorPose(actor);
@@ -50,7 +52,12 @@ export function createSimulationActors(runtime, describe, dress) {
       runtime.ball.p.copy(frame.ball.position);
       runtime.ball.v.copy(frame.ball.velocity);
       runtime.ball.owner = actors.get(frame.ball.ownerId) ?? null;
-      for (const sample of frame.players) poseSimulationActor(runtime, actors.get(sample.id), { sample, frame, seconds });
+      const rests = createRests(frame, camera);
+      frame.players.forEach((sample, order) => {
+        const actor = actors.get(sample.id);
+        if (rests(actor, sample, order)) actor.sceneRested += seconds;
+        else poseSimulationActor(runtime, actor, { sample, frame, seconds: seconds + actor.sceneRested });
+      });
       return dribble.meet(frame, actors);
     },
   };
@@ -58,7 +65,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null });
   forgetFooting(actor);
 }
 
@@ -167,7 +174,7 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   const firstSample = !actor.sceneSampled;
   actor.poseSettings = SIM_VIEW_DATA.pose;
   actor.pos.copy(sample.position);
-  actor.sceneSampled = true;
+  Object.assign(actor, { sceneSampled: true, sceneRested: 0 });
   actor.scenePoseTime = frame.physicsTime;
   actor.sceneCelebrationAction = sample.celebration?.action;
   actor.scenePoseKey = actorPoseKey(sample, frame);
