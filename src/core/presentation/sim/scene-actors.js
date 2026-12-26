@@ -10,6 +10,7 @@ import { simulationContactAnimation, simulationShieldAnimation } from './scene-a
 import { blendSimulationGait } from './scene-gait.js';
 import { fitStride } from './scene-stride-fit.js';
 import { brakingShare, followPace } from './scene-balance.js';
+import { catchingHurry, feelBodies, poseJostle } from './scene-jostle.js';
 import { forgetFooting, keepFooting, rememberLegs } from './scene-footing.js';
 import { shortenSteps } from './scene-short-steps.js';
 import { timeStride } from './scene-stride-timing.js';
@@ -65,7 +66,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null });
   forgetFooting(actor);
 }
 
@@ -102,8 +103,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   if (actor.sceneSampled && sameActorPose(actor, sample, frame)) return;
   beginStrikeEntry(actor, sample, frame);
   sampleActorVelocity(actor, sample, seconds);
-  followPace(actor, { seconds, starts: !actor.sceneSampled || sample.relocated });
-  actor.hurry = brakingShare(actor);
+  feelForces(actor, { sample, frame, seconds });
   prepareActorPose(actor, sample, { frame, seconds });
   prepareActorFeet(runtime, actor, { sample, frame, seconds });
   runtime.pose(actor, seconds);
@@ -112,6 +112,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   blendSimulationGait(actor, seconds);
   fitStride(actor, { seconds });
   shortenSteps(runtime, actor, { sample, frame, seconds });
+  if (keepsHisFeet(actor)) poseJostle(runtime, actor, { sample, frame });
   poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
   poseFeetAndStrike(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
@@ -120,6 +121,16 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseKeeperPuntFoot(runtime, actor, frame);
   finishActorPose(actor, { sample, frame, seconds });
 }
+
+// What his own changes of speed and the bodies around him do to the way he stands, and to how fast his boots have to be.
+function feelForces(actor, { sample, frame, seconds }) {
+  followPace(actor, { seconds, starts: !actor.sceneSampled || sample.relocated });
+  feelBodies(actor, { sample, frame, seconds });
+  actor.hurry = Math.max(brakingShare(actor), catchingHurry(actor));
+}
+
+// A recorded move, a keeper's dive or a throw has the whole body for itself.
+const keepsHisFeet = ({ keeper, motion, sceneBicycle, act }) => !keeper && !motion && !sceneBicycle && act?.name !== 'throwIn';
 
 /* Until the ball is away a strike has both boots where it needs them, and starts from where the run has put them down.
    After that it is the grass that has them again, whatever is left of the swing. */

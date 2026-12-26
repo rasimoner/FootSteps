@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import FOOTING from '../../../data/match-sim-footing.json';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { catchingStep } from './scene-jostle.js';
 
 const { footing: settings, balance } = FOOTING, { clamp, lerp, smoothstep } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
 
@@ -60,5 +61,5 @@ function keepPace(from, target, { velocity, seconds, claim, pace }) {
 export function shiftAhead(actor) {
   const shuffles = 1 - (actor.sceneGaitShare ?? 0), { push, share } = actor.sceneBalance ?? { push: new THREE.Vector3(), share: 0 };
   return actor.vel.clone().setY(0).multiplyScalar(settings.leadSeconds * shuffles).clampLength(0, settings.farthestLeadMetres)
-    .add(push.clone().setY(0).multiplyScalar(-balance.footShare * share).clampLength(0, balance.farthestFootMetres));
+    .add(push.clone().setY(0).multiplyScalar(-balance.footShare * share).clampLength(0, balance.farthestFootMetres)).add(catchingStep(actor));
 }

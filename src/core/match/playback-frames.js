@@ -17,7 +17,7 @@ export function captureSimulationFrame(simulation) {
       role: player.role, gait: player.gait, motionMode: player.motionMode, keeper: structuredClone(player.keeper), duel: structuredClone(player.duel),
       keeperPresentation: captureKeeperPresentation(simulation, player),
       position: { ...player.position }, fitness: player.attributes.fitness, playedSeconds: player.workload.playedSeconds,
-      distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff }))),
+      distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff, push: capturePush(player.push) }))),
     ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
       verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
       ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
@@ -28,6 +28,10 @@ export function captureSimulationFrame(simulation) {
       ownerId: simulation.ball.ownerId ?? simulation.ball.carry?.playerId ?? null, teamId: simulation.ball.teamId },
     contacts: capturePresentationContacts(simulation),
     statistics: Object.fromEntries(Object.entries(simulation.statistics.teams).map(([id, stats]) => [id, { ...stats }])) };
+}
+
+function capturePush(push) {
+  return push ? { byId: push.byId, x: push.x, y: push.y, lastAt: push.lastTick * MATCH_SIM_DATA.clock.stepSeconds, staggers: push.staggers } : null;
 }
 
 function captureStrike(ball) {
