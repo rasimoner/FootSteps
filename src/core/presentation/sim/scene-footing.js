@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
-import { hipStrain, keepBesideHip } from '../match3d/newview/leg-joints.js';
+import { hipStrain, keepBesideHip, lowestEdge } from '../match3d/newview/leg-joints.js';
 import { kneeWay, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
@@ -106,7 +106,7 @@ function strainOf(actor, side, { target, facing }) {
 function hasToGo(moment, side) {
   const { actor, wanted, claims, ball } = moment, { target, facing } = actor.scenePlants[side];
   if (claims[side] > 0) return wanted[side].toe.distanceTo(target) > settings.landMetres;
-  if (outOfReach(moment, side) || strainOf(actor, side, { target, facing }) >= 1) return true;
+  if (letsGo(moment, side)) return true;
   if (ball && fallsOnLeg(actor, side, { toe: target, boot: standingBoot(facing, 0), ball })) return true;
   // While one boot is at the ball he stands on the other for as long as that leg reaches.
   if (actor.sceneLunge?.side === otherSide[side]) return false;
@@ -121,6 +121,15 @@ function outOfReach({ actor, seconds, wanted }, side) {
   if (actor.vel.dot(target.clone().sub(actor.pos).setY(0)) > 0) return false;
   const heelUp = Math.max(wanted[side].heelUp, degToRad(settings.steepestHeelDegrees));
   return hipOver(actor, side, { toe: target, facing, heelUp }) > nextSink(actor, settings.sinkMetres, seconds).depth;
+}
+
+// The leg does not get there, or his hip does not let it.
+const letsGo = (moment, side) => outOfReach(moment, side) || isDragged(moment.actor, side) || strainOf(moment.actor, side, moment.actor.scenePlants[side]) >= 1;
+
+// In the last picture his hip or his ankle has not let a boot that was down stay where it stood.
+function isDragged({ scenePlants, sceneBoots }, side) {
+  const { target } = scenePlants[side];
+  return !!sceneBoots && target.y <= STANDING_TOE && Math.hypot(sceneBoots[side].x - target.x, sceneBoots[side].z - target.z) > settings.draggedMetres;
 }
 
 function liftBoot({ actor, wanted }, side) {
@@ -145,18 +154,24 @@ function goOn(moment, side) {
   return step;
 }
 
-// Where the step ends, or beside the ball that lies there: no boot comes down on a ball, or where his hip does not go.
+/* Where the step ends, or nearer to him, or beside the ball that lies there: no boot comes down on a ball, or where his hip
+   does not go. */
 function spotToLand(actor, side, { step: { toe, facing, boot }, ball }) {
-  const beside = actor.sceneBoots ? [actor.sceneBoots[side]] : [];
-  const free = [toe, ...beside].find(place => !(ball && landsOnBall(actor, side, { toe: place.clone().setY(STANDING_TOE), boot, ball })) && strainOf(actor, side, { target: place, facing }) < 1);
+  const beside = actor.sceneBoots ? [actor.sceneBoots[side]] : [], nearer = toe.clone().add(backBesideHip(actor, side, { toe, boot: standingBoot(facing, 0) }));
+  const free = [toe, nearer, ...beside].find(place => !(ball && landsOnBall(actor, side, { toe: place.clone().setY(STANDING_TOE), boot, ball })) && strainOf(actor, side, { target: place, facing }) < 1);
   return free && { target: free.clone(), facing };
 }
 
 // How far beside the spot the run has for it a boot is put down, no further than his hip lets it go with ease.
 function aheadOfRun(actor, side, { toe, boot }) {
-  const hip = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}UpLeg`].matrixWorld), ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), ahead = shiftAhead(actor);
-  const way = ankle.clone().add(ahead).sub(hip), kept = keepBesideHip(way.clone(), { side, pelvis: turnOf(actor.bones.Hips, new THREE.Quaternion()), share: settings.easyStrain });
-  return ahead.add(kept.sub(way));
+  const ahead = shiftAhead(actor);
+  return ahead.add(backBesideHip(actor, side, { toe: toe.clone().add(ahead), boot }));
+}
+
+// How far a boot has to be brought in for his hip to let the leg stand there with ease.
+function backBesideHip(actor, side, { toe, boot }) {
+  const hip = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}UpLeg`].matrixWorld), ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), way = ankle.sub(hip);
+  return keepBesideHip(way.clone(), { side, pelvis: turnOf(actor.bones.Hips, new THREE.Quaternion()), share: settings.easyStrain }).sub(way);
 }
 
 // Quickly at first, and softly onto the grass.
@@ -227,8 +242,8 @@ const standingBoot = (facing, heelUp) => new THREE.Quaternion().setFromAxisAngle
 
 function placeBoot({ actor, seconds, ball, claims }, side, { toe, facing, heelUp, stands, clear = 0, boot = standingBoot(facing, heelUp) }) {
   if (actor.sceneSoles) boot = actor.sceneSoles[side].rotateTowards(boot, settings.bootTurnSpeed * seconds);
-  const ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), lowest = clear + settings.ankleMetres * sizeOf(actor);
-  if (ankle.y < lowest) toe = toe.clone().setY(toe.y + lowest - ankle.y);
+  const size = sizeOf(actor), ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), low = clear - Math.min(ankle.y - settings.ankleMetres * size, toe.y + lowestEdge(side, boot) * size);
+  if (low > 0) toe = toe.clone().setY(toe.y + low);
   reachWithLeg(actor, side, { toe, boot, poleWant: kneeWay(actor, side), stays: Math.max(0, 1 - actor.sceneFootedFor / settings.kneeSeconds) });
   layToes(actor, side, clear);
   if (ball && !stands) goRoundBall({ actor, seconds, ball, claims }, side);

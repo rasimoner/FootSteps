@@ -62,3 +62,22 @@ test('a boot the ankle has to turn does not dig into the grass', async () => {
     assert.ok(Number.isFinite(sole()));
   }
 });
+
+// How far the toe is off its place while he goes on over a boot that stands `high` below his hip, a centimetre at a time.
+async function goOver({ side, high, heelUp }) {
+  const { THREE, actor, reachWithLeg, hip, toe } = await standingMan(), boot = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), heelUp);
+  return Array.from({ length: 80 }, (_, centimetres) => {
+    const spot = new THREE.Vector3(0, -high, -centimetres / 100).add(hip(side));
+    reachWithLeg(actor, side, { toe: spot, boot });
+    return { away: Math.hypot(toe(side).x - spot.x, toe(side).z - spot.z), low: spot.y - toe(side).y };
+  });
+}
+
+const FARTHEST_PULL = 0.03, DEEPEST = 0.01;
+for (const high of [0.55, 0.65, 0.75]) for (const heelUp of [0, 0.5, 1]) test(`a man goes on over a boot ${high} m under his hip, its heel up by ${heelUp}: it is not pulled away at once, nor down into the grass`, async () => {
+  for (const side of SIDES) {
+    const passed = await goOver({ side, high, heelUp }), pull = Math.max(...passed.slice(1).map(({ away }, index) => Math.abs(away - passed[index].away))), low = Math.max(...passed.map(picture => picture.low));
+    assert.ok(pull < FARTHEST_PULL, `the ${side} toe is pulled ${(100 * pull).toFixed(1)} cm while he goes on by 1`);
+    assert.ok(low < DEEPEST, `the ${side} toe is ${(100 * low).toFixed(1)} cm too low`);
+  }
+});

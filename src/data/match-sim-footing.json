@@ -6,7 +6,7 @@
     "footShare": 0.03, "farthestFootMetres": 0.16 },
   "footing": {
     "liftHeight": 0.14, "dropHeight": 0.16, "landHeight": 0.05, "landMetres": 0.03, "landRadians": 0.1, "strayMetres": 0.24, "strayRadians": 0.5, "easyStrain": 0.8,
-    "stepSeconds": 0.2, "shortestSeconds": 0.11, "secondsPerSpeed": 0.03, "secondsPerTurn": 0.015, "leaveSeconds": 0.12, "fallSeconds": 0.16, "followSeconds": 0.05, "longestGapSeconds": 0.25, "elsewhereMetres": 2, "movedMetres": 0.01, "liftMetres": 0.035, "liftShare": 0.08, "highestMetres": 0.13, "clearMetres": 0.03,
+    "stepSeconds": 0.2, "shortestSeconds": 0.11, "secondsPerSpeed": 0.03, "secondsPerTurn": 0.015, "leaveSeconds": 0.12, "fallSeconds": 0.16, "followSeconds": 0.05, "longestGapSeconds": 0.25, "elsewhereMetres": 2, "movedMetres": 0.01, "draggedMetres": 0.005, "liftMetres": 0.035, "liftShare": 0.08, "highestMetres": 0.13, "clearMetres": 0.03,
     "leadSeconds": 0.16, "farthestLeadMetres": 0.4, "farthestLeadRadians": 0.5,
     "climbSpeed": 4, "settleSpeed": 6, "touchdownSpeed": 2, "settleSeconds": 0.015, "swingSpeed": 12, "reachSpeed": 15, "touchSpeed": 8.5, "supportSeconds": 0.05, "supportMetres": 0.1, "bootTurnSpeed": 18, "kneeSeconds": 0.2, "legShare": 0.995, "sinkMetres": 0.07, "sinkSpeed": 0.8, "sinkSeconds": 0.03, "sinkAcceleration": 25, "steepestHeelDegrees": 55, "heelMetres": 0.13, "ankleMetres": 0.09, "toeMetres": 0.115,
     "offFeet": ["tackle", "gkGetUp", "slideFall", "slideFallOpposite", "stumble", "kneeSlide", "scoopGoalBall", "diveLeft", "diveRight", "scorpion", "bicycle", "gkVolley", "gkVolleyLeft"] }

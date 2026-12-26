@@ -19,8 +19,11 @@ export function reachWithLeg(actor, side, { toe, boot, poleWant, stays = 0 }) {
   turnOf(actor.bones.Hips, pelvis);
   if (poleWant) pole.copy(poleWant); else pole.set(Math.sin(actor.heading), 0, Math.cos(actor.heading));
   const hinge = bendTowards(actor, side, { toe, boot, stays }), back = backUnderHip(thigh, { side, pelvis }, world);
-  if (back) for (const part of [thigh, shin, hinge]) part.applyQuaternion(back);
-  if (back) turned.premultiply(back);
+  if (back) {
+    for (const part of [thigh, shin, hinge]) part.applyQuaternion(back);
+    foldShin(lengthsOf(actor, side), hinge);
+    bendAnkle({ side, shin: { way: shin, hinge }, wanted: boot }, turned);
+  }
   hang(upper, { child: lower, way: thigh, hinge });
   hang(lower, { child: foot, way: shin, hinge });
   turnTo(foot, world.copy(turned));
@@ -28,12 +31,25 @@ export function reachWithLeg(actor, side, { toe, boot, poleWant, stays = 0 }) {
 
 const legBones = ({ bones }, side) => ['UpLeg', 'Leg', 'Foot'].map(part => bones[side + part]);
 
+function lengthsOf(actor, side) {
+  const [, lower, foot] = legBones(actor, side), size = sizeOf(actor);
+  return { upper: lower.position.length() * size, lower: foot.position.length() * size };
+}
+
+// The knee of a leg whose thigh was turned back under its hip folds until the ankle is as high again as it was wanted.
+function foldShin({ upper, lower }, hinge) {
+  const high = (way.y - upper * thigh.y) / lower, aside = spare.copy(hinge).cross(shin).y, most = Math.hypot(shin.y, aside);
+  if (high <= shin.y || most < Math.abs(high)) return;
+  const fold = Math.atan2(aside, shin.y) - Math.sign(aside) * Math.acos(high / most), left = Math.max(0, Math.acos(FOLDED) - thigh.angleTo(shin));
+  shin.applyAxisAngle(hinge, THREE.MathUtils.clamp(fold, -left, left));
+}
+
 /* Where the ankle has to be depends on how the boot is turned, and how far that turns on where the leg goes: it is worked out
    again until neither moves. Leaves the ways of `thigh` and `shin` and the boot as it is `turned`, and says what the knee
    bends about. */
 function bendTowards(actor, side, { toe, boot, stays }) {
-  const [, lower, foot] = legBones(actor, side), size = sizeOf(actor), sole = boneOffset(actor, `${side}ToeBase`), bones = { upper: lower.position.length() * size, lower: foot.position.length() * size };
-  let bend = { leans: 0, ahead: null, settled: false }, raised = 0;
+  const size = sizeOf(actor), sole = boneOffset(actor, `${side}ToeBase`), bones = lengthsOf(actor, side);
+  let bend = { leans: 0, settled: false }, raised = 0;
   turned.copy(boot);
   for (let count = 0; count < LEG_JOINTS.tries && !bend.settled; count++) {
     way.copy(toe).sub(offset.copy(sole).applyQuaternion(turned)).sub(hip);
@@ -44,15 +60,15 @@ function bendTowards(actor, side, { toe, boot, stays }) {
   return bend.hinge;
 }
 
-// `leans` and `ahead` are how far the thigh goes further out, and up, than the way to the ankle.
-function bendOnce({ side, boot, bones, stays }, { leans, ahead }) {
+// `leans` is how far the thigh goes further out than the way to the ankle.
+function bendOnce({ side, boot, bones, stays }, { leans }) {
   keepOffHip(way, { pelvis, nearest: foldedLength(bones) });
-  const went = ahead ?? bendLeg(bones, way.length()).angle, kept = keepBesideHip(keepUnderHip(way, { pelvis, ahead: went }), { side, pelvis, leans }), bent = bendLeg(bones, kept.length());
+  const kept = keepBesideHip(keepUnderHip(way, { pelvis, bones, ahead: bendLeg(bones, way.length()).angle }), { side, pelvis, leans }), bent = bendLeg(bones, kept.length());
   line.copy(way).normalize();
   const hinge = kneeAxis({ side, pelvis, line }, { pole, boot, stays });
   layBones(bent, hinge);
   const gives = bendAnkle({ side, shin: { way: shin, hinge }, wanted: boot }, turned), leant = outwardOf(thigh, side, pelvis) - outwardOf(line, side, pelvis);
-  return { hinge, leans: leant, ahead: bent.angle, settled: !gives && Math.abs(leant - leans) < SETTLED && Math.abs(bent.angle - went) < SETTLED };
+  return { hinge, leans: leant, settled: !gives && Math.abs(leant - leans) < SETTLED };
 }
 
 /* Which way the knee points in the pose he is in now. A leg that is nearly straight does not tell; that one bends

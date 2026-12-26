@@ -25,12 +25,19 @@ export function outwardOf(way, side, pelvis) {
   return Math.atan2(seen.x * OUTWARD[side], Math.hypot(seen.y, seen.z));
 }
 
-// The same for how far the thigh swings back and up in front, which on a bent leg goes `ahead` of the way to the ankle.
-export function keepUnderHip(way, { pelvis, ahead }) {
+/* The same for how far the thigh swings back and up in front, which on a bent leg goes `ahead` of the way to the ankle.
+   `bones` are how long its two parts are. */
+export function keepUnderHip(way, { pelvis, bones, ahead }) {
   seen.copy(way).applyQuaternion(turn.copy(pelvis).invert());
-  const forward = Math.atan2(seen.z, -seen.y), swung = within(forward + ahead, HIP.forward) - ahead;
-  if (swung === forward) return way;
-  return Math.max(Math.abs(forward), Math.abs(swung)) > STEEP ? swingTo(way, { pelvis, swung }) : slide(way, forwards, { pelvis, by: Math.abs(seen.y) * Math.tan(swung) - seen.z });
+  const forward = Math.atan2(seen.z, -seen.y), over = forward + ahead - within(forward + ahead, HIP.forward);
+  if (over === 0) return way;
+  return over > 0 || forward < -STEEP ? swingTo(way, { pelvis, swung: forward - over }) : slide(way, forwards, { pelvis, by: farthestBack(seen, bones) - seen.z });
+}
+
+// How far behind the hip an ankle gets that stays as far below it, with the thigh as far back as it goes.
+function farthestBack({ x, y, z }, { upper, lower }) {
+  const [back] = HIP.forward, upright = Math.cos(Math.atan2(x, Math.hypot(y, z))), drop = -y - upright * upper * Math.cos(back);
+  return upright * upper * Math.sin(back) - Math.sqrt(Math.max(0, (upright * lower) ** 2 - drop ** 2));
 }
 
 /* What is left of the way back for a thigh that came out further than its hip goes: a turn about that hip, for the whole
@@ -128,4 +135,5 @@ export function isHuman({ side, pelvis, thigh, shin, hinge, boot }) {
 // How much deeper a boot of that `side` gets with its toe where it was, when it is turned like that and not as wanted.
 export const digsIn = (side, { wanted, boot }) => Math.max(0, lowestEdge(side, wanted) - lowestEdge(side, boot));
 
-const lowestEdge = (side, boot) => LEG_JOINTS.soleEdges.reduce((least, [x, y, z]) => Math.min(least, seen.set(x * OUTWARD[side], y, z).applyQuaternion(boot).y), Infinity);
+// How far the lowest edge of its sole is below the toe of a boot, as a height off it.
+export const lowestEdge = (side, boot) => LEG_JOINTS.soleEdges.reduce((least, [x, y, z]) => Math.min(least, seen.set(x * OUTWARD[side], y, z).applyQuaternion(boot).y), Infinity);
