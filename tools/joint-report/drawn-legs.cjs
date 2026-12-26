@@ -34,10 +34,10 @@ async function drawLegsAgain(frames, { view, see }) {
 
 const carrierOf = ({ ownerId, carry }) => ownerId ?? carry?.playerId ?? null;
 
-// The turns of the parts of a leg are seen from his hips: he may turn round himself as he likes.
+// The turns of the parts of a leg are seen from his hips: he may turn round himself as he likes. `height` is how high its toe is.
 function legsOf(actor, THREE) {
   const pelvis = actor.bones.Hips.getWorldQuaternion(new THREE.Quaternion()).invert();
-  return readLegJoints(actor, { THREE }).map((leg, index) => ({ ...leg, turns: PARTS.map(part => actor.bones[SIDES[index] + part].getWorldQuaternion(new THREE.Quaternion()).premultiply(pelvis)) }));
+  return readLegJoints(actor, { THREE }).map((leg, index) => ({ ...leg, height: actor.bones[`${SIDES[index]}ToeBase`].getWorldPosition(new THREE.Vector3()).y, turns: PARTS.map(part => actor.bones[SIDES[index] + part].getWorldQuaternion(new THREE.Quaternion()).premultiply(pelvis)) }));
 }
 
 module.exports = { drawLegs, drawLegsAgain };

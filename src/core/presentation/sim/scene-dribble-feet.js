@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
+import FOOTING from '../../../data/match-sim-footing.json';
 import { sizeOf } from '../match3d/newview/rig.js';
+import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { claimBoot } from './scene-boot-claims.js';
 import { drawnLeg, movedLeg, toeAtBall } from './scene-leg-shape.js';
 import { bootFacing } from './scene-touch-reach.js';
 
-const { touch: settings } = DRIBBLE_VIEW, up = new THREE.Vector3(0, 1, 0), across = new THREE.Vector3(1, 0, 0), down = new THREE.Vector3(0, -1, 0);
+const { touch: settings } = DRIBBLE_VIEW, { footing: { landHeight } } = FOOTING, up = new THREE.Vector3(0, 1, 0), across = new THREE.Vector3(1, 0, 0), down = new THREE.Vector3(0, -1, 0);
 
 /* The boot that plays the ball of a dribble meets it from the side it is sent away from, or with its sole from above.
    `share` says how far it is on its way there; the hips come down as far as the leg needs it to get there. */
@@ -22,13 +24,13 @@ function stepDown(actor, side) {
   delete actor.sceneSteps[side];
 }
 
-function reachForTouch(actor, { side, style, push, met, share }) {
+function reachForTouch(actor, { side, style, push, met, share, hurried }) {
   const sole = style === 'sole', heelUp = sole ? soleTurn(actor, met) : settings.heelUp, way = sole ? down : push, free = drawnLeg(actor, side), facing = sole ? actor.heading : bootFacing(actor.heading, { side, push });
   const boot = new THREE.Quaternion().setFromAxisAngle(up, facing).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
   const start = met.clone().addScaledVector(way, -settings.startMetres);
   if (!sole) start.y = settings.toeHeight;
   const toe = toeAtBall(movedLeg(actor, side, { toe: start, boot }), met, way);
-  actor.sceneLunge = { side, toe, facing, heelUp, wanted: { toe: free.toe.lerp(toe, share), boot: free.boot.slerp(boot, share) } };
+  actor.sceneLunge = { side, toe, facing, heelUp, stood: hurried || free.toe.y - STANDING_TOE < landHeight, wanted: { toe: free.toe.lerp(toe, share), boot: free.boot.slerp(boot, share) } };
   claimBoot(actor, side, share);
 }
 

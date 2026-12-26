@@ -16,10 +16,11 @@ export function moveStep(step, { actor, seconds, wanted, turning, ahead, claim, 
   const share = Math.min(1, step.age / stepSeconds(actor, turning)), left = Math.min((1 - claim) ** 2, 1 - smoothstep(share, 0, 1)), clearance = clearanceOf(actor, wanted), clear = clearOf(share) * (1 - claim);
   if (clearance > settings.liftHeight) step.swings = true;
   const target = wanted.toe.clone().addScaledVector(step.offset, left).addScaledVector(ahead, (1 - left) * (1 - claim));
-  target.y = Math.max(wanted.toe.y, STANDING_TOE + clear, STANDING_TOE + archOf(step, Math.max(share, claim)));
+  target.y = Math.max(wanted.toe.y, STANDING_TOE + clear, STANDING_TOE + archOf(wanted.supports ? 0 : step.distance, Math.max(share, claim)));
   const facing = actor.heading + step.turn * left + clamp(turning * settings.leadSeconds, -settings.farthestLeadRadians, settings.farthestLeadRadians) * (1 - left);
-  const lands = claim === 0 && clearance < settings.landHeight && step.age > settings.shortestSeconds / 2 && (step.swings || isThere(step, left));
   step.toe.copy(keepPace(step.toe, target, { velocity: actor.vel, seconds, claim, pace }));
+  const isDue = wanted.supports ? step.toe.distanceTo(target) < settings.supportMetres : step.swings || isThere(step, left);
+  const lands = isDue && claim === 0 && clearance < settings.landHeight && step.age > settings.shortestSeconds / 2;
   const yaw = new THREE.Quaternion().setFromAxisAngle(up, facing - actor.heading);
   return { toe: step.toe, facing, heelUp: wanted.heelUp, boot: yaw.multiply(wanted.boot), lands, clear: lands ? 0 : clear };
 }
@@ -39,7 +40,7 @@ export function clearanceOf(actor, { toe, boot }) {
 
 const clearOf = share => settings.clearMetres * Math.min(1, share * 4);
 
-function archOf({ distance }, share) {
+function archOf(distance, share) {
   const high = Math.min(settings.highestMetres, settings.liftMetres + settings.liftShare * distance);
   return high * Math.sin(Math.PI * share);
 }

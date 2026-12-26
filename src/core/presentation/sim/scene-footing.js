@@ -59,10 +59,18 @@ function leaveFooting(actor, seconds) {
   leaveLastPose(actor, seconds);
 }
 
-function wantedBoot({ bones, sceneLunge }, side) {
+function wantedBoot(actor, side) {
+  const { bones, sceneLunge, scenePlants } = actor;
   if (sceneLunge?.side === side) return { ...sceneLunge.wanted, heelUp: raisedHeel(sceneLunge.wanted.boot) };
+  if (sceneLunge?.stood && !scenePlants[side]) return supportingBoot(actor, side);
   const boot = turnOf(bones[`${side}Foot`], new THREE.Quaternion());
   return { toe: bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()), boot, heelUp: raisedHeel(boot) };
+}
+
+// The run has him stand on the very leg that goes to the ball: he takes a short step onto the other one, under his hip.
+function supportingBoot(actor, side) {
+  const toe = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}UpLeg`].matrixWorld).addScaledVector(actor.vel, settings.supportSeconds);
+  return { toe: toe.setY(STANDING_TOE), boot: standingBoot(actor.heading, 0), heelUp: 0, supports: true };
 }
 
 function turnRate(actor, seconds) {

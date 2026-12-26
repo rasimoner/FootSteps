@@ -32,9 +32,12 @@ function staysWell(ball, path) {
 function touchMoments({ actor, steps, runs }) {
   const half = runs && steps.length ? steps[0].half : limits.dragSeconds;
   const ends = runs ? steps.filter(({ after }) => after >= limits.quickestSeconds).map(step => ({ ...step, cost: step.after - limits.stepBonus })) : [];
-  const own = ['Left', 'Right'].flatMap(side => limits.stepSeconds.map(after => ({ side, half, after, hurried: true, cost: limits.hurryCost + (actor.scenePlants[side] ? limits.standingCost : 0) })));
+  const own = ['Left', 'Right'].flatMap(side => limits.stepSeconds.map(after => ({ side, half, after, hurried: true, cost: limits.hurryCost + unsteadyCost(actor, side) })));
   return [...ends, ...own];
 }
+
+// Rather with the boot that is in the air than with the one he stands on, and rather while he stands on the other.
+const unsteadyCost = ({ scenePlants }, side) => (scenePlants[side] ? limits.standingCost : 0) + (scenePlants[otherSide[side]] ? 0 : limits.airborneCost);
 
 export function liesWell(ball, path, after) {
   const off = rolled(ball, after).sub(spotAhead(path, after)), direction = path.bodyAt(after);

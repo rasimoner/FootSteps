@@ -142,7 +142,7 @@ function bootAtBall({ touch, held, path, position }, carrier, time) {
   if (held) return { playerId: carrier.id, side: held.side, style: 'sole', push: held.push, met: position.clone(), share: 1 };
   if (!touch) return null;
   const after = Math.max(0, touch.time - time), met = touch.met.clone().sub(path.positionAt(after)).add(path.positionAt(0));
-  return { playerId: carrier.id, side: touch.side, style: touch.style, push: touch.push, time: touch.time, met, share: THREE.MathUtils.clamp(1 - (after - limits.arrivesSeconds) / limits.leadSeconds, 0, 1) };
+  return { playerId: carrier.id, side: touch.side, style: touch.style, push: touch.push, time: touch.time, hurried: touch.hurried, met, share: THREE.MathUtils.clamp(1 - (after - limits.arrivesSeconds) / limits.leadSeconds, 0, 1) };
 }
 
 // Which boot has met the ball in the last picture, and goes on with the step it was in.

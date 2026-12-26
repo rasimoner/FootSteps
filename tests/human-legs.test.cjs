@@ -11,7 +11,7 @@ const { createJointLog } = require('../tools/joint-report/joint-log.cjs');
 
 /* Whatever he does with the ball or without it, no hip, knee or ankle of anybody is drawn as no man can bend it, and no leg is
    flung round from one picture to the next. Read from where the bones of the drawn legs are. */
-const VIEW = path.join(__dirname, '..'), MOST_PERCENT = 1, LONGEST_SECONDS = 0.1, MOST_FLUNG_PER_MINUTE = 3;
+const VIEW = path.join(__dirname, '..'), MOST_PERCENT = 1, LONGEST_SECONDS = 0.1, MOST_FLUNG_PER_MINUTE = 3, MOST_SEATED_PERCENT = 3;
 const alone = (seconds, stickOf) => api => [recordDribble(api, { seconds, stick: stickOf() })], match = (mode, seed) => api => [recordStretch(api, { mode, seed, skipSeconds: 20, seconds: 15 })];
 const STRETCHES = {
   'turning all the time': alone(20, () => turningStick(seededRandom(4))), 'up and down in one line': alone(15, () => straightStick()), walking: alone(12, () => straightStick({ strength: 0.35 })),
@@ -32,5 +32,10 @@ function assertHuman(legs) {
 }
 
 for (const [name, record] of Object.entries(STRETCHES)) test(`${name}: every joint of a leg stays within what a man's does`, async () => assertHuman(await readLegs(record)));
+
+test('he stands on one boot while the other goes to the ball, and does not hang over it with both', async () => {
+  const { seatedPercent } = await readLegs(STRETCHES['turning all the time']);
+  assert.ok(seatedPercent < MOST_SEATED_PERCENT, `he sits in the air in ${seatedPercent} % of the pictures`);
+});
 
 test('slow motion shows the same legs', async () => assertHuman(await readLegs(STRETCHES['turning all the time'], drawLegsAgain)));
