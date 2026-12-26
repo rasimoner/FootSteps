@@ -6,7 +6,7 @@ import { placeOf, refreshBody, refreshBone } from '../match3d/newview/body-matri
 import { turnOf } from '../match3d/newview/leg-reach.js';
 import { sizeOf } from '../match3d/newview/rig.js';
 
-const { touch, torso, arms, step, room, staggers } = BODY_VIEW, { degToRad, smoothstep, clamp } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
+const { touch, torso, arms, step, room, staggers } = BODY_VIEW, { degToRad, smoothstep, clamp, inverseLerp } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
 const FAINT = 0.01, sideSign = { Left: 1, Right: -1 };
 
 /* What another body against his does to the way he stands. `push` is where he is shoved to, 1 being as hard as one staggers
@@ -15,7 +15,7 @@ const FAINT = 0.01, sideSign = { Left: 1, Right: -1 };
 export function feelBodies(actor, { sample, frame, seconds }) {
   const meets = isMet(sample.push, frame.physicsTime) || sample.motionMode === 'shield' || staggers[sample.unsteady?.kind] > 0 || !!runsShoulderToShoulderWith(sample, frame);
   if (!actor.sceneJostle && !meets) return;
-  const jostle = actor.sceneJostle ?? { push: new THREE.Vector3(), brace: new THREE.Vector3(), towards: new THREE.Vector3(), guard: 0, guarded: null, leftShare: null };
+  const jostle = actor.sceneJostle ?? { push: new THREE.Vector3(), brace: new THREE.Vector3(), towards: new THREE.Vector3(), guard: 0, guarded: null, guardedMetres: Infinity, leftShare: null };
   followFeeling(jostle, { ...contactOf(sample, frame), ...staggerOf(sample, frame), ...guardOf(sample, frame) }, seconds);
   followSide(jostle, actor, follow(seconds, touch.comesSeconds));
   actor.sceneJostle = meets || isTouched(jostle) ? jostle : null;
@@ -27,6 +27,7 @@ function followFeeling(jostle, wanted, seconds) {
   jostle.guard += (wanted.guard - jostle.guard) * share(wanted.guard > jostle.guard);
   jostle.towards.copy(wanted.towards ?? jostle.towards);
   jostle.guarded = wanted.guarded ?? jostle.guarded;
+  jostle.guardedMetres = wanted.guardedMetres ?? jostle.guardedMetres;
 }
 
 // The other may go round him while they touch: then the one arm comes in as the other goes out, and none jumps.
@@ -71,7 +72,7 @@ function guardOf({ id, teamId, position, heading, motionMode }, { ball, players 
   const { farMetres, nearMetres, frontCosine } = arms.guard, ahead = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
   const near = players.filter(other => other.teamId !== teamId).map(other => ({ other, way: new THREE.Vector3(other.position.x - position.x, 0, other.position.z - position.z) }))
     .filter(({ way }) => way.length() < farMetres && way.dot(ahead) < frontCosine * way.length()).toSorted((a, b) => a.way.length() - b.way.length())[0];
-  return near ? { guard: 1 - smoothstep(near.way.length(), nearMetres, farMetres), guarded: near.way.normalize() } : { guard: 0, guarded: null };
+  return near ? { guard: 1 - smoothstep(near.way.length(), nearMetres, farMetres), guardedMetres: near.way.length(), guarded: near.way.normalize() } : { guard: 0, guarded: null };
 }
 
 /* The body above his hips. Shoved, it goes the way he is shoved before his boots do, with that shoulder back and the far arm
@@ -93,10 +94,10 @@ function leanTorso(actor, { push, brace, towards }) {
 // He turns his shoulders about his own back: about the upright, one who runs bent forwards would swing away from the other.
 const backOf = ({ bones }) => placeOf(bones.Neck, new THREE.Vector3()).sub(placeOf(bones.Spine, new THREE.Vector3())).normalize();
 
-function reachWithArms(runtime, actor, { push, brace, guard, guarded, leftShare }) {
+function reachWithArms(runtime, actor, { push, brace, guard, guarded, guardedMetres, leftShare }) {
   const shoved = push.length();
   for (const [side, near] of [['Left', leftShare], ['Right', 1 - leftShare]]) {
-    if (guard > 0) reachOut(runtime, actor, { side, towards: guarded, share: guard * near });
+    if (guard > 0) reachOut(runtime, actor, { side, towards: guarded, metres: guardedMetres, share: guard * near });
     else moveHand(runtime, actor, { side, share: Math.max(shoved, brace.length()) * near, to: arms.between });
     moveHand(runtime, actor, { side, share: shoved * (1 - near), to: arms.balance });
   }
@@ -130,15 +131,20 @@ function turnBone(bone, turn) {
 }
 
 function moveHand(runtime, actor, { side, share, to }) {
-  if (share < FAINT) return;
-  const size = sizeOf(actor), hand = shoulderOf(actor, side).addScaledVector(leftOf(actor), sideSign[side] * to.out * size).addScaledVector(aheadOf(actor), to.ahead * size);
-  runtime.handIK(actor, side, hand.setY(hand.y - to.down * size), share * to.share);
+  if (share >= FAINT) runtime.handIK(actor, side, handAt(actor, side, to), share * to.share);
 }
 
-function reachOut(runtime, actor, { side, towards, share }) {
+function handAt(actor, side, { out, ahead, down }) {
+  const size = sizeOf(actor), hand = shoulderOf(actor, side).addScaledVector(leftOf(actor), sideSign[side] * out * size).addScaledVector(aheadOf(actor), ahead * size);
+  return hand.setY(hand.y - down * size);
+}
+
+// His hand rests on the other one. The nearer that one is the less room there is between the two, and the more his arm is bent.
+function reachOut(runtime, actor, { side, towards, metres, share }) {
   if (share < FAINT) return;
-  const { reachMetres, down, share: most } = arms.guard, size = sizeOf(actor), hand = shoulderOf(actor, side).addScaledVector(towards, reachMetres * size);
-  runtime.handIK(actor, side, hand.setY(hand.y - down * size), share * most);
+  const { reachMetres, bodyMetres, down, share: most } = arms.guard, size = sizeOf(actor), awayFromHim = hand => metres - hand.clone().sub(actor.pos).dot(towards);
+  const bent = handAt(actor, side, arms.between), out = shoulderOf(actor, side).addScaledVector(towards, reachMetres * size), stretched = out.setY(out.y - down * size);
+  runtime.handIK(actor, side, bent.lerp(stretched, clamp(inverseLerp(awayFromHim(bent), awayFromHim(stretched), bodyMetres), 0, 1)), share * most);
 }
 
 const shoulderOf = (actor, side) => placeOf(actor.bones[`${side}Arm`], new THREE.Vector3());

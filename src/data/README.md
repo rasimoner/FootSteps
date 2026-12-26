@@ -161,7 +161,7 @@ Temasın çizimi; motorun kaydettiği itişi okur, oyunu değiştirmez. Uzunlukl
 
 - **`touch`:** tepki, iki oyuncu `farMetres` yakınına gelince başlar, `nearMetres`'te tamdır. Son itişten `lastSeconds` sonra biter. `comesSeconds` ve `goesSeconds`: gelişinin ve gidişinin yumuşaklığı.
 - **`torso`:** itilen (`shoved…`) ve yerini koruyup yaslanan (`brace…`) oyuncunun gövde eğimi ve dönüşü; `headShare`: başın dik kalmak için geri aldığı pay.
-- **`arms`:** `between` iki gövde arasında bükülen kol, `balance` denge için öbür yana açılan kol, `guard` top saklayanın rakibe uzattığı kol (`farMetres` yakınındaki rakip için; önündeki rakibe uzanmaz: `frontCosine`). `share`: kolun oraya ne kadar gittiği.
+- **`arms`:** `between` iki gövde arasında bükülen kol, `balance` denge için öbür yana açılan kol, `guard` top saklayanın rakibe uzattığı kol (`farMetres` yakınındaki rakip için; önündeki rakibe uzanmaz: `frontCosine`; el rakibin ortasına `bodyMetres` kala durur, yani gövdesine dayanır). `share`: kolun oraya ne kadar gittiği.
 - **`room`:** `nearMetres` yakınındaki oyuncunun gövdesine baş `headMetres` yaklaşırsa sırt en çok `straightensRadians` dikleşir.
 - **`step`:** itildiği yana attığı denge adımının boyu ve bu sırada ayakların ne kadar çabuklaştığı.
 - **`staggers`:** dengesini kaybedenin sendelemesi ne kadar belli olur: omuz mücadelesini kaybedende `outmuscled`, boşa müdahale edende `lunge`. Sürenin son `fadesShare` kadarında yavaş yavaş biter.

@@ -140,3 +140,29 @@ test('two who run shoulder to shoulder lean on each other also while neither giv
   assert.ok(leaning[0] < apart[0] - 0.02, `the defender leans ${((apart[0] - leaning[0]) * 100).toFixed(1)} cm`);
   assert.ok(leaning[1] > apart[1] + 0.02, `the carrier leans ${((leaning[1] - apart[1]) * 100).toFixed(1)} cm`);
 });
+
+// How far his hands stay from the middle of the other man's body, from his hips to his neck.
+async function handsFromBody(bearing) {
+  const fixture = createBodyDuel(), { simulation, home: [owner], away: [rival] } = fixture;
+  stand(owner, { x: 0, y: 0 });
+  Object.assign(owner, { heading: 0, motionMode: 'shield' });
+  stand(rival, { x: 0.5 * Math.cos(bearing), y: 0.5 * Math.sin(bearing) });
+  Object.assign(rival, { heading: bearing + Math.PI });
+  fixture.api.placeSimulationBall(simulation, { teamId: simulation.teams[0].id, ownerId: owner.id, position: { x: 0.4, y: 0 } });
+  const frames = playSteps(fixture, 10), film = async playerId => (await filmPlayer(frames, { playerId, beside: [owner.id, rival.id], measure: joints })).pictures.slice(-20);
+  const [his, others] = [await film(owner.id), await film(rival.id)];
+  return Math.min(...his.flatMap(({ joints: hands }, index) => SIDES.map(side => fromLine(hands[`${side}Hand`], others[index].joints.Hips, others[index].joints.Neck))));
+}
+
+function fromLine(point, from, to) {
+  const way = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, off = { x: point.x - from.x, y: point.y - from.y, z: point.z - from.z }, dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const share = Math.min(1, Math.max(0, dot(off, way) / dot(way, way)));
+  return Math.hypot(off.x - way.x * share, off.y - way.y * share, off.z - way.z * share);
+}
+
+test('the arm that keeps an opponent off the ball rests on him, and does not go through him', async () => {
+  for (const degrees of [100, 140, 180, 220, 260]) {
+    const metres = await handsFromBody(degrees / DEGREES);
+    assert.ok(metres > 0.13, `from ${degrees} degrees a hand is ${(100 * metres).toFixed(0)} cm from the middle of his body`);
+  }
+});
