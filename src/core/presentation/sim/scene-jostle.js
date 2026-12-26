@@ -80,7 +80,7 @@ function guardOf({ id, teamId, position, heading, motionMode }, { ball, players 
 export function poseJostle(runtime, actor, { sample, frame }) {
   const jostle = actor.sceneJostle, touched = jostle && isTouched(jostle);
   if (touched) leanTorso(actor, jostle);
-  for (const other of frame.players) if (other !== sample && isBeside(sample, other)) keepHeadOff(actor, other);
+  for (const other of frame.players) if (other !== sample && isBeside(sample, other)) keepHeadOff(actor, runtime.players.find(({ id, offPitch }) => id === other.id && !offPitch));
   if (touched) reachWithArms(runtime, actor, jostle);
 }
 
@@ -105,12 +105,13 @@ function reachWithArms(runtime, actor, { push, brace, guard, guarded, guardedMet
 
 const isBeside = (sample, other) => other.duel.state !== 'grounded' && Math.hypot(other.position.x - sample.position.x, other.position.z - sample.position.z) < room.nearMetres;
 
-// Whatever has him bend forwards, a tackle or a run, his head does not go into the other man: his back stays that much straighter.
-function keepHeadOff(actor, { position }) {
-  const head = placeOf(actor.bones.Head, new THREE.Vector3()), away = new THREE.Vector3(head.x - position.x, 0, head.z - position.z), short = room.headMetres - away.length();
+/* Whatever has him bend forwards, a tackle or a run, his head does not go into the other man: his back stays that much
+   straighter. The other one may lean as well, so it is his neck that counts and not where he stands. */
+function keepHeadOff(actor, { pos, bones }) {
+  const head = placeOf(actor.bones.Head, new THREE.Vector3()), short = room.headMetres - placeOf(bones.Neck, new THREE.Vector3()).setY(head.y).distanceTo(head);
   if (short <= 0) return;
-  const out = new THREE.Vector3(actor.pos.x - position.x, 0, actor.pos.z - position.z).normalize();
-  turnBone(actor.bones.Spine, leaning(out, THREE.MathUtils.radToDeg(Math.min(room.straightensRadians, short / (head.y - placeOf(actor.bones.Spine, away).y)))));
+  const out = new THREE.Vector3(actor.pos.x - pos.x, 0, actor.pos.z - pos.z).normalize();
+  turnBone(actor.bones.Spine, leaning(out, THREE.MathUtils.radToDeg(Math.min(room.straightensRadians, short / (head.y - placeOf(actor.bones.Spine, new THREE.Vector3()).y)))));
   refreshBody(actor);
 }
 

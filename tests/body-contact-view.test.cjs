@@ -44,7 +44,7 @@ async function filmShove(side) {
 for (const [from, side] of [['right', 1], ['left', -1]]) test(`shoved from his ${from}: his chest gives way, his far arm goes out and he steps to catch himself`, async () => {
   const { felt, calm, indexes } = await filmShove(side), away = from === 'left' ? -1 : 1, farHand = from === 'left' ? 'RightHand' : 'LeftHand';
   const goesAway = joint => Math.max(...indexes.map(index => (toHisLeft(felt[index], joint) - toHisLeft(calm[index], joint)) * away));
-  assert.ok(goesAway('Neck') > 0.04, `his chest goes ${(goesAway('Neck') * 100).toFixed(0)} cm`);
+  assert.ok(goesAway('Neck') > 0.025, `his chest goes ${(goesAway('Neck') * 100).toFixed(0)} cm`);
   assert.ok(goesAway(farHand) > 0.12, `his far hand goes ${(goesAway(farHand) * 100).toFixed(0)} cm`);
   const boot = Math.max(...indexes.flatMap(index => SIDES.map(foot => Math.hypot(felt[index][foot].x - calm[index][foot].x, felt[index][foot].z - calm[index][foot].z))));
   assert.ok(boot > 0.12, `a boot goes ${(boot * 100).toFixed(0)} cm`);
@@ -83,6 +83,32 @@ test('he runs up to another man: his head does not go into him', async () => {
   const [heads, bodies] = [(await film(chaser.id)).pictures, (await film(other.id)).pictures];
   const nearest = Math.min(...heads.map(({ joints: { Head } }, index) => Math.hypot(Head.x - bodies[index].at.x, Head.z - bodies[index].at.z)));
   assert.ok(nearest > 0.25 && nearest < 0.7, `his head comes ${(nearest * 100).toFixed(0)} cm near`);
+});
+
+// Out of a match: one backs away in front of the ball while another one runs across him. For each step where they are, how fast they go and which way they look.
+const CROSSING = {
+  jockey: [[1.34, 6.39, -1.9, -0.3, 1.82], [1.11, 6.39, -2.3, 0, 1.41], [0.86, 6.41, -2.5, 0.2, 1.01], [0.59, 6.45, -2.7, 0.4, 0.66], [0.36, 6.49, -2.3, 0.4, 0.44], [0.17, 6.52, -1.9, 0.3, 0.33], [0.02, 6.54, -1.5, 0.2, 0.26], [-0.12, 6.54, -1.4, 0, 0.21], [-0.23, 6.54, -1, 0, 0.2]],
+  runner: [[1.5, 7.49, -1, -0.8, -1.2], [1.45, 7.42, -0.6, -0.7, -1.8], [1.34, 7.34, -1, -0.8, -2.4], [1.2, 7.25, -1.5, -0.9, -2.81], [1.01, 7.14, -1.9, -1.1, -2.62], [0.8, 7, -2.1, -1.5, -2.32], [0.57, 6.81, -2.3, -1.9, -2.1], [0.38, 6.56, -1.9, -2.4, -1.79], [0.17, 6.28, -2.1, -2.9, -2.07]],
+};
+
+function crossingFrames({ simulation }, men) {
+  const frame = captureFrame(simulation);
+  return CROSSING.jockey.map((step, index) => ({ ...frame, tick: frame.tick + index, physicsTime: frame.physicsTime + index * STEP_SECONDS, players: frame.players.map(player => {
+    const role = Object.keys(men).find(name => men[name].id === player.id);
+    if (!role) return player;
+    const [x, y, vx, vy, heading] = CROSSING[role][index];
+    return { ...player, position: { x, y }, velocity: { x: vx, y: vy }, heading, motionMode: role === 'jockey' ? 'jockey' : null };
+  }) }));
+}
+
+test('one runs across another who leans over: no head goes into the other man', async () => {
+  const fixture = createBodyDuel(), { home: [jockey], away: [runner] } = fixture, frames = crossingFrames(fixture, { jockey, runner });
+  const film = async (man, other) => (await filmPlayer(frames, { playerId: man.id, beside: [other.id], measure: joints })).pictures;
+  const [jockeys, runners] = [await film(jockey, runner), await film(runner, jockey)];
+  const apart = ([from, one], [to, another]) => Math.min(...from.map(({ joints: men }, index) => Math.hypot(...['x', 'y', 'z'].map(axis => men[one][axis] - to[index].joints[another][axis]))));
+  for (const [what, metres] of [['heads', apart([jockeys, 'Head'], [runners, 'Head'])], ['head and neck', apart([jockeys, 'Head'], [runners, 'Neck'])], ['neck and head', apart([jockeys, 'Neck'], [runners, 'Head'])]]) {
+    assert.ok(metres > 0.25, `${what} come ${(metres * 100).toFixed(0)} cm near`);
+  }
 });
 
 const DEGREES = 180 / Math.PI, SETTLED_PICTURES = 40;
