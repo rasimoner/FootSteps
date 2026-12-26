@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% top sürme sahneleri</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try whether the legs of a dribbling player look human: hips, knees and ankles stay within what a man can do. A launcher opens seven scenes in the page with the frame rate above them: turning with the ball and run, stop and turn from close up, a shot, a pass on the run and a back-heel, all with a touch joystick, open play watched as the manager, and a new career. A table compares how often a joint went too far before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% vücut teması sahneleri</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try body contact on a phone: men no longer run through each other, the weaker one gives way, and the ball changes hands only when a boot touches it. A launcher opens nine scenes in the page with the frame rate above them: running shoulder to shoulder, shielding the ball, turning with the ball and run, stop and turn from close up, a shot, a pass on the run and a back-heel, all with a touch joystick, open play watched as the manager, and a new career. A table compares overlaps, the change of hands and the work per frame before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -42,25 +42,21 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Bacaklar artık insan gibi bükülüyor</h1>
-<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.39.0).</p>
+<h1>Kimse kimsenin içinden geçmiyor</h1>
+<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.40.1). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Eklemler, önce ve sonra</h2>
-<p>Önceki önizleme (0.40.0) ve bu sürüm. İlk altı satır: kalçanın, dizin ya da bileğin insan sınırını aştığı karelerin payı.</p>
+<h2>Vücut teması, önce ve sonra</h2>
+<p>Canlı sürüm (0.40.1) ve bu sürüm, aynı kariyer maçlarında.</p>
 <table>
 <thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
-<tr><td>Topla sürekli dönerken</td><td>%28,4</td><td>%0</td></tr>
-<tr><td>Koşup dururken</td><td>%34,2</td><td>%0</td></tr>
-<tr><td>Maçta top ayaktayken</td><td>%40,9</td><td>%0</td></tr>
-<tr><td>Maçta topsuz</td><td>%16,4</td><td>%0</td></tr>
-<tr><td>Çalımlarda</td><td>%26,5</td><td>%0</td></tr>
-<tr><td>Ağır çekimde</td><td>%41,3</td><td>%0</td></tr>
-<tr><td>Joystick çevrilince gövdenin yarı yolu</td><td>0,62 sn</td><td>0,42 sn</td></tr>
-<tr><td>Bacağın topa en derin girişi</td><td>3,1 cm</td><td>2,2 cm</td></tr>
-<tr><td>Bir karenin hesabı, 22 oyuncu (bilgisayarda)</td><td>1,5 ms</td><td>2,0 ms</td></tr>
+<tr><td>İç içe geçme (35 cm'den yakın), dakikada</td><td>17</td><td>0</td></tr>
+<tr><td>Top el değiştirdikten sonra ayağın topa değmesi</td><td>0,27 sn</td><td>0,02 sn</td></tr>
+<tr><td>O anda çizilen top ile motordaki topun arası</td><td>23 cm</td><td>6 cm</td></tr>
+<tr><td>Omuz omuza koşarken topu kaybetme</td><td>0,5 sn</td><td>1,4 sn</td></tr>
+<tr><td>Bir karenin hesabı, 22 oyuncu (bilgisayarda)</td><td>2,3 ms</td><td>1,3 ms</td></tr>
 </tbody>
 </table>
 </section>
@@ -74,6 +70,8 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'shoulder-to-shoulder',name:'Omuz omuza',text:'Oyuncu modu, yakın kamera. Rakip yanında koşuyor: joysticki kaleye it, omuz omuza gir. Kim yana açılıyor, top kimin ayağından çıkıyor, ona bak',hint:'Joysticki sağa it ve koş, rakip omuz verecek. Dokununca oyun başlar.',camera:'close'},
+  {id:'shield-the-ball',name:'Top saklama',text:'Oyuncu modu, yakın kamera. Sırtın rakibe dönük, top önünde: dur ve topu sakla, sonra yavaşça yana dön. Rakip içinden geçemez, etrafından dolanır',hint:'Joysticke kısa dokunup bırak: topu saklarsın. Sonra yavaşça sola it.',camera:'close'},
   {id:'turn-with-ball',name:'Topla dönüş',text:'Oyuncu modu, yakın kamera. Önün boş: topla koş, joysticki yana ve geriye çevir, sonra bırak. Bacaklara, bileklere ve topa bak',hint:'Joysticki sağa it, sonra aşağı ve sola çevir. Dokununca oyun başlar.',camera:'close'},
   {id:'run-stop-turn',name:'Koş, dur, dön',text:'Oyuncu modu, yakın kamera. Önün boş: joystickle koş, birden bırak, sonra ters yöne dön. Ayaklara bak',hint:'Joysticki sağa it, bırak, sonra sola it. Dokununca oyun başlar.',camera:'close'},
   {id:'shot',name:'Şut',text:'Oyuncu modu. Kaleye 18 metre, önün açık, koşuyorsun: Şut’a bas, basılı tuttukça sertleşir, çubuk dolunca kendiliğinden çıkar',hint:'Joystick ile yön ver, Şut’a bas. Dokununca oyun başlar.'},

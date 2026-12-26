@@ -1,7 +1,7 @@
-/* What the first picture of a preview scene shows: who has the ball, and whether a phone held upright has the goal on
-   it. The view is the game's own broadcast camera. */
+/* What a preview scene is about: who has the ball, whether a phone held upright has the goal on it from the first
+   picture on, and whether the opponent gets at him. The view is the game's own broadcast camera. */
 const { loadScene } = require('./simulation-scene.cjs');
-const { pitch } = require('../../src/data/match-sim.json');
+const { clock, pitch } = require('../../src/data/match-sim.json');
 
 const PHONE_ASPECT = 390 / 844;
 // Beyond this share of the half width a post would stand on the very edge of the screen.
@@ -33,4 +33,18 @@ async function postsOnScreen({ captureSimulationFrame, sampleSimulationScene }, 
 
 const goalInView = async (api, simulation) => (await postsOnScreen(api, simulation)).every(x => Math.abs(x) <= POST_INSIDE);
 
-module.exports = { usersCarrier, roomAround, goalInView };
+// Whether his body meets an opponent's while the user holds the stick like this.
+function touchesAnOpponent(api, { stick, seconds }) {
+  api.resumeLive();
+  api.setCareerControl(api.M, true);
+  const { simulation } = api.M, carrier = usersCarrier(simulation), control = api.careerControl(api.M);
+  const bodies = simulation.teams.flatMap(({ players }) => players);
+  const touching = () => carrier.push?.lastTick === simulation.tick || bodies.some(({ push }) => push?.byId === carrier.id && push.lastTick === simulation.tick);
+  for (let step = 0; step < Math.round(seconds / clock.stepSeconds); step++) {
+    api.stepDerby(control, stick);
+    if (touching()) return true;
+  }
+  return false;
+}
+
+module.exports = { usersCarrier, roomAround, goalInView, touchesAnOpponent };

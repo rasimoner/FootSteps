@@ -1,4 +1,4 @@
-# FootSteps V0.40.1
+# FootSteps V0.41.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
