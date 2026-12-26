@@ -75,9 +75,9 @@ function metresRun({ velocity, limits, carrySpeedRatio }, seconds) {
   return seconds * (speed + Math.min(limits.maxSpeed * carrySpeedRatio, speed + limits.acceleration * seconds)) / 2;
 }
 
-// He meets a ball that lies in his way again in his stride; past any other he would run before he may play it again.
+// Who sets off meets a ball that lies in his way again in his stride; past any other he would run before he may play it again.
 function outruns(simulation, owner, { duration, distance }) {
-  if (!usesCareerGameplayRules(simulation)) return false;
+  if (!usesCareerGameplayRules(simulation) || Math.hypot(owner.velocity.x, owner.velocity.y) > MATCH_SIM_DATA.dribbling.setsOffSpeed) return false;
   const ahead = metresAhead(simulation, owner), isInHisWay = ahead >= 0 && metresBeside(simulation, owner) <= MATCH_SIM_DATA.dribbling.inHisWayMetres;
   return !isInHisWay && metresRun(owner, duration) > ahead + distance;
 }

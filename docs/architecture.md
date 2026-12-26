@@ -133,6 +133,7 @@ Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - "Transfer oldu" durumu `core/players/shirt-numbers.js`'te ayrıca yazılı (sezon modülünü almasın, kayıt zinciri döngüsüz kalsın diye); durum adları tek bir veri/çekirdek sabitine toplanınca kalkar.
 - Oyuncuların baskın ayağı yok: vuruş ayağı yalnız geometriyle seçilir (`strike-technique.js`); `choice.weakFootCost` iki ayağa eşit davranan küçük bir sol ayak bedelidir. Özellik eklenince oradan okunmalı.
 - Özel stilli paslar (topuk, rabona, bakmadan pas hazırlığı) `sim/pass-technique.js`'teki kendi süresini kullanır; `strike-process.js` ile birleştirilmedi.
+- Maç olaylarının kariyer kopyası (`M.events`), şutun isabetini anlatıldığı an bildiği kadarıyla saklar; isabet bir an sonra belli olursa kopya güncellenmez (0.40.1'de de vardı, 14 maçta 1). İstatistikler motordan geldiği için etkilenmez.
 
 
 ## Faz 4: saniyelik simülasyon ve laboratuvar
