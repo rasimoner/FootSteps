@@ -14,16 +14,15 @@ const straight = new Map();
 export function aimsRoundBodies(simulation, control) {
   if (!usesCareerGameplayRules(simulation)) return straight;
   const { players, byId } = simulationRuntime(simulation), { ball } = simulation, carrier = byId.get(ball.ownerId ?? ball.carry?.playerId);
-  const onPitch = players.filter(player => !player.sentOff), opponentsOf = player => onPitch.filter(({ teamId }) => teamId !== player.teamId), aims = new Map();
-  for (const player of onPitch) {
-    if (player.id === control?.playerId || ball.carry?.skill && player === carrier || !choosesHisWay(player)) continue;
-    const turn = turnRoundOthers(player, { others: player === carrier ? opponentsOf(player) : onPitch, carrier, ball });
+  const onPitch = players.filter(player => !player.sentOff), free = onPitch.filter(player => player.id !== control?.playerId && choosesHisWay(player, ball)), aims = new Map();
+  for (const player of free) {
+    const others = player === carrier ? onPitch.filter(({ teamId }) => teamId !== player.teamId) : onPitch, turn = turnRoundOthers(player, { others, carrier, ball });
     if (turn) aims.set(player, turned(player, turn));
   }
   return aims;
 }
 
-const choosesHisWay = ({ duel, motionMode }) => duel.state !== 'grounded' && !duel.tackle && motionMode !== 'strike';
+const choosesHisWay = ({ id, duel, motionMode }, { ownerId, carry }) => duel.state !== 'grounded' && !duel.tackle && motionMode !== 'strike' && !(carry?.skill && id === (ownerId ?? carry.playerId));
 
 function turnRoundOthers(player, { others, carrier, ball }) {
   const way = subtractPoints(player.target, player.position), distance = hypot(way.x, way.y);
