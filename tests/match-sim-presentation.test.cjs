@@ -61,6 +61,9 @@ test('an observed goal raises scorer hands while his running feet and root follo
 
 test('running boots plant on the grass instead of dragging through the stance', async () => {
   const fixture = await sceneFixture(), frame = sample();
+  // How he plays the ball has its own tests.
+  frame.ball.ownerId = null;
+  frame.ball.position.z = 10;
   let previous = {}, planted = 0, worst = 0;
   for (let i = 0; i < 120; i++) {
     frame.physicsTime = i / 60;

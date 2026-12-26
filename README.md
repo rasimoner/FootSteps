@@ -1,9 +1,13 @@
-# FootSteps V0.39.0
+# FootSteps V0.40.1
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.40.1](docs/v0.40.1-release.md): Bacaklar insan gibi bükülür: kalça, diz ve bilek sınırları, topa dönen gövde, yumuşak geçişler.
+
+- [0.40.0](docs/v0.40.0-release.md): Top ayağın içinden geçmez: kenardan dokunuş, topu çeviren ayak, topun etrafından dolanan bacak.
+
 - [0.39.0](docs/v0.39.0-release.md): Yere basan ayak kaymaz: gerçek hıza uyan adımlar, fren, dönüş ve kaleciler.
 
 - [0.38.0](docs/v0.38.0-release.md): Pas ve şut gerçekten ayaktan çıkar: hazırlık, temas anı, açıya göre teknik ve sol ayak.

@@ -1,5 +1,5 @@
 {
-  "standingPoke": { "plantStart": 0, "releaseStart": 0.24, "releaseEnd": 0.35, "ownSideMetres": 0.08, "touchFadeSeconds": 0.07 },
+  "standingPoke": { "plantStart": 0, "releaseStart": 0.24, "releaseEnd": 0.35, "ownSideMetres": 0.08, "standSeconds": 0.06, "farthestMetres": 0.58, "touchFadeSeconds": 0.07 },
   "slideReaction": { "heavyContactSpeed": 8.2, "plantWeight": [0.13, 0.30, 0.68, 0.90], "bodyTiltTiming": [0.08, 0.31, 0.51, 0.78], "sideTilt": 0.67, "forwardTilt": 0.18, "groundClearance": 0.048 },
   "crowd": {
     "seed": 70231, "seatWidth": 0.62, "rowDepth": 0.82, "platform": 1.25,
@@ -18,7 +18,7 @@
     "jackets": ["#19212f","#353848","#171924","#464653","#e1ded6","#797d88"]
   },
   "bicycle": {"maximumPitch": 1.75, "jumpLift": 0.10, "landingPitch": 1.57, "landingHipDrop": 0.72, "landingSeconds": 0.38, "groundSeconds": 0.52, "releaseSeconds": 0.14, "bootPitch": -0.52, "gather": 0.22, "push": 0.42, "drive": 0.66, "gatherDrop": 0.10, "plantToeHeight": 0.035, "handPlantHeight": 0.055, "seatPitch": 0.75, "seatDrop": 0.54, "seatSeconds": 0.88, "riseSeconds": 1.25,
-    "limbs": {"plantSpread": 0.15, "plantForward": 0.38, "strikerForward": 0.10, "scissorForward": 0.45, "scissorBelowHip": 0.28, "kneeDrive": 0.32, "swingTuck": 0.24, "followBehind": 0.52, "followAboveHip": 0.22, "armSpread": 0.43, "armDrop": 0.12},
+    "limbs": {"plantSpread": 0.15, "plantForward": 0.38, "strikerForward": 0.10, "scissorForward": 0.45, "scissorBelowHip": 0.28, "kneeDrive": 0.32, "swingTuck": 0.24, "followBehind": 0.25, "followAboveHip": 0.7, "armSpread": 0.43, "armDrop": 0.12},
     "anatomy": {"flightHipForward": 0.34, "minimumReach": 0.24, "extensionMargin": 0.005, "minimumAnklePitch": -0.55, "maximumAnklePitch": 0.70}},
   "contacts": {
     "maximum": 32,
@@ -122,7 +122,7 @@
     "fogFar": 220
   },
   "relocationMetres": 8,
-  "carrierBody": { "minimumSpeed": 1.5, "maximumRadians": 0.45 },
+  "carrierBody": { "turnedAway": [[1, 3.15], [1.8, 1.9], [2.8, 1.1], [4, 0.6], [5, 0.45], [6, 0.42]], "turnedAwayInTrick": [[1.5, 3.15], [1.5, 0.45]] },
   "freeKickCamera": { "back": 8.5, "shoulderOffset": 1.85, "height": 3.85, "focusHeight": 1.05, "fov": 48, "portraitFov": 66, "portraitAspect": 1.25, "returnSeconds": 0.48 },
   "penaltyCamera": { "back": 7.5, "height": 3.6, "focusFromLine": 3.1, "focusHeight": 0.85, "fov": 40, "portraitFov": 59, "portraitAspect": 1.25 },
   "turfSpray": { "minimumPower": 20, "maximumBallHeight": 0.2, "count": 22, "lifeSeconds": 1.4, "fadeFrom": 1.0, "speed": [0.6, 3.2], "rise": [0.9, 2.6], "spreadRadians": 0.7,
@@ -145,6 +145,7 @@
   "pose": {
     "minimumStepSeconds": 1e-06,
     "stride": 1,
+    "actionEntrySeconds": 0.1,
     "shortSteps": { "easeSeconds": 0.1, "hipMetres": 0.88, "trailMetres": 0.35, "clearMetres": 0.16 },
     "strideTiming": { "touchPhase": 0.43, "paceShare": 0.4, "strikePhase": 0.06, "quickerShare": 0.1 },
     "plantHeight": 0.07,
@@ -159,7 +160,7 @@
     "keeperPunch": { "prepareSeconds": 0.1, "recoverSeconds": 0.30, "followMetres": 0.22, "spreadMetres": 0.045, "liftMetres": 0.34, "liftHeight": [1.55, 2] },
     "throwFollow": { "seconds": 0.45, "startForwardMetres": 0.12, "endForwardMetres": 0.5, "startHeightMetres": 2, "endHeightMetres": 1.15, "spreadMetres": 0.14, "fadeFrom": 0.6 },
     "ballContactSeconds": 0.18,
-    "slideReachSeconds": 0.12,
+    "slideReachSeconds": 0.12, "slideAheadMetres": 0.5,
     "ballHoldSeconds": 0.04,
     "maximumFootReachMetres": 1.05,
     "footReachFadeMetres": 0.6,
@@ -280,19 +281,17 @@
     "cameraHalfSpan": 8
   },
   "replay": {
-    "frames": 180,
+    "frames": 360,
     "automaticGapSeconds": 30,
     "automaticSaveDifficulty": 0.75,
-    "minimumSeconds": 0.03333333333333333,
-    "strikeSeconds": 0.3,
-    "strikeSampleSeconds": 0.015,
+    "minimumSeconds": 0.015,
     "speed": 0.35,
     "goalSpeed": 0.75,
     "goalPreSeconds": 2.25,
     "preSeconds": 1.25,
     "postSeconds": 0.9,
     "minimumSpan": 0.8,
-    "actorStrideBytes": 1324,
+    "actorStrideBytes": 420,
     "ballStrideBytes": 36,
     "ballRadius": 0.11,
     "camera": {

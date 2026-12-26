@@ -14,8 +14,7 @@ export function createArchivedStarPlayback(stage, { frames, event, actors, ballV
         if (!span && step !== STAR_RECORDING_DATA.sceneSubsteps) continue;
         const accumulatorSeconds = span * step / STAR_RECORDING_DATA.sceneSubsteps;
         const scene = sampleSimulationScene({ frame, previousFrame, accumulatorSeconds });
-        actors.apply(scene);
-        ballView.apply(scene);
+        ballView.apply(actors.apply(scene));
         replay.record({ ...scene, contacts: scene.contacts.filter(contact => contact.time >= frames[0].physicsTime) }, true);
       }
     },

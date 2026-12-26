@@ -14,7 +14,7 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, SLOWEST_ANSWER_MILLISECONDS = 2000;
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, SLOWEST_ANSWER_MILLISECONDS = 2000;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. */
 const STRIKES = [
@@ -145,22 +145,40 @@ async function goesBackToItsStart(page) {
   await page.locator('#back').tap();
 }
 
-// He runs to the right and stands still again once the thumb is off the stick, seen from near enough to look at his boots.
-async function runsAndStops(page) {
-  await openPlayerScene(page, 'run-stop-turn');
+/* The thumb goes from one end of the stick to the next, and then off it, seen from near enough to look at his boots.
+   Gives the user's player before and after. */
+async function steers(page, scene, { ways, restMilliseconds = 0 }) {
+  await openPlayerScene(page, scene);
   assert.equal(await surface(page).locator('[data-scene-camera=close]').getAttribute('aria-pressed'), 'true');
-  await picture(page, `run-stop-turn-${page.position}`);
-  const client = await page.context().newCDPSession(page), start = usersCarrier(loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, 'saves/run-stop-turn.json'), 'utf8')]]) }).api.M.simulation);
+  await picture(page, `${scene}-${page.position}`);
+  const client = await page.context().newCDPSession(page), start = usersCarrier(sceneMatch(scene));
+  const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   await holdClock(page);
-  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 1, ...await centreOf(page, 'stick', RIGHT) }] });
-  await page.clock.runFor(RUN_MILLISECONDS);
-  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.clock.runFor(STOP_MILLISECONDS);
+  for (const [index, way] of ways.entries()) {
+    await touch(index ? 'touchMove' : 'touchStart', { id: 1, ...await centreOf(page, 'stick', way.stick) });
+    await page.clock.runFor(way.milliseconds);
+  }
+  await touch('touchEnd');
+  await page.clock.runFor(restMilliseconds);
   await page.clock.resume();
   await client.detach();
-  const { position, velocity } = (await savedMatch(page)).teams.flatMap(({ players }) => players).find(({ id }) => id === start.id);
-  assert.ok(position.x - start.position.x > 2, 'he has run');
-  assert.ok(Math.hypot(velocity.x, velocity.y) < 0.5, 'and stands');
+  const simulation = await savedMatch(page);
+  return { start, end: simulation.teams.flatMap(({ players }) => players).find(({ id }) => id === start.id), simulation };
+}
+
+const sceneMatch = scene => loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, `saves/${scene}.json`), 'utf8')]]) }).api.M.simulation;
+
+async function runsAndStops(page) {
+  const { start, end } = await steers(page, 'run-stop-turn', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }], restMilliseconds: STOP_MILLISECONDS });
+  assert.ok(end.position.x - start.position.x > 2, 'he has run');
+  assert.ok(Math.hypot(end.velocity.x, end.velocity.y) < 0.5, 'and stands');
+}
+
+async function turnsWithTheBall(page) {
+  const { start, end, simulation } = await steers(page, 'turn-with-ball', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }, { stick: DOWN, milliseconds: TURN_MILLISECONDS }] });
+  assert.ok(end.position.x - start.position.x > 2, 'he has run');
+  assert.ok(Math.abs(end.position.y - start.position.y) > 1, `and turned off to the side, ${(end.position.y - start.position.y).toFixed(1)} m`);
+  assert.equal(usersCarrier(simulation)?.id, start.id, 'with the ball');
 }
 
 async function openPlayRuns(page) {
@@ -186,6 +204,7 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
+  await turnsWithTheBall(page);
   await runsAndStops(page);
   const strikes = [];
   for (const wanted of STRIKES.filter(({ once }) => !once || position === 'upright')) strikes.push(await answersWithItsStrike(page, wanted));
@@ -195,7 +214,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {

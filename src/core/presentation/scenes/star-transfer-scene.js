@@ -268,7 +268,7 @@ export function playStarTransferScene(opts) {
           if (phaseT >= TIMES.closing) finish({ closed: true });
         }
         // draw
-        for (const p of rt.players) if (!p.offPitch && p.model.visible) rt.pose(p, dt);
+        for (const p of rt.players) if (!p.offPitch && p.model.visible) rt.poseOnStage(p, dt);
         drawBall(stage, rt, dt);
         const aspect = fitCanvas(stage);
         if (phase === 'walk' || phase === 'cheer') {

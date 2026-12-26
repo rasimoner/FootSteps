@@ -248,9 +248,9 @@ function drawOpeningInterior(frame, beat, look) {
 function paintSceneActors(frame) {
   const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null;
   const picture = careerScenePicture(frame, show);
-  actors.apply(picture);
+  const drawn = actors.apply(picture);
   paintSimulationBicycleStatus(surface, stage.runtime);
-  ballView.apply(picture);
+  ballView.apply(drawn);
   presentGoalBall(show, stage);
   surface.dataset.simGoalCelebration = show?.kind ?? '';
   return show;

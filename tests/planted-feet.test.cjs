@@ -14,12 +14,12 @@ const STRETCHES = { manager: { seed: 2, skipSeconds: 10, seconds: 25 }, player: 
 
 for (const [mode, stretch] of Object.entries(STRETCHES)) test(`${mode}: the boots stand still on the grass for a whole stretch of a match`, async () => {
   const api = await loadStrikeGame(), frames = recordStretch(api, { mode, ...stretch });
-  const { stands, picture } = readFeet((await drawStretch(frames, { api, view: VIEW })).pictures);
+  const { stands, picture } = readFeet((await drawStretch(frames, { view: VIEW })).pictures);
   assertBootsHold(stands);
   assert.ok(stands.keeper.heldPercent >= HELD_PERCENT, `keepers: ${stands.keeper.heldPercent} % of the boots hold`);
   assert.ok(picture.deepestCentimetres <= DEEPEST_CENTIMETRES, `a boot is ${picture.deepestCentimetres} cm in the grass`);
   assert.equal(picture.jumps, 0, 'no boot is put somewhere else from one picture to the next');
-  const replayed = readFeet(await drawReplay(frames, { api, view: VIEW }));
+  const replayed = readFeet(await drawReplay(frames, { view: VIEW }));
   assertBootsHold(replayed.stands);
   assert.ok(replayed.picture.deepestCentimetres <= DEEPEST_CENTIMETRES, `in slow motion a boot is ${replayed.picture.deepestCentimetres} cm in the grass`);
 });

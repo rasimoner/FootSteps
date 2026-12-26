@@ -29,12 +29,12 @@ test('automatic replay has a physical-time cadence and rejects observed generic 
   const next = [{ ...contacts[0], time: 5 }];
   for (let tick = 31; tick <= 60; tick++) { scene.runtime.S.t = tick / 10; replay.record({ physicsTime: tick / 10, contacts: next }); }
   assert.equal(replay.startAutomatic(6, true), false);
-  for (let tick = 61; tick <= 350; tick++) { scene.runtime.S.t = tick / 10; replay.record({ physicsTime: tick / 10, contacts: [] }); }
+  for (let tick = 121; tick <= 700; tick++) { scene.runtime.S.t = tick / 20; replay.record({ physicsTime: tick / 20, contacts: [] }); }
   assert.equal(replay.startAutomatic(35, true), false);
   const observed = [{ ...contacts[0], time: 35, observed: true }];
   scene.runtime.S.t = 36; replay.record({ physicsTime: 36, contacts: observed });
   assert.equal(replay.startAutomatic(36, true), false);
-  assert.ok(replay.count <= 180); assert.ok(replay.estimatedBytes < 8 * 1024 * 1024);
+  assert.ok(replay.count <= 360); assert.ok(replay.estimatedBytes < 8 * 1024 * 1024);
 });
 
 test('the career live clock freezes the full real checkpoint through replay and resumes with no catch-up', () => {

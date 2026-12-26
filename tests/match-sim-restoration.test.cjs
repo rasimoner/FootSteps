@@ -129,6 +129,8 @@ test('real airborne control uses the old chest pose; a generic dribble never inv
 
 test('turning boots stay continuous through 90 and 180 degrees and repeated paused draws', async () => {
   const fixture = await sceneFixture(), frame = scene();
+  // How he goes round the ball has its own tests.
+  Object.assign(frame.ball, { ownerId: null, position: { ...frame.ball.position, x: frame.ball.position.x + 10 } });
   let previous = null, worst = 0;
   for (let index = 0; index <= 120; index++) {
     const angle = index / 120 * Math.PI, player = frame.players[0];

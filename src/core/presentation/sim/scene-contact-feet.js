@@ -3,6 +3,7 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { nearestBoot, reachPace, withinReach } from './scene-ball-reach.js';
+import { poseDribbleTouch } from './scene-dribble-feet.js';
 import { claimBoot, freeBoots } from './scene-boot-claims.js';
 import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
 import { poseSlideFeet } from './scene-slide-feet.js';
@@ -23,8 +24,16 @@ export function poseSimulationContactFoot(runtime, actor, context) {
   if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, context);
   actor.scenePokePlant = null;
   if (actor.motion?.name === 'tackle') return poseSlideFeet(actor, context);
-  if (!actor.motion) return poseGroundContact(runtime, actor, context);
+  poseFeetAtBall(runtime, actor, context);
 }
+
+function poseFeetAtBall(runtime, actor, context) {
+  if (isDribblingBall(context)) poseDribbleTouch(actor, context.frame.ball);
+  else if (!actor.motion) poseGroundContact(runtime, actor, context);
+}
+
+// The ball at his feet is drawn where his boots send it, which has its own touches.
+const isDribblingBall = ({ sample, frame: { ball } }) => ball.boot !== undefined && ball.ownerId === sample.id;
 
 function openPlayStrikeContact(actor, { sample, frame }) {
   return KICKS.includes(actor.act?.name) ? observedOpenPlayStrike(sample, frame) : null;

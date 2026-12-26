@@ -3,8 +3,14 @@ const assert = require('node:assert/strict');
 const { airSkillCareer, stepAirSkillCareer } = require('./support/air-skill-career.cjs');
 const { sceneFixture } = require('./support/simulation-scene.cjs');
 const { plain } = require('./support/lab.cjs');
+const { SRC, locate } = require('./support/game.cjs');
+const { readLegSurface } = require('../tools/ball-report/leg-surface.cjs');
+const { ball: { radius } } = require('../src/data/match-sim.json');
 
-for (const direction of [-1, 1]) test(`juggle running recovery renders a foot at the real ball, ${direction}`, async () => {
+// The ball comes down close to him at the height of his hip, where no foot gets to: he takes it with his knee or his shin.
+const MOST_METRES = 0.04;
+
+for (const direction of [-1, 1]) test(`juggle running recovery has a leg at the real ball, ${direction}`, async () => {
   const f = airSkillCareer({ kind: 'juggle', direction });
   const { api, owner, simulation } = f;
   const scene = await sceneFixture();
@@ -19,9 +25,8 @@ for (const direction of [-1, 1]) test(`juggle running recovery renders a foot at
     scene.actors.apply(api.careerScenePicture(frame, null));
     if (touch) {
       const actor = scene.runtime.players.find(item => item.id === owner.id);
-      const ball = new scene.THREE.Vector3().copy(frame.ball.position);
-      const gap = Math.min(...['Left', 'Right'].map(side => actor.bones[side+'ToeBase'].getWorldPosition(new scene.THREE.Vector3()).distanceTo(ball)));
-      assert.ok(gap < .25, `running boot-to-ball gap was ${gap.toFixed(3)}m`);
+      const surfaceOf = await readLegSurface({ SRC, locate }), gap = Math.min(...['Left', 'Right'].map(side => surfaceOf(actor, side, frame.ball.position) - radius));
+      assert.ok(Math.abs(gap) < MOST_METRES, `his leg is ${gap.toFixed(3)} m off the ball`);
       return;
     }
     previous = current;

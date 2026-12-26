@@ -6,6 +6,8 @@ import { recordScorpionContactPose } from './keeper-scorpion-pose.js';
 import SCORPION from '../../../data/match-sim-scorpion.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
+/* The pictures are kept as close together as a screen shows them. Between two that are further apart slow motion would
+   draw a boot that slides over the grass, or one that goes through the ball. */
 export function createSimulationReplay(runtime, ball, camera) { return new RecordedSimulationReplay(runtime, ball, camera); }
 
 class RecordedSimulationReplay {
@@ -19,7 +21,6 @@ class RecordedSimulationReplay {
     this.lastGoalTime = -Infinity;
     this.lastSaveTime = -Infinity;
     this.lastShotTime = -Infinity;
-    this.lastStrikePictureAt = -Infinity;
     this.automatic = null; this.lastAutomaticAt = -Infinity; this.lastStarTime = -Infinity;
   }
 
@@ -29,23 +30,13 @@ class RecordedSimulationReplay {
     const key = this.source.players.map(player => player.key).join(':');
     if (this.roster !== key) { this.buffer.clear(); this.latest = null; this.automatic = null; this.roster = key; }
     this.recordObservedContacts(frame);
-    this.buffer.record(this.source, this.ball, forceSample || this.keepsStrikePicture(frame));
+    this.buffer.record(this.source, this.ball, forceSample);
     const event = replayContact(frame);
     if (event) {
       event.key = this.source.players.find(player => player.id === event.fromId)?.key ?? event.key;
       this.latest = event;
     }
     this.recordAutomaticContact(frame);
-  }
-
-  /* The usual spacing of the kept pictures is wider than a step in a strike. Around one they are kept as close as a screen
-     shows them, or slow motion would draw a slide between two of them. A pass can follow the button at once, so they are
-     kept from the press on. */
-  keepsStrikePicture({ physicsTime, ball }) {
-    const since = physicsTime - this.lastStrikePictureAt, isDue = since < 0 || since >= SIM_VIEW_DATA.replay.strikeSampleSeconds;
-    if (!isDue || !ball?.readied && !strikesAt(this.source.players, physicsTime)) return false;
-    this.lastStrikePictureAt = physicsTime;
-    return true;
   }
 
   recordAutomaticContact(frame) {
@@ -184,14 +175,6 @@ class RecordedSimulationReplay {
   get canStart() { return !!replayRange(this.buffer, this.latest); }
   get count() { return this.buffer.count; }
   get estimatedBytes() { return SIM_VIEW_DATA.replay.frames * (this.source.players.length * SIM_VIEW_DATA.replay.actorStrideBytes + SIM_VIEW_DATA.replay.ballStrideBytes); }
-}
-
-// From the last step before the contact to the first one after it.
-function strikesAt(players, time) {
-  return players.some(({ sceneSwings }) => {
-    const { contactAt } = sceneSwings?.current?.strike ?? {};
-    return contactAt != null && Math.abs(time - contactAt) <= SIM_VIEW_DATA.replay.strikeSeconds;
-  });
 }
 
 function replayContact(frame) {

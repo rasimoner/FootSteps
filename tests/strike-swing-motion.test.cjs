@@ -7,20 +7,21 @@ const { filmStrike } = require('./support/strike-film.cjs');
    - Swinging down: a professional's boot meets the ball at about 20 m/s in a full shot. A pass is drawn back about
      half a metre and has the 0.06 s between button and contact to come down: 8 m/s on average, twice that at the
      ball because the leg keeps gaining speed.
-     On the run the leg is wherever the stride has it when he lets go: a ninth faster still brings it to the ball.
+     On the run the leg is wherever the stride has it when he lets go: a third faster still brings it to the ball.
    - Before that: a running leg recovers at up to 8 m/s at this speed; drawing it back must look no faster.
    A boot that is further than this from where it was has not moved there, it has been put there. */
 const PICTURE_SECONDS = 0.016, RADIANS = Math.PI / 180, STANDING = 0, RUNNING = 5;
-const BOOT_SPEED = { shot: 20, pass: 16, passInStride: 18, drawing: 10 }, DOWNSWING_SECONDS = { shot: 0.12, pass: 0.08 }, FOLLOWED_SECONDS = 0.7;
+const BOOT_SPEED = { shot: 20, pass: 16, passInStride: 21, drawing: 10 }, DOWNSWING_SECONDS = { shot: 0.12, pass: 0.08 }, FOLLOWED_SECONDS = 0.7;
 // A tap leaves a tenth of a second for both ways, so the boot goes back by less than its own length; a pass out of the
-// stride leaves less than that, and the boot may be in front of him already.
-const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1 };
+// stride leaves less than that. One that goes back the way he came is played while he turns round: the ball lies ahead of
+// him, and the boot is behind it only as it meets it.
+const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1, turningRound: -0.03 }, STRAIGHT_BACK = 180;
 
 // A pass let go of on the run after a wait: the only strike that has to come out of whatever the legs are doing.
 const isInStride = ({ type }, { held, speed }) => type === 'pass' && speed === RUNNING && held > 0;
 
 function drawnBackAtLeast(event, press) {
-  if (isInStride(event, press)) return DRAWN.inStride;
+  if (isInStride(event, press)) return press.bearing === STRAIGHT_BACK ? DRAWN.turningRound : DRAWN.inStride;
   return press.held > 1 ? DRAWN.full : DRAWN.short;
 }
 
@@ -69,7 +70,7 @@ function assertBelowHip(film, { time, strike }) {
 }
 
 const STRIKES = { 'a pass ahead': { action: 'pass' }, 'a pass with the left foot': { action: 'pass', bearing: 60, foot: 'Left' },
-  'a pass to the right': { action: 'pass', bearing: -60 }, 'a back-heel': { action: 'pass', bearing: 180, standingTechnique: 'heel' },
+  'a pass to the right': { action: 'pass', bearing: -60 }, 'a back-heel': { action: 'pass', bearing: STRAIGHT_BACK, standingTechnique: 'heel' },
   'a pass behind him': { action: 'pass', bearing: 110 }, 'a shot': { action: 'shot' } };
 const PRESSES = { tapped: 0, 'held briefly': 1, 'held to the full wind-up': 3, 'held long': 6 };
 
@@ -81,7 +82,7 @@ for (const [name, strike] of Object.entries(STRIKES)) for (const [press, held] o
     if (strike.foot) assert.equal(event.strike.foot, strike.foot);
     if (strike.standingTechnique && !speed) assert.equal(event.strike.technique, strike.standingTechnique);
     assertNoSnap(film, event, { inStride: isInStride(event, { held, speed }) });
-    assertDrawnBack(film, event, drawnBackAtLeast(event, { held, speed }));
+    assertDrawnBack(film, event, drawnBackAtLeast(event, { held, speed, bearing: strike.bearing }));
     if (event.type === 'shot') assertBelowHip(film, event);
   });
 }

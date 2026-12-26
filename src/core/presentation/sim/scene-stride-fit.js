@@ -19,7 +19,7 @@ export function fitStride(actor, { seconds }) {
   if (!runs) return leaveStride(actor, drop);
   const upright = runsFreely(actor), balance = feelPush(actor, { seconds, upright }), share = actor.sceneGaitShare = gaitShare(actor, { seconds, upright });
   if (balance.share === 0 && share === 0 && drop === 0) return;
-  const spots = SIDES.map(side => fittedToe(actor, side, share)), boots = SIDES.map(side => ({ boot: turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()), poleWant: kneeWay(actor, side) }));
+  const spots = SIDES.map(side => fittedToe(actor, side, share)), boots = SIDES.map(side => ({ boot: turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()), poleWant: kneeWay(actor, side), stays: 1 }));
   const level = levelHips(actor, { seconds, share });
   leanInto(actor, balance);
   actor.model.position.y += level + share * roomForShorterSteps(actor) - drop - hipsGive(actor, balance);

@@ -180,7 +180,7 @@ Elde tutuşta `scene-grip.js`, motorun `heldBy` kimliğini kullanarak yalnız g�
 
 `sim/restart-decision`, `wall-reaction`, `penalty-decision` saf futbol kararı/temasıdır. Duran topların koşusu mevcut integratörü kullanır. `sim/offside` pas/şut anını ve gerçek katılımı izler, düdükte ortak fiziksel yeniden başlamayı kurar. Oyuncular mevcut noktasal metre modeliyle değerlendirilir; ayrı uzuv ofsayt modeli yoktur.
 
-`presentation/sim/scene-replay` mevcut `newview/replay` gövde/top kaydedicisini sarmalar. En fazla 180 kare; aktif kadro değişince eski kayıtlar bırakılır. Renderer ve kamera nesneleri dışında yazma yoktur; maç zaten duraklatılmışken manuel tekrar oynar. Otomatik yıldız tekrarı ve kalıcı arşiv bağlantısı açık kalır. Eski staging tarifleri gerçek pozisyon kaydı sayılmaz.
+`presentation/sim/scene-replay` mevcut `newview/replay` gövde/top kaydedicisini sarmalar. Kareler ekranın gösterdiği sıklıkta saklanır (en fazla 360 kare, yaklaşık 6 saniye), yoksa ağır çekimde ayak çimde kayar veya topun içinden geçer; aktif kadro değişince eski kayıtlar bırakılır. Renderer ve kamera nesneleri dışında yazma yoktur; maç zaten duraklatılmışken manuel tekrar oynar. Otomatik yıldız tekrarı ve kalıcı arşiv bağlantısı açık kalır. Eski staging tarifleri gerçek pozisyon kaydı sayılmaz.
 
 Dönüş ve orta/hava bitirişi işleri iki başarısız yaklaşımdan sonra geri alındı; bağımlı özel çalımlar/temaslar açık borç olarak korunur. Kesin envanter, deneme sayıları, devam promptları ve ölçüm: `docs/3d-feature-parity-report.md`. Önceki tarihli "henüz bağlı değil" paragrafları kendi aşamalarının tarihidir.
 

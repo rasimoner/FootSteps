@@ -42,7 +42,7 @@ function poseSwing(runtime, actor, { swing, seen, path }) {
   if (swing.support) standOn(runtime, actor, swing.support);
   if (swing.landed) followBall(runtime, actor, path);
   else swingToBall(runtime, actor, { swing, seen, path });
-  for (const side of ['Left', 'Right']) keepOffGrass(runtime, actor, side);
+  for (const side of ['Left', 'Right']) keepOffGrass(actor, side);
   layToes(actor, path.side);
   swing.toes = { Left: toeFromBody(actor, 'Left'), Right: toeFromBody(actor, 'Right') };
 }
@@ -50,8 +50,8 @@ function poseSwing(runtime, actor, { swing, seen, path }) {
 function standOn(runtime, actor, support) {
   claimBoot(actor, support.side, support.weight);
   bendToes(actor, support.side, (support.heelUp ?? 0) * support.weight);
-  placeBoot(runtime, actor, support);
-  if (support.weight > 0 && support.weight < 1) raiseBoot(runtime, actor, { side: support.side, lowest: STANDING_TOE + STRIKE_VIEW.support.leaveMetres * Math.sqrt(1 - support.weight) });
+  placeBoot(actor, support);
+  if (support.weight > 0 && support.weight < 1) raiseBoot(actor, { side: support.side, lowest: STANDING_TOE + STRIKE_VIEW.support.leaveMetres * Math.sqrt(1 - support.weight) });
 }
 
 function wayToBall(actor, path, seen) {
@@ -72,7 +72,7 @@ function layOverRun(actor, { name, strike, onTheRun, clipShare, weight, fade }) 
 }
 
 function describePath(actor, strike, { frame, velocity }) {
-  const kind = strikeKind(strike), side = strike.foot, ball = new THREE.Vector3().copy(frame.ball.position).setY(0);
+  const kind = strikeKind(strike), side = strike.foot, ball = new THREE.Vector3().copy(frame.ball.struckAt).setY(0);
   const point = strike.point ? new THREE.Vector3(strike.point.x, 0, strike.point.y) : ball.clone();
   const direction = new THREE.Vector3(strike.target.x, 0, strike.target.y).sub(point).normalize();
   const inward = side === 'Left' ? 1 : -1, bearing = wrap(actor.heading - Math.atan2(direction.x, direction.z));
@@ -95,7 +95,7 @@ function swingToBall(runtime, actor, { swing, seen, path }) {
   const target = bootTarget(actor, path, { from: ball, along: -settings.drawMetres[kind] });
   target.y += settings.drawHeight[kind];
   swing.turned = sideways * swing.drawn;
-  placeBoot(runtime, actor, { side, target, yaw, weight: swing.turned });
+  placeBoot(actor, { side, target, yaw, weight: swing.turned });
   shortenStride(runtime, actor, { swing, path });
   liftBoot(runtime, actor, { swing, path });
   if (seen) keepPace(runtime, actor, { swing, seen, side });
@@ -105,7 +105,7 @@ function swingToBall(runtime, actor, { swing, seen, path }) {
 // runner's at once.
 function liftBoot(runtime, actor, { swing, path }) {
   const { side, kind } = path, back = Math.min(1, swing.drawn / settings.liftShare);
-  raiseBoot(runtime, actor, { side, lowest: pose.plantHeight + settings.drawHeight[kind] * swing.drawn, weight: swing.onTheRun ? 1 : back, ...bootAfterPushOff(swing) });
+  raiseBoot(actor, { side, lowest: pose.plantHeight + settings.drawHeight[kind] * swing.drawn, weight: swing.onTheRun ? 1 : back, ...bootAfterPushOff(swing) });
 }
 
 const bootAfterPushOff = ({ heelUp }) => heelUp == null ? {} : { turn: 1, heelUp };
@@ -117,7 +117,7 @@ function keepPace(runtime, actor, { swing, seen, side }) {
   if (way.length() <= farthest) return;
   const climb = clamp(way.y, -farthest, farthest * settings.climbShare);
   way.setY(0).clampLength(0, Math.sqrt(farthest ** 2 - climb ** 2)).setY(climb);
-  placeBoot(runtime, actor, { side, target: worldFromBody(actor, way.add(last)), turn: 0, weight: 1, ...bootAfterPushOff(swing) });
+  placeBoot(actor, { side, target: worldFromBody(actor, way.add(last)), turn: 0, weight: 1, ...bootAfterPushOff(swing) });
 }
 
 function turnedBoot(swing, seen, yaw) {
@@ -133,7 +133,7 @@ function shortenStride(runtime, actor, { swing, path }) {
   const reach = settings.strideMetres[path.kind], trailing = toe.distanceTo(meeting);
   if (trailing <= reach) return;
   const weight = Math.min(1, swing.drawn / settings.strideShare);
-  placeBoot(runtime, actor, { side: path.side, target: meeting.lerp(toe, reach / trailing), turn: 0, weight });
+  placeBoot(actor, { side: path.side, target: meeting.lerp(toe, reach / trailing), turn: 0, weight });
 }
 
 /* Coming down, the boot starts from where it really is, whatever stride the button caught him in. From well behind
@@ -146,8 +146,14 @@ function bringDown(runtime, actor, { swing, seen, path }) {
   swing.short = short;
   const target = from.lerp(spot, swing.down).addScaledVector(direction, -aside);
   target.y = Math.max(target.y + aside / settings.shortDrawMetres * settings.shortDrawHeight, swing.heelUp == null ? 0 : pose.plantHeight);
-  swing.turned = swing.heelUp == null ? swing.down : 1;
-  placeBoot(runtime, actor, { side, target, yaw, turn: swing.turned, heelUp: swing.heelUp ?? 0, weight: 1 });
+  swing.turned = swing.heelUp == null ? swing.down ** settings.turnsAhead : 1;
+  swing.yawed = yawedShare(swing, seen);
+  placeBoot(actor, { side, target, yaw: yaw * swing.yawed, turn: swing.turned, heelUp: swing.heelUp ?? 0, weight: 1 });
+}
+
+// A boot that comes off the grass looks where he does, and is turned to the ball on its way down.
+function yawedShare({ heelUp, down, time }, seen) {
+  return heelUp == null ? 1 : Math.max(down, Math.min(1, (seen?.yawed ?? 0) + (seen ? time - seen.time : 0) / settings.yawSeconds));
 }
 
 const shortDraw = (from, spot, direction) => clamp(settings.shortDrawMetres - spot.clone().sub(from).dot(direction), 0, settings.shortDrawMetres);
@@ -160,8 +166,8 @@ function lowerBoots(runtime, actor, { swing: { strike, toes, yaw, turned = 0, la
     const striking = side === strike.foot;
     const target = worldFromBody(actor, toes[side]);
     target.y -= grounded * Math.max(0, target.y - STANDING_TOE);
-    if (striking || !replaced) placeBoot(runtime, actor, { side, target, yaw, turn: striking ? Math.max(turned, grounded) : 0, weight: held });
-    keepOffGrass(runtime, actor, side);
+    if (striking || !replaced) placeBoot(actor, { side, target, yaw, turn: striking ? Math.max(turned, grounded) : 0, weight: held });
+    keepOffGrass(actor, side);
   }
 }
 
@@ -169,7 +175,7 @@ function followBall(runtime, actor, path) {
   const progress = clamp(path.elapsed / settings.followSeconds, 0, 1), travelled = 1 - (1 - progress) ** 2;
   const target = bootTarget(actor, path, { from: path.point, along: settings.followMetres[path.kind] * travelled });
   target.y += settings.followHeight[path.kind] * travelled;
-  placeBoot(runtime, actor, { side: path.side, target, yaw: path.yaw * (1 - progress), weight: 1 - smoothstep(progress, 0, 1) });
+  placeBoot(actor, { side: path.side, target, yaw: path.yaw * (1 - progress), weight: 1 - smoothstep(progress, 0, 1) });
 }
 
 function bootTarget(actor, { direction, technique, yaw }, { from, along }) {

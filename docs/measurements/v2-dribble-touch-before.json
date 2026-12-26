@@ -1,0 +1,79 @@
+{
+  "turning": {
+    "carriedSeconds": 75,
+    "pokesPerMinute": 129.6,
+    "pokedPercent": 20.48,
+    "overTwoCentimetresPercent": 29.73,
+    "deepestCentimetres": 10.9,
+    "awayMetres": "0.42 / 0.6",
+    "fromMotorMetres": 0,
+    "turns": 46,
+    "turnsWithoutAFoot": 19
+  },
+  "straight": {
+    "carriedSeconds": 75,
+    "pokesPerMinute": 150.4,
+    "pokedPercent": 21.11,
+    "overTwoCentimetresPercent": 22.42,
+    "deepestCentimetres": 10.8,
+    "awayMetres": "0.6 / 0.64",
+    "fromMotorMetres": 0,
+    "turns": 7,
+    "turnsWithoutAFoot": 1
+  },
+  "walking": {
+    "carriedSeconds": 75,
+    "pokesPerMinute": 218.4,
+    "pokedPercent": 34.48,
+    "overTwoCentimetresPercent": 52.74,
+    "deepestCentimetres": 10.7,
+    "awayMetres": "0.5 / 0.55",
+    "fromMotorMetres": 0,
+    "turns": 2,
+    "turnsWithoutAFoot": 2
+  },
+  "sprinting": {
+    "carriedSeconds": 75,
+    "pokesPerMinute": 149.6,
+    "pokedPercent": 13.53,
+    "overTwoCentimetresPercent": 22.59,
+    "deepestCentimetres": 10.9,
+    "awayMetres": "0.62 / 0.66",
+    "fromMotorMetres": 0,
+    "turns": 18,
+    "turnsWithoutAFoot": 7
+  },
+  "manager": {
+    "carriedSeconds": 31.6,
+    "pokesPerMinute": 73.9,
+    "pokedPercent": 9.16,
+    "overTwoCentimetresPercent": 15.69,
+    "deepestCentimetres": 10.8,
+    "awayMetres": "0.38 / 0.95",
+    "fromMotorMetres": 0,
+    "turns": 7,
+    "turnsWithoutAFoot": 3
+  },
+  "player": {
+    "carriedSeconds": 42.8,
+    "pokesPerMinute": 74.2,
+    "pokedPercent": 11.25,
+    "overTwoCentimetresPercent": 16.19,
+    "deepestCentimetres": 10.8,
+    "awayMetres": "0.43 / 2.56",
+    "fromMotorMetres": 0,
+    "turns": 23,
+    "turnsWithoutAFoot": 8
+  },
+  "slowMotion": {
+    "carriedSeconds": 15.8,
+    "pokesPerMinute": 125.3,
+    "pokedPercent": 22.52,
+    "overTwoCentimetresPercent": 29.85,
+    "deepestCentimetres": 10.8,
+    "awayMetres": "0.44 / 0.59",
+    "fromMotorMetres": 0.08,
+    "turns": 12,
+    "turnsWithoutAFoot": 7
+  }
+}

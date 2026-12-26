@@ -525,10 +525,10 @@
         "landStart": 0.8,
         "rollerLand": 0.94,
         "heelLand": 1.0,
-        "rearToeDepth": 0.1,
-        "rearToeBelow": 0.035,
+        "rearToeDepth": 0.15,
+        "rearToeBelow": 0.07,
         "ankleSide": 0.05,
-        "rearPitch": -20,
+        "rearPitch": 66,
         "rearFollowBack": -0.56,
         "rearFollowHeight": 0.57,
         "followSide": 0.1
@@ -539,6 +539,7 @@
         "outEnd": 0.88,
         "secondPrepare": 0.31,
         "instepPitch": -22,
+        "highestMetres": 0.64,
         "first": {
           "start": 0,
           "time": 0.1,

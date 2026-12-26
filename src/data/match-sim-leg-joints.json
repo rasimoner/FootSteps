@@ -1,0 +1,7 @@
+{
+  "hip": { "outward": [-29, 44], "forward": [-36, 145], "turnedOut": [-32, 42] },
+  "knee": { "follows": [-8, 14], "bent": 155 },
+  "ankle": { "up": [-52, 34], "turnedOut": [-24, 30], "tilted": [-24, 20], "degreesPerSecond": 1300 },
+  "soleEdges": [[0.055, -0.004, 0], [-0.038, -0.004, 0], [0.028, -0.004, -0.16], [-0.034, -0.004, -0.16]],
+  "tries": 5, "settledDegrees": 0.3, "looseDegrees": 1
+}
