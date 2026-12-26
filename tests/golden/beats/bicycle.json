@@ -1,15 +1,15 @@
 {
  "staged": "Yıldız",
- "frames": 175,
+ "frames": 176,
  "finished": true,
  "skills": [
   "bicycle"
  ],
  "said": "bf6756349aaec5fad84d6c6b",
- "poses": "55eb8839c911fb80a6657e8f",
+ "poses": "211af70cf2ea91e2f94c0b57",
  "end": [
-  54.3548,
+  54.387,
   0.11,
-  -2.73
+  -2.7105
  ]
 }
