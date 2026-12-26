@@ -6,6 +6,7 @@ import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
+import { bootContactFraction, goForBall, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
@@ -25,11 +26,39 @@ export function captureSimulationPlayerPositions(simulation) {
 }
 
 export function earliestSimulationBallContact(simulation, motion) {
+  if (takerOf(simulation)) return contactOnTheWay(simulation, motion, takerOf(simulation));
+  const carrier = simulationRuntime(simulation).byId.get(simulation.ball.carry?.playerId), waits = player => takesWithBoot(simulation, player) && !mayGoForBall(simulation, player, carrier);
+  const first = earliestContactWithin(simulation, motion, player => !waits(player)), atHisFeet = earliestBootContact(simulation, motion, waits);
+  if (atHisFeet && contactPrecedes(simulation, atHisFeet, first)) return atHisFeet;
+  if (!first || !takesWithBoot(simulation, first.player)) return first;
+  goForBall(simulation, first.player);
+  return contactOnTheWay(simulation, motion, first.player);
+}
+
+// Whose boot gets to it first while one of them goes for it. In the moment the others would have it again he lunges for it.
+function contactOnTheWay(simulation, motion, taker) {
+  const first = earliestBootContact(simulation, { ...motion, stretches: true });
+  if (!first || first.player.teamId === taker.teamId) return first;
+  const runtime = simulationRuntime(simulation), previous = playerSegmentStart(runtime, runtime.players.indexOf(taker), motion);
+  return lungeReaches(taker, previous, { ...motion, fraction: first.fraction }) ? { player: taker, fraction: first.fraction, previous } : first;
+}
+
+// While somebody goes for the ball, it is not enough for anybody to be near it.
+function earliestBootContact(simulation, motion, mayTouch = () => true) {
+  const runtime = simulationRuntime(simulation);
+  return runtime.players.reduce((earliest, player, index) => {
+    if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
+    const previous = playerSegmentStart(runtime, index, motion), fraction = bootContactFraction(player, previous, motion);
+    return fraction !== null && contactPrecedes(simulation, { player, fraction }, earliest) ? { player, fraction, previous } : earliest;
+  }, null);
+}
+
+function earliestContactWithin(simulation, motion, mayTouch) {
   const runtime = simulationRuntime(simulation);
   let earliest = null;
   const contactMotion = { startTime: simulation.time - MATCH_SIM_DATA.clock.stepSeconds, ...motion, radius: simulationShotContactRadius(simulation) };
   runtime.players.forEach((player, index) => {
-    if (!canTouchSimulationBall(simulation, player)) return;
+    if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
     const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, startingCarryContactMotion(simulation, player, contactMotion)));
     const skill = pendingFreeSkillContact(simulation.ball, player);

@@ -37,7 +37,7 @@ function tackleApproach(tackle) {
   if (!tackle) return null;
   const time = tackle.contactTick * MATCH_SIM_DATA.clock.stepSeconds;
   if (tackle.kind === 'sliding') return { motion: motionAt('tackle', time) };
-  if (tackle.kind === 'standing' && tackle.interactive) return { act: actionAt('standingPoke', time) };
+  if (tackle.kind === 'standing') return { act: actionAt('standingPoke', time) };
   return null;
 }
 

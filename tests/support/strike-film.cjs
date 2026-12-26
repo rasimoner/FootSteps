@@ -15,7 +15,8 @@ function captureFrame(simulation, api) {
 
 /* What the 3D view draws of one player over a stretch of the match: every picture's boots, ball and root, read
    from the posed skeleton. `controls` gives the motor its input step by step, `arrange` may change what was captured,
-   `measure` adds what it reads from the posed player to each picture, `size` is his height beside the rig's. */
+   `measure` adds what it reads from the posed player to each picture, `size` is his height beside the rig's, `beside` are
+   the ids of others who are drawn with him. */
 async function filmStrike({ api, simulation, carrier }, controls, { arrange = () => {}, ...options } = {}) {
   const frames = [captureFrame(simulation, api)];
   for (const control of controls) {
@@ -26,8 +27,8 @@ async function filmStrike({ api, simulation, carrier }, controls, { arrange = ()
   return filmPlayer(frames, { playerId: carrier.id, ...options });
 }
 
-async function filmPlayer(frames, { playerId, pictureSeconds = PICTURE_SECONDS, measure = () => ({}), size = 1 }) {
-  const scene = await sceneFixture({ sizeOf: () => size }), draw = time => drawPicture(scene, frames, { time, playerId, measure });
+async function filmPlayer(frames, { playerId, beside = [], pictureSeconds = PICTURE_SECONDS, measure = () => ({}), size = 1 }) {
+  const scene = await sceneFixture({ sizeOf: () => size }), draw = time => drawPicture(scene, frames, { time, playerId, beside, measure });
   const pictures = pictureTimes(frames[0].physicsTime, frames.at(-1).physicsTime, pictureSeconds).map(draw);
   return { pictures, scene, draw };
 }
@@ -55,18 +56,18 @@ async function filmReplay(frames, { event, measure = () => ({}) }) {
   return { pictures, scene };
 }
 
-function drawPicture(scene, frames, { time, playerId, measure }) {
-  const { runtime, THREE } = scene, { ball, players: [sample] } = poseSample(scene, frames, { time, playerId });
+function drawPicture(scene, frames, { time, playerId, beside, measure }) {
+  const { runtime, THREE } = scene, { ball, players } = poseSample(scene, frames, { time, playerId, beside }), sample = players.find(({ id }) => id === playerId);
   const actor = runtime.players.find(player => player.id === playerId && !player.offPitch);
   return { heading: actor.heading, position: { ...sample.position }, act: actor.act && { ...actor.act }, ...readPicture(actor, { THREE, time, ball: ball.position, measure }) };
 }
 
 // What is drawn: at somebody's feet the ball is not exactly where the motor has it.
-function poseSample({ actors }, frames, { time, playerId }) {
+function poseSample({ actors }, frames, { time, playerId, beside = [] }) {
   const index = Math.max(1, frames.findIndex(frame => frame.physicsTime >= time));
   const [previousFrame, frame] = [frames[index - 1], frames[index]];
   const picture = view().sampleSimulationScene({ previousFrame, frame, accumulatorSeconds: time - previousFrame.physicsTime });
-  picture.players = picture.players.filter(player => player.id === playerId);
+  picture.players = picture.players.filter(({ id }) => id === playerId || beside.includes(id));
   return actors.apply(picture);
 }
 

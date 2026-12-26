@@ -1,8 +1,9 @@
 // The two-bone reach of a leg: hip, knee and ankle turned so that the boot gets where it is needed, as far as they go.
 import * as THREE from 'three';
 import LEG_JOINTS from '../../../../data/match-sim-leg-joints.json' with { type: 'json' };
-import { backUnderHip, bendAnkle, digsIn, hangingTurn, isHuman, keepBesideHip, keepOffHip, keepUnderHip, kneeAxis, outwardOf } from './leg-joints.js';
+import { backUnderHip, bendAnkle, hangingTurn, isHuman, keepBesideHip, keepOffHip, keepUnderHip, kneeAxis, lowestEdge, outwardOf } from './leg-joints.js';
 import { boneOffset, sizeOf } from './rig.js';
+import { placeOf, refreshBone } from './body-matrices.js';
 
 const SETTLED = THREE.MathUtils.degToRad(LEG_JOINTS.settledDegrees), FOLDED = Math.cos(THREE.MathUtils.degToRad(LEG_JOINTS.knee.bent)), SLACK = 0.005, STRAIGHT = 1e-5, FORWARDS = 0.05;
 const up = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, 0), place = new THREE.Vector3(), size = new THREE.Vector3(), spare = new THREE.Vector3();
@@ -14,26 +15,33 @@ const world = new THREE.Quaternion(), parent = new THREE.Quaternion(), pelvis = 
    further than a man's does: where the ankle has to give way the boot turns about its toe without digging in, and a toe the
    hip does not get to stays short of its place. Only this leg's own bones are moved and brought up to date. */
 export function reachWithLeg(actor, side, { toe, boot, poleWant, stays = 0 }) {
-  const [upper, lower, foot] = legBones(actor, side);
+  const { upper, lower, foot, bones } = legOf(actor, side);
   placeOf(upper, hip);
   turnOf(actor.bones.Hips, pelvis);
   if (poleWant) pole.copy(poleWant); else pole.set(Math.sin(actor.heading), 0, Math.cos(actor.heading));
   const hinge = bendTowards(actor, side, { toe, boot, stays }), back = backUnderHip(thigh, { side, pelvis }, world);
   if (back) {
     for (const part of [thigh, shin, hinge]) part.applyQuaternion(back);
-    foldShin(lengthsOf(actor, side), hinge);
+    foldShin(bones, hinge);
     bendAnkle({ side, shin: { way: shin, hinge }, wanted: boot }, turned);
   }
+  // Each bone hangs on the one before; what hangs on the boot follows once all three are turned.
   hang(upper, { child: lower, way: thigh, hinge });
   hang(lower, { child: foot, way: shin, hinge });
-  turnTo(foot, world.copy(turned));
+  turnTo(foot, turned);
+  foot.updateMatrixWorld(true);
 }
 
-const legBones = ({ bones }, side) => ['UpLeg', 'Leg', 'Foot'].map(part => bones[side + part]);
+/* The bones of a leg, how long its two parts are and where its toe joint is from its ankle. That stays the same as long as he
+   is as large as he is, and is asked for several times a picture. */
+function legOf(actor, side) {
+  const size = sizeOf(actor), legs = actor.legs?.size === size ? actor.legs : actor.legs = { size, Left: measureLeg(actor, 'Left'), Right: measureLeg(actor, 'Right') };
+  return legs[side];
+}
 
-function lengthsOf(actor, side) {
-  const [, lower, foot] = legBones(actor, side), size = sizeOf(actor);
-  return { upper: lower.position.length() * size, lower: foot.position.length() * size };
+function measureLeg(actor, side) {
+  const [upper, lower, foot] = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[side + part]), size = sizeOf(actor);
+  return { upper, lower, foot, bones: { upper: lower.position.length() * size, lower: foot.position.length() * size }, sole: boneOffset(actor, `${side}ToeBase`) };
 }
 
 // The knee of a leg whose thigh was turned back under its hip folds until the ankle is as high again as it was wanted.
@@ -48,14 +56,15 @@ function foldShin({ upper, lower }, hinge) {
    again until neither moves. Leaves the ways of `thigh` and `shin` and the boot as it is `turned`, and says what the knee
    bends about. */
 function bendTowards(actor, side, { toe, boot, stays }) {
-  const size = sizeOf(actor), sole = boneOffset(actor, `${side}ToeBase`), bones = lengthsOf(actor, side);
+  const size = sizeOf(actor), { sole, bones } = legOf(actor, side), edge = lowestEdge(side, boot);
   let bend = { leans: 0, settled: false }, raised = 0;
   turned.copy(boot);
   for (let count = 0; count < LEG_JOINTS.tries && !bend.settled; count++) {
     way.copy(toe).sub(offset.copy(sole).applyQuaternion(turned)).sub(hip);
     way.y += raised;
     bend = bendOnce({ side, boot, bones, stays }, bend);
-    raised = digsIn(side, { wanted: boot, boot: turned }) * size;
+    // How much deeper the boot gets with its toe where it was, turned like that and not as wanted.
+    raised = Math.max(0, edge - lowestEdge(side, turned)) * size;
   }
   return bend.hinge;
 }
@@ -74,8 +83,8 @@ function bendOnce({ side, boot, bones, stays }, { leans }) {
 /* Which way the knee points in the pose he is in now. A leg that is nearly straight does not tell; that one bends
    forwards. */
 export function kneeWay(actor, side) {
-  const [top, middle, low] = legBones(actor, side).map(bone => placeOf(bone, new THREE.Vector3()));
-  const line = low.sub(top).normalize(), out = middle.sub(top);
+  const { upper, lower, foot } = legOf(actor, side), top = placeOf(upper, new THREE.Vector3());
+  const line = placeOf(foot, new THREE.Vector3()).sub(top).normalize(), out = placeOf(lower, new THREE.Vector3()).sub(top);
   out.addScaledVector(line, -out.dot(line));
   return out.add(place.set(Math.sin(actor.heading), 0, Math.cos(actor.heading)).multiplyScalar(FORWARDS)).normalize();
 }
@@ -83,7 +92,7 @@ export function kneeWay(actor, side) {
 /* Whatever has posed that leg, a recorded move or a mix of two poses: its boot stays where it is, and the leg gets there the
    way a man's does. A pose a man can take is left as it is. */
 export function keepLegHuman(actor, side) {
-  const [upper, lower, foot] = legBones(actor, side), knee = placeOf(lower, line);
+  const { upper, lower, foot } = legOf(actor, side), knee = placeOf(lower, line);
   turnOf(lower, parent).multiply(world.setFromUnitVectors(place.copy(foot.position).normalize(), down).invert());
   const leg = { side, pelvis: turnOf(actor.bones.Hips, pelvis), thigh: thigh.copy(knee).sub(placeOf(upper, hip)).normalize(), shin: placeOf(foot, shin).sub(knee).normalize(), hinge: pole.set(1, 0, 0).applyQuaternion(parent), boot: turnOf(foot, turned) };
   if (!isHuman(leg)) moveToe(actor, side, placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3()));
@@ -112,17 +121,12 @@ function layBones({ reached, along, off }, hinge) {
 }
 
 // Turns a bone so that its child lies along `way` and its joint bends about `hinge`.
-function hang(bone, { child, ...hanging }) {
-  hangingTurn(hanging, world).multiply(parent.setFromUnitVectors(place.copy(child.position).normalize(), down));
-  turnTo(bone, world);
+function hang(bone, { child, way, hinge }) {
+  turnTo(bone, hangingTurn({ way, hinge }, world).multiply(parent.setFromUnitVectors(place.copy(child.position).normalize(), down)));
+  refreshBone(bone);
 }
 
-function turnTo(bone, turn) {
-  bone.quaternion.copy(turnOf(bone.parent, parent).invert().multiply(turn));
-  bone.updateMatrixWorld(true);
-}
-
-const placeOf = (bone, out) => out.setFromMatrixPosition(bone.matrixWorld);
+const turnTo = (bone, turn) => bone.quaternion.copy(turnOf(bone.parent, parent).invert().multiply(turn));
 
 // How a bone is turned in the world, as its matrices were last brought up to date.
 export function turnOf(bone, out) {

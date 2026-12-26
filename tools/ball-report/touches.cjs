@@ -10,7 +10,7 @@ function readTouches(pictures) {
   const carried = played.filter(isCarried), minutes = carried.length * seconds / 60, turns = turnsOf(played, seconds);
   return { carriedSeconds: round(carried.length * seconds), pokesPerMinute: round(pokesOf(pictures) / minutes), pokedPercent: percent(carried.filter(({ depth }) => depth > POKED_METRES).length, carried.length),
     overTwoCentimetresPercent: percent(carried.filter(({ depth }) => depth > ALLOWED_METRES).length, carried.length), deepestCentimetres: round(100 * Math.max(0, ...carried.map(({ depth }) => depth))),
-    awayMetres: ['median', 'most'].map((_, index) => share(carried.map(({ away }) => away), [0.5, 0.98][index])).join(' / '), fromMotorMetres: share(carried.map(({ ball, motorBall }) => Math.hypot(ball.x - motorBall.x, ball.z - motorBall.z)), 0.98), turns: turns.length, turnsWithoutAFoot: turns.filter(({ touched }) => !touched).length };
+    awayMetres: ['median', 'most'].map((_, index) => share(carried.map(({ away }) => away), [0.5, 0.98][index])).join(' / '), fromMotorMetres: share(carried.map(({ ball, motorBall }) => Math.hypot(ball.x - motorBall.x, ball.z - motorBall.z)), 0.98), turns: turns.length, turnsWithoutAFoot: turns.filter(({ touched, isTaken }) => !touched && !isTaken).length, curvesToATaker: turns.filter(({ touched, isTaken }) => !touched && isTaken).length };
 }
 
 const share = (values, part) => Number(values.toSorted((left, right) => left - right)[Math.floor(part * (values.length - 1))]?.toFixed(2));
@@ -42,7 +42,7 @@ function turnsOf(pictures, seconds) {
     const around = angles.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1);
     if (angle < TURN_RADIANS || angle < Math.max(...around) || angles.slice(Math.max(0, index - TURN_PICTURES), index).includes(angle)) return [];
     const near = pictures.slice(Math.max(0, index - 1), index + 2);
-    return [{ time: pictures[index].time, degrees: angle * 180 / Math.PI, touched: near.some(({ gap }) => gap < TOUCHED_METRES) }];
+    return [{ time: pictures[index].time, degrees: angle * 180 / Math.PI, touched: near.some(({ gap }) => gap < TOUCHED_METRES), isTaken: !!pictures[index].isTaken }];
   });
 }
 

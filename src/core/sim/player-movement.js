@@ -48,10 +48,11 @@ function isTouchDefense(player, control) {
     && player.motionMode === 'manualSteering' && !control.action && !player.duel.tackle;
 }
 
-export function integrateSimPlayer(player, control) {
+// `aim` is the point he runs at on his way to the target: another man may stand in between.
+export function integrateSimPlayer(player, control, aim = player.target) {
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
   const turning = isTouchDefense(player, control);
-  const desired = desiredPlayerVelocity(player, turning);
+  const desired = desiredPlayerVelocity(player, { turning, aim });
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
   easeManualRun(player, desired, control);
   const next = accelerateInsidePitch(player, desired);
@@ -82,9 +83,9 @@ function turnDefensiveRun(player, desired, next) {
   return safe;
 }
 
-function desiredPlayerVelocity(player, turning) {
+function desiredPlayerVelocity(player, { turning, aim }) {
   if (player.sentOff || player.duel?.state === 'grounded') return { x: 0, y: 0 };
-  const offset = subtractPoints(player.target, player.position);
+  const offset = subtractPoints(aim, player.position);
   const distance = pointDistance(player.target, player.position);
   const movement = MATCH_SIM_DATA.movement;
   if (distance <= movement.arrivalRadius) return { x: 0, y: 0 };

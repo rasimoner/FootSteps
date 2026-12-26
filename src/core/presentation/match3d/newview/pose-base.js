@@ -3,19 +3,17 @@ import * as THREE from 'three';
 // AnimationMixer skips writing unchanged tracks. Restore its unmodified sample before visual IK/overlays.
 export function restorePoseBase(actor) {
   if (!actor.poseBase) return;
-  for (const [name, pose] of Object.entries(actor.poseBase)) {
-    actor.bones[name].quaternion.copy(pose.quaternion);
-    actor.bones[name].position.copy(pose.position);
+  for (const { bone, quaternion, position } of actor.poseBase) {
+    bone.quaternion.copy(quaternion);
+    bone.position.copy(position);
   }
 }
 
 export function rememberPoseBase(actor) {
-  actor.poseBase ??= Object.fromEntries(Object.entries(actor.bones).map(([name, bone]) => [name, {
-    quaternion: bone.quaternion.clone(), position: bone.position.clone(),
-  }]));
-  for (const [name, pose] of Object.entries(actor.poseBase)) {
-    pose.quaternion.copy(actor.bones[name].quaternion);
-    pose.position.copy(actor.bones[name].position);
+  actor.poseBase ??= Object.values(actor.bones).map(bone => ({ bone, quaternion: new THREE.Quaternion(), position: new THREE.Vector3() }));
+  for (const { bone, quaternion, position } of actor.poseBase) {
+    quaternion.copy(bone.quaternion);
+    position.copy(bone.position);
   }
 }
 

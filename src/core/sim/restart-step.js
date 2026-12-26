@@ -1,6 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime } from './simulation-runtime.js';
 import { integrateSimPlayer, faceSimulationPlayer } from './player-movement.js';
+import { separateSimulationBodies } from './body-contact.js';
 import { recoverSimulationDefender } from './duel-state.js';
 import { simulationRestartLayout } from './restart-layout.js';
 import { usesPositionedSimulationRestarts, nearestSimulationRestartPlayer, nearestSimulationThrower, selectSimulationRestartTaker, usesSimulationRestartSpecialist } from './restart-state.js';
@@ -96,10 +97,12 @@ function positionRestartPlayers(simulation, restart, control) {
     player.gait = quickThrow && player.id === restart.takerId ? 'sprint' : 'run';
     moveRestartPlayer(simulation, player, restart);
   }
+  separateSimulationBodies(simulation);
 }
 
 function moveRestartPlayer(simulation, player, restart) {
   player.motionMode = null;
+  if (findsHisPlaceTaken(simulation, player, restart)) restart.targets[player.id] = { ...player.position };
   player.target = player.id === restart.takerId && restart.delivery?.target ? simulationRestartStrikePosition(restart)
     : restart.targets[player.id] ?? { ...player.position };
   const anticipating = simulationPenaltyKeeperTarget(simulation, restart, player);
@@ -110,6 +113,14 @@ function moveRestartPlayer(simulation, player, restart) {
   integrateSimPlayer(player);
   if (!settled) return;
   faceSimulationPlayer(player, restartFacingTarget(simulation, player, restart));
+}
+
+// Somebody stands where he was going: next to him will do, as long as he is no nearer to the ball than he may be.
+function findsHisPlaceTaken(simulation, player, restart) {
+  const place = restart.targets[player.id], { restartPositionTolerance, restartClearance } = MATCH_SIM_DATA.refereeing;
+  if (!place || player.id === restart.takerId || !(player.push?.lastTick >= simulation.tick - 1)) return false;
+  return pointDistance(player.position, place) <= restartPositionTolerance
+    && pointDistance(player.position, restart.position) >= pointDistance(place, restart.position) - restartClearance;
 }
 
 function restartFacingTarget(simulation, player, restart) {

@@ -1,0 +1,226 @@
+{
+  "bodies": {
+    "openMinutes": 17.14,
+    "meetings": 293,
+    "perMinute": 17.09,
+    "inside": 138,
+    "opponents": 201,
+    "teamMates": 92,
+    "withCarrier": 79,
+    "excused": 10,
+    "stoppedPlay": 50,
+    "stoppedPlayInside": 28
+  },
+  "boots": {
+    "changesPerHalf": 12.833333333333334,
+    "changes": 35,
+    "touchMedian": 0.29,
+    "touchP75": 0.38,
+    "touchP90": 0.72,
+    "apartMedian": 0.3,
+    "apartP90": 0.83
+  },
+  "pictures": {
+    "half 0": {
+      "trunksSecondsPerMinute": 3.72,
+      "headsSecondsPerMinute": 1.77
+    },
+    "half 1": {
+      "trunksSecondsPerMinute": 0.62,
+      "headsSecondsPerMinute": 0.42
+    },
+    "half 2": {
+      "trunksSecondsPerMinute": 6.7,
+      "headsSecondsPerMinute": 5.47
+    },
+    "half 3": {
+      "trunksSecondsPerMinute": 1.67,
+      "headsSecondsPerMinute": 0.95
+    },
+    "half 4": {
+      "trunksSecondsPerMinute": 7.57,
+      "headsSecondsPerMinute": 6.2
+    },
+    "half 5": {
+      "trunksSecondsPerMinute": 4.35,
+      "headsSecondsPerMinute": 1.55
+    }
+  },
+  "drawn": [
+    {
+      "how": "foot",
+      "seconds": 0.17042430030511113,
+      "apartMetres": 0.8291028887793994
+    },
+    {
+      "how": "tackle",
+      "seconds": -0.06666666666671972,
+      "apartMetres": 0.13136249523604457
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.483333333333249,
+      "apartMetres": 1.579733516676288
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.23333333333326323,
+      "apartMetres": 0.21626613943904582
+    },
+    {
+      "how": "tackle",
+      "seconds": 0.016666666666608876,
+      "apartMetres": 0.41662767949738105
+    },
+    {
+      "how": "foot",
+      "seconds": 0.3537419222828717,
+      "apartMetres": 0.3014599050070235
+    },
+    {
+      "how": "foot",
+      "seconds": 0.3816691797539846,
+      "apartMetres": 0.07239649758884344
+    },
+    {
+      "how": "foot",
+      "seconds": 0.20181295490084494,
+      "apartMetres": 0.7162257903770736
+    },
+    {
+      "how": "tackle",
+      "seconds": 0.2999999999999261,
+      "apartMetres": 0.43890302951403604
+    },
+    {
+      "how": "foot",
+      "seconds": 0.016666666667390473,
+      "apartMetres": 0
+    },
+    {
+      "how": "foot",
+      "seconds": 0.3166666666676292,
+      "apartMetres": 2.473923694673443e-12
+    },
+    {
+      "how": "foot",
+      "seconds": 0.7157658245791367,
+      "apartMetres": 0.3626279772178395
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.30000000000103455,
+      "apartMetres": 0.7393523791276031
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.26666666666659467,
+      "apartMetres": 0.6178852560782603
+    },
+    {
+      "how": "foot",
+      "seconds": 0.31150729009663536,
+      "apartMetres": 0.30687133443346354
+    },
+    {
+      "how": "foot",
+      "seconds": 0.795814079356731,
+      "apartMetres": 0.038368660600728285
+    },
+    {
+      "how": "foot",
+      "seconds": 0.22949098938818224,
+      "apartMetres": 0.018405460609287085
+    },
+    {
+      "how": "shoulder",
+      "seconds": -0.33333333333337123,
+      "apartMetres": 0.6938883757861072
+    },
+    {
+      "how": "foot",
+      "seconds": 0.2629225321945938,
+      "apartMetres": 0.37529253928138595
+    },
+    {
+      "how": "foot",
+      "seconds": 0.233767827245714,
+      "apartMetres": 0.09043922466116866
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.15000000000091518,
+      "apartMetres": 0.5188646978263547
+    },
+    {
+      "how": "foot",
+      "seconds": 0.34922290417534896,
+      "apartMetres": 0.02191843242361296
+    },
+    {
+      "how": "foot",
+      "seconds": 0.742855973845451,
+      "apartMetres": 0.16403542543067381
+    },
+    {
+      "how": "foot",
+      "seconds": 0.15269092154815667,
+      "apartMetres": 0.002982445829163051
+    },
+    {
+      "how": "foot",
+      "seconds": 0.10545420096078573,
+      "apartMetres": 0.05605445933909455
+    },
+    {
+      "how": "foot",
+      "seconds": 0.6630416440275404,
+      "apartMetres": 0.08193481158427851
+    },
+    {
+      "how": "foot",
+      "seconds": 0.26259989942299455,
+      "apartMetres": 0.22589135016083187
+    },
+    {
+      "how": "foot",
+      "seconds": 0.19806562830549979,
+      "apartMetres": 0.03171226970624909
+    },
+    {
+      "how": "foot",
+      "seconds": 0.38491206151584834,
+      "apartMetres": 0.006811592410908403
+    },
+    {
+      "how": "tackle",
+      "seconds": 0.2999999999999261,
+      "apartMetres": 0.49899921533091396
+    },
+    {
+      "how": "foot",
+      "seconds": null,
+      "apartMetres": 2.4444775880924605
+    },
+    {
+      "how": "foot",
+      "seconds": 0.6099640705894274,
+      "apartMetres": 1.4613491998336883
+    },
+    {
+      "how": "foot",
+      "seconds": 0.2007454485555229,
+      "apartMetres": 0.08954769997791785
+    },
+    {
+      "how": "foot",
+      "seconds": 0.2915339882874548,
+      "apartMetres": 1.531062224499464
+    },
+    {
+      "how": "foot",
+      "seconds": 1.0033341185690539,
+      "apartMetres": 0.2962698337889454
+    }
+  ]
+}

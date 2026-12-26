@@ -1,18 +1,22 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { poseDribbleTouch, poseTakingTouch } from './scene-dribble-feet.js';
 import { claimBoot } from './scene-boot-claims.js';
 import { bodyFromWorld, keepOffGrass, standOnGrass } from './scene-boot.js';
 
 const settings = SIM_VIEW_DATA.standingPoke, pose = SIM_VIEW_DATA.pose;
 const toe = new THREE.Vector3();
 
-export function poseStandingPokeFeet(runtime, actor, { sample, frame }) {
+// `dribbles` says that the poke has won him the ball: his boot goes on with it while the other one still stands.
+export function poseStandingPokeFeet(runtime, actor, { sample, frame, dribbles }) {
   const elapsed = frame.physicsTime - actor.act.t0;
   if (elapsed < settings.plantStart) return;
   plantSupportBoot(runtime, actor, elapsed);
   const hit = frame.contacts.findLast(event => event.type === 'tackle' && event.kind === 'standing' && event.fromId === sample.id
     && event.contact === 'ball' && event.time <= frame.physicsTime);
-  if (hit) alignContactBoot(runtime, actor, { hit, time: frame.physicsTime });
+  if (dribbles) poseDribbleTouch(actor, frame.ball);
+  else if (hit) alignContactBoot(runtime, actor, { hit, time: frame.physicsTime });
+  else if (frame.ball.touch?.playerId === sample.id) pokeAtBall(actor, frame);
   for (const side of ['Left', 'Right']) keepOffGrass(actor, side);
 }
 
@@ -20,6 +24,7 @@ function plantSupportBoot(runtime, actor, elapsed) {
   actor.bones.LeftToeBase.getWorldPosition(toe);
   if (actor.scenePokePlant?.time !== actor.act.t0) actor.scenePokePlant = { time: actor.act.t0, point: spotToStand(actor, actor.sceneBoots?.Left) };
   const { point } = actor.scenePokePlant, weight = 1 - THREE.MathUtils.smoothstep(elapsed, settings.releaseStart, settings.releaseEnd);
+  actor.scenePokePlant.weight = point ? weight : 0;
   if (point) claimBoot(actor, 'Left', standOnGrass(actor, { side: 'Left', spot: point, weight }));
 }
 
@@ -31,6 +36,12 @@ function spotToStand(actor, last) {
   const way = (stays ? last : toe).clone().setY(0).sub(later);
   if (actor.scenePlants.Left && way.length() > settings.farthestMetres) return null;
   return way.clampLength(0, settings.farthestMetres).add(later);
+}
+
+// Until the contact the boot goes out to where he thinks the ball will be.
+function pokeAtBall(actor, { ball: { touch }, physicsTime }) {
+  actor.sceneTaking = { side: 'Right' };
+  poseTakingTouch(actor, touch, physicsTime);
 }
 
 function alignContactBoot(runtime, actor, {hit,time}) {

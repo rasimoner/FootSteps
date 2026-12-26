@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
+import { placeOf, raiseBody, refreshBody } from '../match3d/newview/body-matrices.js';
 import { hipStrain, keepBesideHip, lowestEdge } from '../match3d/newview/leg-joints.js';
 import { kneeWay, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
@@ -60,16 +61,16 @@ function leaveFooting(actor, seconds) {
 }
 
 function wantedBoot(actor, side) {
-  const { bones, sceneLunge, scenePlants } = actor;
+  const { bones, sceneLunge, scenePlants, sceneStandsOn } = actor;
   if (sceneLunge?.side === side) return { ...sceneLunge.wanted, heelUp: raisedHeel(sceneLunge.wanted.boot) };
-  if (sceneLunge?.stood && !scenePlants[side]) return supportingBoot(actor, side);
+  if (sceneLunge?.stood && !scenePlants[side] && sceneStandsOn !== side) return supportingBoot(actor, side);
   const boot = turnOf(bones[`${side}Foot`], new THREE.Quaternion());
-  return { toe: bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()), boot, heelUp: raisedHeel(boot) };
+  return { toe: placeOf(bones[`${side}ToeBase`], new THREE.Vector3()), boot, heelUp: raisedHeel(boot) };
 }
 
 // The run has him stand on the very leg that goes to the ball: he takes a short step onto the other one, under his hip.
 function supportingBoot(actor, side) {
-  const toe = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}UpLeg`].matrixWorld).addScaledVector(actor.vel, settings.supportSeconds);
+  const toe = placeOf(actor.bones[`${side}UpLeg`], new THREE.Vector3()).addScaledVector(actor.vel, settings.supportSeconds);
   return { toe: toe.setY(STANDING_TOE), boot: standingBoot(actor.heading, 0), heelUp: 0, supports: true };
 }
 
@@ -169,7 +170,7 @@ function aheadOfRun(actor, side, { toe, boot }) {
 
 // How far a boot has to be brought in for his hip to let the leg stand there with ease.
 function backBesideHip(actor, side, { toe, boot }) {
-  const hip = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}UpLeg`].matrixWorld), ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), way = ankle.sub(hip);
+  const hip = placeOf(actor.bones[`${side}UpLeg`], new THREE.Vector3()), ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), way = ankle.sub(hip);
   return keepBesideHip(way.clone(), { side, pelvis: turnOf(actor.bones.Hips, new THREE.Quaternion()), share: settings.easyStrain }).sub(way);
 }
 
@@ -187,8 +188,7 @@ function settleHips(actor, drawn, seconds) {
   const deeper = lunge && drawn[lunge.side] ? Math.min(hipOver(actor, lunge.side, lunge), lungeMetres) : 0;
   leanOver(actor, lunge && drawn[lunge.side] ? leanTo(actor, lunge) : NO_LEAN, seconds);
   actor.sceneFootingSink = nextSink(actor, Math.max(deeper, Math.min(needed, settings.sinkMetres)), seconds);
-  actor.model.position.y -= actor.sceneFootingSink.depth;
-  actor.model.updateMatrixWorld(true);
+  raiseBody(actor, -actor.sceneFootingSink.depth);
 }
 
 // His hips go to the side a leg is too short for, as far as a lunge takes them.
@@ -202,7 +202,9 @@ function leanOver(actor, wanted, seconds) {
   const last = actor.sceneLean ?? { x: upright, z: upright };
   actor.sceneLean = { x: eased(last.x, wanted.x, { seconds, speed: leanSpeed }), z: eased(last.z, wanted.z, { seconds, speed: leanSpeed }) };
   const { Hips: hips } = actor.bones, shift = new THREE.Vector3(actor.sceneLean.x.depth, 0, actor.sceneLean.z.depth);
+  if (shift.x === 0 && shift.z === 0) return;
   hips.position.add(shift.applyQuaternion(turnOf(hips.parent, new THREE.Quaternion()).invert()).divideScalar(sizeOf(actor)));
+  refreshBody(actor);
 }
 
 // His weight neither starts nor stops coming down at once.
@@ -232,7 +234,7 @@ function hipOver(actor, side, boot) {
 
 // From where to where that leg has to go, and how long it is.
 function stretchOf(actor, side, { toe, facing, heelUp }) {
-  const [hip, knee, foot] = ['UpLeg', 'Leg', 'Foot'].map(part => new THREE.Vector3().setFromMatrixPosition(actor.bones[side + part].matrixWorld));
+  const [hip, knee, foot] = ['UpLeg', 'Leg', 'Foot'].map(part => placeOf(actor.bones[side + part], new THREE.Vector3()));
   const ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(standingBoot(facing, heelUp)).negate().add(toe);
   return { hip, ankle, leg: settings.legShare * (hip.distanceTo(knee) + knee.distanceTo(foot)) };
 }
@@ -262,6 +264,6 @@ export function rememberLegs(actor) {
   rememberPose(actor);
 }
 
-const bootsOf = ({ bones }) => Object.fromEntries(SIDES.map(side => [side, new THREE.Vector3().setFromMatrixPosition(bones[`${side}ToeBase`].matrixWorld)]));
+const bootsOf = ({ bones }) => Object.fromEntries(SIDES.map(side => [side, placeOf(bones[`${side}ToeBase`], new THREE.Vector3())]));
 
 function wrap(angle) { return Math.atan2(Math.sin(angle), Math.cos(angle)); }

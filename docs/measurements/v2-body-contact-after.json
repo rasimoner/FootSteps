@@ -1,0 +1,196 @@
+{
+  "bodies": {
+    "openMinutes": 16.9,
+    "meetings": 0,
+    "perMinute": 0,
+    "inside": 0,
+    "opponents": 0,
+    "teamMates": 0,
+    "withCarrier": 0,
+    "excused": 3,
+    "stoppedPlay": 0,
+    "stoppedPlayInside": 0
+  },
+  "boots": {
+    "changesPerHalf": 5.666666666666667,
+    "changes": 29,
+    "touchMedian": 0,
+    "touchP75": 0.03,
+    "touchP90": 0.44,
+    "apartMedian": 0.04,
+    "apartP90": 0.18
+  },
+  "pictures": {
+    "half 0": {
+      "trunksSecondsPerMinute": 0,
+      "headsSecondsPerMinute": 0
+    },
+    "half 1": {
+      "trunksSecondsPerMinute": 0,
+      "headsSecondsPerMinute": 0
+    },
+    "half 2": {
+      "trunksSecondsPerMinute": 0.07,
+      "headsSecondsPerMinute": 0.17
+    },
+    "half 3": {
+      "trunksSecondsPerMinute": 0,
+      "headsSecondsPerMinute": 0
+    },
+    "half 4": {
+      "trunksSecondsPerMinute": 0,
+      "headsSecondsPerMinute": 0
+    },
+    "half 5": {
+      "trunksSecondsPerMinute": 0,
+      "headsSecondsPerMinute": 0
+    }
+  },
+  "drawn": [
+    {
+      "how": "foot",
+      "seconds": 0.00018994866463550864,
+      "apartMetres": 0.12309707910691225
+    },
+    {
+      "how": "foot",
+      "seconds": 0.01215466060284598,
+      "apartMetres": 0.049960268234009064
+    },
+    {
+      "how": "foot",
+      "seconds": -0.0001143995614825144,
+      "apartMetres": 0.014748042711127321
+    },
+    {
+      "how": "tackle",
+      "seconds": -0.31666666666612286,
+      "apartMetres": 0.011440012691916445
+    },
+    {
+      "how": "shoulder",
+      "seconds": -0.016666666665940966,
+      "apartMetres": 0.05408685913898691
+    },
+    {
+      "how": "foot",
+      "seconds": 0.0333333333340704,
+      "apartMetres": 0.021191994171836752
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.7166666666665691,
+      "apartMetres": 0.9408462150349876
+    },
+    {
+      "how": "shoulder",
+      "seconds": -0.15000000000004832,
+      "apartMetres": 0
+    },
+    {
+      "how": "foot",
+      "seconds": -0.015165619960328058,
+      "apartMetres": 0.08551733949626551
+    },
+    {
+      "how": "shoulder",
+      "seconds": -0.09999999999936904,
+      "apartMetres": 0
+    },
+    {
+      "how": "foot",
+      "seconds": 0.5569208936641417,
+      "apartMetres": 0
+    },
+    {
+      "how": "foot",
+      "seconds": 0.1999999999999389,
+      "apartMetres": 0
+    },
+    {
+      "how": "shoulder",
+      "seconds": 0.0333333333332817,
+      "apartMetres": 0
+    },
+    {
+      "how": "tackle",
+      "seconds": -0.26666666666670835,
+      "apartMetres": 0.03816192250347587
+    },
+    {
+      "how": "foot",
+      "seconds": -0.00917871414981164,
+      "apartMetres": 0.044838596373188114
+    },
+    {
+      "how": "foot",
+      "seconds": 0.09448179112607136,
+      "apartMetres": 0.040790968666471895
+    },
+    {
+      "how": "foot",
+      "seconds": 0.04999999999994742,
+      "apartMetres": 0
+    },
+    {
+      "how": "foot",
+      "seconds": -0.0024860514937969924,
+      "apartMetres": 0.018214973961486455
+    },
+    {
+      "how": "foot",
+      "seconds": 0.017483619879847367,
+      "apartMetres": 0.17675672061030698
+    },
+    {
+      "how": "foot",
+      "seconds": -0.006522025440631296,
+      "apartMetres": 0.04535652411354545
+    },
+    {
+      "how": "foot",
+      "seconds": -0.04362338235864627,
+      "apartMetres": 0.0331868211890563
+    },
+    {
+      "how": "foot",
+      "seconds": 0.4353987926520997,
+      "apartMetres": 0.09708018856095202
+    },
+    {
+      "how": "foot",
+      "seconds": -0.015674644683045358,
+      "apartMetres": 0.12808880533131423
+    },
+    {
+      "how": "foot",
+      "seconds": -0.0027275572708020945,
+      "apartMetres": 0.038218958059668476
+    },
+    {
+      "how": "foot",
+      "seconds": -0.002133282489069188,
+      "apartMetres": 0.024582593345388776
+    },
+    {
+      "how": "shoulder",
+      "seconds": 7.958078640513122e-13,
+      "apartMetres": 0.3740347462417525
+    },
+    {
+      "how": "shoulder",
+      "seconds": -0.016666666666708352,
+      "apartMetres": 0.04533213307782256
+    },
+    {
+      "how": "foot",
+      "seconds": 0.6808241613671697,
+      "apartMetres": 0.24912692716473184
+    },
+    {
+      "how": "foot",
+      "seconds": -0.022603701988174407,
+      "apartMetres": 0.022866292466956428
+    }
+  ]
+}

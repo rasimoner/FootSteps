@@ -1,6 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { captureSimulationReceivingTurnIntent } from '../sim/receiving-turn.js';
 import { captureSimulationTrapIntent } from '../sim/first-touch-technique.js';
+import { foreseeSimulationTaking } from '../sim/ball-taking.js';
 import { activeStrike } from '../sim/strike-process.js';
 import { readiedStrike } from '../sim/manual-held-strike.js';
 import { captureKeeperPresentation } from './keeper-presentation.js';
@@ -16,17 +17,21 @@ export function captureSimulationFrame(simulation) {
       role: player.role, gait: player.gait, motionMode: player.motionMode, keeper: structuredClone(player.keeper), duel: structuredClone(player.duel),
       keeperPresentation: captureKeeperPresentation(simulation, player),
       position: { ...player.position }, fitness: player.attributes.fitness, playedSeconds: player.workload.playedSeconds,
-      distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff }))),
+      distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff, push: capturePush(player.push) }))),
     ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
       verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
       ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
         kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}),
-      strike: captureStrike(simulation.ball), readied: readiedStrike(simulation), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), restart: structuredClone(simulation.ball.restart),
+      strike: captureStrike(simulation.ball), taking: foreseeSimulationTaking(simulation), readied: readiedStrike(simulation), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), restart: structuredClone(simulation.ball.restart),
       passTechnique: structuredClone(simulation.passing.technique ?? null),
       lastTouchId: simulation.ball.lastTouchId, shot: structuredClone(simulation.ball.shot),
       ownerId: simulation.ball.ownerId ?? simulation.ball.carry?.playerId ?? null, teamId: simulation.ball.teamId },
     contacts: capturePresentationContacts(simulation),
     statistics: Object.fromEntries(Object.entries(simulation.statistics.teams).map(([id, stats]) => [id, { ...stats }])) };
+}
+
+function capturePush(push) {
+  return push ? { byId: push.byId, x: push.x, y: push.y, lastAt: push.lastTick * MATCH_SIM_DATA.clock.stepSeconds, staggers: push.staggers } : null;
 }
 
 function captureStrike(ball) {

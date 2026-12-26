@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import FOOTING from '../../../data/match-sim-footing.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { ACTIONS } from '../match3d/newview/actions.js';
+import { placeOf, raiseBody, refreshBody } from '../match3d/newview/body-matrices.js';
 import { kneeWay, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
 import { sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
@@ -23,16 +24,14 @@ export function fitStride(actor, { seconds }) {
   const level = levelHips(actor, { seconds, share });
   leanInto(actor, balance);
   actor.model.position.y += level + share * roomForShorterSteps(actor) - drop - hipsGive(actor, balance);
-  actor.model.updateMatrixWorld(true);
+  refreshBody(actor);
   SIDES.forEach((side, index) => reachWithLeg(actor, side, { toe: spots[index], ...boots[index] }));
 }
 
 // What he does instead brings its own legs; only his hips are still on their way up to it.
 function leaveStride(actor, drop) {
   Object.assign(actor, { sceneGaitShare: 0, sceneHipHeight: null });
-  if (drop === 0) return;
-  actor.model.position.y -= drop;
-  actor.model.updateMatrixWorld(true);
+  raiseBody(actor, -drop);
 }
 
 function runsFreely(actor) {
@@ -58,7 +57,7 @@ function hipDrop(actor, { seconds, wanted }) {
 }
 
 function fittedToe(actor, side, share) {
-  const toe = bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3())), { scale, turnsBack } = actor.gait;
+  const toe = bodyFromWorld(actor, placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3())), { scale, turnsBack } = actor.gait;
   const way = travelAngle(actor, turnsBack), across = Math.sin(way), length = toe.z * lerp(1, scale, share);
   const spread = share * Math.abs(across) * settings.sidewaysSpread * scale * settings.contactReachMetres * Math.sign(toe.x);
   toe.x += spread + length * across * share;
@@ -70,7 +69,7 @@ function fittedToe(actor, side, share) {
 /* The recorded man bounds: his hips go up and down more than twice as far as a footballer's. Here they stay nearer to the
    height they have been at for the last steps. */
 function levelHips(actor, { seconds, share }) {
-  const height = actor.bones.Hips.getWorldPosition(new THREE.Vector3()).y, before = actor.sceneHipHeight ?? height;
+  const height = placeOf(actor.bones.Hips, new THREE.Vector3()).y, before = actor.sceneHipHeight ?? height;
   const usual = actor.sceneHipHeight = seconds > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds ? height : lerp(height, before, Math.exp(-seconds / settings.hipFollowSeconds));
   return share * (1 - settings.hipBounce) * (usual - height);
 }

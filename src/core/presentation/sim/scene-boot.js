@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { footClearance } from '../match3d/newview/actions.js';
 import FOOTING from '../../../data/match-sim-footing.json';
+import { placeOf } from '../match3d/newview/body-matrices.js';
 import { keepLegHuman, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { hipAboveReach, settleOnFoot, STANDING_TOE } from '../match3d/newview/standing-foot.js';
@@ -38,7 +39,7 @@ export const raisedHeel = boot => Math.asin(clamp(-new THREE.Vector3(0, 0, 1).ap
 
 // The front of a boot that is low stays off the grass, or flat on it, while its heel comes up over it.
 export function layToes(actor, side, clear = 0) {
-  const height = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}ToeBase`].matrixWorld).y - STANDING_TOE - clear;
+  const height = placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3()).y - STANDING_TOE - clear;
   const room = Math.asin(clamp(height / (FOOTING.footing.toeMetres * sizeOf(actor)), 0, 1));
   bendToes(actor, side, Math.max(0, raisedHeel(turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion())) - room));
   actor.bones[`${side}ToeBase`].updateMatrixWorld(true);

@@ -176,10 +176,7 @@ function paint(frame) {
     closeFullscreenAtBreak();
     if (skipSceneDrawing(frame)) { stadiumAudio.stop(); return; }
     refocusAfterSkippedScene();
-    const show = paintSceneActors(frame);
-    grassMarks.observe(frame);
-    updateStadium(frame);
-    paintSceneGeometry(frame, show);
+    paintScene(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
     pad.draw(frame,stage.camera,fieldCamera.restartView === 'freeKick');
@@ -245,15 +242,21 @@ function drawOpeningInterior(frame, beat, look) {
   drawScenePicture(stage, look);
 }
 
-function paintSceneActors(frame) {
-  const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null;
-  const picture = careerScenePicture(frame, show);
-  const drawn = actors.apply(picture);
+// The camera goes first: who is in its picture decides who is posed for it.
+function paintScene(frame) {
+  const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null, look = aimSceneCamera(frame, show);
+  paintSceneActors(frame, show);
+  grassMarks.observe(frame);
+  updateStadium(frame);
+  if (look) paintSceneGeometry(look);
+}
+
+function paintSceneActors(frame, show) {
+  const drawn = actors.apply(careerScenePicture(frame, show), stage.camera);
   paintSimulationBicycleStatus(surface, stage.runtime);
   ballView.apply(drawn);
   presentGoalBall(show, stage);
   surface.dataset.simGoalCelebration = show?.kind ?? '';
-  return show;
 }
 
 function closeFullscreenAtBreak() {
@@ -269,9 +272,7 @@ function recordSceneReplay(frame) {
   replayPanel.record(frame, { paused, automatic: automaticReplayAllowed(frame), showGoals });
 }
 
-function stadiumShowClock() {
-  return M.pause || M.finished ? undefined : performance.now() / 1000;
-}
+const stadiumShowClock = () => M.pause || M.finished ? undefined : performance.now() / 1000;
 
 function updateStadium(frame) {
   const score = [M.hg, M.ag];
@@ -308,13 +309,17 @@ function refocusAfterSkippedScene() {
   sceneWasSkipped = false;
 }
 
-function paintSceneGeometry(frame, show) {
+// Says where the camera looks, if there is a canvas to fill.
+function aimSceneCamera(frame, show) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
-  if (!width || !height) return;
+  if (!width || !height) return null;
   const now = performance.now(), seconds = lastPaint == null ? 0 : Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - lastPaint) / 1000);
   lastPaint = now;
   resizeScene(width, height);
-  const look = updateView(frame, show, { seconds, aspect: width / height });
+  return updateView(frame, show, { seconds, aspect: width / height });
+}
+
+function paintSceneGeometry(look) {
   surface.dataset.simCameraMode = cameraMode;
   surface.dataset.simRestartView = fieldCamera.restartView;
   surface.dataset.simCrowdTime = String(stage.stadium.flagMat.uniforms.uTime.value);
@@ -339,8 +344,7 @@ function updateView(frame, show, { seconds, aspect }) {
 function resizeScene(width, height) {
   if (stage.width === width && stage.height === height) return;
   stage.renderer.setSize(width, height, false);
-  stage.width = width;
-  stage.height = height;
+  Object.assign(stage, { width, height });
 }
 
 function paintSceneLabels(frame) {

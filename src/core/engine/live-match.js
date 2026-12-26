@@ -4,13 +4,16 @@ import { shouldPauseForScheduledPlan } from './scheduled-plans.js';
 import { presentation } from '../presentation/registry.js';
 import { userSide } from './match-support.js';
 import { paintLivePitch } from '../presentation/match-pitch-render.js';
+import { isPictureDue } from '../presentation/frame-pace.js';
 import { resolveUnfillableSubstitution } from '../match/career-substitution.js';
 import { save } from '../save.js';
 import { changed } from '../hooks.js';
 import { userSquad } from './user-team.js';
 import { advanceExperimentalFrame, advanceExperimentalSimulation, projectExperimentalPlayback, pauseExperimentalMatch, resumeExperimentalMatch } from './experimental-match.js';
+import { isSimulationStepDue } from '../match/continuous-playback.js';
 import { prepareExperimentalFrame, recordExperimentalFrame } from '../presentation/sim/frame-clock.js';
 export let liveFrame = null, liveLastFrame = null;
+let lastPicture = null;
 // the next frame starts the live clock afresh (no catching up on the time the match screen was away)
 export function resetLiveFrame() { liveLastFrame = null; }
 export const matchSecond = () => Math.min(5400,Math.max(0,Number.isFinite(M?.matchElapsedSeconds)?M.matchElapsedSeconds:0));
@@ -89,12 +92,16 @@ export function liveFrameStep(now) {
   if (waitForSimulationPresentation()) return;
   // Catch up clock time when Safari throttles frames; presentation retains its own .12s cap.
   const dt = liveLastFrame == null ? 0 : Math.min(2, Math.max(0, (now - liveLastFrame) / 1000));
+  // Between two pictures the game only takes the step that is due, so that a key works as early at any pace.
+  const draws = liveLastFrame == null || isPictureDue(now, lastPicture);
+  if (!draws && !isSimulationStepDue(M.simulationPlayback, dt)) { liveFrame = requestAnimationFrame(liveFrameStep); return; }
   liveLastFrame = now;
+  if (draws) lastPicture = now;
   const oldMin = M.min, wasPlaybackPaused = livePlaybackPaused(), oldRoster = M.simulationRosterRevision;
   advanceExperimentalLiveFrame(dt);
   // Redraw only on state transitions; the frame otherwise paints the current pitch.
   if (M.min !== oldMin || livePlaybackPaused() !== wasPlaybackPaused || M.simulationRosterRevision !== oldRoster) changed();
-  else paintLivePitch();
+  else if (draws) paintLivePitch();
   if (M && !livePlaybackPaused() && !M.finished && liveFrame === null)
     liveFrame = requestAnimationFrame(liveFrameStep);
 }

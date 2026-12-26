@@ -57,3 +57,7 @@ Yenilemeler:
 
 - Bacağın eklemleri: `beats/` içindeki 37 sahnenin hepsi yenilendi. Çizilen bacaklar artık kalça, diz ve bilek sınırlarından geçiyor. 35 sahnede değişen sadece `poses`; kontrol: kemikler kayıttan çıkarılınca oyuncu yerleri, yönleri, top, kare sayısı, kamera ve ağır çekim çağrıları eskisiyle birebir aynı. `scorpion` ve `bicycle` sahnelerinde top, ayağın yeni yerinden çıktığı için 1 kare geç ve yaklaşık 3 cm farklı yerde bitiyor.
 - Kalçası geride biten bacak: `beats/` içinde `backheel`, `bicycle`, `gkvolley`, `pirouette`, `rabona`, `scorpion` yenilendi. Değişen yalnız `poses`: uyluk geriye gidebileceği yerde durunca bacak artık iki çözüm arasında gidip gelmiyor, diz bükülüp ayağı istenen yükseklikte tutuyor.
+
+- Pil dostu: yalnız `screens/settings.html` yenilendi. Maç kartına "Pil dostu" düğmesi ve açıklaması eklendi; sezon, kariyer ve diğer ekran kayıtları değişmedi.
+
+- Vücut teması (kayıt formatı 20): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 19 → 20. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.

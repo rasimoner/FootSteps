@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./support/game.cjs');
 
-function acceleratingCarrier(direction, pressured, opponent = false) {
+function acceleratingCarrier(direction, pressured, { opponent = false, ball = { ahead: 0.35, beside: 0 } } = {}) {
   const {api, run} = loadGame({quiet:true});
   run("S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d')");
   const sim = api.M.simulation, game = api.careerControl(api.M);
@@ -13,8 +13,8 @@ function acceleratingCarrier(direction, pressured, opponent = false) {
     Object.assign(player, {position:{x:-direction*(side?30:15), y:index*4-20}, velocity:{x:0,y:0}});
   }
   Object.assign(owner,{position:{x:direction*10,y:0}, heading:direction>0?0:Math.PI, velocity:{x:0,y:0}});
-  if (pressured) Object.assign(them.players[3], {position:{x:direction*11.4,y:.65},heading:Math.PI});
-  api.placeSimulationBall(sim,{position:{x:direction*10.35,y:0},teamId:us.id,ownerId:owner.id});
+  if (pressured) Object.assign(them.players[3], {position:{x:direction*11.4,y:.4},heading:Math.PI});
+  api.placeSimulationBall(sim,{position:{x:direction*(10+ball.ahead),y:ball.beside},teamId:us.id,ownerId:owner.id});
   api.forceSimulationDribble(sim,owner.id);
   api.resumeLive(); game.manual=false;
   return {api,sim,game,owner};
@@ -48,7 +48,7 @@ for (const direction of [-1,1]) for (const manual of [false,true]) {
 
 for (const direction of [-1, 1]) {
   test(`opposing carrier also keeps the ball ahead when accelerating direction ${direction}`, () => {
-    const { api, sim, game, owner } = acceleratingCarrier(direction, false, true);
+    const { api, sim, game, owner } = acceleratingCarrier(direction, false, { opponent: true });
     for (let index = 0; index < 15; index++) {
       api.stepDerby(game, {});
       assert.equal(sim.ball.ownerId ?? sim.ball.carry?.playerId, owner.id);
@@ -92,3 +92,16 @@ test('early recovery does not beat an opponent already in contact with the same 
   assert.equal(contact.player.id, rival.id);
   assert.equal(contact.fraction, 0);
 });
+
+for (const direction of [-1, 1]) for (const [where, ball] of [['behind him', { ahead: -0.4, beside: 0 }], ['beside him', { ahead: 0.17, beside: 0.36 }]]) for (const opponent of [false, true]) {
+  test(`${opponent ? 'an opponent' : 'his man'} who has stopped a pass ${where} takes the ball along, direction ${direction}`, () => {
+    const { api, sim, game, owner } = acceleratingCarrier(direction, false, { opponent, ball });
+    let behind = 0;
+    for (let step = 0; step < 20; step++) {
+      api.stepDerby(game, {});
+      behind = Math.max(behind, (owner.position.x - sim.ball.position.x) * direction);
+    }
+    assert.ok((owner.position.x - direction * 10) * direction > 4, 'he runs on');
+    assert.ok(behind < 0.6, `the ball is left ${behind.toFixed(2)} m behind him`);
+  });
+}

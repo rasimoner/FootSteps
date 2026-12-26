@@ -30,6 +30,8 @@ Kayarak müdahalede temas alan oyuncu hafif darbede sendeler, sert darbede denge
 
 3D Kariyer Oyuncu modunda D / Müdahale tuşu yürürken ayakta müdahale, yeterli koşu hızında ise aynı yöne koşulan yakın rakibe omuz mücadelesi başlatır. Koşarken önden, arkadan veya uzaktan komut ayak müdahalesine dönüşmez. Topu kazanmak güç, hız ve topa erişime bağlıdır. S / Baskı, A / Topa Kay ve hücumdaki Şut değişmez.
 
+Gövdeler birbirinin içinden geçmez. Temasta ağır ve güçlü olan yerini korur, zayıf olan yana açılır ya da sendeler. Topu saklayan sırtıyla dayanır, rakip etrafından dolanır; Oyuncu modunda topla durursan ve rakip yakındaysa oyuncun kendiliğinden topu saklar. Top rakibin ayağı değince el değiştirir, tuşlar da o anda değişir. Ayrıntı: [vücut teması](match-sim.md#vücut-teması).
+
 ## 1. Rastgelelik (`core/random.js`)
 
 - Tek üretici: mulberry32. `R(seed)` bir fonksiyon döner; her çağrı `[0,1)` bir sayı verir:

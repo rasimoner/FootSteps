@@ -11,7 +11,7 @@ async function drawBall(frames, { view }) {
   const { scene, soleOf, sampler } = await openView(view), { SRC, locate } = require(path.join(view, 'tests/support/game.cjs')), surfaceOf = await readLegSurface({ SRC, locate });
   return [...samplesOf(frames, sampler)].map(({ time, sample }) => {
     const shown = scene.actors.apply(sample) ?? sample;
-    return { time, ball: { ...shown.ball.position }, motorBall: { ...sample.ball.position }, held: sample.ball.heldBy != null, carrier: carrierOf(sample.ball), skill: sample.ball.carry?.skill?.kind ?? null, struck: strikes(sample, time),
+    return { time, ball: { ...shown.ball.position }, motorBall: { ...sample.ball.position }, held: sample.ball.heldBy != null, carrier: carrierOf(sample.ball), isTaken: isTaken(sample), skill: sample.ball.carry?.skill?.kind ?? null, struck: strikes(sample, time),
       away: distanceToCarrier(sample, shown.ball.position), legs: legsNear(scene.runtime, shown.ball.position, { surfaceOf, soleOf }) };
   });
 }
@@ -45,6 +45,12 @@ async function playBack(frames, { view }) {
 }
 
 const carrierOf = ({ ownerId, carry }) => ownerId ?? carry?.playerId ?? null;
+
+// An opponent's boot is on its way to it.
+const isTaken = ({ players, ball }) => {
+  const teamOf = playerId => players.find(({ id }) => id === playerId)?.teamId;
+  return ball.touch != null && teamOf(ball.touch.playerId) !== teamOf(carrierOf(ball));
+};
 
 const distanceToCarrier = ({ players, ball }, { x, z }) => {
   const carrier = players.find(({ id }) => id === carrierOf(ball));

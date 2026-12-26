@@ -1,5 +1,7 @@
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import BODY_DATA from '../../data/match-sim-bodies.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { pointDistance } from './geometry.js';
 import { simulationOwnerPressure } from './pass-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
@@ -33,7 +35,14 @@ function steerOwner(simulation, owner, control) {
   ownerDecision.selected = course.dribbles ? 'dribble' : 'hold';
   ownerDecision.dribble = { target: course.ahead };
   ownerDecision.pressure = simulationOwnerPressure(simulation, owner);
-  Object.assign(owner, { role: 'holder', motionMode: 'dribble', gait: course.gait, target: course.target });
+  Object.assign(owner, { role: 'holder', motionMode: shieldsBall(simulation, course) ? 'shield' : 'dribble', gait: course.gait, target: course.target });
+}
+
+// Whoever stands on the ball with an opponent at him braces himself, as a man does whom his team plays. One whose touch has
+// rolled away goes after it first.
+function shieldsBall(simulation, { dribbles, target, ahead }) {
+  const opponentMetres = (1 - simulation.ownerDecision.pressure) * MATCH_SIM_DATA.passing.pressureDistance;
+  return usesCareerGameplayRules(simulation) && !dribbles && target === ahead && opponentMetres <= BODY_DATA.hold.shieldsFromMetres;
 }
 
 function stickCourse({ position }, { stick, gait, touch }) {

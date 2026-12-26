@@ -132,8 +132,5 @@ export function isHuman({ side, pelvis, thigh, shin, hinge, boot }) {
   return isIn(-x, ANKLE.up) && isIn(out * y, ANKLE.turnedOut) && isIn(out * z, ANKLE.tilted);
 }
 
-// How much deeper a boot of that `side` gets with its toe where it was, when it is turned like that and not as wanted.
-export const digsIn = (side, { wanted, boot }) => Math.max(0, lowestEdge(side, wanted) - lowestEdge(side, boot));
-
 // How far the lowest edge of its sole is below the toe of a boot, as a height off it.
 export const lowestEdge = (side, boot) => LEG_JOINTS.soleEdges.reduce((least, [x, y, z]) => Math.min(least, seen.set(x * OUTWARD[side], y, z).applyQuaternion(boot).y), Infinity);

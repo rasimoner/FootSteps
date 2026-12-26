@@ -15,6 +15,11 @@ export function createSimulationPlayback(simulation) {
     metrics: { realSeconds: 0, frames: 0, steps: 0, budgetLimitedFrames: 0, phaseSeconds: {} } };
 }
 
+// Whether the game has a step to take once that many seconds more have gone by.
+export function isSimulationStepDue(playback, seconds) {
+  return playback.accumulatorSeconds + seconds * playback.currentRate + CAREER_SIM_DATA.epsilon >= MATCH_SIM_DATA.clock.stepSeconds;
+}
+
 export function advanceSimulationPlayback(playback, simulation, input) {
   if (!Number.isFinite(input.seconds) || input.seconds < 0) throw new RangeError('Invalid playback elapsed time.');
   const tempo = usesNaturalMatchClock(simulation) ? { phase: 'natural', rate: MATCH_DURATION_DATA.normalPlaybackRate } : simulationViewTempo(simulation, playback);

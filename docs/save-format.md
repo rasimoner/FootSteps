@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **19** (`SAVE_SCHEMA`).
+Şu anki biçim: **20** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -303,6 +303,20 @@ V2 aktif maçının motor kontrol noktası, yalnızca bir vuruş hazırlanırken
 - `ball.keeperThrow`: elle atan kaleci (`keeperId`), seçilen alıcı (`outlet`), topun elden çıkacağı adım (`releaseTick`).
 
 Alanın olmaması hazırlık yok demektir; eski açık maçlar skor, fizik saati ve top konumu değişmeden devam eder. Vuran oyuncu topu kaybederse `strike` silinir, kayıtta asılı vuruş kalmaz.
+
+### Şema 19 → 20: vücut teması
+
+V2 aktif maçının motor kontrol noktası isteğe bağlı üç alan taşır:
+
+- `player.weight`: oyuncunun kilosu (kg), bedeninden gelir. Rakibe karşı yerini koruma gücüne girer. Alan yoksa `match-sim-bodies.json` `hold.defaultWeight` kullanılır.
+- `player.push`: onu son iten oyuncu (`byId`), itişin yönü ve hızı (`x`, `y`, m/sn), başladığı ve son sürdüğü adım (`sinceTick`, `lastTick`), sendeletip sendeletmediği (`staggers`). Yalnız çizim okur; bir sonraki itiş buna eklenir.
+- `ball.taking`: rakibin topuna ayağıyla giden oyuncu (`playerId`) ve en geç varacağı adım (`untilTick`). Top el değiştirince silinir.
+
+Bu alanların olmaması kilosu bilinmeyen, itilmemiş oyuncu ve kimsenin gitmediği top demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.
+
+### Pil dostu ayarı (kayda girmez)
+
+"Pil dostu" kariyere değil telefona aittir: tarayıcıda ayrı bir `footsteps-battery-saver` anahtarında durur, yedeğe ve içe aktarmaya girmez. Anahtar yoksa ayar kapalıdır.
 
 ### Oyuncu düzenleyicinin yazdıkları (biçim değişmez)
 

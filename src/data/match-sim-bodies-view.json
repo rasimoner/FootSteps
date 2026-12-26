@@ -1,0 +1,11 @@
+{
+  "touch": { "farMetres": 0.95, "nearMetres": 0.6, "lastSeconds": 0.15, "comesSeconds": 0.08, "goesSeconds": 0.22 },
+  "torso": { "shovedDegrees": 17, "braceDegrees": 9, "shovedTurnDegrees": 14, "braceTurnDegrees": 11, "headShare": 0.55 },
+  "arms": {
+    "between": { "share": 0.75, "out": -0.12, "ahead": 0.24, "down": 0.3 },
+    "balance": { "share": 0.85, "out": 0.46, "ahead": 0.08, "down": 0.12 },
+    "guard": { "share": 0.9, "farMetres": 1.35, "nearMetres": 0.95, "reachMetres": 0.52, "down": 0.2, "frontCosine": 0.75 }
+  },
+  "room": { "nearMetres": 1, "headMetres": 0.36, "straightensRadians": 0.7 },
+  "step": { "metres": 0.26, "hurry": 0.8 }
+}

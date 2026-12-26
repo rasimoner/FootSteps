@@ -14,7 +14,7 @@
    module exports it today, so a function that moves to another module is still found under its name and
    no test changes; g.owner(name) says where it lives now. Reading code goes the same way: sourceDefining(name)
    is the module that declares a name, wherever that is. Assigning one of the shared state's names goes through its setter
-   (S → setCareer, M → setMatch, modal → setModal, loadError → setLoadError, subOut → setSubOut); assigning
+   (S → setCareer, M → setMatch, modal → setModal, loadError → setLoadError, batterySaver → setBatterySaver, subOut → setSubOut); assigning
    any other export throws, as it would in a module. A data file is reached by the name its importers give it
    (import CLUB_DATA from '../../data/clubs.json' → g.api.CLUB_DATA); every importer must use the same name.
    Releases before C3 (old dist trees from git, for save fixtures) load the old way: their classic scripts in one
@@ -165,7 +165,7 @@ function loadGame({ storage = new Map(), layers = [], document: extra = null, sk
    every export of every module (a getter on its module, and for the shared state a setter that calls the
    module's own setter). The context's globals are that same object's names, so run('…') and g.api.… see
    one game. A name exported by two modules is an error: the access point would not know which one. */
-const SETTERS = { S: 'setCareer', M: 'setMatch', modal: 'setModal', loadError: 'setLoadError', subOut: 'setSubOut' };
+const SETTERS = { S: 'setCareer', M: 'setMatch', modal: 'setModal', loadError: 'setLoadError', batterySaver: 'setBatterySaver', subOut: 'setSubOut' };
 function loadModules(ctx, { layers, skip, first = [], root, page, env }) {
   if (!vm.SourceTextModule) throw new Error('the game is ES modules: run the tests with node --experimental-vm-modules (npm test does)');
   const graph = new Map(sources(root, page).map(m => [m.file, m]));

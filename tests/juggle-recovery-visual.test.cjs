@@ -7,8 +7,9 @@ const { SRC, locate } = require('./support/game.cjs');
 const { readLegSurface } = require('../tools/ball-report/leg-surface.cjs');
 const { ball: { radius } } = require('../src/data/match-sim.json');
 
-// The ball comes down close to him at the height of his hip, where no foot gets to: he takes it with his knee or his shin.
-const MOST_METRES = 0.04;
+// The ball comes down close to him at the height of his hip, where no foot gets to: he takes it with his knee or his shin,
+// wherever in his stride that is.
+const MOST_METRES = 0.045;
 
 for (const direction of [-1, 1]) test(`juggle running recovery has a leg at the real ball, ${direction}`, async () => {
   const f = airSkillCareer({ kind: 'juggle', direction });
