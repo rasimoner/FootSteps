@@ -114,6 +114,7 @@ export function acquireSimulationBall(simulation, player) {
   clearSimulationOffsideOnControl(simulation, player);
   const ball = simulation.ball;
   delete ball.strike;
+  delete ball.taking;
   const restart = ball.restart;
   const returning = ball.carry?.playerId === player.id;
   if (ball.teamId !== player.teamId) recordBallWin(simulation, player.teamId);

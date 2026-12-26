@@ -18,6 +18,7 @@ import { updateSimulationReferee } from './refereeing.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
+import { sendTakerToBall } from './ball-taking.js';
 import { aimsRoundBodies } from './body-paths.js';
 import { separateSimulationBodies } from './body-contact.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
@@ -68,6 +69,7 @@ function prepareBallMovement(simulation, owned, control) {
   const sharedRules = usesCareerGameplayRules(simulation);
   if (sharedRules) prepareSimulationShoulders(simulation);
   prepareSimulationDefenders(simulation, control);
+  sendTakerToBall(simulation, control);
   if (!owned && !simulation.referee.stoppage) updateSimulationBallChasers(simulation);
   if (simulation.ball.heldBy == null) prepareSimulationOwner(simulation, control);
   prepareSimulationKeepers(simulation);

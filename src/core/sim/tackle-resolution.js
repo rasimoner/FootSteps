@@ -3,7 +3,8 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
 import { simulationTackleContact } from './tackle-contact.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
-import { acquireSimulationBall } from './ball-possession.js';
+import { acquireSimulationBall, followSimulationBallOwner } from './ball-possession.js';
+import { beginSimulationControl } from './first-control.js';
 import { recordSimulationFoul } from './refereeing.js';
 import { endSimulationCarry } from './dribbling.js';
 import { simulationDurationTicks } from './duel-state.js';
@@ -69,11 +70,20 @@ function takeTackledBall(simulation, defender, { result, attempt }) {
   settleSimulationPass(simulation, { position: simulation.ball.position, controlled: result === 'won', playerId: defender.id, teamId: defender.teamId });
   endSimulationCarry(simulation);
   simulation.ball.flight = null;
-  if (result === 'won') { acquireSimulationBall(simulation, defender); return; }
+  if (result === 'won') { controlTackledBall(simulation, defender); return; }
   const direction = Math.atan2(attempt.to.y - attempt.from.y, attempt.to.x - attempt.from.x);
   const speed = Math.max(MATCH_SIM_DATA.ball.firstTouch.minimumDeflectionSpeed, attempt.speed * MATCH_SIM_DATA.duels.looseSpeedFactor);
   Object.assign(simulation.ball, { ownerId: null, velocity: { x: Math.cos(direction) * speed, y: Math.sin(direction) * speed },
     lastTouchId: defender.id, lastTouchTeamId: defender.teamId, excludedId: defender.id, controlAfterTick: defender.duel.untilTick });
+}
+
+// It is his where the boot has met it, and comes to his feet from there.
+function controlTackledBall(simulation, defender) {
+  const position = { ...simulation.ball.position };
+  acquireSimulationBall(simulation, defender);
+  if (!usesCareerGameplayRules(simulation)) return;
+  beginSimulationControl(simulation, { player: defender, fraction: 1, previous: defender.position }, { time: simulation.time, touching: { position, height: 0, verticalVelocity: 0 } });
+  followSimulationBallOwner(simulation);
 }
 
 function isRecklessSpeed(attempt) {

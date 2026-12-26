@@ -13,7 +13,7 @@ function acceleratingCarrier(direction, pressured, opponent = false) {
     Object.assign(player, {position:{x:-direction*(side?30:15), y:index*4-20}, velocity:{x:0,y:0}});
   }
   Object.assign(owner,{position:{x:direction*10,y:0}, heading:direction>0?0:Math.PI, velocity:{x:0,y:0}});
-  if (pressured) Object.assign(them.players[3], {position:{x:direction*11.4,y:.65},heading:Math.PI});
+  if (pressured) Object.assign(them.players[3], {position:{x:direction*11.4,y:.4},heading:Math.PI});
   api.placeSimulationBall(sim,{position:{x:direction*10.35,y:0},teamId:us.id,ownerId:owner.id});
   api.forceSimulationDribble(sim,owner.id);
   api.resumeLive(); game.manual=false;

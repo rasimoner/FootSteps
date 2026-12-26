@@ -41,10 +41,19 @@ test('one defensive attack-button tap while running creates one clean shoulder d
   assert.equal(event?.toId, fixture.carrier.id);
   assert.equal(event.success, true);
   assert.equal(fixture.defender.duel.tackle, null);
-  assert.equal(fixture.sim.ball.ownerId, fixture.defender.id);
   assert.equal(fixture.sim.events.some(e => e.type === 'foul'), false);
   fixture.step('tackle');
   assert.equal(fixture.sim.events.filter(e => e.kind === 'shoulder' && e.fromId === fixture.defender.id).length, 1);
+});
+
+test('a won shoulder leaves the ball loose, and it is his once his boot is on it', () => {
+  const { sim, defender, carrier, step } = challenge();
+  step('tackle');
+  assert.equal(sim.ball.ownerId, null, 'nobody has it at the moment of the shoulder');
+  assert.equal(sim.ball.teamId, carrier.teamId);
+  for (let tick = 0; tick < 8 && sim.ball.ownerId == null; tick++) step();
+  assert.equal(sim.ball.ownerId, defender.id);
+  assert.ok(sim.events.some(event => event.type === 'firstTouch' && event.toId === defender.id), 'he takes it with a touch');
 });
 
 test('a stronger carrier can hold the ball instead of yielding a guaranteed steal', () => {
@@ -94,6 +103,7 @@ test('an autonomous defender can use the same side-by-side shoulder challenge', 
   defender.role='press'; defender.duel.nextPlanTick=0; defender.duel.nextTackleTick=0;
   api.stepSimulation(sim);
   assert.equal(shoulder(fixture)?.success,true);
+  for (let tick = 0; tick < 8 && sim.ball.ownerId == null; tick++) api.stepSimulation(sim);
   assert.equal(sim.ball.ownerId,defender.id);
   assert.equal(sim.events.some(e=>e.type==='foul'),false);
 });

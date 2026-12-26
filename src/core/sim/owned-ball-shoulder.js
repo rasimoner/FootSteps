@@ -3,7 +3,8 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { shoulderForce } from './shoulder-duels.js';
-import { acquireSimulationBall } from './ball-possession.js';
+import { endSimulationCarry } from './dribbling.js';
+import { goForBall } from './ball-taking.js';
 import { emitSimulationEvent } from './ball-events.js';
 
 const settings = MATCH_SIM_DATA.duels.ownedBallShoulder;
@@ -44,10 +45,22 @@ export function finishOwnedBallShoulder(simulation) {
   runtime.ownedBallShoulder = null;
   const { defender, carrier, slowed, gain } = contact;
   const won = gain >= settings.forceMargin && ballWithinReach(simulation.ball, defender, carrier);
-  if (won) acquireSimulationBall(simulation, defender);
+  if (won) knockOffBall(simulation, contact);
   emitSimulationEvent(simulation, { type: 'duel', kind: 'shoulder', fromId: defender.id, toId: carrier.id,
     fromPos: { ...defender.position }, toPos: { ...carrier.position }, slowedId: slowed.id, success: won });
   for (const player of [defender, carrier]) simulation.statistics.teams[player.teamId].duels++;
+}
+
+/* A shoulder moves the man, not the ball: it rolls on without him, and he needs a moment before he can play it again. The
+   winner goes for it, and has it when his boot is there. */
+function knockOffBall(simulation, { defender, carrier }) {
+  const { ball } = simulation;
+  endSimulationCarry(simulation);
+  delete ball.strike;
+  Object.assign(ball, { ownerId: null, velocity: { x: carrier.velocity.x * settings.looseSpeedShare, y: carrier.velocity.y * settings.looseSpeedShare },
+    lastTouchId: carrier.id, lastTouchTeamId: carrier.teamId, excludedId: carrier.id, controlAfterTick: simulation.tick + carrier.limits.reactionTicks });
+  if (ball.control) ball.control = null;
+  goForBall(simulation, defender);
 }
 
 function ballWithinReach(ball, defender, carrier) {
