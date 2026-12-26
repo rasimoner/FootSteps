@@ -320,7 +320,7 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı alanlar taşır:
 
 - `player.duel.unsteady`: dengesini kaybetmiş oyuncu. Türü (`kind`: omuzda geçilen `outmuscled`, boşa müdahale eden `lunge`, tek dizi yerde `knee`, düşen `fall`), savrulduğu yön (`x`, `y`), başladığı ve biteceği adım (`sinceTick`, `untilTick`).
 - `player.push.blow`, `player.push.punished`: itişin ne kadar sert geldiği (m/sn) ve bu itişe faul çalınıp çalınmadığı.
-- `defending.shoulderRun`: omuz omuza koşan iki oyuncu (`defenderId`, `carrierId`), başladığı ve sonuçlanacağı adım (`sinceTick`, `untilTick`), savunmacının birikmiş üstünlüğü (`gained`) ve mücadelenin küçük şans payı (`luck`).
+- `defending.shoulderRun`: omuz omuza koşan iki oyuncu (`defenderId`, `carrierId`), başladığı adım (`sinceTick`), kaç adım yaslanacakları (`lasts`) ve şimdiye dek yaslandıkları (`leant`), savunmacının birikmiş üstünlüğü (`gained`) ve mücadelenin küçük şans payı (`luck`).
 - `defending.standing`: topla duran oyuncu (`playerId`), ne zamandır durduğu (`sinceTick`, `stoodTick`), baskının başladığı adım (`pressedSinceTick`), tek savunmacının denediği yan ve sıradaki yan değiştirme adımı (`way`, `feintTick`).
 
 Bu alanların olmaması dengede oyuncu, mücadelesiz koşu ve duran kimsenin olmaması demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.

@@ -23,9 +23,10 @@ export function aimsRoundBodies(simulation, control) {
 }
 
 /* The one with the ball leaves it to his team-mates to give way. Who presses a man who stands on the ball goes round him
-   closer than that already. */
+   closer than that already, and two who run shoulder to shoulder look for each other. */
 function whoIsInHisWay({ defending }, player, { onPitch, carrier }) {
-  if (player === carrier) return onPitch.filter(({ teamId }) => teamId !== player.teamId);
+  if (player === carrier) return onPitch.filter(({ id, teamId }) => teamId !== player.teamId && id !== defending.shoulderRun?.defenderId);
+  if (player.id === defending.shoulderRun?.defenderId) return onPitch.filter(other => other !== carrier);
   const presses = player.motionMode === 'jockey' && carrier && player.teamId !== carrier.teamId && defending.standing?.pressedSinceTick != null;
   return presses ? onPitch.filter(other => other !== carrier) : onPitch;
 }

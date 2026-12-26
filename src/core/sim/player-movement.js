@@ -95,18 +95,21 @@ function desiredPlayerVelocity(player, { turning, aim }) {
   const arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - movement.arrivalRadius));
   const desiredSpeed = min(player.limits.maxSpeed * movement.gaits[player.gait] * playerMotionSpeedRatio(player), arrivalSpeed);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.
-  const directSteering = ['jockey', 'strike', 'manualSteering'].includes(player.motionMode);
+  const directSteering = ['jockey', 'strike', 'manualSteering', 'shoulderRun'].includes(player.motionMode);
   const alignment = travelAlignment(player, targetHeading, directSteering);
   const speed = desiredSpeed * alignment;
   const travelHeading = directSteering ? targetHeading : player.heading;
   return { x: cos(travelHeading) * speed, y: sin(travelHeading) * speed };
 }
 
+// He keeps his eyes on the man he jockeys, and on the way ahead while another leans on him.
+const looksElsewhere = ({ motionMode }) => motionMode === 'jockey' || motionMode === 'shoulderRun';
+
 // A strike has already turned the body to the ball's path; the legs carry it on along the run.
 function turnMovingBody(player, targetHeading) {
   if (player.motionMode === 'strike') return;
-  if (player.motionMode !== 'jockey') turnPlayerTowards(player, targetHeading);
-  else faceSimulationPlayer(player, player.facingTarget);
+  if (looksElsewhere(player)) faceSimulationPlayer(player, player.facingTarget);
+  else turnPlayerTowards(player, targetHeading);
 }
 
 function travelAlignment(player, targetHeading, directSteering) {

@@ -147,6 +147,30 @@ test('the loser needs a moment to find his balance, and the winner has the ball 
   }
 });
 
+test('on the run he comes up to the man on the ball from two steps away, and they lean on each other', () => {
+  const fixture = challenge({ strength: 42 });
+  fixture.defender.position.y = -10.7;
+  fixture.step('tackle');
+  const apart = [];
+  for (; isRunning(fixture) && apart.length < 25; fixture.step()) {
+    apart.push(metresApart(fixture));
+    fixture.carrier.velocity = { x: 3, y: 0 };
+  }
+  assert.ok(apart[0] > 1.4, `he starts ${apart[0]?.toFixed(2)} m away`);
+  assert.ok(apart.filter(metres => metres < 0.62).length >= 4, `they are ${apart.map(metres => metres.toFixed(2)).join(' ')} m apart`);
+});
+
+test('a man who is hurt in the middle of it takes the struggle with him', () => {
+  for (const side of ['defender', 'carrier']) {
+    const fixture = challenge({ strength: 42 }), { api, sim } = fixture;
+    fixture.step('tackle');
+    api.injureSimulationPlayer(sim, { playerId: fixture[side].id, cause: 'contact' });
+    api.finishOwnedBallShoulder(sim);
+    assert.equal(isRunning(fixture), false, `the ${side} is gone`);
+    assert.equal(shoulder(fixture), undefined);
+  }
+});
+
 test('one who turns away with the ball has got out of it: nobody wins', () => {
   const fixture = challenge(), { carrier } = fixture;
   fixture.step('tackle');
