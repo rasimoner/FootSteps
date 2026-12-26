@@ -41,10 +41,20 @@ const restart = (motor, { x, z }) => ({ position: motor.clone(), velocity: new T
 const isElsewhere = ({ motor: before }, motor, seconds) => before.distanceTo(motor) > settle.jumpMetres + settle.jumpSpeed * seconds;
 
 function moveOn(ball, { frame, carrier, actors, motor, seconds }) {
-  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, played: frame.ball.velocity });
-  if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, seconds, time: frame.physicsTime });
+  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, played: frame.ball.velocity, taking: actors.get(carrier.id).sceneTaking });
+  const taken = secondsToTaking(frame, carrier);
+  if (taken != null) settleDown(ball, { motor, seconds, left: taken });
+  else if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, seconds, time: frame.physicsTime });
   else if (isLeftBehind(frame)) rollBack(ball, { motor, seconds });
   else settleDown(ball, { motor, seconds, left: secondsToStrike(frame) });
+}
+
+/* An opponent is about to have his boot on it: until then the drawn ball comes to where the motor has it, so that he takes
+   the one everybody sees. */
+function secondsToTaking({ ball: { touch }, players, physicsTime }, carrier) {
+  if (!carrier || !touch || touch.playerId === carrier.id) return null;
+  const taker = players.find(({ id }) => id === touch.playerId);
+  return taker && taker.teamId !== carrier.teamId ? Math.max(0, touch.time - physicsTime) : null;
 }
 
 // A keeper, and whoever is about to strike it, has his own way with the ball.
@@ -70,10 +80,11 @@ function secondsToStrike({ players, physicsTime }) {
 }
 
 /* A pass he can play is met by his own boots. One that comes faster than that he has taken already: it goes the way the
-   motor says he has played it, if it is drawn anywhere near there. */
-function takeOver(ball, { carrier, motor, played }) {
+   motor says he has played it, if it is drawn anywhere near there. A boot that has gone out to take it plays it at once. */
+function takeOver(ball, { carrier, motor, played, taking }) {
   Object.assign(ball, { carrierId: carrier.id, touch: null, held: null, settling: null, acceleration: new THREE.Vector3(), carried: runOf(carrier) });
-  if (ball.velocity.distanceTo(ball.carried.velocity) > settle.tamedSpeed && ball.position.distanceTo(motor) < settle.lostMetres) ball.velocity.set(played.x, 0, played.z);
+  if (taking) Object.assign(ball, { velocity: ball.carried.velocity.clone(), touch: { side: taking.side, style: 'low', half: limits.dragSeconds, time: taking.time, hurried: true, takes: true } });
+  else if (ball.velocity.distanceTo(ball.carried.velocity) > settle.tamedSpeed && ball.position.distanceTo(motor) < settle.lostMetres) ball.velocity.set(played.x, 0, played.z);
 }
 
 const runOf = ({ velocity: { x, z }, facing }) => ({ velocity: new THREE.Vector3(x, 0, z), facing });
@@ -97,12 +108,16 @@ const isDown = ({ scenePlants, sceneBoots }, side) => !!scenePlants[side] && sce
 
 function nextTouch(ball, path, { time }) {
   if (ball.held) return null;
+  if (isTaking(ball.touch, time)) return { ...ball.touch, met: ball.position.clone(), push: ball.position.clone().sub(path.positionAt(0)).setY(0).normalize() };
   const last = ball.touch, isDue = last && time <= last.time + limits.lateSeconds && (last.hurried || last.time - time < limits.leadSeconds);
   const kept = isDue && keepTouch(ball, path, { ...last, after: Math.max(0, last.time - time) });
   if (kept) return { ...kept, hurried: last.hurried, time: last.time };
   const planned = planTouch(ball, path);
   return planned && { ...planned, time: time + planned.after };
 }
+
+// The leg he has stretched for an opponent's ball goes on until it is there, however far that is.
+const isTaking = (touch, time) => !!touch?.takes && time <= touch.time + limits.takingLateSeconds;
 
 /* No leg gets to it, and the motor has it at his feet all the same: it runs after him, bending its way no more than a
    ball on grass does, until he can play it again. */

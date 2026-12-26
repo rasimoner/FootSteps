@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { poseTakingTouch } from './scene-dribble-feet.js';
 import { claimBoot } from './scene-boot-claims.js';
 import { bodyFromWorld, keepOffGrass, standOnGrass } from './scene-boot.js';
 
@@ -13,6 +14,7 @@ export function poseStandingPokeFeet(runtime, actor, { sample, frame }) {
   const hit = frame.contacts.findLast(event => event.type === 'tackle' && event.kind === 'standing' && event.fromId === sample.id
     && event.contact === 'ball' && event.time <= frame.physicsTime);
   if (hit) alignContactBoot(runtime, actor, { hit, time: frame.physicsTime });
+  else if (frame.ball.touch?.playerId === sample.id) pokeAtBall(actor, frame);
   for (const side of ['Left', 'Right']) keepOffGrass(actor, side);
 }
 
@@ -31,6 +33,12 @@ function spotToStand(actor, last) {
   const way = (stays ? last : toe).clone().setY(0).sub(later);
   if (actor.scenePlants.Left && way.length() > settings.farthestMetres) return null;
   return way.clampLength(0, settings.farthestMetres).add(later);
+}
+
+// Until the contact the boot goes out to where he thinks the ball will be.
+function pokeAtBall(actor, { ball: { touch }, physicsTime }) {
+  actor.sceneTaking = { side: 'Right' };
+  poseTakingTouch(actor, touch, physicsTime);
 }
 
 function alignContactBoot(runtime, actor, {hit,time}) {

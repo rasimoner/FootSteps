@@ -3,6 +3,7 @@ import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import { sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { nearestBoot } from './scene-ball-reach.js';
 import { claimBoot } from './scene-boot-claims.js';
 import { drawnLeg, movedLeg, toeAtBall } from './scene-leg-shape.js';
 import { bootFacing } from './scene-touch-reach.js';
@@ -15,6 +16,15 @@ export function poseDribbleTouch(actor, { boot, stepsDown }) {
   actor.sceneReach = {};
   if (stepsDown) stepDown(actor, stepsDown);
   if (boot?.share > 0) reachForTouch(actor, boot);
+}
+
+/* The boot that takes the other team's ball goes out to it before he has it, as far as a lunge gets, and meets it from his
+   side. It is the one that is nearer when he sets out. */
+export function poseTakingTouch(actor, { time, position }, now) {
+  const met = new THREE.Vector3().copy(position), push = met.clone().sub(actor.pos).setY(0).normalize(), share = 1 - Math.max(0, time - now - settings.arrivesSeconds) / settings.takingSeconds;
+  if (share <= 0) return;
+  actor.sceneTaking = { side: actor.sceneTaking?.side ?? nearestBoot(actor, met), time };
+  reachForTouch(actor, { side: actor.sceneTaking.side, style: 'low', push, met, share, hurried: true });
 }
 
 /* A runner's touch is part of his step: the boot that has met the ball goes down onto the grass where it met it. It

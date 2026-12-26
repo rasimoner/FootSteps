@@ -160,7 +160,7 @@
     "throwGripForwardMetres": 0.05,
     "keeperPunch": { "prepareSeconds": 0.1, "recoverSeconds": 0.30, "followMetres": 0.22, "spreadMetres": 0.045, "liftMetres": 0.34, "liftHeight": [1.55, 2] },
     "throwFollow": { "seconds": 0.45, "startForwardMetres": 0.12, "endForwardMetres": 0.5, "startHeightMetres": 2, "endHeightMetres": 1.15, "spreadMetres": 0.14, "fadeFrom": 0.6 },
-    "ballContactSeconds": 0.18,
+    "takingHeight": 0.3, "ballContactSeconds": 0.18,
     "slideReachSeconds": 0.12, "slideAheadMetres": 0.5,
     "ballHoldSeconds": 0.04,
     "maximumFootReachMetres": 1.05,
