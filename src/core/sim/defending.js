@@ -8,13 +8,13 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import BODY_DATA from '../../data/match-sim-bodies.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
-import { simulationDurationTicks, simulationPlayerAvailable, recoverSimulationDefender } from './duel-state.js';
+import { isInShoulderRun, simulationDurationTicks, simulationPlayerAvailable, recoverSimulationDefender } from './duel-state.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { resolveSimulationTackle } from './tackle-resolution.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
-import { prepareOwnedBallShoulder } from './owned-ball-shoulder.js';
+import { prepareOwnedBallShoulder, runShoulderToShoulder } from './owned-ball-shoulder.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { closeInOnStanding, pressersOfStanding, reachesBesideStanding } from './standing-pressure.js';
 
@@ -33,6 +33,7 @@ export function prepareSimulationDefenders(simulation, control) {
 
 function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (player.duel.tackle) { player.motionMode = 'tackling'; return; }
+  if (isInShoulderRun(simulation, player)) { runShoulderToShoulder(player, victim); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);
   else if (['press', 'cover'].includes(player.role)) planDefenderMovement(simulation, player, { victim, direct });

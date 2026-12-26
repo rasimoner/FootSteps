@@ -1,7 +1,7 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime } from './simulation-runtime.js';
-import { simulationPlayerAvailable, simulationDurationTicks } from './duel-state.js';
+import { isInShoulderRun, simulationPlayerAvailable, simulationDurationTicks } from './duel-state.js';
 import { planningDistance, pointSquaredDistance } from './geometry.js';
 import { emitSimulationEvent } from './ball-events.js';
 
@@ -9,10 +9,9 @@ export function prepareSimulationShoulders(simulation) {
   const runtime = simulationRuntime(simulation);
   runtime.shoulders ??= [];
   runtime.shoulders.length = 0;
-  runtime.ownedBallShoulder = null;
   for (const player of runtime.players) player.shoulderSpeedRatio = 1;
   if (simulation.ball.ownerId != null) return;
-  const near = runtime.players.filter(player => simulationPlayerAvailable(player) && pointSquaredDistance(player.position, simulation.ball.position) < MATCH_SIM_DATA.duels.shoulderBallDistance ** 2);
+  const near = runtime.players.filter(player => simulationPlayerAvailable(player) && !isInShoulderRun(simulation, player) && pointSquaredDistance(player.position, simulation.ball.position) < MATCH_SIM_DATA.duels.shoulderBallDistance ** 2);
   for (let index = 0; index < near.length; index++) for (let other = index + 1; other < near.length; other++) prepareShoulderPair(simulation, near[index], near[other]);
 }
 

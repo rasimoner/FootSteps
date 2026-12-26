@@ -2,7 +2,7 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { keeperCrossContactMotion } from './keeper-cross.js';
 import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
-import { simulationPlayerAvailable } from './duel-state.js';
+import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
@@ -89,9 +89,14 @@ function recoveringFromContact(simulation, player) {
     && simulation.ball.excludedId === contact.defenderId;
 }
 
+// A man needs his balance, and a leg to spare, to play the ball.
+const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady;
+
+const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
+
 function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
-  if (!simulationPlayerAvailable(player) || recoveringFromContact(simulation, player)) return false;
+  if (!simulationPlayerAvailable(player) || cannotPlayYet(simulation, player)) return false;
   if (ball.heldBy != null) return false;
   if (keeperAwaitsShotContact(simulation, player) || keeperLeavesToCarrier(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;

@@ -34,9 +34,16 @@ function shoulder({ sim, defender }) {
   return sim.events.find(e => e.type === 'duel' && e.kind === 'shoulder' && e.fromId === defender.id);
 }
 
+// One tap puts his shoulder in; then the two run on side by side until one of them is in front.
+function runItOut(fixture, step = fixture.step) {
+  let strides = 0;
+  for (; strides < 12 && !shoulder(fixture); strides++) step(strides ? undefined : 'tackle');
+  return strides;
+}
+
 test('one defensive attack-button tap while running creates one clean shoulder duel', () => {
   const fixture = challenge();
-  fixture.step('tackle');
+  runItOut(fixture);
   const event = shoulder(fixture);
   assert.equal(event?.toId, fixture.carrier.id);
   assert.equal(event.success, true);
@@ -47,8 +54,8 @@ test('one defensive attack-button tap while running creates one clean shoulder d
 });
 
 test('a won shoulder leaves the ball loose, and it is his once his boot is on it', () => {
-  const { sim, defender, carrier, step } = challenge();
-  step('tackle');
+  const fixture = challenge(), { sim, defender, carrier, step } = fixture;
+  runItOut(fixture);
   assert.equal(sim.ball.ownerId, null, 'nobody has it at the moment of the shoulder');
   assert.equal(sim.ball.teamId, carrier.teamId);
   for (let tick = 0; tick < 8 && sim.ball.ownerId == null; tick++) step();
@@ -58,7 +65,7 @@ test('a won shoulder leaves the ball loose, and it is his once his boot is on it
 
 test('a stronger carrier can hold the ball instead of yielding a guaranteed steal', () => {
   const fixture = challenge({ strength: 10 });
-  fixture.step('tackle');
+  runItOut(fixture);
   assert.equal(shoulder(fixture)?.success, false);
   assert.notEqual(fixture.sim.ball.ownerId, fixture.defender.id);
 });
@@ -101,9 +108,52 @@ test('an autonomous defender can use the same side-by-side shoulder challenge', 
   const fixture = challenge(), { api, sim, defender } = fixture;
   for (const player of sim.teams.flatMap(team=>team.players)) player.nextDecisionTick=Infinity;
   defender.role='press'; defender.duel.nextPlanTick=0; defender.duel.nextTackleTick=0;
-  api.stepSimulation(sim);
+  runItOut(fixture, () => api.stepSimulation(sim));
   assert.equal(shoulder(fixture)?.success,true);
   for (let tick = 0; tick < 8 && sim.ball.ownerId == null; tick++) api.stepSimulation(sim);
   assert.equal(sim.ball.ownerId,defender.id);
   assert.equal(sim.events.some(e=>e.type==='foul'),false);
+});
+
+const holderOf = ({ sim: { ball } }) => ball.ownerId ?? ball.carry?.playerId;
+const isRunning = ({ sim }) => !!sim.defending.shoulderRun;
+const metresApart = ({ defender, carrier }) => Math.hypot(defender.position.x - carrier.position.x, defender.position.y - carrier.position.y);
+
+test('they run shoulder to shoulder for a few strides before one of them has it, the longer the more even they are', () => {
+  const uneven = challenge({ strength: 99 }), even = challenge({ strength: 42 });
+  const [short, long] = [uneven, even].map(fixture => {
+    let steps = 0;
+    fixture.step('tackle');
+    for (; isRunning(fixture) && steps < 15; steps++) {
+      assert.ok(metresApart(fixture) < 1.3 && metresApart(fixture) > 0.35, `they are ${metresApart(fixture).toFixed(2)} m apart`);
+      fixture.step();
+    }
+    return steps;
+  });
+  assert.ok(short >= 3, `it is over after ${short} steps`);
+  assert.ok(long > short, `${long} steps between equals, ${short} with a stronger man`);
+});
+
+test('the loser needs a moment to find his balance, and the winner has the ball meanwhile', () => {
+  for (const [strength, wins] of [[99, 'defender'], [10, 'carrier']]) {
+    const fixture = challenge({ strength });
+    runItOut(fixture);
+    const winner = fixture[wins], loser = fixture[wins === 'defender' ? 'carrier' : 'defender'];
+    assert.equal(loser.duel.unsteady?.kind, 'outmuscled');
+    assert.equal(winner.duel.unsteady, undefined);
+    assert.equal(shoulder(fixture).slowedId, loser.id);
+    for (let step = 0; step < 4; step++) fixture.step();
+    assert.equal(holderOf(fixture), winner.id, `the ${wins} has it`);
+  }
+});
+
+test('one who turns away with the ball has got out of it: nobody wins', () => {
+  const fixture = challenge(), { carrier } = fixture;
+  fixture.step('tackle');
+  assert.ok(isRunning(fixture));
+  Object.assign(carrier, { velocity: { x: 0, y: 3 }, heading: Math.PI / 2 });
+  fixture.step();
+  assert.equal(isRunning(fixture), false);
+  assert.equal(shoulder(fixture), undefined);
+  assert.equal(holderOf(fixture), carrier.id);
 });

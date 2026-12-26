@@ -17,7 +17,7 @@ import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
 import { hasShielded, turnToShield } from './shielding.js';
 import { prepareCareerCloseMark } from './career-close-mark.js';
-import { prepareOwnedBallShoulder, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
+import { prepareOwnedBallShoulder, runShoulderToShoulder, staysInShoulderRun, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
@@ -135,6 +135,7 @@ function canSteer(player) {
 
 function defendBall(simulation, player, request) {
   if (player.duel.state === 'grounded') return true;
+  if (staysInShoulderRun(simulation, player, request)) { runShoulderToShoulder(player, request.victim); return true; }
   if (request.action === 'mark') {
     return prepareCareerCloseMark({ simulation, player, victim:request.victim, stick:request.stick });
   }

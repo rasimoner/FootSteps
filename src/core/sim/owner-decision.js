@@ -18,6 +18,7 @@ import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { simulationShieldTarget } from './dribble-evaluation.js';
+import { runOnUnderShoulder } from './owned-ball-shoulder.js';
 import { turnToShield } from './shielding.js';
 import { kickSimulationDribble, endSimulationCarry } from './dribbling.js';
 import { prepareSimulationMultiAirChoice } from './air-skills.js';
@@ -51,6 +52,7 @@ function prepareAutonomousOwner(simulation, owner) {
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   if (prepareOwnerFirstControl(simulation, owner)) return;
   if (simulation.ball.ownerId != null && simulation.tick >= simulation.passing.nextEvaluationTick) refreshSimulationOwnerPlan(simulation, owner);
+  runOnUnderShoulder(simulation, owner);
   const decision = simulation.ownerDecision;
   if (decision.selected === 'dribble' && prepareSimulationMultiAirChoice(simulation, owner)) return prepareSimulationCarrySkill(simulation, owner);
   owner.role = 'holder';
