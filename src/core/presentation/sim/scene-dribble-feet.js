@@ -3,6 +3,7 @@ import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import { sizeOf } from '../match3d/newview/rig.js';
 import { claimBoot } from './scene-boot-claims.js';
 import { drawnLeg, movedLeg, toeAtBall } from './scene-leg-shape.js';
+import { bootFacing } from './scene-touch-reach.js';
 
 const { touch: settings } = DRIBBLE_VIEW, up = new THREE.Vector3(0, 1, 0), across = new THREE.Vector3(1, 0, 0), down = new THREE.Vector3(0, -1, 0);
 
@@ -22,12 +23,12 @@ function stepDown(actor, side) {
 }
 
 function reachForTouch(actor, { side, style, push, met, share }) {
-  const sole = style === 'sole', heelUp = sole ? soleTurn(actor, met) : settings.heelUp, way = sole ? down : push, free = drawnLeg(actor, side);
-  const boot = new THREE.Quaternion().setFromAxisAngle(up, actor.heading).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
+  const sole = style === 'sole', heelUp = sole ? soleTurn(actor, met) : settings.heelUp, way = sole ? down : push, free = drawnLeg(actor, side), facing = sole ? actor.heading : bootFacing(actor.heading, { side, push });
+  const boot = new THREE.Quaternion().setFromAxisAngle(up, facing).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
   const start = met.clone().addScaledVector(way, -settings.startMetres);
   if (!sole) start.y = settings.toeHeight;
   const toe = toeAtBall(movedLeg(actor, side, { toe: start, boot }), met, way);
-  actor.sceneLunge = { side, toe, facing: actor.heading, heelUp, wanted: { toe: free.toe.lerp(toe, share), boot: free.boot.slerp(boot, share) } };
+  actor.sceneLunge = { side, toe, facing, heelUp, wanted: { toe: free.toe.lerp(toe, share), boot: free.boot.slerp(boot, share) } };
   claimBoot(actor, side, share);
 }
 

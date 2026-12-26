@@ -29,7 +29,7 @@
     "contactMetres": 0.12,
     "contactAlong": { "laces": 0, "inside": 0.07, "outside": 0.05, "heel": 0.16 },
     "turnDegrees": { "laces": 0, "inside": 90, "outside": -90, "heel": 180 },
-    "maximumTurnDegrees": 55,
+    "turnsAhead": 0.5, "yawSeconds": 0.08, "maximumTurnDegrees": 55,
     "drawSpeed": 9.4,
     "climbShare": 0.4,
     "turnRadiansPerSecond": 12

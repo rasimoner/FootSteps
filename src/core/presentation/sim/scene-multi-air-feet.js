@@ -3,6 +3,7 @@ import SKILL_DATA from '../../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { boneOffset } from '../match3d/newview/rig.js';
 import { rightAlong } from '../match3d/newview/facing.js';
+import { entryShare } from './scene-action-entry.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 
 const tune = SKILL_DATA.multiAirPose;
@@ -16,7 +17,7 @@ export function usesMultiAirPose(kind) {
 
 export function poseMultiAirSkill(runtime, actor, frame) {
   const skill = frame.ball.carry.skill, elapsed = frame.physicsTime - skill.startedAt;
-  const profile = tune.choreography[skill.kind], weight = poseEnvelope(profile, elapsed);
+  const profile = tune.choreography[skill.kind], weight = poseEnvelope(profile, elapsed) * entryShare(actor, frame.physicsTime);
   if (weight <= 0) return;
   const forward = new THREE.Vector3(Math.cos(skill.heading), 0, Math.sin(skill.heading));
   const context = { actor, skill, elapsed, forward, ball: new THREE.Vector3().copy(frame.ball.position), weight };
@@ -124,7 +125,7 @@ function juggleBoot(context, nominal) {
   const plant = planted(context, nominal);
   if (nominal === 'Left') return plant;
   const tap = elapsed < profile.secondPrepare ? profile.first : profile.second;
-  const hit = ball.clone().setY(Math.max(SKILL_DATA.pose.plantHeight, ball.y - radius));
+  const hit = ball.clone().setY(THREE.MathUtils.clamp(ball.y - radius, SKILL_DATA.pose.plantHeight, profile.highestMetres));
   const rise = ease(elapsed, tap.start, tap.time), settle = ease(elapsed, tap.followTime, tap.end);
   if (elapsed > tap.time) hit.lerp(actor.pos.clone().addScaledVector(forward, tap.followForward).setY(tap.followHeight), ease(elapsed, tap.time, tap.followTime));
   return { point: plant.point.clone().lerp(hit, rise).lerp(plant.point, settle), pitch: profile.instepPitch * rise * (1 - settle) };

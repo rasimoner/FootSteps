@@ -55,11 +55,19 @@ function previousKeeperAttempt(sample, time) {
 function keeperBasePose(actor, sample, frame) {
   const time = frame.physicsTime;
   let pose = keeperLocomotionPose(actor, time);
-  const ready = keeperReadyWeight(sample.keeper);
+  const ready = easedReady(actor, keeperReadyWeight(sample.keeper), time);
   if (ready) pose = blendKeeperPoses(pose, sampleKeeperClip(actor, 'gkReady', time % actor.A.gkReady.getClip().duration), ready);
   if (ready) applyAction(pose, 'keeperHands', 0, ready);
   if (frame.ball.heldBy === sample.id && sample.keeper.mode === 'holding') applyAction(pose, 'throwHold', 0, 1);
   return keeperContactPose(actor, pose, time);
+}
+
+// He gets down and up again in a moment, not from one picture to the next.
+function easedReady(actor, wanted, time) {
+  const last = actor.sceneReady, seconds = last ? time - last.time : -1, most = seconds >= 0 && seconds <= settings.readyGapSeconds ? settings.readyPerSecond * seconds : Infinity;
+  const weight = last ? last.weight + clamp(wanted - last.weight, -most, most) : wanted;
+  actor.sceneReady = { weight, time };
+  return weight;
 }
 
 function keeperReadyWeight(state) {

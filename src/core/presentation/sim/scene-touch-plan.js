@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { sizeOf } from '../match3d/newview/rig.js';
+import { hasToCross, leftOf, stretchTo } from './scene-touch-reach.js';
 
-const { carry: settings, touch: limits } = DRIBBLE_VIEW, { rollingDeceleration } = MATCH_SIM_DATA.ball, { lerp, clamp } = THREE.MathUtils;
-const up = new THREE.Vector3(0, 1, 0), STYLES = ['low', 'sole'], HIP_ACROSS = 0.085, TOE_AHEAD = 0.1, BOOT_BEHIND_BALL = 0.2, sideSign = { Left: 1, Right: -1 }, otherSide = { Left: 'Right', Right: 'Left' };
+const { carry: settings, touch: limits, reach } = DRIBBLE_VIEW, { rollingDeceleration } = MATCH_SIM_DATA.ball, { lerp, clamp } = THREE.MathUtils;
+const up = new THREE.Vector3(0, 1, 0), STYLES = ['low', 'sole'], sideSign = { Left: 1, Right: -1 }, otherSide = { Left: 'Right', Right: 'Left' };
 
 /* The next touch of a dribble: with which boot, when, where the ball is then and which way it is sent. A ball that
    will still lie well a step later is left to roll. */
@@ -17,8 +18,8 @@ export function planTouch(ball, path) {
 // A leg that comes out of a strike is let down first.
 const isDrawnUp = ({ sceneBoots }, side) => sceneBoots?.[side].y > limits.highestBoot;
 
-// A touch that has been planned keeps its boot and its moment, whatever he does in the meantime.
-export const keepTouch = (ball, path, { side, after, half }) => describeTouch(ball, path, { side, after, half, cost: 0 });
+// A touch that has been planned keeps its boot, the part of it he plays the ball with, and its moment, whatever he does in the meantime.
+export const keepTouch = (ball, path, { side, style, after, half }) => describeTouch(ball, path, { side, after, half, cost: 0, styles: [style], slack: reach.begunSlack });
 
 function staysWell(ball, path) {
   const stands = path.velocityAt(settings.lookAheadSeconds).length() < settings.slowSpeed, [, second] = path.steps;
@@ -36,7 +37,7 @@ function touchMoments({ actor, steps, runs }) {
 }
 
 export function liesWell(ball, path, after) {
-  const off = rolled(ball, after).sub(spotAhead(path, after)), direction = path.directionAt(after);
+  const off = rolled(ball, after).sub(spotAhead(path, after)), direction = path.bodyAt(after);
   const ahead = off.dot(direction), [behind, before] = path.steady ? settings.steadyAheadMetres : settings.aheadMetres;
   return ahead > behind && ahead < before && Math.abs(off.dot(leftOf(direction))) < settings.acrossMetres;
 }
@@ -48,46 +49,25 @@ function rests(ball, path) {
   return path.guarded ? off.distanceTo(path.guarded) < settings.guardedMetres : distance > settings.restNear && distance < settings.restFar && off.dot(path.facing) > 0;
 }
 
-function describeTouch(ball, path, { side, after, half, cost, hurried }) {
+function describeTouch(ball, path, { side, after, half, cost, hurried, slack, styles = STYLES }) {
   const met = rolled(ball, after), start = slowed(ball.velocity, after);
-  const touches = STYLES.map(style => {
+  const touches = styles.map(style => {
     const sent = velocityAfter({ met, velocity: start, path, after, half, side, style }).sub(start), push = sent.clone().normalize();
-    const stretch = sent.length() >= limits.leastPush && isOnHisWay(path, { style, side, after, met, push }) && !hasToCross(path.actor.sceneBoots?.[side], { style, ball, push }) ? stretchTo(path, { style, side, after, met, push }) : Infinity;
+    const stretch = sent.length() >= limits.leastPush && !hasToCross(path.actor.sceneBoots?.[side], { style, ball, push }) ? stretchTo(path, { style, side, after, met, push }, slack) : Infinity;
     return { side, style, after, half, hurried, met, push, stretch, cost: cost + limits.styleCost[style] + limits.stretchCost * stretch ** 2 };
   });
   return touches.find(({ stretch }) => stretch < 1) ?? null;
 }
 
-// A boot does not cross far over to the other side, and one on the grass does not pull the ball back.
-function isOnHisWay(path, { style, side, after, met, push }) {
-  const direction = path.bodyAt(after), toe = toeAt(path, { style, after, met, push });
-  return toe.dot(leftOf(direction)) * sideSign[side] >= -limits.farthestAcross && (style === 'sole' || push.dot(direction) >= -limits.hookShare);
-}
-
-// A boot that is beside the ball already does not go through it to the other side.
-function hasToCross(toe, { style, ball, push }) {
-  if (!toe || style === 'sole') return false;
-  const off = toe.clone().sub(ball.position).setY(0);
-  return off.length() < limits.crossMetres && off.dot(push) > 0;
-}
-
-// How much of its reach the leg needs: the ankle is behind the toe, and a sole on the ball is higher than a boot beside it.
-function stretchTo(path, { style, side, after, met, push }) {
-  const direction = path.bodyAt(after), size = sizeOf(path.actor), hip = leftOf(direction).multiplyScalar(sideSign[side] * HIP_ACROSS * size);
-  return toeAt(path, { style, after, met, push }).sub(hip).addScaledVector(direction, -TOE_AHEAD * size).length() / (limits.farthest[style] * size);
-}
-
-const toeAt = (path, { style, after, met, push }) => met.clone().sub(path.positionAt(after)).setY(0).addScaledVector(push, style === 'low' ? -BOOT_BEHIND_BALL : 0);
-
 /* How the ball leaves the boot: so that it lies where he can play it again when he takes his next step but one, or his
    next one while he turns or brakes. A boot on the grass can send it on or aside; only a sole holds it back. */
 export function velocityAfter({ style, velocity, path, after, ...touch }) {
-  const sent = wantedVelocity({ path, after, ...touch }), direction = path.directionAt(after), back = velocity.clone().sub(sent).dot(direction);
+  const sent = wantedVelocity({ path, after, ...touch }), direction = path.bodyAt(after), back = velocity.clone().sub(sent).dot(direction);
   return style === 'low' && back > 0 && back < limits.rollsOut ? sent.addScaledVector(direction, back) : sent;
 }
 
 function wantedVelocity({ met, path, after, half, side }) {
-  const turns = path.directionAt(after).dot(path.directionAt(after + 2 * half)) < Math.cos(settings.straightRadians) || path.velocityAt(after + half).distanceTo(path.velocityAt(after)) > settings.steadySpeed;
+  const turns = path.bodyAt(after).dot(path.bodyAt(after + 2 * half)) < Math.cos(settings.straightRadians) || path.velocityAt(after + half).distanceTo(path.velocityAt(after)) > settings.steadySpeed;
   const seconds = turns ? half : 2 * half, body = path.positionAt(after + seconds), from = met.clone().sub(path.positionAt(after)).setY(0);
   const to = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(body), way = roundBody(from, to).add(body).sub(met).setY(0);
   return way.divideScalar(seconds).addScaledVector(way.clone().normalize(), rollingDeceleration * seconds / 2);
@@ -96,7 +76,7 @@ function wantedVelocity({ met, path, after, half, side }) {
 // Where the ball lies well for a man at that moment: ahead of him, a little to the side of the boot that plays it next.
 export function spotAhead(path, after, side) {
   if (path.guarded) return path.positionAt(after).add(path.guarded);
-  const direction = path.directionAt(after), ahead = leadAt(path.velocityAt(after).length()) * sizeOf(path.actor);
+  const direction = path.bodyAt(after), ahead = leadAt(path.velocityAt(after).length()) * sizeOf(path.actor);
   return path.positionAt(after).addScaledVector(direction, ahead).addScaledVector(leftOf(direction), side ? sideSign[side] * settings.sideMetres : 0);
 }
 
@@ -123,5 +103,3 @@ export function rolled({ position, velocity }, seconds) {
 }
 
 export const slowed = (velocity, seconds) => velocity.clone().setLength(Math.max(0, velocity.length() - rollingDeceleration * seconds));
-
-export const leftOf = direction => new THREE.Vector3(direction.z, 0, -direction.x);

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
+import { hipStrain, keepBesideHip } from '../match3d/newview/leg-joints.js';
 import { kneeWay, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { bendToes, layToes, raisedHeel } from './scene-boot.js';
-import { landsOnBall, takeLegOffBall } from './scene-ball-clearance.js';
+import { fallsOnLeg, landsOnBall, takeLegOffBall } from './scene-ball-clearance.js';
 import { takeClaims } from './scene-boot-claims.js';
 import { leaveLastPose, rememberPose } from './scene-last-pose.js';
 import { isOffHisFeet } from './scene-off-feet.js';
@@ -20,7 +21,7 @@ const otherSide = { Left: 'Right', Right: 'Left' }, up = new THREE.Vector3(0, 1,
 export function keepFooting(actor, { seconds, swings, follows, ball }) {
   if (seconds > settings.longestGapSeconds || isElsewhere(actor)) forgetFooting(actor);
   if (isOffHisFeet(actor)) return leaveFooting(actor, seconds);
-  actor.sceneLeaving = null;
+  Object.assign(actor, { sceneLeaving: null, sceneFootedFor: actor.sceneFootedFor + seconds });
   const moment = readMoment(actor, { seconds, swings, follows, ball }), { sides } = moment;
   for (const side of byNeed(moment)) if (hasToGo(moment, side)) liftBoot(moment, side);
   const drawn = Object.fromEntries(sides.map(side => [side, actor.scenePlants[side] ? standStill(moment, side) : goOn(moment, side)]));
@@ -48,12 +49,12 @@ const isMoved = ({ sceneFooted, sceneBoots }, side) => !!sceneFooted && sceneBoo
 
 // The next picture has nothing to go on from.
 export function forgetFooting(actor) {
-  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneLean: null, sceneBoots: null, sceneSoles: null, sceneFooted: null, sceneLastPose: null, sceneLeaving: null, sceneClaims: {}, sceneClaimed: {}, sceneRoundBall: {}, sceneStanding: [] });
+  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneLean: null, sceneBoots: null, sceneSoles: null, sceneFooted: null, sceneLastPose: null, sceneLeaving: null, sceneClaims: {}, sceneClaimed: {}, sceneRoundBall: {}, sceneStanding: [], sceneFootedFor: Infinity });
 }
 
 // What he does then has its own way with his body. It goes over to that from how the last picture had it.
 function leaveFooting(actor, seconds) {
-  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneLean: null, sceneFooted: null });
+  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneLean: null, sceneFooted: null, sceneFootedFor: 0 });
   for (const side of SIDES) bendToes(actor, side, 0);
   leaveLastPose(actor, seconds);
 }
@@ -85,13 +86,20 @@ const byNeed = moment => SIDES.filter(side => moment.actor.scenePlants[side]).to
 /* How badly a boot stands for the way he stands now, 1 being as far off as it may. */
 function strayed({ actor, wanted }, side) {
   const plant = actor.scenePlants[side];
-  return Math.max(Math.hypot(plant.target.x - wanted[side].toe.x, plant.target.z - wanted[side].toe.z) / (settings.strayMetres * sizeOf(actor)), Math.abs(wrap(actor.heading - plant.facing)) / settings.strayRadians);
+  return Math.max(Math.hypot(plant.target.x - wanted[side].toe.x, plant.target.z - wanted[side].toe.z) / (settings.strayMetres * sizeOf(actor)), Math.abs(wrap(actor.heading - plant.facing)) / settings.strayRadians, strainOf(actor, side, plant) / settings.easyStrain);
+}
+
+// How far to the side the leg goes with which he stands there: past 1 no hip lets it.
+function strainOf(actor, side, { target, facing }) {
+  const { hip, ankle } = stretchOf(actor, side, { toe: target, facing, heelUp: 0 });
+  return hipStrain(ankle.sub(hip), side, turnOf(actor.bones.Hips, new THREE.Quaternion()));
 }
 
 function hasToGo(moment, side) {
-  const { actor, wanted, claims } = moment;
-  if (claims[side] > 0) return wanted[side].toe.distanceTo(actor.scenePlants[side].target) > settings.landMetres;
-  if (outOfReach(moment, side)) return true;
+  const { actor, wanted, claims, ball } = moment, { target, facing } = actor.scenePlants[side];
+  if (claims[side] > 0) return wanted[side].toe.distanceTo(target) > settings.landMetres;
+  if (outOfReach(moment, side) || strainOf(actor, side, { target, facing }) >= 1) return true;
+  if (ball && fallsOnLeg(actor, side, { toe: target, boot: standingBoot(facing, 0), ball })) return true;
   // While one boot is at the ball he stands on the other for as long as that leg reaches.
   if (actor.sceneLunge?.side === otherSide[side]) return false;
   if (clearanceOf(actor, wanted[side]) > settings.liftHeight) return true;
@@ -120,12 +128,27 @@ function standStill({ actor, seconds, wanted }, side) {
 }
 
 function goOn(moment, side) {
-  const { actor, wanted, ball } = moment, step = moveStep(actor.sceneSteps[side], { ...moment, wanted: wanted[side], ahead: shiftAhead(actor), claim: moment.claims[side], ...actor.sceneLunge?.side === side && { haste: 0 } });
-  if (step.lands && !(ball && landsOnBall(actor, side, { ...step, ball }))) {
+  const { actor, wanted, ball } = moment, step = moveStep(actor.sceneSteps[side], { ...moment, wanted: wanted[side], ahead: aheadOfRun(actor, side, wanted[side]), claim: moment.claims[side], ...actor.sceneLunge?.side === side && { pace: settings.touchSpeed } });
+  const spot = step.lands && spotToLand(actor, side, { step, ball });
+  if (spot) {
     delete actor.sceneSteps[side];
-    actor.scenePlants[side] = { target: step.toe.clone(), facing: step.facing };
+    actor.scenePlants[side] = spot;
   }
   return step;
+}
+
+// Where the step ends, or beside the ball that lies there: no boot comes down on a ball, or where his hip does not go.
+function spotToLand(actor, side, { step: { toe, facing, boot }, ball }) {
+  const beside = actor.sceneBoots ? [actor.sceneBoots[side]] : [];
+  const free = [toe, ...beside].find(place => !(ball && landsOnBall(actor, side, { toe: place.clone().setY(STANDING_TOE), boot, ball })) && strainOf(actor, side, { target: place, facing }) < 1);
+  return free && { target: free.clone(), facing };
+}
+
+// How far beside the spot the run has for it a boot is put down, no further than his hip lets it go with ease.
+function aheadOfRun(actor, side, { toe, boot }) {
+  const hip = new THREE.Vector3().setFromMatrixPosition(actor.bones[`${side}UpLeg`].matrixWorld), ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), ahead = shiftAhead(actor);
+  const way = ankle.clone().add(ahead).sub(hip), kept = keepBesideHip(way.clone(), { side, pelvis: turnOf(actor.bones.Hips, new THREE.Quaternion()), share: settings.easyStrain });
+  return ahead.add(kept.sub(way));
 }
 
 // Quickly at first, and softly onto the grass.
@@ -198,7 +221,7 @@ function placeBoot({ actor, seconds, ball, claims }, side, { toe, facing, heelUp
   if (actor.sceneSoles) boot = actor.sceneSoles[side].rotateTowards(boot, settings.bootTurnSpeed * seconds);
   const ankle = boneOffset(actor, `${side}ToeBase`).applyQuaternion(boot).negate().add(toe), lowest = clear + settings.ankleMetres * sizeOf(actor);
   if (ankle.y < lowest) toe = toe.clone().setY(toe.y + lowest - ankle.y);
-  reachWithLeg(actor, side, { toe, boot, poleWant: kneeWay(actor, side) });
+  reachWithLeg(actor, side, { toe, boot, poleWant: kneeWay(actor, side), stays: Math.max(0, 1 - actor.sceneFootedFor / settings.kneeSeconds) });
   layToes(actor, side, clear);
   if (ball && !stands) goRoundBall({ actor, seconds, ball, claims }, side);
 }

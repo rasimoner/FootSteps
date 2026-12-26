@@ -1,39 +1,33 @@
 import * as THREE from 'three';
 import { footClearance } from '../match3d/newview/actions.js';
 import FOOTING from '../../../data/match-sim-footing.json';
-import { turnOf } from '../match3d/newview/leg-reach.js';
+import { keepLegHuman, reachWithLeg, turnOf } from '../match3d/newview/leg-reach.js';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { hipAboveReach, settleOnFoot, STANDING_TOE } from '../match3d/newview/standing-foot.js';
 
 const { clamp } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0), across = new THREE.Vector3(1, 0, 0);
 
 /* How a boot stands with its toe at `target`: turned `turn` of the way from where the leg has it to flat on the grass,
-   facing `yaw` off the way the body looks, its heel raised by `heelUp`. The ankle follows from that. */
-function bootStance(actor, { side, target, yaw = 0, turn = 1, heelUp = 0 }) {
-  const foot = actor.bones[`${side}Foot`], drawn = foot.getWorldQuaternion(new THREE.Quaternion());
-  const toe = actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()).sub(foot.getWorldPosition(new THREE.Vector3())).applyQuaternion(drawn.clone().invert());
+   facing `yaw` off the way the body looks, its heel raised by `heelUp`. */
+function bootStance(actor, { side, yaw = 0, turn = 1, heelUp = 0 }) {
   const stood = new THREE.Quaternion().setFromAxisAngle(up, actor.heading - yaw).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
-  const boot = drawn.slerp(stood, turn);
-  return { boot, ankle: target.clone().sub(toe.applyQuaternion(boot)) };
+  return turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()).slerp(stood, turn);
 }
 
-/* The rig's reach puts a flat boot down where it is asked for, looking where the body looks, so it is asked for the
-   spot that brings the ankle to where the boot needs it. The whole leg is then blended towards that by `weight`: a
-   reach that has only just begun leaves the leg where it was. */
-export function placeBoot(runtime, actor, { weight, ...stance }) {
+/* The whole leg is blended towards a boot that stands like that by `weight`: a reach that has only just begun leaves the leg
+   where it was. */
+export function placeBoot(actor, { weight, ...stance }) {
   if (weight <= 0) return;
-  const { side } = stance, leg = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[side + part]), foot = leg.at(-1), free = leg.map(bone => bone.quaternion.clone());
-  const { boot, ankle } = bootStance(actor, stance);
-  runtime.footIK(actor, side, ankle.add(boneOffset(actor, `${side}ToeBase`).applyAxisAngle(up, actor.heading)), 1);
-  foot.quaternion.copy(foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(boot));
+  const { side, target } = stance, leg = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[side + part]), free = leg.map(bone => bone.quaternion.clone());
+  reachWithLeg(actor, side, { toe: target, boot: bootStance(actor, stance) });
   leg.forEach((bone, index) => bone.quaternion.copy(free[index].slerp(bone.quaternion, Math.min(1, weight))));
   actor.model.updateMatrixWorld(true);
 }
 
 // The leg goes over into the run with its boot clear of the grass, or with all of it on there; it never drags along.
-export function raiseBoot(runtime, actor, { side, lowest, weight = 1, ...stance }) {
+export function raiseBoot(actor, { side, lowest, weight = 1, ...stance }) {
   const target = worldFromBody(actor, toeFromBody(actor, side));
-  if (target.y < lowest) placeBoot(runtime, actor, { side, target: target.setY(lowest), weight, turn: 0, ...stance });
+  if (target.y < lowest) placeBoot(actor, { side, target: target.setY(lowest), weight, turn: 0, ...stance });
 }
 
 // No recorded motion moves the toes, so they stay as they were last put: straight, or flat on the grass under a raised heel.
@@ -50,26 +44,36 @@ export function layToes(actor, side, clear = 0) {
   actor.bones[`${side}ToeBase`].updateMatrixWorld(true);
 }
 
+// The same for both his legs, with his toes on the grass and not in it.
+export function keepLegsHuman(actor) {
+  for (const side of ['Left', 'Right']) {
+    keepLegHuman(actor, side);
+    layToes(actor, side);
+  }
+}
+
 // Between two poses that both clear the grass, the blended leg can still reach into it.
-export function keepOffGrass(runtime, actor, side) {
+export function keepOffGrass(actor, side) {
   const depth = -footClearance(actor.bones, [side]);
   if (depth <= 0) return;
   const toe = actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3());
-  placeBoot(runtime, actor, { side, target: toe.setY(toe.y + depth), turn: 0, weight: 1 });
+  placeBoot(actor, { side, target: toe.setY(toe.y + depth), turn: 0, weight: 1 });
 }
 
 /* He stands on this foot at `spot`, flat on the grass, while the other one plays. The body comes down onto it first, so
    the other boot has to be placed after it. Says how much of the boot stands there: he may have gone too far past it. */
-export function standOnGrass(runtime, actor, { side, spot, weight }) {
+export function standOnGrass(actor, { side, spot, weight }) {
   if (weight <= 0) return 0;
   const target = spot.clone().setY(STANDING_TOE), held = settleOnFoot(actor, { side, target, weight });
-  placeBoot(runtime, actor, { side, target, weight: held });
+  placeBoot(actor, { side, target, weight: held });
   if (held > 0) actor.sceneStandsOn = side;
   return held;
 }
 
+const ankleOver = (actor, stance) => boneOffset(actor, `${stance.side}ToeBase`).applyQuaternion(bootStance(actor, stance)).negate().add(stance.target);
+
 // The same for a boot that stands as told, with its heel up or turned.
-export const hipAboveStance = (actor, { share, ...stance }) => hipAboveReach(actor, { side: stance.side, ankle: bootStance(actor, stance).ankle, share });
+export const hipAboveStance = (actor, { share, ...stance }) => hipAboveReach(actor, { side: stance.side, ankle: ankleOver(actor, stance), share });
 
 export const hipHeight = actor => actor.bones.LeftUpLeg.getWorldPosition(new THREE.Vector3()).add(actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3())).y / 2;
 export const toeFromBody = (actor, side) => bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()));

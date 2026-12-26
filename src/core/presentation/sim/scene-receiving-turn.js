@@ -30,5 +30,5 @@ function poseReceivingSupport(runtime, actor, { side, contact, weight }) {
   const forward = new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading));
   const spot = new THREE.Vector3(contact.toPos.x, 0, contact.toPos.y)
     .addScaledVector(forward, config.supportForward).addScaledVector(rightAlong(forward), config.supportLateral * (support === 'Right' ? 1 : -1));
-  standOnGrass(runtime, actor, { side: support, spot, weight });
+  standOnGrass(actor, { side: support, spot, weight });
 }

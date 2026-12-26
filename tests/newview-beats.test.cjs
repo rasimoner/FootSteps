@@ -57,7 +57,7 @@ function playFrame(rt, director) {
     for (const p of rt.players) if (!p.offPitch) rt.move(p, FRAME / STEPS);
     rt.stepBall(FRAME / STEPS); rt.contacts();
   }
-  for (const p of rt.players) if (!p.offPitch) rt.pose(p, FRAME);
+  for (const p of rt.players) if (!p.offPitch) rt.poseOnStage(p, FRAME);
 }
 
 async function playStaged(kind, seed) {

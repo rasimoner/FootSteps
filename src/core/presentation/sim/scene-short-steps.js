@@ -25,5 +25,5 @@ function holdBack(runtime, actor, { side, share }) {
   const toe = toeFromBody(actor, side), farthest = -settings.trailMetres * sizeOf(actor);
   if (toe.z >= farthest) return;
   const target = toe.setZ(lerp(toe.z, farthest, share)).setY(Math.max(toe.y, share * settings.clearMetres));
-  placeBoot(runtime, actor, { side, target: worldFromBody(actor, target), turn: 0, weight: 1 });
+  placeBoot(actor, { side, target: worldFromBody(actor, target), turn: 0, weight: 1 });
 }

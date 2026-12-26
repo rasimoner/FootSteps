@@ -18,7 +18,7 @@ const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: 
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: { seed: 1, skipSeconds: 20, seconds: 25 }, player: { seed: 3, skipSeconds: 20, seconds: 25 } };
 
-const drawn = async frames => drawBall(frames, { api: await loadStrikeGame(), view: VIEW });
+const drawn = async frames => drawBall(frames, { view: VIEW });
 
 function assertMetFromOutside(pictures) {
   const touches = readTouches(pictures);
@@ -46,7 +46,7 @@ test('a high ball he has taken stays with him, and does not roll on as fast as i
 
 // Between two kept pictures a leg takes the shortest way, which cuts a little off its way round the ball.
 test('slow motion shows the same touches', async () => {
-  const api = await loadStrikeGame(), frames = RUNS['turning all the time'](api), { overTwoCentimetresPercent, pokesPerMinute } = readTouches(await drawBallAgain(frames, { api, view: VIEW, ends: [10, 20, 29] }));
+  const api = await loadStrikeGame(), frames = RUNS['turning all the time'](api), { overTwoCentimetresPercent, pokesPerMinute } = readTouches(await drawBallAgain(frames, { view: VIEW, ends: [10, 20, 29] }));
   assert.equal(pokesPerMinute, 0, 'no leg goes through the ball');
   assert.ok(overTwoCentimetresPercent < 1, `${overTwoCentimetresPercent} % of the pictures have a leg more than 2 cm in the ball`);
 });

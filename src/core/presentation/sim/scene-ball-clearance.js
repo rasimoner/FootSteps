@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
+import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { kneeWay, reachWithLeg } from '../match3d/newview/leg-reach.js';
 import { layToes } from './scene-boot.js';
 import { ballGap, drawnLeg, movedLeg, toeOffBall } from './scene-leg-shape.js';
 import { isOffHisFeet } from './scene-off-feet.js';
 
-const { nearMetres, gapMetres, tries, slideSteps, highestBall } = DRIBBLE_VIEW.clearance, { swingSpeed, followSeconds, movedMetres } = FOOTING.footing, SIDES = ['Left', 'Right'];
+const { radius } = MATCH_SIM_DATA.ball, { settle } = DRIBBLE_VIEW, { nearMetres, gapMetres, tries, slideSteps, highestBall } = DRIBBLE_VIEW.clearance, { swingSpeed, followSeconds, movedMetres } = FOOTING.footing, SIDES = ['Left', 'Right'];
 
 // Whose legs are in its way goes round it; a ball in the air or in a keeper's hands is above that.
 export const ballOnGrass = ({ ball }) => ball.heldBy == null && ball.position.y < highestBall ? new THREE.Vector3().copy(ball.position) : null;
@@ -22,7 +23,7 @@ export function takeLegOffBall(actor, side, { ball, seconds }) {
     const leg = drawnLeg(actor, side);
     if (ballGap(leg, ball).gap >= 0) break;
     toe = toe || !actor.sceneBoots ? toeOffBall(leg, ball, gapMetres) : slideRound(actor, leg, { ball, seconds });
-    reachWithLeg(actor, side, { toe, boot: leg.boot, poleWant: kneeWay(actor, side) });
+    reachWithLeg(actor, side, { toe, boot: leg.boot, poleWant: kneeWay(actor, side), stays: 1 });
     layToes(actor, side, 0);
   }
   return toe;
@@ -40,6 +41,9 @@ function slideRound(actor, leg, { ball, seconds }) {
 
 // A boot does not come down where the ball lies.
 export const landsOnBall = (actor, side, { toe, boot, ball }) => ballGap(movedLeg(actor, side, { toe, boot }), ball).gap < 0;
+
+// One that comes down out of the air does not go through the leg he stands on: that leg gets out of its way.
+export const fallsOnLeg = (actor, side, { toe, boot, ball }) => ball.y > radius + settle.airMetres && landsOnBall(actor, side, { toe, boot, ball });
 
 /* Whatever has posed him, a trick, a slide or a poke: his boots meet the ball from outside. One he stands on stays where
    it is, and the boot of a strike, or of a keeper who kicks from his hands, goes through the ball. */
@@ -59,7 +63,7 @@ function goesRound(actor, side, { ball, seconds, went }) {
 function swingBack(actor, side, seconds) {
   const { toe, boot } = drawnLeg(actor, side), from = actor.sceneBoots[side].clone().addScaledVector(actor.vel, seconds), way = toe.sub(from), most = swingSpeed * seconds;
   if (way.length() <= most) return false;
-  reachWithLeg(actor, side, { toe: from.add(way.setLength(most)), boot, poleWant: kneeWay(actor, side) });
+  reachWithLeg(actor, side, { toe: from.add(way.setLength(most)), boot, poleWant: kneeWay(actor, side), stays: 1 });
   return true;
 }
 

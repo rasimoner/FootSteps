@@ -51,7 +51,7 @@ function playTick({ rt, director }) {
     for (const p of rt.players) if (!p.offPitch) rt.move(p, TICK / STEPS);
     rt.stepBall(TICK / STEPS); rt.contacts();
   }
-  for (const p of rt.players) if (!p.offPitch) rt.pose(p, TICK);
+  for (const p of rt.players) if (!p.offPitch) rt.poseOnStage(p, TICK);
 }
 
 // the play that this frame's real time (slowed in the slow motion) is due, in whole ticks

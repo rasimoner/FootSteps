@@ -47,7 +47,7 @@ function keeperPuntStrike(actor, frame) {
 
 function plantSupportFoot(runtime, actor, elapsed) {
   const weight = THREE.MathUtils.smoothstep(elapsed, -landing.plantLeadSeconds, -landing.plantFullSeconds);
-  standOnGrass(runtime, actor, { side: STANDING, spot: grassPoint(actor, landing.standForward, -landing.standWidth), weight });
+  standOnGrass(actor, { side: STANDING, spot: grassPoint(actor, landing.standForward, -landing.standWidth), weight });
 }
 
 function followKickingFoot(runtime, actor, { point, height, elapsed }) {

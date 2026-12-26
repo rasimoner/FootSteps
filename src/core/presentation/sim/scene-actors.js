@@ -5,6 +5,7 @@ import FOOTING from '../../../data/match-sim-footing.json';
 import { poseSimulationKeeper } from './keeper-animation.js';
 import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
+import { easeIntoAction } from './scene-action-entry.js';
 import { simulationContactAnimation, simulationShieldAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
 import { fitStride } from './scene-stride-fit.js';
@@ -24,6 +25,9 @@ import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js'
 import { settleSlideVictimFall } from './scene-slide-fall.js';
 import { ballOnGrass, finishOffBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
+import { turnedTowards } from './scene-body-heading.js';
+import { keepLegsHuman } from './scene-boot.js';
+import { keepAnklePace } from './scene-ankle-pace.js';
 import { extraRise } from '../match3d/newview/rig.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
@@ -53,7 +57,7 @@ export function createSimulationActors(runtime, describe, dress) {
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null });
+  Object.assign(actor, { sceneSampled: false, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null });
   forgetFooting(actor);
 }
 
@@ -140,6 +144,8 @@ function finishActorPose(actor, { sample, frame, seconds }) {
   groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
   actor.model.updateMatrixWorld(true);
+  keepLegsHuman(actor);
+  keepAnklePace(actor, seconds);
   finishOffBall(actor, { sample, frame, seconds });
   rememberLegs(actor);
 }
@@ -149,9 +155,7 @@ function finishActorPose(actor, { sample, frame, seconds }) {
    on the time alone, so that a dive looks the same at any speed. */
 function drawnHeading(actor, sample, seconds) {
   if (actor.keeper || !actor.sceneSampled || sample.relocated || !isNextPicture(seconds)) return sample.heading;
-  const turn = Math.atan2(Math.sin(sample.heading - actor.heading), Math.cos(sample.heading - actor.heading));
-  const farthest = SIM_VIEW_DATA.pose.bodyTurnRadiansPerSecond * seconds;
-  return Math.abs(turn) <= farthest ? sample.heading : actor.heading + Math.sign(turn) * farthest;
+  return turnedTowards(actor.heading, sample.heading, SIM_VIEW_DATA.pose.bodyTurnRadiansPerSecond * seconds);
 }
 
 function isNextPicture(seconds) {
@@ -171,13 +175,16 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
   const shield = simulationShieldAnimation(actor, sample, frame);
-  actor.act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
-  actor.motion = !sample.celebration && animation.motion ? { ...animation.motion, dur: actor.A[animation.motion.name].getClip().duration,
-    extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
+  const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame) ?? shield;
+  Object.assign(actor, easeIntoAction(actor, { act, motion: sample.celebration ? null : recordedMotion(actor, animation.motion) }, { time: frame.physicsTime, firstSample }));
   actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
   actor.loopsWant.keeperReady = Number(sample.slot === 'GK' && ['set', 'reacting', 'step', 'dive'].includes(sample.keeper.mode));
   actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);
   if (firstSample) Object.assign(actor.loops, actor.loopsWant);
+}
+
+function recordedMotion(actor, motion) {
+  return motion ? { ...motion, dur: actor.A[motion.name].getClip().duration, extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
 }
 
 function bicycleAction(cue) { return cue ? { name: 'bicycle', t0: cue.prep.time } : null; }

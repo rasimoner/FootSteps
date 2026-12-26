@@ -7,7 +7,7 @@ import { ACTIONS, applyAction, envelope, footClearance } from './actions.js';
 import { restorePoseBase, rememberPoseBase, stableArmPole, blendArmPose } from './pose-base.js';
 import { sizeOf } from './rig.js';
 import { settleOnFoot } from './standing-foot.js';
-import { headingTurn, reachWithLeg } from './leg-reach.js';
+import { headingTurn, keepLegHuman, reachWithLeg } from './leg-reach.js';
 import { matchGait } from './gait.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -682,7 +682,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       if (H && S.t < H.until) { mel = H.at; mw = smooth(S.t - H.from, 0, H.blend ?? (H.until - H.from)); p.A[p.motion.name].time = mel; }   // (held on one frame, fading in)
       else if (mel >= p.motion.dur) p.motion = null;
       else if (mel >= 0) {
-        mw = Math.min(H ? 1 : smooth(mel, 0, M.fadeIn), 1 - smooth(mel, p.motion.dur - M.fadeOut, p.motion.dur));
+        mw = Math.min(H ? 1 : smooth(mel, 0, M.fadeIn), 1 - smooth(mel, p.motion.dur - M.fadeOut, p.motion.dur)) * (p.motion.weight ?? 1);
         p.A[p.motion.name].time = mel;
       }
     }
@@ -791,6 +791,12 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     applyHands(p);
   }
 
+  // The same outside a match, where nothing else is done to his legs: no recorded or mixed pose bends them further than a man's.
+  function poseOnStage(p, dt) {
+    pose(p, dt);
+    for (const side of ['Left', 'Right']) keepLegHuman(p, side);
+  }
+
   function contacts() {
     const fast = ball.v.length() > 10 || ball.p.y > 1.2 || ball.through > S.t;     // (a shot on its way to the keeper's gloves)
     for (const p of players) {
@@ -885,7 +891,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     scaleOutlines,
     players, ball, S, addPlayer, calibrate, place, startAction, actionDone, actionAtContact, predictBall, kickWarp, kickNeed, toeNear, pickUp,
     startMotion, motionAtContact, slideAt, headerAt, contactPoint, contactDistance, headHeightOf: p => headAt.y * sizeOf(p), slideReachOf: p => Math.hypot(slideToe.x, slideToe.z) * sizeOf(p),
-    kickGround, kickAir, dribble, receive, planDive, updateDive, riseFromFront, updateProne, handsOf, diveHands, move, pose, contacts, stepBall, footIK, handIK,
+    kickGround, kickAir, dribble, receive, planDive, updateDive, riseFromFront, updateProne, handsOf, diveHands, move, pose, poseOnStage, contacts, stepBall, footIK, handIK,
     get diveReach() { return diveReach; },
   };
 }

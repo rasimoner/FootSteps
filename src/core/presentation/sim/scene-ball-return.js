@@ -1,6 +1,6 @@
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 
-const { settle } = DRIBBLE_VIEW, NOBODYS = { touch: null, held: null, carrierId: null };
+const { settle } = DRIBBLE_VIEW, NOBODYS = { touch: null, held: null, carrierId: null, settling: null };
 
 /* How the drawn ball gets back to where the motor has it, once nobody dribbles it. One that is left behind rolls there,
    bending its way no more than a ball on grass does. */
@@ -19,11 +19,25 @@ export function bendWay({ velocity }, goal, seconds) {
   return velocity.add(along).add(push.sub(along).clampLength(0, settle.bendSpeed * seconds * speed));
 }
 
-// One that is struck, or flies, goes the motor's way; what is between the two fades until the strike, which `left` counts.
+/* One that is struck, or flies, goes the motor's way. What is between the two fades until the strike, which `left` counts,
+   and the drawn ball leaves the way it was on without a jerk. */
 export function settleDown(ball, { motor, seconds, left }) {
-  const before = ball.position.clone(), offset = before.clone().sub(ball.motor).setY(0), needed = Math.max(settle.seconds, offset.length() / settle.speed);
-  offset.multiplyScalar(1 - Math.min(1, seconds / Math.max(seconds, left ?? needed)));
-  ball.position.copy(motor).add(offset);
+  const before = ball.position.clone(), settling = settlingOf(ball, { motor, seconds, left });
+  settling.age += seconds;
+  ball.position.copy(motor).add(offsetAt(settling));
   ball.velocity.copy(ball.position).sub(before).setY(0).divideScalar(seconds);
-  Object.assign(ball, NOBODYS);
+  Object.assign(ball, NOBODYS, { settling });
+}
+
+// A strike that is put off, or that he only now decides on, begins it again from where the ball has got to.
+function settlingOf(ball, { motor, seconds, left }) {
+  const { settling: last } = ball;
+  if (last && Math.abs((left ?? last.lasts - last.age) - (last.lasts - last.age)) < seconds / 2) return last;
+  const from = ball.position.clone().sub(ball.motor).setY(0), apart = ball.velocity.clone().sub(motor.clone().sub(ball.motor).divideScalar(seconds)).setY(0);
+  return { from, apart: apart.length() < settle.tamedSpeed ? apart.clampLength(0, settle.speed) : apart.set(0, 0, 0), age: 0, lasts: left ?? Math.max(settle.seconds, from.length() / settle.speed) };
+}
+
+function offsetAt({ from, apart, age, lasts }) {
+  const share = lasts > age ? age / lasts : 1, rest = (1 - share) ** 2;
+  return from.clone().multiplyScalar(rest * (1 + 2 * share)).addScaledVector(apart, rest * share * lasts);
 }

@@ -3,11 +3,13 @@ const path = require('node:path');
 const { locate, SRC } = require('./game.cjs');
 let pending;
 
-function loadScene() { return pending ??= bundleScene(); }
+function loadScene() { return pending ??= bundleModules(SCENE_MODULES); }
 
-async function bundleScene() {
+const SCENE_MODULES = ['career-footballer.js', 'body-shape.js', 'scene-atmosphere.js', 'stadium-sound-cues.js', 'scene-goal-crowd.js', 'scene-ball.js', 'camera.js', 'scene-actors.js', 'scene-turn-animation.js', 'scene-camera.js', 'free-kick-camera.js', 'scene-kits.js', 'runtime.js', 'rig.js', 'stadium.js', 'terraces.js', 'supporters.js', 'scene-event-label.js', 'scene-offside.js', 'scene-turf-spray.js', 'scene-replay.js', 'archive-star-playback.js', 'archive-star-camera.js', 'recorded-replay-camera.js', 'goal-replay-sequence.js', 'goal-celebration.js', 'goal-celebration-shot.js', 'newview/actions.js', 'match-intro-direction.js', 'tv-camera.js', 'career-screen-direction.js', 'match-intro-handshake.js', 'scene-picture.js', 'footballer/lettering.js', 'footballer/kit-material.js', 'footballer/head-model.js', 'face-maker.js', 'face-recipe.js', 'roster-identity.js'];
+
+// Everything the named modules of the view export, for a test that asks one of them itself.
+async function bundleModules(modules) {
   const { build } = await import('vite');
-  const modules = ['career-footballer.js', 'body-shape.js', 'scene-atmosphere.js', 'stadium-sound-cues.js', 'scene-goal-crowd.js', 'scene-ball.js', 'camera.js', 'scene-actors.js', 'scene-turn-animation.js', 'scene-camera.js', 'free-kick-camera.js', 'scene-kits.js', 'runtime.js', 'rig.js', 'stadium.js', 'terraces.js', 'supporters.js', 'scene-event-label.js', 'scene-offside.js', 'scene-turf-spray.js', 'scene-replay.js', 'archive-star-playback.js', 'archive-star-camera.js', 'recorded-replay-camera.js', 'goal-replay-sequence.js', 'goal-celebration.js', 'goal-celebration-shot.js', 'newview/actions.js', 'match-intro-direction.js', 'tv-camera.js', 'career-screen-direction.js', 'match-intro-handshake.js', 'scene-picture.js', 'footballer/lettering.js', 'footballer/kit-material.js', 'footballer/head-model.js', 'face-maker.js', 'face-recipe.js', 'roster-identity.js'];
   const entry = modules.map(name => `export * from ${JSON.stringify(path.join(SRC, locate(name)))};`).join('\n');
   const result = await build({ configFile: false, logLevel: 'silent',
     plugins: [{ name: 'scene-test', resolveId: id => id.endsWith('scene-test') ? '\0scene-test' : null,
@@ -32,4 +34,4 @@ async function sceneFixture({ sizeOf = () => 1 } = {}) {
   return { api, runtime, actors, THREE };
 }
 
-module.exports = { loadScene, sceneFixture };
+module.exports = { bundleModules, loadScene, sceneFixture };

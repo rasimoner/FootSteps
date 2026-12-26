@@ -42,5 +42,5 @@ function poseFlairSupport(runtime, actor, { skill, since }) {
     .addScaledVector(rightAlong(forward), config.supportLateral * (side === 'Right' ? 1 : -1));
   const weight = since < 0 ? THREE.MathUtils.smoothstep(since, -config.supportLead, -standing.settledSeconds)
     : 1 - THREE.MathUtils.smoothstep(since, standing.holdSeconds, SKILL_DATA.contactSeconds);
-  standOnGrass(runtime, actor, { side, spot, weight });
+  standOnGrass(actor, { side, spot, weight });
 }

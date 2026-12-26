@@ -62,8 +62,8 @@ export function poseRestartFeet(runtime, actor, { contact, elapsed }) {
 function plantSupportBoot(runtime, actor, { spot, weight }) {
   if (weight <= 0) return;
   claimBoot(actor, 'Left', weight);
-  standOnGrass(runtime, actor, { side: 'Left', spot: besideBall(actor, spot, weight), weight });
-  keepOffGrass(runtime, actor, 'Left');
+  standOnGrass(actor, { side: 'Left', spot: besideBall(actor, spot, weight), weight });
+  keepOffGrass(actor, 'Left');
 }
 
 // He still turns into the kick over the boot that has come down: from then on it stays where it is.

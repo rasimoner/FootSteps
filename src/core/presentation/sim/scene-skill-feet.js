@@ -10,6 +10,7 @@ import { nutmegFeet } from '../match3d/newview/beats/through-the-legs.js';
 import { sombreroFeet } from '../match3d/newview/beats/over-the-top.js';
 import { rightAlong, rightOf } from '../match3d/newview/facing.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { entryShare } from './scene-action-entry.js';
 import { standOnGrass } from './scene-boot.js';
 import { usesMultiAirPose, poseMultiAirSkill } from './scene-multi-air-feet.js';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
@@ -44,8 +45,10 @@ function createSkillFeet(runtime, actor, skill) {
   const m = { f, r, b0, t0: skill.startedAt, plantL: b0.clone().addScaledVector(f, pose.plantForward).addScaledVector(r, pose.plantSide).setY(STANDING_TOE) };
   const context = { ball: runtime.ball };
   const feet = skillFeetFor(context, actor, { skill, m });
-  return { state: m, feet: leftFooted && feet ? { Left: feet.Right, Right: feet.Left } : feet };
+  return { state: m, feet: feet && easedIn(actor, leftFooted ? { Left: feet.Right, Right: feet.Left } : feet) };
 }
+
+const easedIn = (actor, feet) => Object.fromEntries(Object.entries(feet).filter(([, foot]) => foot).map(([side, foot]) => [side, { ...foot, w: time => foot.w(time) * entryShare(actor, time) }]));
 
 function skillFeetFor(context, actor, { skill, m }) {
   if (usesMultiAirPose(skill.kind)) return null;
@@ -101,5 +104,5 @@ function standBesideCroqueta(runtime, actor, { skill, side }) {
     const spot = actor.pos.clone().addScaledVector(rightOf(actor), SKILL_DATA.pose.supportSideOffset * (side === 'Right' ? 1 : -1));
     plan.standing = { phase: skill.phase, spot };
   }
-  standOnGrass(runtime, actor, { side, spot: plan.standing.spot, weight: 1 });
+  standOnGrass(actor, { side, spot: plan.standing.spot, weight: 1 });
 }
