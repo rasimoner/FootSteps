@@ -574,12 +574,22 @@ Kilit yalnız ayakta olunmayan pozlarda yoktur: kayarak müdahale, düşme, send
 Motor, sürülen topu oyuncunun önündeki bir noktada tutar; yön değişince top o noktaya kendi kendine kayar. Oyun için bu yeterlidir, ama yakından bakınca top ayağın içinden geçer. Çizim bu yüzden kendi topunu yuvarlar (`scene-dribble-ball.js`). Motorun topu, joystick, hız, top kapma ve denge bundan etkilenmez; hiçbir şey motora geri yazılmaz. İki kariyer modu, rakip takım ve yapay zekâ oyuncuları aynı yoldan geçer.
 
 1. **Top kendi başına yön değiştirmez.** Ayaktaki top düz yuvarlanır ve yavaşlar; yönü yalnız çizilen bir ayak ona gerçekten değdiği karede değişir.
-2. **Dokunuşun planı.** `scene-carrier-path.js` oyuncunun az sonra nerede olacağını, `scene-touch-plan.js` sıradaki dokunuşu bulur: hangi ayak, ne zaman, topun neresine. Düz koşuda iki adımda bir ayağın üstüyle öne açar; dönüşte iç veya dışla çevirir; geri dönüş, sert fren ve durmada topa tabanıyla basıp çeker. Top oyuncunun gövdesinden de geçmez, yanından dolandırılır. Duran oyuncunun topu ayağının yanında bekler.
-3. **Ayak topa gider.** `scene-dribble-feet.js` ayağı topun dışına, gideceği yönün tersine koyar. Uzaktaki top için kalça alçalır ve yana kayar. Koşarken topa değen ayak orada yere basar ve adım sürer; adımın temposu bu ana ayarlanır (`scene-stride-timing.js`).
+2. **Dokunuşun planı.** `scene-carrier-path.js` oyuncunun az sonra nerede olacağını, `scene-touch-plan.js` sıradaki dokunuşu bulur: hangi ayak, ne zaman, topun neresine. Düz koşuda iki adımda bir ayağın üstüyle öne açar; dönüşte iç veya dışla çevirir; geri dönüş, sert fren ve durmada topa tabanıyla basıp çeker. Rahat olmayan dokunuşu `scene-touch-reach.js` eler: ayak arkadaki topa uzanmaz, öbür ayağın tarafına geçmez, taban yalnız önde ve yakındaki topa basar. Öyle bir dokunuş yoksa öbür ayak ya da bir sonraki adım seçilir. Düz koşan oyuncu topu altına alana kadar beklemez. Top oyuncunun gövdesinden de geçmez, yanından dolandırılır. Duran oyuncunun topu ayağının yanında bekler.
+3. **Oyuncu topa döner, ayak topa gider.** `scene-body-heading.js` gövdeyi oyuncu yavaşladıkça yeni yöne çevirir; bacak dönüşü tek başına yapmaz. `scene-dribble-feet.js` ayağı topun dışına, gideceği yönün tersine koyar ve içini ya da dışını topa çevirir. Koşunun bastığı ayak topa giderse öbür ayak kalçanın altına küçük bir adım atar: ağırlık hep bir ayaktadır. Uzaktaki top için kalça alçalır ve yana kayar. Koşarken topa değen ayak orada yere basar ve adım sürer; adımın temposu bu ana ayarlanır (`scene-stride-timing.js`).
 4. **Dokunmayan bacak dolanır.** `scene-ball-clearance.js` çizilen her bacağı topun dışında tutar: havadaki ayak topun etrafından veya üstünden geçer, yere basan ayak yerinde kalır ve top onun etrafından gider. Çalımda, kayarak müdahalede ve topu kapmaya gelen rakipte de geçerlidir. Bacağın biçimi `scene-leg-shape.js` içindedir. Vuruşun kendisi bunun dışındadır.
 5. **Topun geri dönmesi** (`scene-ball-return.js`). Vuruş, uzun top ve çalım motorun topuyla çizilir; aradaki fark vuruş anına kadar erir. Motorda oyuncu topundan uzaklaşırsa top yolunu bükerek ona döner.
 
 Ağır çekim çizilen topu ve bacakları kaydeder. Değerler `match-sim-dribble-view.json` içindedir. Ölçüm: `npm run sim:ball-report`, sonuçlar [top sürme raporunda](dribble-touch-report.md).
+
+### Bacağın eklemleri
+
+Çizilen bacaklar bir insanın yapamayacağı poza girmez. Kalça, diz ve bileğin sınırları `match-sim-leg-joints.json` içindedir ve herkes için aynıdır: iki takım, kaleciler, çalımlar, ağır çekim, "İzle" ve transfer sahneleri.
+
+1. **Çözücü** (`newview/leg-reach.js`, sınırlar `newview/leg-joints.js`). Bacak istenen noktaya bükülürken diz ayak ucunun yönüne bakar. Bilek yetmezse ayak döner, kalça yetmezse ayak daha yakına iner. Noktaya yetişmek için eklem zorlanmaz.
+2. **Hazır pozlar.** Kaydedilmiş koşu ve hareketlerin bacakları da aynı süzgeçten geçer; insanın yapabildiği poza dokunulmaz.
+3. **Yumuşak geçiş.** Çalım, kafa ve müdahale son karedeki pozdan başlar (`scene-action-entry.js`), havadaki ayağın bileği en çok belli bir hızla döner (`scene-ankle-pace.js`).
+
+Ölçüm: `npm run sim:joint-report`, sonuçlar [eklem raporunda](leg-joints-report.md).
 
 ### Kariyer V2 topsuz konum alma
 

@@ -1,5 +1,7 @@
 # Top sürme raporu (0.39.0 → 0.40.0)
 
+> 0.40.1 bu sürümdeki doğal olmayan bacak pozlarını düzeltti; güncel ölçümler [bacak eklemleri raporunda](leg-joints-report.md).
+
 Top sürerken bacağın topun içine ne kadar girdiği ve topun nerede yön değiştirdiği, telefonun çizdiği modelin yüzeyiyle ölçüldü: `npm run sim:ball-report -- <çıktı.json> [--view=<başka sürümün klasörü>]`. Araç aynı oyunu iki sürümün çizimiyle oynatır. Ham sonuçlar: [önce](measurements/v2-dribble-touch-before.json), [sonra](measurements/v2-dribble-touch-after.json).
 
 - **Sürüş:** tek başına 75 saniye: sürekli yön değiştiren joystick, düz koşu, yürüyüş, depar. **Maç:** Menajer tohum 1, Oyuncu tohum 3, 20. saniyeden sonra 75 saniye, iki takım birden. **Ağır çekim:** dönüş koşusunun tekrarı. Hepsi saniyede 60 kare; vuruş anları hariç.
