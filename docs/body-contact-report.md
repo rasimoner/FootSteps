@@ -119,7 +119,7 @@ Savunma bu hâliyle eskisinden zayıf. Denge işinde ilk bakılacak yer top kaza
 ## Bilinen sınırlar
 
 - Gerçek telefonda denenmedi; ısınma ancak telefonda anlaşılır.
-- Top ayakla değil çalım anında, omuzla ya da havada kazanılırsa çizilen ayak topa daha geç yetişir (29 el değiştirmede 3 kez, en geç 0,7 saniye). Çizilen top bu sırada motordaki topun gerisinde kalır.
+- 29 el değiştirmenin 4'ünde çizilen ayak topa 0,4-0,7 saniye geç yetişir: top omuzla ya da havada kazanılınca, bir çalım anında ve bir kez de sıradan bir müdahalede. Çizilen top bu sırada motordaki topun gerisinde kalır.
 - Rakip topu almadan hemen önce, ayak değmeden küçük ve yavaş bir kavis görülebilir: iki topun o anda aynı yerde olması için (25 saniyede en çok bir kez, 20 cm).
 - Kayarak müdahaleden kalkan bir oyuncu kısa süre 35 cm'ye kadar yaklaşabilir (düşme ve kayma istisnası).
 - Omuz omuza koşu, gövdeyi araya koyma, düşme dereceleri ve itme faulü bu işte yok; ikinci bölümdedir.
