@@ -3,18 +3,18 @@
 import { batterySaver, setBatterySaver } from './state.js';
 import { storedName } from './storage-names.js';
 
-const BATTERY_SAVER_KEY = storedName('footsteps-battery-saver'), ON = '1';
+const BATTERY_SAVER = 'footsteps-battery-saver', ON = '1';
 
 export function rememberBatterySaver(on) {
   setBatterySaver(on);
   try {
-    if (on) localStorage.setItem(BATTERY_SAVER_KEY, ON);
-    else localStorage.removeItem(BATTERY_SAVER_KEY);
+    if (on) localStorage.setItem(storedName(BATTERY_SAVER), ON);
+    else localStorage.removeItem(storedName(BATTERY_SAVER));
   } catch (error) { console.warn('The battery saver is set for this visit only.', error); }
 }
 
 export function recallDeviceSettings() {
-  try { setBatterySaver(localStorage.getItem(BATTERY_SAVER_KEY) === ON); }
+  try { setBatterySaver(localStorage.getItem(storedName(BATTERY_SAVER)) === ON); }
   catch (error) { console.warn('The settings of this phone cannot be read.', error); }
   return batterySaver;
 }
