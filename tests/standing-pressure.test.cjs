@@ -58,6 +58,22 @@ test('whoever has just lost the ball is not the first to press for it', () => {
   assert.ok(!api.pressersOfStanding(simulation, carrier).some(({ player }) => player === robbed));
 });
 
+test('who has stumbled past the ball leaves it to the next one until he has found his feet', () => {
+  const { api, simulation, carrier, pressers: [first, second] } = standingDuel({ rivals: [{ x: 1.2, y: 0 }, { x: 3, y: 1 }] }), leader = () => api.pressersOfStanding(simulation, carrier)[0].player;
+  simulation.defending.standing = { playerId: carrier.id, sinceTick: simulation.tick - 50 };
+  assert.equal(leader(), first);
+  first.duel.unsteady = { kind: 'lunge', x: 1, y: 0, sinceTick: simulation.tick, untilTick: simulation.tick + 5 };
+  assert.equal(leader(), second);
+});
+
+test('one who is alone behind the man tries one side and then the other, to have him turn the wrong way', () => {
+  const { api, simulation, carrier } = standingDuel({ rivals: [{ x: -1, y: 0 }] }), ways = [];
+  simulation.defending.standing = { playerId: carrier.id, sinceTick: simulation.tick - 50 };
+  for (let step = 0; step < 40; step++, simulation.tick++) ways.push(api.pressersOfStanding(simulation, carrier)[0].way);
+  assert.deepEqual([...new Set(ways)].sort(), [-1, 1]);
+  assert.ok(ways.filter((way, index) => index && way !== ways[index - 1]).length <= 5, 'he does not dither');
+});
+
 test('a man who only stops to play the ball on is left alone', () => {
   const { api, simulation, carrier } = standingDuel({ rivals: [{ x: 5, y: 0 }] });
   assert.deepEqual([...api.pressersOfStanding(simulation, carrier)], []);
