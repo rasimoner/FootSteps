@@ -87,9 +87,11 @@ test('full-time players receive 90 career minutes; a player entering at 60 minut
 
 test('pause and tactics do not advance time or substitute during live football', () => {
   const game = career(7);
-  game.run('advanceExperimentalSeconds(40);pauseLive();setMatchTactic("press","Yüksek");queueExperimentalSubstitution({outId:M.active.at(-1),inId:eligibleSubstitutes()[0].id});advanceExperimentalPlayback(100)');
-  assert.equal(game.run('M.simulation.tick'), 400);
-  assert.equal(game.run('M.simulation.events.findLast(e=>e.type==="tactics").tick'), 400);
+  game.run('advanceExperimentalSeconds(40);while(M.simulation.match.phase!=="playing"||M.simulation.ball.restart)advanceExperimentalSeconds(.1)');
+  const stoppedAt = game.run('M.simulation.tick');
+  game.run('pauseLive();setMatchTactic("press","Yüksek");queueExperimentalSubstitution({outId:M.active.at(-1),inId:eligibleSubstitutes()[0].id});advanceExperimentalPlayback(100)');
+  assert.equal(game.run('M.simulation.tick'), stoppedAt);
+  assert.equal(game.run('M.simulation.events.findLast(e=>e.type==="tactics").tick'), stoppedAt);
   assert.equal(game.run('M.simulation.events.filter(e=>e.type==="substitution").length'), 0);
   assert.equal(game.run('M.simulation.commands.substitutions.length'), 1);
 });

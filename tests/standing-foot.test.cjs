@@ -115,9 +115,9 @@ for (const direction of [-1, 1]) for (const manual of [false, true]) test(`a kee
   await assertStands({ frames, playerId: keeper.id }, { side: 'Right', from: kickAt, stands: [[-0.1, 0.5]] });
 });
 
-const WATCHED_STEPS = 1800, STEPS_AROUND = 6;
+const WATCHED_STEPS = 2700, STEPS_AROUND = 6;
 
-test('every standing tackle both teams make in the first three minutes: he stands on the other foot', async () => {
+test('every standing tackle both teams make in the first four and a half minutes: he stands on the other foot', async () => {
   const fixture = strikeFixture(), frames = playOn(fixture, WATCHED_STEPS);
   // One who has won the ball a moment before his poke is running with it: his legs go on in his stride.
   const hadTheBall = event => frames.findLast(frame => frame.physicsTime < event.time).ball.ownerId === event.fromId;

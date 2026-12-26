@@ -84,10 +84,14 @@ test('paused current lab referee intervention does not step the match and preser
 
 test('the current lab finishes after a real injury without inventing a substitute', async () => {
   const api = await loadNativeLab(['createLabSession']);
-  const runner = api.createLabSession({ mode: 'career', seed: 4, minutes: 3 });
-  runner.completeMatch();
-  const result = runner.snapshot();
-  assert.equal(result.simulation.match.phase, 'ended');
-  assert.ok(result.simulation.teams.some(team => team.players.length < 11));
-  assert.equal(result.simulation.matchTime, 5400);
+  const played = seed => {
+    const runner = api.createLabSession({ mode: 'career', seed, minutes: 3 });
+    runner.completeMatch();
+    return runner.snapshot().simulation;
+  };
+  let hurt = null;
+  for (let seed = 1; seed <= 30 && !hurt; seed++) hurt = [played(seed)].find(({ teams }) => teams.some(team => team.players.length < 11));
+  assert.ok(hurt, 'somebody is hurt in one of the matches');
+  assert.equal(hurt.match.phase, 'ended');
+  assert.equal(hurt.matchTime, 5400);
 });

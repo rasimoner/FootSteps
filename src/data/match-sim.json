@@ -134,6 +134,7 @@
     "touchSkillDistance": 0.65,
     "touchPressureFactor": 0.55,
     "touchMinimumSeconds": 0.3,
+    "inHisWayMetres": 0.18,
     "startTouchDistance": 2,
     "naturalTouchLead": 0.2,
     "touchErrorAngle": 0.16,

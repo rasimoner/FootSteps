@@ -235,6 +235,7 @@ Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; laboratuvar maçlar
 - **Kim açılır.** Yerini koruma gücü = kilo × (0,6 + 0,8 × güç/100) × duruş. İtene yüzü dönük olan biraz, topu saklayan sırtıyla 1,3 kat sağlam durur. İtiş bu güçlerin tersiyle bölüşülür; hız ve açı yaklaşma hızından gelir. Toplam itiş 1,7 m/sn'yi geçince oyuncu sendeler.
 - **Yol.** Hedefe giden oyuncu yoldaki rakibin 0,75 m, takım arkadaşının 1 m yanından dolanır. Topu saklayana gelen, topun olduğu taraftan dolanır. Joystick, çalım ve müdahale bundan etkilenmez.
 - **Topun el değiştirmesi.** Rakibin topu ancak ayak değince alınır: top 0,6 m içine girince ya da en çok 0,8 m uzatılan bacakla. Sahiplik, tuşlar ve çizilen dokunuş aynı andadır. Saklayan oyuncunun gövdesinin içinden uzanılmaz. Topa giden 0,4 saniyede varamazsa vazgeçer. Şut engelleme, orta, çalım ve duran top kendi kurallarında kalır.
+- **Arkada veya yanda duran top.** Kontrol ettiği top arkasında ya da yanında kaldıysa ilk dokunuş onu önüne çeker; oyuncu kendi topunu geride bırakıp koşmaz. Yolunun üstündeki topa (`dribbling.inHisWayMetres`, yanda en çok 0,18 m) her zamanki gibi adımında yetişir.
 - **Koşarken kazanılan omuz** topu kendiliğinden vermez: kaybeden toptan ayrılır, top boşta yuvarlanır ve ayakla alınır.
 - **Hariç olanlar.** Yerde yatan ve kayan oyuncu gövdeyle değil ayakla karşılanır. Kaleci degajı için ayağını kaldırmışken yerinden oynamaz.
 
