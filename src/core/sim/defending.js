@@ -5,6 +5,7 @@ import SANTRA_DATA from '../../data/santra.json';
 import { faceSimulationPlayer } from './player-movement.js';
 import { predictSimulationPlayerPosition } from './player-arrival.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import BODY_DATA from '../../data/match-sim-bodies.json';
 import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
 import { simulationDurationTicks, simulationPlayerAvailable, recoverSimulationDefender } from './duel-state.js';
@@ -15,21 +16,27 @@ import { simulationSkillDefenderTarget } from './ground-skills.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { prepareOwnedBallShoulder } from './owned-ball-shoulder.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
+import { closeInOnStanding, pressersOfStanding, reachesBesideStanding } from './standing-pressure.js';
 
 export function prepareSimulationDefenders(simulation, control) {
   const runtime = simulationRuntime(simulation);
   const victim = simulationDuelVictim(simulation.ball, runtime);
   const manualId = control?.playerId;
-  const direct = defendingManualRunner(control, victim);
+  const context = { victim, direct: defendingManualRunner(control, victim), pressers: pressersOfStanding(simulation, victim, manualId) };
   for (const player of runtime.players) {
     player.motionMode = null;
     recoverSimulationDefender(simulation, player);
     if (simulation.ball.heldBy != null) { player.duel.tackle = null; continue; }
-    if (!defenderAvailable(player, victim, manualId)) continue;
-    if (player.duel.tackle) { player.motionMode = 'tackling'; continue; }
-    if (!['press', 'cover'].includes(player.role)) { player.duel.state = 'idle'; continue; }
-    planDefenderMovement(simulation, player, { victim, direct });
+    if (defenderAvailable(player, victim, manualId)) prepareDefender(simulation, player, context);
   }
+}
+
+function prepareDefender(simulation, player, { victim, direct, pressers }) {
+  if (player.duel.tackle) { player.motionMode = 'tackling'; return; }
+  const presser = pressers.find(candidate => candidate.player === player);
+  if (presser) pressStandingCarrier(simulation, presser, victim);
+  else if (['press', 'cover'].includes(player.role)) planDefenderMovement(simulation, player, { victim, direct });
+  else player.duel.state = 'idle';
 }
 
 function simulationDuelVictim(ball, runtime) {
@@ -50,6 +57,21 @@ function needsPursuit(defender, victim) {
   return Math.hypot(velocity.x,velocity.y) >= SANTRA_DATA.derby.pursuitSpeed
     && dx * velocity.x + dy * velocity.y > 0;
 }
+
+// He looks for the ball beside the man as often as he reacts, and puts his foot in only where he gets it without his legs.
+function pressStandingCarrier(simulation, presser, victim) {
+  const { player } = presser, { duel } = player;
+  duel.state = 'jockey';
+  closeInOnStanding(simulation, presser, victim);
+  if (simulation.tick < Math.max(duel.nextPlanTick, duel.nextTackleTick) || isBeingTackled(simulation, victim)) return;
+  duel.nextPlanTick = simulation.tick + player.limits.reactionTicks;
+  if (!reachesBesideStanding(simulation, presser, victim)) return;
+  beginSimulationTackle(simulation, player, { victim, kind: 'standing' });
+  duel.tackle.pastAim = BODY_DATA.standing.pastBallMetres;
+}
+
+// One foot at a time: two would only get in each other's way.
+const isBeingTackled = (simulation, { id }) => simulationRuntime(simulation).players.some(({ duel }) => duel.tackle?.victimId === id);
 
 // A fast runner can cross the entire standing reach between two tactical plans.
 function planDefenderMovement(simulation, defender, { victim, direct }) {
@@ -136,9 +158,12 @@ function aimTackleEndpoint(defender, tackle, modern) {
   const slide = modern && tackle.kind === 'sliding';
   if (slide) faceSimulationPlayer(defender, { x: from.x + Math.cos(aim), y: from.y + Math.sin(aim) });
   const direction = slide ? defender.heading : aim;
-  const reach = slide ? Math.min(tackle.reach, MATCH_SIM_DATA.duels.slidingContactReach) : tackle.reach;
+  const reach = slide ? Math.min(tackle.reach, MATCH_SIM_DATA.duels.slidingContactReach) : pokeReach(from, tackle);
   return { x: from.x + Math.cos(direction) * reach, y: from.y + Math.sin(direction) * reach };
 }
+
+// Who feels for the ball beside a standing man only pokes at it: a foot that finds it gone does not go on into his legs.
+const pokeReach = (from, { aim, reach, pastAim }) => pastAim == null ? reach : Math.min(reach, planningDistance(from, aim) + pastAim);
 
 export function finishSimulationTackles(simulation, control) {
   const modern = usesCareerGameplayRules(simulation);
@@ -166,10 +191,15 @@ function canReachUnshieldedBall(simulation, defender, victim) {
   return ballDistance + settings.legRadius + caution + margin < bodyDistance;
 }
 
+// A shielded ball is not in front of the man, but wherever he has turned it.
+const rollsBallRoundHim = ({ defending, ownerDecision }, { id }) => ownerDecision.selected === 'shield' || defending.standing?.playerId === id;
+
 function predictTackleBall(simulation, victim, seconds) {
-  if (simulation.ball.ownerId == null) return predictSimulationBall(simulation.ball, seconds).position;
-  const motion = { ...victim, motionMode: simulation.ownerDecision.selected };
-  if (['pass', 'shot'].includes(motion.motionMode)) { motion.target = victim.position; motion.gait = 'walk'; }
-  const predicted = predictSimulationPlayerPosition(motion, seconds), offset = MATCH_SIM_DATA.ball.footOffset;
-  return { x: predicted.position.x + Math.cos(predicted.heading) * offset, y: predicted.position.y + Math.sin(predicted.heading) * offset };
+  const { ball, ownerDecision } = simulation;
+  if (ball.ownerId == null) return predictSimulationBall(ball, seconds).position;
+  const shields = usesCareerGameplayRules(simulation) && rollsBallRoundHim(simulation, victim), motion = { ...victim, motionMode: ownerDecision.selected };
+  if (shields || ['pass', 'shot'].includes(motion.motionMode)) { motion.target = victim.position; motion.gait = 'walk'; }
+  const { position, heading } = predictSimulationPlayerPosition(motion, seconds), offset = MATCH_SIM_DATA.ball.footOffset;
+  if (shields) return { x: ball.position.x + position.x - victim.position.x, y: ball.position.y + position.y - victim.position.y };
+  return { x: position.x + Math.cos(heading) * offset, y: position.y + Math.sin(heading) * offset };
 }

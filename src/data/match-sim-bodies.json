@@ -1,7 +1,9 @@
 {
   "contact": { "coreMetres": 0.45, "lookMetres": 5, "settleSeconds": 0.2, "passes": 5, "separationSpeed": 1.5, "slip": 0.35, "minimumSlip": 0.5, "minimumPush": 0.05 },
-  "hold": { "defaultWeight": 77, "strengthFloor": 0.6, "strengthRange": 0.8, "facing": 0.15, "shielding": 1.3, "shieldsFromMetres": 1.6 },
+  "hold": { "defaultWeight": 77, "strengthFloor": 0.6, "strengthRange": 0.8, "facing": 0.15, "shielding": 1.3 },
+  "shield": { "standsBelowSpeed": 1.2, "threatMetres": 3.5, "pressedMetres": 1.4, "ballMetres": 0.42, "rollSpeed": 1.5, "sideOnRadians": 1.05, "bodyRadiansPerSecond": 3.6, "freeRadiansPerSecond": 3.5, "pullRadiansPerSecond": 3.5, "turnRadiansPerSecond": 3.4, "turnGain": 9, "tiresSeconds": 0.5, "tiresSkillSeconds": 6, "tiredShare": 0.2, "keepsGapShare": 0.35 },
+  "standing": { "standsBelowSpeed": 0.7, "patienceSeconds": 1.8, "pushedSeconds": 0.4, "robbedSeconds": 1.5, "joinMetres": 12, "waitsMetres": 2, "leaderMetres": 0.8, "helperMetres": 1, "hurriesFromMetres": 3, "nearMetres": 1.5, "eitherWayRadians": 2.1, "otherSideRadians": 1.5, "feintSeconds": 0.7, "feintVariesSeconds": 0.7, "strideRadians": 0.2, "strideSkillRadians": 0.7, "looksSeconds": 0.4, "looksCarefulSeconds": 2.5, "looksHeldOffSeconds": 18, "pokeMetres": 1.1, "legsMetres": 0.04, "carefulMetres": 0.1, "pastBallMetres": 0.1, "heldOff": 2.5 },
   "path": { "clearanceMetres": 0.75, "teamMateClearanceMetres": 1, "lookSeconds": 0.7, "lookMetres": 0.9, "maximumTurn": 1.25, "setOffSpeed": 0.5, "carrierBallSide": 0.35 },
-  "taking": { "strideMetres": 0.6, "stretchMetres": 0.8, "shieldMetres": 0.3, "patienceSeconds": 0.4, "foreseenSeconds": 0.35 },
+  "taking": { "strideMetres": 0.6, "stretchMetres": 0.8, "shieldMetres": 0.3, "patienceSeconds": 1.8, "foreseenSeconds": 0.35 },
   "push": { "staggerSpeed": 1.7, "memorySeconds": 0.3 }
 }

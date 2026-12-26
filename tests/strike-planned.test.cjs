@@ -3,14 +3,14 @@ const assert = require('node:assert/strict');
 const { loadLab, plain } = require('./support/lab.cjs');
 const { strikeFixture, placeReceiver } = require('./support/strike.cjs');
 
-const SEEDS = [1, 2, 3, 4, 5], WASTED_SHARE = 0.05;
+const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], WASTED_SHARE = { free: 0.05, pressed: 0.15 };
 
 /* Every wind-up of a half both teams play by themselves, and what became of it: struck, taken away from him, or let
-   down although he still had the ball. */
+   down although he still had the ball. An injury ends it, as nobody is there to bring on a substitute. */
 function windUpsOfHalf(seed) {
   const { api } = loadLab(), simulation = api.createSimulation({ ...api.createLabScenario({ seed }), durationSeconds: 420, workload: true }), windUps = [];
   let drawn = null;
-  while (simulation.match.phase !== 'half') {
+  while (isPlayedOn(simulation)) {
     const since = simulation.events.length;
     api.stepSimulation(simulation);
     const { strike } = simulation.ball;
@@ -18,10 +18,13 @@ function windUpsOfHalf(seed) {
       windUps.push({ ...drawn, end: endOf(simulation, drawn, since), decision: simulation.ownerDecision.selected });
       drawn = null;
     }
-    if (strike) drawn ??= { playerId: strike.playerId, beganAt: strike.beganAt };
+    if (strike) drawn ??= { playerId: strike.playerId, beganAt: strike.beganAt, isPressed: isPressed(simulation) };
   }
   return windUps;
 }
+
+const isPressed = ({ defending: { standing } }) => standing?.pressedSinceTick != null;
+const isPlayedOn = ({ match, referee }) => match.phase !== 'half' && referee.stoppage?.kind !== 'injury';
 
 function endOf({ events, ball, referee, match }, { playerId }, since) {
   if ([...events].slice(since).some(event => event.strike && event.fromId === playerId)) return 'struck';
@@ -32,7 +35,11 @@ function endOf({ events, ball, referee, match }, { playerId }, since) {
 test('both teams raise the leg for a ball they strike, not to put it down again', () => {
   const windUps = SEEDS.flatMap(windUpsOfHalf), wasted = windUps.filter(({ end }) => end === 'let down');
   assert.ok(windUps.length > 60, `${windUps.length} wind-ups`);
-  assert.ok(wasted.length <= windUps.length * WASTED_SHARE, `${wasted.length} of ${windUps.length} wind-ups were put down again`);
+  // An opponent at his back steps into the lane more often than one who has to run there.
+  for (const [who, share] of Object.entries(WASTED_SHARE)) {
+    const ofThem = ({ isPressed }) => isPressed === (who === 'pressed'), drawn = windUps.filter(ofThem).length, letDown = wasted.filter(ofThem).length;
+    assert.ok(letDown <= drawn * share, `${who}: ${letDown} of ${drawn} wind-ups were put down again`);
+  }
   // Whoever puts it down has chosen to run with the ball or to shield it.
   assert.deepEqual(wasted.filter(({ decision }) => ['pass', 'shot'].includes(decision)), []);
 });

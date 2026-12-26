@@ -15,6 +15,7 @@ import { isOnTheRun, runningCourse } from './strike-run.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
+import { hasShielded, turnToShield } from './shielding.js';
 import { prepareCareerCloseMark } from './career-close-mark.js';
 import { prepareOwnedBallShoulder, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
@@ -35,14 +36,20 @@ function steerOwner(simulation, owner, control) {
   ownerDecision.selected = course.dribbles ? 'dribble' : 'hold';
   ownerDecision.dribble = { target: course.ahead };
   ownerDecision.pressure = simulationOwnerPressure(simulation, owner);
-  Object.assign(owner, { role: 'holder', motionMode: shieldsBall(simulation, course) ? 'shield' : 'dribble', gait: course.gait, target: course.target });
+  Object.assign(owner, { role: 'holder', motionMode: 'dribble', gait: course.gait, target: course.target });
+  turnOnTheBall(simulation, owner, course);
 }
 
-// Whoever stands on the ball with an opponent at him braces himself, as a man does whom his team plays. One whose touch has
-// rolled away goes after it first.
+function turnOnTheBall(simulation, owner, course) {
+  if (shieldsBall(simulation, course)) turnToShield(simulation, owner);
+  else if (course.dribbles && hasShielded(simulation, owner)) faceSimulationPlayer(owner, course.ahead);
+}
+
+// Whoever stands on the ball with an opponent coming at him puts his body in between, as a man does whom his team plays. One
+// whose touch has rolled away goes after it first.
 function shieldsBall(simulation, { dribbles, target, ahead }) {
   const opponentMetres = (1 - simulation.ownerDecision.pressure) * MATCH_SIM_DATA.passing.pressureDistance;
-  return usesCareerGameplayRules(simulation) && !dribbles && target === ahead && opponentMetres <= BODY_DATA.hold.shieldsFromMetres;
+  return usesCareerGameplayRules(simulation) && !dribbles && target === ahead && opponentMetres <= BODY_DATA.shield.threatMetres;
 }
 
 function stickCourse({ position }, { stick, gait, touch }) {

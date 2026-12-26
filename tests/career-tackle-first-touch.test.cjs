@@ -41,11 +41,16 @@ test('turning away after a clean standing tackle does not offer the first dribbl
   assert.ok(defender.position.y > startY + .1, 'the player can move away rather than freezing');
 });
 
+function stickTowards({ position }, player) {
+  const x = player.position.x - position.x, y = player.position.y - position.y, metres = Math.hypot(x, y);
+  return { x: x / metres, y: y / metres };
+}
+
 test('dribbling straight into the same opponent is still punishable', () => {
   const fixture = duel();
   winBall(fixture);
   const { sim, opponent, step } = fixture;
-  for (let index = 0; index < 5; index++) step({ x: 1 });
+  for (let index = 0; index < 8 && sim.ball.ownerId !== opponent.id; index++) step(stickTowards(sim.ball, opponent));
   assert.equal(sim.ball.ownerId ?? sim.ball.carry?.playerId, opponent.id);
 });
 

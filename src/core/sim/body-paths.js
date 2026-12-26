@@ -16,10 +16,18 @@ export function aimsRoundBodies(simulation, control) {
   const { players, byId } = simulationRuntime(simulation), { ball } = simulation, carrier = byId.get(ball.ownerId ?? ball.carry?.playerId);
   const onPitch = players.filter(player => !player.sentOff), free = onPitch.filter(player => player.id !== control?.playerId && choosesHisWay(player, ball)), aims = new Map();
   for (const player of free) {
-    const others = player === carrier ? onPitch.filter(({ teamId }) => teamId !== player.teamId) : onPitch, turn = turnRoundOthers(player, { others, carrier, ball });
+    const others = whoIsInHisWay(simulation, player, { onPitch, carrier }), turn = turnRoundOthers(player, { others, carrier, ball });
     if (turn) aims.set(player, turned(player, turn));
   }
   return aims;
+}
+
+/* The one with the ball leaves it to his team-mates to give way. Who presses a man who stands on the ball goes round him
+   closer than that already. */
+function whoIsInHisWay({ defending }, player, { onPitch, carrier }) {
+  if (player === carrier) return onPitch.filter(({ teamId }) => teamId !== player.teamId);
+  const presses = player.motionMode === 'jockey' && carrier && player.teamId !== carrier.teamId && defending.standing?.pressedSinceTick != null;
+  return presses ? onPitch.filter(other => other !== carrier) : onPitch;
 }
 
 const choosesHisWay = ({ id, duel, motionMode }, { ownerId, carry }) => duel.state !== 'grounded' && !duel.tackle && motionMode !== 'strike' && !(carry?.skill && id === (ownerId ?? carry.playerId));

@@ -1,6 +1,7 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { planningDistance, clampSimValue } from './geometry.js';
 import { simulationBallTravelSeconds } from './ball-physics.js';
 import { simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
@@ -28,12 +29,17 @@ export function evaluateSimulationPass(simulation, request, prepared) {
   return option;
 }
 
-/* The same pass as it will stand in a moment, everyone having run on the way he runs now: a boot that has yet to come
-   down meets that lane, not the one the passer is looking at. */
+/* The same pass as it will stand in a moment, everyone having run on the way he runs now and the ball rolled to where he
+   strikes it: a boot that has yet to come down meets that lane, not the one the passer is looking at. */
 export function evaluateSimulationPassAhead(simulation, request, seconds) {
   const scope = createPassEvaluationScope(simulation, request), later = player => runOn(player, seconds);
-  const receiver = later(simulationRuntime(simulation).byId.get(request.toId));
-  return evaluateSimulationPass(simulation, request, preparePassEvaluation(simulation, request, { ...scope, receiver, opponents: scope.opponents.map(later) }));
+  const receiver = later(simulationRuntime(simulation).byId.get(request.toId)), fromPos = struckFrom(scope.owner, request.target ?? receiver.position);
+  return evaluateSimulationPass(simulation, request, preparePassEvaluation(simulation, request, { ...scope, receiver, fromPos, opponents: scope.opponents.map(later) }));
+}
+
+function struckFrom({ position }, target) {
+  const direction = Math.atan2(target.y - position.y, target.x - position.x), { forward } = STRIKE_DATA.ballSpot;
+  return { x: position.x + Math.cos(direction) * forward, y: position.y + Math.sin(direction) * forward };
 }
 
 const runOn = (player, seconds) => ({ ...player,

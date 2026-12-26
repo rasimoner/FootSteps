@@ -18,6 +18,7 @@ import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { faceSimulationPlayer } from './player-movement.js';
 import { simulationShieldTarget } from './dribble-evaluation.js';
+import { turnToShield } from './shielding.js';
 import { kickSimulationDribble, endSimulationCarry } from './dribbling.js';
 import { prepareSimulationMultiAirChoice } from './air-skills.js';
 import { prepareSimulationCarrySkill } from './ground-skills.js';
@@ -60,9 +61,14 @@ function prepareAutonomousOwner(simulation, owner) {
     owner.gait = 'sprint';
     owner.motionMode = 'dribble';
   }
-  if (decision.selected === 'shield') { owner.target = simulationShieldTarget(simulation, owner); owner.motionMode = 'shield'; }
+  if (decision.selected === 'shield') shieldAsPlanned(simulation, owner);
   prepareSimulationPassTechnique(simulation, owner);
   beginPlannedStrike(simulation, owner, passHoldSeconds(simulation, owner));
+}
+
+function shieldAsPlanned(simulation, owner) {
+  if (usesCareerGameplayRules(simulation)) return turnToShield(simulation, owner);
+  Object.assign(owner, { target: simulationShieldTarget(simulation, owner), motionMode: 'shield' });
 }
 
 function prepareOwnerFirstControl(simulation, owner) {
