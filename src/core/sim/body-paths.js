@@ -9,14 +9,14 @@ const settings = BODY_DATA.path;
 const straight = new Map();
 
 /* Where each man has to run at to get to his target without running into somebody on the way. An opponent is passed close
-   by, on the side of the ball if he has it; a team-mate gets more room, and gives it to the one with the ball. The stick
-   and a tackle lead where they lead. */
+   by, on the side of the ball if he has it; a team-mate gets more room, and gives it to the one with the ball. The stick,
+   a trick and a tackle lead where they lead. */
 export function aimsRoundBodies(simulation, control) {
   if (!usesCareerGameplayRules(simulation)) return straight;
   const { players, byId } = simulationRuntime(simulation), { ball } = simulation, carrier = byId.get(ball.ownerId ?? ball.carry?.playerId);
   const onPitch = players.filter(player => !player.sentOff), opponentsOf = player => onPitch.filter(({ teamId }) => teamId !== player.teamId), aims = new Map();
   for (const player of onPitch) {
-    if (player.id === control?.playerId || !choosesHisWay(player)) continue;
+    if (player.id === control?.playerId || ball.carry?.skill && player === carrier || !choosesHisWay(player)) continue;
     const turn = turnRoundOthers(player, { others: player === carrier ? opponentsOf(player) : onPitch, carrier, ball });
     if (turn) aims.set(player, turned(player, turn));
   }
