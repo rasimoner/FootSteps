@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createBodyDuel, between, stand, running, runInto, STEP_SECONDS } = require('./support/body-duel.cjs');
+const { strikeFixture, manualControl } = require('./support/strike.cjs');
 
 const HEAD_ON = [{ from: { x: 0, y: 0 }, to: { x: 20, y: 0 }, speed: 6 }, { from: { x: 6, y: 0.1 }, to: { x: -20, y: 0.1 }, speed: 6 }];
 const speedOf = ({ velocity }) => Math.hypot(velocity.x, velocity.y);
@@ -89,4 +90,17 @@ test('a match without the career rules is left as it was', () => {
   runInto(api, simulation, { men: [one, other], seconds: 1 });
   assert.equal(one.push, undefined);
   assert.equal(one.position.y, 0);
+});
+
+test('the player who stops with the ball and an opponent on his back braces himself like any other man who shields it', () => {
+  const fixture = strikeFixture(), { api, simulation, carrier } = fixture, rival = simulation.teams[1].players.at(-1);
+  const steersWith = (stick, rivalBehind) => {
+    rival.position = { x: carrier.position.x - rivalBehind, y: carrier.position.y };
+    api.stepSimulation(simulation, undefined, manualControl(fixture, { stick }));
+    return carrier.motionMode;
+  };
+  const atRest = { x: 0, y: 0, strength: 0 };
+  assert.equal(steersWith(atRest, 0.9), 'shield');
+  assert.equal(steersWith(atRest, 6), 'dribble', 'nobody is near him');
+  assert.equal(steersWith({ x: 1, y: 0, strength: 1 }, 0.9), 'dribble', 'the stick has him run at once');
 });
