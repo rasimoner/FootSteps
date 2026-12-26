@@ -11,6 +11,7 @@ import { advanceSimulationKeeperPossession } from './keeper-possession.js';
 import { prepareSimulationDefenders, finishSimulationTackles } from './defending.js';
 import { prepareSimulationShoulders, recordSimulationShoulders } from './shoulder-duels.js';
 import { finishOwnedBallShoulder } from './owned-ball-shoulder.js';
+import { finishSimulationPushes } from './push-consequences.js';
 import { trackSimulationBeats } from './beat-tracking.js';
 import { recordSimulationCarryDistance } from './dribbling.js';
 import { prepareSimulationFoulRestart, finishSimulationFoulRestart } from './foul-restart.js';
@@ -96,6 +97,7 @@ function finishBallMovement(simulation, owned, { control, yielding }) {
   finishSimulationKeeperRush(simulation);
   recordSimulationShoulders(simulation);
   finishOwnedBallShoulder(simulation);
+  finishSimulationPushes(simulation);
   finishSimulationTackles(simulation, control);
   trackSimulationBeats(simulation);
   updateSimulationReferee(simulation);

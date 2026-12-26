@@ -3,6 +3,7 @@ import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
+import { unsteadySpeedRatio } from './unsteady.js';
 import { accelerateInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
 
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
@@ -133,5 +134,5 @@ function playerMotionSpeedRatio(player) {
   if (player.motionMode === 'dribble' || player.motionMode === 'strike') ratio = player.carrySpeedRatio;
   if (player.motionMode === 'shield') ratio = MATCH_SIM_DATA.dribbling.shieldSpeedRatio;
   if (player.motionMode === 'jockey') ratio = MATCH_SIM_DATA.duels.jockeySpeedRatio;
-  return ratio * (player.shoulderSpeedRatio ?? 1);
+  return ratio * (player.shoulderSpeedRatio ?? 1) * unsteadySpeedRatio(player);
 }

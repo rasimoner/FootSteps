@@ -18,13 +18,16 @@ const STAYS_WITH_HIS_MAN = ['mark', 'rebound'];
 export function pressersOfStanding(simulation, victim, manualId) {
   if (!hasStoodOnBall(simulation, victim)) return [];
   const { ball, teams, tick } = simulation, waits = ({ duel }) => Number(duel.nextTackleTick > tick);
-  const [first, second] = teams.find(({ id }) => id !== victim.teamId).players.filter(player => player.slot !== 'GK' && simulationPlayerAvailable(player) && !wasJustRobbed(simulation, player))
+  const [first, second] = teams.find(({ id }) => id !== victim.teamId).players.filter(player => canPress(simulation, player))
     .map(player => ({ player, metres: pointDistance(player.position, ball.position) })).filter(({ metres }) => metres <= settings.joinMetres)
     .toSorted((left, right) => left.metres + waits(left.player) * settings.waitsMetres - right.metres - waits(right.player) * settings.waitsMetres).map(({ player }) => player);
   if (!first) return [];
   const helper = second && !STAYS_WITH_HIS_MAN.includes(second.role) ? second : null, way = wayRound(simulation, { victim, first, helper });
   return [{ player: first, leads: true, way }, helper && { player: helper, leads: false, way: -way }].filter(presser => presser && presser.player.id !== manualId);
 }
+
+// A man who has just stumbled past the ball leaves it to the next one until he has found his feet.
+const canPress = (simulation, player) => player.slot !== 'GK' && simulationPlayerAvailable(player) && !player.duel.unsteady && !wasJustRobbed(simulation, player);
 
 // Whoever has just had the ball taken off him has to find his feet before he can go for it again.
 const wasJustRobbed = ({ defending: { lastContact }, time }, { id }) => lastContact?.victimId === id && lastContact.contact === 'ball' && time - lastContact.time < settings.robbedSeconds;

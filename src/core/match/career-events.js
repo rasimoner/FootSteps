@@ -88,7 +88,8 @@ export function careerSimulationCommentary(event, names) {
 }
 
 function foulCommentary(event, name) {
-  return event.persistentWarning ? `${name} faul yaptı. Hakem tekrarlanan fauller için uyardı.` : `${name} faul yaptı.`;
+  const how = event.kind === 'push' ? 'rakibini arkadan iterek ' : event.noBallChance ? 'geç kalarak ' : '';
+  return `${name} ${how}faul yaptı.${event.persistentWarning ? ' Hakem tekrarlanan fauller için uyardı.' : ''}`;
 }
 
 function yellowCommentary(event, name) {

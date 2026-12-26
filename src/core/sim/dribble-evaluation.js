@@ -4,11 +4,11 @@ import { usesNaturalMatchClock } from './simulation-clock.js';
 import { simulationGoalProgress } from './attacking-space.js';
 import { clampSimValue, planningDistance } from './geometry.js';
 import { simulationOpponentArrival } from './player-arrival.js';
-import { simulationPlayerAvailable } from './duel-state.js';
+import { isOnHisFeet, simulationPlayerAvailable } from './duel-state.js';
 
 export function evaluateSimulationDribble(simulation, owner) {
   const team = simulation.teams.find(candidate => candidate.id === owner.teamId);
-  const opponents = simulation.teams.find(candidate => candidate.id !== team.id).players.filter(simulationPlayerAvailable);
+  const opponents = simulation.teams.find(candidate => candidate.id !== team.id).players.filter(isOnHisFeet);
   const carrier = { position: owner.position, velocity: owner.velocity, limits: { maxSpeed: owner.limits.maxSpeed * owner.carrySpeedRatio, acceleration: owner.limits.acceleration } };
   const flow = usesNaturalMatchClock(simulation) ? BALANCE.shortMatchFlow : null;
   let best = null;

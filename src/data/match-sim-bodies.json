@@ -4,6 +4,13 @@
   "shield": { "standsBelowSpeed": 1.2, "threatMetres": 3.5, "pressedMetres": 1.4, "ballMetres": 0.42, "rollSpeed": 1.5, "sideOnRadians": 1.05, "bodyRadiansPerSecond": 3.6, "freeRadiansPerSecond": 3.5, "pullRadiansPerSecond": 3.5, "turnRadiansPerSecond": 3.4, "turnGain": 9, "tiresSeconds": 0.5, "tiresSkillSeconds": 6, "tiredShare": 0.2, "keepsGapShare": 0.35 },
   "standing": { "standsBelowSpeed": 0.7, "patienceSeconds": 1.8, "pushedSeconds": 0.4, "robbedSeconds": 1.5, "joinMetres": 12, "waitsMetres": 2, "leaderMetres": 0.8, "helperMetres": 1, "hurriesFromMetres": 3, "nearMetres": 1.5, "eitherWayRadians": 2.1, "otherSideRadians": 1.5, "feintSeconds": 0.7, "feintVariesSeconds": 0.7, "strideRadians": 0.2, "strideSkillRadians": 0.7, "looksSeconds": 0.4, "looksCarefulSeconds": 2.5, "looksHeldOffSeconds": 18, "pokeMetres": 1.1, "legsMetres": 0.04, "carefulMetres": 0.1, "pastBallMetres": 0.1, "heldOff": 2.5 },
   "path": { "clearanceMetres": 0.75, "teamMateClearanceMetres": 1, "lookSeconds": 0.7, "lookMetres": 0.9, "maximumTurn": 1.25, "setOffSpeed": 0.5, "carrierBallSide": 0.35 },
-  "taking": { "strideMetres": 0.6, "stretchMetres": 0.8, "shieldMetres": 0.3, "patienceSeconds": 1.8, "foreseenSeconds": 0.35 },
-  "push": { "staggerSpeed": 1.7, "memorySeconds": 0.3 }
+  "taking": { "strideMetres": 0.6, "stretchMetres": 0.8, "lungeMetres": 0.95, "shieldMetres": 0.3, "patienceSeconds": 1.8, "foreseenSeconds": 0.35 },
+  "push": { "staggerSpeed": 1.7, "memorySeconds": 0.3, "foulSpeed": 1.5, "foulRunningSpeed": 0.5, "behindCosine": 0.7, "alongCosine": 0.7, "goingForMetres": 2 },
+  "balance": {
+    "outmuscled": { "longestSeconds": 0.7, "skillSeconds": 0.3, "speedRatio": 0.72 },
+    "lunge": { "longestSeconds": 0.9, "skillSeconds": 0.4, "speedRatio": 0.45 },
+    "knee": { "longestSeconds": 1.1, "skillSeconds": 0.3, "speedRatio": 0, "grounded": true, "pushSpeed": 2.1, "tackleSpeed": 8.6 },
+    "fall": { "longestSeconds": 2, "skillSeconds": 0.5, "speedRatio": 0, "grounded": true, "pushSpeed": 2.6, "tackleSpeed": 10 }
+  },
+  "legs": { "slideAddsSpeed": 2 }
 }

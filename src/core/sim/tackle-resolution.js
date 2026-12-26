@@ -1,13 +1,15 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import BODY_DATA from '../../data/match-sim-bodies.json';
 import { simulationRuntime } from './simulation-runtime.js';
-import { planningDistance } from './geometry.js';
+import { planningDistance, subtractPoints } from './geometry.js';
 import { simulationTackleContact } from './tackle-contact.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { acquireSimulationBall, followSimulationBallOwner } from './ball-possession.js';
 import { beginSimulationControl } from './first-control.js';
 import { recordSimulationFoul } from './refereeing.js';
 import { endSimulationCarry } from './dribbling.js';
-import { simulationDurationTicks } from './duel-state.js';
+import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
+import { agilityOf, balanceLostTo, loseBalance } from './unsteady.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function resolveSimulationTackle(simulation, attempt) {
@@ -18,7 +20,7 @@ export function resolveSimulationTackle(simulation, attempt) {
   const contact = simulationTackleContact({ ...attempt, slidingLegContact: modern && attempt.kind === 'sliding', ball: simulation.ball, victim });
   const secondContact = hitsPlayerAfterBall(contact);
   const reckless = secondContact && isRecklessSpeed(attempt);
-  const result = tackleResult(simulation.ball, defender, { kind: attempt.kind, contact });
+  const result = tackleResult(simulation, defender, { kind: attempt.kind, contact });
   logTackle(simulation, attempt, { contact, victim, secondContact, reckless, result });
   recordTackleStatistics(simulation, defender, result);
   simulation.defending.lastContact = { ...contact, time: simulation.time, defenderId: defender.id, victimId: victim.id };
@@ -26,15 +28,17 @@ export function resolveSimulationTackle(simulation, attempt) {
     simulation.defending.lastContact.recoverTick = simulation.tick + victim.limits.reactionTicks;
   }
   finishTackleRecovery(simulation, defender, attempt.kind);
+  shakeBalance(simulation, { defender, victim, attempt, contact, reckless });
   if (contact.contact === 'ball') takeTackledBall(simulation, defender, { result, attempt });
   if (contact.contact === 'player' || reckless) recordSimulationFoul(simulation, defender, { victim, kind: attempt.kind, speed: attempt.speed });
   return contact;
 }
 
-function tackleResult(ball, defender, { kind, contact }) {
+// He keeps the ball if he has got his foot round it. At the end of his leg he only just toes it away.
+function tackleResult(simulation, defender, { kind, contact }) {
   if (contact.contact !== 'ball') return 'missed';
-  const close = planningDistance(defender.position, ball.position) <= MATCH_SIM_DATA.ball.controlRadius;
-  return kind !== 'sliding' && close ? 'won' : 'loose';
+  const { ball } = simulation, reach = usesCareerGameplayRules(simulation) ? BODY_DATA.taking.lungeMetres : MATCH_SIM_DATA.ball.controlRadius;
+  return kind !== 'sliding' && planningDistance(defender.position, ball.position) <= reach ? 'won' : 'loose';
 }
 
 function logTackle(simulation, attempt, { contact, victim, secondContact, reckless, result }) {
@@ -61,9 +65,19 @@ function finishTackleRecovery(simulation, defender, kind) {
   defender.duel.tackle = null;
   defender.duel.nextTackleTick = simulation.tick + simulationDurationTicks(settings.cooldownSeconds);
   if (kind !== 'sliding') { defender.duel.state = 'jockey'; return; }
-  const skill = (defender.attributes.acceleration + defender.attributes.fitness) / (2 * MATCH_SIM_DATA.attributes.maximum);
   defender.duel.state = 'grounded';
-  defender.duel.untilTick = simulation.tick + simulationDurationTicks(settings.recoveryMinimumSeconds + (1 - skill) * settings.recoverySkillSeconds);
+  defender.duel.untilTick = simulation.tick + simulationDurationTicks(settings.recoveryMinimumSeconds + (1 - agilityOf(defender)) * settings.recoverySkillSeconds);
+}
+
+/* Who hits nothing has put his weight into it and stumbles on. Who is hit on the legs goes down on one knee or falls, by how
+   hard it was; a boot that has played the ball first and only brushes him leaves him on his feet. */
+function shakeBalance(simulation, { defender, victim, attempt, contact, reckless }) {
+  if (!usesCareerGameplayRules(simulation)) return;
+  const { kind, speed, from, to } = attempt;
+  if (contact.contact === 'none' && kind === 'standing') loseBalance(simulation, defender, { kind: 'lunge', thrown: subtractPoints(to, from) });
+  if (contact.contact !== 'player' && !reckless || victim.slot === 'GK' || !simulationPlayerAvailable(victim)) return;
+  const fall = balanceLostTo('tackleSpeed', speed + Number(kind === 'sliding') * BODY_DATA.legs.slideAddsSpeed);
+  if (fall) loseBalance(simulation, victim, { kind: fall, thrown: subtractPoints(to, from) });
 }
 
 function takeTackledBall(simulation, defender, { result, attempt }) {

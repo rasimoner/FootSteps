@@ -22,14 +22,15 @@ export function separateSimulationBodies(simulation) {
   for (const body of bodies) if (body.push.x || body.push.y) finishStep(simulation, body);
 }
 
-// Whoever lies on the grass or slides along it is met by the feet, not by the body.
+// Whoever lies on the grass or slides along it is met by the feet, not by the body. A man on one knee is still in the way.
 export function hasSolidBody({ sentOff, duel }) {
-  return !sentOff && duel.state !== 'grounded' && duel.tackle?.kind !== 'sliding';
+  const lies = duel.state === 'grounded' && duel.unsteady?.kind !== 'knee';
+  return !sentOff && !lies && duel.tackle?.kind !== 'sliding';
 }
 
 function startOfStep(simulation, player) {
   const { position, velocity } = player;
-  return { player, x: position.x - velocity.x * STEP, y: position.y - velocity.y * STEP, velocity: { ...velocity }, push: { x: 0, y: 0 }, by: null, planted: player.slot === 'GK' && hasDeliveryStance(simulation, player) };
+  return { player, x: position.x - velocity.x * STEP, y: position.y - velocity.y * STEP, velocity: { ...velocity }, push: { x: 0, y: 0 }, blow: 0, by: null, planted: player.slot === 'GK' && hasDeliveryStance(simulation, player) };
 }
 
 function closePairs(bodies) {
@@ -52,10 +53,18 @@ function shareOfPush(left, right) {
 function keepApart(pair, first) {
   const { left, right, leftShare } = pair, meeting = meetingOf(pair);
   if (!meeting) return;
-  const { normal, excess, sideways } = meeting, slip = first ? settings.slip * excess * sideways : 0;
+  const { normal, excess, sideways } = meeting;
+  if (first) feelBlow(pair, normal);
+  const slip = first ? settings.slip * excess * sideways : 0;
   const x = normal.x * excess - normal.y * slip, y = normal.y * excess + normal.x * slip;
   shove(left, right, { x: x * leftShare, y: y * leftShare });
   shove(right, left, { x: -x * (1 - leftShare), y: -y * (1 - leftShare) });
+}
+
+// How hard each of them is hit: by the speed the other one brings with him. Whoever runs into a man who stands only runs into him.
+function feelBlow({ left, right, leftShare }, { x, y }) {
+  left.blow = max(left.blow, (right.velocity.x * x + right.velocity.y * y) * leftShare);
+  right.blow = max(right.blow, -(left.velocity.x * x + left.velocity.y * y) * (1 - leftShare));
 }
 
 /* Where the two would touch if both went on as they do, and how much faster they close in on each other there than they may:
@@ -97,10 +106,10 @@ function shove(body, other, change) {
   body.by = other.player;
 }
 
-function finishStep(simulation, { player, x, y, velocity, push, by }) {
+function finishStep(simulation, { player, x, y, velocity, push, by, blow }) {
   player.position = { x, y };
   player.velocity = limitTurnAtBoundary(player, velocity);
   player.position.x += player.velocity.x * STEP;
   player.position.y += player.velocity.y * STEP;
-  if (Math.hypot(push.x, push.y) >= settings.minimumPush) notePush(simulation, player, { push, by });
+  if (Math.hypot(push.x, push.y) >= settings.minimumPush) notePush(simulation, player, { push, by, blow });
 }

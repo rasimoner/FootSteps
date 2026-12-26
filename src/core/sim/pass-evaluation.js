@@ -1,5 +1,5 @@
 import { effectiveCareerSkill } from './career-attributes.js';
-import { simulationPlayerAvailable } from './duel-state.js';
+import { isOnHisFeet, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { planningDistance, clampSimValue } from './geometry.js';
@@ -172,7 +172,7 @@ function simulationLeadTarget(receiver, direction) {
 export function simulationOwnerPressure(simulation, owner) {
   const opponents = simulation.teams.find(team => team.id !== owner.teamId).players;
   let distance = Infinity;
-  for (const player of opponents) if (simulationPlayerAvailable(player)) distance = min(distance, planningDistance(player.position, owner.position));
+  for (const player of opponents) if (isOnHisFeet(player)) distance = min(distance, planningDistance(player.position, owner.position));
   return max(0, 1 - distance / MATCH_SIM_DATA.passing.pressureDistance);
 }
 
