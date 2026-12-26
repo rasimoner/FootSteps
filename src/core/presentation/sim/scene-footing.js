@@ -61,9 +61,9 @@ function leaveFooting(actor, seconds) {
 }
 
 function wantedBoot(actor, side) {
-  const { bones, sceneLunge, scenePlants } = actor;
+  const { bones, sceneLunge, scenePlants, sceneStandsOn } = actor;
   if (sceneLunge?.side === side) return { ...sceneLunge.wanted, heelUp: raisedHeel(sceneLunge.wanted.boot) };
-  if (sceneLunge?.stood && !scenePlants[side]) return supportingBoot(actor, side);
+  if (sceneLunge?.stood && !scenePlants[side] && sceneStandsOn !== side) return supportingBoot(actor, side);
   const boot = turnOf(bones[`${side}Foot`], new THREE.Quaternion());
   return { toe: placeOf(bones[`${side}ToeBase`], new THREE.Vector3()), boot, heelUp: raisedHeel(boot) };
 }

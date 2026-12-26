@@ -129,3 +129,23 @@ test('every standing tackle both teams make in the first four and a half minutes
     await assertStands({ frames: frames.slice(Math.max(0, step - STEPS_AROUND), step + STEPS_AROUND), playerId: event.fromId }, { side: 'Left', from: event.time, stands: [[0.02, 0.07]], unplanned: true });
   }
 });
+
+// A man runs up from the side to somebody who stands with the ball, and pokes it away from him.
+function pokeOnTheRun({ metres, speed }) {
+  const { api, simulation, carrier } = strikeFixture(), runner = simulation.teams[1].players[6], frames = [captureFrame(simulation)];
+  Object.assign(runner, { position: { x: 0.6, y: -metres }, velocity: { x: 0, y: speed }, heading: Math.PI / 2, target: { x: 0.6, y: 0 } });
+  let begun = false;
+  for (let step = 0; step < 26; step++) {
+    api.stepSimulation(simulation);
+    const { ball } = simulation, isNear = Math.hypot(runner.position.x - ball.position.x, runner.position.y - ball.position.y) < 1.7;
+    if (isNear && !begun) api.beginSimulationTackle(simulation, runner, { victim: carrier, kind: 'standing' });
+    begun ||= isNear;
+    frames.push(captureFrame(simulation));
+  }
+  return { frames, runner, poke: simulation.events.find(({ type, contact }) => type === 'tackle' && contact === 'ball') };
+}
+
+for (const run of [{ metres: 3.6, speed: 1.6 }, { metres: 3.4, speed: 3.2 }]) test(`a ball won with a poke from a run of ${run.metres} m at ${run.speed} m/s: he stands on the other foot while his boot gets to it`, async () => {
+  const { frames, runner, poke } = pokeOnTheRun(run);
+  await assertStands({ frames, playerId: runner.id }, { side: 'Left', from: poke.time, stands: [[-0.02, 0.07]], unplanned: true });
+});
