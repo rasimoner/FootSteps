@@ -111,4 +111,4 @@ function playCurrentCareer(options) {
   return { simulation: api.M.simulation, baseline, samples, starting };
 }
 
-module.exports = { playCurrentCareer, assertSample, assertCompleted };
+module.exports = { playCurrentCareer, configureCareer, resumeCareer, assertSample, assertCompleted };

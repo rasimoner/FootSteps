@@ -22,6 +22,7 @@
     "sim:foot-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/foot-report.cjs",
     "sim:ball-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/ball-report.cjs",
     "sim:joint-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/joint-report.cjs",
+    "sim:body-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/body-report.cjs",
     "sim:strike-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/strike-report.cjs",
     "sim:duration-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/match-sim-duration-report.cjs",
     "smoke:preview": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/preview-scenes.mjs",
