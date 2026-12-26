@@ -127,6 +127,10 @@ Raporun `milliseconds` alanı performans ölçümüdür, deterministik sonuç de
 
 Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/destek kemik pozları ve zemin payları. Kayıtlı kalkış klibinin çömelme zamanı; gözlenmiş önceki kurtarış için kısa çizim ufku. Fiziksel erişimi, topu, gol dengesini veya maç süresini değiştirmez. `pose.readyPerSecond`: hazır duruşa inip kalkmanın hızı.
 
+## frame-pace.json
+
+Ekranın çizim sıklığı, saniyedeki kare olarak. `picturesPerSecond`: normal sıklık (daha hızlı ekranlarda da üst sınır). `batterySaverPicturesPerSecond`: "Pil dostu" açıkken. `earlyMilliseconds`: ekranın tazelenmesi hiçbir zaman tam vaktinde gelmez; bir kare vaktinden en çok bu kadar erken çizilebilir. Motorun adımı (0,1 sn), oyun hızı ve tuşlar bunlara bağlı değildir.
+
 ## match-sim-view.json
 Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı, kıyafet paleti ve ayrıntı eşikleri `crowd` alanında tutulur.
 

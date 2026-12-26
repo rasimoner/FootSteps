@@ -1,3 +1,4 @@
+import { isPictureDue } from '../frame-pace.js';
 import { drawScenePicture } from './scene-picture.js';
 import { bindReplayTimeline } from './replay-timeline.js';
 import { createGoalReplaySequence } from './goal-replay-sequence.js';
@@ -101,13 +102,14 @@ class SimulationReplayPanel {
     this.panel.querySelector('strong').textContent = STAR_MOVES[event.kind]?.name ?? 'GOL';
     this.panel.querySelector('.sim-replay-card span').textContent = this.callbacks.name(event.fromId);
     this.panel.hidden = false; this.surface.dataset.simReplaying = 'true';
-    this.previous = performance.now(); this.draw(this.previous);
+    this.previous = null; this.draw(performance.now());
   }
 
   draw(now) {
     if (!this.active) return;
+    if (!isPictureDue(now, this.previous)) { this.animation = requestAnimationFrame(time => this.draw(time)); return; }
     const canvas = this.stage.renderer.domElement;
-    const seconds = Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - this.previous) / 1000);
+    const seconds = this.previous == null ? 0 : Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - this.previous) / 1000);
     this.previous = now;
     if (this.drawReplayFrame(seconds, canvas.clientWidth / canvas.clientHeight)) this.renderFrame();
     if (this.replay.complete && !this.timeline.dragging && !this.manualReview) this.stop();

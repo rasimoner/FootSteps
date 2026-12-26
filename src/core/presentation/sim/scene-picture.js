@@ -2,6 +2,7 @@
 // looks at, players near it get their full detail, and the canvas gives up sharpness when a phone cannot keep up.
 import { Vector3 } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { pictureStretch } from '../frame-pace.js';
 import { updateRosterDetail } from './roster-model-detail.js';
 import { createCloseGround } from './scene-close-ground.js';
 import { pictureOf } from './scene-in-picture.js';
@@ -45,12 +46,13 @@ function aimLight({ camera, runtime, stadium: { sun } }, look) {
 }
 
 // Steps the picture's sharpness down while frames stay slow. When the smallest picture is no faster than the first,
-// sharpness was never the reason (a battery saver holds the phone at 30 frames a second) and the full one returns.
+// sharpness was never the reason (the phone's own battery saver holds it at 30 frames a second) and the full one returns.
+// Pictures that are meant to come less often are not slow.
 export function createResolutionGuard(renderer) {
   const sharpest = renderer.getPixelRatio(), frames = [];
   let previous = null, firstPace = null, settled = false;
   function judge(pace) {
-    if (pace <= resolution.slowFrameMs) return;
+    if (pace <= resolution.slowFrameMs * pictureStretch()) return;
     firstPace ??= pace;
     const ratio = renderer.getPixelRatio(), smallest = Math.min(sharpest, resolution.minimumPixelRatio);
     settled = ratio <= smallest;
