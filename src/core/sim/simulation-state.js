@@ -49,6 +49,7 @@ export function createSimulationPlayer(input, anchors) {
     duel: createSimulationDuelState(), yellowCards: 0, sentOff: false, carrySpeedRatio: simulationCarrySpeedRatio(input.attributes),
     nextDecisionTick: limits.reactionTicks, coveringId: null, laneTargetId: null,
   };
+  if (input.weight) player.weight = input.weight;
   if (input.positionProfile) player.positionProfile = structuredClone(input.positionProfile);
   applyPositionSuitability(player);
   return player;

@@ -1,0 +1,7 @@
+{
+  "contact": { "coreMetres": 0.45, "lookMetres": 5, "settleSeconds": 0.2, "passes": 5, "separationSpeed": 1.5, "slip": 0.35, "minimumSlip": 0.5, "minimumPush": 0.05 },
+  "hold": { "defaultWeight": 77, "strengthFloor": 0.6, "strengthRange": 0.8, "facing": 0.15, "shielding": 1.3 },
+  "path": { "clearanceMetres": 0.75, "teamMateClearanceMetres": 1, "lookSeconds": 0.7, "lookMetres": 0.9, "maximumTurn": 1.25, "setOffSpeed": 0.5, "carrierBallSide": 0.35 },
+  "taking": { "strideMetres": 0.6, "stretchMetres": 0.8, "shieldMetres": 0.3, "patienceSeconds": 0.4, "foreseenSeconds": 0.35 },
+  "push": { "staggerSpeed": 1.7, "memorySeconds": 0.3 }
+}

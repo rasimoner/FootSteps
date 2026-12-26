@@ -18,6 +18,8 @@ import { updateSimulationReferee } from './refereeing.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
+import { aimsRoundBodies } from './body-paths.js';
+import { separateSimulationBodies } from './body-contact.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
 import { beginSimTransition, updateSimPhase } from './simulation-phases.js';
 import { captureSimulationPlayerPositions } from './ball-contact.js';
@@ -43,7 +45,9 @@ export function stepSimulation(simulation, replayBall, control) {
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
-  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control);
+  const aims = aimsRoundBodies(simulation, control);
+  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, aims.get(player));
+  separateSimulationBodies(simulation);
   if (replayBall === undefined) {
     observePossessionCommentary(simulation, control);
     finishBallMovement(simulation, owned, { control, yielding });

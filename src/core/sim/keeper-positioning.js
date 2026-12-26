@@ -75,7 +75,7 @@ function holdKeeperDeliveryStance(simulation, keeper) {
   return true;
 }
 
-function hasDeliveryStance(simulation, keeper) {
+export function hasDeliveryStance(simulation, keeper) {
   const { keeperPunt, keeperThrow } = simulation.ball;
   if ((keeperPunt ?? keeperThrow)?.keeperId === keeper.id) return true;
   const until = keeper.keeper.puntRecoveryUntilTick;

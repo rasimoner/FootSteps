@@ -5,6 +5,7 @@ import { createPositionProfile } from '../sim/position-suitability.js';
 
 import { setSimulationTeamOrders } from '../sim/team-orders.js';
 import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
+import { bodyOf } from '../players/player-body.js';
 import { careerTraitProfile } from '../sim/career-attributes.js';
 
 export function createCareerSimulation(input) {
@@ -65,7 +66,7 @@ export function careerSimulationPlayer(player) {
   attributes.careerTraits = careerTraitProfile(player);
   const gk = Object.fromEntries(['reflexes', 'handling', 'oneOnOne'].map(name => [name, readCareerAttribute(player.gk ?? {}, [name])]));
   const positionProfile = createPositionProfile(player.pos ?? player.position, attributes, gk);
-  return { id: player.id, number: player.number ?? 1, attributes, gk, ...(positionProfile ? { positionProfile } : {}) };
+  return { id: player.id, number: player.number ?? 1, weight: bodyOf(player).weight, attributes, gk, ...(positionProfile ? { positionProfile } : {}) };
 }
 
 function readCareerAttribute(player, fields) {

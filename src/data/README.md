@@ -138,6 +138,16 @@ Ortak 3D tribünün sıra ölçüleri, iki yerleşim planı, deplasman sınırı
 
 Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/radar ölçüleri ve mevcut forma renkleri. Futbol, fizik, RNG ve eski 3D hız ayarlarını değiştirmez. `pose.reachMetresPerSecond` ayağın sürülen topa uzanma hızı, `footReachFadeMetres` erişim dışına çıkan topu bırakma mesafesi, `bodyTurnRadiansPerSecond` çizilen vücudun en hızlı dönüşü, `slideReachSeconds` kayan oyuncunun ayağını temastan ne kadar önce topa uzatmaya başladığı, `slideAheadMetres` kayarken bacağın gövdenin en az ne kadar önünde kaldığı, `actionEntrySeconds` çalım, kafa ve müdahale pozuna son kareden geçme süresi. `carrierBody`: topla dönen oyuncunun gövdesi gittiği yönden en çok ne kadar ayrılır (`[m/sn, radyan]`): koşarken az, yavaşladıkça çok; `turnedAwayInTrick` çalım sırasında. `restartFeet.stepSeconds` ve `stepLift`: koşusuz duran topta vuran ayağın topa adımının süresi ve yüksekliği.
 
+## match-sim-bodies.json (`BODY_DATA`)
+
+Oyuncuların birbirine değmesi ve rakibin topunu almak. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir.
+
+- **`contact`:** iki gövdenin merkezleri en çok `coreMetres` yaklaşır; yaklaşma son `settleSeconds` içinde yumuşakça durur (`passes`: kalabalıkta kaç kez hesaplandığı, `lookMetres`: bundan uzaktakilere bakılmaz). İç içe başlayanlar en çok `separationSpeed` ile ayrılır. Kaybedilen hızın `slip` kadarı (en az `minimumSlip` payı) yana kayar, böylece kimse kimseye takılmaz. `minimumPush` altındaki itiş kaydedilmez.
+- **`hold`:** yerini koruma gücü = kilo (`defaultWeight`: kilosu bilinmeyen) × (`strengthFloor` + `strengthRange` × güç/100) × duruş. İtene yüzü dönükse `facing` kadar artar; topu saklayan sırtıyla `shielding` kat dayanır.
+- **`path`:** hedefe giderken yoldaki oyuncunun etrafından dolaşma: rakibe `clearanceMetres`, takım arkadaşına `teamMateClearanceMetres` pay bırakılır; en çok `lookSeconds` (ve `lookMetres`) ilerisine bakılır, en çok `maximumTurn` radyan dönülür. Yolu topu taşıyana `carrierBallSide` metreden yakın geçecek olan top tarafından dolanır. `setOffSpeed`: duran oyuncu bu hızla yola çıkmış sayılır (m/sn).
+- **`taking`:** rakip takımın topu ancak ayak değince alınır: top `strideMetres` yakınına gelince, daha uzaktan geçiyorsa en çok `stretchMetres` uzatılan bacakla. Topa giden `patienceSeconds` içinde varamazsa vazgeçer; saklayan oyuncunun `shieldMetres` yakınından geçerek uzanılmaz. Dokunuş çizime en çok `foreseenSeconds` önceden haber verilir.
+- **`push`:** art arda gelen itişler `memorySeconds` içinde toplanır; toplam `staggerSpeed` (m/sn) olunca oyuncu sendeler.
+
 ## match-sim-restarts.json (`RESTART_DATA`)
 
 Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas yarıçapı; frikik çıkış hızı ve barajın tepki/sıçrama zarfı. Sonuç zarı yoktur. Aynı ortak top uçuşu ve oyuncu hareket sınırlarını kullanır.

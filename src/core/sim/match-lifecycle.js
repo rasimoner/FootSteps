@@ -5,6 +5,7 @@ import { endSimulationCarry } from './dribbling.js';
 import { acquireSimulationBall } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { integrateSimPlayer, faceSimulationPlayer } from './player-movement.js';
+import { separateSimulationBodies } from './body-contact.js';
 import { pointDistance } from './geometry.js';
 import { isPostGoalKickoff, usesNaturalMatchClock } from './simulation-clock.js';
 
@@ -27,6 +28,7 @@ export function prepareSimulationMatch(simulation, control) {
   if (match.phase === 'goal' && usesNaturalMatchClock(simulation)) return prepareCareerGoalRestart(simulation);
   prepareKickoffPlayers(simulation);
   for (const team of simulation.teams) for (const player of team.players) { recoverSimulationDefender(simulation, player); integrateSimPlayer(player); }
+  separateSimulationBodies(simulation);
   faceKickoffReceiver(simulation);
   acceptKickoffInput(match.restart, control);
   if (kickoffReady(simulation)) stageKickoff(simulation, control);
