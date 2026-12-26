@@ -4,6 +4,8 @@ Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.41.0](docs/v0.41.0-release.md): Oyuncular birbirinin içinden geçmez, top ayak değince el değiştirir; telefon için daha az iş ve "Pil dostu".
+
 - [0.40.1](docs/v0.40.1-release.md): Bacaklar insan gibi bükülür: kalça, diz ve bilek sınırları, topa dönen gövde, yumuşak geçişler.
 
 - [0.40.0](docs/v0.40.0-release.md): Top ayağın içinden geçmez: kenardan dokunuş, topu çeviren ayak, topun etrafından dolanan bacak.
