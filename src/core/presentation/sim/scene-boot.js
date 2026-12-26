@@ -76,8 +76,8 @@ const ankleOver = (actor, stance) => boneOffset(actor, `${stance.side}ToeBase`).
 // The same for a boot that stands as told, with its heel up or turned.
 export const hipAboveStance = (actor, { share, ...stance }) => hipAboveReach(actor, { side: stance.side, ankle: ankleOver(actor, stance), share });
 
-export const hipHeight = actor => actor.bones.LeftUpLeg.getWorldPosition(new THREE.Vector3()).add(actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3())).y / 2;
-export const toeFromBody = (actor, side) => bodyFromWorld(actor, actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()));
+export const hipHeight = ({ bones }) => placeOf(bones.LeftUpLeg, new THREE.Vector3()).add(placeOf(bones.RightUpLeg, new THREE.Vector3())).y / 2;
+export const toeFromBody = (actor, side) => bodyFromWorld(actor, placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3()));
 // Where the last picture showed the boot; without one, where the run has it.
 export const drawnToe = (actor, seen, side) => seen?.toes[side] ?? toeFromBody(actor, side);
 // Measured from the grass he stands on: the body sinks into a strike, or gets up into it, and the boot does not.

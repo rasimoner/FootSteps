@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { placeOf } from '../match3d/newview/body-matrices.js';
 
 /* How much of its way to the ball a boot makes in one picture. A ball that arrives in the middle of a step can be
    known of too late: a far boot is then still on its way when it is touched. */
 export function reachPace(actor, { side, target, seconds }) {
   if (!(seconds > 0 && seconds <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds)) return 1;
-  const way = actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()).distanceTo(target);
+  const way = placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3()).distanceTo(target);
   return SIM_VIEW_DATA.pose.reachMetresPerSecond * seconds / Math.max(way, Number.EPSILON);
 }
 
@@ -19,6 +20,6 @@ export function withinReach(actor, { position, weight }) {
 }
 
 export function nearestBoot(actor, target) {
-  const distance = side => actor.bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3()).distanceTo(target);
+  const distance = side => placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3()).distanceTo(target);
   return distance('Left') < distance('Right') ? 'Left' : 'Right';
 }

@@ -7,6 +7,7 @@ import { ACTIONS, applyAction, envelope, footClearance } from './actions.js';
 import { restorePoseBase, rememberPoseBase, stableArmPole, blendArmPose } from './pose-base.js';
 import { sizeOf } from './rig.js';
 import { settleOnFoot } from './standing-foot.js';
+import { raiseBody, refreshBody } from './body-matrices.js';
 import { headingTurn, keepLegHuman, reachWithLeg } from './leg-reach.js';
 import { matchGait } from './gait.js';
 
@@ -781,11 +782,11 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
         groundW = 0; p.ground = 0;
       }
     }
-    p.model.updateMatrixWorld(true);
+    refreshBody(p);
     if (groundW > 0.01) p.ground = lerp(p.ground, -footClearance(p.bones) * groundW, Math.min(1, dt * 12));
     else if (compact > 0.005) p.ground = lerp(p.ground, Math.max(0, -footClearance(p.bones)), Math.min(1, dt * 12));   // a straighter leg would dig in
     else p.ground = lerp(p.ground, 0, Math.min(1, dt * 8));
-    if (Math.abs(p.ground) > 1e-4) { p.model.position.y += p.ground; p.model.updateMatrixWorld(true); }
+    if (Math.abs(p.ground) > 1e-4) raiseBody(p, p.ground);
     if (K > 0.05 && !p.feet) keeperFeet(p, dt, K); else p.gkLock = null;
     applyFeet(p);
     applyHands(p);
