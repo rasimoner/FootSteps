@@ -21,7 +21,7 @@ export function poseSimulationContactFoot(runtime, actor, context) {
   poseRestartApproach(runtime, actor, context);
   const strike = openPlayStrikeContact(actor, context);
   if (strike) return poseOpenPlayStrike(runtime, actor, { contact: strike, time: context.frame.physicsTime });
-  if (actor.act?.name === 'standingPoke' && !isDribblingBall(context)) return poseStandingPokeFeet(runtime, actor, context);
+  if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, { ...context, dribbles: isDribblingBall(context) });
   actor.scenePokePlant = null;
   if (actor.motion?.name === 'tackle') return poseSlideFeet(actor, context);
   poseFeetAtBall(runtime, actor, context);

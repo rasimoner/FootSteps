@@ -1,19 +1,21 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
-import { poseTakingTouch } from './scene-dribble-feet.js';
+import { poseDribbleTouch, poseTakingTouch } from './scene-dribble-feet.js';
 import { claimBoot } from './scene-boot-claims.js';
 import { bodyFromWorld, keepOffGrass, standOnGrass } from './scene-boot.js';
 
 const settings = SIM_VIEW_DATA.standingPoke, pose = SIM_VIEW_DATA.pose;
 const toe = new THREE.Vector3();
 
-export function poseStandingPokeFeet(runtime, actor, { sample, frame }) {
+// `dribbles` says that the poke has won him the ball: his boot goes on with it while the other one still stands.
+export function poseStandingPokeFeet(runtime, actor, { sample, frame, dribbles }) {
   const elapsed = frame.physicsTime - actor.act.t0;
   if (elapsed < settings.plantStart) return;
   plantSupportBoot(runtime, actor, elapsed);
   const hit = frame.contacts.findLast(event => event.type === 'tackle' && event.kind === 'standing' && event.fromId === sample.id
     && event.contact === 'ball' && event.time <= frame.physicsTime);
-  if (hit) alignContactBoot(runtime, actor, { hit, time: frame.physicsTime });
+  if (dribbles) poseDribbleTouch(actor, frame.ball);
+  else if (hit) alignContactBoot(runtime, actor, { hit, time: frame.physicsTime });
   else if (frame.ball.touch?.playerId === sample.id) pokeAtBall(actor, frame);
   for (const side of ['Left', 'Right']) keepOffGrass(actor, side);
 }
