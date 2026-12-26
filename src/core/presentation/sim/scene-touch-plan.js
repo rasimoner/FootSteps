@@ -11,12 +11,15 @@ const up = new THREE.Vector3(0, 1, 0), STYLES = ['low', 'sole'], sideSign = { Le
    will still lie well a step later is left to roll. */
 export function planTouch(ball, path) {
   if (staysWell(ball, path)) return null;
-  const touches = touchMoments(path).filter(({ side }) => side !== ball.lifted && !isDrawnUp(path.actor, side)).flatMap(moment => describeTouch(ball, path, moment)).filter(Boolean);
+  const touches = touchMoments(path).filter(({ side }) => side !== ball.lifted && !isDrawnUp(path.actor, side) && !carriesHisPoke(path.actor, side)).flatMap(moment => describeTouch(ball, path, moment)).filter(Boolean);
   return touches.reduce((best, touch) => !best || touch.cost < best.cost ? touch : best, null);
 }
 
 // A leg that comes out of a strike is let down first.
 const isDrawnUp = ({ sceneBoots }, side) => sceneBoots?.[side].y > limits.highestBoot;
+
+// He stands on it until the boot that has won him the ball is back.
+const carriesHisPoke = ({ scenePokePlant }, side) => side === 'Left' && scenePokePlant?.weight > 0;
 
 // A touch that has been planned keeps its boot, the part of it he plays the ball with, and its moment, whatever he does in the meantime.
 export const keepTouch = (ball, path, { side, style, after, half }) => describeTouch(ball, path, { side, after, half, cost: 0, styles: [style], slack: reach.begunSlack });

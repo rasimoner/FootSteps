@@ -6,7 +6,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { pointDistance, projectOntoSegment, subtractPoints } from './geometry.js';
 
-const { sqrt, max, hypot } = Math;
+const { sqrt, min, max, hypot } = Math;
 const settings = BODY_DATA.taking, STEP = MATCH_SIM_DATA.clock.stepSeconds;
 
 /* The other team's ball is his once his boot is on it, not when he comes near. Who is first to it is settled as for any
@@ -71,19 +71,28 @@ function bootContactShare(offset, travel, reach) {
 export function foreseeSimulationTaking(simulation) {
   const { ball } = simulation;
   if (ball.heldBy != null) return null;
-  return foreseeTackle(simulation) ?? (ball.ownerId == null ? foreseeRunner(simulation) : null);
+  const tackle = foreseeTackle(simulation), runner = ball.ownerId == null ? foreseeRunner(simulation) : null;
+  return tackle && !(runner?.time < tackle.time) ? tackle : runner;
 }
 
 function foreseeTackle({ teams, ball, tick, time }) {
   const tackles = teams.filter(({ id }) => id !== ball.teamId).flatMap(({ players }) => players).filter(({ duel }) => duel.tackle?.kind === 'standing' && duel.tackle.contactTick >= tick);
   const [first] = tackles.sort((left, right) => left.duel.tackle.contactTick - right.duel.tackle.contactTick);
-  return first ? { playerId: first.id, time: time + (first.duel.tackle.contactTick - tick) * STEP, position: { ...first.duel.tackle.aim } } : null;
+  if (!first) return null;
+  const { aim, contactTick } = first.duel.tackle, seconds = (contactTick - tick) * STEP;
+  return { playerId: first.id, time: time + seconds, position: whereBootLands(aim, { x: ball.position.x + ball.velocity.x * seconds, y: ball.position.y + ball.velocity.y * seconds }) };
+}
+
+// A tackle wins a ball that is this near to where he aims, so his boot comes down on it there.
+function whereBootLands(aim, ball) {
+  const off = subtractPoints(ball, aim), share = min(1, MATCH_SIM_DATA.duels.footRadius / max(hypot(off.x, off.y), Number.EPSILON));
+  return { x: aim.x + off.x * share, y: aim.y + off.y * share };
 }
 
 function foreseeRunner(simulation) {
   const { ball } = simulation, { players, byId } = simulationRuntime(simulation), taker = takerOf(simulation), carrier = byId.get(ball.carry?.playerId);
   const takers = taker ? [taker] : players.filter(player => takesWithBoot(simulation, player) && simulationPlayerAvailable(player) && mayGoForBall(simulation, player, carrier));
-  const latest = taker ? settings.foreseenSeconds : Math.min(settings.foreseenSeconds, secondsToCarrier(simulation));
+  const latest = taker ? settings.foreseenSeconds : min(settings.foreseenSeconds, secondsToCarrier(simulation));
   const first = takers.map(player => ({ player, seconds: secondsToBoot(player, ball, player === taker ? secondsToCarrier(simulation) : Infinity) })).reduce((best, next) => next.seconds < best.seconds ? next : best, { seconds: latest });
   return first.player ? { playerId: first.player.id, time: simulation.time + first.seconds, position: predictSimulationBall(ball, first.seconds).position } : null;
 }

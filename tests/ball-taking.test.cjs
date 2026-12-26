@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { strikeFixture } = require('./support/strike.cjs');
+const { bundleModules } = require('./support/simulation-scene.cjs');
 
 const BOOT_REACH_METRES = 0.85;
 const away = ({ position }, ball) => Math.hypot(position.x - ball.position.x, position.y - ball.position.y);
@@ -44,6 +45,31 @@ test('the picture is told ahead of time whose boot comes, where and when', () =>
   assert.ok(foreseen.length >= 2, `it was known ${foreseen.length} steps ahead`);
   assert.equal(last.playerId, taker.id);
   assert.ok(Math.abs(last.time - touch.time) < 0.1, `foreseen for ${last.time.toFixed(2)}, touched at ${touch.time.toFixed(2)}`);
+});
+
+test('whose foot is already out for a tackle is foreseen to have it when he gets to it before that', () => {
+  const { api, simulation, taker } = looseBall({ velocity: { x: 0.5, y: 0 }, rival: { x: 1.3, y: 0 }, run: { x: -4, y: 0 } });
+  taker.duel.tackle = { kind: 'standing', contactTick: simulation.tick + 4, aim: { x: 0.4, y: 0.3 } };
+  const foreseen = api.foreseeSimulationTaking(simulation), atTheTackle = simulation.time + 0.4;
+  assert.equal(foreseen.playerId, taker.id);
+  assert.ok(foreseen.time < atTheTackle - 0.1, `he runs into it ${(atTheTackle - foreseen.time).toFixed(2)} s before the tackle`);
+});
+
+test('a boot put out for a tackle comes down on the ball, as near to where he aimed as the ball will be', () => {
+  const { api, simulation, taker } = looseBall({ velocity: { x: 0, y: -3 }, rival: { x: 0, y: 1 } }), { footRadius } = api.MATCH_SIM_DATA.duels;
+  simulation.ball.ownerId = simulation.teams[0].players.at(-1).id;
+  const foreseenAt = aim => { taker.duel.tackle = { kind: 'standing', contactTick: simulation.tick + 1, aim }; return api.foreseeSimulationTaking(simulation).position; };
+  const near = foreseenAt({ x: 0, y: 0 }), far = foreseenAt({ x: 0, y: 2 });
+  assert.ok(near.y < -0.25, `the ball rolls on until then, the boot is drawn to ${near.y.toFixed(2)}`);
+  assert.ok(Math.abs(far.y - (2 - footRadius)) < 1e-9, `a ball he misses does not draw his boot to it: ${far.y.toFixed(2)}`);
+});
+
+test('the picture still sees the boot come in the very step in which the tackle wins the ball', async () => {
+  const { sceneTouchCue } = await bundleModules(['scene-touch-cue.js']), ball = { position: { x: 0, y: 0 }, height: 0 };
+  const won = { type: 'tackle', kind: 'standing', contact: 'ball', fromId: 'o4', time: 10.1 };
+  const cue = contact => sceneTouchCue({ physicsTime: 10, ball }, { physicsTime: 10.1, ball: { ...ball, position: { x: 0.2, y: 0 } }, contacts: [contact] }, 10.05);
+  assert.deepEqual([cue(won).playerId, cue(won).time, cue(won).position.x], ['o4', 10.1, 0.2]);
+  assert.equal(cue({ ...won, contact: 'none' }), null);
 });
 
 test('nobody reaches for the ball through the man who shields it', () => {

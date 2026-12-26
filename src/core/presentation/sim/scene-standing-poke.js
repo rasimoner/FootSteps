@@ -24,6 +24,7 @@ function plantSupportBoot(runtime, actor, elapsed) {
   actor.bones.LeftToeBase.getWorldPosition(toe);
   if (actor.scenePokePlant?.time !== actor.act.t0) actor.scenePokePlant = { time: actor.act.t0, point: spotToStand(actor, actor.sceneBoots?.Left) };
   const { point } = actor.scenePokePlant, weight = 1 - THREE.MathUtils.smoothstep(elapsed, settings.releaseStart, settings.releaseEnd);
+  actor.scenePokePlant.weight = point ? weight : 0;
   if (point) claimBoot(actor, 'Left', standOnGrass(actor, { side: 'Left', spot: point, weight }));
 }
 

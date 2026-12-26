@@ -13,7 +13,7 @@ const { sceneFixture } = require('./support/simulation-scene.cjs');
 /* Whoever dribbles, the ball meets his boots from outside: no leg goes through it, and it turns only where a boot is at
    it. Measured on the mesh the phone draws, for the user's player, his team-mates and the other team alike. */
 const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS = 0.015;
-const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3;
+const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: { seed: 1, skipSeconds: 20, seconds: 25 }, player: { seed: 3, skipSeconds: 20, seconds: 25 } };
@@ -24,6 +24,7 @@ function assertMetFromOutside(pictures) {
   const touches = readTouches(pictures);
   assert.ok(touches.deepestCentimetres <= DEEPEST_CENTIMETRES, `a leg is ${touches.deepestCentimetres} cm in the ball`);
   assert.equal(touches.turnsWithoutAFoot, 0, `the ball turns by itself in some of its ${touches.turns} turns`);
+  assert.ok(touches.curvesToATaker <= MOST_CURVES_TO_A_TAKER, `${touches.curvesToATaker} times it curves to the boot of the man who takes it`);
 }
 
 for (const [name, record] of Object.entries(RUNS)) test(`${name}: the ball meets his boots from outside and turns only there`, async () => {
