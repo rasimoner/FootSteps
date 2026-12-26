@@ -28,6 +28,7 @@ import { createDribbleBall } from './scene-dribble-ball.js';
 import { turnedTowards } from './scene-body-heading.js';
 import { keepLegsHuman } from './scene-boot.js';
 import { keepAnklePace } from './scene-ankle-pace.js';
+import { refreshBody } from '../match3d/newview/body-matrices.js';
 import { extraRise } from '../match3d/newview/rig.js';
 
 // Only the detached scene sample reaches here. Runtime locomotion/ball solvers are never called.
@@ -143,7 +144,7 @@ function finishActorPose(actor, { sample, frame, seconds }) {
   settleSlideVictimFall(actor, frame.physicsTime);
   groundGoalCelebration(actor, sample.celebration);
   actor.syncBody?.(actor);
-  actor.model.updateMatrixWorld(true);
+  refreshBody(actor);
   keepLegsHuman(actor);
   keepAnklePace(actor, seconds);
   finishOffBall(actor, { sample, frame, seconds });

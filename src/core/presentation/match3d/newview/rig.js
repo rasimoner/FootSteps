@@ -11,6 +11,13 @@ export const boneOffset = (actor, name) => actor.bones[name].position.clone().mu
    there, a taller one that much less. */
 export const extraRise = (actor, height) => (1 - sizeOf(actor)) * height;
 
+/* A bone is turned by its quaternion alone. three would work out the three angles of `rotation` anew each time, dozens of
+   times for every bone of every picture, and nobody reads them. */
+function turnByQuaternion(bone) {
+  bone.quaternion._onChange(() => {});
+  return bone;
+}
+
 export function loadRig(data) {
   if (data?.format !== 'managerstory-rig-1') throw new Error('Unknown rig format');
   const bones = data.bones;
@@ -19,7 +26,7 @@ export function loadRig(data) {
   function newInstance() {
     const group = new THREE.Group(), byName = {}, list = [];
     for (const [name, parent] of bones) {
-      const b = new THREE.Bone(); b.name = name;
+      const b = turnByQuaternion(new THREE.Bone()); b.name = name;
       const local = world[name].clone(); if (parent) local.sub(world[parent]);
       b.position.copy(local);
       (parent ? byName[parent] : group).add(b);

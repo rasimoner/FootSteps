@@ -1,5 +1,6 @@
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { ACTIONS } from '../match3d/newview/actions.js';
+import { refreshLegs } from '../match3d/newview/body-matrices.js';
 
 // Blend recorded limb samples before foot planting; IK corrections never feed the next gait sample.
 export function blendSimulationGait(actor, seconds) {
@@ -14,5 +15,5 @@ export function blendSimulationGait(actor, seconds) {
     actor.sceneGaitPose[name] ??= bone.quaternion.clone();
     actor.sceneGaitPose[name].copy(bone.quaternion);
   }
-  actor.model.updateMatrixWorld(true);
+  refreshLegs(actor);
 }
