@@ -50,9 +50,9 @@ for (const side of [0, 1]) for (const speed of [STANDING, RUNNING]) test(`team $
   assertStandsFirm(film, strikeOf(fixture));
 });
 
-const WATCHED_STEPS = 400, STEPS_BEFORE = 10, STEPS_AFTER = 4;
+const WATCHED_STEPS = 600, STEPS_BEFORE = 10, STEPS_AFTER = 4;
 
-// Every strike both teams play by themselves in the first forty seconds, each with the steps of the match around it.
+// Every strike both teams play by themselves in the first minute, each with the steps of the match around it.
 function plannedStrikes() {
   const { api, simulation } = strikeFixture(), frames = [captureFrame(simulation)];
   while (frames.length <= WATCHED_STEPS) {
