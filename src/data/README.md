@@ -151,7 +151,7 @@ Oyuncuların birbirine değmesi ve rakibin topunu almak. Yalnız kariyer kuralla
 - **`taking`:** rakip takımın topu ancak ayak değince alınır: top `strideMetres` yakınına gelince, daha uzaktan geçiyorsa en çok `stretchMetres` uzatılan bacakla. Müdahale eden ayak topu `lungeMetres` içindeyse kazanır, daha uzaktaysa ancak ucuyla dürter ve top boşta kalır. Topa giden `patienceSeconds` içinde varamazsa vazgeçer; saklayan oyuncunun `shieldMetres` yakınından geçerek uzanılmaz. Dokunuş çizime en çok `foreseenSeconds` önceden haber verilir.
 - **`push`:** art arda gelen itişler `memorySeconds` içinde toplanır; toplam `staggerSpeed` (m/sn) olunca oyuncu sendeler. Topla oynayanı ya da `goingForMetres` içindeki boş topa gideni arkadan `foulSpeed` ve üstü bir hızla itmek fauldür: iten arkasındadır (`behindCosine`), itiş koştuğu yönedir (`alongCosine`, `foulRunningSpeed` üstünde koşarken). Yandan, omuz omuza temas serbesttir.
 - **`balance`:** denge kaybı. `outmuscled` omuz mücadelesini kaybeden, `lunge` boşa müdahale eden, `knee` tek dizi yere değen, `fall` düşen oyuncu. `longestSeconds` eksi `skillSeconds` × çeviklik sürer, bu sırada hızının `speedRatio` payıyla koşar; `grounded` olanlar bu sürede oynayamaz. `pushSpeed`: bu hızda itilen, `tackleSpeed`: bu hızda bacağına girilen bu duruma düşer.
-- **`legs`:** kayarak müdahalede bacağa çarpış `slideAddsSpeed` kadar sert sayılır.
+- **`legs`:** kayarak müdahalede bacağa çarpış `slideAddsSpeed` kadar sert sayılır. Koşarken bacağına girilen koştuğu yöne düşer; ayağın süpürme yönü `sweepSpeed` (m/sn) kadar ağırlık taşır.
 
 ## match-sim-bodies-view.json (`BODY_VIEW`)
 

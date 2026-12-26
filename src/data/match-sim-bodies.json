@@ -12,5 +12,5 @@
     "knee": { "longestSeconds": 1.1, "skillSeconds": 0.3, "speedRatio": 0, "grounded": true, "pushSpeed": 2.1, "tackleSpeed": 8.6 },
     "fall": { "longestSeconds": 2, "skillSeconds": 0.5, "speedRatio": 0, "grounded": true, "pushSpeed": 2.6, "tackleSpeed": 10 }
   },
-  "legs": { "slideAddsSpeed": 2 }
+  "legs": { "slideAddsSpeed": 2, "sweepSpeed": 2 }
 }

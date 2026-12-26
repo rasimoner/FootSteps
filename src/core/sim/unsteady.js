@@ -7,13 +7,13 @@ const settings = BODY_DATA.balance;
 const WORSE = ['outmuscled', 'lunge', 'knee', 'fall'];
 
 /* A man who has lost his balance needs a moment to find it again: after a tackle at nothing (`lunge`), beaten shoulder to
-   shoulder (`outmuscled`), down on one knee (`knee`) or on the grass (`fall`). `thrown` is the way it took him. What is worse
-   takes the place of what is not; the other way round he first gets over what he has. */
-export function loseBalance({ tick }, player, { kind, thrown = { x: 0, y: 0 } }) {
+   shoulder (`outmuscled`), down on one knee (`knee`) or on the grass (`fall`). `thrown` is the way it took him, from
+   `sinceTick` on. What is worse takes the place of what is not; the other way round he first gets over what he has. */
+export function loseBalance({ tick }, player, { kind, thrown = { x: 0, y: 0 }, sinceTick = tick }) {
   const { duel } = player;
   if (duel.unsteady && WORSE.indexOf(duel.unsteady.kind) >= WORSE.indexOf(kind)) return;
   const { longestSeconds, skillSeconds, grounded } = settings[kind];
-  duel.unsteady = { kind, x: thrown.x, y: thrown.y, sinceTick: tick, untilTick: tick + simulationDurationTicks(longestSeconds - skillSeconds * agilityOf(player)) };
+  duel.unsteady = { kind, x: thrown.x, y: thrown.y, sinceTick, untilTick: tick + simulationDurationTicks(longestSeconds - skillSeconds * agilityOf(player)) };
   if (grounded) Object.assign(duel, { state: 'grounded', untilTick: duel.unsteady.untilTick, tackle: null });
 }
 

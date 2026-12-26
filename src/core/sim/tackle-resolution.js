@@ -77,7 +77,13 @@ function shakeBalance(simulation, { defender, victim, attempt, contact, reckless
   if (contact.contact === 'none' && kind === 'standing') loseBalance(simulation, defender, { kind: 'lunge', thrown: subtractPoints(to, from) });
   if (contact.contact !== 'player' && !reckless || victim.slot === 'GK' || !simulationPlayerAvailable(victim)) return;
   const fall = balanceLostTo('tackleSpeed', speed + Number(kind === 'sliding') * BODY_DATA.legs.slideAddsSpeed);
-  if (fall) loseBalance(simulation, victim, { kind: fall, thrown: subtractPoints(to, from) });
+  if (fall) loseBalance(simulation, victim, { kind: fall, thrown: trippedWay(victim, subtractPoints(to, from)) });
+}
+
+// His body goes on the way he ran, over the leg that has been taken from under him; one who stands goes the way of the boot.
+function trippedWay({ velocity }, { x, y }) {
+  const share = BODY_DATA.legs.sweepSpeed / Math.max(Math.hypot(x, y), Number.EPSILON);
+  return { x: velocity.x + x * share, y: velocity.y + y * share };
 }
 
 function takeTackledBall(simulation, defender, { result, attempt }) {

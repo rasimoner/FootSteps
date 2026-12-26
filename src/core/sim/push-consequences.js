@@ -28,7 +28,8 @@ const canBeMoved = player => player.slot !== 'GK' && !player.duel.tackle && (sim
 function feelPush(simulation, player, pusher) {
   // A long lean pushes him far without a blow, and a blow that glances off does not push him far: neither brings him down.
   const { push } = player, speed = hypot(push.x, push.y), isFoul = !push.punished && isPushInTheBack(simulation, player, pusher), kind = balanceLostTo('pushSpeed', Math.min(speed, push.blow));
-  if (kind) loseBalance(simulation, player, { kind, thrown: push });
+  // The two have met at the end of this step.
+  if (kind) loseBalance(simulation, player, { kind, thrown: push, sinceTick: simulation.tick + 1 });
   if (isFoul) {
     push.punished = true;
     recordSimulationFoul(simulation, pusher, { victim: player, kind: 'push', speed });
