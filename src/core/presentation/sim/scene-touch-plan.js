@@ -53,14 +53,17 @@ function rests(ball, path) {
 }
 
 function describeTouch(ball, path, { side, after, half, cost, hurried, slack, styles = STYLES }) {
-  const met = rolled(ball, after), start = slowed(ball.velocity, after);
+  const met = rolled(ball, after), start = slowed(ball.velocity, after), close = limits.closeCost * ranUpon(path, { met, after });
   const touches = styles.map(style => {
     const sent = velocityAfter({ met, velocity: start, path, after, half, side, style }).sub(start), push = sent.clone().normalize();
     const stretch = sent.length() >= limits.leastPush && !hasToCross(path.actor.sceneBoots?.[side], { style, ball, push }) ? stretchTo(path, { style, side, after, met, push }, slack) : Infinity;
-    return { side, style, after, half, hurried, met, push, stretch, cost: cost + limits.styleCost[style] + limits.stretchCost * stretch ** 2 };
+    return { side, style, after, half, hurried, met, push, stretch, cost: cost + close + limits.styleCost[style] + limits.stretchCost * stretch ** 2 };
   });
   return touches.find(({ stretch }) => stretch < 1) ?? null;
 }
+
+// How much nearer than it lies well for him a man who runs straight on lets the ball come: soon he would run over it.
+const ranUpon = (path, { met, after }) => path.steady ? Math.max(0, spotAhead(path, after).sub(met).dot(path.bodyAt(after))) : 0;
 
 /* How the ball leaves the boot: so that it lies where he can play it again when he takes his next step but one, or his
    next one while he turns or brakes. A boot on the grass can send it on or aside; only a sole holds it back. */

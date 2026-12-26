@@ -11,7 +11,7 @@ const STANDS_SECONDS = 0.04;
 /* How much longer than in his run a boot may be in the air up to the contact: the last step of a shot is a long one, and
    a cross can have him turn first. The steps with the ball at his feet are shorter than those of a free run, and with the
    button down he makes one of those: that long a flight is no mistake. */
-const LONGER_SECONDS = { shoot: 0.16, pass: 0.05, through: 0.05, cross: 0.12 }, FREE_FLIGHT_SECONDS = 0.68;
+const LONGER_SECONDS = { shoot: 0.16, pass: 0.05, through: 0.05, cross: 0.12 }, FREE_FLIGHT_SECONDS = 0.78;
 const longestFlight = (usual, { button }) => Math.max(usual + LONGER_SECONDS[button], FREE_FLIGHT_SECONDS);
 const SECONDS_TO_CONTACT = { tap: 0.25, pass: 0.07 }, FULL_BAR_SECONDS = 0.62;
 
