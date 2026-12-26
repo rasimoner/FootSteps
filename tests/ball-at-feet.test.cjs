@@ -8,7 +8,7 @@ const { samplesOf } = require('../tools/foot-report/drawn-match.cjs');
 const { recordDribble, turningStick, straightStick, plannedStick } = require('../tools/ball-report/dribble-run.cjs');
 const { drawBall, drawBallAgain } = require('../tools/ball-report/drawn-ball.cjs');
 const { readTouches } = require('../tools/ball-report/touches.cjs');
-const { sceneFixture } = require('./support/simulation-scene.cjs');
+const { bundleModules, sceneFixture } = require('./support/simulation-scene.cjs');
 
 /* Whoever dribbles, the ball meets his boots from outside: no leg goes through it, and it turns only where a boot is at
    it. Measured on the mesh the phone draws, for the user's player, his team-mates and the other team alike. */
@@ -16,7 +16,7 @@ const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS
 const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
-const MATCHES = { manager: { seed: 1, skipSeconds: 20, seconds: 25 }, player: { seed: 3, skipSeconds: 20, seconds: 25 } };
+const MATCHES = { manager: { seed: 1, skipSeconds: 20, seconds: 25 }, player: { seed: 8, skipSeconds: 20, seconds: 25 } };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 
@@ -82,4 +82,12 @@ test('the view only draws: what the motor shows is left as it is', async () => {
     farthest = Math.max(farthest, Math.hypot(ball.position.x - sample.ball.position.x, ball.position.z - sample.ball.position.z));
   }
   assert.ok(farthest > 0.05, 'the ball that is drawn goes its own way meanwhile');
+});
+
+test('when he has run past his ball it stays where it lies, and does not run after him', async () => {
+  const { createDribbleBall } = await bundleModules(['scene-dribble-ball.js']), view = createDribbleBall(), seconds = 1 / 30, lies = { x: 0, y: 0.11, z: 0 };
+  const picture = index => ({ phase: 'playing', physicsTime: index * seconds, contacts: [], players: [{ id: 9, slot: 'ST', teamId: 'user', position: { x: 0.5 + 4 * index * seconds, y: 0, z: 0 }, velocity: { x: 4, y: 0, z: 0 }, facing: 0 }],
+    ball: { ownerId: 9, heldBy: null, position: lies, velocity: { x: 0, y: 0, z: 0 }, carry: { playerId: 9 } } });
+  const drawnAt = Array.from({ length: 20 }, (_, index) => view.follow(picture(index), { seconds: index && seconds, actors: new Map() }).ball.position.x);
+  assert.ok(Math.max(...drawnAt.map(Math.abs)) < 0.05, `it has rolled ${Math.max(...drawnAt).toFixed(2)} m after him`);
 });

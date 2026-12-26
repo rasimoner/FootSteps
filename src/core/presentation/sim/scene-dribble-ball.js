@@ -82,7 +82,10 @@ const isAtFeet = ({ heldBy, position, restart, carry, passTechnique }) => heldBy
 const rollsFree = ({ ball: { heldBy, position, restart }, players }) => heldBy == null && !restart && position.y <= radius + settle.airMetres && !players.some(({ strike }) => strike);
 
 // A touch can be too heavy, or he runs on without the ball: then it lies where the motor has it.
-const isApart = ({ id, position }, { carry, position: { x, z } }) => carry?.playerId === id && Math.hypot(x - position.x, z - position.z) > settle.apartMetres;
+function isApart({ id, position, velocity }, { carry, position: { x, z } }) {
+  const off = { x: x - position.x, z: z - position.z }, ahead = off.x * velocity.x + off.z * velocity.z;
+  return carry?.playerId === id && (Math.hypot(off.x, off.z) > settle.apartMetres || ahead < -settle.passedMetres * Math.hypot(velocity.x, velocity.z));
+}
 
 const isLeftBehind = ({ ball, players }) => ball.heldBy == null && players.some(player => player.id === ball.ownerId && !player.strike && isApart(player, ball));
 
