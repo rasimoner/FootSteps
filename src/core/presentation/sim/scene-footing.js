@@ -147,11 +147,10 @@ function standStill({ actor, seconds, wanted }, side) {
 function goOn(moment, side) {
   const { actor, wanted, ball } = moment, step = moveStep(actor.sceneSteps[side], { ...moment, wanted: wanted[side], ahead: aheadOfRun(actor, side, wanted[side]), claim: moment.claims[side], ...actor.sceneLunge?.side === side && { pace: settings.touchSpeed } });
   const spot = step.lands && spotToLand(actor, side, { step, ball });
-  if (spot) {
-    delete actor.sceneSteps[side];
-    actor.scenePlants[side] = spot;
-  }
-  return step;
+  if (!spot) return step;
+  delete actor.sceneSteps[side];
+  actor.scenePlants[side] = spot;
+  return { ...step, toe: spot.target };
 }
 
 /* Where the step ends, or nearer to him, or beside the ball that lies there: no boot comes down on a ball, or where his hip
