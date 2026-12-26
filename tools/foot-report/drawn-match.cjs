@@ -8,10 +8,10 @@ const OFF_HIS_FEET = /dive|cheer|fall|slide|bicycle|scorpion/i;
 /* Draws every picture of a recorded stretch as a phone shows it and keeps where the boots are. `view` is the checkout
    whose view draws them, so that two versions can be asked about the same match. The scripted keyboard holds
    `performance.now` still, so the cost is read from the process clock. */
-async function drawStretch(frames, { api, view }) {
-  const { scene, soleOf } = await openView(view), pictures = [];
+async function drawStretch(frames, { view }) {
+  const { scene, soleOf, sampler } = await openView(view), pictures = [];
   let drawingMilliseconds = 0;
-  for (const { time, sample } of samplesOf(frames, api)) {
+  for (const { time, sample } of samplesOf(frames, sampler)) {
     const started = process.hrtime.bigint();
     scene.actors.apply(sample);
     drawingMilliseconds += Number(process.hrtime.bigint() - started) / NANOSECONDS_PER_MILLISECOND;
@@ -21,9 +21,9 @@ async function drawStretch(frames, { api, view }) {
 }
 
 /* The same stretch the way a goal is shown again: its last seconds, kept a few pictures apart, played back slowly. */
-async function drawReplay(frames, { api, view }) {
-  const { scene, soleOf } = await openView(view), { runtime, THREE } = scene, replay = scene.api.createSimulationReplay(runtime, new THREE.Object3D(), new THREE.PerspectiveCamera()), offHisFeet = new Map();
-  for (const { time, sample } of samplesOf(frames, api)) {
+async function drawReplay(frames, { view }) {
+  const { scene, soleOf, sampler } = await openView(view), { runtime, THREE } = scene, replay = scene.api.createSimulationReplay(runtime, new THREE.Object3D(), new THREE.PerspectiveCamera()), offHisFeet = new Map();
+  for (const { time, sample } of samplesOf(frames, sampler)) {
     scene.actors.apply(sample);
     replay.record(sample);
     offHisFeet.set(time, new Set(sample.players.filter(player => isOffHisFeet(actorOf(runtime, player.id), { sample: player, time })).map(({ id }) => id)));
@@ -42,17 +42,19 @@ function playBack(replay, { shown, soleOf, THREE, isDown }) {
   return pictures;
 }
 
+/* `sampler` reads the pictures out of a recorded stretch the way that version does: which way a man looks is part of how he
+   is drawn. */
 async function openView(view) {
   const { sceneFixture } = require(path.join(view, 'tests/support/simulation-scene.cjs')), { SRC, locate } = require(path.join(view, 'tests/support/game.cjs'));
   const scene = await sceneFixture({ sizeOf: shirtSize });
-  return { scene, soleOf: await readBootPoints({ SRC, locate, THREE: scene.THREE }) };
+  return { scene, soleOf: await readBootPoints({ SRC, locate, THREE: scene.THREE }), sampler: await require(path.join(view, 'tools/strike-report/game-bundle.cjs')).loadStrikeGame() };
 }
 
-function* samplesOf(frames, api) {
+function* samplesOf(frames, sampler) {
   let index = 1;
   for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += 1 / PICTURES_PER_SECOND) {
     while (frames[index].physicsTime < time) index++;
-    yield { time, sample: api.sampleSimulationScene({ previousFrame: frames[index - 1], frame: frames[index], accumulatorSeconds: time - frames[index - 1].physicsTime }) };
+    yield { time, sample: sampler.sampleSimulationScene({ previousFrame: frames[index - 1], frame: frames[index], accumulatorSeconds: time - frames[index - 1].physicsTime }) };
   }
 }
 

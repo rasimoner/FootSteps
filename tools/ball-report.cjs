@@ -24,9 +24,9 @@ const STRETCHES = {
 
 async function report() {
   const api = await loadStrikeGame(), view = path.resolve(option('view') ?? path.join(__dirname, '..')), seconds = Number(option('seconds') ?? SECONDS), output = {};
-  for (const [name, record] of Object.entries(STRETCHES)) output[name] = readTouches(await drawBall(record(api, seconds), { api, view }));
+  for (const [name, record] of Object.entries(STRETCHES)) output[name] = readTouches(await drawBall(record(api, seconds), { view }));
   const ends = Array.from({ length: Math.floor(seconds / AGAIN_EVERY_SECONDS) }, (_, index) => (index + 1) * AGAIN_EVERY_SECONDS);
-  output.slowMotion = readTouches(await drawBallAgain(STRETCHES[SHOWN_AGAIN](api, seconds), { api, view, ends }));
+  output.slowMotion = readTouches(await drawBallAgain(STRETCHES[SHOWN_AGAIN](api, seconds), { view, ends }));
   console.table(output);
   const destination = process.argv.slice(2).find(argument => !argument.startsWith('--'));
   if (destination) fs.writeFileSync(destination, JSON.stringify(output, null, 2) + '\n');

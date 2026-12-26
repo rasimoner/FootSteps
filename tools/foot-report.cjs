@@ -16,7 +16,7 @@ const option = name => process.argv.find(argument => argument.startsWith(`--${na
 async function report() {
   const api = await loadStrikeGame(), view = path.resolve(option('view') ?? path.join(__dirname, '..')), output = {};
   for (const [mode, match] of Object.entries(MATCHES)) {
-    const frames = recordStretch(api, { mode, ...match, seconds: Number(option('seconds') ?? SECONDS) }), { pictures, millisecondsPerPicture } = await drawStretch(frames, { api, view });
+    const frames = recordStretch(api, { mode, ...match, seconds: Number(option('seconds') ?? SECONDS) }), { pictures, millisecondsPerPicture } = await drawStretch(frames, { view });
     const { stands, picture } = readFeet(pictures);
     output[mode] = { stands, picture: { ...picture, millisecondsPerPicture: Number(millisecondsPerPicture.toFixed(2)) } };
     console.log(`\n${mode}`);

@@ -1,4 +1,4 @@
-const STEP_SECONDS = 0.1, MATCH_SECONDS = 420, FOOT_METRES = 0.35, EDGE_METRES = { x: 44, y: 26 };
+const STEP_SECONDS = 0.1, MATCH_SECONDS = 420, FOOT_METRES = 0.35, EDGE_METRES = { x: 44, y: 26 }, RUNNING_SECONDS = 1.2, STOPPING_SECONDS = 2.2;
 
 /* One man with the ball and nobody near him: `stick(time, position)` steers him, { x, y } or null for a stick at rest, with
    `run` while the sprint button is down. */
@@ -51,6 +51,14 @@ function straightStick({ strength = 1, run = false } = {}) {
   };
 }
 
+// Off and to a stand again and again, each time the other way.
+function stoppingStick() {
+  return time => {
+    const turn = Math.floor(time / STOPPING_SECONDS), runs = time % STOPPING_SECONDS < RUNNING_SECONDS;
+    return runs ? { x: turn % 2 ? -1 : 1, y: 0 } : null;
+  };
+}
+
 // One leg after the other: { seconds, x, y, run }, nothing for a stick at rest.
 function plannedStick(legs) {
   let begins = 0;
@@ -58,4 +66,4 @@ function plannedStick(legs) {
   return time => { const { x = 0, y = 0, run } = plan.findLast(({ from }) => time >= from - Number.EPSILON); return { x, y, run }; };
 }
 
-module.exports = { recordDribble, turningStick, straightStick, plannedStick };
+module.exports = { recordDribble, turningStick, straightStick, stoppingStick, plannedStick };
