@@ -43,7 +43,7 @@ const isElsewhere = ({ motor: before }, motor, seconds) => before.distanceTo(mot
 
 function moveOn(ball, { frame, carrier, actors, motor, seconds }) {
   const taken = secondsToTaking(frame, carrier);
-  if (taken == null && ball.hastens) stopHastening(ball, { carrier, motor, seconds });
+  if (taken == null && ball.hastens && !isLeftBehind(frame)) stopHastening(ball, { carrier, motor, seconds });
   if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, played: frame.ball.velocity, taking: actors.get(carrier.id).sceneTaking });
   if (taken != null) hastenToTaker(ball, { motor, seconds, left: taken });
   else if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, course: frame.ball.course, seconds, time: frame.physicsTime });
@@ -59,7 +59,8 @@ function hastenToTaker(ball, { motor, seconds, left }) {
   ball.hastens = true;
 }
 
-// Whoever has it now, or has kept it after all, has it rolling along with him.
+/* Whoever has it now, or has kept it after all, has it rolling along with him. While it has run away from him the haste is
+   not over: the motor's ball comes back to him in a leap when the opponent gives up, and that is no speed to roll on with. */
 function stopHastening(ball, { carrier, motor, seconds }) {
   if (carrier) ball.velocity.set(carrier.velocity.x, 0, carrier.velocity.z);
   else ball.velocity.copy(motor).sub(ball.motor).setY(0).divideScalar(seconds);
