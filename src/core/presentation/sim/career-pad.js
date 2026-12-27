@@ -6,6 +6,7 @@ import { bindDerbyControls } from '../santra/derby-input.js';
 import { renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
 import { careerScreenDirection } from './career-screen-direction.js';
+import { createShotAim } from './shot-aim.js';
 import './career-pad.css';
 
 function addPad(surface) {
@@ -72,13 +73,13 @@ function readCameraInput(controls, views) {
   const input = controls.read();
   if (!controls.pad.touchSteering) return input;
   const view = (input.action === 'pass' && views.freeKick) || views.defense;
-  return view ? careerScreenDirection(input, view.position, view.camera) : input;
+  if (view) return careerScreenDirection(input, view.position, view.camera);
+  return views.shot.onScreen(input);
 }
 
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
-  const aim = createFreeKickAim(element('game'));
-  const feedback = element('feedback');
+  const aim = createFreeKickAim(element('game')), shotAim = createShotAim(element('game')), feedback = element('feedback');
   let expiry, previous = null, steeringView, freeKickPassView;
   const signal = text => {
     feedback.textContent = text;
@@ -87,7 +88,7 @@ export function createCareerPad(surface,enter) {
     expiry = setTimeout(()=>{ feedback.hidden=true; },1000);
   };
   const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
-  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, freeKick:freeKickPassView }));
+  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, freeKick:freeKickPassView }));
   bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {
     clear();
@@ -106,12 +107,13 @@ export function createCareerPad(surface,enter) {
     const selected = frame.players.find(player => player.id === session.selectedId);
     steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
+    shotAim.draw({ frame, selected, camera }, session, controls);
     element('hint').hidden = !session.waiting;
     pointToPlayer(element('marker'),frame,camera);
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
-  function clear() { controls.clear(); aim.clear(); }
+  function clear() { controls.clear(); aim.clear(); shotAim.clear(); }
   document.addEventListener('visibilitychange',clear);
   return { draw, clear, release:()=>switchMode(false), freeKickAim:()=>aim.aim };
 }

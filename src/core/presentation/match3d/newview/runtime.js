@@ -27,6 +27,8 @@ export const MOTIONS = {
 // V7.9 keeper footwork (Quaternius UAL, CC0): the set position, side-steps either way and the backpedal
 const GK_LOOPS = ['gkReady', 'gkLeft', 'gkRight', 'gkBack'];
 const LOCO = ['idle', 'walk', 'run', 'sprint'];
+const STANCES = ['jockey', 'shield', 'keeperReady', 'keeperSpread', 'throwHold'];
+const noStance = () => Object.fromEntries(STANCES.map(name => [name, 0]));
 // engine coordinates are pitch percent: x along the length, y across
 export const toWorld = p => V((p[0] / 100 - 0.5) * 105, 0, (p[1] / 100 - 0.5) * 68);
 
@@ -151,7 +153,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       model, mixer, A, bones: inst.bones, body,
       pos: V(), vel: V(), heading: 0, target: V(), want: 0, face: null, faceLock: false,
       phase: (h % 1000) / 1000, idleT: (h % 300) / 100, lean: 0, lastTouch: -9,
-      act: null, motion: null, loops: { jockey: 0, shield: 0, keeperReady: 0, throwHold: 0 }, loopsWant: { jockey: 0, shield: 0, keeperReady: 0, throwHold: 0 },
+      act: null, motion: null, loops: noStance(), loopsWant: noStance(),
       warp: null, dive: null, ground: 0, busy: false, gkPh: 0, gkSide: 0,
     }, d);
     p.toes = [p.bones.LeftToeBase, p.bones.RightToeBase];
@@ -614,7 +616,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     if (!p.A.gkReady) return 0;
     const ready = p.loops.keeperReady * (1 - mw) * (p.dive ? 1 - smooth(S.t - p.dive.start, 0, 0.12) : 1) * (1 - smooth(sp, 3.4, 4.6));
     const F = V(Math.sin(p.heading), 0, Math.cos(p.heading)), R = V(-Math.cos(p.heading), 0, Math.sin(p.heading));
-    const lat = p.vel.dot(R), fw = p.vel.dot(F);
+    const going = p.pace ?? p.vel, lat = going.dot(R), fw = going.dot(F);
     // moving towards the ball is a plain walk or run; across, a side-step; back, a backpedal
     const fwdW = smooth(fw, 0.5, 1.3);
     const side = smooth(Math.abs(lat), 0.15, 0.7) * (1 - fwdW), back = smooth(-fw, 0.3, 1.0) * (1 - side) * (1 - fwdW);
@@ -689,7 +691,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     }
     for (const k of Object.keys(MOTIONS)) if (p.A[k]) p.A[k].setEffectiveWeight(p.motion?.name === k ? mw : 0);
     // (a keeper with the ball at his feet runs with it like anyone else: no set position while he has it)
-    for (const k of ['jockey', 'shield', 'keeperReady', 'throwHold']) p.loops[k] = lerp(p.loops[k], k === 'keeperReady' && ball.owner === p && !ball.held ? 0 : p.loopsWant[k], Math.min(1, dt * (k === 'keeperReady' && ball.owner === p && !ball.held ? 20 : 5)));
+    for (const k of STANCES) p.loops[k] = lerp(p.loops[k], k === 'keeperReady' && ball.owner === p && !ball.held ? 0 : p.loopsWant[k], Math.min(1, dt * (k === 'keeperReady' && ball.owner === p && !ball.held ? 20 : 5)));
     // a keeper in his set position stays square to the ball: he side-steps across and backpedals in a
     // half crouch (recorded clips), and only runs when he has to cover ground fast
     const K = keeperFootwork(p, dt, sp, mw);
@@ -709,10 +711,10 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     if (p.motion?.name === 'header' && mw > 0 && p.keeper) {
       // a keeper going up for a high ball: the jump, no nod (his hands take it)
       const H = MOTIONS.header, u = clamp((mel - H.takeoff) / (H.land - H.takeoff), 0, 1);
-      lift = 4 * (H.lift + 0.1) * u * (1 - u);
+      lift = 4 * (H.lift + 0.1) * u * (1 - u) * (p.motion.weight ?? 1);
     } else if (p.motion?.name === 'header' && mw > 0) {
       const H = MOTIONS.header, u = clamp((mel - H.takeoff) / (H.land - H.takeoff), 0, 1);
-      lift = 4 * (H.lift + (p.motion.extraRise ?? 0)) * u * (1 - u);
+      lift = 4 * (H.lift + (p.motion.extraRise ?? 0)) * u * (1 - u) * (p.motion.weight ?? 1);
       // the nod: head and shoulders snap through the ball at contact
       const nod = 0.42 * Math.exp(-(((mel - H.contact) / 0.07) ** 2)) - 0.22 * Math.exp(-(((mel - H.contact + 0.13) / 0.08) ** 2));
       p.bones.Spine2.quaternion.multiply(qNod.setFromAxisAngle(xAxis, nod * 0.6 * mw));
@@ -720,7 +722,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     }
     let groundW = 0;
     if (K > 0) { applyAction(p.bones, 'keeperHands', 0, K); groundW = Math.max(groundW, K); }
-    for (const k of ['jockey', 'shield', 'keeperReady', 'throwHold']) {
+    for (const k of STANCES) {
       const w = p.loops[k] * (1 - mw) * (k === 'keeperReady' && p.A.gkReady ? 0 : 1);
       // a looping stance with several keys is played through its cycle (each player at his own phase)
       const per = ACTIONS[k].period, ph = per ? ((S.t / per + (p.idleT || 0) / 3) % 1) : 0;

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { sizeOf } from '../match3d/newview/rig.js';
+import { ballInGlove, ballInGloves } from './glove-on-ball.js';
+import { throwingShare, THROWING_HAND } from './scene-keeper-throw.js';
 
 // heldBy is authoritative possession. Its metric anchor stays in the engine; only the mesh uses the rig grip.
 export function createSimulationBallAnchor(runtime) {
@@ -8,7 +10,7 @@ export function createSimulationBallAnchor(runtime) {
   return frame => {
     const elapsed = frame.physicsTime - (previous?.time ?? frame.physicsTime);
     if (elapsed < 0 || elapsed > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds) { previous = null; release = null; }
-    const grip = simulationGripPoint(runtime, frame.ball.heldBy);
+    const grip = simulationGripPoint(runtime, frame);
     let position = grip ?? new THREE.Vector3().copy(frame.ball.position);
     if (hasDirectBallAnchor(grip, frame)) release = null;
     else if (previous?.held) release = { time: frame.physicsTime, from: previous.position.clone() };
@@ -19,10 +21,12 @@ export function createSimulationBallAnchor(runtime) {
   };
 }
 
-export function simulationGripPoint(runtime, heldBy) {
+export function simulationGripPoint(runtime, frame) {
+  const { heldBy } = frame.ball;
   if (heldBy == null) return null;
   const actor = runtime?.players.find(player => player.id === heldBy && !player.offPitch);
   if (!actor) return null;
+  if (actor.sceneSaves) return ballInGloves(actor).lerp(ballInGlove(actor, THROWING_HAND), throwingShare(frame, heldBy));
   return actor.bones.LeftHand.getWorldPosition(new THREE.Vector3())
     .add(actor.bones.RightHand.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5);
 }

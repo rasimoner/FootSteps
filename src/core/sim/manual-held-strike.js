@@ -47,8 +47,9 @@ function isAlmostCharged({ power = 0 }) {
   return (1 - power) * SANTRA_DATA.derby.chargeMs / 1000 <= MATCH_SIM_DATA.clock.stepSeconds;
 }
 
+// The target is his to change for as long as the button is down; the one he lets go with stands.
 function strikeIntent({ action, request, receiver, crossTarget }) {
-  return { action, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
+  return { action, target: null, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
 }
 
 const ballAtFoot = ({ ball }, owner) => ball.ownerId === owner.id && !(ball.control && ball.height > 0);

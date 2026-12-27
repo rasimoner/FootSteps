@@ -16,7 +16,8 @@ const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS
 const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTLED_SECONDS = 3, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
-const MATCHES = { manager: { mode: 'manager', seed: 1, skipSeconds: 20, seconds: 25 }, player: { mode: 'player', seed: 8, skipSeconds: 20, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 4, skipSeconds: 20, seconds: 5 } };
+const MATCHES = { manager: { mode: 'manager', seed: 2, skipSeconds: 18, seconds: 25 }, player: { mode: 'player', seed: 9, skipSeconds: 18, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 10, skipSeconds: 37, seconds: 5 },
+  'passes that come hard': { mode: 'player', seed: 8, skipSeconds: 71, seconds: 14 } };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 

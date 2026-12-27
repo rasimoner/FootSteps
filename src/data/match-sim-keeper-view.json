@@ -1,0 +1,24 @@
+{
+  "attempts": 4,
+  "historySeconds": 5,
+  "stance": { "readyMetres": 32, "spreadFromMetres": 8, "spreadAtMetres": 3.5, "windUpShare": 0.5, "standsBelowSpeed": 0.6, "runsAboveSpeed": 1.8 },
+  "gestures": { "proudFromMetres": 1.9, "ordersAfterSeconds": 0.9, "ordersWithinMetres": 40 },
+  "push": { "nearSeconds": 0.24, "farSeconds": 0.4, "farMetres": 1.6, "shortestSeconds": 0.16, "drive": 0.45, "dipMetres": 0.1, "liftsOffAt": 0.55 },
+  "contact": {
+    "leanShare": 0.4, "maximumLean": 0.5, "maximumRoll": 1.75, "forwardPitch": 0.1, "bendPitch": 0.95, "bendFrom": 1.15, "bendTo": 0.15,
+    "standingHips": 0.9, "airborneMetres": 0.05, "forwardMetres": 0.05,
+    "foot": { "hips": 0.66, "lateralShare": 0.4, "lean": -0.25 }
+  },
+  "fall": { "landRoll": 1.5, "groundClearance": 0.008 },
+  "rise": { "fromSeconds": 0.5, "sitsAt": 0.32, "standsAt": 0.88, "feetFrom": 0.8 },
+  "jump": { "landsAt": 0.8 },
+  "recoverSeconds": 0.42,
+  "throw": { "oneHandedSeconds": 0.12, "lastsSeconds": 0.85 },
+  "gather": { "leadSeconds": 0.1, "handsSeconds": 0.1 },
+  "gloves": {
+    "alongMetres": 0.085, "palmMetres": 0.031, "marginMetres": 0.02, "groundMetres": 0.05,
+    "catch": { "behind": 0.7, "beside": 0.75 }, "single": { "behind": 0.9, "inside": 0.4 }, "hold": { "front": 0.5, "beside": 0.9 },
+    "pullSeconds": 0.32, "followSeconds": 0.06, "followMetres": 0.1, "relaxSeconds": 0.25, "highBallMetres": 1
+  },
+  "boot": { "behindMetres": 0.2, "holdSeconds": 0.08, "relaxSeconds": 0.3 }
+}

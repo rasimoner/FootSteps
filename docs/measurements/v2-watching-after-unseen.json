@@ -1,0 +1,262 @@
+{
+  "minutes": 23.77166666666589,
+  "engine": {
+    "keeper": {
+      "looks": 4533,
+      "over45Percent": 0.33,
+      "over90Percent": 0.15,
+      "standingOver90Percent": 0.23
+    },
+    "marker": {
+      "looks": 16288,
+      "over45Percent": 50.27,
+      "over90Percent": 16.61,
+      "standingOver90Percent": 5.93
+    },
+    "near": {
+      "looks": 68452,
+      "over45Percent": 22.09,
+      "over90Percent": 10.55,
+      "standingOver90Percent": 1.84
+    }
+  },
+  "keeperTurnedAway": {
+    "stretches": 5,
+    "medianSeconds": 0.1,
+    "longestTenthSeconds": 0.2,
+    "longestSeconds": 0.2
+  },
+  "shots": {
+    "shots": 37,
+    "over45": 0,
+    "over90": 0,
+    "set": 13
+  },
+  "drawnShots": {
+    "shots": 36,
+    "chestOver45": 0,
+    "chestOver90": 0,
+    "headOver45": 0,
+    "neckOver80": 0
+  },
+  "drawnSaves": {
+    "saves": 17,
+    "touching": 17,
+    "medianGapMetres": 0,
+    "largestGapMetres": 0.01
+  },
+  "drawnDefenders": {
+    "looks": 80243,
+    "headOver45Percent": 8.4,
+    "headOver90Percent": 3.21,
+    "standingChestOver90Percent": 1.57,
+    "standingHeadOver90Percent": 0.91,
+    "neckOver80Percent": 0
+  },
+  "saves": [
+    {
+      "fixture": 7,
+      "time": 16.4,
+      "technique": "side",
+      "atShot": {
+        "chest": 7.129810851408155,
+        "head": 7.246013838881593,
+        "neck": 40.00346871189777,
+        "stands": true
+      },
+      "gapMetres": -6.219676233765181e-8
+    },
+    {
+      "fixture": 6,
+      "time": 47.5,
+      "technique": "stretch",
+      "atShot": {
+        "chest": 5.410213432524493,
+        "head": 4.331672778240327,
+        "neck": 40.000006927989745,
+        "stands": true
+      },
+      "gapMetres": -3.982925100842749e-15
+    },
+    {
+      "fixture": 9,
+      "time": 42.5,
+      "technique": "dive",
+      "atShot": {
+        "chest": 6.713413356215527,
+        "head": 7.248622972313522,
+        "neck": 40.0001856457505,
+        "stands": true
+      },
+      "gapMetres": -1.313108469180868e-9
+    },
+    {
+      "fixture": 9,
+      "time": 51.6,
+      "technique": "scoop",
+      "atShot": {
+        "chest": 11.527657433964182,
+        "head": 11.723426105134418,
+        "neck": 1.2075828158712278,
+        "stands": true
+      },
+      "gapMetres": 1.4980830048694216e-9
+    },
+    {
+      "fixture": 9,
+      "time": 106.60000000000001,
+      "technique": "stretch",
+      "atShot": {
+        "chest": 6.261002528745814,
+        "head": 4.5578213955903495,
+        "neck": 39.999786899846406,
+        "stands": true
+      },
+      "gapMetres": 1.593603929372911e-9
+    },
+    {
+      "fixture": 9,
+      "time": 135.9,
+      "technique": "stretch",
+      "atShot": {
+        "chest": 8.758908773894039,
+        "head": 6.666458749752392,
+        "neck": 38.178630175140064,
+        "stands": true
+      },
+      "gapMetres": 1.5712513665167016e-8
+    },
+    {
+      "fixture": 9,
+      "time": 152.8,
+      "technique": "side",
+      "atShot": {
+        "chest": 11.0711258435263,
+        "head": 9.675616845127374,
+        "neck": 21.154765565773587,
+        "stands": false
+      },
+      "gapMetres": 3.801205818165787e-8
+    },
+    {
+      "fixture": 9,
+      "time": 183.10000000000002,
+      "technique": "stretch",
+      "atShot": {
+        "chest": 8.915551532306814,
+        "head": 6.165331999124152,
+        "neck": 39.21459399181975,
+        "stands": true
+      },
+      "gapMetres": 2.5118795932144167e-15
+    },
+    {
+      "fixture": 9,
+      "time": 192.3,
+      "technique": "dive",
+      "atShot": {
+        "chest": 8.267900712954676,
+        "head": 6.242926082080904,
+        "neck": 27.948104055246755,
+        "stands": true
+      },
+      "gapMetres": -1.0130785099704553e-15
+    },
+    {
+      "fixture": 11,
+      "time": 131.8,
+      "technique": "chest",
+      "atShot": {
+        "chest": 8.553368831607076,
+        "head": 24.935953341431212,
+        "neck": 28.80906451176903,
+        "stands": true
+      },
+      "gapMetres": 9.874774622997684e-9
+    },
+    {
+      "fixture": 10,
+      "time": 96.2,
+      "technique": "stretch",
+      "atShot": {
+        "chest": 7.198993978899742,
+        "head": 4.39134463162936,
+        "neck": 40.00000062107024,
+        "stands": true
+      },
+      "gapMetres": -2.338725185735413e-10
+    },
+    {
+      "fixture": 10,
+      "time": 136.70000000000002,
+      "technique": "dive",
+      "atShot": {
+        "chest": 5.647342628876196,
+        "head": 5.970331063522721,
+        "neck": 39.99994575734273,
+        "stands": true
+      },
+      "gapMetres": -1.127999013639247e-9
+    },
+    {
+      "fixture": 10,
+      "time": 173.8,
+      "technique": "dive",
+      "atShot": {
+        "chest": 8.696025651039367,
+        "head": 5.812866503703062,
+        "neck": 39.99997322669089,
+        "stands": true
+      },
+      "gapMetres": -2.9807184359631478e-9
+    },
+    {
+      "fixture": 12,
+      "time": 37.8,
+      "technique": "side",
+      "atShot": {
+        "chest": 11.88735666268219,
+        "head": 5.359775994578514,
+        "neck": 37.11435032175505,
+        "stands": true
+      },
+      "gapMetres": -3.953183260879678e-7
+    },
+    {
+      "fixture": 13,
+      "time": 43,
+      "technique": "chest",
+      "atShot": {
+        "chest": 12.37111974118073,
+        "head": 11.4583349345733,
+        "neck": 3.917245432587912,
+        "stands": true
+      },
+      "gapMetres": -4.429043978793068e-9
+    },
+    {
+      "fixture": 13,
+      "time": 48,
+      "technique": "foot",
+      "atShot": {
+        "chest": 11.855616158361567,
+        "head": 12.087329723805276,
+        "neck": 1.1863667883264553,
+        "stands": true
+      },
+      "gapMetres": 0.011150459268757795
+    },
+    {
+      "fixture": 13,
+      "time": 74.8,
+      "technique": "dive",
+      "atShot": {
+        "chest": 8.507359468931522,
+        "head": 5.6776425586682,
+        "neck": 39.999999911593235,
+        "stands": true
+      },
+      "gapMetres": -5.259681579161679e-15
+    }
+  ]
+}

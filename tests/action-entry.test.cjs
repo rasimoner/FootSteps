@@ -26,7 +26,12 @@ test('a second one is entered anew, and one does not hold up the other', async (
   assert.equal(module.entryShare(actor, 2.02), 1);
 });
 
-test('a keeper, and a man the picture begins with, are in it at once', async () => {
+test('a keeper of a match goes into it like everybody else', async () => {
+  const keeper = { keeper: true, sceneSaves: [] };
+  assert.equal(enter(await loaded, keeper, [{ time: 1, motion: header }])[0].motion.weight, 0);
+});
+
+test('a laboratory keeper, and a man the picture begins with, are in it at once', async () => {
   const module = await loaded;
   assert.equal(enter(module, { keeper: true }, [{ time: 1, act: trick }])[0].act.weight, 1);
   assert.equal(enter(module, {}, [{ time: 1, act: trick, firstSample: true }])[0].act.weight, 1);

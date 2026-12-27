@@ -109,18 +109,19 @@ function keepPassRequest(game, previous) {
   return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId;
 }
 
-function bufferAction(game, input) {
+function bufferAction(game, { aim, ...input }) {
   const sim = game.simulation;
-  const request = { ...input, expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
+  const request = { ...input, ...(input.action === 'shot' ? aim : null), expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
   if (input.action === 'shot' && sim.ball.flight) request.passIndex = sim.ball.flight.eventIndex;
   else if (input.action === 'shot' && game.liveShot != null) request.shotIndex = game.liveShot;
   return request;
 }
 
+// He runs by the stick as it is; `aim` is where the same thumb points on the screen, and that is where he shoots.
 function trackShot(request, input) {
   if (request.action !== 'shot' || !santraDirection(input).strength) return;
-  request.x = input.x;
-  request.y = input.y;
+  const { x, y } = input.aim ?? input;
+  Object.assign(request, { x, y });
 }
 
 const selectedPlayer = ({ simulation, selectedId }) => simulationRuntime(simulation).byId.get(selectedId);

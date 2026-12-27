@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **21** (`SAVE_SCHEMA`).
+Şu anki biçim: **22** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -324,6 +324,19 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı alanlar taşır:
 - `defending.standing`: topla duran oyuncu (`playerId`), ne zamandır durduğu (`sinceTick`, `stoodTick`), baskının başladığı adım (`pressedSinceTick`), tek savunmacının denediği yan ve sıradaki yan değiştirme adımı (`way`, `feintTick`).
 
 Bu alanların olmaması dengede oyuncu, mücadelesiz koşu ve duran kimsenin olmaması demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.
+
+### Şema 21 → 22: topa bakan kaleciler ve savunmacılar
+
+V2 aktif maçının motor kontrol noktası isteğe bağlı alanlar taşır:
+
+- Şut olayının `keeper.meeting` alanı: kalecinin topla nasıl buluşacağı. Tekniği (`technique`), anı (`time`), harekete başladığı an (`startsAt`), yanı (`side`, `forward`), yetişip yetişmediği (`reached`), durduğu yer (`from`), topa değdiği ya da parmaklarının bittiği yer (`point`, `lateral`, `height`); yere düştüyse indiği yer ve anlar (`landing`, `landsAt`, `risesAt`, `upAt`).
+- Şut olayının `keeper.corner` alanı: şutun gittiği köşe (`left`, `right`), kaleden bakınca. Kaleci aynı köşeyi bundan hatırlar.
+- `keeper.down`: kalecinin yere indiği yer ve oraya kaç adımda kayacağı (`x`, `y`, `slideTicks`). Kalkınca silinir.
+- `keeper.asked`: yerde yatarken ondan istenen pas (`toId`, `kind`). Ayağa kalkınca oynar.
+- `keeperClaim` olayında topun yüksekliği (`height`) ve kalecinin yeri (`keeperPosition`). Yalnız çizim okur.
+- `motionMode: 'watch'` ve `facingTarget`: yer değiştirirken gözü topta olan oyuncu ve baktığı yer. Her adımda yeniden kurulur.
+
+Bu alanların olmaması ayakta, topla henüz buluşmamış kaleci demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.
 
 ### Pil dostu ayarı (kayda girmez)
 

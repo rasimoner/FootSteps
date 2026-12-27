@@ -37,8 +37,18 @@ export function simulationCameraShot(frame, mode) {
   const owner = frame.players.find(player => player.id === frame.ball.ownerId)
     ?? frame.players.reduce((nearest, player) => !nearest || new THREE.Vector3().copy(player.position).distanceTo(frame.ball.position)
       < new THREE.Vector3().copy(nearest.position).distanceTo(frame.ball.position) ? player : nearest, null);
+  if (mode === 'close') return { mode, a: aheadOfShot(frame.ball) ?? actor(owner) };
   if (mode !== 'auto') return { mode, a: actor(owner) };
   return automaticSimulationCameraShot(frame, { actor, owner });
+}
+
+/* A shot is over before a camera that eases has caught up with it. Up close it aims ahead of the ball by as much as it falls behind, so
+   that it is at the goal when the keeper meets the ball. */
+function aheadOfShot({ shot, position, velocity }) {
+  if (!shot || shot.saved || shot.rebound) return null;
+  const metresToLine = MATCH_SIM_DATA.pitch.length / 2 - position.x * Math.sign(velocity.x), secondsToLine = Math.max(0, metresToLine / Math.max(Math.abs(velocity.x), 1));
+  const seconds = Math.min(SIM_VIEW_DATA.camera.shotLeadSeconds, secondsToLine);
+  return { pos: new THREE.Vector3(position.x + velocity.x * seconds, 0, position.z + velocity.z * seconds) };
 }
 
 function automaticSimulationCameraShot(frame, { actor, owner }) {

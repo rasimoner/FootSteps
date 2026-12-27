@@ -8,7 +8,7 @@ const everybody = ({ teams }) => teams.flatMap(team => team.players);
 // A career match at the first moment that `isReached`, saved there and opened again.
 function savedAt(isReached) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;startMatch();pauseLive()');
+  game.run('S=fresh();init();S.matchSalt=71;startMatch();pauseLive()');
   const { api } = game, { simulation } = api.M;
   simulation.paused = false;
   for (let step = 0; step < 1200 && !isReached(simulation); step++) api.stepSimulation(simulation);
@@ -32,9 +32,9 @@ for (const [moment, isReached] of Object.entries({
   assert.deepEqual(plain(restored.ball), plain(simulation.ball));
 });
 
-test('a match left open in format 19 or 20 goes on, with men of whom nobody knew the weight', () => {
+test('a match left open in format 19, 20 or 21 goes on, with men of whom nobody knew the weight', () => {
   const { api } = loadGame({ quiet: true });
-  for (const from of [19, 20]) {
+  for (const from of [19, 20, 21]) {
     const step = api.SAVE_MIGRATIONS.find(migration => migration.from === from), state = { schemaVersion: from, activeMatch: { kept: true } };
     assert.equal(step.to, from + 1);
     step.run(state);

@@ -1,0 +1,7 @@
+{
+  "neck": { "yawDegrees": 72, "upDegrees": 40, "downDegrees": 45, "share": 0.4 },
+  "eyesDegrees": 10,
+  "trunk": { "fromDegrees": 35, "share": 0.4, "maximumDegrees": 26 },
+  "pace": { "sharePerSecond": 9, "degreesPerSecond": 420, "weightPerSecond": 5 },
+  "behind": { "fromDegrees": 110, "runningSpeed": 2.5, "periodSeconds": 2.4, "looksShare": 0.6 }
+}

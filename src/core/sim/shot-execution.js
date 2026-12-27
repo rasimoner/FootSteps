@@ -75,15 +75,21 @@ function limitedLift(lift, speed, range) {
 }
 
 function shotErrors(simulation, owner, option) {
-  const settings = MATCH_SIM_DATA.shooting, scale = MATCH_SIM_DATA.attributes.maximum;
+  const spread = shotSpread(owner, option), drawEitherWay = () => drawSimulationRandom(simulation) * 2 - 1;
+  return { angle: drawEitherWay() * spread.angle, power: 1 + drawEitherWay() * spread.power,
+    height: drawEitherWay() * MATCH_SIM_DATA.shooting.heightError * spread.heightShare };
+}
+
+/* How far a shot may stray at most, either way: a sure foot, room and balance keep it small. `errorShares` is what the player's press
+   makes of it. */
+export function shotSpread(owner, option) {
+  const settings = MATCH_SIM_DATA.shooting, scale = MATCH_SIM_DATA.attributes.maximum, shares = option.errorShares ?? { angle: 1, height: 1 };
   const skill = (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique') + effectiveCareerSkill(owner, 'composure')) / (3 * scale);
   const angle = settings.minimumAngleError + (1 - skill) * settings.skillAngleError + option.pressure * settings.pressureAngleError
     + option.body.running * settings.runningAngleError + option.body.turn * settings.bodyAngleError;
   const power = settings.minimumPowerError + (1 - skill) * settings.skillPowerError + option.pressure * settings.pressurePowerError
     + option.body.running * settings.runningPowerError + option.body.turn * settings.bodyPowerError;
-  return { angle: (drawSimulationRandom(simulation) * 2 - 1) * angle,
-    power: 1 + (drawSimulationRandom(simulation) * 2 - 1) * power,
-    height: (drawSimulationRandom(simulation) * 2 - 1) * settings.heightError * (1 - skill + option.pressure + option.body.turn) };
+  return { angle: angle * shares.angle, power, heightShare: (1 - skill + option.pressure + option.body.turn) * shares.height };
 }
 
 export function markSimulationShotOnTarget(simulation) {

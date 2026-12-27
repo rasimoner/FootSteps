@@ -12,7 +12,8 @@ function releasedStrikes(simulation, { cursor, before }) {
   const strikes = [];
   for (let index = cursor; index < simulation.events.length; index++) {
     const event = simulation.events[index];
-    if (isGroundRelease(event)) strikes.push(describeStrike(simulation, index, { player: players.get(event.fromId), before }));
+    // Somebody fouled as he plays the ball away may be hurt and off the field before the step is over.
+    if (isGroundRelease(event) && players.has(event.fromId)) strikes.push(describeStrike(simulation, index, { player: players.get(event.fromId), before }));
   }
   return strikes;
 }

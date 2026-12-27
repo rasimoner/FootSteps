@@ -1,0 +1,28 @@
+{
+  "angle": { "arrivesWithinMetres": 0.15, "restlessMetres": 0.4, "nearPostMetres": 0.5 },
+  "caughtMoving": { "delaySecondsPerSpeed": 0.03, "maximumDelaySeconds": 0.12, "wrongFootedShare": 1.6 },
+  "memory": { "shots": 2, "cornerFromMetres": 1.2, "soonerSeconds": 0.05, "laterSeconds": 0.05 },
+  "hands": { "forwardMetres": 0.35, "penaltyForwardMetres": 0.1 },
+  "pointBlank": { "metres": 0.6, "spreadMetresPerSecond": 5 },
+  "technique": {
+    "straightMetres": 0.4, "sideMetres": 1, "stretchMetres": 2.3, "stretchDifficulty": 0.85,
+    "lowHeight": 0.45, "chestHeight": 1.5, "sideHeight": 1.8,
+    "foot": { "nearestMetres": 0.3, "farthestMetres": 1.65, "maximumHeight": 0.5, "maximumSeconds": 0.24 },
+    "keepsWithinSeconds": 0.15, "longestSeconds": 3, "leavesBeyondMetres": 0.5, "rootedSeconds": 0.08,
+    "missedDifficulty": 0.95,
+    "flinch": { "reachMetres": 0.8, "highestHeight": 1.7 }
+  },
+  "body": { "handReachMetres": 1.08, "lowestHips": 0.3, "hipsPerBallHeight": 0.375, "nearShare": 0.35, "slideSharePerMetre": 0.3, "maximumSlideMetres": 0.55, "groundHips": 0.17 },
+  "down": {
+    "settleSeconds": { "live": 0.1, "caught": 0.4, "beaten": 0.6 },
+    "riseSeconds": { "live": 0.7, "caught": 1, "beaten": 1 },
+    "kneelSeconds": 0.5,
+    "reachMetres": 0.75, "extensionShare": 0.3,
+    "gatherMetres": 1, "gatherHeight": 0.5, "gatherSpeed": 6
+  },
+  "deflection": {
+    "punch": { "forward": 0.95, "side": 0.45, "lift": 3.2 },
+    "foot": { "forward": 0.75, "side": 0.7, "lift": 0.9 },
+    "chest": { "forward": 0.7, "side": 0.6, "lift": 1 }
+  }
+}

@@ -6,7 +6,7 @@ const { filmStrike, bootDistance } = require('./support/strike-film.cjs');
 /* From the middle of the ball to the bones of the boot: its radius, and the 10 cm the toes reach beyond their joint.
    A touch lasts one picture, but the boot has to get there. It reaches at most a metre in a tenth of a
    second: 10 m/s on average, on top of what the running leg does itself. */
-const PICTURE_SECONDS = 0.016, KICKED_METRES_PER_SECOND = 0.4, FEWEST_TOUCHES = 3, BOOT_SPEED = 16, TOUCH_DISTANCE = 0.25, RECEIVING_DISTANCE = 0.4, STEP_SECONDS = 0.1;
+const PICTURE_SECONDS = 0.016, KICKED_METRES_PER_SECOND = 0.4, FEWEST_TOUCHES = 3, BOOT_SPEED = 16, TOUCH_DISTANCE = 0.25, RECEIVING_DISTANCE = 0.4, REACHED_SECONDS = 0.15;
 const fromBody = (picture, bone) => picture[bone].clone().sub(picture.root.clone().setY(0));
 
 function assertNoSnap(pictures) {
@@ -45,8 +45,8 @@ for (const bearing of [0, 1.2, -2]) test(`a ball played to him from ${bearing} r
   const film = await filmStrike(fixture, [pass, ...Array(25).fill(undefined)], { pictureSeconds: PICTURE_SECONDS });
   const touches = simulation.events.filter(event => event.type === 'firstTouch' && event.toId === carrier.id).map(event => event.time);
   assertNoSnap(film.pictures.filter(picture => picture.time < touches[0] + 0.3));
-  // He takes the ball a metre in front of him, further than a leg reaches: the boot is out there, not under him.
-  const reached = film.pictures.filter(picture => picture.time >= touches[0] && picture.time < touches[0] + STEP_SECONDS);
+  // He takes the ball a metre in front of him, further than a leg reaches: the boot is out there, not under him, and the ball rolls on to it.
+  const reached = film.pictures.filter(picture => picture.time >= touches[0] && picture.time < touches[0] + REACHED_SECONDS);
   const gap = Math.min(...reached.flatMap(picture => ['Left', 'Right'].map(side => bootDistance(picture, side, film.scene))));
   assert.ok(gap <= RECEIVING_DISTANCE, `the nearest boot stays ${gap.toFixed(2)} m from the ball`);
 });

@@ -46,6 +46,8 @@ function activeBicyclePreparation(simulation) {
   return null;
 }
 
+export const preparingBicycleId = simulation => usesNaturalMatchClock(simulation) ? activeBicyclePreparation(simulation)?.fromId : undefined;
+
 function maintainBicyclePreparation(simulation, event) {
   const player = simulationRuntime(simulation).byId.get(event.fromId);
   if (!player || player.sentOff || simulation.ball.ownerId === player.id) return;

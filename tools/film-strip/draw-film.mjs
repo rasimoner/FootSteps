@@ -26,7 +26,7 @@ async function drawStrip(film) {
   await tab.goto(`${server.resolvedUrls.local[0]}film.html`);
   await tab.waitForFunction(() => globalThis.filmReady);
   const pictures = await tab.evaluate(async told => globalThis.drawFilm(told), film);
-  await tab.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${film.columns ?? 5},max-content);gap:4px;background:#111;font:16px sans-serif;color:#fff}figure{margin:0;position:relative}figcaption{position:absolute;left:6px;top:4px;text-shadow:0 0 3px #000}</style>`
+  await tab.setContent(`<style>body{margin:0;display:grid;align-content:start;grid-template-columns:repeat(${film.columns ?? 5},max-content);gap:4px;background:#111;font:16px sans-serif;color:#fff}figure{margin:0;position:relative}figcaption{position:absolute;left:6px;top:4px;text-shadow:0 0 3px #000}</style>`
     + pictures.map(({ time, picture }) => `<figure><img src="${picture}"><figcaption>${time.toFixed(2)}</figcaption></figure>`).join(''));
   await tab.locator('body').screenshot({ path: join(folder, `${film.name}.png`) });
   await tab.close();

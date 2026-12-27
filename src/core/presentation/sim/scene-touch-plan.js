@@ -112,8 +112,8 @@ function leadAt(speed) {
 function inTheWay(path, { met, side, after, seconds }) {
   const plant = path.actor.scenePlants?.[otherSide[side]], here = path.positionAt(after), himself = { spot: here.clone().sub(met).setY(0), goes: path.positionAt(after + seconds).sub(here), clear: settings.bodyMetres };
   if (!plant) return [himself];
-  const toe = plant.target.clone().sub(met).setY(0), heel = toe.clone().addScaledVector(new THREE.Vector3(Math.sin(plant.facing), 0, Math.cos(plant.facing)), -settings.bootMetres);
-  return [himself, ...[toe, heel].map(spot => ({ spot, goes: STAYS, clear: settings.bootClearMetres }))];
+  const toe = plant.target.clone().sub(met).setY(0), looks = new THREE.Vector3(Math.sin(plant.facing), 0, Math.cos(plant.facing));
+  return [himself, ...settings.bootMetres.map(metres => ({ spot: toe.clone().addScaledVector(looks, metres), goes: STAYS, clear: settings.bootClearMetres }))];
 }
 
 /* The way past everything that is in the way, on the side that is the shorter one, or where he looks to meanwhile if both

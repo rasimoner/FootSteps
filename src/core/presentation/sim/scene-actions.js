@@ -1,6 +1,7 @@
 import { technicalTurnAnimation } from './scene-turn-animation.js';
 import { ACTIONS } from '../match3d/newview/actions.js';
 import { MOTIONS } from '../match3d/newview/runtime.js';
+import KEEPER_VIEW from '../../../data/match-sim-keeper-view.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
@@ -8,6 +9,7 @@ import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.
 import { fallAnimation } from './scene-falls.js';
 import { pokeWith } from './scene-standing-poke.js';
 import { PUNT_ACTION } from './scene-keeper-punt.js';
+import { THROW_ACTION } from './scene-keeper-throw.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
   // A strike is laid over the run afterwards; no other action plays under it.
@@ -25,7 +27,7 @@ function lastContactAnimation(sample, frame, actor) {
   const name = animationName(contact, sample);
   if (MOTIONS[name]) {
     const motion = motionAt(name, contact.time);
-    return frame.physicsTime - motion.t0 < actor.A[name].getClip().duration ? { motion } : {};
+    return frame.physicsTime - motion.t0 < motionSeconds(actor, name) ? { motion } : {};
   }
   const act = actionAt(footedName(name, contact, actor), contact.time);
   return frame.physicsTime - act.t0 <= ACTIONS[name].dur ? { act } : {};
@@ -53,8 +55,9 @@ function actionAt(name, time) {
 }
 
 function pendingSimulationAnimation(sample, frame) {
-  const punt = frame.ball.keeperPunt;
+  const { keeperPunt: punt, keeperThrow } = frame.ball;
   if (punt?.keeperId === sample.id && frame.physicsTime < punt.kickAt) return { act: actionAt(PUNT_ACTION, punt.kickAt) };
+  if (keeperThrow?.keeperId === sample.id) return { motion: motionAt(THROW_ACTION, keeperThrow.releaseAt) };
   return pendingRestartAnimation(sample, frame.ball.restart) ?? pendingFlairPassAnimation(sample, frame) ?? technicalTurnAnimation(sample, frame) ?? pendingSkillAnimation(sample, frame);
 }
 
@@ -92,7 +95,7 @@ function ownerAnimationName(contact) {
   const move = movementAnimationName(contact);
   if (move) return move;
   if (contact.type === 'pass') return passAnimationName(contact);
-  if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? 'gkThrow' : PUNT_ACTION;
+  if (contact.type === 'keeperDistribution') return contact.kind === 'throw' ? THROW_ACTION : PUNT_ACTION;
   if (contact.type === 'tackle' && contact.kind === 'standing') return 'standingPoke';
   if (contact.type === 'tackle') return contact.kind === 'sliding' ? 'tackle' : 'lunge';
   if (contact.type === 'block') return 'lunge';
@@ -126,6 +129,9 @@ function shoulderAnimation(contact, sample) {
   if (contact.kind !== 'shoulder' || ![contact.fromId, contact.toId].includes(sample.id)) return null;
   return contact.slowedId === sample.id ? 'shoulderRecoil' : 'shoulder';
 }
+
+// The recorded throw stays bent down long after the ball has gone.
+export const motionSeconds = (actor, name) => name === THROW_ACTION ? KEEPER_VIEW.throw.lastsSeconds : actor.A[name].getClip().duration;
 
 function motionAt(name, time) { return { name, t0: time - MOTIONS[name].contact }; }
 function controlAnimation(contact, sample) {

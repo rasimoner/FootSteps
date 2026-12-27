@@ -134,6 +134,7 @@ for (const direction of [-1, 1]) test(`the keeper completes the follow-through b
     assert.ok(Math.abs(angleDifference(keeper.heading, heading)) < 1e-7, 'no pivot while the boot is up');
     assert.deepEqual({ ...keeper.position }, origin);
   }
-  for (let i = 0; i < 4; i++) api.stepSimulation(sim);
-  assert.ok(Math.abs(angleDifference(keeper.heading, heading)) > .05, 'normal positioning returns after landing');
+  const awayFromBall = () => Math.abs(angleDifference(keeper.heading, Math.atan2(sim.ball.position.y - keeper.position.y, sim.ball.position.x - keeper.position.x)));
+  for (let i = 0; i < 6; i++) api.stepSimulation(sim);
+  assert.ok(awayFromBall() < .2, `after landing he watches where it goes, ${awayFromBall().toFixed(2)} radians from it`);
 });

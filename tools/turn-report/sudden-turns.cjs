@@ -6,7 +6,7 @@ const WALKS_METRES_PER_SECOND = 0.8, VIEW = path.join(__dirname, '../..');
 
 /* The first half of a career match in which the manager watches and both teams decide for themselves: wherever somebody
    goes another way with the ball at his feet, by a right angle or more within a moment, the stretch from a second before
-   it on, and whether an opponent was at him. */
+   it on, and whether an opponent was at him. Whoever shields the ball backs away from it on purpose. */
 function recordSuddenTurns(fixture) {
   const frames = [], turns = [];
   playFirstHalf({ fixture, view: VIEW }, (simulation, api) => frames.push(structuredClone(api.captureSimulationFrame(simulation))));
@@ -22,8 +22,8 @@ function recordSuddenTurns(fixture) {
 function turnAt(frames, step) {
   const stretch = frames.slice(step - HAS_IT_STEPS, step + TURN_STEPS + 1), { ownerId } = frames[step].ball;
   if (ownerId == null || !stretch.every(frame => isDribbling(frame, ownerId)) || jumps(stretch, ownerId)) return null;
-  const before = manIn(frames[step], ownerId), { velocity } = manIn(frames[step + TURN_STEPS], ownerId);
-  if (Math.hypot(velocity.x, velocity.y) < WALKS_METRES_PER_SECOND) return null;
+  const before = manIn(frames[step], ownerId), { velocity, motionMode } = manIn(frames[step + TURN_STEPS], ownerId);
+  if (motionMode === 'shield' || Math.hypot(velocity.x, velocity.y) < WALKS_METRES_PER_SECOND) return null;
   const from = Math.hypot(before.velocity.x, before.velocity.y) > WALKS_METRES_PER_SECOND ? Math.atan2(before.velocity.y, before.velocity.x) : before.facing, course = Math.atan2(velocity.y, velocity.x);
   return { course, angle: Math.abs(Math.atan2(Math.sin(course - from), Math.cos(course - from))) };
 }

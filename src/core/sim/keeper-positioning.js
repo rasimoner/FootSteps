@@ -1,10 +1,16 @@
 import { effectiveCareerSkill, effectiveCareerKeeperSkill } from './career-attributes.js';
 import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { clampSimValue, pointDistance } from './geometry.js';
+import SAVES from '../../data/match-sim-keeper-saves.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { predictSimulationBall, simulationBallLandingSeconds } from './ball-physics.js';
+import { clampSimValue } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { prepareScorpionKeeper } from './keeper-scorpion.js';
 import { simulationInterceptPlan } from './ball-chasing.js';
+import { fallAfterSave, isKeeperDown } from './keeper-fall.js';
+import { foreseeKeeperMeeting } from './keeper-meeting.js';
+import { prepareKeeperStance } from './keeper-stance.js';
 
 export function simulationPenaltyAreaContains(team, point) {
   const pitch = MATCH_SIM_DATA.pitch;
@@ -15,7 +21,7 @@ export function simulationPenaltyAreaContains(team, point) {
 export function simulationKeeperTarget(simulation, team, keeper) {
   const settings = MATCH_SIM_DATA.goalkeeper;
   const goalX = -MATCH_SIM_DATA.pitch.length / 2 * team.direction;
-  const ball = simulation.ball.position;
+  const ball = placeToCover(simulation, team);
   const distance = Math.abs(ball.x - goalX);
   const depth = keeperRushDepth(simulation, team) ?? normalKeeperDepth({ simulation, team, keeper }, distance);
   const half = MATCH_SIM_DATA.pitch.goalWidth / 2;
@@ -24,8 +30,19 @@ export function simulationKeeperTarget(simulation, team, keeper) {
   const bisectorX = upper.x / upperLength + lower.x / lowerLength;
   const bisectorY = upper.y / upperLength + lower.y / lowerLength;
   const side = Math.abs(bisectorX) > MATCH_SIM_DATA.clock.epsilon ? Math.abs(depth / bisectorX) * bisectorY : 0;
-  return { x: goalX + depth * team.direction, y: clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit) };
+  const y = clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit);
+  return { x: goalX + (usesCareerGameplayRules(simulation) ? depthBesidePost(depth, y / side) : depth) * team.direction, y };
 }
+
+// A cross is headed where it comes down: whoever followed it through the air would still be at his near post by then.
+function placeToCover(simulation, { id }) {
+  const { ball } = simulation;
+  if (!usesCareerGameplayRules(simulation) || !ball.flight?.cross || ball.flight.teamId === id) return ball.position;
+  return predictSimulationBall(ball, simulationBallLandingSeconds(ball)).position;
+}
+
+// He goes no further to the side than his post. With the ball near his line he stays between it and the goal by going back towards his own.
+const depthBesidePost = (depth, shareOfWay) => shareOfWay < 1 ? Math.max(SAVES.angle.nearPostMetres, depth * shareOfWay) : depth;
 
 function normalKeeperDepth({ simulation, team, keeper }, distance) {
   const settings = MATCH_SIM_DATA.goalkeeper;
@@ -55,22 +72,43 @@ export function prepareSimulationKeepers(simulation) {
 
 function prepareTeamKeeper(simulation, team) {
   const keeper = team.players.find(player => player.slot === 'GK');
-  if (holdKeeperDeliveryStance(simulation, keeper)) return;
-  if (keeperUnavailableForPositioning(simulation, keeper)) return;
+  if (!keeper || isBusyWithBall(simulation, keeper)) return;
+  if (isKeeperDown(keeper)) { faceShotFromGround(simulation, keeper); return; }
   if (prepareScorpionKeeper(simulation, keeper) || keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
   if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
-  const state = keeper.keeper;
   keeper.role = 'keeper';
-  if (state.shotIndex === simulation.ball.shot?.eventIndex && keeperShotActive(simulation.ball)) { prepareKeeperReaction(simulation, keeper); return; }
-  state.shotIndex = null;
+  if (isFacingShot(simulation, keeper)) { prepareKeeperReaction(simulation, keeper); return; }
   keeper.target = simulationKeeperTarget(simulation, team, keeper);
   keeper.gait = 'sprint';
-  prepareKeeperSet(simulation, team, keeper);
+  prepareKeeperStance(simulation, { team, keeper, isRushing: keeperRushDepth(simulation, team) !== null });
 }
+
+const isBusyWithBall = (simulation, keeper) => holdKeeperDeliveryStance(simulation, keeper) || keeperUnavailableForPositioning(simulation, keeper);
+
+function faceShotFromGround(simulation, keeper) {
+  if (isFacingShot(simulation, keeper)) foreseeKeeperMeeting(simulation, keeper);
+}
+
+/* A shot that somebody else has stopped, or the whistle: a keeper who was already on his way comes down all the same, and one who was not
+   stays where he is. It has to be settled at once, or he would throw himself at nothing when the match goes on. */
+export function settleStoppedShots(simulation) {
+  const keepers = simulation.teams.flatMap(({ players }) => players).filter(({ keeper }) => keeper?.shotIndex != null);
+  for (const keeper of keepers.filter(keeper => !isFacingShot(simulation, keeper))) finishStoppedDive(simulation, keeper);
+}
+
+function finishStoppedDive(simulation, keeper) {
+  const record = simulation.events[keeper.keeper.shotIndex]?.keeper, meeting = record?.meeting;
+  keeper.keeper.shotIndex = null;
+  if (!meeting || meeting.upAt || record.contact) return;
+  if (meeting.startsAt > simulation.time) delete record.meeting;
+  else fallAfterSave(simulation, keeper, { meeting, mood: 'live' });
+}
+
+const isFacingShot = ({ ball }, { keeper }) => keeper.shotIndex === ball.shot?.eventIndex && keeperShotActive(ball);
 
 // Team positioning runs first; it must not overwrite the planted stance of a punt or a throw.
 function holdKeeperDeliveryStance(simulation, keeper) {
-  if (!keeper || !hasDeliveryStance(simulation, keeper)) return false;
+  if (!hasDeliveryStance(simulation, keeper)) return false;
   keeper.target = { ...keeper.position };
   return true;
 }
@@ -86,7 +124,7 @@ export function hasDeliveryStance(simulation, keeper) {
 }
 
 function keeperUnavailableForPositioning(simulation, keeper) {
-  return !keeper || keeper.sentOff || simulation.ball.ownerId === keeper.id || simulation.ball.carry?.playerId === keeper.id;
+  return keeper.sentOff || simulation.ball.ownerId === keeper.id || simulation.ball.carry?.playerId === keeper.id;
 }
 
 function keeperFollowsFreeBall(simulation, keeper) {
@@ -94,17 +132,6 @@ function keeperFollowsFreeBall(simulation, keeper) {
   if (ball.ownerId != null || ball.carry || keeperShotActive(ball)) return false;
   if (!['restart', 'recover', 'receive', 'intercept'].includes(keeper.role)) return false;
   return !ball.flight?.cross || simulationInterceptPlan(keeper, ball).reachable;
-}
-
-function prepareKeeperSet(simulation, team, keeper) {
-  const state = keeper.keeper, settings = MATCH_SIM_DATA.goalkeeper;
-  const threat = simulation.ball.teamId !== team.id && pointDistance(simulation.ball.position, { x: -team.direction * MATCH_SIM_DATA.pitch.length / 2, y: 0 }) < MATCH_SIM_DATA.shooting.threatDistance;
-  const near = pointDistance(keeper.position, keeper.target) <= settings.stepReach;
-  const rushing = keeperRushDepth(simulation, team) !== null;
-  if (threat && near && !rushing) keeper.target = { ...keeper.position };
-  state.setSeconds = threat && near && Math.hypot(keeper.velocity.x, keeper.velocity.y) <= settings.setSpeed
-    ? state.setSeconds + MATCH_SIM_DATA.clock.stepSeconds : 0;
-  state.mode = state.setSeconds >= settings.setSeconds ? 'set' : rushing ? 'rush' : 'positioning';
 }
 
 // On a long ball the keeper can use the flight time to recover towards the goal line.
@@ -118,6 +145,7 @@ function reactionDepth(simulation, keeper) {
 
 function prepareKeeperReaction(simulation, keeper) {
   const state = keeper.keeper;
+  foreseeKeeperMeeting(simulation, keeper);
   if (simulation.time < state.reactionAt) { keeper.target = { ...keeper.position }; state.mode = 'reacting'; return; }
   keeper.target = { x: reactionDepth(simulation, keeper), y: clampSimValue(state.target.y, -MATCH_SIM_DATA.pitch.width / 2, MATCH_SIM_DATA.pitch.width / 2) };
   keeper.gait = 'sprint';

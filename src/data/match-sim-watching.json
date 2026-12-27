@@ -1,0 +1,9 @@
+{
+  "atHimMetres": 0.1,
+  "footwork": { "sideShare": 0.52, "backShare": 0.5, "pushShare": 0.7 },
+  "outfield": { "standsWithinMetres": 0.12, "runsFromMetres": 4.5, "keepsLookingMetres": 7, "seesDegrees": 60, "slowEnough": 1.15 },
+  "keeper": { "retreatsWithinMetres": 14, "standsWithinMetres": 0.12, "runsFromMetres": 9, "keepsLookingMetres": 12, "seesDegrees": 60, "slowEnough": 1.15 },
+  "marking": { "halfTurnDegrees": 50, "share": 0.5 },
+  "crossing": { "halfTurnDegrees": 65, "share": 1 },
+  "turning": { "aheadCosine": 0.5, "goesSpeed": 0.8 }
+}

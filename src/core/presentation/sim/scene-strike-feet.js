@@ -67,7 +67,7 @@ function layOverRun(actor, { name, strike, onTheRun, clipShare, weight, fade }) 
   if (onTheRun) leg.forEach((bone, index) => bone.quaternion.copy(run[index]));
   actor.model.updateMatrixWorld(true);
   if (onTheRun) return;
-  actor.model.position.y -= footClearance(actor.bones) * weight * fade;
+  actor.model.position.y -= footClearance(actor.bones, [other]) * weight * fade;
   actor.model.updateMatrixWorld(true);
 }
 

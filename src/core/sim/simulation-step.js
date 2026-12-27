@@ -6,8 +6,8 @@ import { applySimulationCommands } from './substitutions.js';
 import { consumeSimulationFitness } from './player-workload.js';
 import { prepareSimulationMatch } from './match-lifecycle.js';
 import { preparePositionedSimulationRestart } from './restart-step.js';
-import { prepareSimulationKeepers } from './keeper-positioning.js';
-import { advanceSimulationKeeperPossession } from './keeper-possession.js';
+import { prepareSimulationKeepers, settleStoppedShots } from './keeper-positioning.js';
+import { advanceSimulationKeeperPossession, gatherFromGround } from './keeper-possession.js';
 import { prepareSimulationDefenders, finishSimulationTackles } from './defending.js';
 import { prepareSimulationShoulders, recordSimulationShoulders } from './shoulder-duels.js';
 import { finishOwnedBallShoulder } from './owned-ball-shoulder.js';
@@ -20,6 +20,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
 import { sendTakerToBall } from './ball-taking.js';
+import { watchSimulationBall } from './ball-watching.js';
 import { aimsRoundBodies } from './body-paths.js';
 import { separateSimulationBodies } from './body-contact.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
@@ -46,6 +47,7 @@ export function stepSimulation(simulation, replayBall, control) {
   if (replayBall === undefined) readyManualStrike(simulation, control);
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
+  if (replayBall === undefined) watchSimulationBall(simulation, control);
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   const aims = aimsRoundBodies(simulation, control);
   for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, aims.get(player));
@@ -95,6 +97,7 @@ function finishBallMovement(simulation, owned, { control, yielding }) {
   if (owned) finishSimulationOwnerStep(simulation, control);
   else advanceSimulationFreeBall(simulation, yielding, control);
   finishSimulationKeeperRush(simulation);
+  gatherFromGround(simulation);
   recordSimulationShoulders(simulation);
   finishOwnedBallShoulder(simulation);
   finishSimulationPushes(simulation);
@@ -137,6 +140,7 @@ function prepareLiveSimulationStep(simulation, replayBall, control) {
   applySimulationCommands(simulation);
   updateOpponentCoach(simulation);
   simulation.liveBall = true;
+  settleStoppedShots(simulation);
   const preparingHalf = simulation.match.phase === 'half';
   const goalBreak = isNaturalGoalBreak(simulation);
   const prepared = prepareSimulationMatch(simulation, control) || preparePositionedSimulationRestart(simulation, control);

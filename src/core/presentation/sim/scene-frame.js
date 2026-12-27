@@ -46,11 +46,14 @@ function scenePlayer(player, previous = player, { alpha, cut, time, carrying, in
   // A striker opens his body to the target, off his running line.
   const bodyFollowsTravel = !strike && (carrying || observed.motionMode === 'manualSteering'), relocated = cut || isRelocation(previous.position, player.position);
   // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
-  return { ...player, strike, relocated, duel: observed.duel, unsteady: unsteadyAt(player, previous, time), keeper: observed.keeper, keeperPresentation: observed.keeperPresentation,
+  return { ...player, strike, relocated, duel: observed.duel, unsteady: unsteadyAt(player, previous, time), keeper: observed.keeper, keeperPresentation: keeperPresentationAt(observed, player),
     position: simulationWorldPoint(relocated ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
     distanceMetres: interpolateSceneValue(previous.distanceMetres, player.distanceMetres, alpha),
     velocity: simulationWorldPoint(velocity), facing, heading: bodyFollowsTravel ? bodyHeading({ facing, velocity: simulationWorldPoint(velocity), inTrick }) : facing };
 }
+
+// What he does for the ball has its own times: the latest that is known of it is the best.
+const keeperPresentationAt = ({ keeperPresentation }, { keeperPresentation: latest }) => latest?.attempts ? { ...keeperPresentation, attempts: latest.attempts } : keeperPresentation;
 
 // A blow that falls in the middle of this step takes him from that moment on.
 const unsteadyAt = ({ duel }, before, time) => duel?.unsteady?.sinceTick * MATCH_SIM_DATA.clock.stepSeconds <= time ? duel.unsteady : before.duel?.unsteady;

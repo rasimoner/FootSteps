@@ -163,7 +163,26 @@ Takımın kendi pasında oyuncu bacağını, pas yolu temas anında da açık ka
 
 Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci topu elle atmadan önce alıcısına döner.
 
+Top rakipteyken kaleci hep topa bakar: yan adım ve geri adımla yer değiştirir, yalnız uzak bir yere dönüp koşar. Şut hazırlanırken ayaklarını yere basar; yürürken yakalanırsa tepkisi gecikir, ters yöne yürüyorsa daha çok gecikir. Aynı oyuncu üst üste iki kez aynı köşeye vurduysa kaleci orayı bekler: yine oraya gelirse 0,05 saniye erken, başka yere gelirse 0,05 saniye geç davranır. Çok yakından vurulan topa yalnız gövdesi ve o ana kadar açılabilen kolu bacağı değer.
+
+Kaleci topla kale ortasının arasında durur; bire birde öne çıkıp açıyı kapatır, orta havadayken topun ineceği yere gider. Kurtarışı topun geldiği yer ve kalan süre belirler: tutar, yumruklar, çeler, ayağıyla keser ya da uzanıp parmak ucuyla çevirir. Açık oyunda parmak ucuna gelen top dışarı döner; penaltıda kaleci çizgiden erken çıkamadığı için aynı dokunuş topu içeri kaçırabilir.
+
+Topu olmayan bütün oyuncular topa ya da topla adamının arasına yarı dönük durur; adamı arkasına koşunca döner ve koşar. Senin yönettiğin oyuncu çubuğa göre döner.
+
 Kaleci, takım arkadaşının sürdüğü topu iki dokunuş arasında almaz. Topa ancak arkadaşı yere düşerse ya da top onun en uzun dokunuşundan (2,7 metre) daha uzağa giderse dokunur. Kural iki modda ve iki takımda aynıdır.
+
+### Oyuncunun şut nişanı
+
+- **Yön:** şut, topun durduğu yerden joystickin gösterdiği doğrultuda kale çizgisine gider (`manual-shot-aim.js`). Direklerin arasını gösterirsen oraya, en çok köşeye kadar; kalenin yanını gösterirsen o taraftaki köşenin içine. Köşe, bitiricilik ve teknik ne kadar iyiyse direğe o kadar yakındır, yapay zekânın kullandığı pay ile aynıdır.
+- **Ekran:** dokunmatikte yön, ekranda görünen kaleye göre okunur: kamera kaleyi yatırır, ekranda köşeye giden yön sahadaki yönden farklıdır (`shot-aim.js`, kameranın izdüşümü). Koşu yönü eskisi gibi kalır. Klavyede yön saha yönüdür.
+- **Joystick boşta ya da kalenin tersinde:** köşeyi oyuncu kendi seçer, yapay zekânın seçtiği gibi.
+- **Nişan düğmeyi bırakınca sabitlenir.** Ayak topa değene kadar koşu sürer ama hedef kaymaz.
+- **Basma süresi** hızı ve yüksekliği verir: kısa basış yerden (15 cm) ve isabetli, dolu çubuk 2,3 metreye nişan alır, sapması büyür ve üstten gidebilir. Değerler `santra.json`, `playerShot.press`.
+- **Iskalama** yetenek, soğukkanlılık, baskı, denge ve basma süresinden gelir (`shotSpread`); yapay zekânın şutuyla aynı formül.
+- **Hız oyuncunun ayağından gelir.** Kaleci öne çıkınca yapay zekâ aşırtmayı düşünür ve yavaş vurur; oyuncunun düz şutu bundan etkilenmez, aşırtmayı kendisi ister.
+- **38 metreden uzakta** kaleyi göstermiyorsa vuruş, gösterdiği yöne uzaklaştırmadır.
+- **Halka:** Şut basılıyken, ayak topa değene kadar kalede topun gideceği yeri gösterir. Büyüklüğü topun ne kadar sapabileceğidir; top üst direği aşabilecekse kızarır.
+- Penaltı ve serbest vuruş kendi nişanlarını kullanır, değişmedi.
 
 ### 3D Oyuncu modunda devre arası
 

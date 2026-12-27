@@ -3,10 +3,14 @@ import { groundGoalCelebration } from './goal-celebration-shot.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import { poseSimulationKeeper } from './keeper-animation.js';
+import { poseKeeperSave } from './keeper-save-pose.js';
+import { poseKeeperGloves } from './keeper-gloves.js';
+import { keeperGesture } from './scene-keeper-gestures.js';
+import { keeperStance } from './scene-keeper-stance.js';
 import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
 import { easeIntoAction } from './scene-action-entry.js';
-import { simulationContactAnimation } from './scene-actions.js';
+import { motionSeconds, simulationContactAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
 import { fitStride } from './scene-stride-fit.js';
 import { brakingShare, followPace } from './scene-balance.js';
@@ -21,6 +25,7 @@ import { poseStrike } from './scene-strike-feet.js';
 import { beginStrikeEntry, blendStrikeEntry } from './scene-strike-entry.js';
 import { simulationWallLift } from '../../sim/wall-reaction.js';
 import { prepareSimulationSkillFeet, poseSimulationSkillContact } from './scene-skill-feet.js';
+import { poseGaze } from './scene-gaze.js';
 import { poseSimulationPassGaze } from './scene-pass-gaze.js';
 import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
@@ -72,7 +77,7 @@ const hasGivenWay = ({ position: before }, { position }) => before.x !== positio
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null, sceneTakeOff: null });
   forgetFooting(actor);
 }
 
@@ -113,7 +118,7 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   prepareActorPose(actor, sample, { frame, seconds });
   prepareActorFeet(runtime, actor, { sample, frame, seconds });
   runtime.pose(actor, seconds);
-  poseSimulationKeeper(actor, sample, frame);
+  poseKeeper(actor, { sample, frame });
   poseSimulationHands(runtime, actor, frame);
   blendSimulationGait(actor, seconds);
   fitStride(actor, { seconds });
@@ -122,10 +127,25 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
   poseFeetAndStrike(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
-  poseSimulationPassGaze(actor, sample, frame);
+  poseHeadAndGloves(runtime, actor, { sample, frame, seconds });
   poseSimulationBicycle(runtime, actor, frame);
   poseKeeperPuntFoot(runtime, actor, frame);
   finishActorPose(actor, { sample, frame, seconds });
+}
+
+function poseHeadAndGloves(runtime, actor, { sample, frame, seconds }) {
+  poseGaze(actor, { sample, frame, seconds });
+  if (actor.sceneSaves) poseKeeperGloves(runtime, actor, { sample, frame });
+  poseSimulationPassGaze(actor, sample, frame);
+}
+
+// The motor of a laboratory match does not say beforehand where a keeper is going to meet the ball.
+const foreseesBall = ({ keeperPresentation }) => !!keeperPresentation?.attempts && !keeperPresentation.scorpion;
+
+function poseKeeper(actor, { sample, frame }) {
+  actor.sceneSaves = null;
+  if (foreseesBall(sample)) poseKeeperSave(actor, { sample, frame });
+  else poseSimulationKeeper(actor, sample, frame);
 }
 
 // What his own changes of speed and the bodies around him do to the way he stands, and to how fast his boots have to be.
@@ -201,17 +221,18 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.heading = drawnHeading(actor, { sample, frame }, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
-  const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame);
+  const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? keeperGesture(sample, frame) ?? defaultCelebration(sample, frame);
   Object.assign(actor, easeIntoAction(actor, { act, motion: sample.celebration ? null : recordedMotion(actor, animation.motion) }, { time: frame.physicsTime, firstSample }));
   actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
   actor.loopsWant.shield = Number(sample.motionMode === 'shield');
-  actor.loopsWant.keeperReady = Number(sample.slot === 'GK' && ['set', 'reacting', 'step', 'dive'].includes(sample.keeper.mode));
+  const { ready, spread } = keeperStance(sample, frame);
+  Object.assign(actor.loopsWant, { keeperReady: ready, keeperSpread: spread });
   actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);
   if (firstSample) Object.assign(actor.loops, actor.loopsWant);
 }
 
 function recordedMotion(actor, motion) {
-  return motion ? { ...motion, dur: actor.A[motion.name].getClip().duration, extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
+  return motion ? { ...motion, dur: motionSeconds(actor, motion.name), extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
 }
 
 function bicycleAction(cue) { return cue ? { name: 'bicycle', t0: cue.prep.time } : null; }

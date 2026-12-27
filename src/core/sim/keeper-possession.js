@@ -8,6 +8,8 @@ import { simulationPassFlight } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
+import { isKeeperDown } from './keeper-fall.js';
+import SAVES from '../../data/match-sim-keeper-saves.json';
 import { beginKeeperPunt, stepKeeperPunt } from './keeper-punt.js';
 import { beginKeeperThrow, stepKeeperThrow } from './keeper-throw.js';
 
@@ -18,6 +20,7 @@ export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
 }
 
 export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
+  const taken = usesCareerGameplayRules(simulation) ? { height: simulation.ball.height, keeperPosition: { ...keeper.position } } : null;
   settleSimulationPass(simulation, { position: simulation.ball.position, controlled: true, playerId: keeper.id, teamId: keeper.teamId, time: result.time });
   acquireSimulationBall(simulation, keeper);
   Object.assign(simulation.ball, { heldBy: keeper.id, heldSinceTick: simulation.tick, shot: null, assist: null, backpassTeamId: null,
@@ -25,9 +28,10 @@ export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
   delete simulation.ball.keeperPunt;
   delete simulation.ball.keeperThrow;
   delete keeper.keeper.puntRecoveryUntilTick;
+  delete keeper.keeper.asked;
   keeper.keeper.mode = 'holding';
   emitSimulationEvent(simulation, { type: 'keeperClaim', time: result.time ?? simulation.time, fromId: keeper.id, fromPos: { ...simulation.ball.position },
-    toPos: { ...simulation.ball.position }, success: true, kind: result.kind ?? 'loose' });
+    toPos: { ...simulation.ball.position }, success: true, kind: result.kind ?? 'loose', ...taken });
 }
 
 export function advanceSimulationKeeperPossession(simulation, control) {
@@ -37,12 +41,39 @@ export function advanceSimulationKeeperPossession(simulation, control) {
   ball.position = { ...keeper.position };
   ball.velocity = { ...keeper.velocity };
   ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight;
+  if (isKeeperDown(keeper)) { rememberRequest(keeper, control); return; }
   if (continueKeeperDelivery(simulation, keeper)) return;
+  if (keeper.keeper.asked) { serveRequest(simulation, keeper); return; }
   const waiting = (simulation.tick - ball.heldSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
   if (control?.derby && control.playerId === keeper.id && control.receiver) {
     return distributeKeeperBall(simulation, keeper, control);
   }
   if (waiting >= MATCH_SIM_DATA.goalkeeper.holdSeconds) distributeKeeperBall(simulation, keeper);
+}
+
+// A pass that is asked for while he still lies on the ball is played as soon as he stands.
+function rememberRequest(keeper, control) {
+  if (control?.derby && control.playerId === keeper.id && control.receiver) keeper.keeper.asked = { toId: control.receiver.id, kind: control.request.kind };
+}
+
+function serveRequest(simulation, keeper) {
+  const { toId, kind } = keeper.keeper.asked;
+  delete keeper.keeper.asked;
+  distributeKeeperBall(simulation, keeper, { receiver: simulationRuntime(simulation).byId.get(toId), request: { kind } });
+}
+
+/* A loose ball that comes to rest beside him while he is still down is his: he rolls over it. */
+export function gatherFromGround(simulation) {
+  const { ball } = simulation;
+  if (ball.ownerId != null || ball.heldBy != null || ball.restart || ball.shot && !ball.shot.saved || simulation.referee.stoppage) return;
+  const keeper = simulation.teams.flatMap(({ players }) => players).find(player => isKeeperDown(player) && isWithinGrasp(player, simulation));
+  if (keeper && keeperCanHandleSimulationBall(simulation, keeper, ball)) claimSimulationKeeperBall(simulation, keeper);
+}
+
+function isWithinGrasp({ id, position }, { ball, tick }) {
+  const { gatherMetres, gatherHeight, gatherSpeed } = SAVES.down;
+  return !(ball.excludedId === id && tick < ball.controlAfterTick) && ball.height <= gatherHeight
+    && pointDistance(position, ball.position) <= gatherMetres && Math.hypot(ball.velocity.x, ball.velocity.y) <= gatherSpeed;
 }
 
 function continueKeeperDelivery(simulation, keeper) {

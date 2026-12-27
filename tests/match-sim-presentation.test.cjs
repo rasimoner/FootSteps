@@ -28,6 +28,28 @@ test('manual cameras retain the original broadcast composition and automatic sho
   assert.equal(api.simulationCameraShot(frame, 'auto').mode, 'close');
 });
 
+/* A header from ten metres past a defender: a camera that eased to whoever was nearest to the ball got to the keeper when it was over. */
+test('up close the camera goes along with a shot, and has the keeper in the picture when he meets it, however the phone is held', async () => {
+  const { api, THREE } = await sceneFixture(), FLIGHT_SECONDS = 0.7, PICTURES = 42;
+  for (const end of [-1, 1]) for (const aspect of [390 / 808, 844 / 354]) {
+    const camera = new THREE.PerspectiveCamera(), director = api.createSimulationCamera(camera), frame = sample(), [shooter] = frame.players;
+    const from = new THREE.Vector3(end * 42.6, 2, -0.5), to = new THREE.Vector3(end * 50.2, 2.4, 2.6), way = to.clone().sub(from);
+    const defender = { ...shooter, id: 3, teamId: 'away', position: { x: end * 46.5, y: 0, z: -1 } };
+    frame.players.push({ ...shooter, id: 2, teamId: 'away', slot: 'GK', position: { x: to.x, y: 0, z: to.z } }, defender);
+    shooter.position = { x: from.x, y: 0, z: from.z };
+    frame.ball.position = { ...from };
+    director.update(frame, 0, { aspect, mode: 'close' });
+    Object.assign(frame.ball, { ownerId: null, shot: { fromId: 1, teamId: 'user' }, velocity: way.clone().setY(0).divideScalar(FLIGHT_SECONDS) });
+    for (let picture = 1; picture <= PICTURES; picture++) {
+      frame.ball.position = { ...from.clone().addScaledVector(way, picture / PICTURES) };
+      director.update(frame, FLIGHT_SECONDS / PICTURES, { aspect, mode: 'close' });
+    }
+    camera.updateMatrixWorld(true);
+    const seen = to.clone().project(camera);
+    assert.ok(Math.abs(seen.x) < 0.8 && Math.abs(seen.y) < 0.8, `the keeper is at ${seen.x.toFixed(2)}, ${seen.y.toFixed(2)} of a picture ${aspect.toFixed(2)} wide`);
+  }
+});
+
 test('crowd and flag shader clocks move with physics and only the scoring end celebrates', async () => {
   const { api } = await sceneFixture(), frame = sample();
   const material = () => ({ uniforms: Object.fromEntries(['uTime', 'uExcite', 'uExciteAway'].map(key => [key, { value: 0 }])) });

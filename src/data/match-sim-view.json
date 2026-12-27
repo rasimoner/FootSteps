@@ -133,6 +133,7 @@
     "margin": 0.8,
     "goalApproachMetres": 34,
     "shotMinimumSeparationMetres": 14,
+    "shotLeadSeconds": 0.33,
     "challengeZoneMetres": 26,
     "challengeCloseSeconds": 1.1,
     "cardCloseSeconds": 1.5,
