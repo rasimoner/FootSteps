@@ -1,3 +1,5 @@
+import MATCH_SIM_DATA from '../../data/match-sim.json';
+import RESTART_DATA from '../../data/match-sim-restarts.json';
 import WATCHING from '../../data/match-sim-watching.json';
 import { preparingBicycleId } from './bicycle.js';
 import { simulationPlayerAvailable } from './duel-state.js';
@@ -8,7 +10,7 @@ import { angleBetween, bearing } from './shielding.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
 const { abs, hypot, cos, sin, PI } = Math;
-const { marking } = WATCHING, RADIANS = PI / 180;
+const { marking, crossing } = WATCHING, RADIANS = PI / 180;
 // These are on their way to the ball itself, with nothing else to look at.
 const GOES_FOR_BALL = ['press', 'receive', 'intercept', 'recover', 'holder'];
 
@@ -21,7 +23,7 @@ export function watchSimulationBall(simulation, control) {
   if (ball.heldBy != null) lookUpfield(simulation, byId.get(ball.heldBy));
   for (const player of players.filter(({ id }) => !busy.includes(id)).filter(isFreeToLook)) {
     const man = player.role === 'mark' ? byId.get(player.laneTargetId) : null;
-    lookWhileMoving(player, { look: placeToWatch(player, ball, man), man });
+    lookWhileMoving(player, { look: placeToWatch(player, ball, man ? { ...marking, at: man.position } : goalToHeadAt(simulation, player)), man });
   }
 }
 
@@ -70,10 +72,17 @@ function isTurningIntoRun({ position, target, heading, velocity }) {
   return cos(way - heading) < WATCHING.turning.aheadCosine && along > WATCHING.turning.goesSpeed;
 }
 
-// Half turned between the ball and his man, so that he has both of them before his eyes. A ball that leaves his hands is not anywhere yet.
-function placeToWatch({ position, heading }, ball, man) {
+// He meets a team-mate's cross with his body open to the goal: turned to the winger he could only play it back.
+function goalToHeadAt({ teams, ball }, { teamId, position }) {
+  if (!ball.flight?.cross || ball.flight.teamId !== teamId) return null;
+  const at = { x: teams.find(({ id }) => id === teamId).direction * MATCH_SIM_DATA.pitch.length / 2, y: 0 };
+  return pointDistance(position, at) <= RESTART_DATA.aerial.maximumShotDistance ? { ...crossing, at } : null;
+}
+
+// Half turned between the ball and his man or the goal, so that he has both before his eyes. A ball that leaves his hands is not anywhere yet.
+function placeToWatch({ position, heading }, ball, other) {
   if (pointDistance(position, ball.position) < WATCHING.atHimMetres) return { x: position.x + cos(heading), y: position.y + sin(heading) };
-  if (!man) return ball.position;
-  const at = bearing(position, ball.position), turn = clampSimValue(angleBetween(at, bearing(position, man.position)) * marking.manShare, -marking.halfTurnDegrees * RADIANS, marking.halfTurnDegrees * RADIANS);
+  if (!other) return ball.position;
+  const at = bearing(position, ball.position), most = other.halfTurnDegrees * RADIANS, turn = clampSimValue(angleBetween(at, bearing(position, other.at)) * other.share, -most, most);
   return { x: position.x + cos(at + turn), y: position.y + sin(at + turn) };
 }

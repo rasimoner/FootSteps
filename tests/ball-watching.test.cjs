@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { strikeFixture, bearingOf } = require('./support/strike.cjs');
 const { facingKeeper } = require('./support/keeper-shots.cjs');
 
-const DEGREES = 180 / Math.PI, BOTH = [0, 1], turnedFrom = ({ heading, position }, spot) => Math.abs(bearingOf(heading, position, spot)) * DEGREES;
+const GOAL_LINE = require('../src/data/match-sim.json').pitch.length / 2, DEGREES = 180 / Math.PI, BOTH = [0, 1], turnedFrom = ({ heading, position }, spot) => Math.abs(bearingOf(heading, position, spot)) * DEGREES;
 const stands = player => Object.assign(player, { velocity: { x: 0, y: 0 }, target: { ...player.position } });
 
 // The man with the ball stays on it, wherever the test puts him.
@@ -76,6 +76,16 @@ test('a man who runs in behind has his marker turn round and run with him', () =
   watchFor(fixture, 12);
   assert.ok(Math.cos(defender.heading) > 0.5, 'he looks where he runs');
   assert.ok(defender.velocity.x > 3, `at ${defender.velocity.x.toFixed(1)} m/s`);
+});
+
+for (const side of BOTH) test(`a striker who waits for a cross opens his body to the goal and keeps the ball in sight (${side ? 'ours' : 'theirs'})`, () => {
+  const { api, simulation } = strikeFixture(), team = simulation.teams[side], striker = team.players.at(-1), goal = { x: team.direction * GOAL_LINE, y: 0 };
+  Object.assign(striker, { position: { x: goal.x - 11 * team.direction, y: 1 }, heading: Math.PI / 2 });
+  stands(striker);
+  Object.assign(simulation.ball, { ownerId: null, carry: null, position: { x: goal.x - 12 * team.direction, y: 16 }, height: 3, flight: { teamId: team.id, toId: striker.id, cross: true } });
+  for (let step = 0; step < 8; step++) { delete striker.motionMode; api.watchSimulationBall(simulation); api.integrateSimPlayer(striker, null); }
+  assert.ok(turnedFrom(striker, goal) < 40, `the goal is ${turnedFrom(striker, goal).toFixed(0)} degrees off`);
+  assert.ok(turnedFrom(striker, simulation.ball.position) < 80, `the ball is ${turnedFrom(striker, simulation.ball.position).toFixed(0)} degrees off`);
 });
 
 test('a keeper who has just played the ball out goes on watching it, also when the stick has him', () => {

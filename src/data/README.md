@@ -135,7 +135,8 @@ Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kuralları
 - **`atHimMetres`:** top bundan yakındaysa (elinden yeni çıkmışsa) topa dönmez, baktığı yere bakmayı sürdürür.
 - **`footwork`:** gözü başka yerdeyken ayakların hızı, en yüksek koşu hızının payı olarak: yana `sideShare`, geriye `backShare`. `pushShare`: bu ayaklarla bir adımda kazanabileceği hız, düz koşudaki ivmenin payı olarak.
 - **`outfield`, `keeper`:** saha oyuncusu ve kaleci. Hedefine `standsWithinMetres` kaldıysa durur ve topa döner. `runsFromMetres`'ten uzak hedefe dönüp koşar; zaten topa bakıyorsa (`seesDegrees`) ancak `keepsLookingMetres`'ten sonra. Yan ya da geri adımla ulaşabileceği hızın `slowEnough` katından hızlı gidiyorsa veya adamı o kadar hızlı koşuyorsa da döner. `retreatsWithinMetres`: kaleci bu kadar yakınındaki ve önündeki topa sırtını dönüp kalesine koşmaz, geri geri gider.
-- **`marking`:** adam tutan oyuncu topla adamının arasına bakar: yolun `manShare` payı kadar, en çok `halfTurnDegrees`.
+- **`marking`:** adam tutan oyuncu topla adamının arasına bakar: yolun `share` payı kadar, en çok `halfTurnDegrees`.
+- **`crossing`:** takım arkadaşının ortasını kale önünde bekleyen oyuncu topla kalenin arasına bakar (aynı iki sayı): gövdesi kaleye açık, gözü toptadır.
 - **`turning`:** koşmaya başlayan oyuncu gideceği yere bakmıyorsa (`aheadCosine`) ve o yöne `goesSpeed`'den hızlı gidiyorsa önce gövdesini çevirir.
 
 ## match-sim-keeper-saves.json (`SAVES`)
