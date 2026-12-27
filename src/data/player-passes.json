@@ -5,6 +5,7 @@
   "useful": { "forwardMetreWorth": 0.03, "spaceMetreWorth": 0.03, "usualMetres": 14, "awayFromUsualCost": 0.02 },
   "arrival": { "tapSpeed": 7, "fullSpeed": 11 },
   "lead": { "guesses": 5, "shares": [1, 0.6, 0.2], "toFeetShares": [0.2], "worthSeconds": 0.3, "marginMetres": 1 },
+  "oneTouch": { "highestMetres": 0.4, "turnDegrees": 20, "errorFactor": 1.4, "impatientSeconds": 0.15 },
   "through": {
     "sameWayDegrees": 12, "aheadMetres": [6, 9, 13, 17, 22], "towardsGoal": [0, 0.5], "tapMetres": 8, "fullMetres": 20, "awayFromWishedCost": 0.03,
     "tapSpeed": 3.5, "fullSpeed": 5.5, "waitSeconds": 1, "raceSeconds": 1, "behindWorth": 0.5, "offsideCost": 3, "marginMetres": 3

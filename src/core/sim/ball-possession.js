@@ -16,6 +16,7 @@ import { noSpin } from './ball-spin.js';
 import { beginSimulationControl, followSimulationControl, simulationControlKind, simulationMeeting, usesContinuousSimulationControl } from './first-control.js';
 import { penalizeSimulationOffsideTouch, clearSimulationOffsideOnControl, simulationDeliberateOpponentPlay, captureSimulationOffside } from './offside.js';
 import { redirectSimulationAerial } from './aerial-contact.js';
+import { playOneTouchPass } from './one-touch-pass.js';
 import { strikeManualHalfVolley } from './manual-half-volley.js';
 import { simulationFirstTouchStyle } from './first-touch-technique.js';
 import { holdSimulationPassBall } from './pass-technique.js';
@@ -60,7 +61,7 @@ function resolveFirstTouch(simulation, contact, { touching, time, remaining, man
 }
 
 function redirectSimulationContact(simulation, contact, result) {
-  if (!contact.freeSkill) return redirectSimulationAerial(simulation, contact.player, result) || strikeManualHalfVolley(simulation, contact.player, result);
+  if (!contact.freeSkill) return redirectSimulationAerial(simulation, contact.player, result) || strikeManualHalfVolley(simulation, contact.player, result) || playOneTouchPass(simulation, contact.player, result);
   releaseSimulationFreeSkillContact(simulation, contact, result.touching);
   return true;
 }

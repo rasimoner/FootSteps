@@ -1,4 +1,6 @@
 import SANTRA_DATA from '../../data/santra.json';
+import PASS_DATA from '../../data/player-passes.json';
+import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance } from '../sim/geometry.js';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
@@ -110,7 +112,15 @@ function keepPassRequest(game, previous) {
   const { ball, events } = game.simulation;
   if (ball.flight?.eventIndex === index) return true;
   const pass = events[index];
-  return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId;
+  return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId || outlastsBadTouch(game, pass);
+}
+
+// The man who was to play it on may need a second touch to have the ball: he still passes it then, if nobody else has got to it.
+function outlastsBadTouch({ simulation: { ball, time }, team, pending }, pass) {
+  const holder = currentCarrier(ball);
+  if (pending.action !== 'pass' || ball.lastTouchTeamId !== team.id || holder != null && holder !== pass.toId) return false;
+  pending.expires = Math.min(pending.expires, time + SANTRA_DATA.pass.bufferSeconds);
+  return true;
 }
 
 // `aim` is where the thumb points on the screen when he shoots, `passAim` when he passes.
@@ -119,14 +129,23 @@ function bufferAction(game, { aim, passAim, ...input }) {
   const request = { ...input, ...(input.action === 'shot' ? aim : input.action === 'pass' ? passAim : null), expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
   if (input.action === 'shot' && sim.ball.flight) request.passIndex = sim.ball.flight.eventIndex;
   else if (input.action === 'shot' && game.liveShot != null) request.shotIndex = game.liveShot;
+  // He plays it on as it comes, however long it is on its way.
+  if (input.action === 'pass' && comingMan(game)) Object.assign(request, { passIndex: sim.ball.flight.eventIndex, expires: Infinity });
   return request;
 }
 
-// He runs by the stick as it is; `aim` is where the same thumb points on the screen, and that is where he shoots.
-function trackShot(request, input) {
-  if (request.action !== 'shot' || !santraDirection(input).strength) return;
-  const { x, y } = input.aim ?? input;
-  Object.assign(request, { x, y });
+// Whom a pass is on its way to. A button pressed twice in a hurry is still about the pass before.
+function comingMan({ simulation, team }) {
+  const { ball: { flight }, tick } = simulation;
+  if (flight?.teamId !== team.id || (tick - flight.launchTick) * MATCH_SIM_DATA.clock.stepSeconds < PASS_DATA.oneTouch.impatientSeconds) return null;
+  return simulationRuntime(simulation).byId.get(flight.toId) ?? null;
+}
+
+// He runs by the stick as it is; `aim` is where the same thumb points on the screen, and that is where he shoots and passes.
+function trackThumb(request, input) {
+  if (!santraDirection(input).strength) return;
+  if (request.action === 'shot') Object.assign(request, { x: input.aim?.x ?? input.x, y: input.aim?.y ?? input.y });
+  else if (request.action === 'pass' && request.passIndex != null) Object.assign(request, { x: input.x, y: input.y }, input.passAim);
 }
 
 const selectedPlayer = ({ simulation, selectedId }) => simulationRuntime(simulation).byId.get(selectedId);
@@ -141,7 +160,7 @@ function queueAction(game, input) {
   const sim = game.simulation;
   if (input.action) game.pending = bufferAction(game,input);
   if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
-  trackShot(game.pending, input);
+  trackThumb(game.pending, input);
   if (!derbyCanStrike(game)) return null;
   const request = game.pending;
   game.pending = null;
@@ -157,14 +176,17 @@ function passOf(game, request) {
     const back = players.find(p => p.id === runner.id && !p.sentOff);
     if (back) return { request, receiver: back };
   }
-  const passer = selectedPlayer(game);
+  const passer = strikerOf(game, request);
   return choosePass(game.simulation, { passer, mates: players, from: passer.position }, request);
 }
 
+// The ball is not his yet when he asks for it to be played on.
+const strikerOf = (game, { passIndex }) => passIndex != null && game.simulation.ball.flight?.eventIndex === passIndex ? comingMan(game) ?? selectedPlayer(game) : selectedPlayer(game);
+
 function rememberRun(game, control) {
-  const sim = game.simulation, flight = sim.ball.flight;
+  const sim = game.simulation, flight = sim.ball.flight, letGo = control.preparing?.letGo ? control.preparing : control;
   // The request is read when the button is let go; the ball leaves a wind-up later.
-  if (control.action === 'pass') game.passKind = control.request?.kind ?? null;
+  if (letGo.action === 'pass') game.passKind = letGo.request?.kind ?? null;
   if (flight?.launchTick !== sim.tick) return;
   game.runner = game.passKind === 'oneTwo' && flight.teamId === game.team.id ? {
     id:flight.fromId, receiver:flight.toId, until:sim.time + settings.returnSeconds, direction:game.team.direction,
@@ -180,7 +202,7 @@ function strikeCommand(game,base,request) {
 function preparedStrike(game, input) {
   const request = ['pass','shot'].includes(game.pending?.action) ? game.pending : input.preparing;
   if (!request) return null;
-  return { ...strikeCommand(game,{},request), letGo: !!game.pending };
+  return { ...strikeCommand(game,{},request), strikerId: strikerOf(game,request).id, letGo: !!game.pending };
 }
 
 function command(game, input) {

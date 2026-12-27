@@ -222,6 +222,7 @@ Oyuncunun kendi pasları (Pas, Ara pası, Orta): kime, nereye, ne hızla. Yapay 
 - **`useful`:** joystick boşken açık yola eklenen ağırlıklar: ileri gidilen metre, alıcının çevresindeki boşluk, alışılmış mesafeden (`usualMetres`) uzaklık.
 - **`arrival`:** topun alıcıya varış hızı (m/sn): kısa basış `tapSpeed`, tam basış `fullSpeed`.
 - **`lead`:** koşan arkadaşın önüne. Buluşma noktası `guesses` kez yeniden hesaplanır; `shares` koşusunun ne kadarının verileceğidir (içe pasta `toFeetShares`), koşusunu bozmayan `worthSeconds` kadar iyidir. `marginMetres`: çizgiden uzaklık.
+- **`oneTouch`:** top gelirken basılan pas kontrol edilmeden oynanır. Top `highestMetres`'ten yüksekse ya da hedef hiçbir ayak tekniğinin `turnDegrees` yakınında değilse önce kontrol eder. Vuruş hatası `errorFactor` katıdır. Pas çıktıktan sonraki `impatientSeconds` içinde ikinci basış aynı pasın sabırsız tekrarı sayılır.
 - **`through`:** arkadaşın `aheadMetres` kadar önündeki yerler, dümdüz ya da kaleye doğru (`towardsGoal`). Basış `tapMetres`-`fullMetres` arası bir uzaklık ister, ondan sapmak `awayFromWishedCost`. Top `tapSpeed`-`fullSpeed` ile, yani ölerek varır; alıcı `waitSeconds` geç kalabilir. Rakibin önünde varmak en çok `raceSeconds`, savunmanın arkası `behindWorth` kazandırır, ofsaytta duran `offsideCost` kaybeder.
 - **`cross`:** kalenin önündeki alan (`area`), koşan adamın oraya ne kadar kayacağı (`shares`), rakipten önce varmak, kaleye yakınlık (`goalMetreCost`), havadan iyi olmak (`aerialWorth`), yetişemeyen `unreachableCost`.
 
