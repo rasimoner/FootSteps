@@ -13,12 +13,15 @@ const require = createRequire(import.meta.url), { loadGame } = require('../suppo
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
-const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 }, TO_THE_GOAL = { x: 0.77, y: -0.64 };
+const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 }, TO_THE_GOAL = { x: 0.77, y: -0.64 }, TO_THE_FAR_POST = { x: -0.2, y: -0.98 };
 const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, SLOWEST_ANSWER_MILLISECONDS = 2000;
-const BODIES_APART_METRES = 0.35;
+const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
-   stays down that long, far beyond the full bar, and the ball goes all the same. */
+   stays down that long, far beyond the full bar, and the ball goes all the same. `corner`: -1 is the corner to the
+   shooter's left, 1 the one to his right, as the thumb sees them on the screen. */
 const STRIKES = [
+  { scene: 'choose-your-corner', button: 'shoot', stick: TO_THE_FAR_POST, technique: 'laces|inside|outside', type: 'shot', runs: true, corner: -1 },
+  { scene: 'choose-your-corner', button: 'shoot', stick: TO_THE_GOAL, technique: 'laces|inside|outside', type: 'shot', runs: true, corner: 1 },
   { scene: 'shot', button: 'shoot', stick: RIGHT, technique: 'laces', type: 'shot', runs: true },
   { scene: 'shot', button: 'shoot', stick: RIGHT, technique: 'laces', type: 'shot', runs: true, held: 2400 },
   { scene: 'running-pass', button: 'pass', stick: RIGHT, technique: 'inside|outside', type: 'pass', runs: true },
@@ -87,7 +90,7 @@ async function centreOf(page, control, { x, y } = { x: 0, y: 0 }) {
 /* Two fingers, as the page tells the player: on the run he steers and then presses; standing he points and presses at
    once, because a player who is steered for longer turns round instead. The page's clock is moved on by hand, so the
    fingers are as quick here as on a phone that draws every frame, however slowly this browser draws. */
-async function strike(page, { button, stick, runs, held }) {
+async function strike(page, { button, stick, runs, held, corner }) {
   const client = await page.context().newCDPSession(page);
   const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
@@ -97,6 +100,7 @@ async function strike(page, { button, stick, runs, held }) {
   await touch('touchStart', thumb, finger);
   await page.clock.runFor(held ?? TAP_MILLISECONDS);
   if (held) await assertLetGo(page, button);
+  if (corner) assert.equal(await surface(page).locator('.sim-shot-aim').isVisible(), true, 'the ring on the goal shows where he aims');
   await touch('touchEnd', finger);
   await page.clock.runFor(350);
   await touch('touchEnd');
@@ -132,8 +136,9 @@ async function answersWithItsStrike(page, wanted) {
   const struck = await firstStrike(page);
   assert.equal(struck?.type, wanted.type);
   assert.match(struck.strike.technique, new RegExp(wanted.technique));
+  if (wanted.corner) assert.ok(struck.target.y * wanted.corner > NEAR_A_POST_METRES, `aimed ${struck.target.y.toFixed(1)} m from the middle`);
   if (wanted.held) assert.ok(struck.strike.committedAt - struck.strike.beganAt < BY_ITSELF_SECONDS, 'the ball did not wait for the finger');
-  return `${wanted.scene} ${struck.strike.technique}${wanted.held ? ' held' : ''}`;
+  return `${wanted.scene} ${struck.strike.technique}${wanted.held ? ' held' : ''}${wanted.corner ? ` ${struck.target.y.toFixed(1)} m` : ''}`;
 }
 
 async function goesBackToItsStart(page) {

@@ -90,4 +90,15 @@ const afterShot = (api, { stick, power }) => shotAndSave(playOn(api, { input: st
 
 const afterCross = (api, stick) => shotAndSave(playOn(api, { input: () => stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
 
-module.exports = { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+// What becomes of his shot when the thumb stays on one spot of the goal, given to the shooter's right of its middle.
+function shootsAt(api, { metresToTheRight, afterSeconds, power }) {
+  const { simulation } = api.M, { direction } = usersTeam(simulation), ends = events => events.find(({ type }) => ['goal', 'save', 'wide', 'block', 'post'].includes(type));
+  const thumb = () => {
+    const { x, y } = simulation.ball.position, way = { x: direction * pitch.length / 2 - x, y: direction * metresToTheRight - y }, distance = Math.hypot(way.x, way.y);
+    return { x: way.x / distance, y: way.y / distance };
+  };
+  const events = playOn(api, { input: step => ({ ...thumb(), ...(step === Math.round(afterSeconds / clock.stepSeconds) ? { action: 'shot', power } : {}) }), seconds: LONGEST_SHOT_SECONDS, until: events => !!ends(events) });
+  return ends(events)?.type;
+}
+
+module.exports = { shootsAt, usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

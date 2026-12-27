@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
+const { pitch } = require('../src/data/match-sim.json');
 
 const TO_THE_GOAL = { x: 0.77, y: -0.64 };
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
@@ -37,7 +38,7 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
   assert.ok(opened(preview, 'open-play').M.pause);
@@ -64,6 +65,17 @@ test('in the two scenes of body contact an opponent is at him within a second an
   const preview = buildPreview();
   assert.ok(touchesAnOpponent(opened(preview, 'shoulder-to-shoulder'), { stick: { x: 1, y: 0 }, seconds: 1.5 }), 'they run shoulder to shoulder');
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
+});
+
+test('from the side of the box, with only the keeper before him, the player chooses the corner and both can be a goal', () => {
+  const save = scene => opened(buildPreview(), scene), { simulation } = save('choose-your-corner').M, { position } = usersCarrier(simulation);
+  assert.ok(Math.abs(position.y) > 10 && pitch.length / 2 - Math.abs(position.x) < 12, 'he stands to the side, inside the box');
+  assert.equal(defendersInHisWay(simulation).length, 0, 'the way to the goal is open');
+  const shoots = (metresToTheRight, afterSeconds) => shootsAt(save('choose-your-corner'), { metresToTheRight, afterSeconds, power: 0.6 });
+  assert.equal(shoots(-3, 0.4), 'goal', 'the far corner is open at once');
+  assert.equal(shoots(0, 0.4), 'save', 'the middle never is');
+  assert.equal(shoots(3, 0.4), 'save', 'the keeper stands at the near post');
+  assert.equal(shoots(3, 1.2), 'goal', 'the near corner opens when he comes closer');
 });
 
 test('one on one the keeper comes out to him, and nobody else is between them', () => {

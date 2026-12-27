@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% kaleci sahneleri</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try its goalkeepers and defenders on a phone: they keep the ball in front of them, stand ready before a shot, come out to a lone striker and meet the ball with their hands, a foot or a dive. A launcher opens fourteen scenes in the page with the frame rate above them: one on one with the keeper, a shot from far out, a cross headed at goal, then turns with the ball, duels, passes and a shot, all with a touch joystick, open play watched as the manager, and a new career. A table compares how long keepers and defenders had their back to the ball before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% köşeni seç</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try its shooting on a phone: the joystick points at a corner of the goal, a ring on the goal shows where the ball is going, and the length of the press gives power and height. A launcher opens fifteen scenes in the page with the frame rate above them: first one from the side of the box with only the keeper in front, then one on one, a shot from far out, a cross headed at goal, turns with the ball, duels, passes, open play watched as the manager, and a new career. A table compares the player's own shots before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -43,22 +43,22 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Kaleci artık topa bakıyor</h1>
+<h1>Köşeni kendin seç</h1>
 <p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.42.1). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Topa bakış, önce ve sonra</h2>
-<p>Canlı oyun (0.42.1) ve bu sürüm, ayar yaparken kullanılmayan sekiz maçın ilk yarısında. Kaleci sayıları top rakipteyken ve kaleye 35 metreden yakınken.</p>
+<h2>Kendi şutların, önce ve sonra</h2>
+<p>Bir önceki sürüm (0.43.0) ve bu sürüm, ayar yaparken kullanılmayan 100 maçın ilk yarısında; joystick kaleyi gösterirken 5.200 şut.</p>
 <table>
 <thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
-<tr><td>Kaleci topa 90 dereceden fazla ters</td><td>%55</td><td>%0,2</td></tr>
-<tr><td>Şut anında 45 dereceden fazla ters</td><td>35 şutta 18</td><td>37 şutta 0</td></tr>
-<tr><td>Kurtarışta çizilen eldiven ya da ayak topa değiyor</td><td>20 kurtarışta 0</td><td>17 kurtarışta 17</td></tr>
-<tr><td>Dururken topa ters duran savunmacı (çizilen gövde)</td><td>%44</td><td>%1,6</td></tr>
-<tr><td>Maç başına gol (1280 maç)</td><td>1,74</td><td>1,70</td></tr>
-<tr><td>Bir karenin çizim işi (aynı maç, masaüstünde)</td><td>2,13 ms</td><td>2,05 ms</td></tr>
+<tr><td>Hedef direklerin içinde</td><td>%69</td><td>%100</td></tr>
+<tr><td>Beklenen gole (xG) göre gol</td><td>%29</td><td>%91</td></tr>
+<tr><td>0-12 metreden</td><td>%37</td><td>%94</td></tr>
+<tr><td>12-18 metreden</td><td>%9</td><td>%86</td></tr>
+<tr><td>18 metreden uzak</td><td>%11</td><td>%75</td></tr>
+<tr><td>Yapay zekânın maçları (320 maç)</td><td>aynı</td><td>birebir aynı</td></tr>
 </tbody>
 </table>
 </section>
@@ -72,6 +72,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'choose-your-corner',name:'Köşeni seç',text:'Oyuncu modu, yakın kamera. Ceza sahasının yanındasın, önünde yalnız kaleci: joysticki kalenin bir köşesine doğru it, Şut’a bas. Kaledeki halka topun gideceği yeri gösterir, kızarırsa top üstten gidebilir. Kaleci yakın direkte, uzak köşe açık; yaklaştıkça yakın köşe de açılır. Ortaya vurursan tutar',hint:'Joysticki kalenin bir köşesine doğru it, Şut’a basılı tut: halka nereye vuracağını gösterir. Dokununca oyun başlar.',camera:'close'},
   {id:'one-on-one',name:'Kaleciyle bire bir',text:'Oyuncu modu, yakın kamera. Önünde yalnız kaleci var: joysticki sağ yukarı, kaleye doğru it ve koş; yaklaştıkça öne çıkıp açıyı kapatır. Şut’a erken, geç ve iki köşeye bas; ellerine, ayaklarına ve yerden kalkışına bak',hint:'Joysticki kaleye doğru (sağ yukarı) it ve koş, sonra Şut’a bas. Dokununca oyun başlar.',camera:'close'},
   {id:'long-shot',name:'Uzaktan şut',text:'Oyuncu modu, yakın kamera. Kaleye 24 metre, önün açık: joysticki kaleye doğru it, Şut’a bas ve basılı tut. Kaleci hazır bekliyor; uzanışına, topu tutuşuna ya da çelişine bak',hint:'Joysticki kaleye doğru (sağ yukarı) it, Şut’a basılı tut. Dokununca oyun başlar.',camera:'close'},
   {id:'cross-and-header',name:'Orta ve kafa',text:'Oyuncu modu, yakın kamera. Orta havada: ekrana dokun ve izle. Kaleci topun ineceği yere kayar, kafa üst direğin altına gider, kaleci tek elle uzanır. Sonra oyun sende',hint:'Ekrana bir kez dokun ve izle: orta geliyor, arkadaşın kafayı vuracak.',camera:'close',startsAnywhere:true},
