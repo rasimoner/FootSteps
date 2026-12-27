@@ -292,7 +292,7 @@ Doğal süreli maçın hücum alanı değeri: `core/sim/attacking-space.js` hüc
 - `presentation/sim/career-scene.js`, `career-scene.css`: sahne yaşam döngüsü, gerçek saat/skor, temel gol bildirimi, tam ekran ve 2D geri dönüşü. `scene-pause.js` ile `scene-pause.css`, 3D maçta duraklatma menüsünü sunar. Maç Günü’ndeki Maçı başlat düğmesi mevcut açılış akışını çalıştırır. Sahaya bakmak ve tekrar izlemek maçı başlatmaz; Maça dön aynı maçı sürdürür.
 - `scene-frame.js`: metre/yükseklik/heading dönüşümü ve gözlenmiş fizik kareleri arasında salt çizim örneği.
 - `scene-stage.js`, `scene-kits.js`: mevcut stadyum/rig/formalar; `scene-actors.js`: gerçek kökler ve mevcut animasyonlar, yerel fizik yok.
-- `scene-camera.js`, `scene-radar.js`: yayın kamerası/top-kale-kaleci zarfı ve aynı konumların radarı.
+- `scene-camera.js`, `scene-radar.js`: yayın kamerası/top-kale-kaleci zarfı ve aynı konumların radarı. Yakın kamera şutla birlikte gider (`match-sim-view.json.camera.shotLeadSeconds`: kameranın geride kalma süresi kadar topun önüne bakar), kurtarış anında kaleciye varmış olur.
 - `view-status.js`: geçici hata açıklaması; `data/match-sim-view.json`: yalnız çizim değerleri.
 - `tests/match-sim-3d*.test.cjs`, `tests/support/simulation-scene.cjs`: gerçek rig/salt okuma/kadro/kamera ve iki görünümün aynı futbolu.
 - `tests/smoke/career-sim-3d.mjs`, `tests/support/scene-careers.cjs`: 390×844 WebGL, gerçek kayıtlarla beş görüntü, kontroller/devre/bitiş ve bağlam kaybı. Test gol geometrisi ürün koduna girmez.
