@@ -15,7 +15,7 @@ const SHOTS = {
   'into the corner': { to: { y: 3.2, height: 1 }, technique: 'stretch' },
   'low from close by': { metres: 6, to: { y: 0.7, seconds: 0.25 }, technique: 'foot' },
 };
-const BOTH = [0, 1], STEP_SECONDS = 0.1, WITH_HIS_HANDS_METRES = 0.3;
+const BOTH = [0, 1], GOAL_LINE = 52.5, STEP_SECONDS = 0.1, WITH_HIS_HANDS_METRES = 0.3;
 const struck = ({ to, ...place }) => { const fixture = facingKeeper(place), shot = shootTo(fixture, to); return { ...fixture, shot }; };
 
 for (const side of BOTH) for (const [where, { technique, ...shot }] of Object.entries(SHOTS)) test(`a shot ${where}: ${technique} (${side ? 'our' : 'their'} keeper)`, () => {
@@ -61,6 +61,17 @@ test('he stands between the ball and the middle of the goal, however near the go
     assert.ok(beside < 0.35, `${out} m from the line and ${aside} m aside he stands ${beside.toFixed(2)} m beside the way to the goal`);
     assert.ok(Math.abs(stands.x - goal.x) >= 0.45, 'and has room behind him');
   }
+});
+
+/* A cross from the wing that comes down in front of the middle of the goal: nobody is near, and the test holds everybody but the keeper where he is. */
+for (const side of BOTH) test(`during a cross he goes to where it comes down, not to where it is (${side ? 'our' : 'their'} keeper)`, () => {
+  const { api, simulation, keeper, carrier, forward } = facingKeeper({ side, metres: 14, aside: 24, out: 1, keeperY: 2.8 }), { ball } = simulation, seconds = 1.8;
+  const from = { ...ball.position }, target = { x: forward * 41.5, y: 0 };
+  Object.assign(ball, { ownerId: null, carry: null, height: 0.1, verticalVelocity: 9.81 * seconds / 2, velocity: { x: (target.x - from.x) / seconds, y: (target.y - from.y) / seconds },
+    teamId: carrier.teamId, flight: { eventIndex: 0, teamId: carrier.teamId, fromId: carrier.id, toId: carrier.id, fromPos: from, target, launchTick: simulation.tick, cross: true } });
+  const team = simulation.teams.find(({ id }) => id === keeper.teamId);
+  assert.ok(Math.abs(api.simulationKeeperTarget(simulation, team, keeper).y) < 0.5, 'he sets off for the middle as soon as it is in the air');
+  assert.ok(Math.abs(forward * GOAL_LINE - api.simulationKeeperTarget(simulation, team, keeper).x) > 0.5, 'and before his line');
 });
 
 test('caught on the move he reacts later, and later still when it goes the other way', () => {

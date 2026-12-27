@@ -3,6 +3,7 @@ import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import SAVES from '../../data/match-sim-keeper-saves.json';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { predictSimulationBall, simulationBallLandingSeconds } from './ball-physics.js';
 import { clampSimValue } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { prepareScorpionKeeper } from './keeper-scorpion.js';
@@ -20,7 +21,7 @@ export function simulationPenaltyAreaContains(team, point) {
 export function simulationKeeperTarget(simulation, team, keeper) {
   const settings = MATCH_SIM_DATA.goalkeeper;
   const goalX = -MATCH_SIM_DATA.pitch.length / 2 * team.direction;
-  const ball = simulation.ball.position;
+  const ball = placeToCover(simulation, team);
   const distance = Math.abs(ball.x - goalX);
   const depth = keeperRushDepth(simulation, team) ?? normalKeeperDepth({ simulation, team, keeper }, distance);
   const half = MATCH_SIM_DATA.pitch.goalWidth / 2;
@@ -31,6 +32,13 @@ export function simulationKeeperTarget(simulation, team, keeper) {
   const side = Math.abs(bisectorX) > MATCH_SIM_DATA.clock.epsilon ? Math.abs(depth / bisectorX) * bisectorY : 0;
   const y = clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit);
   return { x: goalX + (usesCareerGameplayRules(simulation) ? depthBesidePost(depth, y / side) : depth) * team.direction, y };
+}
+
+// A cross is headed where it comes down: whoever followed it through the air would still be at his near post by then.
+function placeToCover(simulation, { id }) {
+  const { ball } = simulation;
+  if (!usesCareerGameplayRules(simulation) || !ball.flight?.cross || ball.flight.teamId === id) return ball.position;
+  return predictSimulationBall(ball, simulationBallLandingSeconds(ball)).position;
 }
 
 // He goes no further to the side than his post. With the ball near his line he stays between it and the goal by going back towards his own.
