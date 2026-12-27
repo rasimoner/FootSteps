@@ -4,6 +4,7 @@ import { captureSimulationTrapIntent } from '../sim/first-touch-technique.js';
 import { foreseeSimulationTaking } from '../sim/ball-taking.js';
 import { activeStrike } from '../sim/strike-process.js';
 import { readiedStrike } from '../sim/manual-held-strike.js';
+import { keeperThrowAt } from '../sim/keeper-throw.js';
 import { playerCourse } from '../sim/player-movement.js';
 import { captureKeeperPresentation } from './keeper-presentation.js';
 import { capturePresentationContacts } from './presentation-contacts.js';
@@ -22,7 +23,7 @@ export function captureSimulationFrame(simulation) {
     ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
       verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
       ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
-        kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}),
+        kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}), keeperThrow: captureKeeperThrow(simulation.ball),
       strike: captureStrike(simulation.ball), taking: foreseeSimulationTaking(simulation), readied: readiedStrike(simulation), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), course: courseOfCarrier(simulation), restart: structuredClone(simulation.ball.restart),
       passTechnique: structuredClone(simulation.passing.technique ?? null),
       lastTouchId: simulation.ball.lastTouchId, shot: structuredClone(simulation.ball.shot),
@@ -34,6 +35,10 @@ export function captureSimulationFrame(simulation) {
 function courseOfCarrier({ ball, teams }) {
   const carrierId = ball.ownerId ?? ball.carry?.playerId, carrier = carrierId == null ? null : teams.flatMap(team => team.players).find(({ id }) => id === carrierId);
   return carrier ? playerCourse(carrier) : null;
+}
+
+function captureKeeperThrow({ heldBy, keeperThrow }) {
+  return heldBy != null && keeperThrow ? { keeperId: keeperThrow.keeperId, releaseAt: keeperThrowAt(keeperThrow) } : null;
 }
 
 function capturePush(push) {

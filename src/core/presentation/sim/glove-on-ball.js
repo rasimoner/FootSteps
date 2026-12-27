@@ -27,7 +27,7 @@ export function putGlove(runtime, actor, { side, ball, out, weight }) {
 }
 
 // The middle of the ball that a glove holds.
-function ballInGlove({ bones, model }, side) {
+export function ballInGlove({ bones, model }, side) {
   const hand = bones[`${side}Hand`], size = model.scale.y;
   return placeOf(hand, new THREE.Vector3()).add(new THREE.Vector3((side === 'Left' ? 1 : -1) * settings.alongMetres * size, -(BALL_RADIUS + settings.palmMetres * size), 0).applyQuaternion(turnOf(hand, new THREE.Quaternion())));
 }

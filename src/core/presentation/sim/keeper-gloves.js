@@ -6,6 +6,8 @@ import { eased } from './keeper-save-timing.js';
 import { gloveAt, putGlove } from './glove-on-ball.js';
 import { simulationKeeperGrip } from './scene-grip.js';
 import { keeperPuntHandTarget } from './scene-keeper-punt.js';
+import { throwingShare } from './scene-keeper-throw.js';
+import { noteTakeOff } from './keeper-take-off.js';
 import { simulationWorldPoint } from './scene-frame.js';
 
 const { gloves: settings, boot } = KEEPER_VIEW, SIDES = ['Left', 'Right'];
@@ -60,6 +62,7 @@ export function poseKeeperGloves(runtime, actor, { sample, frame }) {
   const attempt = actor.sceneSaves.at(-1), holds = frame.ball.heldBy === sample.id;
   if (!attempt && !holds) return;
   refreshBody(actor);
+  noteTakeOff(actor);
   if (holds) { holdBall(runtime, actor, { frame, attempt }); return; }
   if (attempt.technique === 'foot') { stopWithBoot(actor, attempt, frame.physicsTime); return; }
   const { target, weight } = reachFor(attempt, frame.physicsTime);
@@ -80,17 +83,24 @@ function reachFor(attempt, time) {
   return { target: target.add(new THREE.Vector3(forward * follow, 0, side * follow)), weight: 1 - eased((since - settings.followSeconds) / settings.relaxSeconds) };
 }
 
-/* From where he took the ball he brings it to his chest and keeps it there, until he drops it for a punt. */
+/* From where he took the ball he brings it to his chest and keeps it there, until he drops it for a punt or draws his arm back to throw. */
 function holdBall(runtime, actor, { frame, attempt }) {
-  const chest = simulationKeeperGrip(actor), punt = keeperPuntHandTarget(actor, frame), brought = attempt ? eased((frame.physicsTime - attempt.time - (attempt.gathered ? KEEPER_VIEW.gather.handsSeconds : 0)) / settings.pullSeconds) : 1;
-  const ball = attempt ? ballMetBy(attempt).lerp(chest, brought) : chest, weight = attempt ? eased((frame.physicsTime - attempt.begins) / (attempt.time + (attempt.gathered ? KEEPER_VIEW.gather.handsSeconds : 0) - attempt.begins)) : 1;
+  const chest = simulationKeeperGrip(actor), punt = keeperPuntHandTarget(actor, frame), { weight, brought } = holdOn(attempt, frame.physicsTime);
+  const ball = attempt ? ballMetBy(attempt).lerp(chest, brought) : chest;
   if (punt) ball.lerp(punt.point, punt.weight);
   const front = new THREE.Vector3(0, 0, 1).applyQuaternion(turnOf(actor.bones.Spine2, new THREE.Quaternion())).multiplyScalar(settings.hold.front);
   for (const side of SIDES) {
     const out = front.clone().addScaledVector(acrossOf(actor, side), settings.hold.beside);
     if (attempt) out.lerp(meetingSide(actor, side, attempt), 1 - brought);
-    putGlove(runtime, actor, { side, ball, out, weight });
+    putGlove(runtime, actor, { side, ball, out, weight: weight * (1 - throwingShare(frame, actor.id)) });
   }
+}
+
+// How firmly his gloves have the ball, and how far he has brought it to his chest.
+function holdOn(attempt, time) {
+  if (!attempt) return { weight: 1, brought: 1 };
+  const hasIt = attempt.time + (attempt.gathered ? KEEPER_VIEW.gather.handsSeconds : 0);
+  return { weight: eased((time - attempt.begins) / (hasIt - attempt.begins)), brought: eased((time - hasIt) / settings.pullSeconds) };
 }
 
 const bootTarget = attempt => ballMetBy(attempt).add(new THREE.Vector3(-attempt.forward * boot.behindMetres, 0, 0));

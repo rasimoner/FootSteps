@@ -130,8 +130,9 @@ Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/des
 
 ## match-sim-watching.json (`WATCHING`)
 
-Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; topu taşıyan, ona müdahale eden ve senin yönettiğin oyuncu bunun dışındadır.
+Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; topu taşıyan, ona müdahale eden ve senin yönettiğin oyuncu bunun dışındadır. Kaleci seçiliyken de kurala uyar, çünkü çubuk onu yürütmez.
 
+- **`atHimMetres`:** top bundan yakındaysa (elinden yeni çıkmışsa) topa dönmez, baktığı yere bakmayı sürdürür.
 - **`footwork`:** gözü başka yerdeyken ayakların hızı, en yüksek koşu hızının payı olarak: yana `sideShare`, geriye `backShare`. `pushShare`: bu ayaklarla bir adımda kazanabileceği hız, düz koşudaki ivmenin payı olarak.
 - **`outfield`, `keeper`:** saha oyuncusu ve kaleci. Hedefine `standsWithinMetres` kaldıysa durur ve topa döner. `runsFromMetres`'ten uzak hedefe dönüp koşar; zaten topa bakıyorsa (`seesDegrees`) ancak `keepsLookingMetres`'ten sonra. Yan ya da geri adımla ulaşabileceği hızın `slowEnough` katından hızlı gidiyorsa veya adamı o kadar hızlı koşuyorsa da döner. `retreatsWithinMetres`: kaleci bu kadar yakınındaki ve önündeki topa sırtını dönüp kalesine koşmaz, geri geri gider.
 - **`marking`:** adam tutan oyuncu topla adamının arasına bakar: yolun `manShare` payı kadar, en çok `halfTurnDegrees`.
@@ -158,7 +159,8 @@ Kariyer kalecisinin çizimi. Motorun söylediği buluşmayı okur, oyunu değiş
 - **`attempts`, `historySeconds`:** çizime son kaç kurtarış denemesinin, ne kadar geriye kadar verildiği.
 - **`stance`:** top `readyMetres` içindeyken hazır duruş; `spreadFromMetres`-`spreadAtMetres` arasında yaklaşan rakibe karşı büyüyen duruş, vuruş hazırlığında `windUpShare` kadar. `standsBelowSpeed` altında tam, `runsAboveSpeed` üstünde hiç.
 - **`gestures`:** oyun durunca: `proudFromMetres`'ten uzağa uzandığı kurtarıştan sonra yumruğunu sıkar; `ordersWithinMetres` içindeki rakip kornerinde ve frikiğinde `ordersAfterSeconds` sonra adamlarını yerleştirir.
-- **`push`, `contact`, `fall`, `rise`:** sıçrayış, topa değdiği andaki gövde, düşüş ve kalkış. `recoverSeconds`: ayakta kurtarıştan sonra duruşuna dönmesi. `gather`: boştaki topu alırken önceden eğilmesi.
+- **`push`, `contact`, `fall`, `rise`:** sıçrayış, topa değdiği andaki gövde, düşüş ve kalkış. `recoverSeconds`: ayakta kurtarıştan sonra duruşuna dönmesi; `jump.landsAt`: havada aldığı topla bu sürenin hangi payında yere iner. `gather`: boştaki topu alırken önceden eğilmesi.
+- **`throw`:** elle atış: topu iki elinden atan eline almasının süresi (`oneHandedSeconds`) ve hareketin toplam süresi (`lastsSeconds`).
 - **`gloves`, `boot`:** avucun ve ayağın top üstündeki yeri, elin topu ne kadar izlediği (`followSeconds`, `followMetres`), topu göğsüne çekmesi (`pullSeconds`), bırakması (`relaxSeconds`).
 
 ## match-sim-gaze.json (`GAZE`)

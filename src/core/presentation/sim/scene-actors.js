@@ -10,7 +10,7 @@ import { keeperStance } from './scene-keeper-stance.js';
 import { poseKeeperPuntFoot } from './scene-keeper-punt.js';
 import { poseSimulationHands } from './scene-hands.js';
 import { easeIntoAction } from './scene-action-entry.js';
-import { simulationContactAnimation } from './scene-actions.js';
+import { motionSeconds, simulationContactAnimation } from './scene-actions.js';
 import { blendSimulationGait } from './scene-gait.js';
 import { fitStride } from './scene-stride-fit.js';
 import { brakingShare, followPace } from './scene-balance.js';
@@ -77,7 +77,7 @@ const hasGivenWay = ({ position: before }, { position }) => before.x !== positio
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null, sceneTakeOff: null });
   forgetFooting(actor);
 }
 
@@ -232,7 +232,7 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
 }
 
 function recordedMotion(actor, motion) {
-  return motion ? { ...motion, dur: actor.A[motion.name].getClip().duration, extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
+  return motion ? { ...motion, dur: motionSeconds(actor, motion.name), extraRise: extraRise(actor, SIM_VIEW_DATA.pose.headContactMetres) } : null;
 }
 
 function bicycleAction(cue) { return cue ? { name: 'bicycle', t0: cue.prep.time } : null; }
