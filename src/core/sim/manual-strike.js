@@ -1,7 +1,8 @@
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { evaluateSimulationShot, simulationShotBody } from './shot-evaluation.js';
-import { releaseSimulationShot, releaseOpenPlayShot, markSimulationPenaltyShot } from './shot-execution.js';
+import { evaluateSimulationShot } from './shot-evaluation.js';
+import { strikeShot } from './manual-shot.js';
+import { releaseSimulationShot, markSimulationPenaltyShot } from './shot-execution.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { evaluateSimulationPass } from './pass-evaluation.js';
@@ -29,37 +30,20 @@ function cameraRelativeBearing(input, direction, reach) {
   return direction * clampSimValue(lateral, -1, 1) * reach;
 }
 
-// At long range the available launch angle limits carry. A weak strike can land short.
-function longShotProfile(distance, style) {
-  const range = settings.longShot;
-  const weight = clampSimValue((distance - range.start) / range.ramp, 0, 1);
-  if (!weight) return null;
-  const slope = style === 'chip' ? range.chipSlope : range.driveSlope;
-  return { weight, slope, spread: 1 + weight * range.angleGain, lineDepth:range.lineDepth };
-}
-
-export function manualShotOption(simulation, player, input) {
+/* A dead ball is aimed as its own view shows it, and rises with the press. */
+function deadBallShotOption(simulation, player, input) {
   const option = evaluateSimulationShot(simulation, player);
-  const target = option.target, power = powerOf(input);
-  const direction = Math.sign(target.x);
+  const target = option.target, direction = Math.sign(target.x);
   const cameraAim = input.careerPenaltyAim ? SANTRA_DATA.careerPenalty.wideAimMetres : input.cameraAimMetres;
-  target.y = manualShotLateral(input, { direction, cameraAim, fallback:target.y });
-  target.height = settings.shotHeight * power;
-  const style = { chip:'chip', hard:'drive', placed:'placed' }[input.kind] ?? 'drive';
-  const factor = { chip:settings.chipSpeed, drive:input.kind === 'hard' ? settings.driveSpeed : 1, placed:settings.placedSpeed };
-  option.power *= factor[style] * (settings.shotBase + settings.shotGain * power);
-  const range = longShotProfile(option.distance, style);
+  target.y = deadBallLateral(input, { direction, cameraAim, fallback:target.y });
+  target.height = settings.shotHeight * powerOf(input);
   const bendMetres = input.freeKickAimControls ? freeKickBendMetres(input.freeKickAimControls.curve, direction) : 0;
-  return { ...option, style, body: simulationShotBody(player, target), range, ...(bendMetres ? { bendMetres } : {}) };
+  return { ...strikeShot(player, option, input), ...(bendMetres ? { bendMetres } : {}) };
 }
 
-function manualShotLateral(input, { direction, cameraAim, fallback }) {
+function deadBallLateral(input, { direction, cameraAim, fallback }) {
   if (input.freeKickAimControls) return direction * freeKickAimMetres(input.freeKickAimControls.aim);
   return cameraAim ? cameraRelativeBearing(input, direction, cameraAim) : shotBearing(input, direction, fallback);
-}
-
-export function finishManualShot(simulation, player, input) {
-  releaseOpenPlayShot(simulation, player, manualShotOption(simulation, player, input));
 }
 
 function manualPassFactor(input) {
@@ -127,7 +111,7 @@ function restartCameraAim(simulation, restart) {
 export function releaseManualRestart(simulation, taker, restart) {
   const { input, kind } = restart;
   if (kind === 'penalty' || (kind === 'freeKick' && !restart.indirect && input.action === 'shot')) {
-    releaseSimulationShot(simulation, taker, manualShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) }));
+    releaseSimulationShot(simulation, taker, deadBallShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) }));
     if (kind === 'penalty') markSimulationPenaltyShot(simulation);
     else {
       simulation.ball.shot[kind] = true;

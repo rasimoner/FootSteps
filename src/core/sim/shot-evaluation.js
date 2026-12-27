@@ -82,11 +82,17 @@ function shotStyle(owner, { keeper, goal, distance }) {
 
 function shotTarget(owner, { goal, keeper }) {
   const settings = MATCH_SIM_DATA.shooting;
-  const skill = (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const side = keeper?.position.y > 0 ? -1 : keeper?.position.y < 0 ? 1 : owner.position.y >= 0 ? -1 : 1;
-  return { x: goal.x, y: side * (MATCH_SIM_DATA.pitch.goalWidth / 2 - settings.cornerInset - (1 - skill) * settings.cornerSkillInset),
-    height: settings.targetHeight + skill * settings.heightSkillRange };
+  return { x: goal.x, y: side * shotCornerMetres(owner), height: settings.targetHeight + placingSkill(owner) * settings.heightSkillRange };
 }
+
+// How far from the middle of the goal he aims at a corner: the surer his foot, the nearer to the post.
+export function shotCornerMetres(owner) {
+  const { cornerInset, cornerSkillInset } = MATCH_SIM_DATA.shooting;
+  return MATCH_SIM_DATA.pitch.goalWidth / 2 - cornerInset - (1 - placingSkill(owner)) * cornerSkillInset;
+}
+
+const placingSkill = owner => (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
 
 function shotPower(owner, style) {
   const settings = MATCH_SIM_DATA.shooting, scale = MATCH_SIM_DATA.attributes.maximum;

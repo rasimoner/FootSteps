@@ -6,7 +6,8 @@ import { releaseOpenPlayShot } from './shot-execution.js';
 import { endSimulationCarry } from './dribbling.js';
 import { followSimulationBallOwner } from './ball-possession.js';
 import { advanceStruckBall } from './ball-step.js';
-import { manualPassOption, manualPassTarget, manualShotOption } from './manual-strike.js';
+import { manualShotOption } from './manual-shot.js';
+import { manualPassOption, manualPassTarget } from './manual-strike.js';
 import { activeStrike, prepareStrike, strikeContact, strikeDue } from './strike-process.js';
 
 /* Where a strike is going, and what happens at its contact. The player's strikes carry his request; the
@@ -35,8 +36,8 @@ function strikeAim(simulation, owner, strike) {
   return { target: manualPassTarget(simulation, owner, manualCommand(simulation, strike)), lofted: !!crossTarget || request.kind === 'loft' };
 }
 
-function shotOption(simulation, owner, { request }) {
-  return request ? manualShotOption(simulation, owner, request) : evaluateSimulationShot(simulation, owner);
+function shotOption(simulation, owner, { request, target }) {
+  return request ? manualShotOption(simulation, owner, { ...request, settledLateral:target?.y }) : evaluateSimulationShot(simulation, owner);
 }
 
 const manualCommand = (simulation, { receiverId, request, crossTarget }) => ({ receiver: simulationRuntime(simulation).byId.get(receiverId), request, crossTarget });
