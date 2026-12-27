@@ -5,7 +5,7 @@ import { predictSimulationBall } from './ball-physics.js';
 import { earliestSimulationBallContact } from './ball-contact.js';
 import { simulationGoalFrameContact, reflectSimulationGoalFrame } from './goal-frame.js';
 import { keeperShotContact } from './keeper-reaction.js';
-import { saveSimulationShot } from './keeper-saves.js';
+import { fallBeaten, saveSimulationShot } from './keeper-saves.js';
 import { blockSimulationShot } from './shot-blocks.js';
 import { markSimulationShotOnTarget } from './shot-execution.js';
 import { recordSimulationGoal } from './match-lifecycle.js';
@@ -14,7 +14,9 @@ import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-res
 
 export function advanceSimulationShotBall(simulation, yielding, seconds = MATCH_SIM_DATA.clock.stepSeconds) {
   let motion = { before: snapshotBall(simulation.ball), startTime: simulation.time - seconds, seconds };
+  const shotEvent = simulation.events[simulation.ball.shot.eventIndex];
   for (let count = 0; motion && count < MATCH_SIM_DATA.shooting.maxContactsPerStep; count++) motion = advanceShotSegment(simulation, motion, yielding);
+  fallBeaten(simulation, shotEvent);
   if (simulation.shooting) simulation.shooting.path.push({ ...simulation.ball.position });
 }
 

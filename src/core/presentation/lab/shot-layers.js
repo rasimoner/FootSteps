@@ -1,6 +1,6 @@
 import { paintColors } from '../../paint-colors.generated.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
-import { simulationShotKeeperReach } from '../../sim/keeper-reaction.js';
+import { simulationShotKeeperReach } from '../../sim/keeper-reach.js';
 import { toLabFieldPoint } from './field-markings.js';
 
 export function labShootingMarkup(simulation) {

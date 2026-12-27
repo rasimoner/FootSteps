@@ -22,9 +22,14 @@ function regainBalance({ tick }, { duel }) {
   if (duel.unsteady && tick >= duel.unsteady.untilTick) delete duel.unsteady;
 }
 
+function getUp({ duel, keeper }) {
+  duel.state = 'idle';
+  if (keeper?.down) delete keeper.down;
+}
+
 export function recoverSimulationDefender(simulation, player) {
   regainBalance(simulation, player);
-  if (player.duel.state === 'grounded' && simulation.tick >= player.duel.untilTick) player.duel.state = 'idle';
+  if (player.duel.state === 'grounded' && simulation.tick >= player.duel.untilTick) getUp(player);
   if (simulationPlayerAvailable(player)) return;
   player.target = { ...player.position };
   player.role = player.sentOff ? 'sentOff' : 'grounded';

@@ -7,6 +7,7 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { integrateSimPlayer, faceSimulationPlayer } from './player-movement.js';
 import { separateSimulationBodies } from './body-contact.js';
 import { pointDistance } from './geometry.js';
+import { isKeeperDown, landBeatenKeepers, standKeeperUp } from './keeper-fall.js';
 import { isPostGoalKickoff, usesNaturalMatchClock } from './simulation-clock.js';
 
 import { shouldDelayFinalWhistle } from './final-whistle.js';
@@ -39,6 +40,7 @@ function prepareCareerGoalRestart(simulation) {
   const elapsed = (simulation.tick - simulation.match.phaseSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
   if (elapsed < MATCH_SIM_DATA.match.goalPauseSeconds) {
     simulation.match.restart ??= kickoffParticipants(simulation);
+    landBeatenKeepers(simulation);
     return true;
   }
   relocateTeamsToKickoff(simulation);
@@ -80,6 +82,7 @@ export function relocateTeamsToKickoff(simulation) {
     player.position = { ...player.target };
     player.velocity = { x: 0, y: 0 };
     player.heading = team.direction > 0 ? 0 : Math.PI;
+    if (isKeeperDown(player)) standKeeperUp(simulation, player);
   }
   if (usesCareerGameplayRules(simulation)) {
     const { taker, receiver } = kickoffPair(simulation);

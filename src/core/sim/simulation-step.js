@@ -7,7 +7,7 @@ import { consumeSimulationFitness } from './player-workload.js';
 import { prepareSimulationMatch } from './match-lifecycle.js';
 import { preparePositionedSimulationRestart } from './restart-step.js';
 import { prepareSimulationKeepers } from './keeper-positioning.js';
-import { advanceSimulationKeeperPossession } from './keeper-possession.js';
+import { advanceSimulationKeeperPossession, gatherFromGround } from './keeper-possession.js';
 import { prepareSimulationDefenders, finishSimulationTackles } from './defending.js';
 import { prepareSimulationShoulders, recordSimulationShoulders } from './shoulder-duels.js';
 import { finishOwnedBallShoulder } from './owned-ball-shoulder.js';
@@ -97,6 +97,7 @@ function finishBallMovement(simulation, owned, { control, yielding }) {
   if (owned) finishSimulationOwnerStep(simulation, control);
   else advanceSimulationFreeBall(simulation, yielding, control);
   finishSimulationKeeperRush(simulation);
+  gatherFromGround(simulation);
   recordSimulationShoulders(simulation);
   finishOwnedBallShoulder(simulation);
   finishSimulationPushes(simulation);
