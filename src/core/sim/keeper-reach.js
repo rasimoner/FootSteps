@@ -62,8 +62,8 @@ export function keeperReachDifficulty(simulation, keeper, { touching, time, posi
   return { reach, difficulty: Math.hypot(horizontal, vertical) };
 }
 
-// A ball that is past him as soon as it has been struck has to hit him: no arm or leg gets anywhere in that time.
+// A ball that is past him as soon as it has been struck has to hit him: his arms and legs need time to get anywhere.
 function reachBeforeReacting(simulation, keeper, time) {
-  const { withinSeconds, metres } = SAVES.pointBlank, body = keeperBodyReach(keeper), shot = simulation.events[keeper.keeper.shotIndex];
-  return usesCareerGameplayRules(simulation) && time - shot.time < withinSeconds ? Math.min(body, metres) : body;
+  const { metres, spreadMetresPerSecond } = SAVES.pointBlank, body = keeperBodyReach(keeper), shot = simulation.events[keeper.keeper.shotIndex];
+  return usesCareerGameplayRules(simulation) ? Math.min(body, metres + (time - shot.time) * spreadMetresPerSecond) : body;
 }

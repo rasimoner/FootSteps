@@ -1,9 +1,9 @@
 {
-  "angle": { "arrivesWithinMetres": 0.15, "restlessMetres": 0.4 },
+  "angle": { "arrivesWithinMetres": 0.15, "restlessMetres": 0.4, "nearPostMetres": 0.5 },
   "caughtMoving": { "delaySecondsPerSpeed": 0.03, "maximumDelaySeconds": 0.12, "wrongFootedShare": 1.6 },
   "memory": { "shots": 2, "cornerFromMetres": 1.2, "soonerSeconds": 0.05, "laterSeconds": 0.05 },
   "hands": { "forwardMetres": 0.35 },
-  "pointBlank": { "withinSeconds": 0.08, "metres": 0.95 },
+  "pointBlank": { "metres": 0.6, "spreadMetresPerSecond": 5 },
   "technique": {
     "straightMetres": 0.4, "sideMetres": 1, "stretchMetres": 2.3, "stretchDifficulty": 0.85,
     "lowHeight": 0.45, "chestHeight": 1.5, "sideHeight": 1.8,

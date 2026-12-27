@@ -53,6 +53,16 @@ test('what he does is chosen in the same way for a ball as far to his left as to
 
 const reactionTo = (shot, place) => struck({ to: shot, ...place }).shot.keeper.reactionSeconds;
 
+test('he stands between the ball and the middle of the goal, however near the goal line the ball is', () => {
+  for (const side of BOTH) for (const [out, aside] of [[20, 0], [16, 12], [6, 14], [3, -10], [2, 18]]) {
+    const { api, simulation, keeper, carrier, forward } = facingKeeper({ side, metres: out, aside }), team = simulation.teams.find(({ id }) => id === keeper.teamId);
+    const stands = api.simulationKeeperTarget(simulation, team, keeper), goal = { x: forward * 52.5, y: 0 }, way = { x: simulation.ball.position.x - goal.x, y: carrier.position.y };
+    const beside = Math.abs((stands.x - goal.x) * way.y - stands.y * way.x) / Math.hypot(way.x, way.y);
+    assert.ok(beside < 0.35, `${out} m from the line and ${aside} m aside he stands ${beside.toFixed(2)} m beside the way to the goal`);
+    assert.ok(Math.abs(stands.x - goal.x) >= 0.45, 'and has room behind him');
+  }
+});
+
 test('caught on the move he reacts later, and later still when it goes the other way', () => {
   const [stands, sameWay, wrongFooted] = [{}, { runs: 2 }, { runs: -2 }].map(place => reactionTo({ y: 2 }, place));
   assert.ok(sameWay > stands, `${sameWay} s on the move, ${stands} s standing`);
@@ -63,6 +73,19 @@ test('a ball that is past him as soon as it is struck has to hit him', () => {
   const [hits, passes] = [1.4, 3.3].map(y => playShot(struck({ metres: 2.8, to: { y, height: 0.6, seconds: 0.12 } })));
   assert.equal(hits?.type, 'save');
   assert.equal(passes?.type, 'goal');
+});
+
+test('his arms and legs need time to spread: what they cover from farther off passes him from close by', () => {
+  const [close, farther] = [{ metres: 4, y: 2, seconds: 0.18 }, { metres: 6.6, y: 1.6, seconds: 0.3 }].map(({ metres, ...to }) => playShot(struck({ metres, to: { height: 0.9, ...to } })));
+  assert.equal(close?.type, 'goal');
+  assert.equal(farther?.type, 'save');
+  assert.ok(farther.toPos.y - farther.fromPos.y > 1.1, 'as far to his side as the other one');
+});
+
+test('nobody leaves his feet for a ball that is there before he has reacted', () => {
+  const save = playShot(struck({ metres: 5, to: { y: 1.6, height: 0.9, seconds: 0.25 } }));
+  assert.equal(save?.type, 'save');
+  assert.equal(save.technique, 'side');
 });
 
 test('beaten before he has begun he throws up an arm; one that goes wide he leaves alone', () => {

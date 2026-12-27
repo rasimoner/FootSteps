@@ -1,6 +1,8 @@
 import { effectiveCareerSkill, effectiveCareerKeeperSkill } from './career-attributes.js';
 import { individualTactic } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import SAVES from '../../data/match-sim-keeper-saves.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { clampSimValue } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { prepareScorpionKeeper } from './keeper-scorpion.js';
@@ -27,8 +29,12 @@ export function simulationKeeperTarget(simulation, team, keeper) {
   const bisectorX = upper.x / upperLength + lower.x / lowerLength;
   const bisectorY = upper.y / upperLength + lower.y / lowerLength;
   const side = Math.abs(bisectorX) > MATCH_SIM_DATA.clock.epsilon ? Math.abs(depth / bisectorX) * bisectorY : 0;
-  return { x: goalX + depth * team.direction, y: clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit) };
+  const y = clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit);
+  return { x: goalX + (usesCareerGameplayRules(simulation) ? depthBesidePost(depth, y / side) : depth) * team.direction, y };
 }
+
+// He goes no further to the side than his post. With the ball near his line he stays between it and the goal by going back towards his own.
+const depthBesidePost = (depth, shareOfWay) => shareOfWay < 1 ? Math.max(SAVES.angle.nearPostMetres, depth * shareOfWay) : depth;
 
 function normalKeeperDepth({ simulation, team, keeper }, distance) {
   const settings = MATCH_SIM_DATA.goalkeeper;

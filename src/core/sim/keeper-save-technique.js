@@ -9,13 +9,15 @@ export const kneelsWith = technique => ['foot', 'scoop'].includes(technique);
 
 /* What a keeper does to get at a ball that passes him so far to the side and so high: straight at him he goes down behind it, takes it
    at the chest or over his head, a step away he leans across, farther off he dives, with one hand when two do not get there. A low
-   shot from close by leaves him nothing but a foot. */
+   shot from close by leaves him nothing but a foot, and before he has reacted he does not leave his feet. */
 export function chooseSaveTechnique({ lateral, height, difficulty, seconds }) {
   if (isForTheFoot({ lateral, height, seconds })) return 'foot';
-  if (lateral <= settings.straightMetres) return height < settings.lowHeight ? 'scoop' : height < settings.chestHeight ? 'chest' : 'overhead';
-  if (lateral <= settings.sideMetres) return height < settings.lowHeight ? 'low' : height < settings.sideHeight ? 'side' : 'overhead';
+  if (lateral <= settings.straightMetres) return pickByHeight(height, { low: 'scoop', middle: 'chest', highFrom: settings.chestHeight });
+  if (lateral <= settings.sideMetres || seconds < settings.rootedSeconds) return pickByHeight(height, { low: 'low', middle: 'side', highFrom: settings.sideHeight });
   return lateral > settings.stretchMetres || difficulty > settings.stretchDifficulty ? 'stretch' : 'dive';
 }
+
+const pickByHeight = (height, { low, middle, highFrom }) => height < settings.lowHeight ? low : height < highFrom ? middle : 'overhead';
 
 function isForTheFoot({ lateral, height, seconds }) {
   const { nearestMetres, farthestMetres, maximumHeight, maximumSeconds } = settings.foot;

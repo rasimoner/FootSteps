@@ -142,11 +142,11 @@ Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kuralları
 
 Kalecinin şutu karşılaması. Yalnız kariyer kurallarında geçerlidir; uzunluklar metre, süreler saniyedir.
 
-- **`angle`:** yerini bulduğunda (`arrivesWithinMetres`) durur; top küçük oynamalar yaptıkça `restlessMetres` dolmadan yeniden kıpırdamaz.
+- **`angle`:** yerini bulduğunda (`arrivesWithinMetres`) durur; top küçük oynamalar yaptıkça `restlessMetres` dolmadan yeniden kıpırdamaz. Top dip çizgiye yakınken direğin önünde durur ve çizgisine doğru geri çekilir, en çok `nearPostMetres` kalana kadar.
 - **`caughtMoving`:** şut geldiğinde yürüyorsa tepkisi hızının her m/sn'si için `delaySecondsPerSpeed` gecikir (en çok `maximumDelaySeconds`); ters yana gidiyorsa `wrongFootedShare` katı.
 - **`memory`:** aynı oyuncu üst üste `shots` kez aynı köşeye vurduysa kaleci orayı bekler: yine oraysa `soonerSeconds` erken, öbür köşeyse `laterSeconds` geç davranır. Ortadan `cornerFromMetres`'ten az açılan şut köşe sayılmaz.
 - **`hands`:** topu gövdesinin `forwardMetres` önünde karşılar.
-- **`pointBlank`:** vurulduktan `withinSeconds` içinde yanından geçen topa ancak gövdesi (`metres`) değer; kolu bacağı o sürede bir yere gidemez.
+- **`pointBlank`:** daha tepki vermeden yanından geçen topa ancak gövdesi (`metres`) ve o ana kadar açılabilen kolu bacağı (`spreadMetresPerSecond`) değer.
 - **`technique`:** kurtarış seçimi. Topun yana uzaklığına göre dümdüz (`straightMetres`), bir adım yan (`sideMetres`), tek elle uzanma (`stretchMetres`, `stretchDifficulty`); yüksekliğe göre yerden (`lowHeight`), göğüs (`chestHeight`), yandan yakalama (`sideHeight`). `foot`: yakından gelen alçak topa ayak. `keepsWithinSeconds`: buluşmaya bu kadar kala teknik değişmez. `leavesBeyondMetres`: direğin bu kadar dışına gidene atlamaz. `rootedSeconds`: buluşmaya bu kadar kala tepki verdiyse yalnız kolunu kaldırır ya da ayağını uzatır (`flinch`). `missedDifficulty`: yetişemediği topta parmakların bittiği yer.
 - **`body`:** topa uzanırken kalçanın yeri: kolun erişimi (`handReachMetres`), topun yüksekliğine göre kalça (`lowestHips`, `hipsPerBallHeight`), inerken kayma (`slideSharePerMetre`, `maximumSlideMetres`) ve yerdeki kalça (`groundHips`).
 - **`down`:** yerde. Top oyundayken (`live`), kucağındayken (`caught`) ve gol yedikten sonra (`beaten`) ne kadar yattığı ve ne kadar sürede kalktığı; diz üstünden kalkma (`kneelSeconds`). Yerdeyken erişimi `reachMetres` + uzanmanın `extensionShare` payı. Yanında duran topu (`gatherMetres`, `gatherHeight`, `gatherSpeed`) yuvarlanıp alır.
