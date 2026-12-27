@@ -1,73 +1,73 @@
 {
   "score": [
-    1,
+    3,
     1
   ],
-  "rng": 376925086,
+  "rng": -439157875,
   "statistics": {
-    "possessionTeamId": "opponent",
+    "possessionTeamId": "user",
     "teams": {
       "user": {
-        "passes": 420,
-        "completedPasses": 322,
-        "resolvedPasses": 420,
-        "passDistance": 7876.05611165083,
-        "dribbles": 380,
-        "dribbleDistance": 4864.126876362628,
-        "beats": 28,
-        "tackles": 78,
+        "passes": 403,
+        "completedPasses": 304,
+        "resolvedPasses": 403,
+        "passDistance": 7921.383189251101,
+        "dribbles": 356,
+        "dribbleDistance": 5186.198033866441,
+        "beats": 22,
+        "tackles": 53,
         "tacklesWon": 9,
-        "tacklesLoose": 48,
+        "tacklesLoose": 23,
         "tacklesMissed": 21,
-        "duels": 46,
+        "duels": 48,
         "fouls": 8,
-        "yellow": 1,
-        "red": 0,
-        "advantages": 1,
-        "ballWins": 108,
-        "shots": 9,
-        "shotsOnTarget": 4,
-        "goals": 1,
-        "xg": 1.4520418008047808,
-        "blocks": 1,
-        "saves": 4,
-        "posts": 0,
-        "interceptions": 30,
-        "possessions": 160,
-        "possessionSeconds": 2438.199999998878,
-        "controlSeconds": 921.800000000141,
-        "controls": 572
-      },
-      "opponent": {
-        "passes": 423,
-        "completedPasses": 325,
-        "resolvedPasses": 423,
-        "passDistance": 8115.235017837501,
-        "dribbles": 403,
-        "dribbleDistance": 5010.104636989952,
-        "beats": 23,
-        "tackles": 55,
-        "tacklesWon": 10,
-        "tacklesLoose": 26,
-        "tacklesMissed": 19,
-        "duels": 46,
-        "fouls": 8,
-        "yellow": 2,
+        "yellow": 0,
         "red": 0,
         "advantages": 0,
-        "ballWins": 106,
-        "shots": 11,
-        "shotsOnTarget": 5,
+        "ballWins": 91,
+        "shots": 14,
+        "shotsOnTarget": 7,
+        "goals": 3,
+        "xg": 1.664468175830946,
+        "blocks": 3,
+        "saves": 1,
+        "posts": 1,
+        "interceptions": 29,
+        "possessions": 147,
+        "possessionSeconds": 2469.999999998849,
+        "controlSeconds": 906.0000000001374,
+        "controls": 522
+      },
+      "opponent": {
+        "passes": 405,
+        "completedPasses": 305,
+        "resolvedPasses": 405,
+        "passDistance": 8094.171958227112,
+        "dribbles": 370,
+        "dribbleDistance": 5061.383629850087,
+        "beats": 25,
+        "tackles": 47,
+        "tacklesWon": 5,
+        "tacklesLoose": 22,
+        "tacklesMissed": 20,
+        "duels": 48,
+        "fouls": 2,
+        "yellow": 0,
+        "red": 0,
+        "advantages": 1,
+        "ballWins": 83,
+        "shots": 8,
+        "shotsOnTarget": 2,
         "goals": 1,
-        "xg": 1.396946394399435,
-        "blocks": 0,
-        "saves": 3,
-        "posts": 0,
-        "interceptions": 26,
-        "possessions": 160,
-        "possessionSeconds": 2528.5999999987957,
-        "controlSeconds": 925.6000000001419,
-        "controls": 584
+        "xg": 0.8547325565607667,
+        "blocks": 4,
+        "saves": 4,
+        "posts": 1,
+        "interceptions": 22,
+        "possessions": 146,
+        "possessionSeconds": 2451.299999998866,
+        "controlSeconds": 899.800000000136,
+        "controls": 539
       }
     }
   },
@@ -79,7 +79,7 @@
       0,
       0,
       0,
-      81.56719463883518
+      81.34428780071488
     ],
     [
       1,
@@ -88,7 +88,7 @@
       0,
       0,
       0,
-      82.3127980008531
+      82.62704427223218
     ],
     [
       2,
@@ -97,7 +97,7 @@
       0,
       0,
       0,
-      83.00363582656162
+      83.0681108881139
     ],
     [
       3,
@@ -106,7 +106,7 @@
       0,
       0,
       0,
-      82.54577398936694
+      82.61360134870911
     ],
     [
       4,
@@ -124,7 +124,7 @@
       0,
       0,
       0,
-      82.69279620541865
+      82.92071042301112
     ],
     [
       6,
@@ -133,16 +133,16 @@
       0,
       0,
       0,
-      83.24614416894735
+      83.4908021970606
     ],
     [
       7,
       90,
-      1,
       0,
       0,
       0,
-      83.56548888239817
+      0,
+      82.76546742965512
     ],
     [
       8,
@@ -160,7 +160,7 @@
       0,
       0,
       0,
-      81.5468070323403
+      81.47897654726403
     ],
     [
       10,
@@ -169,25 +169,25 @@
       0,
       0,
       0,
-      81.59882145386486
+      82.07411322299181
     ],
     [
       11,
       90,
-      0,
-      0,
       1,
       0,
-      82.48583546663737
+      0,
+      0,
+      82.58928973844112
     ],
     [
       12,
       90,
+      2,
       0,
       0,
       0,
-      0,
-      81.1463930133529
+      81.17071300390516
     ],
     [
       13,
@@ -217,5 +217,5 @@
       100
     ]
   ],
-  "eventsSha256": "1370aaf2ad7704e93257afcd554e45f2d1e9644e594f126c621bd31c646c22d5"
+  "eventsSha256": "cd561f498048b28a155d96db4f58c06caa3b1ca78b3b6b9b3f39e4bfcc7d8507"
 }
