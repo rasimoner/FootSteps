@@ -60,4 +60,34 @@ function standsStill(api, longestSeconds) {
   return { nearest, seconds: steps * clock.stepSeconds };
 }
 
-module.exports = { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill };
+const theOthers = ({ teams }) => teams.find(({ id }) => id !== 'user').players, itsKeeper = simulation => theOthers(simulation).find(({ slot }) => slot === 'GK');
+
+// Opponents nearer to the goal than the user's man on the ball; their keeper is not one of them.
+function defendersInHisWay(simulation) {
+  const { direction } = usersTeam(simulation), toGoal = ({ x, y }) => Math.hypot(direction * pitch.length / 2 - x, y), his = toGoal(usersCarrier(simulation).position);
+  return theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && toGoal(position) < his);
+}
+
+// The match goes on under the user's hand for so long, or until something has happened. Gives what has happened since.
+function playOn(api, { input = () => ({}), seconds, until = () => false }) {
+  api.resumeLive();
+  api.setCareerControl(api.M, true);
+  const { simulation } = api.M, control = api.careerControl(api.M), from = simulation.events.length, events = () => simulation.events.slice(from);
+  for (let step = 0; step < Math.round(seconds / clock.stepSeconds) && !until(events()); step++) api.stepDerby(control, input(step));
+  return events();
+}
+
+function keeperOffHisLine(api, { stick, seconds }) {
+  playOn(api, { input: () => stick, seconds });
+  return pitch.length / 2 - Math.abs(itsKeeper(api.M.simulation).position.x);
+}
+
+// A person reads the hint and looks up before he shoots.
+const LONGEST_SHOT_SECONDS = 5, LOOKS_UP_STEPS = 6;
+const shotAndSave = events => ({ shot: events.find(({ type }) => type === 'shot'), save: events.find(({ type }) => type === 'save') });
+
+const afterShot = (api, { stick, power }) => shotAndSave(playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'shot', power } : stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
+
+const afterCross = (api, stick) => shotAndSave(playOn(api, { input: () => stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
+
+module.exports = { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

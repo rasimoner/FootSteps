@@ -5,9 +5,10 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
 
+const TO_THE_GOAL = { x: 0.77, y: -0.64 };
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
 const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
@@ -36,11 +37,11 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
   assert.ok(opened(preview, 'open-play').M.pause);
-  for (const scene of scenes.filter(id => !['open-play', 'career'].includes(id))) {
+  for (const scene of scenes.filter(id => !['open-play', 'career', 'cross-and-header'].includes(id))) {
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
@@ -49,10 +50,40 @@ test('every scene of the first page has its picture and a match that opens where
   assert.ok(await goalInView(api, api.M.simulation), 'a phone held upright shows both posts from the first picture of the shot scene on');
 });
 
+test('every scene opens at the score of its match, and no goal is told a second time once it goes on', () => {
+  const preview = buildPreview(), saves = preview.files.filter(file => file.startsWith('saves/'));
+  for (const save of saves) {
+    const api = opened(preview, save.slice('saves/'.length, -'.json'.length)), { simulation, userHome } = api.M, { user, opponent } = simulation.match.score, score = userHome ? [user, opponent] : [opponent, user];
+    assert.deepEqual([api.M.hg, api.M.ag], score, `${save} as it opens`);
+    api.consumeExperimentalEvents();
+    assert.deepEqual([api.M.hg, api.M.ag], score, `${save} as it goes on`);
+  }
+});
+
 test('in the two scenes of body contact an opponent is at him within a second and a half', () => {
   const preview = buildPreview();
   assert.ok(touchesAnOpponent(opened(preview, 'shoulder-to-shoulder'), { stick: { x: 1, y: 0 }, seconds: 1.5 }), 'they run shoulder to shoulder');
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
+});
+
+test('one on one the keeper comes out to him, and nobody else is between them', () => {
+  const scene = opened(buildPreview(), 'one-on-one');
+  assert.equal(defendersInHisWay(scene.M.simulation).length, 0, 'the way to the goal is open');
+  assert.ok(keeperOffHisLine(scene, { stick: TO_THE_GOAL, seconds: 2.9 }) > 4, 'he is well before his goal by then');
+});
+
+test('a shot from far out is saved by a keeper who stands ready', () => {
+  const { shot, save } = afterShot(opened(buildPreview(), 'long-shot'), { stick: TO_THE_GOAL, power: 0.7 });
+  assert.ok(shot.distance > 20 && shot.keeper.set, `${shot.distance.toFixed(0)} m, set: ${shot.keeper.set}`);
+  assert.equal(save?.type, 'save');
+});
+
+test('the cross in the air is headed at goal and saved at full stretch, whatever the stick does', () => {
+  for (const stick of [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: -1, y: 1 }]) {
+    const { shot, save } = afterCross(opened(buildPreview(), 'cross-and-header'), stick);
+    assert.equal(shot?.style, 'header');
+    assert.equal(save?.technique, 'stretch');
+  }
 });
 
 test('in the scene of pressure two opponents close in on him, and who does nothing soon loses the ball', () => {

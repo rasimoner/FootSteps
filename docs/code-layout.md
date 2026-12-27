@@ -197,11 +197,11 @@ Genişletme noktaları (`core/hooks.js`):
 
 - `npm run build:preview` yayımlanmamış sürümü telefonda denemek için `dist-preview/`'e yazar (`tools/preview/preview-build.mjs`). Klasör claude.ai'de özel bir sayfa (artifact) olarak yayınlanır; canlı siteye konmaz. Bütün yollar görelidir.
 - `index.html` sahne seçme ekranıdır (`tools/preview/page/`), oyunu (`game.html`) içeride açar ve üstte kare hızını yazar. Oyuncu sahneleri dokunmatik kontrollerle açılır, ilk dokunuşa kadar bekler.
-- Sahneler kayıtlı maçlardır (`tools/preview/page/saves/`), her derlemeye olduğu gibi girer: aynı hata iki önizlemede aynı andan denenir, motor değişse de sahne kaybolmaz. Kayıt biçimi ilerlerse oyun onları kariyer kaydı gibi yükseltir. Şut sahnesi dikey telefonda iki direk de ekrandayken başlar. `open-play.json` eski vuruşlu (0.36.0) sayfanın başladığı andır; iki sürüm aynı andan karşılaştırılır.
+- Sahneler kayıtlı maçlardır (`tools/preview/page/saves/`), her derlemeye olduğu gibi girer: aynı hata iki önizlemede aynı andan denenir, motor değişse de sahne kaybolmaz. Kayıt biçimi ilerlerse oyun onları kariyer kaydı gibi yükseltir. Şut sahnesi dikey telefonda iki direk de ekrandayken başlar; "Kaleciyle bire bir" ve "Uzaktan şut" kaleci ekrandayken. "Orta ve kafa" gerçek bir kariyer maçından alınmıştır ve orta havadayken başlar. `open-play.json` eski vuruşlu (0.36.0) sayfanın başladığı andır; iki sürüm aynı andan karşılaştırılır.
 - Kart resimleri oyundan çekilir: `tools/preview/scene-pictures.mjs` (`tools/preview/page/pictures/`).
 - Önizleme tarayıcıda kendi adlarını kullanır (`core/storage-names.js`), service worker üretmez ve kaydetmez, laboratuvarı içermez.
 - Her ekranda "ÖNİZLEME <sürüm> · <commit>" şeridi durur (`ui/preview-badge.css`; dokunmayı geçirir). Commit'in sonundaki "+", commit'lenmemiş değişiklikle derlendiğini gösterir.
-- Yayından önce `npm run smoke:preview`: telefon boyutunda dikey ve yatay, her sahne başlamalı; şut, pas ve topuk gerçek dokunuşla çıkmalı.
+- Yayından önce `npm run smoke:preview`: telefon boyutunda dikey ve yatay, her sahne başlamalı; şut, pas ve topuk gerçek dokunuşla çıkmalı, orta kafayla kaleye gitmeli.
 
 ## Yolları etkileyen kurallar
 

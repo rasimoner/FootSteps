@@ -13,8 +13,8 @@ const require = createRequire(import.meta.url), { loadGame } = require('../suppo
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
-const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, SLOWEST_ANSWER_MILLISECONDS = 2000;
+const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 }, TO_THE_GOAL = { x: 0.77, y: -0.64 };
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const BODIES_APART_METRES = 0.35;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. */
@@ -25,6 +25,8 @@ const STRIKES = [
   { scene: 'heel-pass', button: 'pass', stick: LEFT, technique: 'heel', type: 'pass' },
   { scene: 'heel-pass', button: 'pass', stick: DOWN, technique: 'inside', type: 'pass', once: true },
   { scene: 'heel-pass', button: 'pass', stick: RIGHT, technique: 'outside', type: 'pass', once: true },
+  { scene: 'one-on-one', button: 'shoot', stick: TO_THE_GOAL, technique: 'laces|inside|outside', type: 'shot', runs: true },
+  { scene: 'long-shot', button: 'shoot', stick: TO_THE_GOAL, technique: 'laces|inside|outside', type: 'shot', runs: true },
 ];
 
 const server = await pagesServer(folder, { port: 0 });
@@ -217,6 +219,21 @@ async function losesTheBallStandingStill(page) {
   assert.ok(taken, 'somebody takes the ball off him or fouls him');
 }
 
+// One touch, as in the scene of pressure: the cross is in the air already.
+async function headsTheCross(page) {
+  await openPlayerScene(page, 'cross-and-header');
+  await picture(page, `cross-and-header-${page.position}`);
+  const { time } = sceneMatch('cross-and-header');
+  await holdClock(page);
+  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
+  await page.clock.runFor(CROSS_MILLISECONDS);
+  await picture(page, `cross-and-header-save-${page.position}`);
+  await page.clock.resume();
+  const { events } = await savedMatch(page), since = events.filter(event => event.time > time);
+  assert.ok(since.some(({ type, style }) => type === 'shot' && style === 'header'), 'the cross is headed at goal');
+  assert.ok(since.some(({ type }) => type === 'save'), 'and the keeper gets to it');
+}
+
 async function openPlayRuns(page) {
   await cardOf(page, 'open-play').tap();
   await game(page).locator('.sim-scene-full[data-mode=manager]').waitFor();
@@ -240,6 +257,7 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
+  await headsTheCross(page);
   await setsOffTheOtherWay(page);
   await losesTheBallStandingStill(page);
   await meetsTheOpponent(page, 'shoulder-to-shoulder', { ways: [{ stick: RIGHT, milliseconds: SHOULDER_MILLISECONDS }] });
@@ -254,7 +272,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {
