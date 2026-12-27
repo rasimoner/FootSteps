@@ -147,8 +147,11 @@ Topa sahipken hedef boy 48 m, en 56 m: genişlik pas açılarını, boy derin ko
 
 ### Fizik ve kontrol
 
-- Topun yatay konumu/hızı metre ve metre/sn, yüksekliği metre, düşey hızı metre/sn. Yerden hız `ball.rollingDeceleration = 1,25 m/sn²` sabit sürtünmeyle azalır. Adım içindeki yol analitik olarak `v·t − a·t²/2`; durma anından sonrası sıfır hızdır, tersine dönmez. Örneğin 10 m/sn serbest top 8 sn ve 40 m sonra durur. Bu, pasın kendiliğinden hedefe bağlanmasını önler.
-- Havada yatay hız sabit, düşey ivme `9,81 m/sn²`; uçuş basit paraboldür. İniş anı adımın içinde çözülür; kalan süre yerde sürtünmeyle ilerler. Spin, hava direnci, rüzgâr ve çim farkı bu işte yoktur.
+- Topun yatay konumu/hızı metre ve metre/sn, yüksekliği (alt noktasının çimden yüksekliği) metre, düşey hızı metre/sn, dönüşü üç eksende radyan/sn (`ball.spin`). Topun yolu tek yerde hesaplanır: `ball-path.js` onu parçalara böler (uçuş, sekme, kayma, yuvarlanma, duruş), `ball-physics.js` herkesin sorularını bu yoldan yanıtlar (nerede, ne zaman çizgide, ne zaman şu yükseklikte). Pas, şut, orta, kaleci, topa koşan ve çizim aynı yolu okur; başka hesap yoktur.
+- **Havada** yerçekimi, hava direnci ve dönüşün itişi (Magnus) etki eder. Direnç katsayısı yavaş topta 0,47, sert topta 0,21; geçiş 12 m/sn dolayındadır. Dönen top önünün döndüğü yana itilir: ileri dönen dalar, geri dönen havada kalır, yana dönen kıvrılır. Hesap 0,1 saniyelik parçalarla yürür.
+- **Sekme** (`ball-impact.js`): çim düşey hızın 0,6'sını geri verir (2 m → 0,72 m). Çim topun altını tutar: dik gelen top yavaşlar ve ileri dönmeye başlar, yatık ve hızlı gelen kayar, geri dönen durulur. 0,5 m/sn'den yavaş çıkan top sekmez, yuvarlanır. Direk, gövde, ağ ve reklam panosu aynı hesabı kendi sayılarıyla kullanır.
+- **Yerde** top önce kayar (sürtünme 0,55), altı çimde kaymayı bırakınca yuvarlanır; yuvarlanırken `ball.rollingDeceleration = 1,25 m/sn²` ile yavaşlar. Durma anından sonra hız sıfırdır, tersine dönmez. Rüzgâr ve ıslak çim yoktur.
+- **Vuruş** (`ball-launch.js`, `strike-contact.js`): ayağın topa değdiği nokta (merkezden sağa ve yukarı kaç metre) topun dönüşünü verir; ayak içi, ayak üstü, dış ayak ve topuk için `match-sim-strikes.json.contacts`. Top, hava ve dönüş hesaba katılarak istenen noktaya istenen sürede varacak hızla çıkar.
 - Kontrol yarıçapı **1,2 m**: ayak/gövde erişimi için küçük bir pay; oyuncuyu çekmek veya uzağı sahiplenmek için kullanılmaz. Kontrollü top sahibin yönünde **0,35 m** önündedir; saha sınırında topun bu ofseti sınır içinde kalır. Sahibin ataletle frenlemesi gerçek ivmeyle olur. Sürme kararı bu bağlı kontrolü bırakıp aşağıdaki fiziksel dokunuşu uygular.
 - Ulaşılabilir yükseklik **1,8 m**: sıçrama ve kafa mücadelesi olmadan basit gövde/ayak erişim zarfı. Havadan pasın çıkışı ve inişi kesilebilir; yüksek orta bölümü kesilemez. Uçuşun alçak bölgesi adımın içinde başlarsa o kesişme zamanı da bulunur.
 - Her serbest top adımında top ve oyuncunun gerçek önceki/sonraki konumları arasında bağıl süpürülmüş kontrol dairesi çözülür. Bu, hızlı topun adımlar arasında oyuncunun üstünden atlamasını önler. En erken temas kazanır; aynı zamanlı rakip/alıcı temasında savunmacı önceliklidir. Kontrol ve saha dışı aynı adımda yarışır; önce çizgi geçilmişse daha sonraki temas sahiplik vermez. Oyuncu hiçbir yerde ışınlanmaz. Sabit 0,1 sn içindeki doğrusal temas yaklaşımının yerdeki eğri hız profiline göre konum farkı milimetre düzeyindedir.
@@ -157,7 +160,7 @@ Topa sahipken hedef boy 48 m, en 56 m: genişlik pas açılarını, boy derin ko
 
 Pas seçen sahip, tepki/teknik özellikleri ve yakındaki baskıya göre en az tepki süresi kadar tutar; taban tutma 0,85 sn, düşük özellik ilavesi en çok 0,7 sn, baskı en çok 0,4 sn kısaltır. Pas yönüne fiziksel dönüş sınırıyla döner ve frenler. Bu süre sürmenin yerine geçmez: her tepki anında pas, sürme ve koruma aşağıdaki puanlarla yarışır. Basanın eski 2,4 m kaba yaklaşma hedefi fizik adımında 1,65 m kale tarafı jokey hedefiyle yenilenir; değişmemiş topsuz tekrar fikstürü eski yaklaşımı korur. Şutun tutma/uygulama kuralı aşağıdaki "Şut ve kaleci" bölümündedir.
 
-Her takım arkadaşı ve onun önündeki 6 m koşu alanı (hareket hızından 0,5 sn ek öngörüyle, saha içine sığdırılarak) değerlendirilir. Yerden pas hızı `min(25, 10 + 0,28·mesafe)` m/sn. Yerden çizgi güvensizse havadan seçenek de denenir; onun uçuş süresi `0,9 + 0,04·mesafe` sn, ilk düşey hız `g·süre/2` olur. Topun süre hesabı bu gerçek fizikledir.
+Her takım arkadaşı ve onun önündeki 6 m koşu alanı (hareket hızından 0,5 sn ek öngörüyle, saha içine sığdırılarak) değerlendirilir. Yerden pas, baştan yuvarlansaydı `min(25, 10 + 0,28·mesafe)` m/sn ile gidecek top kadar uzağa gider; başta kaydığı için ayaktan bundan daha hızlı çıkar (`pass-flight.js`). Yerden çizgi güvensizse havadan seçenek de denenir; onun uçuş süresi `0,9 + 0,04·mesafe` sn, ilk düşey hız `g·süre/2` olur. Topun süre hesabı bu gerçek fizikledir.
 
 Alıcı zamanı hız vektörü, ivme, azami hız, tepki ve dönüşten hesaplanır. Rakibin alt zaman sınırında ek dönüş/tepki gecikmesi verilmez: gelişmekte olan pası zaten okuyor olabileceği için bu ihtiyatlı bir güvenlik hesabıdır. Yol, **çıkış anında, her 0,1 sn ve hedefte** kontrol edilir; yalnız hedefteki rakibe bakılmaz. Yüksek uçuş örnekleri kontrol hesabından çıkar. Azami koşuyla bile ilgili örneğe ulaşamayacak rakip pahalı hesaba girmez. İlk riskli örnekte seçenek güvensiz sayılır; sonraki örnekleri hesaplamak kararını değiştirmez.
 
@@ -291,13 +294,13 @@ Hedef kalecinin konumunun karşı köşesidir. Finishing/technique yükseldikçe
 
 Güç hatasının yarı genişliği `0,025 + 0,14·(1−k) + 0,06·baskı + 0,04·koşu + 0,08·dönüş` olur; `k` üç şut özelliğinin 0–1 ortalamasıdır. Aynı seed ve aynı hedef/güçte baskı, koşu ve dönüşün her biri gerçek hız sapmasını artırır; bu ayrı regresyonla korunur. Yeni bir sonuç zarı çekilmez.
 
-Bu aşamada sağ/sol ayak veya ayak dışı spin modeli yoktur. Ayak/vücut hazırlığı mevcut heading, fiziksel dönüş ve hızla temsil edilir; plase/sert/aşırtma ilk hız farkıdır. Ayak tercihi, falso ve ayak dışının ayrıca modellenmesi 7/8. işte veri/temas modeli kararıdır; mevcut oyuncuda olmayan ayak alanı uydurulmaz.
+Vuran ayak ve yüzeyi vuruş sürecinde seçilir (aşağıda). Top, ayağın değdiği noktaya göre döner. Plase şut kalecinin durduğu yanın dışından dolanacak ayakla vurulur (`shot-curl.js`); kıvrımın büyüklüğü oyuncunun tekniğine bağlıdır. Şutun gücü yoldaki ortalama hızıdır: havanın alacağını ayak baştan verir.
 
 ### Uçuş, blok, direk ve gol
 
-Top mevcut analitik parabol/sürtünmeyle uçar. Kontrol altındaki topa veya kaleye bağlanan bir şut animasyonu yoktur. Her 0,1 sn adımda saha oyuncusu, kaleci ve kale çerçevesi temasları çizgi çıkışıyla **aynı zaman sırasına** girer. Şut yolundaki savunmacının süpürülmüş **0,72 m şut blok / 1,8 m yükseklik** zarfına ilk temas **blok**tur; hız temas normaline göre 0,48 sekme katsayısıyla yansıtılır, top serbest kalır. Sonraki temaslar tekrar sonsuz blok sayılmaz; topa gerçekten ilk yetişen kontrol/ilk dokunuş kurallarıyla alır. Basan kale tarafı jokeyini korur, örten şut tehdidinde pas alıcısı yerine top–kale çizgisini kapatır.
+Top yukarıdaki fizikle uçar. Kontrol altındaki topa veya kaleye bağlanan bir şut animasyonu yoktur. Her 0,1 sn adımda saha oyuncusu, kaleci ve kale çerçevesi temasları çizgi çıkışıyla **aynı zaman sırasına** girer. Şut yolundaki savunmacının süpürülmüş **0,72 m şut blok / 1,8 m yükseklik** zarfına ilk temas **blok**tur; top gövdeden de aynı çarpma hesabıyla döner (gövde hızın 0,45'ini geri verir, bacak hafif yatık olduğu için top biraz yükselir, gövdenin kendi hızı da eklenir) ve serbest kalır. Sonraki temaslar tekrar sonsuz blok sayılmaz; topa gerçekten ilk yetişen kontrol/ilk dokunuş kurallarıyla alır. Basan kale tarafı jokeyini korur, örten şut tehdidinde pas alıcısı yerine top–kale çizgisini kapatır.
 
-Kalenin **net açıklığı 7,32 × 2,44 m**; direk merkezleri bu açıklığın 0,06 m dışında, üst direğin merkezi yerden 2,50 m'dedir. Direk yarıçapı 0,06 m, top yarıçapı **0,11 m**. Direkler dikey silindir, üst direk enine silindir olarak süpürülmüş top yoluyla çözülür; sekme katsayısı **0,72**. Şut dışındaki top da çerçeveden fiziksel seker. Uçuşun sabit adım içindeki temas geometrisi doğrusal süpürmedir; yükseklik temas anında aynı parabolle okunur. Hava direnci/falso/ağ etkileşimi yoktur.
+Kalenin **net açıklığı 7,32 × 2,44 m**; direk merkezleri bu açıklığın 0,06 m dışında, üst direğin merkezi yerden 2,50 m'dedir. Direk yarıçapı 0,06 m, top yarıçapı **0,11 m**. Direkler dikey silindir, üst direk enine silindir olarak süpürülmüş top yoluyla çözülür; sekme katsayısı **0,72**. Şut dışındaki top da çerçeveden fiziksel seker. Uçuşun sabit adım içindeki temas geometrisi doğrusal süpürmedir; yükseklik temas anında topun kendi yolundan okunur. Direk topu tutup döndürür (`goal-frame.js`). Gol olan top ağa takılır, düşer ve kalenin içinde yuvarlanır (`goal-net.js`); bu yol yalnız çizilir.
 
 Gol için top merkezi hücum edilen kale çizgisini **0,11 m tamamen geçmeli**, `abs(y)+0,11 < 3,66` ve `height+0,11 < 2,44` olmalıdır. Üstten veya yandan çıkış gol değildir. Bir topun çizgiyi yalnız kısmen geçmesi, çizgiye değmesi veya şutsuz geçmesi gol yazmaz. Her `goal`, önündeki aynı oyuncunun gerçek `shot` kaydına `shotId` ile bağlıdır. Skor olayın gerçek çizgi anında artar. Şutsuz kendi kalesine gol ile gol atan/son dokunan kimliği sözleşmesi bu kabul kuralı değiştirilmeden genişletilemez; açık sorudur.
 
@@ -309,7 +312,7 @@ Asist, aynı atakta şutçuyu bulmuş son başarılı pasın vereni olur; sürme
 
 Kaleci topun iki direğe göre açıortayında konum alır. Normal derinlik `clamp(1,2 + 0,075·topun kale uzaklığı,1,2,5)` m; enine hedef ±3,3 m. Kaleci tehditte hedefinin 1,05 m yakınına gelince frenler; hızı ≤0,45 m/sn iken 0,35 sn dengede kaldıysa **set** olur. Konum değişimi de aynı oyuncu hız/ivme/dönüş sınırlarını kullanır.
 
-Şut anında topun gerçek hız/yükseklik/sürtünmesiyle kale çizgisine varış noktası kestirilir. Tepki `0,16 + (1−reflexes/100)·0,20` sn; set değilse **0,04 sn ek** gecikme vardır. Tepki bitmeden yeni plonjon uzanması oluşmaz; yalnız zaten o noktadaki gövde/önceden açılmış kollar fiziksel temas edebilir. Set gövde/kol zarfı 1,25 m, normal gövde 1,15 m; birebirde önceden kapanmış zarf oneOnOne ile genişler.
+Şut anında topun kale çizgisine varış noktası gerçek yolundan (hava, falso ve sekme dahil) okunur. Tepki `0,16 + (1−reflexes/100)·0,20` sn; set değilse **0,04 sn ek** gecikme vardır. Tepki bitmeden yeni plonjon uzanması oluşmaz; yalnız zaten o noktadaki gövde/önceden açılmış kollar fiziksel temas edebilir. Set gövde/kol zarfı 1,25 m, normal gövde 1,15 m; birebirde önceden kapanmış zarf oneOnOne ile genişler.
 
 Tepki sonrası yatay ek uzanma saniyede `4,1 + 2,2·reflexes/100 + 1,1·acceleration/100` m, en çok **2,65 m**. Yakındaki topa adım, uzağa plonjon hedefi alınır. Dikey erişim 2,05 m'den 3,8 m/sn ile en çok **2,90 m**'ye büyür; yatay/dikey uzanma elipsi aşılırsa topa değemez. Kalecinin gövdesi ışınlanmaz: temas, adım başı/sonu gerçek gövde konumuyla ball–keeper bağıl hareketinde çözülür; kol erişimi ayrı zarf olarak laboratuvarda görünür.
 
@@ -381,9 +384,9 @@ Başsız otomatik top deneyi: tohum 901, 22 oyuncu, 54.000 adım = 90 dakika; **
 
 | Adım | Amaç | Karar bekleyen soru |
 |---|---|---|
-| Top fiziği ve pas (uygulandı) | Yukarıdaki kurallar ve kabul testleri | Spin/çim/hava direnci eklenecek mi; 1,8 m zarfı sıçrama ve kafa mücadelesine nasıl ayrılacak? |
+| Top fiziği ve pas (uygulandı) | Yukarıdaki kurallar ve kabul testleri | Rüzgâr ve ıslak çim eklenecek mi; 1,8 m zarfı sıçrama ve kafa mücadelesine nasıl ayrılacak? |
 | Sürme, müdahale, faul (uygulandı) | Yukarıdaki fizik, temas, karar ve geçici yeniden başlama kuralları | Çok tohumlu faul/kart dengesi, tam gövde temas geometrisi ve avantajda kart gösterme zamanı? |
-| Şut ve kaleci (uygulandı) | Gerçek uçuş, blok/direk/kaleci teması, gol/skor, santra/devre | Çok tohumlu xG/kurtarış kalibrasyonu, görüş engeli, ayak tercihi/falso ve şutsuz kendi kalesine gol sözleşmesi? |
+| Şut ve kaleci (uygulandı) | Gerçek uçuş, blok/direk/kaleci teması, gol/skor, santra/devre | Çok tohumlu xG/kurtarış kalibrasyonu, görüş engeli, ayak tercihi ve şutsuz kendi kalesine gol sözleşmesi? |
 | Orta ve duran toplar | Açık oyun ortası, kafa, ofsayt, korner, penaltı, serbest vuruş/baraj, taç/kale vuruşu, kaleci yumruğu ve elle dağıtım; geçici faul yeniden başlamasını kaldırma | Hava topu zamanlaması, ofsayt anı, duran top yerleşimi ve kart eşikleri? |
 | Özel hareket | Motor özellik, hız ve rakip mesafesinden seçer; 3D sadece oynatır | Başarı/başarısızlık zarfı ve hareket sırasında kontrol kaybı nasıl ölçülecek? |
 | Olay günlüğü ve 3D | Konumlardan yan ürün `{type,minute,second,…}`; mevcut 3D olay alanlarıyla uyum ve gerçek konum akışı | Sürekli konum örnekleri günlüğe mi ayrı zaman çizgisine mi; tekrar/saklama bütçesi ne? |
@@ -531,8 +534,8 @@ Yakın frikik nişangâhı, kalenin çizgisinde hedeflenen yatay noktayı
 gösterir. Yan tuşlar hedefi değiştirir; sol kolun yatay hareketi
 falsoyu ayrı olarak ayarlar. İnce çizgi yatay yönü gösteren kılavuzdur;
 vuruş yüksekliğini, oyuncu hatasını veya baraj temasını tahmin etmez.
-Yay etkisi yalnız bu komutla havaya çıkan topa uygulanır; yere
-inişte, blok, direk veya kaleci temasından sonra devam etmez.
+Falso, ayağın topa vurduğu yerdir: kol ne kadar yana itilirse ayak topa o kadar
+yandan değer. Top bu dönüşü taşır; sekince, bloktan ve direkten sonra da.
 
 3D tekrarın sarı zaman çizgisi sürüklenebilir. Sürükleme boyunca kayıt
 seçili karede durur; parmak kalkınca aynı noktadan oynar. Bu işlem

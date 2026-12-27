@@ -200,7 +200,7 @@ Serbest vuruşta çok yakındaki takım arkadaşları topun ilk birkaç metresin
 
 ### Kariyer 3D oyuncu kontrolünde pas ve saha dışına çıkış
 
-Manuel yerden pasın hafif dokunuşu amaçlanan oyuncuya ulaşır, fakat hedefin çok ötesine yuvarlanmaz. Tam güç sınırı aynı kalır. Açık oyundaki manuel havadan pas ve orta, ilk saha temasında yatay hızının bir kısmını kaybeder. Havadaki yörünge, şutlar, duran toplar ve otomatik menajer pasları değişmez.
+Manuel yerden pasın hafif dokunuşu amaçlanan oyuncuya ulaşır, fakat hedefin çok ötesine yuvarlanmaz. Tam güç sınırı aynı kalır. Havadan pas ve orta, bütün toplar gibi yere değince seker ve çim yatay hızının bir kısmını alır; bunun için ayrı bir kural yoktur (`docs/match-sim.md`, "Fizik ve kontrol").
 
 Taç veya kale vuruşu kararı çizgide verilir. 3D sunum, oyun yeniden başlamadan önce topun saha dışına doğru kısa hareketini ve uygun açıdaki reklam panosu temasını gösterir. Hareket sadece görseldir: yeniden başlama yeri ve anı değişmez, topu alan taççı gizlenmez.
 
