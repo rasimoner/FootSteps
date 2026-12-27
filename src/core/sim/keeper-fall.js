@@ -35,7 +35,7 @@ export function landBeatenKeepers({ teams }) {
 
 // Taken to another place he is on his feet there, whatever he was doing where he lay.
 export function standKeeperUp({ events, time }, { id, duel, keeper }) {
-  const { meeting } = events.findLast(event => event.keeper?.meeting?.keeperId === id).keeper;
+  const { meeting } = events.findLast(event => event.keeper?.meeting?.keeperId === id && event.keeper.meeting.upAt).keeper;
   meeting.upAt = min(meeting.upAt, time);
   duel.state = 'idle';
   delete keeper.down;

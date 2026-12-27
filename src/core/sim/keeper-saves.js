@@ -9,7 +9,7 @@ import { markSimulationShotOnTarget } from './shot-execution.js';
 import { simulationScorpionDeflection } from './keeper-scorpion.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { canHold, deflectedSave } from './keeper-save-technique.js';
-import { fallAfterSave, isKeeperDown } from './keeper-fall.js';
+import { fallAfterSave } from './keeper-fall.js';
 import { hasPassedKeeper } from './keeper-meeting.js';
 
 export function saveSimulationShot(simulation, contact, remaining) {
@@ -48,8 +48,7 @@ function countSave(simulation, contact, meeting) {
 export function fallBeaten(simulation, { keeper: record }) {
   const meeting = record?.meeting;
   if (!meeting || meeting.reached || !hasPassedKeeper(simulation, meeting)) return;
-  const keeper = simulationRuntime(simulation).byId.get(meeting.keeperId);
-  if (!isKeeperDown(keeper)) fallAfterSave(simulation, keeper, { meeting, mood: 'beaten' });
+  fallAfterSave(simulation, simulationRuntime(simulation).byId.get(meeting.keeperId), { meeting, mood: 'beaten' });
 }
 
 function keeperSaveKind(simulation, contact, technique) {

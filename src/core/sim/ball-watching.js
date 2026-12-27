@@ -17,19 +17,22 @@ const GOES_FOR_BALL = ['press', 'receive', 'intercept', 'recover', 'holder'];
    turns round and runs. */
 export function watchSimulationBall(simulation, control) {
   if (!usesCareerGameplayRules(simulation)) return;
-  const { ball } = simulation, { players, byId } = simulationRuntime(simulation), busy = [control?.playerId, ...withTheBall(simulation)];
-  if (ball.heldBy != null && ball.heldBy !== control?.playerId) lookUpfield(simulation, byId.get(ball.heldBy));
+  const { ball } = simulation, { players, byId } = simulationRuntime(simulation), busy = [steeredId(byId, control), ...withTheBall(simulation)];
+  if (ball.heldBy != null) lookUpfield(simulation, byId.get(ball.heldBy));
   for (const player of players.filter(({ id }) => !busy.includes(id)).filter(isFreeToLook)) {
     const man = player.role === 'mark' ? byId.get(player.laneTargetId) : null;
     lookWhileMoving(player, { look: placeToWatch(player, ball, man), man });
   }
 }
 
+// The stick tells a keeper whom to serve, and never where to go.
+const steeredId = (byId, control) => byId.get(control?.playerId)?.slot === 'GK' ? null : control?.playerId;
+
 const withTheBall = simulation => [simulation.ball.ownerId, simulation.ball.carry?.playerId, simulation.ball.heldBy, preparingBicycleId(simulation)];
 
 // With the ball in his hands he looks for a team-mate, not at his own goal.
 function lookUpfield({ teams, ball }, keeper) {
-  if (keeper.slot !== 'GK' || keeper.motionMode || ball.keeperPunt || ball.keeperThrow) return;
+  if (keeper.slot !== 'GK' || keeper.motionMode || keeper.keeper.asked || ball.keeperPunt || ball.keeperThrow) return;
   const { direction } = teams.find(({ id }) => id === keeper.teamId);
   Object.assign(keeper, { motionMode: 'watch', facingTarget: { x: keeper.position.x + direction, y: keeper.position.y } });
 }
@@ -67,8 +70,9 @@ function isTurningIntoRun({ position, target, heading, velocity }) {
   return cos(way - heading) < WATCHING.turning.aheadCosine && along > WATCHING.turning.goesSpeed;
 }
 
-// Half turned between the ball and his man, so that he has both of them before his eyes.
-function placeToWatch({ position }, ball, man) {
+// Half turned between the ball and his man, so that he has both of them before his eyes. A ball that leaves his hands is not anywhere yet.
+function placeToWatch({ position, heading }, ball, man) {
+  if (pointDistance(position, ball.position) < WATCHING.atHimMetres) return { x: position.x + cos(heading), y: position.y + sin(heading) };
   if (!man) return ball.position;
   const at = bearing(position, ball.position), turn = clampSimValue(angleBetween(at, bearing(position, man.position)) * marking.manShare, -marking.halfTurnDegrees * RADIANS, marking.halfTurnDegrees * RADIANS);
   return { x: position.x + cos(at + turn), y: position.y + sin(at + turn) };

@@ -64,7 +64,6 @@ function prepareTeamKeeper(simulation, team) {
   if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
   keeper.role = 'keeper';
   if (isFacingShot(simulation, keeper)) { prepareKeeperReaction(simulation, keeper); return; }
-  if (finishStoppedDive(simulation, keeper)) return;
   keeper.target = simulationKeeperTarget(simulation, team, keeper);
   keeper.gait = 'sprint';
   prepareKeeperStance(simulation, { team, keeper, isRushing: keeperRushDepth(simulation, team) !== null });
@@ -76,14 +75,19 @@ function faceShotFromGround(simulation, keeper) {
   if (isFacingShot(simulation, keeper)) foreseeKeeperMeeting(simulation, keeper);
 }
 
-// A shot that somebody else has stopped: if he was already on his way he comes down all the same.
+/* A shot that somebody else has stopped, or the whistle: a keeper who was already on his way comes down all the same, and one who was not
+   stays where he is. It has to be settled at once, or he would throw himself at nothing when the match goes on. */
+export function settleStoppedShots(simulation) {
+  const keepers = simulation.teams.flatMap(({ players }) => players).filter(({ keeper }) => keeper?.shotIndex != null);
+  for (const keeper of keepers.filter(keeper => !isFacingShot(simulation, keeper))) finishStoppedDive(simulation, keeper);
+}
+
 function finishStoppedDive(simulation, keeper) {
   const record = simulation.events[keeper.keeper.shotIndex]?.keeper, meeting = record?.meeting;
   keeper.keeper.shotIndex = null;
-  if (!meeting || meeting.upAt || record.contact) return false;
+  if (!meeting || meeting.upAt || record.contact) return;
   if (meeting.startsAt > simulation.time) delete record.meeting;
   else fallAfterSave(simulation, keeper, { meeting, mood: 'live' });
-  return isKeeperDown(keeper);
 }
 
 const isFacingShot = ({ ball }, { keeper }) => keeper.shotIndex === ball.shot?.eventIndex && keeperShotActive(ball);

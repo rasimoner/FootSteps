@@ -6,7 +6,7 @@ import { applySimulationCommands } from './substitutions.js';
 import { consumeSimulationFitness } from './player-workload.js';
 import { prepareSimulationMatch } from './match-lifecycle.js';
 import { preparePositionedSimulationRestart } from './restart-step.js';
-import { prepareSimulationKeepers } from './keeper-positioning.js';
+import { prepareSimulationKeepers, settleStoppedShots } from './keeper-positioning.js';
 import { advanceSimulationKeeperPossession, gatherFromGround } from './keeper-possession.js';
 import { prepareSimulationDefenders, finishSimulationTackles } from './defending.js';
 import { prepareSimulationShoulders, recordSimulationShoulders } from './shoulder-duels.js';
@@ -140,6 +140,7 @@ function prepareLiveSimulationStep(simulation, replayBall, control) {
   applySimulationCommands(simulation);
   updateOpponentCoach(simulation);
   simulation.liveBall = true;
+  settleStoppedShots(simulation);
   const preparingHalf = simulation.match.phase === 'half';
   const goalBreak = isNaturalGoalBreak(simulation);
   const prepared = prepareSimulationMatch(simulation, control) || preparePositionedSimulationRestart(simulation, control);

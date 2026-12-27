@@ -78,6 +78,17 @@ test('a man who runs in behind has his marker turn round and run with him', () =
   assert.ok(defender.velocity.x > 3, `at ${defender.velocity.x.toFixed(1)} m/s`);
 });
 
+test('a keeper who has just played the ball out goes on watching it, also when the stick has him', () => {
+  const fixture = facingKeeper({ metres: 22 }), { api, simulation, keeper, carrier } = fixture;
+  simulation.ball.ownerId = null;
+  api.watchSimulationBall(simulation, { playerId: keeper.id });
+  assert.equal(keeper.motionMode, 'watch');
+  Object.assign(simulation.ball, { position: { ...keeper.position } });
+  Object.assign(keeper, { motionMode: null, facingTarget: null, heading: 1 });
+  api.watchSimulationBall(simulation, { playerId: carrier.id });
+  assert.ok(turnedFrom(keeper, keeper.facingTarget) < 1, 'nor does he turn for a ball that is only leaving his hands');
+});
+
 test('nobody who has the ball, or is on the ground, is told where to look', () => {
   const { api, simulation, carrier } = strikeFixture(), [, { players: [, fallen] }] = simulation.teams;
   Object.assign(fallen.duel, { state: 'grounded', untilTick: simulation.tick + 20 });
