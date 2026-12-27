@@ -711,10 +711,10 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     if (p.motion?.name === 'header' && mw > 0 && p.keeper) {
       // a keeper going up for a high ball: the jump, no nod (his hands take it)
       const H = MOTIONS.header, u = clamp((mel - H.takeoff) / (H.land - H.takeoff), 0, 1);
-      lift = 4 * (H.lift + 0.1) * u * (1 - u);
+      lift = 4 * (H.lift + 0.1) * u * (1 - u) * (p.motion.weight ?? 1);
     } else if (p.motion?.name === 'header' && mw > 0) {
       const H = MOTIONS.header, u = clamp((mel - H.takeoff) / (H.land - H.takeoff), 0, 1);
-      lift = 4 * (H.lift + (p.motion.extraRise ?? 0)) * u * (1 - u);
+      lift = 4 * (H.lift + (p.motion.extraRise ?? 0)) * u * (1 - u) * (p.motion.weight ?? 1);
       // the nod: head and shoulders snap through the ball at contact
       const nod = 0.42 * Math.exp(-(((mel - H.contact) / 0.07) ** 2)) - 0.22 * Math.exp(-(((mel - H.contact + 0.13) / 0.08) ** 2));
       p.bones.Spine2.quaternion.multiply(qNod.setFromAxisAngle(xAxis, nod * 0.6 * mw));

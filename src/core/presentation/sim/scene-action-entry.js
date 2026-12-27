@@ -2,13 +2,16 @@ import { MathUtils } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 /* The picture hears of a trick, a header or a tackle up to a step of the match after it has begun. He goes into it from the
-   way the last picture had him, not in one picture. A keeper's pose depends on the time alone. */
+   way the last picture had him, not in one picture. */
 export function easeIntoAction(actor, { act, motion }, moment) {
   const last = actor.sceneActing;
   actor.sceneActing = { act: noticed(last?.act, act, moment), motion: noticed(last?.motion, motion, moment) };
-  const eased = (doing, seen) => doing && { ...doing, weight: (doing.weight ?? 1) * (actor.keeper ? 1 : shareAt(seen, moment.time)) };
+  const eased = (doing, seen) => doing && { ...doing, weight: (doing.weight ?? 1) * (isShownByClock(actor) ? 1 : shareAt(seen, moment.time)) };
   return { act: eased(act, actor.sceneActing.act), motion: eased(motion, actor.sceneActing.motion) };
 }
+
+// Of a laboratory keeper the motor does not say beforehand what he is going to do; his pose depends on the time alone.
+export const isShownByClock = ({ keeper, sceneSaves }) => keeper && !sceneSaves;
 
 function noticed(last, doing, { time, firstSample }) {
   if (!doing) return null;

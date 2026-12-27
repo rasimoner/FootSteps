@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import GAZE from '../../../data/match-sim-gaze.json';
 import { placeOf } from '../match3d/newview/body-matrices.js';
 import { turnOf } from '../match3d/newview/leg-reach.js';
+import { isShownByClock } from './scene-action-entry.js';
 import { isOffHisFeet } from './scene-off-feet.js';
 
 const { clamp, degToRad } = THREE.MathUtils, { abs, min, max, sign, hypot, atan2 } = Math;
@@ -33,9 +34,6 @@ function attention(actor, { sample, frame, yaw }) {
 }
 
 const hasTheBall = ({ id }, { ball }) => ball.ownerId === id || ball.heldBy === id;
-
-// The laboratory's keeper is shown by the clock alone, his head as well.
-const isShownByClock = ({ keeper, sceneSaves }) => keeper && !sceneSaves;
 
 const isActing = (actor, { sample, frame }) => sample.celebration || frame.goalScene || actor.act || actor.motion || isShownByClock(actor) || isOffHisFeet(actor) && !actor.sceneDiving;
 
