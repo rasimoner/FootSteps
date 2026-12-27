@@ -2,7 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { evaluateSimulationFoul } from './foul-severity.js';
 import { simulationFoulRestartPosition, stopSimulationForFoul } from './foul-restart.js';
-import { simulationDurationTicks } from './duel-state.js';
+import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { appointEmergencyKeeper } from './emergency-keeper.js';
 import { persistentFoulAssessment } from './persistent-fouls.js';
@@ -47,7 +47,7 @@ function sendOffSimulationPlayer(simulation, defender, foul) {
 function canPlayAdvantage(simulation, victim) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   const team = simulation.teams.find(candidate => candidate.id === victim.teamId);
-  return owner?.teamId === victim.teamId && owner.velocity.x * team.direction >= MATCH_SIM_DATA.refereeing.advantageForwardSpeed;
+  return owner?.teamId === victim.teamId && simulationPlayerAvailable(owner) && owner.velocity.x * team.direction >= MATCH_SIM_DATA.refereeing.advantageForwardSpeed;
 }
 
 function beginAdvantage(simulation, foul) {

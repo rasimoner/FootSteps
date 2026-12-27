@@ -2,7 +2,7 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { keeperCrossContactMotion } from './keeper-cross.js';
 import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
-import { simulationPlayerAvailable } from './duel-state.js';
+import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
@@ -28,7 +28,7 @@ export function captureSimulationPlayerPositions(simulation) {
 export function earliestSimulationBallContact(simulation, motion) {
   if (takerOf(simulation)) return contactOnTheWay(simulation, motion, takerOf(simulation));
   const carrier = simulationRuntime(simulation).byId.get(simulation.ball.carry?.playerId), waits = player => takesWithBoot(simulation, player) && !mayGoForBall(simulation, player, carrier);
-  const first = earliestContactWithin(simulation, motion, player => !waits(player)), atHisFeet = earliestBootContact(simulation, motion, waits);
+  const first = earliestContactWithin(simulation, motion, player => !waits(player)), atHisFeet = earliestBootContact(simulation, { ...motion, shielded: true }, waits);
   if (atHisFeet && contactPrecedes(simulation, atHisFeet, first)) return atHisFeet;
   if (!first || !takesWithBoot(simulation, first.player)) return first;
   goForBall(simulation, first.player);
@@ -89,9 +89,14 @@ function recoveringFromContact(simulation, player) {
     && simulation.ball.excludedId === contact.defenderId;
 }
 
+// A man needs his balance, and a leg to spare, to play the ball: the one of a tackle is on its way to it already.
+const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady || !!player.duel.tackle && usesCareerGameplayRules(simulation);
+
+const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
+
 function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
-  if (!simulationPlayerAvailable(player) || recoveringFromContact(simulation, player)) return false;
+  if (!simulationPlayerAvailable(player) || cannotPlayYet(simulation, player)) return false;
   if (ball.heldBy != null) return false;
   if (keeperAwaitsShotContact(simulation, player) || keeperLeavesToCarrier(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;

@@ -14,14 +14,17 @@ const PICTURE_SECONDS = 0.016, RADIANS = Math.PI / 180, STANDING = 0, RUNNING = 
 const BOOT_SPEED = { shot: 20, pass: 16, passInStride: 21, drawing: 10 }, DOWNSWING_SECONDS = { shot: 0.12, pass: 0.08 }, FOLLOWED_SECONDS = 0.7;
 // A tap leaves a tenth of a second for both ways, so the boot goes back by less than its own length; a pass out of the
 // stride leaves less than that. One that goes back the way he came is played while he turns round: the ball lies ahead of
-// him, and the boot is behind it only as it meets it.
-const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1, turningRound: -0.03 }, STRAIGHT_BACK = 180;
+// him, and the boot is behind it only as it meets it. So is one he still stands on when he lets go: it has a metre to go.
+const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1, offTheGrass: 0.05, turningRound: -0.03 }, STRAIGHT_BACK = 180, STANDING_METRES = 0.01;
 
 // A pass let go of on the run after a wait: the only strike that has to come out of whatever the legs are doing.
 const isInStride = ({ type }, { held, speed }) => type === 'pass' && speed === RUNNING && held > 0;
 
-function drawnBackAtLeast(event, press) {
-  if (isInStride(event, press)) return press.bearing === STRAIGHT_BACK ? DRAWN.turningRound : DRAWN.inStride;
+const standsOnIt = (film, { strike }) => film.pictures.findLast(({ time }) => time < strike.beganAt)[strike.foot].y <= STANDING_METRES;
+
+function drawnBackAtLeast(film, event, press) {
+  if (press.speed === RUNNING && press.bearing === STRAIGHT_BACK) return DRAWN.turningRound;
+  if (isInStride(event, press)) return standsOnIt(film, event) ? DRAWN.offTheGrass : DRAWN.inStride;
   return press.held > 1 ? DRAWN.full : DRAWN.short;
 }
 
@@ -82,7 +85,7 @@ for (const [name, strike] of Object.entries(STRIKES)) for (const [press, held] o
     if (strike.foot) assert.equal(event.strike.foot, strike.foot);
     if (strike.standingTechnique && !speed) assert.equal(event.strike.technique, strike.standingTechnique);
     assertNoSnap(film, event, { inStride: isInStride(event, { held, speed }) });
-    assertDrawnBack(film, event, drawnBackAtLeast(event, { held, speed, bearing: strike.bearing }));
+    assertDrawnBack(film, event, drawnBackAtLeast(film, event, { held, speed, bearing: strike.bearing }));
     if (event.type === 'shot') assertBelowHip(film, event);
   });
 }
@@ -131,11 +134,9 @@ for (const action of ['pass', 'shot']) test(`a ${action} straight after a slide:
 
 for (const action of ['pass', 'shot']) for (const beside of [-1, 1]) test(`a ${action} by a player just brought down from ${beside > 0 ? 'the left' : 'the right'}: he gets up into the swing`, async () => {
   const fixture = strikeFixture({ position: { x: 25, y: 0 } }), { simulation, carrier } = fixture, controls = manualRun(fixture, { action, held: 2 });
-  const rival = simulation.teams.find(team => team.id !== carrier.teamId).players.at(-1), from = { x: carrier.position.x, y: carrier.position.y + beside };
-  simulation.events.push({ type: 'tackle', kind: 'sliding', contact: 'player', bodyContact: true, fromId: rival.id, toId: carrier.id, time: simulation.time,
-    fromPos: from, toPos: { ...carrier.position }, victimPosition: { ...carrier.position }, victimHeading: carrier.heading });
+  carrier.duel.unsteady = { kind: 'fall', x: 0, y: -3 * beside, sinceTick: simulation.tick - 12, untilTick: simulation.tick + 1 };
   const film = await filmStrike(fixture, controls, { pictureSeconds: PICTURE_SECONDS });
-  assert.ok(film.pictures.some(picture => picture.act?.name.startsWith('slideFall')), 'he falls first');
+  assert.ok(film.pictures.some(picture => picture.act?.name.startsWith('slideFall')), 'he has just fallen');
   assertNoSnap(film, strikeOf(fixture));
 });
 

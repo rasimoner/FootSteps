@@ -61,3 +61,5 @@ Yenilemeler:
 - Pil dostu: yalnız `screens/settings.html` yenilendi. Maç kartına "Pil dostu" düğmesi ve açıklaması eklendi; sezon, kariyer ve diğer ekran kayıtları değişmedi.
 
 - Vücut teması (kayıt formatı 20): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 19 → 20. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.
+
+- İkili mücadele (kayıt formatı 21): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 20 → 21. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.

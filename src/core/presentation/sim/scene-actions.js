@@ -5,17 +5,21 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
+import { fallAnimation } from './scene-falls.js';
+import { pokeWith } from './scene-standing-poke.js';
 import { PUNT_ACTION } from './scene-keeper-punt.js';
 
 export function simulationContactAnimation(sample, frame, actor) {
   // A strike is laid over the run afterwards; no other action plays under it.
   if (sample.strike) return {};
-  const pending = pendingSimulationAnimation(sample, frame);
-  if (pending) return pending;
-  const approach = tackleApproach(sample.duel.tackle);
-  if (approach) return approach;
+  const going = fallAnimation(actor, sample) ?? pendingSimulationAnimation(sample, frame) ?? tackleApproach(sample.duel.tackle, actor);
+  if (going) return going;
   const strike = observedOpenPlayStrike(sample, frame);
   if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
+  return lastContactAnimation(sample, frame, actor);
+}
+
+function lastContactAnimation(sample, frame, actor) {
   const contact = lastAnimatedContact(sample, frame);
   if (!contact) return {};
   const name = animationName(contact, sample);
@@ -23,9 +27,11 @@ export function simulationContactAnimation(sample, frame, actor) {
     const motion = motionAt(name, contact.time);
     return frame.physicsTime - motion.t0 < actor.A[name].getClip().duration ? { motion } : {};
   }
-  const act = actionAt(name, contact.time);
+  const act = actionAt(footedName(name, contact, actor), contact.time);
   return frame.physicsTime - act.t0 <= ACTIONS[name].dur ? { act } : {};
 }
+
+const footedName = (name, { time, toPos }, actor) => name === 'standingPoke' ? pokeWith(actor, time, toPos) : name;
 
 // What came before his own strike is over: a fall he got up from to strike does not go on afterwards.
 function lastAnimatedContact(sample, frame) {
@@ -33,11 +39,11 @@ function lastAnimatedContact(sample, frame) {
   return last?.strike ? null : last;
 }
 
-function tackleApproach(tackle) {
+function tackleApproach(tackle, actor) {
   if (!tackle) return null;
   const time = tackle.contactTick * MATCH_SIM_DATA.clock.stepSeconds;
   if (tackle.kind === 'sliding') return { motion: motionAt('tackle', time) };
-  if (tackle.kind === 'standing') return { act: actionAt('standingPoke', time) };
+  if (tackle.kind === 'standing') return { act: actionAt(pokeWith(actor, time, tackle.aim), time) };
   return null;
 }
 
@@ -72,24 +78,14 @@ function pendingRestartAnimation(sample, restart) {
 function animationName(contact, sample) {
   if (contact.type === 'firstTouch') return controlAnimation(contact, sample);
   if (contact.type === 'duel') return shoulderAnimation(contact, sample);
-  if (contact.type === 'tackle' && contact.toId === sample.id) return slideVictimAnimation(contact);
+  if (contact.type === 'tackle' && contact.toId === sample.id) return victimAnimation(contact);
   if (contact.fromId !== sample.id) return null;
   return ownerAnimationName(contact);
 }
 
-function slideVictimAnimation(contact) {
-  if (contact.kind !== 'sliding') return null;
-  const touchesPlayer = contact.contact === 'player' || contact.followThroughContact || contact.bodyContact;
-  if (!touchesPlayer) return null;
-  const hard = contact.bodyContact || (contact.contact === 'player' && contact.speed >= SIM_VIEW_DATA.slideReaction.heavyContactSpeed);
-  if (!hard) return 'slideRecoil';
-  return impactFromLeft(contact) ? 'slideFallOpposite' : 'slideFall';
-}
-
-function impactFromLeft({ fromPos, victimPosition, victimHeading }) {
-  if (!fromPos || !victimPosition || !Number.isFinite(victimHeading)) return false;
-  const x = fromPos.x - victimPosition.x, y = fromPos.y - victimPosition.y;
-  return x * Math.sin(victimHeading) - y * Math.cos(victimHeading) < 0;
+// A boot that only brushes his legs has him catch his balance. One that brings him down does so in the motor.
+function victimAnimation({ kind, contact, followThroughContact, bodyContact }) {
+  return contact === 'player' || kind === 'sliding' && (followThroughContact || bodyContact) ? 'slideRecoil' : null;
 }
 
 function ownerAnimationName(contact) {
@@ -136,12 +132,4 @@ function controlAnimation(contact, sample) {
   if (contact.toId !== sample.id) return null;
   if (contact.kind === 'head') return 'header';
   return contact.height >= SIM_VIEW_DATA.pose.chestControlHeight ? 'chest' : null;
-}
-
-export function simulationShieldAnimation(actor, sample, frame) {
-  if (sample.motionMode !== 'shield' || frame.ball.ownerId !== sample.id) { actor.sceneShieldStarted = null; return null; }
-  actor.sceneShieldStarted ??= frame.physicsTime;
-  const duration = ACTIONS.shoulder.dur;
-  const cycles = Math.floor((frame.physicsTime - actor.sceneShieldStarted) / duration);
-  return { name: 'shoulder', t0: actor.sceneShieldStarted + cycles * duration };
 }

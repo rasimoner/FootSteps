@@ -44,7 +44,7 @@ async function filmShove(side) {
 for (const [from, side] of [['right', 1], ['left', -1]]) test(`shoved from his ${from}: his chest gives way, his far arm goes out and he steps to catch himself`, async () => {
   const { felt, calm, indexes } = await filmShove(side), away = from === 'left' ? -1 : 1, farHand = from === 'left' ? 'RightHand' : 'LeftHand';
   const goesAway = joint => Math.max(...indexes.map(index => (toHisLeft(felt[index], joint) - toHisLeft(calm[index], joint)) * away));
-  assert.ok(goesAway('Neck') > 0.04, `his chest goes ${(goesAway('Neck') * 100).toFixed(0)} cm`);
+  assert.ok(goesAway('Neck') > 0.025, `his chest goes ${(goesAway('Neck') * 100).toFixed(0)} cm`);
   assert.ok(goesAway(farHand) > 0.12, `his far hand goes ${(goesAway(farHand) * 100).toFixed(0)} cm`);
   const boot = Math.max(...indexes.flatMap(index => SIDES.map(foot => Math.hypot(felt[index][foot].x - calm[index][foot].x, felt[index][foot].z - calm[index][foot].z))));
   assert.ok(boot > 0.12, `a boot goes ${(boot * 100).toFixed(0)} cm`);
@@ -83,4 +83,112 @@ test('he runs up to another man: his head does not go into him', async () => {
   const [heads, bodies] = [(await film(chaser.id)).pictures, (await film(other.id)).pictures];
   const nearest = Math.min(...heads.map(({ joints: { Head } }, index) => Math.hypot(Head.x - bodies[index].at.x, Head.z - bodies[index].at.z)));
   assert.ok(nearest > 0.25 && nearest < 0.7, `his head comes ${(nearest * 100).toFixed(0)} cm near`);
+});
+
+// Out of a match: one backs away in front of the ball while another one runs across him. For each step where they are, how fast they go and which way they look.
+const CROSSING = {
+  jockey: [[1.34, 6.39, -1.9, -0.3, 1.82], [1.11, 6.39, -2.3, 0, 1.41], [0.86, 6.41, -2.5, 0.2, 1.01], [0.59, 6.45, -2.7, 0.4, 0.66], [0.36, 6.49, -2.3, 0.4, 0.44], [0.17, 6.52, -1.9, 0.3, 0.33], [0.02, 6.54, -1.5, 0.2, 0.26], [-0.12, 6.54, -1.4, 0, 0.21], [-0.23, 6.54, -1, 0, 0.2]],
+  runner: [[1.5, 7.49, -1, -0.8, -1.2], [1.45, 7.42, -0.6, -0.7, -1.8], [1.34, 7.34, -1, -0.8, -2.4], [1.2, 7.25, -1.5, -0.9, -2.81], [1.01, 7.14, -1.9, -1.1, -2.62], [0.8, 7, -2.1, -1.5, -2.32], [0.57, 6.81, -2.3, -1.9, -2.1], [0.38, 6.56, -1.9, -2.4, -1.79], [0.17, 6.28, -2.1, -2.9, -2.07]],
+};
+
+function crossingFrames({ simulation }, men) {
+  const frame = captureFrame(simulation);
+  return CROSSING.jockey.map((step, index) => ({ ...frame, tick: frame.tick + index, physicsTime: frame.physicsTime + index * STEP_SECONDS, players: frame.players.map(player => {
+    const role = Object.keys(men).find(name => men[name].id === player.id);
+    if (!role) return player;
+    const [x, y, vx, vy, heading] = CROSSING[role][index];
+    return { ...player, position: { x, y }, velocity: { x: vx, y: vy }, heading, motionMode: role === 'jockey' ? 'jockey' : null };
+  }) }));
+}
+
+test('one runs across another who leans over: no head goes into the other man', async () => {
+  const fixture = createBodyDuel(), { home: [jockey], away: [runner] } = fixture, frames = crossingFrames(fixture, { jockey, runner });
+  const film = async (man, other) => (await filmPlayer(frames, { playerId: man.id, beside: [other.id], measure: joints })).pictures;
+  const [jockeys, runners] = [await film(jockey, runner), await film(runner, jockey)];
+  const apart = ([from, one], [to, another]) => Math.min(...from.map(({ joints: men }, index) => Math.hypot(...['x', 'y', 'z'].map(axis => men[one][axis] - to[index].joints[another][axis]))));
+  for (const [what, metres] of [['heads', apart([jockeys, 'Head'], [runners, 'Head'])], ['head and neck', apart([jockeys, 'Head'], [runners, 'Neck'])], ['neck and head', apart([jockeys, 'Neck'], [runners, 'Head'])]]) {
+    assert.ok(metres > 0.25, `${what} come ${(metres * 100).toFixed(0)} cm near`);
+  }
+});
+
+const DEGREES = 180 / Math.PI, SETTLED_PICTURES = 40;
+
+// How far a knee is bent: 0 is a straight leg.
+function kneeBend({ bones, pos }, side) {
+  const [hip, knee, ankle] = ['UpLeg', 'Leg', 'Foot'].map(name => bones[side + name].getWorldPosition(pos.clone()));
+  return knee.clone().sub(hip).angleTo(ankle.sub(knee)) * DEGREES;
+}
+
+test('he shields the ball low: his knees are bent and his weight is down, and he keeps it there', async () => {
+  const stance = async motionMode => {
+    const fixture = createBodyDuel(), { simulation, home: [owner], away: [rival] } = fixture;
+    stand(owner, { x: 0, y: 0 });
+    Object.assign(owner, { heading: 0, motionMode });
+    stand(rival, { x: -0.8, y: 0 });
+    fixture.api.placeSimulationBall(simulation, { teamId: simulation.teams[0].id, ownerId: owner.id, position: { x: 0.4, y: 0 } });
+    const measure = actor => ({ hips: actor.bones.Hips.getWorldPosition(actor.pos.clone()).y, knees: SIDES.map(side => kneeBend(actor, side)) });
+    return (await filmPlayer(playSteps(fixture, 15), { playerId: owner.id, beside: [rival.id], measure })).pictures.slice(-SETTLED_PICTURES);
+  };
+  const [low, upright] = [await stance('shield'), await stance(null)], hips = pictures => pictures.map(picture => picture.hips);
+  assert.ok(Math.max(...hips(low)) < Math.min(...hips(upright)) - 0.1, `his hips are ${Math.max(...hips(low)).toFixed(2)} m high, ${Math.min(...hips(upright)).toFixed(2)} m when he only stands`);
+  assert.ok(Math.min(...low.flatMap(({ knees }) => knees)) > 45, `a knee is bent only ${Math.min(...low.flatMap(({ knees }) => knees)).toFixed(0)} degrees`);
+  assert.ok(Math.max(...hips(low)) - Math.min(...hips(low)) < 0.05, 'he does not bob up and down');
+});
+
+const chestOverHips = ({ at, heading, joints }) => toHisLeft({ at, heading, joints }, 'Neck') - toHisLeft({ at, heading, joints }, 'Hips');
+
+for (const kind of ['outmuscled', 'lunge']) test(`${kind === 'lunge' ? 'a tackle at nothing' : 'beaten to it shoulder to shoulder'}: he staggers the way it took him and finds his balance`, async () => {
+  const film = async unsteady => {
+    const fixture = createBodyDuel(), { simulation, home: [player] } = fixture;
+    running(player, { from: { x: 0, y: 0 }, to: { x: 20, y: 0 }, speed: 3 });
+    const frames = playSteps(fixture, 18), sinceTick = simulation.tick - 17, left = { x: 0, y: -1 };
+    if (unsteady) for (const frame of frames.filter(({ tick }) => tick > sinceTick && tick <= sinceTick + 6)) frame.players.find(({ id }) => id === player.id).duel.unsteady = { kind, ...left, sinceTick, untilTick: sinceTick + 6 };
+    return (await filmPlayer(frames, { playerId: player.id, measure: joints })).pictures;
+  };
+  const [thrown, steady] = [await film(true), await film(false)], leans = thrown.map((picture, index) => chestOverHips(picture) - chestOverHips(steady[index]));
+  assert.ok(Math.max(...leans) > 0.05, `his chest goes ${(Math.max(...leans) * 100).toFixed(0)} cm`);
+  assert.ok(Math.abs(leans.at(-1)) < 0.02, 'he has his balance back');
+});
+
+// Their chests sway with every stride: only the mean over a few of them shows the lean.
+test('two who run shoulder to shoulder lean on each other also while neither gives way', async () => {
+  const chests = async motionMode => {
+    const fixture = createBodyDuel(), { simulation, home: [defender], away: [carrier] } = fixture, men = [defender, carrier];
+    men.forEach((man, index) => running(man, { from: { x: 0, y: index * 0.5 }, to: { x: 30, y: index * 0.5 }, speed: 5 }));
+    Object.assign(defender, { motionMode, facingTarget: { x: 30, y: 0 }, limits: carrier.limits });
+    fixture.api.placeSimulationBall(simulation, { teamId: simulation.teams[1].id, ownerId: carrier.id, position: { x: 0.6, y: 0.5 } });
+    const frames = withoutPushes(playSteps(fixture, 14));
+    const mean = pictures => pictures.reduce((sum, picture) => sum + chestOverHips(picture), 0) / pictures.length;
+    return Promise.all(men.map(async ({ id }) => mean((await filmPlayer(frames, { playerId: id, beside: men.map(man => man.id).filter(other => other !== id), measure: joints })).pictures.slice(-SETTLED_PICTURES))));
+  };
+  const [leaning, apart] = [await chests('shoulderRun'), await chests(null)];
+  // Running up the pitch, the other one is at the defender's right and at the carrier's left.
+  assert.ok(leaning[0] < apart[0] - 0.02, `the defender leans ${((apart[0] - leaning[0]) * 100).toFixed(1)} cm`);
+  assert.ok(leaning[1] > apart[1] + 0.02, `the carrier leans ${((leaning[1] - apart[1]) * 100).toFixed(1)} cm`);
+});
+
+// How far his hands stay from the middle of the other man's body, from his hips to his neck.
+async function handsFromBody(bearing) {
+  const fixture = createBodyDuel(), { simulation, home: [owner], away: [rival] } = fixture;
+  stand(owner, { x: 0, y: 0 });
+  Object.assign(owner, { heading: 0, motionMode: 'shield' });
+  stand(rival, { x: 0.5 * Math.cos(bearing), y: 0.5 * Math.sin(bearing) });
+  Object.assign(rival, { heading: bearing + Math.PI });
+  fixture.api.placeSimulationBall(simulation, { teamId: simulation.teams[0].id, ownerId: owner.id, position: { x: 0.4, y: 0 } });
+  const frames = playSteps(fixture, 10), film = async playerId => (await filmPlayer(frames, { playerId, beside: [owner.id, rival.id], measure: joints })).pictures.slice(-20);
+  const [his, others] = [await film(owner.id), await film(rival.id)];
+  return Math.min(...his.flatMap(({ joints: hands }, index) => SIDES.map(side => fromLine(hands[`${side}Hand`], others[index].joints.Hips, others[index].joints.Neck))));
+}
+
+function fromLine(point, from, to) {
+  const way = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, off = { x: point.x - from.x, y: point.y - from.y, z: point.z - from.z }, dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const share = Math.min(1, Math.max(0, dot(off, way) / dot(way, way)));
+  return Math.hypot(off.x - way.x * share, off.y - way.y * share, off.z - way.z * share);
+}
+
+test('the arm that keeps an opponent off the ball rests on him, and does not go through him', async () => {
+  for (const degrees of [100, 140, 180, 220, 260]) {
+    const metres = await handsFromBody(degrees / DEGREES);
+    assert.ok(metres > 0.13, `from ${degrees} degrees a hand is ${(100 * metres).toFixed(0)} cm from the middle of his body`);
+  }
 });

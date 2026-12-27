@@ -96,3 +96,31 @@ test('a pass goes to a team-mate as before', () => {
   api.stepSimulation(simulation);
   assert.equal(api.takesWithBoot(simulation, carrier), false);
 });
+
+test('a ball that is shielded from him is his only when it is right at his feet', () => {
+  const { api } = looseBall(), { strideMetres, feetMetres } = api.BODY_DATA.taking, gap = (strideMetres + feetMetres) / 2;
+  const still = { position: { x: gap, y: 0 } }, stands = { position: { x: 0, y: 0 } }, fraction = shielded => api.bootContactFraction(stands, stands.position, { before: still, after: still, shielded });
+  assert.equal(fraction(false), 0);
+  assert.equal(fraction(true), null);
+});
+
+test('the leg that is out for a tackle plays the ball when it gets there, not on the way', () => {
+  const contactTick = simulation => simulation.tick + 4, { api, simulation, taker } = looseBall({ ball: { x: 0, y: 0 }, rival: { x: 0.5, y: 0 } });
+  taker.duel.tackle = { kind: 'standing', contactTick: contactTick(simulation), aim: { x: 0, y: 0 } };
+  taker.duel.state = 'tackling';
+  api.stepSimulation(simulation);
+  assert.equal(simulation.ball.ownerId, null);
+});
+
+test('he does not slow down on his way to a ball that rolls away from him', () => {
+  const { api, simulation, taker } = looseBall({ velocity: { x: -3, y: 0 }, rival: { x: 1, y: 0 }, run: { x: -3.5, y: 0 } });
+  api.goForBall(simulation, taker);
+  api.sendTakerToBall(simulation, null);
+  assert.ok(away(taker, { position: taker.target }) > away(taker, simulation.ball) + 0.2, 'he runs through the ball');
+});
+
+test('a defender takes the ball off a trick with his boot too', () => {
+  const { api, simulation, taker, carrier } = looseBall({ rival: { x: 1, y: 0 } });
+  simulation.ball.carry = { playerId: carrier.id, teamId: carrier.teamId, skill: { kind: 'elastico' } };
+  assert.equal(api.takesWithBoot(simulation, taker), true);
+});

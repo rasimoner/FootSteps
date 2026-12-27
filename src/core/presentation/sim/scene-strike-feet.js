@@ -141,7 +141,7 @@ function shortenStride(runtime, actor, { swing, path }) {
 function bringDown(runtime, actor, { swing, seen, path }) {
   const { side, yaw, ball, direction } = path, spot = bootTarget(actor, path, { from: ball, along: 0 });
   const started = seen?.descent === swing.descent && seen.raised;
-  swing.raised = started || drawnToe(actor, seen, side);
+  swing.raised = started || toeBefore(actor, seen, side);
   const from = worldFromBody(actor, swing.raised), short = started ? seen.short : Math.min(shortDraw(from, spot, direction), swing.descent.spare / Math.PI), aside = Math.sin(Math.PI * swing.down) * short;
   swing.short = short;
   const target = from.lerp(spot, swing.down).addScaledVector(direction, -aside);
@@ -149,6 +149,14 @@ function bringDown(runtime, actor, { swing, seen, path }) {
   swing.turned = swing.heelUp == null ? swing.down ** settings.turnsAhead : 1;
   swing.yawed = yawedShare(swing, seen);
   placeBoot(actor, { side, target, yaw: yaw * swing.yawed, turn: swing.turned, heelUp: swing.heelUp ?? 0, weight: 1 });
+}
+
+// Where the boot is that comes down. A strike with no time to draw it back takes it from where the last picture showed
+// it: still on the grass he stood on with it, or in the middle of his stride.
+function toeBefore(actor, seen, side) {
+  if (seen) return drawnToe(actor, seen, side);
+  const { stood, toes } = actor.sceneStrikeEntry;
+  return stood[side] ? bodyFromWorld(actor, stood[side]) : toes?.[side].clone() ?? toeFromBody(actor, side);
 }
 
 // A boot that comes off the grass looks where he does, and is turned to the ball on its way down.

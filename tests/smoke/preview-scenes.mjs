@@ -14,7 +14,7 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, SLOWEST_ANSWER_MILLISECONDS = 2000;
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const BODIES_APART_METRES = 0.35;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. */
@@ -175,6 +175,13 @@ async function runsAndStops(page) {
   assert.ok(Math.hypot(end.velocity.x, end.velocity.y) < 0.5, 'and stands');
 }
 
+// He turns round before he runs, which takes him half of the first second.
+async function setsOffTheOtherWay(page) {
+  const { start, end, simulation } = await steers(page, 'stop-and-turn-away', { ways: [{ stick: LEFT, milliseconds: TURN_ROUND_MILLISECONDS }] });
+  assert.ok(start.position.x - end.position.x > 2, 'he has gone the other way');
+  assert.equal(usersCarrier(simulation)?.id, start.id, 'with the ball');
+}
+
 async function turnsWithTheBall(page) {
   const { start, end, simulation } = await steers(page, 'turn-with-ball', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }, { stick: DOWN, milliseconds: TURN_MILLISECONDS }] });
   assert.ok(end.position.x - start.position.x > 2, 'he has run');
@@ -194,6 +201,20 @@ async function meetsTheOpponent(page, scene, touches) {
 async function shieldsTheBall(page) {
   const { start, simulation } = await meetsTheOpponent(page, 'shield-the-ball', { ways: [{ stick: LEFT, milliseconds: SHIELD_MILLISECONDS }], restMilliseconds: STOP_MILLISECONDS });
   assert.equal(usersCarrier(simulation)?.id, start.id, 'he still has the ball');
+}
+
+// One touch of the pitch starts it, and nothing else is touched.
+async function losesTheBallStandingStill(page) {
+  await openPlayerScene(page, 'under-pressure');
+  await picture(page, `under-pressure-${page.position}`);
+  const scene = sceneMatch('under-pressure'), start = { id: usersCarrier(scene).id, time: scene.time };
+  await holdClock(page);
+  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
+  await page.clock.runFor(PRESSED_MILLISECONDS);
+  await page.clock.resume();
+  assert.equal(await page.locator('#hint').isVisible(), false);
+  const { events } = await savedMatch(page), taken = events.some(({ type, time, toId, result }) => time > start.time && toId === start.id && (type === 'foul' || type === 'tackle' && result !== 'missed'));
+  assert.ok(taken, 'somebody takes the ball off him or fouls him');
 }
 
 async function openPlayRuns(page) {
@@ -219,6 +240,8 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
+  await setsOffTheOtherWay(page);
+  await losesTheBallStandingStill(page);
   await meetsTheOpponent(page, 'shoulder-to-shoulder', { ways: [{ stick: RIGHT, milliseconds: SHOULDER_MILLISECONDS }] });
   await shieldsTheBall(page);
   await turnsWithTheBall(page);
@@ -231,7 +254,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {

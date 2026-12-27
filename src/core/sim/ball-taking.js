@@ -17,7 +17,7 @@ export function takesWithBoot(simulation, { teamId, slot }) {
 }
 
 // A shot is blocked with the body, and a trick, a cross and a restart have their own rules for who gets to the ball.
-const hasItsOwnWay = ({ shot, carry, flight, restart }) => shot && !shot.saved && !shot.rebound || carry?.skill || flight?.cross || restart;
+const hasItsOwnWay = ({ shot, flight, restart }) => shot && !shot.saved && !shot.rebound || flight?.cross || restart;
 
 const isLowBall = ({ height }) => height < MATCH_SIM_DATA.ball.firstTouch.chestHeight;
 
@@ -31,11 +31,13 @@ export function goForBall(simulation, player) {
   simulation.ball.taking = { playerId: player.id, untilTick: simulation.tick + simulationDurationTicks(settings.patienceSeconds) };
 }
 
-// He runs at it with all he has instead of keeping his distance. The stick leads where it leads.
+/* He runs at it with all he has instead of keeping his distance, and does not slow down on the way: one that rolls away
+   from him would never be his. The stick leads where it leads. */
 export function sendTakerToBall(simulation, control) {
   const player = takerOf(simulation), { ball } = simulation;
   if (!player || player.id === control?.playerId || player.duel.tackle) return;
-  Object.assign(player, { target: predictSimulationBall(ball, STEP).position, gait: 'sprint', motionMode: null });
+  const { position } = predictSimulationBall(ball, STEP), way = subtractPoints(position, player.position), through = 1 + settings.throughMetres / max(hypot(way.x, way.y), Number.EPSILON);
+  Object.assign(player, { target: { x: player.position.x + way.x * through, y: player.position.y + way.y * through }, gait: 'sprint', motionMode: null });
 }
 
 /* He cannot go for it through the one who shields it, nor again and again: when he has not got there in time he has it only
@@ -46,10 +48,11 @@ export function mayGoForBall({ ball, tick }, player, carrier) {
 }
 
 /* The share of this step after which his boot is at the ball, null when it is not in this step: at a stride's length, or,
-   if it passes him farther off than that, where a leg he stretches gets to it. */
-export function bootContactFraction({ position }, previous, { before, after, stretches }) {
-  const offset = subtractPoints(before.position, previous);
-  return bootContactShare(offset, subtractPoints(subtractPoints(after.position, position), offset), stretches ? settings.stretchMetres : settings.strideMetres);
+   if it passes him farther off than that, where a leg he stretches gets to it. One it is `shielded` from has it only right
+   at his feet. */
+export function bootContactFraction({ position }, previous, { before, after, stretches, shielded }) {
+  const offset = subtractPoints(before.position, previous), stride = shielded ? settings.feetMetres : settings.strideMetres;
+  return bootContactShare(offset, subtractPoints(subtractPoints(after.position, position), offset), { stride, reach: stretches ? settings.stretchMetres : stride });
 }
 
 // Whether a leg he stretches is at the ball after that share of the step.
@@ -58,11 +61,11 @@ export function lungeReaches({ position }, previous, { before, after, fraction }
   return pointDistance(at(previous, position), at(before.position, after.position)) <= settings.stretchMetres;
 }
 
-function bootContactShare(offset, travel, reach) {
+function bootContactShare(offset, travel, { stride = settings.strideMetres, reach = settings.stretchMetres } = {}) {
   const squared = travel.x ** 2 + travel.y ** 2, product = offset.x * travel.x + offset.y * travel.y, distance = offset.x ** 2 + offset.y ** 2;
-  if (distance <= settings.strideMetres ** 2) return 0;
+  if (distance <= stride ** 2) return 0;
   if (product >= 0) return distance <= reach ** 2 ? 0 : null;
-  const root = product ** 2 - squared * (distance - settings.strideMetres ** 2), share = (-product - sqrt(max(0, root))) / squared;
+  const root = product ** 2 - squared * (distance - stride ** 2), share = (-product - sqrt(max(0, root))) / squared;
   return share <= 1 && distance - product ** 2 / squared <= reach ** 2 ? share : null;
 }
 
@@ -99,7 +102,7 @@ function foreseeRunner(simulation) {
 
 function secondsToBoot({ position, velocity }, ball, latest) {
   const ahead = settings.foreseenSeconds, way = subtractPoints(ball.velocity, velocity), offset = subtractPoints(ball.position, position);
-  const share = bootContactShare(offset, { x: way.x * ahead, y: way.y * ahead }, settings.stretchMetres), seconds = share == null ? Infinity : share * ahead;
+  const share = bootContactShare(offset, { x: way.x * ahead, y: way.y * ahead }), seconds = share == null ? Infinity : share * ahead;
   return latest < seconds && hypot(offset.x + way.x * latest, offset.y + way.y * latest) <= settings.stretchMetres ? latest : seconds;
 }
 

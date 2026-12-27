@@ -7,7 +7,7 @@ import { poseDribbleTouch, poseTakingTouch } from './scene-dribble-feet.js';
 import { claimBoot, freeBoots } from './scene-boot-claims.js';
 import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
 import { poseSlideFeet } from './scene-slide-feet.js';
-import { poseStandingPokeFeet } from './scene-standing-poke.js';
+import { isPoking, poseStandingPokeFeet } from './scene-standing-poke.js';
 import { observedOpenPlayStrike, poseOpenPlayStrike } from './scene-strike.js';
 
 const KICKS = ['shot', 'pass'];
@@ -21,7 +21,7 @@ export function poseSimulationContactFoot(runtime, actor, context) {
   poseRestartApproach(runtime, actor, context);
   const strike = openPlayStrikeContact(actor, context);
   if (strike) return poseOpenPlayStrike(runtime, actor, { contact: strike, time: context.frame.physicsTime });
-  if (actor.act?.name === 'standingPoke') return poseStandingPokeFeet(runtime, actor, { ...context, dribbles: isDribblingBall(context) });
+  if (isPoking(actor)) return poseStandingPokeFeet(runtime, actor, { ...context, dribbles: isDribblingBall(context) });
   actor.scenePokePlant = null;
   if (actor.motion?.name === 'tackle') return poseSlideFeet(actor, context);
   poseFeetAtBall(runtime, actor, context);

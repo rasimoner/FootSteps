@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 import { footClearance } from '../match3d/newview/actions.js';
+import { toeFromBody } from './scene-boot.js';
 
 const { smoothstep } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
 
@@ -12,7 +13,7 @@ export function beginStrikeEntry(actor, sample, frame) {
   const strike = sample.strike?.beganAt ?? null, last = actor.sceneStrikeEntry ?? { strike: null };
   if (last.strike === strike) return;
   const drawn = strike != null && followsLastPicture(actor, sample, frame) ? drawnPose(actor) : null;
-  actor.sceneStrikeEntry = { strike, time: drawn ? actor.scenePoseTime : frame.physicsTime, drawn, stood: drawn ? standingBoots(actor) : {} };
+  actor.sceneStrikeEntry = { strike, time: drawn ? actor.scenePoseTime : frame.physicsTime, drawn, ...drawn ? bootsOf(actor) : { stood: {} } };
   // The stride's own smoothing would hide part of the difference and wear it off at its own, faster pace.
   if (drawn) actor.sceneGaitPose = null;
 }
@@ -38,7 +39,10 @@ export function blendStrikeEntry(actor, frame) {
   actor.model.updateMatrixWorld(true);
 }
 
-// Where the boots are that have the grass under them: the strike goes on from there, whatever the body does.
+// Where the last picture showed his boots. The strike goes on from there, whatever the body does.
+const bootsOf = actor => ({ stood: standingBoots(actor), toes: { Left: toeFromBody(actor, 'Left'), Right: toeFromBody(actor, 'Right') } });
+
+// The boots that have the grass under them, by their place on it.
 function standingBoots({ bones, scenePlants }) {
   return Object.fromEntries(['Left', 'Right'].filter(side => scenePlants?.[side]).map(side => [side, bones[`${side}ToeBase`].getWorldPosition(new THREE.Vector3())]));
 }
