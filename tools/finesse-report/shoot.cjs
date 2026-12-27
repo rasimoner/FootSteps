@@ -32,7 +32,7 @@ function shootOnce(api, checkpoint, { corner, kind, power, seed, afterSeconds })
     api.stepDerby(control, { ...thumbTo(simulation.ball.position, spot), ...(pressed ? { action: 'shot', kind: KINDS[kind], power } : {}) });
     const events = simulation.events.slice(since), shot = events.find(({ type, fromId }) => type === 'shot' && fromId === shooter.id), end = shot && events.slice(events.indexOf(shot) + 1).find(({ type }) => ENDS.includes(type));
     if (shot && !end) path.push({ ...simulation.ball.position });
-    if (end) return { outcome: events.some(({ type }) => type === 'goal') ? 'goal' : end.type, onTarget: !!shot.onTarget, metres: shot.distance, fromLine: pitch.length / 2 - Math.abs(shot.fromPos.x), pace: shot.power, xg: shot.xg, bend: bendOf(shot, path), strike: shot.strike };
+    if (end) return { outcome: events.some(({ type }) => type === 'goal') ? 'goal' : end.type, onTarget: !!shot.onTarget, metres: shot.distance, fromLine: pitch.length / 2 - Math.abs(shot.fromPos.x), pace: shot.power, xg: shot.xg, bend: bendOf([shot.fromPos, ...path]), strike: shot.strike };
   }
   return null;
 }
@@ -43,10 +43,10 @@ function thumbTo(ball, spot) {
   return { x: x / distance, y: y / distance };
 }
 
-// How far beside the straight line the ball goes at most, before anything meets it.
-function bendOf({ fromPos, toPos }, path) {
-  const x = toPos.x - fromPos.x, y = toPos.y - fromPos.y, length = Math.hypot(x, y);
-  return Math.max(0, ...path.map(point => Math.abs((point.x - fromPos.x) * y - (point.y - fromPos.y) * x) / length));
+// How far beside the straight line between its two ends the ball goes at most, before anything meets it.
+function bendOf(path) {
+  const [start] = path, end = path.at(-1), x = end.x - start.x, y = end.y - start.y, length = Math.hypot(x, y);
+  return length && Math.max(...path.map(point => Math.abs((point.x - start.x) * y - (point.y - start.y) * x) / length));
 }
 
 process.stdout.write(JSON.stringify(shootFromScene(JSON.parse(process.argv[2]))));
