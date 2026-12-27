@@ -74,6 +74,20 @@ for (const side of BOTH) test(`during a cross he goes to where it comes down, no
   assert.ok(Math.abs(forward * GOAL_LINE - api.simulationKeeperTarget(simulation, team, keeper).x) > 0.5, 'and before his line');
 });
 
+/* He may not leave his line before a penalty is taken, and goes along it: his hands are beside him then more than before him, and a ball that
+   he only just gets his fingers to is over the line all the same. */
+for (const side of BOTH) test(`at a penalty he goes along his line, and one off his finger tips still goes in (${side ? 'our' : 'their'} keeper)`, () => {
+  const fixture = facingKeeper({ side, metres: 11, out: 0 }), { api, simulation, forward } = fixture;
+  const shot = shootTo(fixture, { y: 2.9, height: 0.6, seconds: 0.5 });
+  simulation.ball.shot.penalty = shot.penalty = true;
+  const save = playShot(fixture);
+  assert.equal(save?.type, 'save');
+  assert.ok(Math.abs(forward * GOAL_LINE - save.toPos.x) < 0.15, `he meets it ${Math.abs(forward * GOAL_LINE - save.toPos.x).toFixed(2)} m before his line`);
+  assert.equal(save.kind, 'tip');
+  for (let step = 0; step < 10; step++) api.stepSimulation(simulation);
+  assert.ok(simulation.events.some(({ type }) => type === 'goal'));
+});
+
 test('caught on the move he reacts later, and later still when it goes the other way', () => {
   const [stands, sameWay, wrongFooted] = [{}, { runs: 2 }, { runs: -2 }].map(place => reactionTo({ y: 2 }, place));
   assert.ok(sameWay > stands, `${sameWay} s on the move, ${stands} s standing`);

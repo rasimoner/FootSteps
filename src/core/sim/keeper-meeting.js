@@ -13,8 +13,11 @@ const ARRIVAL_PASSES = 3;
 
 export const fieldSideOf = (simulation, { teamId }) => simulation.teams.find(({ id }) => id === teamId).direction;
 
-// He meets the ball with his hands in front of his body, not where he stands.
-export const handsPlane = (simulation, keeper, x) => usesCareerGameplayRules(simulation) ? x + fieldSideOf(simulation, keeper) * hands.forwardMetres : x;
+/* He meets the ball with his hands in front of his body, not where he stands. At a penalty they are beside him more than before him, for
+   he throws himself along his line. */
+export const handsPlane = (simulation, keeper, x) => usesCareerGameplayRules(simulation) ? x + fieldSideOf(simulation, keeper) * handsForward(simulation) : x;
+
+const handsForward = ({ ball }) => ball.shot?.penalty ? hands.penaltyForwardMetres : hands.forwardMetres;
 
 /* How the keeper is going to meet the shot: when and where the ball passes him, what he does to get there and whether he does. It is
    worked out anew each step until the ball is there, and the view draws him from it, so that his hands and the ball arrive together. The
