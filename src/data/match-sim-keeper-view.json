@@ -20,5 +20,5 @@
     "catch": { "behind": 0.7, "beside": 0.75 }, "single": { "behind": 0.9, "inside": 0.4 }, "hold": { "front": 0.5, "beside": 0.9 },
     "pullSeconds": 0.32, "followSeconds": 0.06, "followMetres": 0.1, "relaxSeconds": 0.25, "highBallMetres": 1
   },
-  "boot": { "behindMetres": 0.13, "holdSeconds": 0.08, "relaxSeconds": 0.3 }
+  "boot": { "behindMetres": 0.2, "holdSeconds": 0.08, "relaxSeconds": 0.3 }
 }
