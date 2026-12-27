@@ -36,7 +36,7 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
   assert.ok(opened(preview, 'open-play').M.pause);
@@ -44,7 +44,7 @@ test('every scene of the first page has its picture and a match that opens where
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
-  for (const scene of ['turn-with-ball', 'run-stop-turn']) assert.ok(roomAround(opened(preview, scene).M.simulation) > 12, `${scene}: he has room to run and turn`);
+  for (const scene of ['stop-and-turn-away', 'turn-with-ball', 'run-stop-turn']) assert.ok(roomAround(opened(preview, scene).M.simulation) > 12, `${scene}: he has room to run and turn`);
   const api = opened(preview, 'shot');
   assert.ok(await goalInView(api, api.M.simulation), 'a phone held upright shows both posts from the first picture of the shot scene on');
 });

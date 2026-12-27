@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% ikili mücadele sahneleri</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try the duels for the ball on a phone: two opponents close in on a player who stands on the ball, runners struggle shoulder to shoulder, a hard contact makes a man stumble, kneel or fall. A launcher opens ten scenes in the page with the frame rate above them: standing under pressure, running shoulder to shoulder, shielding the ball, turning with the ball and run, stop and turn from close up, a shot, a pass on the run and a back-heel, all with a touch joystick, open play watched as the manager, and a new career. A table compares how long the ball is kept, balls won, late boots, overlaps and the work per frame before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% topla dönüş sahneleri</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try turns with the ball and duels for it on a phone: a player who stands takes the ball with him under his sole or with the inside, outside or heel of his boot when he sets off another way, and two opponents close in on whoever waits. A launcher opens eleven scenes in the page with the frame rate above them: stop and set off the other way, standing under pressure, running shoulder to shoulder, shielding the ball, turning with the ball and run, stop and turn from close up, a shot, a pass on the run and a back-heel, all with a touch joystick, open play watched as the manager, and a new career. A table compares how long the ball is left behind in a turn, touches, overlaps and the work per frame before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -43,7 +43,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Topla durursan üstüne geliyorlar</h1>
+<h1>Ters yöne çıkarken top artık seninle</h1>
 <p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.41.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
@@ -73,6 +73,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'stop-and-turn-away',name:'Dur ve ters yöne çık',text:'Oyuncu modu, yakın kamera. Topla duruyorsun, çevren boş: joysticki sola, topun tersine it. Oyuncu topu ayağının altıyla çekip dönmeli. Sonra Baştan’a bas, yukarı, aşağı ve depar basılıyken dene',hint:'Topla duruyorsun. Joysticki sola it: top seninle dönsün. Dokununca oyun başlar.',camera:'close'},
   {id:'under-pressure',name:'Baskı altında',text:'Oyuncu modu, yakın kamera. Topla duruyorsun, iki rakip üstüne geliyor: hiçbir şeye basmadan bekle ve gör. Sonra Baştan’a bas ve bu kez aralarından çıkmayı dene',hint:'Ekrana bir kez dokun, sonra hiçbir şeye basma: iki rakip üstüne geliyor.',camera:'close',startsAnywhere:true},
   {id:'shoulder-to-shoulder',name:'Omuz omuza',text:'Oyuncu modu, yakın kamera. Rakip yanında koşuyor: joysticki kaleye it, birkaç adım omuz omuza koşarsınız. Kim öne geçiyor, kim sendeliyor, ona bak',hint:'Joysticki sağa it ve koş, rakip omuz verecek. Dokununca oyun başlar.',camera:'close'},
   {id:'shield-the-ball',name:'Top saklama',text:'Oyuncu modu, yakın kamera. Sırtın rakibe dönük: dur ve topu sakla. Dizlerine, topu uzak ayağında tutuşuna ve rakip dolanınca küçük adımlarla dönüşüne bak',hint:'Joysticke kısa dokunup bırak: topu saklarsın. Sonra yavaşça sola it.',camera:'close'},

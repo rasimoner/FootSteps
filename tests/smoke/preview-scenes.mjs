@@ -175,6 +175,12 @@ async function runsAndStops(page) {
   assert.ok(Math.hypot(end.velocity.x, end.velocity.y) < 0.5, 'and stands');
 }
 
+async function setsOffTheOtherWay(page) {
+  const { start, end, simulation } = await steers(page, 'stop-and-turn-away', { ways: [{ stick: LEFT, milliseconds: TURN_MILLISECONDS }] });
+  assert.ok(start.position.x - end.position.x > 1, 'he has gone the other way');
+  assert.equal(usersCarrier(simulation)?.id, start.id, 'with the ball');
+}
+
 async function turnsWithTheBall(page) {
   const { start, end, simulation } = await steers(page, 'turn-with-ball', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }, { stick: DOWN, milliseconds: TURN_MILLISECONDS }] });
   assert.ok(end.position.x - start.position.x > 2, 'he has run');
@@ -233,6 +239,7 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
+  await setsOffTheOtherWay(page);
   await losesTheBallStandingStill(page);
   await meetsTheOpponent(page, 'shoulder-to-shoulder', { ways: [{ stick: RIGHT, milliseconds: SHOULDER_MILLISECONDS }] });
   await shieldsTheBall(page);
@@ -246,7 +253,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {
