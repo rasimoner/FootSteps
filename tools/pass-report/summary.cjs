@@ -12,8 +12,9 @@ const isNear = ({ metres }) => metres < NEAR_METRES, isPressed = ({ pressedMetre
 
 function summarizePasses(passes) {
   return { passes: passes.length, 'to the one he shows %': share(passes, ({ isToHim }) => isToHim), 'kept %': share(passes, ({ wentTo }) => wentTo === 'own'), 'to an opponent %': share(passes, ({ wentTo }) => wentTo === 'opponent'),
-    'whistle %': share(passes, ({ wentTo }) => wentTo === 'whistle'), 'taken by him %': share(passes, ({ isTakenByHim }) => isTakenByHim), 'speed m/s': median(passes.map(({ speed }) => speed)), 'metres': median(passes.map(({ passMetres }) => passMetres)),
-    'let go to contact s': median(passes.map(({ secondsToContact }) => secondsToContact)), 'speed at touch m/s': median(passes.filter(({ touchedBy }) => touchedBy === 'own').map(({ touchSpeed }) => touchSpeed)) };
+    'whistle %': share(passes, ({ wentTo }) => wentTo === 'whistle'), 'offside %': share(passes, ({ isOffside }) => isOffside), 'taken by him %': share(passes, ({ isTakenByHim }) => isTakenByHim), 'speed m/s': median(passes.map(({ speed }) => speed)), 'metres': median(passes.map(({ passMetres }) => passMetres)),
+    'let go to contact s': median(passes.map(({ secondsToContact }) => secondsToContact)), 'speed at touch m/s': median(passes.filter(({ touchedBy }) => touchedBy === 'own').map(({ touchSpeed }) => touchSpeed)),
+    ...(passes.some(({ isShot }) => isShot != null) ? { 'leads to a shot %': share(passes, ({ isShot }) => isShot) } : {}) };
 }
 
 const rows = (passes, groups) => Object.fromEntries(Object.entries(groups).map(([name, belongs]) => [name, summarizePasses(passes.filter(belongs))]));
