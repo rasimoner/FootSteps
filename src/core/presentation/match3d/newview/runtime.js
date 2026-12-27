@@ -616,7 +616,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     if (!p.A.gkReady) return 0;
     const ready = p.loops.keeperReady * (1 - mw) * (p.dive ? 1 - smooth(S.t - p.dive.start, 0, 0.12) : 1) * (1 - smooth(sp, 3.4, 4.6));
     const F = V(Math.sin(p.heading), 0, Math.cos(p.heading)), R = V(-Math.cos(p.heading), 0, Math.sin(p.heading));
-    const lat = p.vel.dot(R), fw = p.vel.dot(F);
+    const going = p.pace ?? p.vel, lat = going.dot(R), fw = going.dot(F);
     // moving towards the ball is a plain walk or run; across, a side-step; back, a backpedal
     const fwdW = smooth(fw, 0.5, 1.3);
     const side = smooth(Math.abs(lat), 0.15, 0.7) * (1 - fwdW), back = smooth(-fw, 0.3, 1.0) * (1 - side) * (1 - fwdW);
