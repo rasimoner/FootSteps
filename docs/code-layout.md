@@ -229,7 +229,7 @@ Genişletme noktaları (`core/hooks.js`):
 | `core/presentation/lab/screen.js`, `field-view.js`, `field-layers.js`, `field-markings.js`, `laboratory.css` | Telefon arayüzü, SVG saha/22 oyuncu, rol/hat/hız/çapa katmanları, canlı ölçümler |
 | `core/sim/ball-path.js`, `ball-physics.js`, `ball-motion.js` | Topun tek yolu: uçuş, sekme, kayma, yuvarlanma, duruş parçaları; bu yola sorulan her soru (nerede, ne zaman çizgide/yükseklikte/yerde); motorun topunu bu yolda ilerletme |
 | `core/sim/ball-impact.js`, `ball-spin.js`, `ball-walls.js`, `goal-net.js` | Çim, direk, gövde, ağ ve panonun ortak çarpma hesabı; vuruştan ve yuvarlanmadan gelen dönüş; ağ ve panoya çarpan topun yolu |
-| `core/sim/ball-launch.js`, `ball-rolling.js`, `ball-drop.js`, `pass-flight.js`, `throw-in.js`, `free-kick-path.js` | Topu istenen noktaya istenen sürede götüren çıkış hızı; yuvarlanma mesafeleri; elden bırakma; pas, taç ve frikik çıkışı |
+| `core/sim/ball-launch.js`, `ball-rolling.js`, `ball-drop.js`, `pass-flight.js`, `throw-in.js`, `free-kick-path.js`, `known-lobs.js`, `ground-run.js` | Topu istenen noktaya istenen sürede götüren çıkış hızı; pası düşünen oyuncunun baktığı, önceden hesaplanmış havadan toplar ve yerdeki koşunun tek ölçüsü; yuvarlanma mesafeleri; elden bırakma; pas, taç ve frikik çıkışı |
 | `core/sim/strike-contact.js`, `shot-contact.js`, `shot-curl.js` | Ayağın topa değdiği nokta (dönüşü o verir); şutun türüne göre temas; plasenin kalecinin hangi yanından dolanacağı |
 | `core/sim/ball-relaunch.js` | Şema 22 ve öncesi kayıtta havada kalan topun yeni fizikle aynı yere, aynı anda inmesi |
 | `core/sim/ball-state.js` | Top girdisi, hakem müdahalesi/erişim doğrulaması |

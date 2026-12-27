@@ -226,7 +226,7 @@ Topun fiziği: uçuş, sekme, kayma, yuvarlanma ve çarpma. Hepsini `core/sim/ba
 - **`air`:** havanın yoğunluğu, direnç (`drag`: yavaş topta `slow`, hızlı topta `fast`; geçiş `crisisSpeed` m/sn çevresinde `crisisWidth` genişliğinde), dönen topu yana iten kuvvet (`lift`: en çok `most`, `spinScale` ne kadar dönüşte ona yaklaştığı), dönüşün havada sönme süresi (`spinFadeSeconds`) ve uçuşun hesaplandığı parça (`stretchSeconds`).
 - **`turf`:** çimden sekmede geri kalan dik hız payı (`restitution`), sekerken (`friction`) ve kayarken (`slidingFriction`) sürtünme, bu hızın altında artık sekmediği eşik (`settlesBelow`, m/sn), kendi etrafında dönen topun yerde yavaşlaması (`swivelDeceleration`).
 - **`frame`, `body`, `net`, `boards`:** direk, gövde ve eldiven, ağ, reklam panosu: aynı iki değer. `body.tilt`: gövdeden dönen topun ne kadar yukarı kalktığı. `net`: ağın derinliği, arkasının yüksekliği ve gol sonrası topun izlendiği süre.
-- **`launch`:** ayaktan çıkış hızını bulan aramanın deneme sayısı, düzeltme payı ve yeterli yakınlığı (metre).
+- **`launch`:** ayaktan çıkış hızını bulan aramanın deneme sayısı, düzeltme payı ve yeterli yakınlığı (metre). `knownLobs`: pası düşünen oyuncunun baktığı, önceden hesaplanmış havadan toplar; kaç metrede bir (`gridMetres`), ayağın topa değdiği yer kaç metrede bir (`gridContactMetres`) ve yol kaç parçaya bölünüyor (`samples`). Aradaki uzunluklar iki komşusundan alınır.
 
 ## match-sim-strikes.json (`STRIKE_DATA`)
 

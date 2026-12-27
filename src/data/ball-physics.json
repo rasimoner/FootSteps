@@ -13,5 +13,5 @@
   "body": { "restitution": 0.45, "friction": 0.4, "tilt": 0.12 },
   "net": { "restitution": 0.07, "friction": 0.5, "depthMetres": 2.1, "backHeightMetres": 1.6, "watchedSeconds": 4 },
   "boards": { "restitution": 0.35, "friction": 0.4 },
-  "launch": { "guesses": 8, "correction": 1.15, "closeEnoughMetres": 0.01 }
+  "launch": { "guesses": 8, "correction": 1.15, "closeEnoughMetres": 0.01, "knownLobs": { "gridMetres": 2, "gridContactMetres": 0.002, "samples": 32 } }
 }

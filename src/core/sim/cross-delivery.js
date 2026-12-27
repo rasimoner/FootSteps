@@ -1,6 +1,7 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
+import { nearestKnownContact } from './known-lobs.js';
 import { simulationPassFlight } from './pass-flight.js';
 import { curlShare, strikeContactOn } from './strike-contact.js';
 import { pointDistance } from './geometry.js';
@@ -43,7 +44,15 @@ export function simulationCrossCandidate(simulation, owner, option) {
 
 export function simulationDeliveryFlight(simulation, owner, option) {
   return simulationPassFlight(simulation.ball.position, option.target, { lofted: !!option.lofted, startHeight: option.startHeight, powerFactor: option.powerFactor,
-    arrivalHeight: simulationCrossCandidate(simulation, owner, option) ? RESTART_DATA.delivery.arrivalHeight : 0, contact: deliveryContact(simulation, owner, option) });
+    arrivalHeight: arrivalHeight(simulation, owner, option), contact: deliveryContact(simulation, owner, option) });
+}
+
+const arrivalHeight = (simulation, owner, option) => simulationCrossCandidate(simulation, owner, option) ? RESTART_DATA.delivery.arrivalHeight : 0;
+
+// The usual lob that this one flies like, near enough to look at whether it gets there; null for one that is headed or struck harder.
+export function knownLob(simulation, owner, option) {
+  if (!option.lofted || option.startHeight || (option.powerFactor ?? 1) !== 1) return null;
+  return { arrivalHeight: arrivalHeight(simulation, owner, option), contact: nearestKnownContact(deliveryContact(simulation, owner, option)) };
 }
 
 // Where the boot meets the ball. One that is thrown or headed has no boot on it.

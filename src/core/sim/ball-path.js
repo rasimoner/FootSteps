@@ -16,15 +16,17 @@ export function beginPath(motion) {
 }
 
 export function stretchAt(path, seconds) {
-  const { stretches } = path;
-  while (endOf(stretches.at(-1)) < seconds) stretches.push(nextStretch(stretches.at(-1)));
-  return stretches.find(stretch => endOf(stretch) >= seconds);
+  let index = 0;
+  while (endOf(stretchNumber(path, index)) < seconds) index++;
+  return path.stretches[index];
 }
+
+const stretchNumber = ({ stretches }, index) => stretches[index] ?? stretches[stretches.push(nextStretch(stretches[index - 1])) - 1];
 
 /* The stretches from the start until `latest`, in order, for whoever looks for the moment the ball gets somewhere. */
 export function* stretchesUntil(path, latest) {
   for (let index = 0; ; index++) {
-    const stretch = path.stretches[index] ?? path.stretches[path.stretches.push(nextStretch(path.stretches[index - 1])) - 1];
+    const stretch = stretchNumber(path, index);
     if (stretch.begins > latest) return;
     yield stretch;
   }
@@ -36,6 +38,12 @@ export function motionWithin(stretch, elapsed) {
   const motion = pushedAlong(stretch, elapsed);
   if (motion.height < 0) motion.height = 0;
   return motion;
+}
+
+// Only where it is by then, for those who do not ask how it moves.
+export function placeWithin({ motion: { position, velocity, height, verticalVelocity }, push }, elapsed) {
+  const half = elapsed * elapsed / 2;
+  return { x: position.x + velocity.x * elapsed + push.x * half, y: position.y + velocity.y * elapsed + push.y * half, height: max(0, height + verticalVelocity * elapsed + push.up * half) };
 }
 
 function pushedAlong({ motion, push, twist }, elapsed) {
@@ -74,9 +82,9 @@ function flight(motion) {
 
 // Drag holds it back, the more so once it is slow; the spin pushes it to the side its front turns to.
 function airPush({ x, y, up }, spin) {
-  const speed = hypot(x, y, up);
+  const speed = sqrt(x * x + y * y + up * up);
   if (!speed) return { x: 0, y: 0, up: -gravity };
-  const sideX = spin.y * up - spin.up * y, sideY = spin.up * x - spin.x * up, sideUp = spin.x * y - spin.y * x, turning = hypot(sideX, sideY, sideUp);
+  const sideX = spin.y * up - spin.up * y, sideY = spin.up * x - spin.x * up, sideUp = spin.x * y - spin.y * x, turning = sqrt(sideX * sideX + sideY * sideY + sideUp * sideUp);
   const drag = -AIR_SHARE * dragShare(speed) * speed, lift = turning ? AIR_SHARE * speed ** 2 * liftShare(radius * turning / speed ** 2) / turning : 0;
   return { x: drag * x + lift * sideX, y: drag * y + lift * sideY, up: drag * up + lift * sideUp - gravity };
 }

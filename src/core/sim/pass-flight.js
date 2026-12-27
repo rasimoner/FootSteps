@@ -1,5 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { launchToArriveIn, paceToRunOut, struck } from './ball-launch.js';
+import { launchToArriveIn, struck } from './ball-launch.js';
+import { paceToRunOut } from './ground-run.js';
+import { knownLaunch, lineBetween, lobSeconds, nearestKnownContact } from './known-lobs.js';
 import { strikeContactOn } from './strike-contact.js';
 import { metresUntilStop } from './ball-rolling.js';
 
@@ -10,10 +12,21 @@ const settings = MATCH_SIM_DATA.passing;
 export function simulationPassFlight(start, target, { lofted = false, startHeight = 0, arrivalHeight = 0, powerFactor = 1, contact = strikeContactOn(lofted ? 'loft' : 'pass') } = {}) {
   const from = { position: start, height: startHeight }, distance = Math.hypot(target.x - start.x, target.y - start.y);
   if (!distance) return struck(from, { velocity: { x: 0, y: 0 }, verticalVelocity: 0 }, contact);
-  if (lofted) return launchToArriveIn(from, { position: target, height: arrivalHeight }, { seconds: (settings.lobMinimumSeconds + distance * settings.lobSecondsPerMetre) / powerFactor, contact });
-  const pace = paceAlongGround(Math.min(settings.maximumSpeed, settings.minimumSpeed + distance * settings.distanceSpeedFactor), contact) * powerFactor / distance;
+  if (lofted) return lob(from, { position: target, height: arrivalHeight }, { distance, powerFactor, contact });
+  const pace = groundPassPace(distance, { powerFactor, contact }) / distance;
   return struck(from, { velocity: { x: (target.x - start.x) * pace, y: (target.y - start.y) * pace }, verticalVelocity: 0 }, contact);
 }
 
-/* A struck ball slides before it rolls. To get as far as one that rolls from the start at `rollingPace` it has to be struck harder. */
-const paceAlongGround = (rollingPace, contact) => paceToRunOut(metresUntilStop(rollingPace), contact);
+// A usual one is known beforehand, or nearly so.
+function lob(from, target, { distance, powerFactor, contact }) {
+  const seconds = lobSeconds(distance) / powerFactor;
+  if (powerFactor !== 1 || from.height) return launchToArriveIn(from, target, { seconds, contact });
+  const near = nearestKnownContact(contact), guess = knownLaunch(lineBetween(from.position, target.position), { arrivalHeight: target.height, contact: near });
+  return near.right === contact.right ? struck(from, guess, contact) : launchToArriveIn(from, target, { seconds, contact, guess });
+}
+
+/* A struck ball slides before it rolls. To get as far as one that rolls from the start it has to be struck harder. */
+export function groundPassPace(distance, { powerFactor = 1, contact }) {
+  const rollingPace = Math.min(settings.maximumSpeed, settings.minimumSpeed + distance * settings.distanceSpeedFactor);
+  return paceToRunOut(metresUntilStop(rollingPace), contact) * powerFactor;
+}

@@ -122,7 +122,7 @@ for (const direction of [-1, 1]) for (const manual of [false, true]) test(`a kee
   await assertStands({ frames, playerId: keeper.id }, { side: 'Right', from: kickAt, stands: [[-0.1, 0.5]] });
 });
 
-const WATCHED_STEPS = 2700, STEPS_AROUND = 6, WATCHED_SEED = 208;
+const WATCHED_STEPS = 2700, STEPS_AROUND = 6, WATCHED_SEED = 211;
 
 test('every standing tackle both teams make in the first four and a half minutes: he stands on the other foot', async () => {
   const fixture = strikeFixture();

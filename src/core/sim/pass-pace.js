@@ -1,7 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
-import { paceToRunOut } from './ball-launch.js';
+import { paceToRunOut } from './ground-run.js';
 
 const settings = MATCH_SIM_DATA.passing;
 
@@ -15,8 +15,7 @@ export function simulationPassPace(simulation, option, contact) {
   return { speedLimit: paceToRunOut(distance + runout, contact) };
 }
 
-export function capGroundPassSpeed({ velocity, spin }, limit) {
-  if (limit == null) return;
+export function capGroundPassSpeed({ velocity, spin }, limit = Infinity) {
   const speed = Math.hypot(velocity.x, velocity.y);
   if (speed <= limit) return;
   for (const motion of [velocity, spin]) for (const axis of Object.keys(motion)) motion[axis] *= limit / speed;

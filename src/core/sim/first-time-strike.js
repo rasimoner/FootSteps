@@ -25,12 +25,15 @@ export function firstTimeStrike(simulation) {
   return strike && strike.tick >= simulation.tick - 1 ? strike : null;
 }
 
-/* The share of this step after which he meets the ball that he has asked to strike: he lets it come to where he hits it best instead of
-   playing it at the end of his reach. Undefined for everybody else. */
-export function askedContactFraction(simulation, player, { startTime, seconds }) {
+/* He who has asked to strike the ball as it comes lets it come to where he hits it best, instead of playing it at the end of his reach: his
+   contact is after that share of this step, or not in it. */
+export function askedStrikerId(simulation) {
   const strike = firstTimeStrike(simulation);
-  if (strike?.playerId !== player.id || !strike.asked) return undefined;
-  const fraction = (strike.contactAt - startTime) / seconds;
+  return strike?.asked ? strike.playerId : null;
+}
+
+export function askedContactFraction(simulation, { startTime, seconds }) {
+  const fraction = (firstTimeStrike(simulation).contactAt - startTime) / seconds;
   return fraction <= 1 ? Math.max(0, fraction) : null;
 }
 

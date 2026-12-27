@@ -17,8 +17,8 @@ const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTL
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: { mode: 'manager', seed: 2, skipSeconds: 18, seconds: 25 }, player: { mode: 'player', seed: 9, skipSeconds: 18, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 11, skipSeconds: 31, seconds: 5 },
-  'passes that come hard': { mode: 'player', seed: 7, skipSeconds: 82, seconds: 14 } };
-const HIGH_BALLS = { chest: { taker: 'away-RW', seed: 4, skipSeconds: 65, seconds: 4 }, thigh: { taker: 'away-CAM', seed: 7, skipSeconds: 70, seconds: 4 } };
+  'passes that come hard': { mode: 'player', seed: 2, skipSeconds: 10, seconds: 14 } };
+const HIGH_BALLS = { chest: { taker: 'away-ST', seed: 5, skipSeconds: 26.5, seconds: 4 }, thigh: { taker: 'away-RCM', seed: 2, skipSeconds: 30, seconds: 4 } };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 

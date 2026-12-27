@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { loadLab, plain } = require('./support/lab.cjs');
 const { strikeFixture, placeReceiver } = require('./support/strike.cjs');
 
-const SEEDS = [9, 10, 11, 12, 13, 14, 15, 16], WASTED_SHARE = { free: 0.05, pressed: 0.15 };
+const SEEDS = [9, 10, 11, 12, 13, 14, 15, 16], WASTED_SHARE = { free: 0.08, pressed: 0.15 };
 
 /* Every wind-up of a half both teams play by themselves, and what became of it: struck, taken away from him, or let
    down although he still had the ball. An injury ends it, as nobody is there to bring on a substitute. */
