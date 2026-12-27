@@ -1,0 +1,157 @@
+{
+ "first": 200,
+ "fixtures": 100,
+ "all": {
+  "thumb on the goal": {
+   "shots": 5213,
+   "xG": 434.1,
+   "goals": 125,
+   "goals / xG %": 28.8,
+   "aimed between the posts %": 68.9,
+   "on target %": 20,
+   "saved %": 26.3,
+   "blocked %": 46.9,
+   "wide or over %": 9.3
+  },
+  "thumb off the stick": {
+   "shots": 1748,
+   "xG": 136.4,
+   "goals": 98,
+   "goals / xG %": 71.9,
+   "aimed between the posts %": 100,
+   "on target %": 22.5,
+   "saved %": 28.1,
+   "blocked %": 50.7,
+   "wide or over %": 6.6
+  }
+ },
+ "distance": {
+  "0-12 m": {
+   "shots": 1812,
+   "xG": 308.3,
+   "goals": 113,
+   "goals / xG %": 36.6,
+   "aimed between the posts %": 61.9,
+   "on target %": 19.9,
+   "saved %": 23.6,
+   "blocked %": 48.6,
+   "wide or over %": 9.3
+  },
+  "12-18 m": {
+   "shots": 2091,
+   "xG": 99,
+   "goals": 9,
+   "goals / xG %": 9.1,
+   "aimed between the posts %": 71.9,
+   "on target %": 19.5,
+   "saved %": 28.6,
+   "blocked %": 44.6,
+   "wide or over %": 8.9
+  },
+  "18 m +": {
+   "shots": 1310,
+   "xG": 26.8,
+   "goals": 3,
+   "goals / xG %": 11.2,
+   "aimed between the posts %": 73.7,
+   "on target %": 20.7,
+   "saved %": 26.3,
+   "blocked %": 48.2,
+   "wide or over %": 10.1
+  }
+ },
+ "corner": {
+  "left": {
+   "shots": 1737,
+   "xG": 140.5,
+   "goals": 32,
+   "goals / xG %": 22.8,
+   "aimed between the posts %": 67.1,
+   "on target %": 18.9,
+   "saved %": 26.1,
+   "blocked %": 47.3,
+   "wide or over %": 9.9
+  },
+  "centre": {
+   "shots": 1732,
+   "xG": 145,
+   "goals": 25,
+   "goals / xG %": 17.2,
+   "aimed between the posts %": 68.7,
+   "on target %": 19.5,
+   "saved %": 26.7,
+   "blocked %": 48.1,
+   "wide or over %": 8.3
+  },
+  "right": {
+   "shots": 1744,
+   "xG": 148.6,
+   "goals": 68,
+   "goals / xG %": 45.8,
+   "aimed between the posts %": 70.8,
+   "on target %": 21.4,
+   "saved %": 26,
+   "blocked %": 45.4,
+   "wide or over %": 9.9
+  }
+ },
+ "side": {
+  "near corner": {
+   "shots": 1323,
+   "xG": 97.5,
+   "goals": 38,
+   "goals / xG %": 39,
+   "aimed between the posts %": 69.8,
+   "on target %": 21.2,
+   "saved %": 27.8,
+   "blocked %": 44.4,
+   "wide or over %": 9.6
+  },
+  "far corner": {
+   "shots": 1259,
+   "xG": 84.9,
+   "goals": 9,
+   "goals / xG %": 10.6,
+   "aimed between the posts %": 52.1,
+   "on target %": 14.1,
+   "saved %": 24.5,
+   "blocked %": 42.3,
+   "wide or over %": 13.9
+  }
+ },
+ "press": {
+  "0.1": {
+   "shots": 1875,
+   "xG": 141.8,
+   "goals": 35,
+   "goals / xG %": 24.7,
+   "aimed between the posts %": 70.1,
+   "on target %": 25.4,
+   "saved %": 28.9,
+   "blocked %": 49,
+   "wide or over %": 8.1
+  },
+  "0.4": {
+   "shots": 1724,
+   "xG": 146.3,
+   "goals": 47,
+   "goals / xG %": 32.1,
+   "aimed between the posts %": 69,
+   "on target %": 20.5,
+   "saved %": 26.9,
+   "blocked %": 47.4,
+   "wide or over %": 7.9
+  },
+  "0.7": {
+   "shots": 1614,
+   "xG": 146,
+   "goals": 43,
+   "goals / xG %": 29.5,
+   "aimed between the posts %": 67.2,
+   "on target %": 13,
+   "saved %": 22.6,
+   "blocked %": 43.9,
+   "wide or over %": 12.3
+  }
+ }
+}
