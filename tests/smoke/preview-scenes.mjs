@@ -14,7 +14,7 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, SLOWEST_ANSWER_MILLISECONDS = 2000;
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const BODIES_APART_METRES = 0.35;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. */
@@ -175,9 +175,10 @@ async function runsAndStops(page) {
   assert.ok(Math.hypot(end.velocity.x, end.velocity.y) < 0.5, 'and stands');
 }
 
+// He turns round before he runs, which takes him half of the first second.
 async function setsOffTheOtherWay(page) {
-  const { start, end, simulation } = await steers(page, 'stop-and-turn-away', { ways: [{ stick: LEFT, milliseconds: TURN_MILLISECONDS }] });
-  assert.ok(start.position.x - end.position.x > 1, 'he has gone the other way');
+  const { start, end, simulation } = await steers(page, 'stop-and-turn-away', { ways: [{ stick: LEFT, milliseconds: TURN_ROUND_MILLISECONDS }] });
+  assert.ok(start.position.x - end.position.x > 2, 'he has gone the other way');
   assert.equal(usersCarrier(simulation)?.id, start.id, 'with the ball');
 }
 
