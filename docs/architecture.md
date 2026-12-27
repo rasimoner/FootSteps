@@ -124,6 +124,7 @@ Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Çekirdekte DOM/tarayıcı kullanan yerler: `core/save.js` (alert, indirme), `live-match.js` (sekme görünürlüğü), `pitch-v73.js`'in 2D saha çizimi, sezon sonu "devam" (alert, kaydırma).
 - `modes/manager/app.js` hâlâ büyük (~111 KB): gelişim (`evolvePlayers`) → `core/players`, header ve alt menü → `ui` (highlight kaydı V7.14.0'da `core/highlights` ve `highlight-recorder.js`'e gitti).
 - Maçtaki yıldız anları sadece maç 3D izlenirken oluşur (özel hareketi motor değil 3D yönetmen seçer); 2D izlenen ya da hızlı geçilen maçtan arşive bir şey girmez. Motor özel hareketi kendisi seçerse arşiv her maçtan yazılabilir.
+- Top fiziğinden kalanlar (`docs/ball-physics-report.md`): uzaklaştırılan bazı ortalarda kafa vuran oyuncu sıçramaz, top 20-30 cm üstünden geçer; frikik barajın üstünden 0.43.1'dekinden rahat aşar (gol yaklaşık 3 kat), denge kararı bekliyor.
 - "İzle" maçtaki anı birebir değil, aynı beat'i aynı tohumla maç dışı sahnede oynatır: savunmacının yeri ve kamera sahnenin kendisinin. Kaleci kurtarışlarında tohum sahneyi değiştirmez (sahne sabit).
 - 3D sunum katmanında `director.js` hâlâ ~1550 satır (`shot`, `run`, `pass`); `createDirector` dört parametreli.
 - Sunum bazı yerlerde `S`/`M`'yi doğrudan okuyor ("sadece olay günlüğü" ilkesi tam değil).

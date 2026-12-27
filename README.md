@@ -1,9 +1,11 @@
-# FootSteps V0.43.1
+# FootSteps V0.44.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.44.0](docs/v0.44.0-release.md): Gerçek top fiziği: top seker, havada yavaşlar, falso alır; plase kalecinin etrafından uzak köşeye kıvrılır.
+
 - [0.43.1](docs/v0.43.1-release.md): Şut gösterdiğin köşeye gider; basma süresi güç ve yükseklik verir, kaledeki halka nereye vuracağını gösterir.
 
 - [0.43.0](docs/v0.43.0-release.md): Kaleciler ve savunmacılar topa bakar; kaleci şuta hazır durur, eli gerçekten topa değer.
