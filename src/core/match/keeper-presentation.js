@@ -23,7 +23,7 @@ function recentAttempts({ events, physicsTime }, { id }) {
 }
 
 function attemptOf({ type, kind, fromId, time, keeper, fromPos, height, keeperPosition }, id) {
-  if (keeper?.meeting?.keeperId === id) return { ...structuredClone(keeper.meeting), saved: keeper.contact };
+  if (keeper?.meeting?.keeperId === id) return { ...structuredClone(keeper.meeting), struckAt: time, saved: keeper.contact };
   if (type === 'keeperClaim' && fromId === id && kind !== 'save' && keeperPosition) return { gathered: true, time, point: { ...fromPos }, height, from: { ...keeperPosition } };
   return null;
 }

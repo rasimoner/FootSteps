@@ -101,7 +101,7 @@ test('keeper arms reach towards the actual threat after either team changes ends
     const frame = game.api.sampleSimulationScene(game.api.M.simulationPlayback, { immediate: true });
     const keeper = frame.players.find(player => player.slot === 'GK');
     keeper.heading = heading;
-    const place = { x: keeper.position.x, y: keeper.position.z }, meeting = { technique: 'dive', startsAt: 0, time: .4, side: 1, forward: Math.sign(Math.sin(heading)), reached: true, from: place, point: { ...place, y: place.y + 1.8 }, lateral: 1.8, height: .8 };
+    const place = { x: keeper.position.x, y: keeper.position.z }, meeting = { technique: 'dive', struckAt: 0, startsAt: 0, time: .4, side: 1, forward: Math.sign(Math.sin(heading)), reached: true, from: place, point: { ...place, y: place.y + 1.8 }, lateral: 1.8, height: .8 };
     keeper.keeperPresentation = { attempts: [meeting] };
     frame.physicsTime = .4;
     fixture.actors.apply(frame);

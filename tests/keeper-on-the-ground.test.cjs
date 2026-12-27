@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { facingKeeper, shootTo, playShot } = require('./support/keeper-shots.cjs');
+const { strikeFixture } = require('./support/strike.cjs');
 const { drawKeeper, keepFrame, largestLeap } = require('./support/drawn-keeper.cjs');
 
 /* What a keeper does while he lies on the grass, and as the ball leaves his hands: in the motor, and as a phone draws him. */
@@ -72,4 +73,32 @@ test('he draws his arm back before he throws, and the ball leaves the hand that 
   assert.ok(leaving.ball.distanceTo(leaving.hands.Right) < IN_HAND, `${leaving.ball.distanceTo(leaving.hands.Right).toFixed(2)} m from his hand`);
   assert.ok(drawn.hands.Right.y > drawn.hips + 0.3, 'his arm is up');
   assert.ok(largestLeap(pictures) < LARGEST_LEAP, `his hips leap ${(largestLeap(pictures) * 100).toFixed(0)} cm`);
+});
+
+/* The picture hears of a ball he heads away only once he has done it. He goes up into it nevertheless, and is not up there at once. */
+test('a header the picture hears of late does not have him in the air at once', async () => {
+  const fixture = facingKeeper(), { simulation, keeper } = fixture, frames = [], headedAt = 0.97;
+  await keepFrame(fixture, frames);
+  await play(fixture, { frames, until: () => simulation.time > 2 });
+  for (const frame of frames) if (frame.physicsTime > headedAt) frame.contacts.push({ type: 'firstTouch', kind: 'head', time: headedAt, toId: keeper.id, height: 1.9 });
+  const pictures = await drawKeeper(frames, keeper.id), highest = Math.max(...pictures.map(({ hips }) => hips));
+  assert.ok(highest > pictures[0].hips + 0.1, 'he jumps for it');
+  assert.ok(largestLeap(pictures) < 0.06, `his hips leap ${largestLeap(pictures).toFixed(3)} m`);
+});
+
+/* He has the ball at his feet and a man beside him, shields it and plays it away. The boot that kicks passes below the grass in the
+   recorded swing; what bears him is the other one. */
+test('he plays the ball away from under pressure without being lifted by the boot that kicks it', async () => {
+  const fixture = strikeFixture(), { api, simulation, team, carrier } = fixture, keeper = team.players.find(({ slot }) => slot === 'GK'), rival = simulation.teams[1].players[8], frames = [];
+  Object.assign(keeper, { position: { x: -45, y: 0 }, velocity: { x: 0, y: 0 }, heading: 0, target: { x: -45, y: 0 } });
+  Object.assign(rival, { position: { x: -45, y: -1.6 }, target: { x: -45, y: -1.6 } });
+  carrier.position = { x: 20, y: 10 };
+  Object.assign(simulation.ball, { ownerId: keeper.id, position: { x: -44.65, y: 0 } });
+  api.invalidateSimulationRuntime(simulation);
+  await keepFrame(fixture, frames);
+  const passed = () => simulation.events.find(event => event.type === 'pass' && event.fromId === keeper.id);
+  await play(fixture, { frames, until: () => passed() || simulation.time > 6 });
+  await play(fixture, { frames, until: () => simulation.time > passed().time + 0.4 });
+  const pictures = await drawKeeper(frames.filter(({ physicsTime }) => physicsTime > passed().time - 1), keeper.id);
+  assert.ok(largestLeap(pictures) < 0.06, `his hips leap ${largestLeap(pictures).toFixed(3)} m`);
 });

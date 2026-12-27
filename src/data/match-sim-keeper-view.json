@@ -1,5 +1,5 @@
 {
-  "attempts": 2,
+  "attempts": 4,
   "historySeconds": 5,
   "stance": { "readyMetres": 32, "spreadFromMetres": 8, "spreadAtMetres": 3.5, "windUpShare": 0.5, "standsBelowSpeed": 0.6, "runsAboveSpeed": 1.8 },
   "gestures": { "proudFromMetres": 1.9, "ordersAfterSeconds": 0.9, "ordersWithinMetres": 40 },

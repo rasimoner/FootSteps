@@ -10,29 +10,27 @@ export const eased = value => THREE.MathUtils.smoothstep(value, 0, 1);
    which he is done with it. A ball he leaves alone asks nothing of his body. */
 export function shownAttempts({ keeperPresentation, direction }, time) {
   const attempts = (keeperPresentation?.attempts ?? []).filter(({ technique }) => technique !== 'leave').map(attempt => attempt.gathered ? gathering(attempt, direction) : diving(attempt));
-  return attempts.map((attempt, index) => ({ ...stoppedBy(attempt, attempts[index + 1]), fromGround: findsHimLying(attempts[index - 1], attempt) }))
-    .filter(({ begins, ends }) => time > begins && time < ends);
+  return attempts.filter(({ begins }) => time > begins).reduce(withNext, []).filter(({ ends }) => time < ends);
 }
 
-// The next ball comes before he has got his feet under him again.
-const findsHimLying = (attempt, next) => !!attempt && !!next && fallsWith(attempt.technique) && next.begins < attempt.ends && risenAt(attempt, next.begins) < rise.feetFrom;
-
-/* He leaves off getting up for the next ball and goes on with it from there; after another dive he gets up from that one. */
-function stoppedBy(attempt, next) {
-  if (!findsHimLying(attempt, next)) return attempt;
-  return { ...attempt, stopsAt: next.begins, goesOnAt: fallsWith(next.technique) ? Infinity : next.risesAt ?? next.time, isUpAt: attempt.ends, ends: Math.max(attempt.ends, next.ends) };
+/* The next ball may come before he has got his feet under him again. He leaves off getting up for it and goes on with that from there;
+   after another dive he gets up from that one. */
+function withNext(earlier, next) {
+  const fall = earlier.findLast(({ technique }) => fallsWith(technique));
+  if (!fall || next.begins >= fall.ends || risenBy(fall, next.begins) >= rise.feetFrom) return [...earlier, next];
+  const stopped = { risen: risenBy(fall, next.begins), goesOnAt: fallsWith(next.technique) ? Infinity : next.risesAt ?? next.time };
+  return [...earlier.map(attempt => attempt === fall ? { ...fall, stopped, ends: Math.max(fall.ends, next.ends) } : attempt), { ...next, fromGround: true }];
 }
 
-const risenAt = ({ time, risesAt, ends, isUpAt = ends }, now) => shareOf(risesAt ?? time, isUpAt, now);
-
-function risenBy(attempt, now) {
-  const { stopsAt = Infinity, goesOnAt, ends } = attempt;
-  return now <= stopsAt ? risenAt(attempt, now) : lerp(risenAt(attempt, stopsAt), 1, shareOf(goesOnAt, ends, now));
+function risenBy({ time, risesAt, ends, stopped }, now) {
+  return stopped ? lerp(stopped.risen, 1, shareOf(stopped.goesOnAt, ends, now)) : shareOf(risesAt ?? time, ends, now);
 }
 
-function diving({ from, ...attempt }) {
-  const { time, startsAt, upAt, lateral } = attempt, takes = lerp(push.nearSeconds, push.farSeconds, clamp(lateral / push.farMetres, 0, 1));
-  return { ...attempt, stood: from, begins: Math.max(time - takes, Math.min(startsAt, time - push.shortestSeconds)), ends: upAt ?? time + KEEPER_VIEW.recoverSeconds };
+/* Nobody moves before the ball is struck. One that is past him before he can get anywhere he goes for all the same, and is late. */
+function diving({ from, struckAt, ...attempt }) {
+  const { time, startsAt, upAt, lateral, reached } = attempt, takes = lerp(push.nearSeconds, push.farSeconds, clamp(lateral / push.farMetres, 0, 1));
+  const begins = Math.max(struckAt, time - takes, Math.min(startsAt, time - push.shortestSeconds)), meets = reached ? time : Math.max(time, begins + push.shortestSeconds);
+  return { ...attempt, stood: from, begins, time: meets, ends: upAt ?? meets + KEEPER_VIEW.recoverSeconds };
 }
 
 // A ball he can simply take: he bends or reaches for it as he does for a shot, only nobody has seen it coming.

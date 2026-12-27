@@ -92,7 +92,10 @@ function goingFor(before, met, goes) {
 
 function backOnHisFeet(met, standing, rises) {
   const body = between(met, standing, eased(rises)), falls = Math.min(1, rises / jump.landsAt);
-  return met.isOffFeet && falls < 1 ? { ...body, hips: body.hips.setY(lerp(met.hips.y, standing.hips.y, falls * falls)), isOffFeet: true, liesOnGrass: true } : body;
+  if (!met.isOffFeet) return body;
+  body.hips.y = lerp(met.hips.y, standing.hips.y, falls * falls);
+  body.isOffFeet = body.liesOnGrass = falls < 1;
+  return body;
 }
 
 function comingDown(met, lying, falls) {
