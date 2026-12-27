@@ -128,6 +128,15 @@ Raporun `milliseconds` alanı performans ölçümüdür, deterministik sonuç de
 
 Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/destek kemik pozları ve zemin payları. Kayıtlı kalkış klibinin çömelme zamanı; gözlenmiş önceki kurtarış için kısa çizim ufku. Fiziksel erişimi, topu, gol dengesini veya maç süresini değiştirmez. `pose.readyPerSecond`: hazır duruşa inip kalkmanın hızı.
 
+## match-sim-watching.json (`WATCHING`)
+
+Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; topu taşıyan, ona müdahale eden ve senin yönettiğin oyuncu bunun dışındadır.
+
+- **`footwork`:** gözü başka yerdeyken ayakların hızı, en yüksek koşu hızının payı olarak: yana `sideShare`, geriye `backShare`. `pushShare`: bu ayaklarla bir adımda kazanabileceği hız, düz koşudaki ivmenin payı olarak.
+- **`outfield`, `keeper`:** saha oyuncusu ve kaleci. Hedefine `standsWithinMetres` kaldıysa durur ve topa döner. `runsFromMetres`'ten uzak hedefe dönüp koşar; zaten topa bakıyorsa (`seesDegrees`) ancak `keepsLookingMetres`'ten sonra. Yan ya da geri adımla ulaşabileceği hızın `slowEnough` katından hızlı gidiyorsa veya adamı o kadar hızlı koşuyorsa da döner. `retreatsWithinMetres`: kaleci bu kadar yakınındaki ve önündeki topa sırtını dönüp kalesine koşmaz, geri geri gider.
+- **`marking`:** adam tutan oyuncu topla adamının arasına bakar: yolun `manShare` payı kadar, en çok `halfTurnDegrees`.
+- **`turning`:** koşmaya başlayan oyuncu gideceği yere bakmıyorsa (`aheadCosine`) ve o yöne `goesSpeed`'den hızlı gidiyorsa önce gövdesini çevirir.
+
 ## frame-pace.json
 
 Ekranın çizim sıklığı, saniyedeki kare olarak. `picturesPerSecond`: normal sıklık (daha hızlı ekranlarda da üst sınır). `batterySaverPicturesPerSecond`: "Pil dostu" açıkken. `earlyMilliseconds`: ekranın tazelenmesi hiçbir zaman tam vaktinde gelmez; bir kare vaktinden en çok bu kadar erken çizilebilir. Motorun adımı (0,1 sn), oyun hızı ve tuşlar bunlara bağlı değildir.

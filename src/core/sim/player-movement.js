@@ -2,8 +2,10 @@ import { careerAgeFactor } from './career-attributes.js';
 import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import STRIKE_DATA from '../../data/match-sim-strikes.json';
+import WATCHING from '../../data/match-sim-watching.json';
 import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
 import { unsteadySpeedRatio } from './unsteady.js';
+import { isKeeperDown, slideToLanding } from './keeper-fall.js';
 import { accelerateInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
 
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
@@ -51,6 +53,7 @@ function isTouchDefense(player, control) {
 
 // `aim` is the point he runs at on his way to the target: another man may stand in between.
 export function integrateSimPlayer(player, control, aim = player.target) {
+  if (isKeeperDown(player)) { slideToLanding(player); return; }
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
   const turning = isTouchDefense(player, control);
   const desired = desiredPlayerVelocity(player, { turning, aim });
@@ -89,18 +92,21 @@ function desiredPlayerVelocity(player, { turning, aim }) {
   const offset = subtractPoints(aim, player.position);
   const distance = pointDistance(player.target, player.position);
   const movement = MATCH_SIM_DATA.movement;
-  if (distance <= movement.arrivalRadius) return { x: 0, y: 0 };
+  if (distance <= movement.arrivalRadius) {
+    if (player.motionMode === 'watch') faceSimulationPlayer(player, player.facingTarget);
+    return { x: 0, y: 0 };
+  }
   const targetHeading = atan2(offset.y, offset.x);
   if (!turning) turnMovingBody(player, targetHeading);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.
   const directSteering = steersDirectly(player);
   const alignment = travelAlignment(player, targetHeading, directSteering);
-  const speed = paceTowards(player, distance) * alignment;
+  const speed = min(paceTowards(player, distance) * alignment, player.motionMode === 'watch' ? speedOfNextStep(player, targetHeading - player.heading) : Infinity);
   const travelHeading = directSteering ? targetHeading : player.heading;
   return { x: cos(travelHeading) * speed, y: sin(travelHeading) * speed };
 }
 
-const steersDirectly = ({ motionMode }) => ['jockey', 'strike', 'manualSteering', 'shoulderRun'].includes(motionMode);
+const steersDirectly = ({ motionMode }) => ['jockey', 'strike', 'manualSteering', 'shoulderRun', 'watch'].includes(motionMode);
 
 function paceTowards(player, distance) {
   const { gaits, arrivalRadius } = MATCH_SIM_DATA.movement, arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - arrivalRadius));
@@ -118,8 +124,21 @@ export function playerCourse(player) {
 // He has chosen his pace before the last step: a stick sets the target anew from wherever he is.
 const lastStride = ({ velocity }) => Math.hypot(velocity.x, velocity.y) * MATCH_SIM_DATA.clock.stepSeconds;
 
-// He keeps his eyes on the man he jockeys, and on the way ahead while another leans on him.
-const looksElsewhere = ({ motionMode }) => motionMode === 'jockey' || motionMode === 'shoulderRun';
+/* How fast a man gets on with his feet when he goes at an angle to the way he looks: a run straight ahead, a shuffle to
+   the side, steps backwards. */
+export function footworkSpeed({ limits }, angle) {
+  const { sideShare, backShare } = WATCHING.footwork, ahead = cos(angle);
+  return limits.maxSpeed * (sideShare + (ahead > 0 ? 1 - sideShare : sideShare - backShare) * ahead);
+}
+
+// Sideways and backwards he does not get away as quickly as straight ahead either; he stops as well as ever.
+function speedOfNextStep(player, angle) {
+  const { velocity, limits } = player, push = 1 - (1 - WATCHING.footwork.pushShare) * (1 - max(0, cos(angle)));
+  return min(footworkSpeed(player, angle), Math.hypot(velocity.x, velocity.y) + push * limits.acceleration * MATCH_SIM_DATA.clock.stepSeconds);
+}
+
+// He keeps his eyes on the man he jockeys, on the ball he watches, and on the way ahead while another leans on him.
+const looksElsewhere = ({ motionMode }) => ['jockey', 'shoulderRun', 'watch'].includes(motionMode);
 
 // A strike has already turned the body to the ball's path; the legs carry it on along the run.
 function turnMovingBody(player, targetHeading) {

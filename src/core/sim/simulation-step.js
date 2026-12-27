@@ -20,6 +20,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
 import { sendTakerToBall } from './ball-taking.js';
+import { watchSimulationBall } from './ball-watching.js';
 import { aimsRoundBodies } from './body-paths.js';
 import { separateSimulationBodies } from './body-contact.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
@@ -46,6 +47,7 @@ export function stepSimulation(simulation, replayBall, control) {
   if (replayBall === undefined) readyManualStrike(simulation, control);
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
+  if (replayBall === undefined) watchSimulationBall(simulation, control);
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   const aims = aimsRoundBodies(simulation, control);
   for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, aims.get(player));

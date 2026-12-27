@@ -1,0 +1,75 @@
+import WATCHING from '../../data/match-sim-watching.json';
+import { preparingBicycleId } from './bicycle.js';
+import { simulationPlayerAvailable } from './duel-state.js';
+import { clampSimValue, pointDistance } from './geometry.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { footworkSpeed } from './player-movement.js';
+import { angleBetween, bearing } from './shielding.js';
+import { simulationRuntime } from './simulation-runtime.js';
+
+const { abs, hypot, cos, sin, PI } = Math;
+const { marking } = WATCHING, RADIANS = PI / 180;
+// These are on their way to the ball itself, with nothing else to look at.
+const GOES_FOR_BALL = ['press', 'receive', 'intercept', 'recover', 'holder'];
+
+/* Where everybody without the ball looks while he goes where he is wanted. As long as his feet get him there in time he
+   keeps the ball in front of him and steps sideways or backwards; when it is too far, or his man runs away from him, he
+   turns round and runs. */
+export function watchSimulationBall(simulation, control) {
+  if (!usesCareerGameplayRules(simulation)) return;
+  const { ball } = simulation, { players, byId } = simulationRuntime(simulation), busy = [control?.playerId, ...withTheBall(simulation)];
+  if (ball.heldBy != null && ball.heldBy !== control?.playerId) lookUpfield(simulation, byId.get(ball.heldBy));
+  for (const player of players.filter(({ id }) => !busy.includes(id)).filter(isFreeToLook)) {
+    const man = player.role === 'mark' ? byId.get(player.laneTargetId) : null;
+    lookWhileMoving(player, { look: placeToWatch(player, ball, man), man });
+  }
+}
+
+const withTheBall = simulation => [simulation.ball.ownerId, simulation.ball.carry?.playerId, simulation.ball.heldBy, preparingBicycleId(simulation)];
+
+// With the ball in his hands he looks for a team-mate, not at his own goal.
+function lookUpfield({ teams, ball }, keeper) {
+  if (keeper.slot !== 'GK' || keeper.motionMode || ball.keeperPunt || ball.keeperThrow) return;
+  const { direction } = teams.find(({ id }) => id === keeper.teamId);
+  Object.assign(keeper, { motionMode: 'watch', facingTarget: { x: keeper.position.x + direction, y: keeper.position.y } });
+}
+
+// A keeper who has just punted the ball is still on one leg.
+const isFreeToLook = player => !player.motionMode && player.keeper?.puntRecoveryUntilTick == null && simulationPlayerAvailable(player);
+
+// However far his goal is, a keeper goes back to it facing a ball that is near and in front of him.
+const retreats = ({ slot, position, target }, look) => slot === 'GK' && pointDistance(position, look) < WATCHING.keeper.retreatsWithinMetres && cos(bearing(position, look) - bearing(position, target)) < 0;
+
+function lookWhileMoving(player, { look, man }) {
+  if (retreats(player, look) || !runsThere(player, { look, man })) Object.assign(player, { motionMode: 'watch', facingTarget: look });
+  else if (isTurningIntoRun(player)) Object.assign(player, { motionMode: 'watch', facingTarget: player.target });
+}
+
+/* He runs when it is far, when he still goes faster than anybody can sideways or backwards, and when the man he marks
+   goes that fast. */
+function runsThere(player, { look, man }) {
+  const settings = player.slot === 'GK' ? WATCHING.keeper : WATCHING.outfield, distance = pointDistance(player.position, player.target);
+  if (distance <= settings.standsWithinMetres) return false;
+  const at = bearing(player.position, look), looks = abs(angleBetween(player.heading, at)) < settings.seesDegrees * RADIANS;
+  if (distance > (looks ? settings.keepsLookingMetres : settings.runsFromMetres)) return true;
+  if (GOES_FOR_BALL.includes(player.role) && player.slot !== 'GK') return true;
+  return isTooFastFor(player, player, { at, settings }) || !!man && isTooFastFor(player, man, { at, settings });
+}
+
+function isTooFastFor(player, { velocity }, { at, settings }) {
+  const speed = hypot(velocity.x, velocity.y);
+  return speed > settings.slowEnough * footworkSpeed(player, angleBetween(at, Math.atan2(velocity.y, velocity.x)));
+}
+
+// He is already on his way there and has only his body to bring round.
+function isTurningIntoRun({ position, target, heading, velocity }) {
+  const way = bearing(position, target), along = velocity.x * cos(way) + velocity.y * sin(way);
+  return cos(way - heading) < WATCHING.turning.aheadCosine && along > WATCHING.turning.goesSpeed;
+}
+
+// Half turned between the ball and his man, so that he has both of them before his eyes.
+function placeToWatch({ position }, ball, man) {
+  if (!man) return ball.position;
+  const at = bearing(position, ball.position), turn = clampSimValue(angleBetween(at, bearing(position, man.position)) * marking.manShare, -marking.halfTurnDegrees * RADIANS, marking.halfTurnDegrees * RADIANS);
+  return { x: position.x + cos(at + turn), y: position.y + sin(at + turn) };
+}
