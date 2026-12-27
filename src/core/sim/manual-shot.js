@@ -1,5 +1,5 @@
 import SANTRA_DATA from '../../data/santra.json';
-import { evaluateSimulationShot, shotCornerMetres, simulationShotBody } from './shot-evaluation.js';
+import { evaluateSimulationShot, flatShotPower, shotCornerMetres, simulationShotBody } from './shot-evaluation.js';
 import { releaseOpenPlayShot } from './shot-execution.js';
 import { aimedLateral, isStickHeld } from './manual-shot-aim.js';
 import { clampSimValue } from './geometry.js';
@@ -12,9 +12,12 @@ const powerOf = input => clampSimValue(input.power ?? .4, 0, 1);
 export function manualShotOption(simulation, player, input) {
   const option = evaluateSimulationShot(simulation, player), { target } = option;
   const chosen = isStickHeld(input) ? input.settledLateral ?? aimedLateral(simulation.ball.position, { stick:input, direction:Math.sign(target.x), corner:shotCornerMetres(player) }) : null;
-  const struck = { ...option, target:{ ...target, y:chosen ?? target.y, height:pressedHeight(input) } };
+  const struck = { ...option, power:pressedPower(player, option, input), target:{ ...target, y:chosen ?? target.y, height:pressedHeight(input) } };
   return { ...strikeShot(player, struck, input), errorShares:pressedErrors(input) };
 }
+
+// The match itself would lift the ball over a keeper who has come out, and softly; the player does so only when he asks for a chip.
+const pressedPower = (player, { distance, power }, { kind }) => kind === 'chip' ? power : flatShotPower(player, distance);
 
 export function finishManualShot(simulation, player, input) {
   releaseOpenPlayShot(simulation, player, manualShotOption(simulation, player, input));

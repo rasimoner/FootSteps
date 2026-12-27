@@ -77,8 +77,10 @@ function shotStyle(owner, { keeper, goal, distance }) {
   const settings = MATCH_SIM_DATA.shooting;
   const depth = keeper ? Math.abs(goal.x - keeper.position.x) : 0;
   if (depth > settings.chipDepth && Math.abs(keeper.position.x - owner.position.x) < settings.chipDistance && owner.attributes.technique >= settings.chipTechnique) return 'chip';
-  return distance > settings.longShotDistance || owner.attributes.strength > owner.attributes.technique ? 'drive' : 'placed';
+  return flatShotStyle(owner, distance);
 }
+
+const flatShotStyle = ({ attributes }, distance) => distance > MATCH_SIM_DATA.shooting.longShotDistance || attributes.strength > attributes.technique ? 'drive' : 'placed';
 
 function shotTarget(owner, { goal, keeper }) {
   const settings = MATCH_SIM_DATA.shooting;
@@ -93,6 +95,9 @@ export function shotCornerMetres(owner) {
 }
 
 const placingSkill = owner => (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
+
+// What he puts into a shot that is not meant to go over the keeper.
+export const flatShotPower = (owner, distance) => shotPower(owner, flatShotStyle(owner, distance));
 
 function shotPower(owner, style) {
   const settings = MATCH_SIM_DATA.shooting, scale = MATCH_SIM_DATA.attributes.maximum;

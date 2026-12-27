@@ -138,3 +138,14 @@ test('the shot itself: every spot of the goal is reached from everywhere, but fo
     assert.ok(Math.abs(shot.target.y - right) < 0.5, `from ${place}: ${shot.target.y.toFixed(2)} for ${right}`);
   }
 });
+
+test('a keeper who has come out does not take the power out of his shot; only a chip he asks for is a slow one', () => {
+  const speedWith = (keeperOut, kind = 'normal') => {
+    const { simulation, carrier } = strikeFixture({ position: ballAt(1, [14, 0]) }), keeper = simulation.teams[1].players.find(({ slot }) => slot === 'GK');
+    carrier.attributes.technique = 90;
+    keeper.position = { x: GOAL_LINE - keeperOut, y: 0 };
+    return api.manualShotOption(simulation, carrier, { kind, power: 0.5, x: 1, y: 0 }).power;
+  };
+  assert.equal(speedWith(shooting.chipDepth + 1), speedWith(1));
+  assert.ok(speedWith(shooting.chipDepth + 1, 'chip') < speedWith(1) / 2);
+});
