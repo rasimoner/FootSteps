@@ -12,7 +12,7 @@ const STYLES = ['low', 'heel', 'sole'], sideSign = { Left: 1, Right: -1 }, other
    will still lie well a step later is left to roll. */
 export function planTouch(ball, path) {
   if (staysWell(ball, path)) return null;
-  const touches = touchMoments(path).filter(({ side }) => side !== ball.lifted && !isDrawnUp(path.actor, side) && !carriesHisPoke(path.actor, side)).flatMap(moment => describeTouch(ball, path, moment)).filter(Boolean);
+  const touches = touchMoments(ball, path).filter(({ side }) => side !== ball.lifted && !isDrawnUp(path.actor, side) && !carriesHisPoke(path.actor, side)).flatMap(moment => describeTouch(ball, path, moment)).filter(Boolean);
   return touches.reduce((best, touch) => !best || touch.cost < best.cost ? touch : best, null);
 }
 
@@ -33,10 +33,12 @@ function staysWell(ball, path) {
 
 /* At the end of a step comes easiest, unless he brakes and nobody can tell when that will be; a ball that gets away from
    him before that is played with a step of its own, and rather with the boot that is in the air than with the one he
-   stands on. */
-function touchMoments({ actor, steps, runs, brakes }) {
-  const half = runs && steps.length ? steps[0].half : limits.dragSeconds;
+   stands on. While he goes straight on, a ball that lies well at his next step waits for it: played sooner each time, it
+   would creep away from him. */
+function touchMoments(ball, path) {
+  const { actor, steps, runs, brakes, steady } = path, half = runs && steps.length ? steps[0].half : limits.dragSeconds;
   const ends = runs && !brakes ? steps.filter(({ after }) => after >= limits.quickestSeconds).map(step => ({ ...step, cost: step.after - limits.stepBonus })) : [];
+  if (steady && ends.length && liesWell(ball, path, ends[0].after)) return ends;
   const own = ['Left', 'Right'].flatMap(side => limits.stepSeconds.map(after => ({ side, half, after, hurried: true, cost: limits.hurryCost + unsteadyCost(actor, side) })));
   return [...ends, ...own];
 }

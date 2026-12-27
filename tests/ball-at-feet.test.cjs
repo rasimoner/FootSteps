@@ -13,7 +13,7 @@ const { bundleModules, sceneFixture } = require('./support/simulation-scene.cjs'
 /* Whoever dribbles, the ball meets his boots from outside: no leg goes through it, and it turns only where a boot is at
    it. Measured on the mesh the phone draws, for the user's player, his team-mates and the other team alike. */
 const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS = 0.015;
-const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
+const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTLED_SECONDS = 3, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: { mode: 'manager', seed: 1, skipSeconds: 20, seconds: 25 }, player: { mode: 'player', seed: 8, skipSeconds: 20, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 4, skipSeconds: 20, seconds: 5 } };
@@ -31,6 +31,12 @@ for (const [name, record] of Object.entries(RUNS)) test(`${name}: the ball meets
   const pictures = await drawn(record(await loadStrikeGame()));
   assertMetFromOutside(pictures);
   assert.ok(Math.max(...pictures.map(({ away }) => away)) < FARTHEST_METRES, 'the ball stays with him');
+});
+
+test('a man who walks straight on keeps the ball at his feet', async () => {
+  const metres = (await drawn(RUNS.walking(await loadStrikeGame()))).filter(({ time }) => time > SETTLED_SECONDS).map(({ away }) => away).toSorted((near, far) => near - far);
+  const usual = metres[Math.floor(metres.length / 2)];
+  assert.ok(usual < WALKING_METRES, `the ball is usually ${usual.toFixed(2)} m from him`);
 });
 
 for (const [name, stretch] of Object.entries(MATCHES)) test(`${name}: in a match too, for both teams`, async () => {
