@@ -349,6 +349,10 @@ V2 aktif maçının motor kontrol noktasında:
 
 Dönüştürme topu yerinden oynatmaz. Eski kayıtta havada olan top hava direncini bilmeden vurulmuştu; aynı yere, aynı sürede düşecek hıza çevrilir. Skor, saat, oyuncular ve rastgelelik değişmez.
 
+### Oyuncunun pası (biçim değişmez)
+
+`ball.flight.called`: pası oyuncu verdi, alıcı topu bekliyor ve vuruşla birlikte karşılamaya koşar. İsteğe bağlıdır; yokluğu takımın kendi pası demektir, bu yüzden göç yoktur.
+
 ### Pil dostu ayarı (kayda girmez)
 
 "Pil dostu" kariyere değil telefona aittir: tarayıcıda ayrı bir `footsteps-battery-saver` anahtarında durur, yedeğe ve içe aktarmaya girmez. Anahtar yoksa ayar kapalıdır.

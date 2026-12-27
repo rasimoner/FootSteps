@@ -6,7 +6,7 @@ import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
-import { bootContactFraction, goForBall, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
+import { bootContactFraction, goForBall, isStruckPastHim, legsContactFraction, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
 import { askedContactFraction, askedStrikerId } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
@@ -46,10 +46,10 @@ function contactOnTheWay(simulation, motion, taker) {
 
 // While somebody goes for the ball, it is not enough for anybody to be near it.
 function earliestBootContact(simulation, motion, mayTouch = () => true) {
-  const runtime = simulationRuntime(simulation), askedId = askedStrikerId(simulation);
+  const runtime = simulationRuntime(simulation), askedId = askedStrikerId(simulation), reach = isStruckPastHim(simulation, motion) ? legsContactFraction : bootContactFraction;
   return runtime.players.reduce((earliest, player, index) => {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
-    const previous = playerSegmentStart(runtime, index, motion), fraction = player.id === askedId ? askedContactFraction(simulation, motion) : bootContactFraction(player, previous, motion);
+    const previous = playerSegmentStart(runtime, index, motion), fraction = player.id === askedId ? askedContactFraction(simulation, motion) : reach(player, previous, motion);
     return fraction !== null && contactPrecedes(simulation, { player, fraction }, earliest) ? { player, fraction, previous } : earliest;
   }, null);
 }

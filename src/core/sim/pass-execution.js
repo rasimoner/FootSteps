@@ -30,7 +30,7 @@ export function releaseSimulationPass(simulation, owner, { autonomous, ...option
     toPos: { ...option.target }, teamId: owner.teamId, lofted: option.lofted, leadDistance: pointDistance(option.target, simulationRuntime(simulation).byId.get(option.toId).position), distance: pointDistance(fromPos, option.target) });
   ball.backpassTeamId = owner.teamId;
   ball.shot = null;
-  ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick };
+  ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick, ...(option.called ? { called: true } : {}) };
   simulation.statistics.teams[owner.teamId].passes++;
   simulation.passing.selected = { ...option, fromPos };
   simulation.passing.requested = null;

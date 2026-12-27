@@ -18,7 +18,7 @@ const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: 
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: { mode: 'manager', seed: 2, skipSeconds: 18, seconds: 25 }, player: { mode: 'player', seed: 9, skipSeconds: 18, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 11, skipSeconds: 31, seconds: 5 },
   'passes that come hard': { mode: 'player', seed: 2, skipSeconds: 10, seconds: 14 } };
-const HIGH_BALLS = { chest: { taker: 'away-ST', seed: 5, skipSeconds: 26.5, seconds: 4 }, thigh: { taker: 'away-RCM', seed: 2, skipSeconds: 30, seconds: 4 } };
+const HIGH_BALLS = { chest: { taker: 'home-RCM', seed: 1, skipSeconds: 105.3, seconds: 4 }, thigh: { taker: 'home-LW', seed: 1, skipSeconds: 32.6, seconds: 4 } };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 
@@ -48,7 +48,7 @@ for (const [name, stretch] of Object.entries(MATCHES)) test(`${name}: in a match
 });
 
 for (const [name, { taker, ...stretch }] of Object.entries(HIGH_BALLS)) test(`a high ball he has taken with his ${name} stays with him, and does not roll on as fast as it came`, async () => {
-  const pictures = (await drawn(recordStretch(await loadStrikeGame(), { mode: 'player', ...stretch }))).filter(({ carrier }) => carrier === taker), farthest = Math.max(...pictures.map(({ away }) => away));
+  const pictures = (await drawn(recordStretch(await loadStrikeGame(), { mode: 'manager', ...stretch }))).filter(({ carrier }) => carrier === taker), farthest = Math.max(...pictures.map(({ away }) => away));
   assert.ok(pictures.length > 30, 'he has it');
   assert.ok(farthest < FARTHEST_AFTER_A_CROSS, `the ball is drawn ${farthest.toFixed(1)} m from him`);
 });

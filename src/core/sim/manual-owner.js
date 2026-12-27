@@ -10,7 +10,7 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { finishManualShot } from './manual-shot.js';
-import { manualPassOption, manualPassTarget } from './manual-strike.js';
+import { planPlayerPass } from './player-pass.js';
 import { prepareManualStrike, strikeAsked, strikeCommitted } from './manual-held-strike.js';
 import { isOnTheRun, runningCourse } from './strike-run.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
@@ -74,10 +74,10 @@ function manualGait(control, settings) {
 }
 
 function finishManualPass(simulation, owner, control) {
-  faceSimulationPlayer(owner, manualPassTarget(simulation, owner, control));
+  faceSimulationPlayer(owner, planPlayerPass(simulation, owner, control).target);
   followSimulationBallOwner(simulation);
   endSimulationCarry(simulation);
-  releaseSimulationPass(simulation, owner, manualPassOption(simulation, owner, control));
+  releaseSimulationPass(simulation, owner, planPlayerPass(simulation, owner, control));
 }
 
 function startManualSkill(simulation, owner, request) {

@@ -61,6 +61,8 @@ test('a real interception ends the attack without selecting the opponent', () =>
   const { session, sim, step } = fixture(), original = session.selectedId;
   for (let i = 0; i < 15; i++) step(drive);
   step({ ...drive, pass: true });
+  const { fromPos, target } = sim.ball.flight;
+  sim.teams[1].players[2].position = { x: (fromPos.x + target.x) / 2, y: (fromPos.y + target.y) / 2 };
   for (let i = 0; i < 30 && !session.end; i++) step({});
   const interception = sim.events.find(e => e.type === 'interception' && e.success);
   assert.ok(interception && sim.teams[1].players.some(p => p.id === interception.toId));

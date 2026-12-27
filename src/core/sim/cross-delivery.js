@@ -43,7 +43,7 @@ export function simulationCrossCandidate(simulation, owner, option) {
 }
 
 export function simulationDeliveryFlight(simulation, owner, option) {
-  return simulationPassFlight(simulation.ball.position, option.target, { lofted: !!option.lofted, startHeight: option.startHeight, powerFactor: option.powerFactor,
+  return simulationPassFlight(option.strikeFrom ?? simulation.ball.position, option.target, { lofted: !!option.lofted, startHeight: option.startHeight, powerFactor: option.powerFactor,
     arrivalHeight: arrivalHeight(simulation, owner, option), contact: deliveryContact(simulation, owner, option) });
 }
 

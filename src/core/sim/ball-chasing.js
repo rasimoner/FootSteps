@@ -43,11 +43,11 @@ function canChaseSimulationBall(simulation, player) {
 function chaseSimulationBall(simulation, player, role) {
   if (!canChaseSimulationBall(simulation, player)) return;
   const runtime = simulationRuntime(simulation), ball = simulation.ball;
-  const launchTick = ball.flight?.launchTick ?? ball.shot?.launchTick ?? (multiAirBallFree(ball) ? ball.carry.touchTick : 0);
-  if (simulation.tick < launchTick + player.limits.reactionTicks) return;
+  const { reactionTicks, lookSeconds } = attentionOf(player, role === 'receive' && ball.flight.called);
+  if (simulation.tick < setOffAt(ball) + reactionTicks) return;
   let chase = runtime.chaseTicks.get(player.id);
   if (!chase || simulation.tick >= chase.nextTick) {
-    chase = { target: simulationInterceptTarget(player, ball), nextTick: simulation.tick + player.limits.reactionTicks };
+    chase = { target: simulationInterceptPlan(player, ball, lookSeconds).target, nextTick: simulation.tick + reactionTicks };
     runtime.chaseTicks.set(player.id, chase);
   }
   player.target = chase.target;
@@ -57,14 +57,21 @@ function chaseSimulationBall(simulation, player, role) {
   player.laneTargetId = null;
 }
 
+// When the ball was last sent on its way.
+const setOffAt = ball => ball.flight?.launchTick ?? ball.shot?.launchTick ?? (multiAirBallFree(ball) ? ball.carry.touchTick : 0);
+
+// Whom the player has called has his eye on the ball before it is struck, and goes to meet it.
+const attentionOf = ({ limits: { reactionTicks } }, isCalled) => isCalled ? { reactionTicks: 1, lookSeconds: MATCH_SIM_DATA.clock.stepSeconds }
+  : { reactionTicks, lookSeconds: MATCH_SIM_DATA.passing.chaseStepSeconds };
+
 export function simulationInterceptTarget(player, ball) {
   return simulationInterceptPlan(player, ball).target;
 }
 
-export function simulationInterceptPlan(player, ball) {
+export function simulationInterceptPlan(player, ball, lookSeconds = MATCH_SIM_DATA.passing.chaseStepSeconds) {
   const settings = MATCH_SIM_DATA.passing;
   let predicted = ball, reachable = false;
-  for (let time = 0; time <= settings.chaseHorizonSeconds; time += settings.chaseStepSeconds) {
+  for (let time = 0; time <= settings.chaseHorizonSeconds; time += lookSeconds) {
     predicted = predictSimulationBall(ball, time);
     if (predicted.height > MATCH_SIM_DATA.ball.reachableHeight) continue;
     if (Math.max(0, simulationPlayerArrival(player, predicted.position) - player.limits.reactionSeconds) <= time) {

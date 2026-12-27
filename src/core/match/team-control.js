@@ -1,10 +1,10 @@
 import SANTRA_DATA from '../../data/santra.json';
 import { pointDistance } from '../sim/geometry.js';
-import { simulationBoxDelivery } from '../sim/cross-delivery.js';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
-import { santraDirection, santraReceiver } from './pass-aim.js';
+import { santraDirection } from './pass-aim.js';
+import { choosePass } from './pass-receiver.js';
 
 const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
@@ -113,9 +113,10 @@ function keepPassRequest(game, previous) {
   return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId;
 }
 
-function bufferAction(game, { aim, ...input }) {
+// `aim` is where the thumb points on the screen when he shoots, `passAim` when he passes.
+function bufferAction(game, { aim, passAim, ...input }) {
   const sim = game.simulation;
-  const request = { ...input, ...(input.action === 'shot' ? aim : null), expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
+  const request = { ...input, ...(input.action === 'shot' ? aim : input.action === 'pass' ? passAim : null), expires: sim.time + SANTRA_DATA.pass.bufferSeconds };
   if (input.action === 'shot' && sim.ball.flight) request.passIndex = sim.ball.flight.eventIndex;
   else if (input.action === 'shot' && game.liveShot != null) request.shotIndex = game.liveShot;
   return request;
@@ -147,17 +148,17 @@ function queueAction(game, input) {
   return request;
 }
 
-export function derbyReceiver(game, request) {
+export const derbyReceiver = (game, request) => passOf(game, request).receiver;
+
+// Whom he passes to, and as what: the match knows a cross from any other high ball.
+function passOf(game, request) {
   const { players } = game.team, runner = game.runner;
   if (runner && runner.receiver === game.selectedId && !santraDirection(request).strength) {
     const back = players.find(p => p.id === runner.id && !p.sentOff);
-    if (back) return back;
+    if (back) return { request, receiver: back };
   }
-  const preferred = santraReceiver(game, request);
-  if (preferred) return preferred;
-  const distance = p => pointDistance(p.position,game.simulation.ball.position);
-  const options = players.filter(p => p.slot !== 'GK' && !p.sentOff && p.id !== game.selectedId);
-  return options.sort((a,b)=>distance(a)-distance(b))[0];
+  const passer = selectedPlayer(game);
+  return choosePass(game.simulation, { passer, mates: players, from: passer.position }, request);
 }
 
 function rememberRun(game, control) {
@@ -172,23 +173,14 @@ function rememberRun(game, control) {
 }
 
 function strikeCommand(game,base,request) {
-  if (request.kind === 'cross') return crossCommand(game,base,request);
-  const receiver = request.action === 'pass' ? derbyReceiver(game, request) : null;
-  return { ...base, action: request.action, request, receiver };
+  return { ...base, action: request.action, ...(request.action === 'pass' ? passOf(game, request) : { request, receiver: null }) };
 }
 
 // What the leg is being drawn back for: a release that waits for the ball, or else the button still held.
 function preparedStrike(game, input) {
   const request = ['pass','shot'].includes(game.pending?.action) ? game.pending : input.preparing;
   if (!request) return null;
-  const { action, receiver, crossTarget } = strikeCommand(game,{},request);
-  return { action, request, receiver, crossTarget, letGo: !!game.pending };
-}
-
-function crossCommand(game,base,request) {
-  const delivery = simulationBoxDelivery(game.team,game.selectedId);
-  const receiver = game.team.players.find(player=>player.id === delivery.receiverId);
-  return { ...base, action:request.action, request, receiver, crossTarget:delivery.target };
+  return { ...strikeCommand(game,{},request), letGo: !!game.pending };
 }
 
 function command(game, input) {

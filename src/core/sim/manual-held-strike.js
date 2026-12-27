@@ -48,8 +48,8 @@ function isAlmostCharged({ power = 0 }) {
 }
 
 // The target is his to change for as long as the button is down; the one he lets go with stands.
-function strikeIntent({ action, request, receiver, crossTarget }) {
-  return { action, target: null, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
+function strikeIntent({ action, request, receiver }) {
+  return { action, target: null, request: { ...request }, receiverId: receiver?.id ?? null };
 }
 
 const ballAtFoot = ({ ball }, owner) => ball.ownerId === owner.id && !(ball.control && ball.height > 0);

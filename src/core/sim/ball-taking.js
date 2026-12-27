@@ -47,6 +47,17 @@ export function mayGoForBall({ ball, tick }, player, carrier) {
   return !carrier || pointDistance(projectOntoSegment(carrier.position, player.position, ball.position), carrier.position) > settings.shieldMetres;
 }
 
+/* A ball that has just been struck is past a man before his foot has moved: for that moment he stops it only when it runs into his legs. */
+export function isStruckPastHim({ ball: { flight }, time }, { startTime = time - STEP }) {
+  return !!flight && !flight.cross && startTime < flight.launchTick * STEP + settings.reflexSeconds;
+}
+
+export function legsContactFraction({ position }, previous, { before, after }) {
+  const offset = subtractPoints(before.position, previous), travel = subtractPoints(subtractPoints(after.position, position), offset);
+  const comesAtHim = offset.x * travel.x + offset.y * travel.y < 0;
+  return comesAtHim ? bootContactShare(offset, travel, { stride: settings.legsMetres, reach: settings.legsMetres }) : null;
+}
+
 /* The share of this step after which his boot is at the ball, null when it is not in this step: at a stride's length, or,
    if it passes him farther off than that, where a leg he stretches gets to it. One it is `shielded` from has it only right
    at his feet. */

@@ -26,14 +26,19 @@ function launch(kind, power) {
   return { api, sim, ball: sim.ball, pass };
 }
 
-for (const kind of [undefined, 'through']) {
-  test(`a tapped ${kind ?? 'normal'} ground pass slows and cannot run to the byline untouched`, () => {
+const TO_THE_BYLINE = 52.5;
+
+// A ball to his feet comes firmly, one into the room ahead of him dies there.
+for (const [kind, [slowest, fastest]] of [[undefined, [6, 9]], ['through', [3, 6]]]) {
+  test(`a tapped ${kind ?? 'normal'} ground pass comes at the right pace, slows and cannot run to the byline untouched`, () => {
     const { api, ball, pass } = launch(kind, .18);
     const speed = Math.hypot(ball.velocity.x, ball.velocity.y);
     const stop = api.predictSimulationBall(ball, 30).position;
     const travel = Math.hypot(stop.x - pass.fromPos.x, stop.y - pass.fromPos.y);
     assert.ok(travel > pass.distance, 'the pass can reach its intended target');
-    assert.ok(travel < pass.distance + 8, `tap can roll ${travel.toFixed(1)} m for a ${pass.distance.toFixed(1)} m pass`);
+    assert.ok(travel < TO_THE_BYLINE, `tap can roll ${travel.toFixed(1)} m for a ${pass.distance.toFixed(1)} m pass`);
+    const atHim = api.predictSimulationBall(ball, api.simulationBallTravelSeconds(ball, pass.distance)), arrives = Math.hypot(atHim.velocity.x, atHim.velocity.y);
+    assert.ok(arrives > slowest && arrives < fastest, `it comes to him with ${arrives.toFixed(1)} m/s`);
     for (const time of [.1, .4, 1]) {
       const next = api.predictSimulationBall(ball, time);
       assert.ok(Math.hypot(next.velocity.x, next.velocity.y) < speed);
