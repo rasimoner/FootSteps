@@ -285,7 +285,7 @@ Build iki HTML girişini bağımsız grafiklerle paketler; laboratuvar için oyu
 | `tools/sim-report/compare.cjs` | CI’da kaydedilmiş 50 maç/güç/tek özellik sonuçlarını yeni koşuyla karşılaştırır; duvar süresi karşılaştırılmaz |
 | `tests/match-sim-balance-metrics.test.cjs` | Futbol aralıkları, açıkça belirtilen istisnalar, kontrollü özellik etkisi ve bağımsız 100 maçtaki ilk 50’nin birebir tekrarı |
 
-Şut nişanı ölçümü: `tools/aim-report.cjs`, `tools/aim-report/`; kariyer maçlarında gerçek şut düğmesiyle, joystick kalenin solu, ortası, sağı ve boşta, üç basış süresiyle: hedef, sonuç ve gol/xG. `npm run sim:aim-report -- [çıktı.json] [--fixtures=12] [--first=0] [--view=<başka sürümün klasörü>] [--shots]`; her maç ayrı süreçte koşar.
+Şut nişanı ölçümü: `tools/aim-report.cjs`, `tools/aim-report/` (`--played` iki sürüme aynı maçın aynı anlarından şut attırır); kariyer maçlarında gerçek şut düğmesiyle, joystick kalenin solu, ortası, sağı ve boşta, üç basış süresiyle: hedef, sonuç ve gol/xG. `npm run sim:aim-report -- [çıktı.json] [--fixtures=12] [--first=0] [--view=<başka sürümün klasörü>] [--shots]`; her maç ayrı süreçte koşar.
 
 Topun uçuşu ve falsolu plase ölçümü: `tools/flight-report.cjs`, `tools/flight-report/` (`npm run sim:flight-report`); kariyer maçlarında yere düşen boştaki topların sekmesini, havada ve sekerken kalan hızı ölçer. `tools/finesse-report.cjs`, `tools/finesse-report/` (`npm run sim:finesse-report`); önizlemenin bire bir ve "Köşeni seç" sahnelerinde plasenin ve düz şutun iki köşedeki golünü sayar. İkisi de `--view=<başka sürümün klasörü>` ile başka sürümü ölçer; işi `tools/match-processes.cjs` çekirdeklere böler. Test: `ball-reports`.
 
