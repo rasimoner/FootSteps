@@ -9,7 +9,7 @@ function touchline(teamId,near=false) {
   Object.assign(winger,{position:{x:8,y:33},heading:-Math.PI/2,velocity:{x:0,y:0}});
   if(near) Object.assign(keeper,{position:{x:8,y:33.9},velocity:{x:0,y:0}});
   Object.assign(sim.ball,{position:{x:8,y:34.3},ownerId:null,carry:null,lastTouchTeamId:other.id});
-  api.resolveSimulationBallOut(sim,{position:{x:8,y:33.9}},{startTime:sim.time-.1,seconds:.1});
+  api.resolveSimulationBallOut(sim,{position:{x:8,y:33.9},velocity:{x:0,y:4},height:0,verticalVelocity:0},{startTime:sim.time-.1,seconds:.1});
   return {game,sim,winger,keeper,other,restart:sim.ball.restart};
 }
 

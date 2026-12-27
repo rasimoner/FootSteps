@@ -3,6 +3,7 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { predictSimulationBall } from './ball-physics.js';
+import { knocked } from './ball-impact.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 
 const settings = MATCH_SIM_DATA.goalkeeper.crossPunch;
@@ -53,5 +54,5 @@ function releasePunchedCross(simulation, { player, root, direction }, { touching
 function punchFlight(ball, direction) {
   const speed = Math.hypot(ball.velocity.x, ball.velocity.y);
   const forward = clampSimValue(speed * settings.speedFactor, settings.minimumSpeed, settings.maximumSpeed);
-  return { ...ball, velocity: { x: direction * forward, y: ball.velocity.y * settings.sideFactor }, verticalVelocity: settings.liftSpeed };
+  return knocked(ball, { velocity: { x: direction * forward, y: ball.velocity.y * settings.sideFactor }, verticalVelocity: settings.liftSpeed });
 }

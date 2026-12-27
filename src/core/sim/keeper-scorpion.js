@@ -2,10 +2,11 @@ import SCORPION from '../../data/match-sim-scorpion.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { drawSimulationRandom } from './simulation-runtime.js';
-import { predictSimulationBall } from './ball-physics.js';
+import { predictSimulationBall, simulationBallSecondsToLine } from './ball-physics.js';
 import { simulationShotProjectsInsideGoal } from './shot-trajectory.js';
 import { pointDistance } from './geometry.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
+import { knocked } from './ball-impact.js';
 
 const { eligibility, timing } = SCORPION;
 const recoverySeconds = timing.land + timing.settle + timing.kneel + timing.stand + timing.release;
@@ -35,7 +36,7 @@ function properScorpionContact(touching, position) {
 function scorpionArrival(simulation, keeper) {
   const ball = simulation.ball;
   if (Math.hypot(ball.velocity.x, ball.velocity.y) > eligibility.maximumBallSpeed || pointDistance(ball.position, keeper.position) < eligibility.minimumDistance) return null;
-  const seconds = (keeper.position.x - ball.position.x) / ball.velocity.x;
+  const seconds = simulationBallSecondsToLine(ball, keeper.position.x);
   if (!Number.isFinite(seconds) || seconds < keeper.keeper.reactionAt - simulation.time + timing.lead || seconds > eligibility.maximumFlightSeconds) return null;
   const touching = predictSimulationBall(ball, seconds);
   return properScorpionContact(touching, keeper.position) ? { contactTime: simulation.time + seconds, keeperId: keeper.id, committed: false } : null;
@@ -79,5 +80,5 @@ export function evaluateScorpionContact(cue, keeper, geometry) {
 export function simulationScorpionDeflection(touching, direction) {
   const { kick } = SCORPION;
   const speed = Math.hypot(touching.velocity.x, touching.velocity.y);
-  return { ...touching, velocity: { x: direction * speed * kick.horizontalFactor, y: touching.velocity.y * kick.lateralFactor }, verticalVelocity: kick.liftSpeed };
+  return knocked(touching, { velocity: { x: direction * speed * kick.horizontalFactor, y: touching.velocity.y * kick.lateralFactor }, verticalVelocity: kick.liftSpeed });
 }

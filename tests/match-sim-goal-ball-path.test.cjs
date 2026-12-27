@@ -33,10 +33,8 @@ function arrangeTeams(input,direction) {
 function fireRaisedShot(api,simulation,{direction,height}) {
   const owner=simulation.teams[0].players.at(-1);
   api.releaseSimulationShot(simulation,owner,{ ...api.evaluateSimulationShot(simulation,owner), target:{x:52.5*direction,y:3,height},power:32 });
-  const dx=52.5*direction-simulation.ball.position.x, dy=3-simulation.ball.position.y;
-  const duration=Math.hypot(dx,dy)/32;
-  simulation.ball.velocity={x:dx/duration,y:dy/duration};
-  simulation.ball.verticalVelocity=(height+9.81*duration**2/2)/duration;
+  const {ball}=simulation, target={position:{x:52.5*direction,y:3},height}, seconds=Math.hypot(target.position.x-ball.position.x,3-ball.position.y)/32;
+  Object.assign(ball,api.launchToArriveIn(ball,target,{seconds,contact:{right:0,above:0}}));
 }
 
 function at(recording, time) {

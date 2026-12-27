@@ -34,7 +34,8 @@ function createBoundaryRestart(game, kind) {
   const before = kind === 'throwIn' ? { x: 8, y: 33.9 } : { x: 52.3 * direction, y: 20 };
   sim.ball.position = kind === 'throwIn' ? { x: 8, y: 34.3 } : { x: 52.8 * direction, y: 20 };
   sim.ball.lastTouchTeamId = sim.teams.find(team => team.id !== 'user').id;
-  api.resolveSimulationBallOut(sim, { position: before }, { startTime: 0, seconds: .1 });
+  const velocity = { x: (sim.ball.position.x - before.x) * 10, y: (sim.ball.position.y - before.y) * 10 };
+  api.resolveSimulationBallOut(sim, { position: before, velocity, height: 0, verticalVelocity: 0 }, { startTime: 0, seconds: .1 });
 }
 
 function airborneCareer(height) {

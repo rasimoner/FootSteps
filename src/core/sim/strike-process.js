@@ -48,7 +48,7 @@ export function prepareStrike(simulation, owner, aim) {
   simulationRuntime(simulation).strikeStart = { position: { ...owner.position }, heading: owner.heading, ball: { ...ball.position } };
   owner.motionMode = 'strike';
   const bearing = bearingFrom(owner.heading, ball.position, aim.target);
-  const request = { action: strike.action, lofted: aim.lofted, distance: pointDistance(ball.position, aim.target), bearing };
+  const request = { action: strike.action, lofted: aim.lofted, curl: aim.curl, distance: pointDistance(ball.position, aim.target), bearing };
   const { technique, foot, seconds } = strikingLeg({ owner, strike, request, ballSide: ballSide(owner, ball.position), start: strikeStepStart(simulation) });
   Object.assign(strike, { technique, foot, lofted: aim.lofted, style: aim.style, target: { ...aim.target } });
   if (strike.contactAt != null) strike.contactAt = Math.max(strike.contactAt, strikeStepStart(simulation) + seconds);

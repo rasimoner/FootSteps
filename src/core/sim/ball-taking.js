@@ -83,7 +83,13 @@ function foreseeTackle({ teams, ball, tick, time }) {
   const [first] = tackles.sort((left, right) => left.duel.tackle.contactTick - right.duel.tackle.contactTick);
   if (!first) return null;
   const { aim, contactTick } = first.duel.tackle, seconds = (contactTick - tick) * STEP;
-  return { playerId: first.id, time: time + seconds, position: whereBootLands(aim, { x: ball.position.x + ball.velocity.x * seconds, y: ball.position.y + ball.velocity.y * seconds }) };
+  return { playerId: first.id, time: time + seconds, position: whereBootLands(aim, wherePlayed(ball, seconds)) };
+}
+
+// A ball that is at somebody's feet goes on with him.
+function wherePlayed(ball, seconds) {
+  const { ownerId, position, velocity } = ball;
+  return ownerId == null ? predictSimulationBall(ball, seconds).position : { x: position.x + velocity.x * seconds, y: position.y + velocity.y * seconds };
 }
 
 // A tackle wins a ball that is this near to where he aims, so his boot comes down on it there.
@@ -101,7 +107,8 @@ function foreseeRunner(simulation) {
 }
 
 function secondsToBoot({ position, velocity }, ball, latest) {
-  const ahead = settings.foreseenSeconds, way = subtractPoints(ball.velocity, velocity), offset = subtractPoints(ball.position, position);
+  const ahead = settings.foreseenSeconds, travel = subtractPoints(predictSimulationBall(ball, ahead).position, ball.position), offset = subtractPoints(ball.position, position);
+  const way = { x: travel.x / ahead - velocity.x, y: travel.y / ahead - velocity.y };
   const share = bootContactShare(offset, { x: way.x * ahead, y: way.y * ahead }), seconds = share == null ? Infinity : share * ahead;
   return latest < seconds && hypot(offset.x + way.x * latest, offset.y + way.y * latest) <= settings.stretchMetres ? latest : seconds;
 }

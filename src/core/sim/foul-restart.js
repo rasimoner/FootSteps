@@ -7,6 +7,7 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { beginSimTransition } from './simulation-phases.js';
 import { endSimulationCarry } from './dribbling.js';
 import { beginSimulationRestart, usesPositionedSimulationRestarts } from './restart-state.js';
+import { lyingStill } from './ball-motion.js';
 
 export function simulationFoulRestartPosition(position, defendingDirection, historical = false) {
   const pitch = MATCH_SIM_DATA.pitch;
@@ -35,7 +36,7 @@ export function stopSimulationForFoul(simulation, foul) {
   }
   simulation.referee.stoppage = { position: { ...foul.restartPosition }, foulPosition: { ...foul.toPos }, teamId: team.id,
     takerId: taker.id, readyTick: simulation.tick + simulationDurationTicks(MATCH_SIM_DATA.refereeing.restartMinimumSeconds), penaltyPending: foul.penaltyPending };
-  Object.assign(simulation.ball, { position: { ...foul.restartPosition }, ownerId: null, teamId: team.id, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0,
+  Object.assign(simulation.ball, { position: { ...foul.restartPosition }, ownerId: null, teamId: team.id, ...lyingStill(),
     heldBy: null, shot: null, assist: null, backpassTeamId: null, flight: null, restart: { teamId: team.id, takerId: taker.id }, excludedId: null });
   simulation.passing.selected = null;
   simulation.passing.options = [];

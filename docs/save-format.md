@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **22** (`SAVE_SCHEMA`).
+Şu anki biçim: **23** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -337,6 +337,16 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı alanlar taşır:
 - `motionMode: 'watch'` ve `facingTarget`: yer değiştirirken gözü topta olan oyuncu ve baktığı yer. Her adımda yeniden kurulur.
 
 Bu alanların olmaması ayakta, topla henüz buluşmamış kaleci demektir. Eski açık maçlar skor, saat ve top konumu değişmeden devam eder.
+
+### Şema 22 → 23: dönen top
+
+V2 aktif maçının motor kontrol noktasında:
+
+- `ball.spin` (`x`, `y`, `up`): topun dönüşü, saniyede radyan, motorun kendi eksenlerinde (saha boyu, saha eni, yukarı). Yerdeki top ilerlediği yöne yuvarlanır, havadaki eski top dönmez.
+- `goal` olayının `ballOver` alanı: topun çizgiyi geçerkenki yeri, hızı ve dönüşü; ağa giden yolu çizim bundan bulur. `ballOut` olayının `ballExit.spin` alanı aynısını auta giden top için yapar. İkisi de isteğe bağlı.
+- `ball.shot.curveAcceleration` ve `ball.flight.landingSpeedFactor` kalktı: falso ve düşüşte yavaşlama artık topun dönüşünden çıkar.
+
+Dönüştürme topu yerinden oynatmaz. Eski kayıtta havada olan top hava direncini bilmeden vurulmuştu; aynı yere, aynı sürede düşecek hıza çevrilir. Skor, saat, oyuncular ve rastgelelik değişmez.
 
 ### Pil dostu ayarı (kayda girmez)
 

@@ -80,6 +80,7 @@
     "volleyMinimumHeight": 0.4,
     "volleyMaximumHeight": 0.95,
     "volleyTechnique": 80,
+    "halfVolley": { "highestMetres": 0.4, "leastRiseMetresPerSecond": 0.8 },
     "bicycle": {
       "minimumLeadSeconds": 0.30,
       "maximumLeadSeconds": 0.55,
@@ -97,7 +98,8 @@
     "maximumTurn": 0.3,
     "powerFactors": {
       "header": 0.55,
-      "volley": 0.8
+      "volley": 0.8,
+      "halfVolley": 0.85
     },
     "maximumPassDistance": 30,
     "clearanceDistance": 25,

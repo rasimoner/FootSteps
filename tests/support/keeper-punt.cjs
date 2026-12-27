@@ -12,6 +12,8 @@ function puntFixture({ manual = false, opponent = false, direction = 1, turn = 0
   keeper.heading = (direction > 0 ? 0 : Math.PI) + turn;
   keeper.instruction = 'longGK';
   receiver.position = { x: 3 * direction, y: 4 };
+  // The other keeper is at his own goal, not in the way of the kick.
+  sim.teams.find(side => side !== team).players.find(p => p.slot === 'GK').position = { x: 50 * direction, y: 0 };
   api.claimSimulationKeeperBall(sim, keeper);
   sim.tick += 40;
   sim.physicsTime = sim.time = sim.tick * .1;

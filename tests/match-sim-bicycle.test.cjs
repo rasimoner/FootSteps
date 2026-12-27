@@ -191,7 +191,7 @@ async function assertSavedCareerBicycle(direction) {
 for(const direction of [-1,1]) test(`restored live career picture presents the bicycle, direction ${direction}`,()=>assertSavedCareerBicycle(direction));
 
 function restoredBicycleSequence(direction) {
-  const {game: prepared, player}=bicycleCareer(direction,.15);
+  const {game: prepared, player}=bicycleCareer(direction,.13);
   prepared.api.M.speed=.5; prepared.api.save();
   const {api}=loadGame({quiet:true,storage:new Map([['msv4',prepared.storage.get('msv4')]])});
   const simulation=api.M.simulation, frames=[api.captureSimulationFrame(simulation)];

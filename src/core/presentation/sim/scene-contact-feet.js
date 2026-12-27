@@ -3,6 +3,7 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { nearestBoot, reachPace, withinReach } from './scene-ball-reach.js';
+import { toesBelowThigh } from './scene-thigh-control.js';
 import { poseDribbleTouch, poseTakingTouch } from './scene-dribble-feet.js';
 import { claimBoot, freeBoots } from './scene-boot-claims.js';
 import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
@@ -61,11 +62,17 @@ function poseGroundContact(runtime, actor, { sample, frame, seconds }) {
   actor.sceneReach = {};
   if (touch?.made && isDribbling(actor, sample, frame)) return stepOffBall(actor, reached);
   for (const side of ['Left', 'Right']) {
-    const { target, share } = withinReach(actor, touchOf(actor, side, touch) ?? { position: frame.ball.position, weight: 0 });
+    const { target, share } = wayToBall(actor, side, touchOf(actor, side, touch) ?? { position: frame.ball.position, weight: 0 });
     const before = reached[side] ?? 0, pace = reachPace(actor, { side, target, seconds });
     const weight = THREE.MathUtils.clamp(share, before - pace, before + pace);
     if (weight > 0) reachForBall(runtime, actor, { side, target, weight });
   }
+}
+
+// Where that boot goes for a touch: to the ball, or below the thigh that the ball comes down on.
+function wayToBall(actor, side, touch) {
+  const { target, share } = withinReach(actor, touch);
+  return { target: toesBelowThigh(actor, side, touch.position) ?? target, share };
 }
 
 // One boot meets the ball: the one that was nearest to it when the touch came into sight.

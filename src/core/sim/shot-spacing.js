@@ -1,6 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { simulationShotProjectsInsideGoal } from './shot-trajectory.js';
+import { predictSimulationBall, simulationBallSecondsToLine } from './ball-physics.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
@@ -31,12 +32,10 @@ function canAvoidShot(simulation) {
 
 function steerAwayFromShot(player, ball) {
   const clearance = RESTART_DATA.offside.challengeDistance + MATCH_SIM_DATA.shooting.blockRadius;
-  const slope = ball.velocity.y / ball.velocity.x;
-  const fromBall = player.position.x - ball.position.x;
-  if (fromBall * Math.sign(ball.velocity.x) < -clearance) return false;
-  const lane = ball.position.y + slope * fromBall;
+  if ((player.position.x - ball.position.x) * Math.sign(ball.velocity.x) < -clearance) return false;
+  const lane = laneAt(ball, player.position.x);
   const side = Math.sign(player.position.y - lane || player.target.y - lane || 1);
-  const nextLane = lane + slope * (player.target.x - player.position.x);
+  const nextLane = laneAt(ball, player.target.x);
   const clearNow = (player.position.y - lane) * side >= clearance;
   const clearTarget = (player.target.y - nextLane) * side >= clearance;
   if (clearNow && clearTarget) return false;
@@ -44,4 +43,12 @@ function steerAwayFromShot(player, ball) {
   player.target = { x: player.position.x, y: lane + side * clearance };
   player.gait = 'run';
   return true;
+}
+
+// Where the shot goes by at that distance from the goal, however it bends; behind the ball its lane goes straight on back.
+function laneAt(ball, x) {
+  const { position, velocity } = ball;
+  if ((x - position.x) * velocity.x <= 0) return position.y + velocity.y / velocity.x * (x - position.x);
+  const seconds = simulationBallSecondsToLine(ball, x);
+  return Number.isFinite(seconds) ? predictSimulationBall(ball, seconds).position.y : position.y;
 }

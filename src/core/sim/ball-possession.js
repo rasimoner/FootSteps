@@ -10,6 +10,9 @@ import { beginSimTransition } from './simulation-phases.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { endSimulationCarry, releaseSimulationFreeSkillContact } from './dribbling.js';
 import { predictSimulationBall } from './ball-physics.js';
+import { knocked } from './ball-impact.js';
+import { rollingAlong } from './ball-motion.js';
+import { noSpin } from './ball-spin.js';
 import { beginSimulationControl, followSimulationControl, simulationControlKind, usesContinuousSimulationControl } from './first-control.js';
 import { penalizeSimulationOffsideTouch, clearSimulationOffsideOnControl, simulationDeliberateOpponentPlay, captureSimulationOffside } from './offside.js';
 import { redirectSimulationAerial } from './aerial-contact.js';
@@ -140,7 +143,7 @@ function deflectSimulationBall(simulation, player, { touching, remaining, time }
   const settings = MATCH_SIM_DATA.ball.firstTouch;
   const angle = atan2(touching.velocity.y, touching.velocity.x) + (drawSimulationRandom(simulation) * 2 - 1) * settings.deflectionAngle;
   const speed = max(settings.minimumDeflectionSpeed, hypot(touching.velocity.x, touching.velocity.y) * settings.deflectionSpeedFactor);
-  const deflected = { ...touching, velocity: { x: cos(angle) * speed, y: sin(angle) * speed }, verticalVelocity: abs(touching.verticalVelocity) * settings.verticalDeflectionFactor };
+  const deflected = knocked(touching, { velocity: { x: cos(angle) * speed, y: sin(angle) * speed }, verticalVelocity: abs(touching.verticalVelocity) * settings.verticalDeflectionFactor });
   Object.assign(simulation.ball, predictSimulationBall(deflected, remaining), { ownerId: null, lastTouchId: player.id, lastTouchTeamId: player.teamId,
     excludedId: player.id, assist: null, controlAfterTick: simulation.tick + ceil(MATCH_SIM_DATA.ball.contactCooldownSeconds / MATCH_SIM_DATA.clock.stepSeconds) });
   emitSimulationEvent(simulation, { type: 'looseBall', time, fromId: player.id, fromPos: { ...touching.position }, toPos: { ...touching.position }, success: false });
@@ -157,9 +160,8 @@ export function followSimulationBallOwner(simulation) {
   const target = { x: clampSimValue(spot.x, -pitch.length / 2, pitch.length / 2), y: clampSimValue(spot.y, -pitch.width / 2, pitch.width / 2) };
   if (followSimulationControl(simulation, owner, target)) return;
   ball.position = usesNaturalMatchClock(simulation) && ball.heldBy == null ? rolledBallPosition(ball.position, owner, { target, led }) : target;
-  ball.velocity = { ...owner.velocity };
-  ball.height = ball.heldBy != null ? MATCH_SIM_DATA.goalkeeper.carryHeight : 0;
-  ball.verticalVelocity = 0;
+  Object.assign(ball, rollingAlong(owner.velocity));
+  if (ball.heldBy != null) Object.assign(ball, { height: MATCH_SIM_DATA.goalkeeper.carryHeight, spin: noSpin() });
 }
 
 const isShielding = (simulation, owner) => usesCareerGameplayRules(simulation) && standsShielding(owner);

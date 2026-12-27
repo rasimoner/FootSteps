@@ -1,7 +1,8 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
-import { simulationPassFlight } from './ball-physics.js';
+import { simulationPassFlight } from './pass-flight.js';
+import { curlShare, strikeContactOn } from './strike-contact.js';
 import { pointDistance } from './geometry.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
@@ -41,9 +42,16 @@ export function simulationCrossCandidate(simulation, owner, option) {
 }
 
 export function simulationDeliveryFlight(simulation, owner, option) {
-  const cross = simulationCrossCandidate(simulation, owner, option);
-  return simulationPassFlight(simulation.ball.position, option.target, { lofted: !!option.lofted,
-    startHeight: option.startHeight ?? 0, arrivalHeight: cross ? RESTART_DATA.delivery.arrivalHeight : 0 });
+  return simulationPassFlight(simulation.ball.position, option.target, { lofted: !!option.lofted, startHeight: option.startHeight, powerFactor: option.powerFactor,
+    arrivalHeight: simulationCrossCandidate(simulation, owner, option) ? RESTART_DATA.delivery.arrivalHeight : 0, contact: deliveryContact(simulation, owner, option) });
+}
+
+// Where the boot meets the ball. One that is thrown or headed has no boot on it.
+export function deliveryContact(simulation, owner, option) {
+  if (option.restartKind === 'throwIn') return strikeContactOn('thrown');
+  if (option.style === 'header') return strikeContactOn('header');
+  if (simulationCrossCandidate(simulation, owner, option)) return strikeContactOn('cross', option.strike, curlShare(owner));
+  return strikeContactOn(option.lofted ? 'loft' : 'pass', option.strike);
 }
 
 export function recordSimulationCross(simulation, owner, option) {

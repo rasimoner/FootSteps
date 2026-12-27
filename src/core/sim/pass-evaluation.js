@@ -3,22 +3,22 @@ import { isOnHisFeet, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { planningDistance, clampSimValue } from './geometry.js';
-import { simulationBallTravelSeconds } from './ball-physics.js';
-import { simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
+import { predictSimulationBall, simulationBallTravelSeconds } from './ball-physics.js';
+import { deliveryContact, simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
 import { simulationPlayerArrival, simulationOpponentArrival } from './player-arrival.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { instructedPassBonus } from './individual-tactics.js';
 import { tacticalPassBonus } from './tactical-approach.js';
 import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
 
-const { min, max, abs, hypot } = Math;
+const { min, max, abs } = Math;
 
 export function evaluateSimulationPass(simulation, request, prepared) {
   const context = prepared ?? preparePassEvaluation(simulation, request);
   const { passer, receiver, fromPos, target, distance, receiverSeconds, opponentSeconds, space } = context;
   const flight = simulationDeliveryFlight(simulation, passer, { ...request, target });
-  const pace = simulationPassPace(simulation, { ...request, target });
-  capGroundPassSpeed(flight.velocity, pace.speedLimit);
+  const pace = simulationPassPace(simulation, { ...request, target }, deliveryContact(simulation, passer, { ...request, target }));
+  capGroundPassSpeed(flight, pace.speedLimit);
   const ballSeconds = simulationBallTravelSeconds(flight, distance);
   const reachable = receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds;
   const route = reachable ? evaluatePassRoute({ flight, ballSeconds, opponents: context.opponents, launchChecked: context.launchChecked })
@@ -80,22 +80,14 @@ function evaluateTargetCompetition(opponents, target) {
 function evaluatePassRoute({ flight, ballSeconds, opponents, launchChecked }) {
   const interval = MATCH_SIM_DATA.passing.evaluationStepSeconds;
   const route = { interceptingId: null, interceptionSeconds: null, minimumMargin: Infinity };
-  const speed = hypot(flight.velocity.x, flight.velocity.y);
   for (let time = launchChecked ? interval : 0; time < ballSeconds + interval; time += interval) {
     const sampleTime = min(time, ballSeconds);
-    const sample = samplePassRoute(flight, sampleTime, speed);
+    const sample = predictSimulationBall(flight, sampleTime);
     if (sample.height > MATCH_SIM_DATA.ball.reachableHeight) continue;
     inspectPassSample(route, opponents, { position: sample.position, time: sampleTime });
     if (route.interceptingId !== null) break;
   }
   return route;
-}
-
-function samplePassRoute(flight, time, speed) {
-  const airborne = flight.verticalVelocity > 0;
-  const distance = speed * time - (airborne ? 0 : MATCH_SIM_DATA.ball.rollingDeceleration * time * time / 2);
-  return { position: { x: flight.position.x + flight.velocity.x / speed * distance, y: flight.position.y + flight.velocity.y / speed * distance },
-    height: airborne ? max(0, flight.height + flight.verticalVelocity * time - MATCH_SIM_DATA.ball.gravity * time * time / 2) : 0 };
 }
 
 function inspectPassSample(route, opponents, sample) {

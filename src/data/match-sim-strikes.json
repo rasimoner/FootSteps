@@ -11,7 +11,7 @@
   "runningSpeed": 1.2,
   "minimumStride": 0.4,
   "ballSpot": { "forward": 0.38, "side": 0.12, "leadSeconds": 0.03 },
-  "choice": { "turnCost": 1, "weakFootCost": 12, "ballSideCost": 60, "keepBonus": 10 },
+  "choice": { "turnCost": 1, "weakFootCost": 12, "ballSideCost": 60, "keepBonus": 10, "curlCost": 18 },
   "techniques": {
     "pass": {
       "inside": { "centre": 45, "half": 55, "cost": 0, "strain": 0.05 },
@@ -28,5 +28,43 @@
       "inside": { "centre": 25, "half": 35, "cost": 4, "strain": 0.05 },
       "outside": { "centre": -30, "half": 15, "cost": 6, "strain": 0.1 }
     }
-  }
+  },
+  "contacts": {
+    "pass": {
+      "usual": { "across": 0.004, "above": 0.037 },
+      "laces": { "across": 0, "above": 0.03 },
+      "outside": { "across": -0.006, "above": 0.034 },
+      "heel": { "across": 0, "above": 0.037 }
+    },
+    "loft": {
+      "usual": { "across": 0.008, "above": -0.01 },
+      "laces": { "across": 0.002, "above": -0.013 }
+    },
+    "cross": {
+      "usual": { "across": 0.02, "above": -0.004 },
+      "laces": { "across": 0.01, "above": -0.008 }
+    },
+    "drive": {
+      "usual": { "across": 0.007, "above": -0.002 },
+      "laces": { "across": 0.001, "above": -0.002 },
+      "outside": { "across": -0.01, "above": 0 }
+    },
+    "hard": {
+      "usual": { "across": 0.005, "above": 0.006 },
+      "laces": { "across": 0.001, "above": 0.007 },
+      "outside": { "across": -0.01, "above": 0.003 }
+    },
+    "placed": {
+      "usual": { "across": 0.026, "above": -0.001 },
+      "inside": { "across": 0.026, "above": -0.001 },
+      "laces": { "across": 0.006, "above": 0 },
+      "outside": { "across": -0.018, "above": 0.001 }
+    },
+    "punt": { "usual": { "across": 0, "above": -0.01 } },
+    "chip": { "usual": { "across": 0, "above": -0.02 } },
+    "freeKick": { "usual": { "across": 0.018, "above": 0.002 } },
+    "header": { "usual": { "across": 0, "above": 0 } },
+    "thrown": { "usual": { "across": 0, "above": 0.07333333333333333 } }
+  },
+  "curl": { "least": 0.5, "freeKickAcross": 0.032 }
 }

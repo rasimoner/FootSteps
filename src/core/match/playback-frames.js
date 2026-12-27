@@ -21,7 +21,7 @@ export function captureSimulationFrame(simulation) {
       position: { ...player.position }, fitness: player.attributes.fitness, playedSeconds: player.workload.playedSeconds,
       distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff, push: capturePush(player.push) }))),
     ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
-      verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
+      verticalVelocity: simulation.ball.verticalVelocity, spin: { ...simulation.ball.spin }, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
       ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
         kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}), keeperThrow: captureKeeperThrow(simulation.ball),
       strike: captureStrike(simulation.ball), taking: foreseeSimulationTaking(simulation), readied: readiedStrike(simulation), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), course: courseOfCarrier(simulation), restart: structuredClone(simulation.ball.restart),

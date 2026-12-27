@@ -73,7 +73,8 @@ for(const manual of [false,true])test(`the same controlled shot has more aim err
       M.simulation.match.phase="playing";placeSimulationBall(M.simulation,{position:{...p.position},teamId:p.teamId,ownerId:p.id});
       const option=${manual?'manualShotOption(M.simulation,p,{power:.5,x:1,y:0})':'evaluateSimulationShot(M.simulation,p)'};
       option.target={x:52.5,y:0,height:1};option.body={running:0,turn:0};option.pressure=0;
-      releaseSimulationShot(M.simulation,p,option);return Math.abs(Math.atan2(M.simulation.ball.velocity.y,M.simulation.ball.velocity.x))})()`);
+      releaseSimulationShot(M.simulation,p,option);const {ball}=M.simulation;
+      return Math.abs(predictSimulationBall(ball,simulationBallSecondsToLine(ball,52.5)).position.y)})()`);
   }
   assert.ok(strike(40)>strike(100));
 });

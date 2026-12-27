@@ -4,7 +4,9 @@ import { acquireSimulationBall } from './ball-possession.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { simulationPassFlight } from './ball-physics.js';
+import { launchToArriveIn } from './ball-launch.js';
+import { noSpin, rollingSpin } from './ball-spin.js';
+import { strikeContactOn } from './strike-contact.js';
 import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
@@ -12,6 +14,8 @@ import { isKeeperDown } from './keeper-fall.js';
 import SAVES from '../../data/match-sim-keeper-saves.json';
 import { beginKeeperPunt, stepKeeperPunt } from './keeper-punt.js';
 import { beginKeeperThrow, stepKeeperThrow } from './keeper-throw.js';
+
+const settings = MATCH_SIM_DATA.goalkeeper;
 
 export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
   const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
@@ -24,7 +28,7 @@ export function claimSimulationKeeperBall(simulation, keeper, result = {}) {
   settleSimulationPass(simulation, { position: simulation.ball.position, controlled: true, playerId: keeper.id, teamId: keeper.teamId, time: result.time });
   acquireSimulationBall(simulation, keeper);
   Object.assign(simulation.ball, { heldBy: keeper.id, heldSinceTick: simulation.tick, shot: null, assist: null, backpassTeamId: null,
-    flight: null, carry: null, height: MATCH_SIM_DATA.goalkeeper.carryHeight });
+    flight: null, carry: null, height: MATCH_SIM_DATA.goalkeeper.carryHeight, spin: noSpin() });
   delete simulation.ball.keeperPunt;
   delete simulation.ball.keeperThrow;
   delete keeper.keeper.puntRecoveryUntilTick;
@@ -38,9 +42,7 @@ export function advanceSimulationKeeperPossession(simulation, control) {
   const ball = simulation.ball;
   const keeper = simulationRuntime(simulation).byId.get(ball.heldBy);
   if (!keeper) return;
-  ball.position = { ...keeper.position };
-  ball.velocity = { ...keeper.velocity };
-  ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight;
+  Object.assign(ball, { position: { ...keeper.position }, velocity: { ...keeper.velocity }, height: MATCH_SIM_DATA.goalkeeper.carryHeight, spin: noSpin() });
   if (isKeeperDown(keeper)) { rememberRequest(keeper, control); return; }
   if (continueKeeperDelivery(simulation, keeper)) return;
   if (keeper.keeper.asked) { serveRequest(simulation, keeper); return; }
@@ -103,24 +105,29 @@ function distributeKeeperBall(simulation, keeper, control) {
 }
 
 function releaseKeeperDistribution(simulation, keeper, { toId, target, kind }) {
-  const settings = MATCH_SIM_DATA.goalkeeper, ball = simulation.ball;
-  const contact = kind === 'punt' && usesCareerGameplayRules(simulation) ? { fromPos: { ...ball.position }, height: ball.height } : null;
+  const ball = simulation.ball, contact = kind === 'punt' && usesCareerGameplayRules(simulation) ? { fromPos: { ...ball.position }, height: ball.height } : null;
   ball.heldBy = null;
   releaseSimulationPass(simulation, keeper, { toId, target, lofted: kind === 'punt' });
-  const flight = simulationPassFlight(contact?.fromPos ?? keeper.position, target, kind === 'punt');
-  const speed = kind === 'throw' ? settings.throwSpeed : settings.puntSpeed;
-  const factor = speed / Math.hypot(flight.velocity.x, flight.velocity.y);
-  simulation.ball.velocity = { x: flight.velocity.x * factor, y: flight.velocity.y * factor };
-  simulation.ball.height = contact?.height ?? settings.carryHeight;
-  simulation.ball.verticalVelocity = kind === 'punt' ? settings.puntVerticalSpeed : 0;
-  simulation.ball.backpassTeamId = null;
+  const from = { position: contact?.fromPos ?? keeper.position, height: contact?.height ?? settings.carryHeight };
+  Object.assign(ball, kind === 'punt' ? puntedBall(from, target) : thrownBall(from, target), { backpassTeamId: null });
   keeper.keeper.mode = 'distribution';
   if (contact) keeper.keeper.puntRecoveryUntilTick = simulation.tick + simulationDurationTicks(settings.punt.recoverySeconds);
   emitSimulationEvent(simulation, { type: 'keeperDistribution', fromId: keeper.id, toId, fromPos: { ...keeper.position }, toPos: target, ...contact, kind, success: true });
 }
 
+// He punts it as far as he can, towards his man; a throw he sends rolling out of his hand.
+function puntedBall(from, target) {
+  const { carryMetres, carrySeconds } = settings.punt, share = carryMetres / pointDistance(from.position, target);
+  const landing = { x: from.position.x + (target.x - from.position.x) * share, y: from.position.y + (target.y - from.position.y) * share };
+  return launchToArriveIn(from, { position: landing, height: 0 }, { seconds: carrySeconds, contact: strikeContactOn('punt') });
+}
+
+function thrownBall({ position, height }, target) {
+  const share = settings.throwSpeed / pointDistance(position, target), velocity = { x: (target.x - position.x) * share, y: (target.y - position.y) * share };
+  return { position: { ...position }, velocity, height, verticalVelocity: 0, spin: rollingSpin(velocity) };
+}
+
 function keeperOutlet(simulation, team, keeper) {
-  const settings = MATCH_SIM_DATA.goalkeeper;
   const preferred = MATCH_SIM_DATA.instructions[keeper.instruction]?.distributionDistance ?? settings.distributionDistance;
   const career = usesCareerGameplayRules(simulation);
   const rivals = career ? simulation.teams.find(candidate => candidate.id !== team.id).players.filter(simulationPlayerAvailable) : [];

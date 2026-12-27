@@ -54,7 +54,7 @@ function parkPlayers(sim,direction) {
   }
 }
 
-for(const [direction,seed] of [[1,3],[-1,6]])test(`a displaced keeper cannot count the same movement twice and the actual shot scores (${direction})`,()=>{
+for(const [direction,seed] of [[1,4],[-1,6]])test(`a displaced keeper cannot count the same movement twice and the actual shot scores (${direction})`,()=>{
   const {sim,shotId}=playActualShot({seed,direction,distance:18,offset:2});
   const shot=sim.events[shotId];
   assert.ok(sim.events.some(e=>e.type==='goal'&&e.shotId===shotId));

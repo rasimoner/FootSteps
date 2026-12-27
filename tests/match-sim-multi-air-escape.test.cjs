@@ -60,7 +60,7 @@ for (const kind of ['rainbow', 'juggle']) test(`ordinary saved career can replay
 });
 
 for (const direction of [-1, 1]) for (const manual of [false, true]) {
-  test(`juggle recovery uses a running foot touch rather than stopping to head the ball, ${direction}, ${manual}`, () => {
+  test(`juggle recovery uses a running touch of foot or thigh rather than stopping to head the ball, ${direction}, ${manual}`, () => {
     const fixture = airSkillCareer({ kind: 'juggle', direction, manual });
     const { api, simulation, owner } = fixture;
     api.resumeLive();
@@ -72,8 +72,8 @@ for (const direction of [-1, 1]) for (const manual of [false, true]) {
       if (recovery) break;
     }
     assert.ok(recovery, 'the attacker recovers the ball');
-    assert.equal(recovery.kind, 'foot');
-    assert.ok(recovery.height <= .75, 'the foot can reach the ball');
+    assert.ok(['foot', 'thigh'].includes(recovery.kind));
+    assert.ok(recovery.height <= .75 + 1e-9, 'his leg can reach the ball');
     assert.ok(Math.hypot(owner.velocity.x, owner.velocity.y) > 4.5, 'recovery keeps the running stride');
     for (let tick = 0; tick < 3; tick++) {
       if (manual) api.stepDerby(fixture.control, { x: direction, y: 0, run: true });

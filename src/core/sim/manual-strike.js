@@ -6,9 +6,10 @@ import { releaseSimulationShot, markSimulationPenaltyShot } from './shot-executi
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { evaluateSimulationPass } from './pass-evaluation.js';
-import { freeKickAimMetres, freeKickBendMetres } from './free-kick-curve.js';
+import { freeKickAimMetres, freeKickBend } from './free-kick-path.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { throwBallIn } from './throw-in.js';
 
 const settings = SANTRA_DATA.derby, pitch = MATCH_SIM_DATA.pitch;
 const side = pitch.width / 2;
@@ -37,8 +38,8 @@ function deadBallShotOption(simulation, player, input) {
   const cameraAim = input.careerPenaltyAim ? SANTRA_DATA.careerPenalty.wideAimMetres : input.cameraAimMetres;
   target.y = deadBallLateral(input, { direction, cameraAim, fallback:target.y });
   target.height = settings.shotHeight * powerOf(input);
-  const bendMetres = input.freeKickAimControls ? freeKickBendMetres(input.freeKickAimControls.curve, direction) : 0;
-  return { ...strikeShot(player, option, input), ...(bendMetres ? { bendMetres } : {}) };
+  const bend = input.freeKickAimControls ? freeKickBend(input.freeKickAimControls.curve) : 0;
+  return { ...strikeShot(player, option, input), ...(bend ? { bend } : {}) };
 }
 
 function deadBallLateral(input, { direction, cameraAim, fallback }) {
@@ -123,8 +124,5 @@ export function releaseManualRestart(simulation, taker, restart) {
   // The selected range already includes charge; changing both speeds shifts the landing point.
   if (kind === 'freeKick' && input.careerRestart && pass.lofted) delete pass.powerFactor;
   releaseSimulationPass(simulation, taker, pass);
-  if (kind !== 'throwIn') return;
-  const ball = simulation.ball, dead = MATCH_SIM_DATA.deadBalls;
-  ball.height = dead.throwHeight;
-  ball.verticalVelocity = dead.throwVerticalSpeed * pass.powerFactor;
+  if (kind === 'throwIn') throwBallIn(simulation.ball, { power: pass.powerFactor });
 }

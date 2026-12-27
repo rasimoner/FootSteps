@@ -41,17 +41,18 @@ test('rolling balls decelerate in metres/second and stop without reversing', () 
   assert.equal(ball.position.x, 0, 'prediction owns its result');
 });
 
-test('airborne flight is parabolic, is unreachable in the middle, and lands into rolling physics', () => {
+test('a ball in the air stays below the height it would reach without air, is unreachable in the middle, bounces and rolls in the end', () => {
   const { api } = labFixture();
   const ball = { position: { x: 0, y: 0 }, velocity: { x: 12, y: 0 }, height: 0, verticalVelocity: 8 };
   const gravity = api.MATCH_SIM_DATA.ball.gravity;
-  const apex = api.predictSimulationBall(ball, 8 / gravity);
-  assert.ok(Math.abs(apex.height - 64 / (2 * gravity)) < 1e-9);
+  const apex = api.predictSimulationBall(ball, 8 / gravity), withoutAir = 64 / (2 * gravity);
+  assert.ok(apex.height < withoutAir && apex.height > withoutAir * .85);
   assert.ok(apex.height > api.MATCH_SIM_DATA.ball.reachableHeight);
-  const landed = api.predictSimulationBall(ball, 16 / gravity + 1);
-  assert.equal(landed.height, 0);
-  assert.equal(landed.verticalVelocity, 0);
-  assert.ok(landed.velocity.x < 12);
+  const bounced = api.predictSimulationBall(ball, api.simulationBallLandingSeconds(ball) + .05);
+  assert.ok(bounced.height > 0 && bounced.verticalVelocity > 0);
+  const rolling = api.predictSimulationBall(ball, 5);
+  assert.deepEqual([rolling.height, rolling.verticalVelocity], [0, 0]);
+  assert.ok(rolling.velocity.x > 0 && rolling.velocity.x < 6);
 });
 
 test('a defender physically on the ground passing lane intercepts before the receiver', () => {

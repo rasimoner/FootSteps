@@ -8,6 +8,7 @@ import { followSimulationBallOwner } from './ball-possession.js';
 import { advanceStruckBall } from './ball-step.js';
 import { manualShotOption } from './manual-shot.js';
 import { manualPassOption, manualPassTarget } from './manual-strike.js';
+import { curlRoundKeeper } from './shot-curl.js';
 import { activeStrike, prepareStrike, strikeContact, strikeDue } from './strike-process.js';
 
 /* Where a strike is going, and what happens at its contact. The player's strikes carry his request; the
@@ -29,7 +30,10 @@ export function finishStrike(simulation, owner) {
 }
 
 function strikeAim(simulation, owner, strike) {
-  if (strike.action === 'shot') { const { target, style } = shotOption(simulation, owner, strike); return { target, style, lofted: false }; }
+  if (strike.action === 'shot') {
+    const { target, style } = shotOption(simulation, owner, strike);
+    return { target, style, lofted: false, curl: curlRoundKeeper(simulation, owner, { target, style }) };
+  }
   const { request, crossTarget, pass } = strike;
   if (pass) return { target: pass.target, lofted: !!pass.lofted };
   if (!request) { const { target, lofted } = simulation.passing.selected; return { target, lofted }; }

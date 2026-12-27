@@ -5,10 +5,12 @@ import { pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { beginSimTransition } from './simulation-phases.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
+import { usualSpin } from './ball-spin.js';
 
 export function createSimulationBall(input) {
+  const velocity = { x: 0, y: 0, ...input.velocity };
   return { position: { ...input.position }, teamId: input.teamId, ownerId: input.ownerId ?? null,
-    velocity: { ...(input.velocity ?? { x: 0, y: 0 }) }, height: input.height ?? 0, verticalVelocity: input.verticalVelocity ?? 0,
+    velocity, spin: { ...(input.spin ?? usualSpin({ ...input, velocity })) }, height: input.height ?? 0, verticalVelocity: input.verticalVelocity ?? 0,
     heldBy: null, heldSinceTick: 0, shot: null, assist: null, backpassTeamId: null, lastTouchId: input.ownerId ?? null, lastTouchTeamId: input.teamId, flight: null, restart: null, carry: null,
     ownerSinceTick: 0, controlAfterTick: 0, excludedId: null };
 }
@@ -35,6 +37,11 @@ export function validateBallPhysics(ball) {
   const velocity = ball.velocity ?? { x: 0, y: 0 };
   if (!Number.isFinite(velocity.x) || !Number.isFinite(velocity.y)) throw new TypeError('Ball velocity must be finite.');
   if (!Number.isFinite(ball.height ?? 0) || (ball.height ?? 0) < 0 || !Number.isFinite(ball.verticalVelocity ?? 0)) throw new RangeError('Invalid ball height or vertical velocity.');
+  validateSpin(ball.spin);
+}
+
+function validateSpin(spin) {
+  if (spin && ![spin.x, spin.y, spin.up].every(Number.isFinite)) throw new TypeError('Ball spin must be finite.');
 }
 
 export function validateBallOwner(simulation, ball) {

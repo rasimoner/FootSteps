@@ -2,11 +2,13 @@ import { simulationFirstTouchStyle } from './first-touch-technique.js';
 import SKILL_DATA from '../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
+import { droppedFor } from './ball-drop.js';
+import { rollingSpin } from './ball-spin.js';
 
-export function simulationControlKind(height) {
-  const settings = MATCH_SIM_DATA.ball.firstTouch;
-  return height >= settings.headHeight ? 'head' : height >= settings.chestHeight ? 'chest' : 'foot';
-}
+// What he takes a ball down with, from the highest it comes in at to the lowest.
+const TAKEN_WITH = [['head', 'headHeight'], ['chest', 'chestHeight'], ['thigh', 'thighHeight']];
+
+export const simulationControlKind = height => TAKEN_WITH.find(([, lowest]) => height >= MATCH_SIM_DATA.ball.firstTouch[lowest])?.[0] ?? 'foot';
 
 export function beginSimulationControl(simulation, contact, result) {
   const { player, fraction, previous } = contact, ball = simulation.ball;
@@ -29,10 +31,10 @@ export function followSimulationControl(simulation, owner, target) {
   const x = target.x - owner.position.x, y = target.y - owner.position.y;
   ball.position = { x: clampSimValue(owner.position.x + x + (control.offset.x - x) * remaining, -MATCH_SIM_DATA.pitch.length / 2, MATCH_SIM_DATA.pitch.length / 2),
     y: clampSimValue(owner.position.y + y + (control.offset.y - y) * remaining, -MATCH_SIM_DATA.pitch.width / 2, MATCH_SIM_DATA.pitch.width / 2) };
-  ball.height = Math.max(0, control.height + control.verticalVelocity * elapsed - MATCH_SIM_DATA.ball.gravity * elapsed ** 2 / 2);
-  ball.verticalVelocity = ball.height > 0 ? control.verticalVelocity - MATCH_SIM_DATA.ball.gravity * elapsed : 0;
+  Object.assign(ball, droppedFor(control, elapsed));
   ball.velocity = { x: owner.velocity.x + (x - control.offset.x) * remaining * settings.controlFollowRate,
     y: owner.velocity.y + (y - control.offset.y) * remaining * settings.controlFollowRate };
+  ball.spin = rollingSpin(ball.velocity);
   if (!ball.height && Math.hypot(ball.position.x - target.x, ball.position.y - target.y) <= settings.controlSettleMetres) ball.control = null;
   return true;
 }

@@ -1,5 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import BALL_DATA from '../../data/ball-physics.json';
 import { predictSimulationBall } from './ball-physics.js';
+import { thrownBack } from './ball-impact.js';
 import { emitSimulationEvent } from './ball-events.js';
 
 export function simulationGoalFrameContact(motion) {
@@ -35,19 +37,14 @@ function frameCylinderContact(motion, frame) {
 }
 
 function frameOffset(ball, frame) {
-  return { x: ball.position.x - frame.x, y: frame.kind === 'post' ? ball.position.y - frame.y : Math.max(MATCH_SIM_DATA.ball.radius, ball.height) - frame.height };
+  return { x: ball.position.x - frame.x, y: frame.kind === 'post' ? ball.position.y - frame.y : ball.height + MATCH_SIM_DATA.ball.radius - frame.height };
 }
 
 export function reflectSimulationGoalFrame(simulation, contact, timing) {
   const { touching, frame } = contact;
   const offset = frameOffset(touching, frame), length = Math.hypot(offset.x, offset.y) || 1;
-  const normal = { x: offset.x / length, y: offset.y / length };
-  const secondSpeed = frame.kind === 'post' ? touching.velocity.y : touching.verticalVelocity;
-  const product = touching.velocity.x * normal.x + secondSpeed * normal.y;
-  const factor = 1 + MATCH_SIM_DATA.shooting.postRestitution;
-  const reflected = { ...touching, position: { ...touching.position }, velocity: { ...touching.velocity, x: touching.velocity.x - factor * product * normal.x } };
-  if (frame.kind === 'post') reflected.velocity.y -= factor * product * normal.y;
-  else reflected.verticalVelocity -= factor * product * normal.y;
+  const across = offset.y / length, normal = { x: offset.x / length, y: frame.kind === 'post' ? across : 0, up: frame.kind === 'post' ? 0 : across };
+  const reflected = thrownBack(touching, { normal, ...BALL_DATA.frame });
   const shot = simulation.ball.shot;
   if (shot) { simulation.statistics.teams[shot.teamId].posts++; shot.assistId = null; shot.rebound = true; }
   emitSimulationEvent(simulation, { type: 'post', time: timing.time, fromId: shot?.fromId ?? simulation.ball.lastTouchId,

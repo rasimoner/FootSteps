@@ -17,7 +17,8 @@ function restartScene(kind, direction) {
     const position = kind === 'throwIn' ? { x: 8, y: 34.3 } : { x: 52.8 * direction, y: 20 };
     const start = kind === 'throwIn' ? { x: 8, y: 33.9 } : { x: 52.3 * direction, y: 20 };
     Object.assign(simulation.ball, { position, ownerId: null, lastTouchTeamId: kind === 'corner' ? 'away' : 'home' });
-    api.resolveSimulationBallOut(simulation, { position: start }, { startTime: 0, seconds: .1 });
+    const velocity = { x: (position.x - start.x) * 10, y: (position.y - start.y) * 10 };
+    api.resolveSimulationBallOut(simulation, { position: start, velocity, height: 0, verticalVelocity: 0 }, { startTime: 0, seconds: .1 });
   }
   assert.deepEqual(plain(simulation.teams.map(team => team.players.map(player => player.position))), before, 'a whistle never teleports players');
   return { api, simulation };

@@ -1,7 +1,7 @@
 import { careerTempoProfile } from './career-tempo.js';
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { simulationDeliveryFlight, recordSimulationCross } from './cross-delivery.js';
+import { deliveryContact, simulationDeliveryFlight, recordSimulationCross } from './cross-delivery.js';
 import { pointDistance } from './geometry.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
 import { simulationOwnerPressure } from './pass-evaluation.js';
@@ -11,19 +11,15 @@ import { simulationNoLookPass } from './no-look-pass.js';
 import { simulationPassTechniqueCue } from './pass-technique.js';
 import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { struckSpin } from './ball-spin.js';
 
 const { cos, sin } = Math;
 
 export function releaseSimulationPass(simulation, owner, { autonomous, ...option }) {
   captureSimulationOffside(simulation, owner, option.restartKind);
   const ball = simulation.ball, fromPos = { ...ball.position };
-  const flight = simulationDeliveryFlight(simulation, owner, option), pace = simulationPassPace(simulation, option);
-  if (option.powerFactor) {
-    flight.velocity.x *= option.powerFactor;
-    flight.velocity.y *= option.powerFactor;
-    if (option.lofted) flight.verticalVelocity /= option.powerFactor;
-  }
-  applyPassError(simulation, owner, { flight, speedLimit: pace.speedLimit, autonomous });
+  const flight = simulationDeliveryFlight(simulation, owner, option), contact = deliveryContact(simulation, owner, option);
+  applyPassError(simulation, owner, { flight, contact, speedLimit: simulationPassPace(simulation, option, contact).speedLimit, autonomous });
   Object.assign(ball, flight, { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + owner.limits.reactionTicks });
   if (ball.control) ball.control = null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'pass', fromId: owner.id, toId: option.toId, fromPos,
@@ -34,8 +30,7 @@ export function releaseSimulationPass(simulation, owner, { autonomous, ...option
     toPos: { ...option.target }, teamId: owner.teamId, lofted: option.lofted, leadDistance: pointDistance(option.target, simulationRuntime(simulation).byId.get(option.toId).position), distance: pointDistance(fromPos, option.target) });
   ball.backpassTeamId = owner.teamId;
   ball.shot = null;
-  ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick,
-    ...(pace.landingSpeedFactor != null ? { landingSpeedFactor: pace.landingSpeedFactor } : {}) };
+  ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick };
   simulation.statistics.teams[owner.teamId].passes++;
   simulation.passing.selected = { ...option, fromPos };
   simulation.passing.requested = null;
@@ -50,7 +45,7 @@ export function strikeContactFields({ contactTime, strike, style }, ball) {
   return strike ? { time: contactTime, strike } : { time: contactTime, ...(style ? { style } : {}), height: ball.height };
 }
 
-function applyPassError(simulation, owner, { flight, speedLimit, autonomous }) {
+function applyPassError(simulation, owner, { flight, contact, speedLimit, autonomous }) {
   const settings = MATCH_SIM_DATA.passing;
   const team = autonomous ? simulation.teams.find(candidate => candidate.id === owner.teamId) : null;
   const tempo = careerTempoProfile(simulation, team).pressure;
@@ -60,5 +55,6 @@ function applyPassError(simulation, owner, { flight, speedLimit, autonomous }) {
   const { x, y } = flight.velocity;
   flight.velocity.x = (x * cos(angle) - y * sin(angle)) * speed;
   flight.velocity.y = (x * sin(angle) + y * cos(angle)) * speed;
-  if (speedLimit != null) capGroundPassSpeed(flight.velocity, speedLimit);
+  flight.spin = struckSpin(flight, contact);
+  capGroundPassSpeed(flight, speedLimit);
 }

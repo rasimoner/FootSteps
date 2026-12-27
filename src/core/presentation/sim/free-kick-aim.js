@@ -1,8 +1,7 @@
 import { Vector3 } from 'three';
 import SANTRA_DATA from '../../../data/santra.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
-import MATCH_SIM_DATA from '../../../data/match-sim.json';
-import { freeKickAimMetres, freeKickBendMetres, freeKickCurveOffset } from '../../sim/free-kick-curve.js';
+import { freeKickAimMetres, freeKickWay } from '../../sim/free-kick-path.js';
 import './free-kick-aim.css';
 
 const settings = SANTRA_DATA.careerFreeKick;
@@ -42,12 +41,8 @@ function paintGuide(path, frame, { camera, aim, curve }) {
   const restart = frame.ball.restart;
   const direction = frame.players.find(player => player.id === restart?.takerId)?.direction;
   if (!direction) { path.removeAttribute('points'); return; }
-  const spot = restart.position, goalX = direction * MATCH_SIM_DATA.pitch.length / 2;
-  const endZ = direction * aim, bend = freeKickBendMetres(curve, direction), point = new Vector3();
-  const points = Array.from({length:guideSteps + 1}, (_, index) => {
-    const t = index / guideSteps;
-    point.set(spot.x + (goalX - spot.x) * t, SIM_VIEW_DATA.freeKickCamera.focusHeight * t,
-      spot.y + (endZ - spot.y) * t + freeKickCurveOffset(t, bend)).project(camera);
+  const point = new Vector3(), points = freeKickWay(restart.position, { direction, aim, curve }, guideSteps).map(({ x, y }, index) => {
+    point.set(x, SIM_VIEW_DATA.freeKickCamera.focusHeight * index / guideSteps, y).project(camera);
     return `${((1+point.x)*50).toFixed(2)},${((1-point.y)*50).toFixed(2)}`;
   });
   path.setAttribute('points', points.join(' '));

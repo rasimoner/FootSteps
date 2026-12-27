@@ -4,6 +4,7 @@ import { movesFor } from '../players/move-eligibility.js';
 import { pointDistance } from './geometry.js';
 import { simulationOwnerPressure } from './pass-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
+import { lyingStill } from './ball-motion.js';
 
 export function prepareSimulationPassTechnique(simulation, owner) {
   const option = simulation.passing.selected;
@@ -85,7 +86,7 @@ export function simulationPassFacingTarget(simulation, owner, option) {
 export function holdSimulationPassBall(simulation) {
   const technique = simulation.passing.technique;
   if (!technique || simulation.ball.ownerId !== technique.ownerId) return false;
-  simulation.ball.position = { ...technique.position }; simulation.ball.velocity = { x: 0, y: 0 };
+  simulation.ball.position = { ...technique.position }; Object.assign(simulation.ball, lyingStill());
   return true;
 }
 

@@ -4,7 +4,7 @@ import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { predictSimulationBall } from './ball-physics.js';
+import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { bootContactFraction, goForBall, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -151,8 +151,9 @@ export function simulationContactFraction(player, previous, motion) {
   if (!interval) return null;
   if (simulationWallJumpActive(player, motion)) return simulationWallContactFraction(player, interval, motion);
   const seconds = motion.seconds ?? MATCH_SIM_DATA.clock.stepSeconds;
-  if (predictSimulationBall(motion.before, interval.start * seconds).height <= (motion.reachableHeight ?? MATCH_SIM_DATA.ball.reachableHeight)) return interval.start;
-  const descending = reachableDescentSeconds(motion.before, motion.reachableHeight) / seconds;
+  const { reachableHeight = MATCH_SIM_DATA.ball.reachableHeight } = motion;
+  if (predictSimulationBall(motion.before, interval.start * seconds).height <= reachableHeight) return interval.start;
+  const descending = simulationBallDescentSeconds(motion.before, reachableHeight) / seconds;
   return descending >= interval.start && descending <= interval.end ? descending : null;
 }
 
@@ -172,12 +173,6 @@ function circleContactInterval(offset, relative, radius = MATCH_SIM_DATA.ball.co
   const root = sqrt(discriminant);
   const start = max(0, (-product - root) / squared), end = min(1, (-product + root) / squared);
   return start <= end ? { start, end } : null;
-}
-
-function reachableDescentSeconds(ball, reachableHeight = MATCH_SIM_DATA.ball.reachableHeight) {
-  const { gravity } = MATCH_SIM_DATA.ball;
-  const discriminant = ball.verticalVelocity ** 2 + 2 * gravity * (ball.height - reachableHeight);
-  return discriminant >= 0 ? (ball.verticalVelocity + sqrt(discriminant)) / gravity : Infinity;
 }
 
 function keeperAwaitsShotContact(simulation, player) {

@@ -6,7 +6,9 @@ import { chooseSimulationAerial } from './aerial-choice.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { releaseOpenPlayShot } from './shot-execution.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { predictSimulationBall, simulationPassFlight } from './ball-physics.js';
+import { predictSimulationBall } from './ball-physics.js';
+import { simulationPassFlight } from './pass-flight.js';
+import { strikeContactOn } from './strike-contact.js';
 import { clampSimValue } from './geometry.js';
 import { drawSimulationRandom } from './simulation-runtime.js';
 
@@ -43,7 +45,7 @@ function releaseAerialClearance(simulation, player, { touching, time }) {
   const error = (drawSimulationRandom(simulation) * 2 - 1) * settings.clearanceError * (1 - effectiveCareerSkill(player, 'technique') / MATCH_SIM_DATA.attributes.maximum);
   const target = { x: clampSimValue(touching.position.x + direction * settings.clearanceDistance, -pitch.length / 2, pitch.length / 2),
     y: clampSimValue(touching.position.y + error, -pitch.width / 2, pitch.width / 2) };
-  const flight = simulationPassFlight(touching.position, target, { lofted: true, startHeight: touching.height });
+  const flight = simulationPassFlight(touching.position, target, { lofted: true, startHeight: touching.height, contact: strikeContactOn('header') });
   Object.assign(simulation.ball, flight, { ownerId: null, flight: null, shot: null, carry: null, control: null, assist: null,
     teamId: player.teamId, lastTouchId: player.id, lastTouchTeamId: player.teamId, excludedId: player.id,
     controlAfterTick: simulation.tick + player.limits.reactionTicks, backpassTeamId: null });

@@ -1,0 +1,17 @@
+{
+  "massKilograms": 0.43,
+  "slipCoupling": 1.5,
+  "air": {
+    "densityKilogramsPerCubicMetre": 1.2,
+    "drag": { "slow": 0.47, "fast": 0.21, "crisisSpeed": 12, "crisisWidth": 1.4 },
+    "lift": { "most": 0.35, "spinScale": 0.2 },
+    "spinFadeSeconds": 12,
+    "stretchSeconds": 0.1
+  },
+  "turf": { "restitution": 0.6, "friction": 0.7, "settlesBelow": 0.5, "slidingFriction": 0.55, "swivelDeceleration": 25 },
+  "frame": { "restitution": 0.72, "friction": 0.3 },
+  "body": { "restitution": 0.45, "friction": 0.4, "tilt": 0.12 },
+  "net": { "restitution": 0.07, "friction": 0.5, "depthMetres": 2.1, "backHeightMetres": 1.6, "watchedSeconds": 4 },
+  "boards": { "restitution": 0.35, "friction": 0.4 },
+  "launch": { "guesses": 8, "correction": 1.15, "closeEnoughMetres": 0.01 }
+}

@@ -26,7 +26,7 @@ import { fallbackSimulationView } from './view-status.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { simulationSceneStatus } from './scene-status.js';
 import { paintSimulationHud, paintSceneLiveCaption } from './scene-hud.js';
-import { createGrassMarks } from './scene-grass-marks.js';
+import { createPlayMarks } from './scene-play-marks.js';
 import { createSimulationReplayPanel } from './scene-replay-panel.js';
 import { createStadiumAudio } from './stadium-audio.js';
 import { releaseCareerActor } from './roster-model-detail.js';
@@ -46,7 +46,7 @@ surface.innerHTML = `<canvas class=career3d-scene aria-label="Yeni motorun canlÄ
 const canvas = surface.querySelector('.career3d-scene'), radar = surface.querySelector('.career3d-radar');
 let stage, actors, broadcast, match, loading, clubs, stadiumPilot, lastPaint = null, fullscreen = false, failed = false;
 let ballView;
-let grassMarks;
+let playMarks;
 let replayPanel, celebration, opening;
 const matchesWithOpening = new WeakSet();
 const playerHalfBreaks = new WeakSet();
@@ -117,7 +117,7 @@ function loadCareerStage() {
     stadiumPilot = pilot;
     pilot?.whenPicturesArrive?.(() => { if (M?.pause && !opening?.active) paintCurrentFrame(); });
     stage = createSimulationStage(canvas, loaded);
-    grassMarks = createGrassMarks(stage.scene);
+    playMarks = createPlayMarks(stage.scene, stage.stadium);
     opening = createMatchIntroPlayer(stage, surface, { cut: resetOpeningPose, draw: drawOpening, finish: finishOpening });
     paintCurrentFrame();
   }).catch(fail);
@@ -143,11 +143,11 @@ function startSceneMatch() {
   actors = createSimulationActors(stage.runtime, roster.describe, roster.dress);
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
   resetFieldCamera();
-  grassMarks.reset();
+  playMarks.reset();
   celebration = createGoalCelebration();
   replayPanel = createSimulationReplayPanel(stage, surface, {
     opened: clearSceneForReplay,
-    drawn: grassMarks.replay,
+    drawn: playMarks.replay,
     closed: returnToMenu => { resetLiveFrame(); paintCurrentFrame(); if (returnToMenu) pauseMenu.reopen(); },
     name: id => M.simulationNames[id] ?? '',
   });
@@ -246,7 +246,7 @@ function drawOpeningInterior(frame, beat, look) {
 function paintScene(frame) {
   const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null, look = aimSceneCamera(frame, show);
   paintSceneActors(frame, show);
-  grassMarks.observe(frame);
+  playMarks.observe(frame);
   updateStadium(frame);
   if (look) paintSceneGeometry(look);
 }

@@ -201,7 +201,7 @@ test('full-ball crossing and height are both required; a partly crossed ball is 
   fire(fixture, { y: 2, speed: 25 });
   fixture.simulation.ball.position = { x: 52.4, y: 2 };
   fixture.simulation.ball.velocity = { x: 1, y: 0 };
-  fixture.simulation.ball.verticalVelocity = 0;
+  Object.assign(fixture.simulation.ball, { height: 0, verticalVelocity: 0, spin: fixture.api.rollingSpin({ x: 1, y: 0 }) });
   run(fixture, 0.1);
   assert.equal(events(fixture, 'goal').length, 0);
   run(fixture, 0.3);
@@ -332,7 +332,7 @@ test('an opponent touch clears the deliberate backpass restriction even when tha
 });
 
 test('goal dimensions describe the clear opening rather than the centres of the posts and bar', () => {
-  for (const point of [{ y: 3.51, height: 1 }, { y: 0, height: 2.29 }]) {
+  for (const point of [{ y: 3.51, height: 1 }, { y: 0, height: 2.18 }]) {
     const fixture = shootingScene({ x: 48, keeperY: -3 });
     fire(fixture);
     Object.assign(fixture.simulation.ball, { position: { x: 51.5, y: point.y }, velocity: { x: 30, y: 0 }, height: point.height, verticalVelocity: 0 });

@@ -9,6 +9,8 @@ import { simulationCarrySkillTouch, recordSimulationSkillTouch, simulationSkillR
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
+import { rollingAlong } from './ball-motion.js';
+import { paceToRoll } from './ball-rolling.js';
 
 export function forceSimulationDribble(simulation, playerId) {
   const player = simulationRuntime(simulation).byId.get(playerId);
@@ -46,13 +48,16 @@ function releaseCarryTouch(simulation, owner, special) {
   const push = carryTouchGeometry(owner, touchContext(simulation, owner, { error, special }), special), touch = special || !outruns(simulation, owner, push) ? push : pullPastHim(simulation, owner);
   const angle = touch.angle + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorAngle * error;
   const speed = touch.speed + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorDistance * error;
-  Object.assign(ball, { ownerId: null, velocity: { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed },
-    excludedId: owner.id, controlAfterTick: simulation.tick + simulationDurationTicks(touch.duration), height: special?.height ?? 0, verticalVelocity: special?.verticalVelocity ?? 0 });
+  Object.assign(ball, rollingAlong({ x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }), { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + simulationDurationTicks(touch.duration) });
+  if (special) flickUp(ball, special);
   if (ball.control) ball.control = null;
   ball.carry.touchTick = simulation.tick;
   simulation.events[ball.carry.eventIndex].touches++;
   if (special) recordSimulationSkillTouch(simulation, owner);
 }
+
+// A trick may lift the ball; its foot rolls over it, so it turns as it goes.
+function flickUp(ball, { height = 0, verticalVelocity = 0 }) { Object.assign(ball, { height, verticalVelocity }); }
 
 function touchContext(simulation, owner, { error, special }) {
   const settings = MATCH_SIM_DATA.dribbling, speedRatio = Math.hypot(owner.velocity.x, owner.velocity.y) / owner.limits.maxSpeed;
@@ -64,7 +69,7 @@ function carryTouchGeometry(owner, context, special) {
   const distance = special?.distance ?? (settings.touchMinimum + speedRatio * settings.touchSpeedDistance + error * settings.touchSkillDistance) * (1 - pressure * settings.touchPressureFactor) * lead;
   const duration = special?.duration ?? Math.max(settings.touchMinimumSeconds, distance / Math.max(1, Math.hypot(owner.velocity.x, owner.velocity.y)));
   return { angle: special?.angle ?? owner.heading, duration, distance,
-    speed: special?.speed ?? distance / duration + MATCH_SIM_DATA.ball.rollingDeceleration * duration / 2 };
+    speed: special?.speed ?? paceToRoll(distance, duration) };
 }
 
 const metresAhead = ({ ball }, { position, heading }) => (ball.position.x - position.x) * Math.cos(heading) + (ball.position.y - position.y) * Math.sin(heading);
@@ -84,9 +89,9 @@ function outruns(simulation, owner, { duration, distance }) {
 
 // The ball he has stopped behind or beside him comes along with him while he sets off.
 function pullPastHim(simulation, owner) {
-  const { dribbling: { touchMinimumSeconds: duration }, ball: { footOffset, rollingDeceleration } } = MATCH_SIM_DATA;
+  const { dribbling: { touchMinimumSeconds: duration }, ball: { footOffset } } = MATCH_SIM_DATA;
   const distance = metresRun(owner, duration) - metresAhead(simulation, owner) + footOffset;
-  return { angle: owner.heading, duration, speed: distance / duration + rollingDeceleration * duration / 2 };
+  return { angle: owner.heading, duration, speed: paceToRoll(distance, duration) };
 }
 
 export function startCarry(simulation, owner) {

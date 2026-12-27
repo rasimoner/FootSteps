@@ -8,6 +8,7 @@ import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { markSimulationShotOnTarget } from './shot-execution.js';
 import { simulationScorpionDeflection } from './keeper-scorpion.js';
 import { predictSimulationBall } from './ball-physics.js';
+import { knocked } from './ball-impact.js';
 import { canHold, deflectedSave } from './keeper-save-technique.js';
 import { fallAfterSave } from './keeper-fall.js';
 import { hasPassedKeeper } from './keeper-meeting.js';
@@ -66,7 +67,7 @@ function rolledSaveKind(simulation, { player, touching, difficulty }) {
 }
 
 function parryKeeperShot(simulation, contact, { remaining, kind, team }) {
-  const { touching, player } = contact, ball = kind === 'scorpion' ? simulationScorpionDeflection(touching, team.direction) : { ...touching, ...turnedAside(simulation, contact, { kind, team }) };
+  const { touching, player } = contact, ball = kind === 'scorpion' ? simulationScorpionDeflection(touching, team.direction) : knocked(touching, turnedAside(simulation, contact, { kind, team }));
   Object.assign(simulation.ball, predictSimulationBall(ball, remaining), { lastTouchId: player.id, lastTouchTeamId: team.id,
     excludedId: player.id, controlAfterTick: simulation.tick + player.limits.reactionTicks, assist: null, backpassTeamId: null });
 }

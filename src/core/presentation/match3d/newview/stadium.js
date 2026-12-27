@@ -4,6 +4,8 @@ import { createTerraces } from '../../crowd/supporters.js';
 // Toon stadium for the new match view: pitch, goals, flags, boards, stands and an animated crowd.
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../../data/match-sim-view.json';
+import MATCH_SIM_DATA from '../../../../data/match-sim.json';
+import BALL_DATA from '../../../../data/ball-physics.json';
 import { daylight } from './daylight.js';
 
 export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
@@ -72,13 +74,16 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
   const nets = [];
   for (const GS of [1, -1]) {
     const m = new THREE.MeshToonMaterial({ color: paintColors.paletteNeutral_100_8, gradientMap: toonRamp });
-    const post = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.layers.enable(1); scene.add(b); };
-    post(0.12, 2.44, 0.12, GS * 52.56, 1.22, -3.66); post(0.12, 2.44, 0.12, GS * 52.56, 1.22, 3.66); post(0.12, 0.12, 7.44, GS * 52.56, 2.44, 0);
-    const pts = [], X0 = GS * 52.6, X1 = GS * 54.6;
-    for (let z = -3.66; z <= 3.661; z += 0.3) { pts.push(X0, 2.44, z, X1, 1.6, z, X1, 1.6, z, X1, 0, z); }
-    for (let y = 0; y <= 1.6; y += 0.3) pts.push(X1, y, -3.66, X1, y, 3.66);
+    // The frame stands where the match has it, so that a ball that comes off it is seen to touch it.
+    const { goalWidth, goalHeight, goalPostRadius: r, length } = MATCH_SIM_DATA.pitch, line = GS * length / 2, half = goalWidth / 2;
+    const bar = (metres, { x, y, z }) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, metres, 14), m); b.position.set(x, y, z); b.castShadow = true; b.layers.enable(1); scene.add(b); return b; };
+    for (const side of [-1, 1]) bar(goalHeight + 2 * r, { x: line, y: goalHeight / 2 + r, z: side * (half + r) });
+    bar(goalWidth + 2 * r, { x: line, y: goalHeight + r, z: 0 }).rotation.x = Math.PI / 2;
+    const { depthMetres, backHeightMetres: H } = BALL_DATA.net, pts = [], X0 = line + GS * r, X1 = line + GS * depthMetres;
+    for (let z = -half; z <= half + 0.001; z += 0.3) { pts.push(X0, goalHeight, z, X1, H, z, X1, H, z, X1, 0, z); }
+    for (let y = 0; y <= H; y += 0.3) pts.push(X1, y, -half, X1, y, half);
     // a finer mesh than before so a ball can bulge it
-    for (let z = -3.66; z <= 3.661; z += 0.3) for (let y = 0; y < 1.6; y += 0.2) pts.push(X1, y, z, X1, y + 0.2, z);
+    for (let z = -half; z <= half + 0.001; z += 0.3) for (let y = 0; y < H; y += 0.2) pts.push(X1, y, z, X1, y + 0.2, z);
     const net = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)),
       new THREE.LineBasicMaterial({ color: paintColors.paletteNeutral_100_8, transparent: true, opacity: .55 }));
     net.userData = { GS, rest: Float32Array.from(pts) };

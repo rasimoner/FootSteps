@@ -21,7 +21,7 @@ function controlledTouch(height) {
   return { api, simulation, player, touching: after };
 }
 
-for (const [height, kind] of [[.5, 'foot'], [1.2, 'chest'], [1.75, 'head']]) {
+for (const [height, kind] of [[.5, 'foot'], [.75, 'thigh'], [1.2, 'chest'], [1.75, 'head']]) {
   test(`${kind} control keeps the real contact point and descends over physical time`, () => {
     const { api, simulation, player, touching } = controlledTouch(height);
     const event = simulation.events.find(event => event.type === 'firstTouch');
@@ -86,4 +86,17 @@ test('chest and head contacts select distinct old rig animations without moving 
     assert.equal(actor.pos.z, 0);
     assert.equal(JSON.stringify(frame), before);
   }
+});
+
+test('a ball at the height of his thigh comes down on that, with his shin hanging from the knee he has lifted', async () => {
+  const fixture = await sceneFixture(), { actors, runtime, THREE } = fixture, height = .75, ball = { x: 0, y: height + .11, z: .35 }, taken = 1;
+  const frameAt = time => ({ physicsTime: time, players: [{ id: 1, teamId: 'home', number: 9, slot: 'ST', position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, heading: 0, keeper: {}, duel: {} }],
+    ball: { position: { ...ball, y: ball.y + (taken - time) * 3 }, velocity: { x: 0, y: -3, z: 0 }, ownerId: null, touch: { playerId: 1, time: taken, position: ball } }, contacts: [] });
+  for (let time = taken - .2; time < taken - 1e-6; time += 1 / 60) actors.apply(frameAt(time));
+  actors.apply(frameAt(taken - 1e-6));
+  const { bones } = runtime.players[0], at = name => bones[name].getWorldPosition(new THREE.Vector3());
+  const side = ['Left', 'Right'].toSorted((one, other) => at(`${other}Leg`).y - at(`${one}Leg`).y)[0], knee = at(`${side}Leg`), centre = new THREE.Vector3(ball.x, ball.y, ball.z);
+  assert.ok(knee.y > .6 && knee.y < ball.y, `his knee is at ${knee.y.toFixed(2)} m`);
+  assert.ok(knee.distanceTo(centre) < .22, `the ball is ${knee.distanceTo(centre).toFixed(2)} m from it`);
+  assert.ok(at(`${side}Foot`).y < knee.y - .25, 'his shin hangs down');
 });

@@ -24,6 +24,7 @@ import { numberSquadKeepingShown } from './players/shirt-numbers.js';
 import { giveCareerFaces, partSharedFaces } from './players/player-faces.js';
 import { giveCareerBodies } from './players/player-body.js';
 import { snapshotSimulation } from './sim/simulation-checkpoint.js';
+import { relaunchSavedBall } from './sim/ball-relaunch.js';
 import { packExperimentalMatch, prepareExperimentalMatchArchive, completeExperimentalMatchArchive, unpackMatchSnapshot } from './match/match-storage.js';
 import { packSimulationHistory, restoreSimulationHistory } from './match/history-storage.js';
 import { presentation } from './presentation/registry.js';
@@ -31,7 +32,7 @@ import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = storedName("msv4");
 const backupName = suffix => storedName(`msv4-${suffix}`);
-export const SAVE_SCHEMA = 22;
+export const SAVE_SCHEMA = 23;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -205,6 +206,17 @@ export const SAVE_MIGRATIONS = [
   { from: 19, to: 20, about: 'optional weight and last push of a player, and the boot on its way to the ball; earlier matches have none', run() {} },
   { from: 20, to: 21, about: 'optional balance a player has lost, run shoulder to shoulder and man who stands on the ball; earlier matches have none', run() {} },
   { from: 21, to: 22, about: 'optional meeting of a keeper with a shot, his fall, the corner a man has aimed at and a pass asked of a keeper who lies on the ball; earlier matches have none', run() {} },
+  {
+    from: 22, to: 23,
+    about: 'the ball of an ongoing match has a spin; one in the air still comes down where and when it was going to',
+    run(state) {
+      const stored = state.activeMatchV71;
+      if (!stored?.experimental) return;
+      const active = unpackMatchSnapshot(stored);
+      if (!relaunchSavedBall(active.simulationCheckpoint?.state.ball)) return;
+      state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
+    },
+  },
 ];
 
 const peopleOf = state => ({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy });

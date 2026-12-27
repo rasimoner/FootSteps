@@ -88,7 +88,7 @@ test('historical reference checkpoints retain their original lofted flight and e
   openDelivery(fixture, true);
   const { api, simulation } = fixture, pass = simulation.events.find(event => event.type === 'pass');
   assert.equal(simulation.events.some(event => event.type === 'cross'), false);
-  const flight = api.simulationPassFlight(pass.fromPos, pass.toPos, true);
+  const flight = api.simulationPassFlight(pass.fromPos, pass.toPos, { lofted: true, contact: api.strikeContactOn('loft', pass.strike) });
   assert.equal(simulation.ball.verticalVelocity, flight.verticalVelocity);
 });
 
