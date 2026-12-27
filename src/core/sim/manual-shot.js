@@ -1,6 +1,7 @@
+import MATCH_SIM_DATA from '../../data/match-sim.json';
 import SANTRA_DATA from '../../data/santra.json';
 import { evaluateSimulationShot, flatShotPower, shotCornerMetres, simulationShotBody } from './shot-evaluation.js';
-import { releaseOpenPlayShot } from './shot-execution.js';
+import { releaseOpenPlayShot, shotSpread } from './shot-execution.js';
 import { aimedLateral, isStickHeld } from './manual-shot-aim.js';
 import { clampSimValue } from './geometry.js';
 
@@ -21,6 +22,13 @@ const pressedPower = (player, { distance, power }, { kind }) => kind === 'chip' 
 
 export function finishManualShot(simulation, player, input) {
   releaseOpenPlayShot(simulation, player, manualShotOption(simulation, player, input));
+}
+
+/* What would become of the shot if he let go now, for the picture to show: the spot he aims at, how far beside it the ball may end up,
+   and whether it may go over the bar. It asks and changes nothing. */
+export function foreseeManualShot(simulation, player, input) {
+  const option = manualShotOption(simulation, player, input), spread = shotSpread(player, option), highest = option.target.height + spread.heightShare * MATCH_SIM_DATA.shooting.heightError;
+  return { ...option.target, strayMetres:spread.angle * (option.range?.spread ?? 1) * option.distance, mayGoOver:highest > MATCH_SIM_DATA.pitch.goalHeight };
 }
 
 // How full the bar is, from the tap that starts it to the end.

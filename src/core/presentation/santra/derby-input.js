@@ -307,5 +307,5 @@ export function bindDerbyControls(actions) {
   addEventListener('orientationchange',clear);
   el('game').addEventListener('contextmenu',event=>event.preventDefault());
   clear();
-  return { clear, read, pad, draw: () => meter(context) };
+  return { clear, read, pad, draw: () => meter(context), held: () => heldStrike(context) };
 }

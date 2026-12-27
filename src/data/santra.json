@@ -9,7 +9,8 @@
   "playerShot": {
     "clearanceAidDegrees": 45,
     "minimumDepth": 0.2,
-    "press": { "lowestMetres": 0.15, "highestMetres": 2.3, "rise": 1.5, "angleErrors": [0.75, 1.45], "heightErrors": [0.25, 1.2] }
+    "press": { "lowestMetres": 0.15, "highestMetres": 2.3, "rise": 1.5, "angleErrors": [0.75, 1.45], "heightErrors": [0.25, 1.2] },
+    "ring": { "smallestMetres": 0.3, "corners": 28, "screenEdge": 0.94 }
   },
   "careerPenalty": { "wideAimMetres": 4.45 },
   "careerFreeKick": { "wideAimMetres": 5.2, "bendMetres": 2.45, "aimStepMetres": 0.38, "aimHoldDelayMs": 220, "aimRepeatMs": 50 },
