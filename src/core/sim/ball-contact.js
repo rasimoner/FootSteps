@@ -7,6 +7,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { bootContactFraction, goForBall, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
+import { askedContactFraction } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
@@ -48,7 +49,7 @@ function earliestBootContact(simulation, motion, mayTouch = () => true) {
   const runtime = simulationRuntime(simulation);
   return runtime.players.reduce((earliest, player, index) => {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
-    const previous = playerSegmentStart(runtime, index, motion), fraction = bootContactFraction(player, previous, motion);
+    const previous = playerSegmentStart(runtime, index, motion), fraction = unlessAsked(simulation, player, { motion, otherwise: () => bootContactFraction(player, previous, motion) });
     return fraction !== null && contactPrecedes(simulation, { player, fraction }, earliest) ? { player, fraction, previous } : earliest;
   }, null);
 }
@@ -60,14 +61,25 @@ function earliestContactWithin(simulation, motion, mayTouch) {
   runtime.players.forEach((player, index) => {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
-    const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, startingCarryContactMotion(simulation, player, contactMotion)));
     const skill = pendingFreeSkillContact(simulation.ball, player);
-    const fraction = skill ? freeSkillContactFraction(simulation, player, motion) : simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
+    const fraction = skill ? freeSkillContactFraction(simulation, player, motion)
+      : unlessAsked(simulation, player, { motion: contactMotion, otherwise: () => simulationContactFraction(player, previous, reachMotion(simulation, player, contactMotion)) });
     if (fraction === null) return;
     const candidate = { player, fraction, previous, ...(skill ? { freeSkill: skill } : {}) };
     if (contactPrecedes(simulation, candidate, earliest)) earliest = candidate;
   });
   return earliest;
+}
+
+// He who has asked to strike the ball as it comes meets it when he hits it best, everybody else as soon as he reaches it.
+function unlessAsked(simulation, player, { motion, otherwise }) {
+  const asked = askedContactFraction(simulation, player, motion);
+  return asked === undefined ? otherwise() : asked;
+}
+
+function reachMotion(simulation, player, motion) {
+  const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, startingCarryContactMotion(simulation, player, motion)));
+  return simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach));
 }
 
 // Let a goal-bound shot pass a yielding teammate's reach, not through their body.

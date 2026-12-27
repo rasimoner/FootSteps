@@ -10,6 +10,7 @@ import { predictSimulationBall } from './ball-physics.js';
 import { simulationPassFlight } from './pass-flight.js';
 import { strikeContactOn } from './strike-contact.js';
 import { clampSimValue } from './geometry.js';
+import { firstTimeBoot } from './first-time-strike.js';
 import { drawSimulationRandom } from './simulation-runtime.js';
 
 export function redirectSimulationAerial(simulation, player, { touching, time }) {
@@ -17,15 +18,27 @@ export function redirectSimulationAerial(simulation, player, { touching, time })
   Object.assign(simulation.ball, touching);
   const choice = chooseSimulationAerial(simulation, player, { touching, time });
   if (!choice) return false;
+  strikeFirstTime(simulation, player, { choice, touching, time });
+  return true;
+}
+
+// As it comes, without taking it down.
+export function strikeFirstTime(simulation, player, { choice, touching, time }) {
   settleSimulationPass(simulation, { position: touching.position, controlled: true, playerId: player.id, teamId: player.teamId, time });
   const index = emitSimulationEvent(simulation, { type: 'aerialContact', time, kind: choice.kind, result: choice.result,
-    fromId: player.id, teamId: player.teamId, fromPos: { ...touching.position }, toPos: { ...choice.option?.target ?? touching.position }, height: touching.height });
+    fromId: player.id, teamId: player.teamId, fromPos: { ...touching.position }, toPos: { ...choice.option?.target ?? touching.position }, height: touching.height,
+    ...withBoot(simulation, player, { choice, time }) });
   if (choice.result === 'shot') releaseOpenPlayShot(simulation, player, { ...choice.option, contactTime: time });
   else if (choice.result === 'pass') releaseHeadPass(simulation, player, { ...choice.option, startHeight: touching.height, contactTime: time, style: choice.kind });
   else releaseAerialClearance(simulation, player, { touching, time });
   simulation.events[index].toPos = { ...simulation.ball.position };
   completeAerialContact(simulation, player, { kind: choice.kind, time });
-  return true;
+}
+
+function withBoot(simulation, player, { choice, time }) {
+  if (!['volley', 'halfVolley'].includes(choice.kind)) return {};
+  const target = choice.option?.target ?? simulation.ball.position;
+  return { strike: firstTimeBoot(simulation, player, { target, time }) };
 }
 
 function completeAerialContact(simulation, player, { kind, time }) {

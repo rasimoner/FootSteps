@@ -214,7 +214,7 @@ Temasın çizimi; motorun kaydettiği itişi okur, oyunu değiştirmez. Uzunlukl
 
 ## match-sim-restarts.json (`RESTART_DATA`)
 
-Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas yarıçapı; frikik çıkış hızı ve barajın tepki/sıçrama zarfı. Sonuç zarı yoktur. Aynı ortak top uçuşu ve oyuncu hareket sınırlarını kullanır. `aerial.halfVolley`: yerden yeni sekmiş ortaya yarım vole için topun en fazla yüksekliği ve en az yükselme hızı.
+Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas yarıçapı; frikik çıkış hızı ve barajın tepki/sıçrama zarfı. Sonuç zarı yoktur. Aynı ortak top uçuşu ve oyuncu hareket sınırlarını kullanır. `aerial.halfVolley`: yerden yeni sekmiş ortaya yarım vole için topun en fazla yüksekliği ve en az yükselme hızı. `aerial.foreseen`: durdurmadan vurulacak topun önceden görülmesi: kaç saniye ileri (`latestSeconds`) ve hangi aralıkla (`lookSeconds`) bakıldığı, top kaç metre yakındayken (`nearMetres`), bekleyenin en yüksek hızı (`standsBelowSpeed`), topa vücudun ne kadar önünde vurulduğu (`aheadMetres`) ve en uzak erişim (`reachMetres`).
 
 `match-sim-restarts.json`: frikikte kapalı açıklığın beceri maliyeti, gerçek penaltı erken yönelim/Panenka koşulları ve ofsaytın noktasal mücadele/görüş/kasti oyun ölçüleri. Hareket ve sonuç mevcut fiziktedir. `match-sim-view.json.replay`: 360 kare sınırı (ekranın gösterdiği sıklıkta, yaklaşık 6 sn), 0,35× görsel tekrar ve eski yıldız kadraj ölçüleri; `offside`: eski sarı çizgi ve görünür olay kadrajı.
 
@@ -282,7 +282,7 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
-`playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `placed` plase: direğe ne kadar yakın nişan alınabildiği (`caution`, sert şutun payına göre), ayağın içiyle vurmanın sapmadan bıraktığı pay (`errorShare`) ve halkadaki kıvrılan yolun nokta sayısı (`wayPoints`). `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
+`playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `placed` plase: direğe ne kadar yakın nişan alınabildiği (`caution`, sert şutun payına göre), ayağın içiyle vurmanın sapmadan bıraktığı pay (`errorShare`) ve halkadaki kıvrılan yolun nokta sayısı (`wayPoints`). `halfVolley` sekip kalkan topa durdurmadan vuruş: sapmanın katı (`errorShare`) ve vücudun kaleden en fazla dönüklüğü (`mostTurn`, 1 yarım tur). `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
 
 ## santra-demo.json (`SANTRA_DEMO`)
 

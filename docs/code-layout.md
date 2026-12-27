@@ -344,7 +344,7 @@ Faz 2 duran top modülleri: `core/sim/restart-state.js` yalnız hazırlık durum
 
 `core/sim/cross-delivery.js` servis seçimi, ortak pas uçuşu ve orta olayını; `cross-layout.js` gerçek koşucu/markajcı/kaleci yerleşim hedeflerini kurar. Eski director çalıştırılmaz. Kabul: `tests/match-sim-cross-delivery.test.cjs`.
 
-`core/sim/aerial-choice.js` gerçek temas yüksekliği, mesafe/yön ve güvenli çıkışla kafa/vole/uzaklaştırma niyetini seçer. `aerial-contact.js` aynı topun gerçek temasını ve kalan fizik adımını yürütür. Motor sonucu animasyondan okunmaz. Kabul `match-sim-aerial-finishes.test.cjs`; başarısız röveşata ayrı `tests/reproductions/remaining-bicycle.cjs`.
+`core/sim/aerial-choice.js` gerçek temas yüksekliği, mesafe/yön ve güvenli çıkışla kafa/vole/uzaklaştırma niyetini seçer. `aerial-contact.js` aynı topun gerçek temasını ve kalan fizik adımını yürütür. `first-time-strike.js` durdurmadan vurulacak topu önceden görür (kim, hangi ayak, ne zaman, nerede), `manual-half-volley.js` oyuncunun top gelmeden bıraktığı şutu yarım voleye çevirir. Motor sonucu animasyondan okunmaz. Kabul `match-sim-aerial-finishes.test.cjs`, `half-volley-on-demand.test.cjs`; başarısız röveşata ayrı `tests/reproductions/remaining-bicycle.cjs`.
 
 `core/players/move-eligibility.js` eski movesFor kurallarının saf tek kaynağıdır; eski motor ve yeni fizik aynı yetenek listesini okur. `sim/ground-skill-choice.js` gerçek alan/baskı/hız ve beceriden seçim; `ground-skills.js` aynı taşıma içindeki fiziksel temas dizileri; `presentation/sim/scene-skill-feet.js` eski salt ayak eğrileriyle çizimdir. Eski beat jeneratörleri veya hareket/top çözücüleri çalışmaz.
 

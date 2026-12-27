@@ -20,6 +20,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
 import { sendTakerToBall } from './ball-taking.js';
+import { foreseeFirstTimeStrike } from './first-time-strike.js';
 import { watchSimulationBall } from './ball-watching.js';
 import { aimsRoundBodies } from './body-paths.js';
 import { separateSimulationBodies } from './body-contact.js';
@@ -105,6 +106,7 @@ function finishBallMovement(simulation, owned, { control, yielding }) {
   trackSimulationBeats(simulation);
   updateSimulationReferee(simulation);
   recordSimulationPossessionTime(simulation);
+  foreseeFirstTimeStrike(simulation);
 }
 
 function applyOffBallReplay(simulation, ball) {

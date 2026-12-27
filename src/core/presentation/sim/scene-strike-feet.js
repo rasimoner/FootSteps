@@ -72,12 +72,12 @@ function layOverRun(actor, { name, strike, onTheRun, clipShare, weight, fade }) 
 }
 
 function describePath(actor, strike, { frame, velocity }) {
-  const kind = strikeKind(strike), side = strike.foot, ball = new THREE.Vector3().copy(frame.ball.struckAt).setY(0);
+  const kind = strikeKind(strike), side = strike.foot, ball = strike.meets ? new THREE.Vector3(strike.meets.x, 0, strike.meets.y) : new THREE.Vector3().copy(frame.ball.struckAt).setY(0);
   const point = strike.point ? new THREE.Vector3(strike.point.x, 0, strike.point.y) : ball.clone();
   const direction = new THREE.Vector3(strike.target.x, 0, strike.target.y).sub(point).normalize();
   const inward = side === 'Left' ? 1 : -1, bearing = wrap(actor.heading - Math.atan2(direction.x, direction.z));
   const elapsed = strike.contactAt == null ? -Infinity : frame.physicsTime - strike.contactAt;
-  return { technique: strike.technique, kind, side, inward, point, recorded: !!strike.point, ball, direction, bearing, elapsed, velocity: new THREE.Vector3().copy(velocity).setY(0), yaw: bootYaw({ technique: strike.technique, inward, bearing }) };
+  return { technique: strike.technique, kind, side, inward, point, height: strike.meets?.height ?? 0, recorded: !!strike.point, ball, direction, bearing, elapsed, velocity: new THREE.Vector3().copy(velocity).setY(0), yaw: bootYaw({ technique: strike.technique, inward, bearing }) };
 }
 
 // The part of the boot that meets the ball faces the ball's path, as far as an ankle and a hip allow.
@@ -186,10 +186,10 @@ function followBall(runtime, actor, path) {
   placeBoot(actor, { side: path.side, target, yaw: path.yaw * (1 - progress), weight: 1 - smoothstep(progress, 0, 1) });
 }
 
-function bootTarget(actor, { direction, technique, yaw }, { from, along }) {
+function bootTarget(actor, { direction, technique, yaw, height }, { from, along }) {
   const axis = new THREE.Vector3(0, 0, 1).applyAxisAngle(up, actor.heading - yaw);
   return from.clone().addScaledVector(direction, along - settings.contactMetres)
-    .addScaledVector(axis, settings.contactAlong[technique]).setY(pose.plantHeight);
+    .addScaledVector(axis, settings.contactAlong[technique]).setY(pose.plantHeight + height);
 }
 
 /* He sinks into the strike as his weight comes onto the leg he stands on, and further for a ball or a stand that a
