@@ -44,4 +44,4 @@ function describe({ simulation, carrier, pressers }) {
 }
 
 
-module.exports = { standingDuel, playOut, turnBetween, metresBetween };
+module.exports = { standingDuel, reseed, playOut, turnBetween, metresBetween };

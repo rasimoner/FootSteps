@@ -3,12 +3,13 @@ import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
+import { arrivalOf, rollOntoBoot, stopArriving } from './scene-ball-arrival.js';
 import { bendWay, rollBack, settleDown } from './scene-ball-return.js';
 import { wrap } from './scene-body-heading.js';
 import { carrierPath } from './scene-carrier-path.js';
 import { ballGap, drawnLeg } from './scene-leg-shape.js';
 import { isOffHisFeet } from './scene-off-feet.js';
-import { rolled, slowed } from './scene-rolling-ball.js';
+import { rolled, rollOn } from './scene-rolling-ball.js';
 import { keepTouch, liesWell, planTouch, spotAhead, velocityAfter } from './scene-touch-plan.js';
 
 const { settle, touch: limits, clearance } = DRIBBLE_VIEW, { radius } = MATCH_SIM_DATA.ball, SIDES = ['Left', 'Right'], otherSide = { Left: 'Right', Right: 'Left' };
@@ -44,7 +45,7 @@ const isElsewhere = ({ motor: before }, motor, seconds) => before.distanceTo(mot
 function moveOn(ball, { frame, carrier, actors, motor, seconds }) {
   const taken = secondsToTaking(frame, carrier);
   if (taken == null && ball.hastens && !isLeftBehind(frame)) stopHastening(ball, { carrier, motor, seconds });
-  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, played: frame.ball.velocity, taking: actors.get(carrier.id).sceneTaking });
+  if (carrier && ball.carrierId !== carrier.id) takeOver(ball, { carrier, motor, actor: actors.get(carrier.id), time: frame.physicsTime - seconds });
   if (taken != null) hastenToTaker(ball, { motor, seconds, left: taken });
   else if (carrier) rollAlong(ball, { carrier, actor: actors.get(carrier.id), motor, course: frame.ball.course, seconds, time: frame.physicsTime });
   else if (isLeftBehind(frame)) rollBack(ball, { motor, seconds });
@@ -99,20 +100,23 @@ function secondsToStrike({ players, physicsTime }) {
   return strike?.contactAt == null ? null : Math.max(0, strike.contactAt - physicsTime);
 }
 
-/* A pass he can play is met by his own boots. One that comes faster than that he has taken already: it goes the way the
-   motor says he has played it, if it is drawn anywhere near there. A boot that has gone out to take it plays it at once. */
-function takeOver(ball, { carrier, motor, played, taking }) {
-  const { x, z } = carrier.velocity, run = new THREE.Vector3(x, 0, z);
+/* A pass he can play is met by his own boots. One that comes faster than that he has taken already, if it is drawn anywhere
+   near where the motor has it: a boot is there when it arrives. One that has gone out to take it plays it at once. */
+function takeOver(ball, { carrier, motor, actor, time }) {
+  const run = new THREE.Vector3(carrier.velocity.x, 0, carrier.velocity.z), { sceneTaking: taking } = actor;
   Object.assign(ball, { carrierId: carrier.id, touch: null, held: null, settling: null });
-  if (taking) Object.assign(ball, { velocity: run, touch: { side: taking.side, style: 'low', half: limits.dragSeconds, time: taking.time, hurried: true, takes: true } });
-  else if (ball.velocity.distanceTo(run) > settle.tamedSpeed && ball.position.distanceTo(motor) < settle.lostMetres) ball.velocity.set(played.x, 0, played.z);
+  if (taking) Object.assign(ball, { velocity: run, touch: takingTouch(taking) });
+  else if (ball.velocity.distanceTo(run) > settle.tamedSpeed && ball.position.distanceTo(motor) < settle.lostMetres) ball.touch = { ...takingTouch(arrivalOf(ball, { actor, run, time })), arrives: true };
 }
+
+const takingTouch = ({ side, time }) => ({ side, style: 'low', half: limits.dragSeconds, time, hurried: true, takes: true });
 
 function rollAlong(ball, { carrier, actor, motor, course, seconds, time }) {
   const path = carrierPath(actor, carrier, { course, motorBall: motor, ball: { position: ball.position.clone(), velocity: ball.velocity.clone() } });
   if (ball.held) dragAlong(ball, path, { actor, seconds, time });
-  ball.position.copy(rolled(ball, seconds)).setY(motor.y);
-  ball.velocity.copy(slowed(ball.velocity, seconds));
+  if (ball.touch?.arrives && ball.touch.time <= time) stopArriving(ball, { path, seconds, late: time - ball.touch.time });
+  else rollOn(ball, seconds);
+  ball.position.setY(motor.y);
   ball.path = path;
   if (isDown(actor, ball.lifted) || playsAgain(actor, ball, time)) ball.lifted = null;
   ball.touch = nextTouch(ball, path, { time });
@@ -126,7 +130,7 @@ const playsAgain = ({ scenePlants }, { lifted, playedAt }, time) => !!scenePlant
 
 function nextTouch(ball, path, { time }) {
   if (ball.held) return null;
-  if (isTaking(ball.touch, time)) return { ...ball.touch, met: ball.position.clone(), push: ball.position.clone().sub(path.positionAt(0)).setY(0).normalize() };
+  if (isTaking(ball.touch, time)) return takenAt(ball, path, Math.max(0, ball.touch.time - time));
   const last = ball.touch, isDue = last && time <= last.time + limits.lateSeconds && (last.hurried || last.time - time < limits.leadSeconds);
   const kept = isDue && keepTouch(ball, path, { ...last, after: Math.max(0, last.time - time) });
   if (kept) return { ...kept, hurried: last.hurried, time: last.time };
@@ -134,7 +138,9 @@ function nextTouch(ball, path, { time }) {
   return planned && { ...planned, time: time + planned.after };
 }
 
-// The leg he has stretched for an opponent's ball goes on until it is there, however far that is.
+const takenAt = (ball, path, after) => { const met = rolled(ball, after); return { ...ball.touch, met, push: met.clone().sub(path.positionAt(after)).setY(0).normalize() }; };
+
+// The leg he has stretched for an opponent's ball, or a hard pass, goes on until it is there, however far that is.
 const isTaking = (touch, time) => !!touch?.takes && time <= touch.time + limits.takingLateSeconds;
 
 /* No leg gets to it, and the motor has it at his feet all the same: it runs after him, bending its way no more than a
@@ -197,7 +203,10 @@ function takeStep(ball) {
 // The moment of the touch has come: a boot that is at the ball sends it away.
 function meetBoot(ball, actors, time) {
   const { touch, path } = ball, actor = actors.get(ball.carrierId);
-  if (!actor || time < touch.time - limits.earlySeconds || ballGap(drawnLeg(actor, touch.side), ball.position).gap > limits.gapMetres) return;
+  if (!actor || time < touch.time - limits.earlySeconds) return;
+  const between = ballGap(drawnLeg(actor, touch.side), ball.position);
+  if (between.gap > (touch.rollsOnto ?? limits.gapMetres)) return;
+  if (touch.rollsOnto) rollOntoBoot(ball, between);
   ball.velocity.copy(velocityAfter({ ...touch, met: ball.position, velocity: ball.velocity, path, after: 0 }));
   if (touch.style === 'sole' && standsWell(actor, otherSide[touch.side])) ball.held = { ...touch, since: time, until: time + limits.dragSeconds };
   else ball.stepsDown = path.runs && touch.style === 'low' ? touch.side : null;

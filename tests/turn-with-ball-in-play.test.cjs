@@ -8,7 +8,7 @@ const { recordSuddenTurns } = require('../tools/turn-report/sudden-turns.cjs');
 
 /* The same as in turn-with-ball.test.cjs for a man on the run: the user's, with an opponent at him, and the computer's in a career
    match, who turns with the same feet. */
-const LONGEST_BEHIND_SECONDS = 0.5, MIDDLE_BEHIND_SECONDS = 0.3, DEEPEST_CENTIMETRES = 6, FIRST_SECONDS = 1.2, RUN_SECONDS = 1.7, TURNS = [2, -3, 4], FIXTURES = [0, 1, 4, 14, 18, 19], LEAST_SUDDEN_TURNS = 6;
+const LONGEST_BEHIND_SECONDS = 0.5, MIDDLE_BEHIND_SECONDS = 0.3, DEEPEST_CENTIMETRES = 6, FIRST_SECONDS = 1.2, RUN_SECONDS = 1.7, TURNS = [2, -3, 4], FIXTURES = [1, 4, 6, 14, 15, 18], LEAST_SUDDEN_TURNS = 6;
 const view = openCarrierView(path.join(__dirname, '..'));
 
 const read = async ({ frames, carrierId, setsOffAt, course }) => readRun((await (await view)({ frames, carrierId })).filter(({ time }) => time >= setsOffAt), course);

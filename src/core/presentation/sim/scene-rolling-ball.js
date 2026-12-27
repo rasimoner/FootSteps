@@ -9,3 +9,8 @@ export function rolled({ position, velocity }, seconds) {
 }
 
 export const slowed = (velocity, seconds) => velocity.clone().setLength(Math.max(0, velocity.length() - rollingDeceleration * seconds));
+
+export function rollOn(ball, seconds) {
+  ball.position.copy(rolled(ball, seconds));
+  ball.velocity.copy(slowed(ball.velocity, seconds));
+}
