@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { sizeOf } from '../match3d/newview/rig.js';
+import { ballInGloves } from './glove-on-ball.js';
 
 // heldBy is authoritative possession. Its metric anchor stays in the engine; only the mesh uses the rig grip.
 export function createSimulationBallAnchor(runtime) {
@@ -23,6 +24,7 @@ export function simulationGripPoint(runtime, heldBy) {
   if (heldBy == null) return null;
   const actor = runtime?.players.find(player => player.id === heldBy && !player.offPitch);
   if (!actor) return null;
+  if (actor.sceneSaves) return ballInGloves(actor);
   return actor.bones.LeftHand.getWorldPosition(new THREE.Vector3())
     .add(actor.bones.RightHand.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5);
 }

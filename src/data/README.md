@@ -137,6 +137,39 @@ Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kuralları
 - **`marking`:** adam tutan oyuncu topla adamının arasına bakar: yolun `manShare` payı kadar, en çok `halfTurnDegrees`.
 - **`turning`:** koşmaya başlayan oyuncu gideceği yere bakmıyorsa (`aheadCosine`) ve o yöne `goesSpeed`'den hızlı gidiyorsa önce gövdesini çevirir.
 
+## match-sim-keeper-saves.json (`SAVES`)
+
+Kalecinin şutu karşılaması. Yalnız kariyer kurallarında geçerlidir; uzunluklar metre, süreler saniyedir.
+
+- **`angle`:** yerini bulduğunda (`arrivesWithinMetres`) durur; top küçük oynamalar yaptıkça `restlessMetres` dolmadan yeniden kıpırdamaz.
+- **`caughtMoving`:** şut geldiğinde yürüyorsa tepkisi hızının her m/sn'si için `delaySecondsPerSpeed` gecikir (en çok `maximumDelaySeconds`); ters yana gidiyorsa `wrongFootedShare` katı.
+- **`memory`:** aynı oyuncu üst üste `shots` kez aynı köşeye vurduysa kaleci orayı bekler: yine oraysa `soonerSeconds` erken, öbür köşeyse `laterSeconds` geç davranır. Ortadan `cornerFromMetres`'ten az açılan şut köşe sayılmaz.
+- **`hands`:** topu gövdesinin `forwardMetres` önünde karşılar.
+- **`pointBlank`:** vurulduktan `withinSeconds` içinde yanından geçen topa ancak gövdesi (`metres`) değer; kolu bacağı o sürede bir yere gidemez.
+- **`technique`:** kurtarış seçimi. Topun yana uzaklığına göre dümdüz (`straightMetres`), bir adım yan (`sideMetres`), tek elle uzanma (`stretchMetres`, `stretchDifficulty`); yüksekliğe göre yerden (`lowHeight`), göğüs (`chestHeight`), yandan yakalama (`sideHeight`). `foot`: yakından gelen alçak topa ayak. `keepsWithinSeconds`: buluşmaya bu kadar kala teknik değişmez. `leavesBeyondMetres`: direğin bu kadar dışına gidene atlamaz. `rootedSeconds`: buluşmaya bu kadar kala tepki verdiyse yalnız kolunu kaldırır ya da ayağını uzatır (`flinch`). `missedDifficulty`: yetişemediği topta parmakların bittiği yer.
+- **`body`:** topa uzanırken kalçanın yeri: kolun erişimi (`handReachMetres`), topun yüksekliğine göre kalça (`lowestHips`, `hipsPerBallHeight`), inerken kayma (`slideSharePerMetre`, `maximumSlideMetres`) ve yerdeki kalça (`groundHips`).
+- **`down`:** yerde. Top oyundayken (`live`), kucağındayken (`caught`) ve gol yedikten sonra (`beaten`) ne kadar yattığı ve ne kadar sürede kalktığı; diz üstünden kalkma (`kneelSeconds`). Yerdeyken erişimi `reachMetres` + uzanmanın `extensionShare` payı. Yanında duran topu (`gatherMetres`, `gatherHeight`, `gatherSpeed`) yuvarlanıp alır.
+- **`deflection`:** tutamadığı topun nereye gittiği: yumruk, ayak ve göğüs için ileri, yana ve yukarı.
+
+## match-sim-keeper-view.json (`KEEPER_VIEW`)
+
+Kariyer kalecisinin çizimi. Motorun söylediği buluşmayı okur, oyunu değiştirmez.
+
+- **`attempts`, `historySeconds`:** çizime son kaç kurtarış denemesinin, ne kadar geriye kadar verildiği.
+- **`stance`:** top `readyMetres` içindeyken hazır duruş; `spreadFromMetres`-`spreadAtMetres` arasında yaklaşan rakibe karşı büyüyen duruş, vuruş hazırlığında `windUpShare` kadar. `standsBelowSpeed` altında tam, `runsAboveSpeed` üstünde hiç.
+- **`gestures`:** oyun durunca: `proudFromMetres`'ten uzağa uzandığı kurtarıştan sonra yumruğunu sıkar; `ordersWithinMetres` içindeki rakip kornerinde ve frikiğinde `ordersAfterSeconds` sonra adamlarını yerleştirir.
+- **`push`, `contact`, `fall`, `rise`:** sıçrayış, topa değdiği andaki gövde, düşüş ve kalkış. `recoverSeconds`: ayakta kurtarıştan sonra duruşuna dönmesi. `gather`: boştaki topu alırken önceden eğilmesi.
+- **`gloves`, `boot`:** avucun ve ayağın top üstündeki yeri, elin topu ne kadar izlediği (`followSeconds`, `followMetres`), topu göğsüne çekmesi (`pullSeconds`), bırakması (`relaxSeconds`).
+
+## match-sim-gaze.json (`GAZE`)
+
+Bütün oyuncularda başın ve gövdenin topu izlemesi; yalnız çizimdir. Topla oynayan, vuran, düşen ve sevinen oyuncunun başı kendi hareketine bırakılır.
+
+- **`neck`:** boynun sınırı: yana, yukarı, aşağı; `share`: dönüşün boyuna düşen payı, kalanı baş yapar. `eyesDegrees`: son dereceleri gözler tamamlar.
+- **`trunk`:** top `fromDegrees`'ten yandaysa göğüs de fazlasının `share` payı kadar, en çok `maximumDegrees` döner.
+- **`pace`:** başın ne kadar çabuk ve en çok hangi hızla döndüğü.
+- **`behind`:** top `fromDegrees`'ten arkadaysa ve oyuncu `runningSpeed` üstünde koşuyorsa, `periodSeconds` içinde `looksShare` payı kadar omzunun üstünden topa, kalanında önüne bakar.
+
 ## frame-pace.json
 
 Ekranın çizim sıklığı, saniyedeki kare olarak. `picturesPerSecond`: normal sıklık (daha hızlı ekranlarda da üst sınır). `batterySaverPicturesPerSecond`: "Pil dostu" açıkken. `earlyMilliseconds`: ekranın tazelenmesi hiçbir zaman tam vaktinde gelmez; bir kare vaktinden en çok bu kadar erken çizilebilir. Motorun adımı (0,1 sn), oyun hızı ve tuşlar bunlara bağlı değildir.
@@ -223,7 +256,7 @@ Top sürmenin çizimi; motor bunu okumaz, topun yeri, hız ve denge değişmez. 
 - **`touch`:** bir dokunuş. `leadSeconds`: ayağın yola çıktığı an. `stepSeconds`, `hurryCost`, `standingCost`, `airborneCost`, `closeCost`, `stepBonus`, `styleCost`, `stretchCost`: hangi ayağın, ne zaman, ayağın üstüyle mi tabanıyla mı dokunacağını seçen ağırlıklar (`closeCost`: düz koşan oyuncunun topu altına alana kadar beklememesi için). `frontPhase`: adımın topa denk gelen anı. `lungeMetres`, `leanMetres`: uzaktaki topa uzanırken kalçanın inip yana kayması. `holdSeconds`, `dragSeconds`, `slipMetres`: tabanın topu ne kadar süre çektiği. `turnSeconds`: dönüşte topun bir sonraki dokunuşa kadar en az ne kadar yuvarlandığı. `earlySeconds`: topa erken varan ayağın beklemeden dokunabileceği süre. `againSeconds`: aynı ayağın topa yeniden dokunması için geçen en kısa süre. `rollsOut`: çimdeki ayağın durduramadığı top hızı; `astrayCost`: topu istenen yerden uzağa gönderecek dokunuşun ağırlığı. `takingSeconds`: rakibin topunu alacak ayağın yola çıktığı an; `takingLateSeconds`: ayak geç kaldıysa topu bekleyeceği en uzun süre.
 - **`reach`:** hangi dokunuşun rahat olduğu; öbürleri hiç seçilmez. `farthest`: ayağın içiyle/dışıyla (`low`), tabanla (`sole`) ve topla dönüp çıkarken tabanla (`stretched`) kalçadan uzaklık. `across`: öbür tarafa geçebileceği pay. `sole`: tabanın dokunabileceği topun önündeki en yakın ve en uzak yer, çıkışta uzanabileceği pay (`stretched`, `across`), yanındaki topa basabildiği yer (`beside`, `behind`) ve topu ileri yuvarlayabileceği en yüksek hız. `heel`: topuğun topu en az ne kadar geriye göndermesi gerektiği. `trailing`: koşarken arkada kalan bacağın topu yanına alabileceği uzaklık. `pushRadians`: ayağın topu en çok ne kadar yana ve geriye gönderdiği. `sideRadians`, `turnsRadians`: yana giden topta ayağın içini veya dışını topa çevirmesi. `crossMetres`, `besideMetres`: topun yanından öbür yana geçmemesi. `begunSlack`: başlamış bir dokunuşun payı.
 - **`carry`:** topun oyuncunun önünde durduğu yer (`leads`: hıza göre mesafe), hangi aralıkta kendi hâline bırakıldığı (`aheadMetres`, `steadyAheadMetres`, `acrossMetres`), duran oyuncuda ayağın yanındaki yeri (`restNear`, `restFar`), oyuncunun yolunun ne kadar önceden görüldüğü (`foreseenSeconds`) ve hangi değişimin düz koşu sayıldığı (`steadyTurn`, `steadyPush`), vücudun (`bodyMetres`) ve basan ayağın (`bootMetres`, `bootClearMetres`) etrafından geçirilmesi: en çok ne kadar yana açılacağı (`farthestAside`) ve iki yan yakın uzunluktaysa hangisinin seçileceği (`evenRadians`).
-- **`settle`:** çizilen topun motorun topuna geri dönmesi. `lostMetres`: bacağın yetişemediği uzaklık. `apartMetres`: top oyuncudan bu kadar uzaksa, `passedMetres`: oyuncu topu bu kadar geçtiyse ve top onunla gelmiyorsa (`comesAlong`: hızının en az bu kadarı) çizilen top motorunkinin yerinde kalır. `aheadRadians`: oyuncunun önünde yuvarlanan top, bacağın yetişemediği uzaklıkta da kendi hâline bırakılır. `tamedSpeed`: ayakta durdurulabilecek en hızlı pas; daha hızlısını motor zaten almıştır. `bendSpeed` (radyan/sn): kimsenin değmediği topun yolunu en çok ne kadar bükebileceği.
+- **`settle`:** çizilen topun motorun topuna geri dönmesi. `lostMetres`: bacağın yetişemediği uzaklık. `apartMetres`: top oyuncudan bu kadar uzaksa, `passedMetres`: oyuncu topu bu kadar geçtiyse ve top onunla gelmiyorsa (`comesAlong`: hızının en az bu kadarı) çizilen top motorunkinin yerinde kalır. `aheadRadians`: oyuncunun önünde yuvarlanan top, bacağın yetişemediği uzaklıkta da kendi hâline bırakılır. `tamedSpeed`: ayakta durdurulabilecek en hızlı pas; daha hızlısını motor zaten almıştır; çizilen top o zaman yuvarlanmaya devam eder, ona `takenMetres` kadar yaklaşınca ayak uzanır ve son `closesMetres` kapanınca topu alır. `bendSpeed` (radyan/sn): kimsenin değmediği topun yolunu en çok ne kadar bükebileceği.
 
 ## match-sim-skills.json
 

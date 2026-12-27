@@ -135,12 +135,16 @@ test('he shields the ball low: his knees are bent and his weight is down, and he
   assert.ok(Math.max(...hips(low)) - Math.min(...hips(low)) < 0.05, 'he does not bob up and down');
 });
 
+// Straight ahead of him, so that his chest does not turn to follow it.
+const WATCHED_BALL = { x: 40, y: 0 };
+
 const chestOverHips = ({ at, heading, joints }) => toHisLeft({ at, heading, joints }, 'Neck') - toHisLeft({ at, heading, joints }, 'Hips');
 
 for (const kind of ['outmuscled', 'lunge']) test(`${kind === 'lunge' ? 'a tackle at nothing' : 'beaten to it shoulder to shoulder'}: he staggers the way it took him and finds his balance`, async () => {
   const film = async unsteady => {
     const fixture = createBodyDuel(), { simulation, home: [player] } = fixture;
     running(player, { from: { x: 0, y: 0 }, to: { x: 20, y: 0 }, speed: 3 });
+    Object.assign(simulation.ball.position, WATCHED_BALL);
     const frames = playSteps(fixture, 18), sinceTick = simulation.tick - 17, left = { x: 0, y: -1 };
     if (unsteady) for (const frame of frames.filter(({ tick }) => tick > sinceTick && tick <= sinceTick + 6)) frame.players.find(({ id }) => id === player.id).duel.unsteady = { kind, ...left, sinceTick, untilTick: sinceTick + 6 };
     return (await filmPlayer(frames, { playerId: player.id, measure: joints })).pictures;

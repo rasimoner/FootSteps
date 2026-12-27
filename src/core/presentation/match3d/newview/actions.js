@@ -6,6 +6,7 @@
 //   Arm z: Left −80 / Right +80 hangs the arm, Left +80 / Right −80 raises it · x: − swings forward
 //   ForeArm y: Left −, Right + bends the elbow · Head x: + look down
 import * as THREE from 'three';
+import { KEEPER_ACTIONS } from './keeper-actions.js';
 import TECHNICAL_TURN_ACTIONS from '../../../../assets/models/technical-turn-poses.json' with { type: 'json' };
 import CELEBRATION_ACTIONS from '../../../../assets/models/goal-celebration-poses.json' with { type: 'json' };
 import { FALL_ACTIONS } from './fall-actions.js';
@@ -329,6 +330,7 @@ ACTIONS.receivingPivotLeft = mirror(ACTIONS.receivingPivot);
 
 // the keeper's hands in his set position (the legs come from the recorded crouch): up in front, palms out
 ACTIONS.keeperHands = { loop: true, mask: 'arms', keys: [{ t: 0, p: { LeftArm: [-62, 0, -60], RightArm: [-62, 0, 60], LeftForeArm: [0, -62, 0], RightForeArm: [0, 62, 0], Head: [-14, 0, 0] } }] };
+Object.assign(ACTIONS, KEEPER_ACTIONS);
 
 // V7.9 the scorpion (the legs are placed by foot targets, the arms by hand targets): the push off, the back
 // arched with the head up in flight while the knees fold the heels up over him, then the landing

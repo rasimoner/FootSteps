@@ -11,7 +11,7 @@ export function poseSimulationHands(runtime, actor, frame) {
   if (punch) { reachWithBothHands(runtime, actor, punch); return; }
   const follow = actor.keeper ? null : throwFollowThrough(actor, frame);
   if (follow) { reachWithBothHands(runtime, actor, follow); return; }
-  if (!actor.keeper && frame.ball.heldBy !== actor.id) return;
+  if (actor.sceneSaves || !actor.keeper && frame.ball.heldBy !== actor.id) return;
   const grip = observedGrip(actor, frame);
   if (!grip || grip.weight <= 0) return;
   const punt = keeperPuntHandTarget(actor, frame);
