@@ -65,3 +65,5 @@ Yenilemeler:
 - İkili mücadele (kayıt formatı 21): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 20 → 21. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.
 
 - Topa bakan kaleciler (kayıt formatı 22): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 21 → 22. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi, ekranlar ve maç referansları değişmedi.
+
+- Gerçek top fiziği (kayıt formatı 23): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 22 → 23. Kontrol: sürüm geçici olarak 22 yapılınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.
