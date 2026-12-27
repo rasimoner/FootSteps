@@ -163,6 +163,10 @@ Takımın kendi pasında oyuncu bacağını, pas yolu temas anında da açık ka
 
 Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci topu elle atmadan önce alıcısına döner.
 
+Top rakipteyken kaleci hep topa bakar: yan adım ve geri adımla yer değiştirir, yalnız uzak bir yere dönüp koşar. Şut hazırlanırken ayaklarını yere basar; yürürken yakalanırsa tepkisi gecikir, ters yöne yürüyorsa daha çok gecikir. Aynı oyuncu üst üste iki kez aynı köşeye vurduysa kaleci orayı bekler: yine oraya gelirse 0,05 saniye erken, başka yere gelirse 0,05 saniye geç davranır. Çok yakından vurulan topa yalnız gövdesi ve o ana kadar açılabilen kolu bacağı değer.
+
+Topu olmayan bütün oyuncular topa ya da topla adamının arasına yarı dönük durur; adamı arkasına koşunca döner ve koşar. Senin yönettiğin oyuncu çubuğa göre döner.
+
 Kaleci, takım arkadaşının sürdüğü topu iki dokunuş arasında almaz. Topa ancak arkadaşı yere düşerse ya da top onun en uzun dokunuşundan (2,7 metre) daha uzağa giderse dokunur. Kural iki modda ve iki takımda aynıdır.
 
 ### 3D Oyuncu modunda devre arası

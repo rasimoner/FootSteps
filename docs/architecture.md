@@ -135,6 +135,7 @@ Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Koşarken arkaya verilen pasta düğmeyle temas arası 0,06 saniye; ayak o an adımın geç bir yerindeyse 360 basışın 16'sında bir karede 21 m/sn'den hızlı gider (0.42.0'da 20). Süre motorun (`match-sim-strikes.json`), çizimle düzelmez.
 - Özel stilli paslar (topuk, rabona, bakmadan pas hazırlığı) `sim/pass-technique.js`'teki kendi süresini kullanır; `strike-process.js` ile birleştirilmedi.
 - Maç olaylarının kariyer kopyası (`M.events`), şutun isabetini anlatıldığı an bildiği kadarıyla saklar; isabet bir an sonra belli olursa kopya güncellenmez (0.40.1'de de vardı, 14 maçta 1). İstatistikler motordan geldiği için etkilenmez.
+- Kaleci şutu kendi hizasındaki (saha boyuna dik) düzlemde karşılar. Dip çizgiye yakın, çok dar açıdan gelen ve onunla direk arasından geçen top o düzlemi uzakta keser; kaleci yetişebileceği topa bazen uzanmaz. Düzlem topun yoluna dik olmalı (`keeper-meeting.js`, `keeper-reach.js`).
 
 
 ## Faz 4: saniyelik simülasyon ve laboratuvar
