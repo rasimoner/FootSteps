@@ -20,9 +20,10 @@ test('the flight report says what the air leaves of the pace, for hard balls apa
 const shot = fields => ({ scene: 'one-on-one', kind: 'placed', corner: 'far', fromLine: 10, outcome: 'save', onTarget: true, metres: 11, pace: 18, xg: 0.2, bend: 0.3, ...fields });
 
 test('the finesse report sets the goals of each corner side by side and leaves out what was shot from outside the box', () => {
-  const rows = summarizeFinesse([shot({ outcome: 'goal' }), shot(), shot({ corner: 'near', onTarget: false, outcome: 'wide' }), shot({ fromLine: 20, outcome: 'goal' })]);
+  const { all: rows, distance } = summarizeFinesse([shot({ outcome: 'goal' }), shot({ metres: 14 }), shot({ corner: 'near', onTarget: false, outcome: 'wide' }), shot({ fromLine: 20, outcome: 'goal' })]);
   assert.deepEqual(Object.keys(rows), ['one-on-one · placed · far', 'one-on-one · placed · near']);
   const { shots, 'goal %': goals, 'save %': saves, 'bends m': bend } = rows['one-on-one · placed · far'];
   assert.deepEqual([shots, goals, saves, bend], [2, 50, 50, 0.3]);
   assert.equal(rows['one-on-one · placed · near']['wide %'], 100);
+  assert.deepEqual(['under', 'over'].map(side => distance[`one-on-one · placed · far · ${side} 12 m`]['goal %']), [100, 0]);
 });
