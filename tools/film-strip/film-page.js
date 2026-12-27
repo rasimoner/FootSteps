@@ -36,7 +36,7 @@ async function openStage({ match, size }) {
   stage.renderer.setSize(size.width, size.height, false);
   Object.assign(stage.camera, { aspect: size.width / size.height, fov: VIEW_DEGREES });
   stage.camera.updateProjectionMatrix();
-  return { stage, actors: createSimulationActors(stage.runtime, roster.describe, roster.dress), showBall: drawn => { ballView.update?.(drawn); placeBall(stage, drawn.ball.position); } };
+  return { stage, actors: createSimulationActors(stage.runtime, roster.describe, roster.dress), showBall: drawn => ballView.apply(drawn) };
 }
 
 function takePicture(stage, { ids, distance, height, angle }) {
@@ -55,12 +55,6 @@ function sampleAt(frames, time) {
 function middleOf({ runtime }, ids) {
   const shown = runtime.players.filter(({ id, offPitch }) => !offPitch && ids.includes(id));
   return shown.reduce((sum, { model }) => sum.add(model.position), new Vector3()).divideScalar(shown.length);
-}
-
-function placeBall({ ball, shadow }, { x, y, z }) {
-  ball.position.set(x, y, z);
-  shadow.position.x = x;
-  shadow.position.z = z;
 }
 
 globalThis.filmReady = true;
