@@ -6,10 +6,11 @@ import { dressCareerPlayer } from '../../src/core/presentation/sim/career-footba
 import { setCareer } from '../../src/core/state.js';
 import { fresh } from '../../src/modes/manager/app.js';
 import { sampleSimulationScene } from '../../src/core/presentation/sim/scene-frame.js';
+import { createPlayMarks } from '../../src/core/presentation/sim/scene-play-marks.js';
 import { createSimulationStage, drawScenePicture, loadSimulationSceneAssets } from '../../src/core/presentation/sim/scene-stage.js';
 import { loadCareerRosterModels, stadiumActorPresentation } from '../../src/core/presentation/sim/stadium-pilot-adapter.js';
 
-const PICTURE_SECONDS = 1 / 60, CHEST_METRES = 0.9, VIEW_DEGREES = 32, JPEG_QUALITY = 0.9;
+const PICTURE_SECONDS = 1 / 60, CHEST_METRES = 0.9, BALL = 'ball', VIEW_DEGREES = 32, JPEG_QUALITY = 0.9;
 
 // Our own team's faces are looked up in the open career.
 setCareer(fresh());
@@ -36,11 +37,12 @@ async function openStage({ match, size }) {
   stage.renderer.setSize(size.width, size.height, false);
   Object.assign(stage.camera, { aspect: size.width / size.height, fov: VIEW_DEGREES });
   stage.camera.updateProjectionMatrix();
-  return { stage, actors: createSimulationActors(stage.runtime, roster.describe, roster.dress), showBall: drawn => ballView.apply(drawn) };
+  const marks = createPlayMarks(stage.scene, stage.stadium);
+  return { stage, actors: createSimulationActors(stage.runtime, roster.describe, roster.dress), showBall: drawn => { ballView.apply(drawn); marks.observe(drawn); } };
 }
 
 function takePicture(stage, { ids, distance, height, angle }) {
-  const look = middleOf(stage, ids).setY(CHEST_METRES);
+  const look = ids.includes(BALL) ? stage.ball.position.clone() : middleOf(stage, ids).setY(CHEST_METRES);
   stage.camera.position.copy(look).add(new Vector3(Math.sin(angle) * distance, height, Math.cos(angle) * distance));
   stage.camera.lookAt(look);
   drawScenePicture(stage, look);
