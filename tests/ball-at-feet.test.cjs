@@ -16,8 +16,9 @@ const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS
 const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTLED_SECONDS = 3, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
-const MATCHES = { manager: { mode: 'manager', seed: 2, skipSeconds: 18, seconds: 25 }, player: { mode: 'player', seed: 9, skipSeconds: 18, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 10, skipSeconds: 37, seconds: 5 },
-  'passes that come hard': { mode: 'player', seed: 8, skipSeconds: 71, seconds: 14 } };
+const MATCHES = { manager: { mode: 'manager', seed: 2, skipSeconds: 18, seconds: 25 }, player: { mode: 'player', seed: 9, skipSeconds: 18, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 11, skipSeconds: 31, seconds: 5 },
+  'passes that come hard': { mode: 'player', seed: 2, skipSeconds: 10, seconds: 14 } };
+const HIGH_BALLS = { chest: { taker: 'away-ST', seed: 5, skipSeconds: 26.5, seconds: 4 }, thigh: { taker: 'away-RCM', seed: 2, skipSeconds: 30, seconds: 4 } };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 
@@ -46,9 +47,9 @@ for (const [name, stretch] of Object.entries(MATCHES)) test(`${name}: in a match
   assertMetFromOutside(pictures);
 });
 
-test('a high ball he has taken stays with him, and does not roll on as fast as it came', async () => {
-  const pictures = await drawn(recordStretch(await loadStrikeGame(), { mode: 'player', seed: 3, skipSeconds: 88, seconds: 5 }));
-  const farthest = Math.max(...pictures.filter(({ carrier }) => carrier === 'away-RW').map(({ away }) => away));
+for (const [name, { taker, ...stretch }] of Object.entries(HIGH_BALLS)) test(`a high ball he has taken with his ${name} stays with him, and does not roll on as fast as it came`, async () => {
+  const pictures = (await drawn(recordStretch(await loadStrikeGame(), { mode: 'player', ...stretch }))).filter(({ carrier }) => carrier === taker), farthest = Math.max(...pictures.map(({ away }) => away));
+  assert.ok(pictures.length > 30, 'he has it');
   assert.ok(farthest < FARTHEST_AFTER_A_CROSS, `the ball is drawn ${farthest.toFixed(1)} m from him`);
 });
 

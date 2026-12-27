@@ -6,10 +6,13 @@ const PICTURE_SECONDS = 1 / 60;
 let career;
 const view = () => (career ??= loadGame({ quiet: true })).api;
 
-/* `api` is the motor that plays the match: only that one knows which button the player holds. */
+/* `api` is the motor that plays the match: only that one knows which button the player holds, and which ball he is about to strike as it
+   comes. */
 function captureFrame(simulation, api) {
   const frame = plain(view().captureSimulationFrame(simulation));
-  if (api) frame.ball.readied = plain(api.readiedStrike(simulation));
+  if (!api) return frame;
+  frame.ball.readied = plain(api.readiedStrike(simulation));
+  frame.ball.strike ??= plain(api.firstTimeStrike(simulation));
   return frame;
 }
 

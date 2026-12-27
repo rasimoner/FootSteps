@@ -20,6 +20,8 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 | D | Aşırtma | Sert şut | Plase şut | Şut çalımı |
 | E | Gökkuşağı | Topu öne açıp depar | Makas (step-over) | Dönüş (roulette) |
 
+Top size gelirken D (Şut) daha önce bırakılırsa ve top yerden sekip kalkıyorsa oyuncu durdurmadan vurur: yarım vole veya vole, gösterdiğiniz köşeye. Tuş basılı tutulursa ya da top alçalıyorsa önce indirir. Durdurmadan vuruşun sapması biraz fazladır.
+
 Kariyer Oyuncu modundaki E + üst (mobil Koşu butonunu yukarı kaydırma) artık gerçek gökkuşağı hareketini ister: top önde kontrol edilebilir yakınlıkta ve oyuncu yavaşken üç ayrı ayak temasıyla arkadan havalandırılır. Rakip her aşamada topu kazanabilir. Yüksek teknikli otonom oyuncular uygun konumda iki ayrı havalandırma temasından oluşan sektirme veya mevcut sombrero hareketini de seçebilir. Ayrı derbi demosunun eski sombrero kontrolü değiştirilmemiştir.
 
 E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
@@ -200,7 +202,7 @@ Serbest vuruşta çok yakındaki takım arkadaşları topun ilk birkaç metresin
 
 ### Kariyer 3D oyuncu kontrolünde pas ve saha dışına çıkış
 
-Manuel yerden pasın hafif dokunuşu amaçlanan oyuncuya ulaşır, fakat hedefin çok ötesine yuvarlanmaz. Tam güç sınırı aynı kalır. Açık oyundaki manuel havadan pas ve orta, ilk saha temasında yatay hızının bir kısmını kaybeder. Havadaki yörünge, şutlar, duran toplar ve otomatik menajer pasları değişmez.
+Manuel yerden pasın hafif dokunuşu amaçlanan oyuncuya ulaşır, fakat hedefin çok ötesine yuvarlanmaz. Tam güç sınırı aynı kalır. Havadan pas ve orta, bütün toplar gibi yere değince seker ve çim yatay hızının bir kısmını alır; bunun için ayrı bir kural yoktur (`docs/match-sim.md`, "Fizik ve kontrol").
 
 Taç veya kale vuruşu kararı çizgide verilir. 3D sunum, oyun yeniden başlamadan önce topun saha dışına doğru kısa hareketini ve uygun açıdaki reklam panosu temasını gösterir. Hareket sadece görseldir: yeniden başlama yeri ve anı değişmez, topu alan taççı gizlenmez.
 

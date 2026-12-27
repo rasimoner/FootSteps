@@ -179,14 +179,12 @@ test('falso curves in the air while keeping the selected nominal goal-line targe
     const ball=simulation.ball, event=simulation.events.at(-1);
     assert.equal(event.toPos.y,2.5*direction);
     assert.equal(event.style,'placed');
-    assert.equal(Math.sign(ball.shot.curveAcceleration),curve*direction);
-    const seconds=(event.toPos.x-ball.position.x)/ball.velocity.x;
+    const seconds=api.simulationBallSecondsToLine(ball,event.toPos.x);
     const mid=api.predictSimulationBall(ball,seconds/2), end=api.predictSimulationBall(ball,seconds);
     assert.ok(mid.height>0);
     assert.ok(Math.abs(mid.position.y-end.position.y/2)>1);
     assert.ok(Math.abs(end.position.y-event.toPos.y)<2.5,'ordinary shot error still applies');
-    const rebound={...ball,shot:{...ball.shot,rebound:true}};
-    assert.equal(api.predictSimulationBall(rebound,seconds/2).velocity.y,ball.velocity.y);
+    assert.equal(Math.sign(end.velocity.y-ball.velocity.y),curve*direction,'it is pulled to the side he asked for');
   }
 });
 

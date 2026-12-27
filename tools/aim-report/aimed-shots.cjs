@@ -10,21 +10,28 @@ const RANGE_METRES = 22, BETWEEN_MOMENTS_SECONDS = 1, SHOT_KEY = 'KeyD', LATEST_
 const SPOTS = { left: -3, centre: 0, right: 3, idle: null }, PRESS_SECONDS = [0.1, 0.4, 0.7];
 
 /* Every moment of a first half in which one of the user's men has the ball within range of the goal, played on again and again
-   from there: with the thumb at each spot of the goal and with each press of the real shot button. */
-function shootFromMatch({ fixture, view }) {
-  const page = loadGame({ page: 'derbi.html', quiet: true, root: path.join(view, 'src'), first: [sourceDefining('bindDerbyControls', { page: 'derbi.html' }).file] });
-  const shots = [];
-  let nextAt = 0;
-  playFirstHalf({ fixture, view }, (simulation, api) => {
-    if (simulation.time < nextAt || !isInRange(simulation)) return;
-    nextAt = simulation.time + BETWEEN_MOMENTS_SECONDS;
-    const checkpoint = JSON.stringify(api.snapshotSimulation(simulation));
-    for (const spot of Object.keys(SPOTS)) for (const pressSeconds of PRESS_SECONDS) {
-      const shot = shootFrom({ api, page, simulation: api.restoreSimulation(JSON.parse(checkpoint)) }, { spot, pressSeconds });
-      if (shot) shots.push({ fixture, moment: Number(simulation.time.toFixed(1)), spot, pressSeconds, ...shot });
-    }
+   from there: with the thumb at each spot of the goal and with each press of the real shot button. The match may be another version's
+   (`played`), so that two versions shoot from the very same moments. */
+function shootFromMatch({ fixture, view, played = view }) {
+  const { api } = loadGame({ quiet: true, root: path.join(view, 'src') }), page = loadGame({ page: 'derbi.html', quiet: true, root: path.join(view, 'src'), first: [sourceDefining('bindDerbyControls', { page: 'derbi.html' }).file] });
+  return momentsOf({ fixture, view: played }).flatMap(({ time, checkpoint }) => {
+    const restored = () => {
+      const moment = JSON.parse(checkpoint);
+      api.relaunchSavedBall?.(moment.state.ball);
+      return api.restoreSimulation(moment);
+    };
+    return Object.keys(SPOTS).flatMap(spot => PRESS_SECONDS.map(pressSeconds => ({ spot, pressSeconds, ...shootFrom({ api, page, simulation: restored() }, { spot, pressSeconds }) })))
+      .filter(({ xg }) => xg != null).map(shot => ({ fixture, moment: Number(time.toFixed(1)), ...shot }));
   });
-  return shots;
+}
+
+function momentsOf(half) {
+  const moments = [];
+  playFirstHalf(half, (simulation, api) => {
+    if (simulation.time < (moments.at(-1)?.time ?? -Infinity) + BETWEEN_MOMENTS_SECONDS || !isInRange(simulation)) return;
+    moments.push({ time: simulation.time, checkpoint: JSON.stringify(api.snapshotSimulation(simulation)) });
+  });
+  return moments;
 }
 
 function isInRange(simulation) {

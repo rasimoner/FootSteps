@@ -48,6 +48,18 @@ test('a technically capable player volleys a mid-height cross without erasing in
   assert.ok(simulation.ball.height > .3);
 });
 
+test('a cross that comes up off the grass before him is struck on the half volley, if he can and the goal is near', () => {
+  const struck = ({ technique = 95, x } = {}) => {
+    const { api, simulation, player } = aerialFixture({ height: .15, ...(x == null ? {} : { x }) });
+    simulation.ball.verticalVelocity = 2.5;
+    player.attributes.technique = technique;
+    api.stepSimulation(simulation);
+    return simulation.events.find(event => event.type === 'aerialContact')?.kind;
+  };
+  assert.equal(struck(), 'halfVolley');
+  assert.equal(struck({ technique: 40 }), undefined, 'who cannot takes the ball down');
+  assert.equal(struck({ x: 8 }), undefined, 'far from the goal he takes it down');
+});
 
 
 test('pressure, wrong height or insufficient technique prevents an invented overhead finish', () => {

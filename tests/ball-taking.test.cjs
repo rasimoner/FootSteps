@@ -65,7 +65,7 @@ test('a boot put out for a tackle comes down on the ball, as near to where he ai
 });
 
 test('the picture still sees the boot come in the very step in which the tackle wins the ball', async () => {
-  const { sceneTouchCue } = await bundleModules(['scene-touch-cue.js']), ball = { position: { x: 0, y: 0 }, height: 0 };
+  const { sceneTouchCue } = await bundleModules(['scene-touch-cue.js']), ball = { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, height: 0 };
   const won = { type: 'tackle', kind: 'standing', contact: 'ball', fromId: 'o4', time: 10.1 };
   const cue = contact => sceneTouchCue({ physicsTime: 10, ball }, { physicsTime: 10.1, ball: { ...ball, position: { x: 0.2, y: 0 } }, contacts: [contact] }, 10.05);
   assert.deepEqual([cue(won).playerId, cue(won).time, cue(won).position.x], ['o4', 10.1, 0.2]);

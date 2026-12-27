@@ -9,7 +9,7 @@ const { loadScene } = require('./support/simulation-scene.cjs');
 
 /* Whoever the camera does not see is posed a few times a second only: a phone has that much less to work out. Nobody can
    tell. The ones in the picture are drawn as they always were, and a replay shows everybody without a boot that slides. */
-const VIEW = path.join(__dirname, '..'), LANDSCAPE = 844 / 390, SEEN_WITHIN = 1e-9, LONGEST_REST_SECONDS = 0.12, STRETCH = { mode: 'manager', seed: 2, skipSeconds: 20, seconds: 12 };
+const VIEW = path.join(__dirname, '..'), LANDSCAPE = 844 / 390, SEEN_WITHIN = 1e-9, LONGEST_REST_SECONDS = 0.12, STRETCH = { mode: 'manager', seed: 2, skipSeconds: 70, seconds: 12 };
 
 async function watchStretch() {
   const api = await loadStrikeGame(), frames = recordStretch(api, STRETCH), full = await openView(VIEW), thinned = await openView(VIEW), { scene: { api: view, THREE } } = thinned;

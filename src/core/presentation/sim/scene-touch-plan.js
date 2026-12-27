@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
-import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { sizeOf } from '../match3d/newview/rig.js';
 import { rolled, slowed } from './scene-rolling-ball.js';
+import { paceToRoll } from '../../sim/ball-rolling.js';
 import { hasToCross, leftOf, stretchTo } from './scene-touch-reach.js';
 
-const { carry: settings, touch: limits, reach } = DRIBBLE_VIEW, { rollingDeceleration } = MATCH_SIM_DATA.ball, { lerp, clamp } = THREE.MathUtils;
+const { carry: settings, touch: limits, reach } = DRIBBLE_VIEW, { lerp, clamp } = THREE.MathUtils;
 const STYLES = ['low', 'heel', 'sole'], sideSign = { Left: 1, Right: -1 }, otherSide = { Left: 'Right', Right: 'Left' }, STAYS = new THREE.Vector3();
 
 /* The next touch of a dribble: with which boot, when, where the ball is then and which way it is sent. A ball that
@@ -89,7 +89,7 @@ function leavesBoot({ style, path, after }, { velocity, aimed }) {
 function wantedVelocity({ met, path, after, half, side }) {
   const turns = path.wayAt(after).dot(path.wayAt(after + 2 * half)) < Math.cos(settings.straightRadians) || path.velocityAt(after + half).distanceTo(path.velocityAt(after)) > settings.steadySpeed;
   const seconds = turns ? Math.max(half, limits.turnSeconds) : 2 * half, straight = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(met).setY(0);
-  const way = roundThem({ straight, before: path.wayAt(after + seconds / 2) }, inTheWay(path, { met, side, after, seconds })), covers = metres => metres.clone().divideScalar(seconds).addScaledVector(metres.clone().normalize(), rollingDeceleration * seconds / 2);
+  const way = roundThem({ straight, before: path.wayAt(after + seconds / 2) }, inTheWay(path, { met, side, after, seconds })), covers = metres => metres.clone().setLength(metres.length() > 0 ? paceToRoll(metres.length(), seconds) : 0);
   return { aimed: covers(way), straight: covers(straight) };
 }
 

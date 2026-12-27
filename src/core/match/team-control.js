@@ -93,11 +93,15 @@ export function derbyCanChallenge(game) {
 }
 
 function keepPending(game, previous) {
+  if (hasStruck(game, previous)) return false;
   const rebound = game.pending?.shotIndex;
   if (rebound == null) return keepPassRequest(game, previous);
   const ball = game.simulation.ball;
   return game.liveShot === rebound || currentCarrier(ball) === game.selectedId;
 }
+
+// One that he has met with his shot as it came up to him.
+const hasStruck = ({ simulation: { ball: { shot }, tick } }, playerId) => shot?.launchTick === tick && shot.fromId === playerId;
 
 // A pass request must not survive an interception.
 function keepPassRequest(game, previous) {
@@ -178,7 +182,7 @@ function preparedStrike(game, input) {
   const request = ['pass','shot'].includes(game.pending?.action) ? game.pending : input.preparing;
   if (!request) return null;
   const { action, receiver, crossTarget } = strikeCommand(game,{},request);
-  return { action, request, receiver, crossTarget };
+  return { action, request, receiver, crossTarget, letGo: !!game.pending };
 }
 
 function crossCommand(game,base,request) {

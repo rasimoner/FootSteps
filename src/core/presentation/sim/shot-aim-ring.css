@@ -3,4 +3,6 @@
 /* Two outlines, the dark one below: the goal stands before a bright crowd. */
 .sim-shot-aim polygon{fill:none;stroke:var(--palette-mint-5-21);stroke-width:7px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .sim-shot-aim polygon+polygon{fill:var(--palette-amber-66);fill-opacity:.35;stroke:var(--palette-amber-66);stroke-width:4px}
+/* The way of a ball that bends, dotted so that it does not hide the men it goes round. */
+.sim-shot-aim polyline{fill:none;stroke:var(--palette-amber-66);stroke-opacity:.8;stroke-width:4px;stroke-linecap:round;stroke-dasharray:1 11;vector-effect:non-scaling-stroke}
 .sim-shot-aim[data-over=true] polygon+polygon{fill:var(--palette-rose-61-2);stroke:var(--palette-rose-61-2)}

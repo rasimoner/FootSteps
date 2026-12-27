@@ -4,7 +4,7 @@ import { advanceSimulationShotBall } from './shot-step.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { simulationRuntime } from './simulation-runtime.js';
 import { recordSimulationNutmeg } from './ground-skills.js';
-import { predictSimulationBall } from './ball-physics.js';
+import { motionOf, predictSimulationBall } from './ball-physics.js';
 import { earliestSimulationBallContact } from './ball-contact.js';
 import { controlSimulationBall } from './ball-possession.js';
 import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-restart.js';
@@ -23,9 +23,7 @@ export function advanceStruckBall(simulation, contactTime) {
 }
 
 function advanceRollingSegment(simulation, { seconds, manualId }) {
-  const before = { position: { ...simulation.ball.position }, velocity: { ...simulation.ball.velocity },
-    height: simulation.ball.height, verticalVelocity: simulation.ball.verticalVelocity, flight: simulation.ball.flight };
-  const after = predictSimulationBall(before, seconds), startTime = simulation.time - seconds;
+  const before = motionOf(simulation.ball), after = predictSimulationBall(before, seconds), startTime = simulation.time - seconds;
   Object.assign(simulation.ball, after);
   const motion = { before, after, manualId, seconds, startTime };
   const contact = earliestSimulationBallContact(simulation, motion);

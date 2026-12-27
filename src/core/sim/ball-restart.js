@@ -6,6 +6,7 @@ import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { endSimulationCarry } from './dribbling.js';
 import { beginSimTransition } from './simulation-phases.js';
 import { beginSimulationRestart, usesPositionedSimulationRestarts, nearestSimulationThrower } from './restart-state.js';
+import { lyingStill } from './ball-motion.js';
 
 const { min } = Math;
 
@@ -28,7 +29,7 @@ export function resolveSimulationBallOut(simulation, before, timing) {
 function ballExitPresentation(simulation, { before, crossing, seconds, restartKind }) {
   if (!usesPositionedSimulationRestarts(simulation) || !['throwIn', 'goalKick'].includes(restartKind)) return {};
   const exit = predictSimulationBall(before, crossing.fraction * seconds);
-  return { restartKind, ballExit: { velocity: exit.velocity, height: exit.height, verticalVelocity: exit.verticalVelocity } };
+  return { restartKind, ballExit: { velocity: exit.velocity, height: exit.height, verticalVelocity: exit.verticalVelocity, spin: exit.spin } };
 }
 
 function placeSimulationRestart(simulation, input) {
@@ -43,7 +44,7 @@ function placeTemporaryRestart(simulation, { team, goalLine, crossing }) {
   if (ball.teamId !== team.id) beginSimTransition(simulation, team.id);
   const position = goalLine?.position ?? crossing.position;
   const taker = goalLine?.taker ?? nearestSimulationThrower(team, crossing.position);
-  Object.assign(ball, { position, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0, teamId: team.id,
+  Object.assign(ball, { position, ...lyingStill(), teamId: team.id,
     ownerId: null, heldBy: null, shot: null, assist: null, backpassTeamId: null, flight: null, excludedId: null,
     restart: { teamId: team.id, kind: goalLine?.kind ?? 'touchline', takerId: taker?.id ?? null } });
   simulation.passing.options = [];

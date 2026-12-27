@@ -3,15 +3,15 @@ import STRIKE_DATA from '../../data/match-sim-strikes.json';
 /* Which part of which boot can send the ball where. A bearing is the angle from the body to the ball's path,
    positive to the player's right; `inward` is the same angle seen from the striking foot, positive across the body. */
 const RADIANS = Math.PI / 180;
-const FEET = { Right: 1, Left: -1 };
-const { choice, bearingToleranceDegrees } = STRIKE_DATA;
+const FEET = { Right: 1, Left: -1 }, CURLS = { left: 1, right: -1 };
+const { choice, contacts, bearingToleranceDegrees } = STRIKE_DATA;
 
 export function chooseStrikeTechnique({ ballSide = 0, current = null, ...request }) {
   const techniques = Object.entries(techniquesFor(request)).filter(([, settings]) => request.distance <= (settings.maximumDistance ?? Infinity));
   let best = null;
   for (const [technique, settings] of techniques) for (const foot of Object.keys(FEET)) {
     const turn = turnDegrees(settings, { foot, bearing: request.bearing });
-    const cost = strikeCost({ settings, foot, turn, bearing: request.bearing }) + ballSideCost(foot, ballSide)
+    const cost = strikeCost({ settings, foot, turn, bearing: request.bearing }) + ballSideCost(foot, ballSide) + curlCost(request.curl, technique, foot)
       - (current?.technique === technique && current.foot === foot ? choice.keepBonus : 0);
     if (!best || cost < best.cost) best = { technique, foot, turn: turn * RADIANS, cost };
   }
@@ -48,6 +48,13 @@ function strikeCost({ settings, foot, turn, bearing }) {
 // No footedness is recorded for a player yet: the right foot is preferred and the ball's side can overrule it.
 function ballSideCost(foot, ballSide) {
   return Math.max(0, -FEET[foot] * ballSide) * choice.ballSideCost;
+}
+
+// A shot that is meant to bend one way asks for a boot that bends it there: how much of the bend another one lacks is what it costs.
+function curlCost(curl, technique, foot) {
+  if (!curl) return 0;
+  const most = contacts.placed.inside.across, bend = FEET[foot] * contacts.placed[technique].across / most;
+  return choice.curlCost * (1 - bend * CURLS[curl]);
 }
 
 const inwardDegrees = (foot, bearing) => -FEET[foot] * bearing / RADIANS;

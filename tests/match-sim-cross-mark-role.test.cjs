@@ -18,6 +18,10 @@ function cornerAtDecision(direction, side) {
   }
   reflect(simulation.ball.position); reflect(simulation.ball.velocity);
   reflect(simulation.ball.flight.fromPos); reflect(simulation.ball.flight.target);
+  // The cross was struck before balls felt the air. It is on its way to the same spot, and as long, as it was then.
+  const { ball } = simulation, seconds = (ball.verticalVelocity + Math.sqrt(ball.verticalVelocity ** 2 + 2 * api.MATCH_SIM_DATA.ball.gravity * ball.height)) / api.MATCH_SIM_DATA.ball.gravity;
+  const landing = { x: ball.position.x + ball.velocity.x * seconds, y: ball.position.y + ball.velocity.y * seconds };
+  Object.assign(ball, api.launchToArriveIn(ball, { position: landing, height: 0 }, { seconds, contact: { right: 0, above: 0 } }));
   const team = simulation.teams.find(team => team.id === 'away');
   return { api, simulation, team, marker: team.players.find(player => player.id === 'away-RCB') };
 }

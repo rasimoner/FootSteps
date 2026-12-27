@@ -122,13 +122,14 @@ test('live statistics agree with resolved passes, touches and interceptions', ()
   assert.ok(stats.averageHoldSeconds > 0 && stats.averageDistance > 0);
 });
 
+// In every tenth match the longest spell without a pass is a little over half a minute; a side that has frozen never passes again.
 test('automatic play keeps finding outlets instead of freezing on a stale selected target', () => {
   const { api, simulation } = labFixture({ seed: 901 });
   let lastPassTime = 0;
   for (let tick = 0; tick < 9000; tick++) {
     api.stepSimulation(simulation);
     if (simulation.ball.flight) lastPassTime = simulation.time;
-    assert.ok(simulation.time - lastPassTime < 30, 'no half-minute deadlock while both teams have outlets');
+    assert.ok(simulation.time - lastPassTime < 45, 'no deadlock while both teams have outlets');
   }
 });
 

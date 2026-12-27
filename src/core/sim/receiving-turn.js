@@ -9,6 +9,7 @@ import { fitCarryTarget } from './dribble-evaluation.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { startCarry } from './dribbling.js';
 import { pointDistance } from './geometry.js';
+import { rollingAlong } from './ball-motion.js';
 import { simulationInterceptTarget } from './ball-chasing.js';
 
 const settings = SKILL_DATA.receivingTurn;
@@ -62,8 +63,7 @@ export function releaseSimulationReceivingTurn(simulation, player, { touching, t
 }
 
 function receivingTurnBall(touching, { direction, side }) {
-  return { ...touching, velocity: { x: direction * settings.outgoingSpeed * Math.cos(settings.exitAngle),
-    y: -side * settings.outgoingSpeed * Math.sin(settings.exitAngle) } };
+  return { ...touching, ...rollingAlong({ x: direction * settings.outgoingSpeed * Math.cos(settings.exitAngle), y: -side * settings.outgoingSpeed * Math.sin(settings.exitAngle) }) };
 }
 
 export function receivingTurnBallFree(ball) {

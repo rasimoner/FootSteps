@@ -56,7 +56,7 @@
   },
   "src/core/presentation/match3d/newview/stadium.js": {
     "max-lines-per-function": 1,
-    "max-params": 3,
+    "max-params": 2,
     "max-statements": 3
   },
   "src/core/presentation/scenes/star-transfer-scene.js": {

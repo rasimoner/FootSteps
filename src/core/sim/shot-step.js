@@ -1,19 +1,19 @@
-import { activeFreeKickAcceleration } from './free-kick-curve.js';
 import { controlSimulationBall } from './ball-possession.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { predictSimulationBall } from './ball-physics.js';
+import { motionOf, predictSimulationBall } from './ball-physics.js';
 import { earliestSimulationBallContact } from './ball-contact.js';
 import { simulationGoalFrameContact, reflectSimulationGoalFrame } from './goal-frame.js';
 import { keeperShotContact } from './keeper-reaction.js';
 import { fallBeaten, saveSimulationShot } from './keeper-saves.js';
 import { blockSimulationShot } from './shot-blocks.js';
 import { markSimulationShotOnTarget } from './shot-execution.js';
+import { simulationProjectionInsideGoal } from './shot-trajectory.js';
 import { recordSimulationGoal } from './match-lifecycle.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-restart.js';
 
 export function advanceSimulationShotBall(simulation, yielding, seconds = MATCH_SIM_DATA.clock.stepSeconds) {
-  let motion = { before: snapshotBall(simulation.ball), startTime: simulation.time - seconds, seconds };
+  let motion = { before: motionOf(simulation.ball), startTime: simulation.time - seconds, seconds };
   const shotEvent = simulation.events[simulation.ball.shot.eventIndex];
   for (let count = 0; motion && count < MATCH_SIM_DATA.shooting.maxContactsPerStep; count++) motion = advanceShotSegment(simulation, motion, yielding);
   fallBeaten(simulation, shotEvent);
@@ -49,7 +49,7 @@ function resolveShotContact(simulation, contact, motion) {
   }
   if (saveSimulationShot(simulation, contact, remaining) && simulation.ball.heldBy == null) {
     // Continue the real parry on the next segment so a fingertip can still enter the goal in this step.
-    const before = snapshotBall(simulation.ball);
+    const before = motionOf(simulation.ball);
     resolveShotGoalLine(simulation, { before: contact.touching, after: before, startTime: time, seconds: remaining });
   }
   return null;
@@ -63,15 +63,11 @@ function resolveShotGoalLine(simulation, motion) {
   const safeFraction = Math.max(0, Math.min(1, fraction));
   const touching = predictSimulationBall(motion.before, safeFraction * motion.seconds);
   const time = motion.startTime + safeFraction * motion.seconds;
-  const inside = Math.abs(touching.position.y) + MATCH_SIM_DATA.ball.radius < pitch.goalWidth / 2 && touching.height + MATCH_SIM_DATA.ball.radius < pitch.goalHeight;
+  const inside = simulationProjectionInsideGoal(touching);
   const attacking = simulation.teams.find(team => team.id === ball.shot?.teamId)?.direction === direction;
-  if (inside && attacking) { markSimulationShotOnTarget(simulation); recordSimulationGoal(simulation, { time, position: { x: direction * boundary, y: touching.position.y }, height: touching.height }); return; }
+  if (inside && attacking) { markSimulationShotOnTarget(simulation); recordSimulationGoal(simulation, { time, position: { x: direction * boundary, y: touching.position.y }, height: touching.height, ball: touching }); return; }
   if (ball.shot) emitSimulationEvent(simulation, { type: 'wide', time, fromId: ball.shot.fromId, fromPos: { ...motion.before.position }, toPos: { ...touching.position }, height: touching.height, success: false });
   resolveSimulationBallOut(simulation, motion.before, motion);
-}
-
-function snapshotBall(ball) {
-  return { position: { ...ball.position }, velocity: { ...ball.velocity }, height: ball.height, verticalVelocity: ball.verticalVelocity, curveAcceleration:activeFreeKickAcceleration(ball.shot) };
 }
 
 function shotClearedGoalLine(simulation, motion) {

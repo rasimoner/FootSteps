@@ -30,10 +30,11 @@ function thumbOn({ onScreen, camera, direction, simulation }, right) {
 }
 
 function ringOf(view) {
-  const attributes = { hidden: true }, outline = { points: '', setAttribute(_, points) { outline.points = points; } };
-  const svg = { dataset: {}, querySelectorAll: () => [outline], toggleAttribute(name, on) { attributes[name] = on; } };
+  const attributes = { hidden: true }, line = () => ({ points: '', setAttribute(_, points) { this.points = points; } }), outline = line(), way = line();
+  const svg = { dataset: {}, querySelectorAll: () => [outline], querySelector: () => way, toggleAttribute(name, on) { attributes[name] = on; } };
   const aim = view.createShotAim({ insertAdjacentHTML() {}, querySelector: () => svg });
-  return { aim, svg, isShown: () => !attributes.hidden, corners: () => outline.points.split(' ').map(pair => pair.split(',').map(Number)) };
+  const pointsOf = ({ points }) => points.split(' ').filter(Boolean).map(pair => pair.split(',').map(Number));
+  return { aim, svg, isShown: () => !attributes.hidden, corners: () => pointsOf(outline), way: () => pointsOf(way) };
 }
 
 const controls = (preparing, pad = { x: 0, y: 0 }) => ({ held: () => preparing, pad: { touchSteering: true, ...pad } });
@@ -69,6 +70,16 @@ test('the ring is on the goal where the ball is going, and only while the shot b
     assert.ok(ring.isShown());
     assert.ok(Math.abs(x - goal.x) < 0.03 && Math.abs(-y - goal.y) < 0.12, `${x}, ${-y} for ${goal.x}, ${goal.y}`);
   }
+});
+
+test('a placed shot shows the bent way it takes from the ball into the ring, an ordinary one only the ring', async () => {
+  const scene = await sceneOf({ place: [12, 9] }), thumb = thumbOn(scene, -2.4), placed = drawn(scene, { power: 0.5, kind: 'placed' }, thumb);
+  const way = placed.way(), [first, last] = [way[0], way.at(-1)], ball = scene.onScreen(scene.simulation.ball.position), [x, y] = middleOf(placed.corners());
+  assert.ok(Math.hypot(first[0] - ball.x, first[1] + ball.y) < 0.03, 'from the ball');
+  assert.ok(Math.hypot(last[0] - x, last[1] - y) < 0.03, 'into the ring');
+  const length = Math.hypot(last[0] - first[0], last[1] - first[1]), beside = ([a, b]) => Math.abs((a - first[0]) * (last[1] - first[1]) - (b - first[1]) * (last[0] - first[0])) / length;
+  assert.ok(Math.max(...way.map(beside)) > 0.002, 'and not straight there');
+  assert.deepEqual(drawn(scene, { power: 0.5 }, thumb).way(), []);
 });
 
 test('the ring is larger for a harder shot and turns red when the ball may go over', async () => {

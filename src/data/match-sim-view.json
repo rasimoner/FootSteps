@@ -26,7 +26,7 @@
     "seconds": 1.5
   },
   "advertisingBoards": { "farTouchline": -36.2, "touchlineLength": 112, "goalLine": 56.5, "goalLineLength": 74, "height": 0.9 },
-  "ballExit": { "seconds": 0.48, "fadeOutStart": 0.33, "fadeInSeconds": 0.12, "maximumSpeed": 22, "unboardedRunout": 4.5, "reboundSpeedFactor": 0.25 },
+  "ballExit": { "seconds": 0.48, "fadeOutStart": 0.33, "fadeInSeconds": 0.12, "unboardedRunout": 4.5, "boardDepthMetres": 1 },
   "closeGround": {
     "seed": 71,
     "closeDistance": 7,
@@ -157,6 +157,7 @@
     "dribblingSpeed": 0.4,
     "maximumAnimationGapSeconds": 0.5,
     "chestControlHeight": 0.9,
+    "thighControl": { "lowestCentreMetres": 0.71, "thighRadiusMetres": 0.075, "beyondKneeMetres": 0.06, "toesAheadMetres": 0.1, "toesBelowMetres": 0.05 },
     "headContactMetres": 1.7,
     "gloveOffsetMetres": 0.09,
     "throwGripForwardMetres": 0.05,
@@ -251,7 +252,6 @@
     "shotStartSeconds": 0.08,
     "playerShotSeconds": 1.18,
     "netDepth": 0.32,
-    "ballSettleSeconds": 0.24,
     "cornerBias": 0.42,
     "touchlineMargin": 0.55,
     "pumpDistance": 0.34,

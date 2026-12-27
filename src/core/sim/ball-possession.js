@@ -10,9 +10,13 @@ import { beginSimTransition } from './simulation-phases.js';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
 import { endSimulationCarry, releaseSimulationFreeSkillContact } from './dribbling.js';
 import { predictSimulationBall } from './ball-physics.js';
-import { beginSimulationControl, followSimulationControl, simulationControlKind, usesContinuousSimulationControl } from './first-control.js';
+import { knocked } from './ball-impact.js';
+import { rollingAlong } from './ball-motion.js';
+import { noSpin } from './ball-spin.js';
+import { beginSimulationControl, followSimulationControl, simulationControlKind, simulationMeeting, usesContinuousSimulationControl } from './first-control.js';
 import { penalizeSimulationOffsideTouch, clearSimulationOffsideOnControl, simulationDeliberateOpponentPlay, captureSimulationOffside } from './offside.js';
 import { redirectSimulationAerial } from './aerial-contact.js';
+import { strikeManualHalfVolley } from './manual-half-volley.js';
 import { simulationFirstTouchStyle } from './first-touch-technique.js';
 import { holdSimulationPassBall } from './pass-technique.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
@@ -44,28 +48,29 @@ function resolveFirstTouch(simulation, contact, { touching, time, remaining, man
   const returning = simulation.ball.carry?.playerId === contact.player.id;
   const success = returning || drawSimulationRandom(simulation) >= firstTouchRisk(contact.player, touching);
   const intent = success && !returning && contact.player.id !== manualId ? simulationReceivingTurnIntent(simulation, contact.player, touching) : null;
-  recordSimulationTouch(simulation, contact, { touching, time, success, intent });
+  const meeting = success && !intent ? simulationMeeting(simulation, contact, { touching, time }) : undefined;
+  recordSimulationTouch(simulation, contact, { touching, time, success, intent, meeting });
   if (intent) {
     acquireSimulationBall(simulation, contact.player);
     return releaseSimulationReceivingTurn(simulation, contact.player, { touching, time, intent, remaining });
   }
-  if (success) { completeSimulationControl(simulation, contact, { touching, time }); return null; }
+  if (success) { completeSimulationControl(simulation, contact.player, { touching, time, meeting }); return null; }
   const deflected = deflectSimulationBall(simulation, contact.player, { touching, remaining, time });
   return { before: deflected, seconds: remaining, startTime: time };
 }
 
 function redirectSimulationContact(simulation, contact, result) {
-  if (!contact.freeSkill) return redirectSimulationAerial(simulation, contact.player, result);
+  if (!contact.freeSkill) return redirectSimulationAerial(simulation, contact.player, result) || strikeManualHalfVolley(simulation, contact.player, result);
   releaseSimulationFreeSkillContact(simulation, contact, result.touching);
   return true;
 }
 
-function completeSimulationControl(simulation, contact, result) {
-  acquireSimulationBall(simulation, contact.player);
+function completeSimulationControl(simulation, player, result) {
+  acquireSimulationBall(simulation, player);
   if (!usesContinuousSimulationControl(simulation)) return;
-  beginSimulationControl(simulation, contact, result);
+  beginSimulationControl(simulation, player, result);
   followSimulationBallOwner(simulation);
-  captureSimulationOffside(simulation, contact.player);
+  captureSimulationOffside(simulation, player);
 }
 
 function firstTouchRisk(player, ball) {
@@ -84,13 +89,19 @@ function recordSimulationTouch(simulation, contact, result) {
   const event = { time: result.time, fromId, toId: player.id, fromPos: { ...result.touching.position }, toPos,
     success: result.success, height: result.touching.height, speed: hypot(result.touching.velocity.x, result.touching.velocity.y), passId: flight?.eventIndex ?? null };
   emitSimulationEvent(simulation, { type: 'firstTouch', ...event,
-    ...(usesContinuousSimulationControl(simulation) ? { kind: simulationControlKind(result.touching.height), ...specialFirstTouch(simulation, player, result) } : {}) });
+    ...(usesContinuousSimulationControl(simulation) ? howTaken(simulation, player, result) : {}) });
   if (flight && player.teamId !== flight.teamId) {
     emitSimulationEvent(simulation, { type: 'interception', ...event });
     if (result.success) simulation.statistics.teams[player.teamId].interceptions++;
   }
   settleSimulationPass(simulation, { position: result.touching.position, controlled: result.success, playerId: player.id, teamId: player.teamId, time: result.time });
   simulation.ball.flight = null;
+}
+
+// With what he takes it, and when and where, if it is his before it has come to him.
+function howTaken(simulation, player, { touching, time, intent, meeting = { time, ball: touching } }) {
+  const { height, position } = meeting.ball;
+  return { kind: simulationControlKind(height), ...(meeting.time > time ? { met: { time: meeting.time, height, position: { ...position } } } : {}), ...specialFirstTouch(simulation, player, { touching, intent }) };
 }
 
 function specialFirstTouch(simulation, player, result) {
@@ -140,7 +151,7 @@ function deflectSimulationBall(simulation, player, { touching, remaining, time }
   const settings = MATCH_SIM_DATA.ball.firstTouch;
   const angle = atan2(touching.velocity.y, touching.velocity.x) + (drawSimulationRandom(simulation) * 2 - 1) * settings.deflectionAngle;
   const speed = max(settings.minimumDeflectionSpeed, hypot(touching.velocity.x, touching.velocity.y) * settings.deflectionSpeedFactor);
-  const deflected = { ...touching, velocity: { x: cos(angle) * speed, y: sin(angle) * speed }, verticalVelocity: abs(touching.verticalVelocity) * settings.verticalDeflectionFactor };
+  const deflected = knocked(touching, { velocity: { x: cos(angle) * speed, y: sin(angle) * speed }, verticalVelocity: abs(touching.verticalVelocity) * settings.verticalDeflectionFactor });
   Object.assign(simulation.ball, predictSimulationBall(deflected, remaining), { ownerId: null, lastTouchId: player.id, lastTouchTeamId: player.teamId,
     excludedId: player.id, assist: null, controlAfterTick: simulation.tick + ceil(MATCH_SIM_DATA.ball.contactCooldownSeconds / MATCH_SIM_DATA.clock.stepSeconds) });
   emitSimulationEvent(simulation, { type: 'looseBall', time, fromId: player.id, fromPos: { ...touching.position }, toPos: { ...touching.position }, success: false });
@@ -157,9 +168,8 @@ export function followSimulationBallOwner(simulation) {
   const target = { x: clampSimValue(spot.x, -pitch.length / 2, pitch.length / 2), y: clampSimValue(spot.y, -pitch.width / 2, pitch.width / 2) };
   if (followSimulationControl(simulation, owner, target)) return;
   ball.position = usesNaturalMatchClock(simulation) && ball.heldBy == null ? rolledBallPosition(ball.position, owner, { target, led }) : target;
-  ball.velocity = { ...owner.velocity };
-  ball.height = ball.heldBy != null ? MATCH_SIM_DATA.goalkeeper.carryHeight : 0;
-  ball.verticalVelocity = 0;
+  Object.assign(ball, rollingAlong(owner.velocity));
+  if (ball.heldBy != null) Object.assign(ball, { height: MATCH_SIM_DATA.goalkeeper.carryHeight, spin: noSpin() });
 }
 
 const isShielding = (simulation, owner) => usesCareerGameplayRules(simulation) && standsShielding(owner);

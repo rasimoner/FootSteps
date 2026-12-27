@@ -150,6 +150,7 @@ test('the loser needs a moment to find his balance, and the winner has the ball 
 test('on the run he comes up to the man on the ball from two steps away, and they lean on each other', () => {
   const fixture = challenge({ strength: 42 });
   fixture.defender.position.y = -10.7;
+  fixture.sim.ownerDecision.forcedPlayerId = fixture.carrier.id; // he runs on with the ball: a pass would end it
   fixture.step('tackle');
   const apart = [];
   for (; isRunning(fixture) && apart.length < 25; fixture.step()) {

@@ -1,7 +1,8 @@
 /* Close pictures of a recorded stretch of a match, drawn by the game's own 3D view, one strip for each stretch.
      node tools/film-strip/draw-film.mjs <film.json> <folder>
    film.json is a list of { name, match, frames, times, ids, size, distance, height, angle }: the frames as the match
-   captures them, the moments to show, the players to look at and where the camera stands (metres, radians). */
+   captures them, the moments to show, the players to look at ("ball" among them has the camera follow the ball) and where the
+   camera stands (metres, radians). */
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

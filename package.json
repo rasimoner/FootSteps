@@ -1,6 +1,6 @@
 {
   "name": "footsteps",
-  "version": "0.43.1",
+  "version": "0.44.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -27,6 +27,8 @@
     "sim:pressure-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/pressure-report.cjs",
     "sim:watch-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/watch-report.cjs",
     "sim:aim-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/aim-report.cjs",
+    "sim:flight-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/flight-report.cjs",
+    "sim:finesse-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/finesse-report.cjs",
     "sim:strike-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/strike-report.cjs",
     "sim:duration-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/match-sim-duration-report.cjs",
     "smoke:preview": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/preview-scenes.mjs",

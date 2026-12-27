@@ -3,6 +3,7 @@ import { captureSimulationReceivingTurnIntent } from '../sim/receiving-turn.js';
 import { captureSimulationTrapIntent } from '../sim/first-touch-technique.js';
 import { foreseeSimulationTaking } from '../sim/ball-taking.js';
 import { activeStrike } from '../sim/strike-process.js';
+import { firstTimeStrike } from '../sim/first-time-strike.js';
 import { readiedStrike } from '../sim/manual-held-strike.js';
 import { keeperThrowAt } from '../sim/keeper-throw.js';
 import { playerCourse } from '../sim/player-movement.js';
@@ -21,10 +22,10 @@ export function captureSimulationFrame(simulation) {
       position: { ...player.position }, fitness: player.attributes.fitness, playedSeconds: player.workload.playedSeconds,
       distanceMetres: player.workload.distanceMetres, sentOff: player.sentOff, push: capturePush(player.push) }))),
     ball: { position: { ...simulation.ball.position }, height: simulation.ball.height, velocity: { ...simulation.ball.velocity },
-      verticalVelocity: simulation.ball.verticalVelocity, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
+      verticalVelocity: simulation.ball.verticalVelocity, spin: { ...simulation.ball.spin }, heldBy: punt?.dropPoint ? null : simulation.ball.heldBy,
       ...(punt ? { keeperPunt: { keeperId: punt.keeperId, dropAt: punt.dropTick * MATCH_SIM_DATA.clock.stepSeconds,
         kickAt: punt.kickTick * MATCH_SIM_DATA.clock.stepSeconds, dropPoint: punt.dropPoint && { ...punt.dropPoint } } } : {}), keeperThrow: captureKeeperThrow(simulation.ball),
-      strike: captureStrike(simulation.ball), taking: foreseeSimulationTaking(simulation), readied: readiedStrike(simulation), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), course: courseOfCarrier(simulation), restart: structuredClone(simulation.ball.restart),
+      strike: captureStrike(simulation), taking: foreseeSimulationTaking(simulation), readied: readiedStrike(simulation), controlledBy: simulation.ball.ownerId, trapIntent: captureSimulationTrapIntent(simulation), receivingTurnIntent: captureSimulationReceivingTurnIntent(simulation), carry: structuredClone(simulation.ball.carry), course: courseOfCarrier(simulation), restart: structuredClone(simulation.ball.restart),
       passTechnique: structuredClone(simulation.passing.technique ?? null),
       lastTouchId: simulation.ball.lastTouchId, shot: structuredClone(simulation.ball.shot),
       ownerId: simulation.ball.ownerId ?? simulation.ball.carry?.playerId ?? null, teamId: simulation.ball.teamId },
@@ -45,11 +46,12 @@ function capturePush(push) {
   return push ? { byId: push.byId, x: push.x, y: push.y, lastAt: push.lastTick * MATCH_SIM_DATA.clock.stepSeconds, staggers: push.staggers } : null;
 }
 
-function captureStrike(ball) {
-  const strike = activeStrike(ball);
+// The swing he is in, or the one with which he is going to meet a ball that comes to him.
+function captureStrike(simulation) {
+  const strike = activeStrike(simulation.ball) ?? firstTimeStrike(simulation);
   if (!strike) return null;
-  const { playerId, action, style, lofted, technique, foot, beganAt, committedAt, contactAt, target } = strike;
-  return { playerId, action, style, lofted, technique, foot, beganAt, committedAt, contactAt, target: target && { ...target } };
+  const { playerId, action, style, lofted, technique, foot, beganAt, committedAt, contactAt, target, met } = strike;
+  return { playerId, action, style, lofted, technique, foot, beganAt, committedAt, contactAt, target: target && { ...target }, ...(met ? { met: structuredClone(met) } : {}) };
 }
 
 export function refreshPlaybackFrame(playback, simulation) {

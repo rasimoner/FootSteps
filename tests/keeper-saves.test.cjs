@@ -67,7 +67,7 @@ test('he stands between the ball and the middle of the goal, however near the go
 for (const side of BOTH) test(`during a cross he goes to where it comes down, not to where it is (${side ? 'our' : 'their'} keeper)`, () => {
   const { api, simulation, keeper, carrier, forward } = facingKeeper({ side, metres: 14, aside: 24, out: 1, keeperY: 2.8 }), { ball } = simulation, seconds = 1.8;
   const from = { ...ball.position }, target = { x: forward * 41.5, y: 0 };
-  Object.assign(ball, { ownerId: null, carry: null, height: 0.1, verticalVelocity: 9.81 * seconds / 2, velocity: { x: (target.x - from.x) / seconds, y: (target.y - from.y) / seconds },
+  Object.assign(ball, api.launchToArriveIn({ position: from, height: 0.1 }, { position: target, height: 0 }, { seconds, contact: api.strikeContactOn('cross') }), { ownerId: null, carry: null,
     teamId: carrier.teamId, flight: { eventIndex: 0, teamId: carrier.teamId, fromId: carrier.id, toId: carrier.id, fromPos: from, target, launchTick: simulation.tick, cross: true } });
   const team = simulation.teams.find(({ id }) => id === keeper.teamId);
   assert.ok(Math.abs(api.simulationKeeperTarget(simulation, team, keeper).y) < 0.5, 'he sets off for the middle as soon as it is in the air');

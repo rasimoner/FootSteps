@@ -8,6 +8,12 @@ const fixture = () => api.createDerby(180);
 const attack = () => api.controlDerby(api.createSantraPilot().simulation);
 const pass = { action: 'pass', power: .4 };
 const shot = { action: 'shot', power: .8 };
+// A derby thrown with the dice of a match that has goals in it, one of them after half-time.
+function derbyWithGoals() {
+  const game = api.createDerby();
+  game.simulation.rngState += 7919;
+  return game;
+}
 function until(game, check, limit = 400) {
   for (let i = 0; i < limit && !check(); i++) step(game);
   assert.ok(check(), JSON.stringify([game.simulation.tick, game.simulation.match.phase, game.waiting]));
@@ -112,7 +118,7 @@ for(const [kind,x,y,input] of restarts) test('aim and charge '+kind+' at '+x,()=
 });
 test('full derby reaches both halves and final whistle in both modes including goal restarts', () => {
   for(const manual of [false,true]){
-    const g = api.createDerby(), sim = g.simulation;
+    const g = manual ? api.createDerby() : derbyWithGoals(), sim = g.simulation;
     if(!manual) switchMode(g);
     for(let i=0;i<4600 && sim.match.phase!=='ended';i++) {
       step(g,fullMatchInput(g,sim));
@@ -136,7 +142,7 @@ function fullMatchInput(g,sim) {
   return input;
 }
 test('goal playback reads recorded frames and cannot advance the live match', () => {
-  const game = api.createDerby();
+  const game = derbyWithGoals();
   switchMode(game);
   const sim = game.simulation, film = api.createDerbyFilm(sim);
   for (let i=0; i<4200 && !film.available(); i++) {

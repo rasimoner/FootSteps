@@ -14,6 +14,7 @@ import { shouldDelayFinalWhistle } from './final-whistle.js';
 import { manualRestartPass } from './manual-strike.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { beginDeadBallPass, deadBallStance } from './dead-ball-pass.js';
+import { lyingStill } from './ball-motion.js';
 
 export function createSimulationMatch(input) {
   return { enabled: input.match === true, phase: input.match === true && input.ball.ownerId == null ? 'kickoff' : 'playing', half: 1,
@@ -57,7 +58,7 @@ export function recordSimulationGoal(simulation, crossing) {
   simulation.statistics.teams[shot.teamId].goals++;
   emitSimulationEvent(simulation, { type: 'goal', time: crossing.time, fromId: shot.fromId, toId: shot.assistId,
     fromPos: { ...simulation.events[shot.eventIndex].fromPos }, toPos: { ...crossing.position }, height: crossing.height,
-    teamId: shot.teamId, assistId: shot.assistId, shotId: shot.eventIndex, success: true, score: { ...match.score } });
+    teamId: shot.teamId, assistId: shot.assistId, shotId: shot.eventIndex, success: true, score: { ...match.score }, ballOver: crossing.ball });
   const conceding = simulation.teams.find(team => team.id !== shot.teamId);
   stopSimulationAttack(simulation);
   match.kickoffTeamId = conceding.id;
@@ -99,7 +100,7 @@ function endSimulationMatch(simulation) {
 function stopSimulationAttack(simulation) {
   settleSimulationPass(simulation, { position: simulation.ball.position, controlled: false });
   endSimulationCarry(simulation);
-  Object.assign(simulation.ball, { ownerId: null, heldBy: null, flight: null, shot: null, assist: null, carry: null, restart: null, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0 });
+  Object.assign(simulation.ball, { ownerId: null, heldBy: null, flight: null, shot: null, assist: null, carry: null, restart: null, ...lyingStill() });
   if (simulation.ball.control) simulation.ball.control = null;
   delete simulation.ball.keeperPunt;
   delete simulation.ball.keeperThrow;

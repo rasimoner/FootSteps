@@ -1,23 +1,23 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LEG_PARTS = [3, 4, 5, 6], SHIN_TOP = 0.5, WEIGHTS = 4; // sock, upper, sole, skin (footballer/body-model.js); up to the knee
+const LEG_PARTS = [2, 3, 4, 5, 6], SHIN_TOP = 0.5, WEIGHTS = 4; // shorts, sock, upper, sole, skin (footballer/body-model.js); up to the knee
 
-/* How far the surface of a drawn leg, from the knee down with its boot, is from a point: asked of every vertex of the
-   mesh the phone shows. */
-async function readLegSurface({ SRC, locate }) {
+/* How far the surface of a drawn leg, from the knee (or as high up as is asked for) down with its boot, is from a point: asked
+   of every vertex of the mesh the phone shows. */
+async function readLegSurface({ SRC, locate, highest = SHIN_TOP }) {
   const { decodeBody, bodySkeleton } = await import(path.join(SRC, locate('body-model.js')));
   const body = decodeBody(JSON.parse(fs.readFileSync(path.join(SRC, locate('footballer-body.json')), 'utf8'))), { attributes } = body.near;
-  const legs = { Left: legVertices(attributes, 'Left'), Right: legVertices(attributes, 'Right') }, skeletons = new WeakMap();
+  const legs = { Left: legVertices(attributes, { side: 'Left', highest }), Right: legVertices(attributes, { side: 'Right', highest }) }, skeletons = new WeakMap();
   return (actor, side, point) => {
     if (!skeletons.has(actor)) skeletons.set(actor, bodySkeleton(body, actor.bones));
     return nearestVertex(legs[side], skinMatrices(skeletons.get(actor), legs[side].bones), point);
   };
 }
 
-function legVertices({ position, part, skinIndex, skinWeight }, side) {
+function legVertices({ position, part, skinIndex, skinWeight }, { side, highest }) {
   const vertices = Array.from({ length: position.count }, (_, vertex) => vertex)
-    .filter(vertex => LEG_PARTS.includes(part.getX(vertex)) && position.getY(vertex) < SHIN_TOP && (position.getX(vertex) > 0 ? 'Left' : 'Right') === side);
+    .filter(vertex => LEG_PARTS.includes(part.getX(vertex)) && position.getY(vertex) < highest && (position.getX(vertex) > 0 ? 'Left' : 'Right') === side);
   const used = vertices.flatMap(vertex => Array.from({ length: WEIGHTS }, (_, index) => skinIndex.getComponent(vertex, index)));
   return { vertices, bones: [...new Set(used)], position: position.array, skinIndex: skinIndex.array, weights: Float32Array.from({ length: skinWeight.count * WEIGHTS }, (_, index) => skinWeight.getComponent(Math.floor(index / WEIGHTS), index % WEIGHTS)) };
 }

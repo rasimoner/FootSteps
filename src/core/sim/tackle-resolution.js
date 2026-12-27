@@ -11,6 +11,7 @@ import { endSimulationCarry } from './dribbling.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { agilityOf, balanceLostTo, loseBalance } from './unsteady.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { rollingAlong } from './ball-motion.js';
 
 export function resolveSimulationTackle(simulation, attempt) {
   if (simulation.ball.heldBy != null) return null;
@@ -93,7 +94,7 @@ function takeTackledBall(simulation, defender, { result, attempt }) {
   if (result === 'won') { controlTackledBall(simulation, defender); return; }
   const direction = Math.atan2(attempt.to.y - attempt.from.y, attempt.to.x - attempt.from.x);
   const speed = Math.max(MATCH_SIM_DATA.ball.firstTouch.minimumDeflectionSpeed, attempt.speed * MATCH_SIM_DATA.duels.looseSpeedFactor);
-  Object.assign(simulation.ball, { ownerId: null, velocity: { x: Math.cos(direction) * speed, y: Math.sin(direction) * speed },
+  Object.assign(simulation.ball, rollingAlong({ x: Math.cos(direction) * speed, y: Math.sin(direction) * speed }), { ownerId: null,
     lastTouchId: defender.id, lastTouchTeamId: defender.teamId, excludedId: defender.id, controlAfterTick: defender.duel.untilTick });
 }
 
@@ -102,7 +103,7 @@ function controlTackledBall(simulation, defender) {
   const position = { ...simulation.ball.position };
   acquireSimulationBall(simulation, defender);
   if (!usesCareerGameplayRules(simulation)) return;
-  beginSimulationControl(simulation, { player: defender, fraction: 1, previous: defender.position }, { time: simulation.time, touching: { position, height: 0, verticalVelocity: 0 } });
+  beginSimulationControl(simulation, defender, { time: simulation.time, touching: { position, height: 0, verticalVelocity: 0 } });
   followSimulationBallOwner(simulation);
 }
 

@@ -6,6 +6,7 @@ import { simulationPlayerAvailable } from './duel-state.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
+import { lyingStill } from './ball-motion.js';
 
 export function usesPositionedSimulationRestarts(simulation) { return simulation.clock.pauseHalfPreparation; }
 
@@ -48,7 +49,7 @@ export function beginSimulationRestart(simulation, input) {
   const restart = { kind: input.kind, teamId: team.id, takerId, receiverId: receiver?.id ?? takerId,
     position: { ...input.position }, sinceTick: simulation.tick, stage: 'positioning', targets: null, indirect: !!input.indirect };
   simulation.offside = null;
-  Object.assign(ball, { position: { ...input.position }, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0,
+  Object.assign(ball, { position: { ...input.position }, ...lyingStill(),
     ownerId: null, heldBy: null, shot: null, flight: null, assist: null, carry: null, control: null,
     backpassTeamId: null, excludedId: null, teamId: team.id, restart });
   simulation.ownerDecision.selected = null;

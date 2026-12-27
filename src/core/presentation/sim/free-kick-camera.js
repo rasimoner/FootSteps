@@ -1,7 +1,7 @@
 import { Quaternion, Vector3, MathUtils } from 'three';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
-import { freeKickAimMetres } from '../../sim/free-kick-curve.js';
+import { freeKickAimMetres } from '../../sim/free-kick-path.js';
 import { hasDirectFreeKickView } from '../../sim/free-kick-view-eligibility.js';
 
 const settings = SIM_VIEW_DATA.freeKickCamera;

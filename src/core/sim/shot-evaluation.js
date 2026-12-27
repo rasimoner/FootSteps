@@ -88,10 +88,11 @@ function shotTarget(owner, { goal, keeper }) {
   return { x: goal.x, y: side * shotCornerMetres(owner), height: settings.targetHeight + placingSkill(owner) * settings.heightSkillRange };
 }
 
-// How far from the middle of the goal he aims at a corner: the surer his foot, the nearer to the post.
-export function shotCornerMetres(owner) {
+// How far from the middle of the goal he aims at a corner: the surer his foot, the nearer to the post. `caution` says how much
+// of the room he leaves himself for a foot that is not sure.
+export function shotCornerMetres(owner, caution = 1) {
   const { cornerInset, cornerSkillInset } = MATCH_SIM_DATA.shooting;
-  return MATCH_SIM_DATA.pitch.goalWidth / 2 - cornerInset - (1 - placingSkill(owner)) * cornerSkillInset;
+  return MATCH_SIM_DATA.pitch.goalWidth / 2 - cornerInset - (1 - placingSkill(owner)) * cornerSkillInset * caution;
 }
 
 const placingSkill = owner => (effectiveCareerSkill(owner, 'finishing') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);

@@ -1,75 +1,97 @@
-import { activeFreeKickAcceleration } from './free-kick-curve.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import { beginPath, endOf, isFlying, motionWithin, placeWithin, secondsDownTo, stretchAt, stretchesUntil } from './ball-path.js';
+import { usualSpin } from './ball-spin.js';
 
-const { hypot, max, min, sqrt } = Math;
+const { sqrt } = Math, LATEST_SECONDS = 12, PATHS_KEPT = 4, GUESSES = 30, CLOSE_METRES = 1e-7;
+
+/* The one answer to where the ball is going. Everybody asks here: the match that moves it, those who run to it or wait for it, and the
+   picture. Most ask about the same few balls one after the other, so the latest paths are kept. */
+const latest = { paths: [], next: 0 };
+
+function pathOf(ball) {
+  for (const known of latest.paths) if (beginsWith(known.stretches[0].motion, ball)) return known;
+  const path = beginPath(motionOf(ball));
+  latest.paths[latest.next] = path;
+  latest.next = (latest.next + 1) % PATHS_KEPT;
+  return path;
+}
+
+export function motionOf(ball) {
+  const { position, velocity, height, verticalVelocity, spin = usualSpin(ball) } = ball;
+  return { position: { x: position.x, y: position.y }, velocity: { x: velocity.x, y: velocity.y }, height, verticalVelocity, spin: { x: spin.x, y: spin.y, up: spin.up } };
+}
+
+function beginsWith(motion, ball) {
+  const { position, velocity, height, verticalVelocity, spin = usualSpin(ball) } = ball;
+  return motion.position.x === position.x && motion.position.y === position.y && motion.velocity.x === velocity.x && motion.velocity.y === velocity.y
+    && motion.height === height && motion.verticalVelocity === verticalVelocity && motion.spin.x === spin.x && motion.spin.y === spin.y && motion.spin.up === spin.up;
+}
 
 export function predictSimulationBall(ball, seconds) {
-  const next = { position: { ...ball.position }, velocity: { ...ball.velocity }, height: ball.height, verticalVelocity: ball.verticalVelocity };
-  if (next.height > 0 || next.verticalVelocity > 0) advanceAirborneBall(next, seconds, { landingPace:ball.flight?.landingSpeedFactor ?? 1, curve:ball.curveAcceleration ?? activeFreeKickAcceleration(ball.shot) });
-  else advanceRollingBall(next, seconds);
-  return next;
+  const stretch = stretchAt(pathOf(ball), seconds);
+  return motionWithin(stretch, seconds - stretch.begins);
 }
 
-function advanceAirborneBall(ball, seconds, { landingPace, curve }) {
-  const gravity = MATCH_SIM_DATA.ball.gravity;
-  const landing = simulationBallLandingSeconds(ball);
-  const airborne = min(seconds, landing);
-  ball.position.x += ball.velocity.x * airborne;
-  ball.position.y += ball.velocity.y * airborne;
-  if (curve) {
-    ball.position.y += curve * airborne * airborne / 2;
-    ball.velocity.y += curve * airborne;
+/* When the ball first gets there, null when it never does: `passed` says of a place how far beyond it is, below zero on the way to it. */
+function momentOn(path, passed) {
+  for (const stretch of stretchesUntil(path, LATEST_SECONDS)) {
+    const lasts = Math.min(stretch.lasts, LATEST_SECONDS), beyond = passed(placeWithin(stretch, lasts));
+    if (beyond >= 0) return stretch.begins + momentWithin(stretch, { lasts, beyond, passed });
   }
-  ball.height = max(0, ball.height + ball.verticalVelocity * airborne - gravity * airborne * airborne / 2);
-  ball.verticalVelocity -= gravity * airborne;
-  if (seconds >= landing) {
-    ball.height = 0;
-    ball.verticalVelocity = 0;
-    // Turf takes energy out of a driven loft on its first landing.
-    ball.velocity.x *= landingPace;
-    ball.velocity.y *= landingPace;
-    advanceRollingBall(ball, seconds - landing);
-  }
+  return null;
 }
 
+/* The way between two moments is all but straight, so where a straight one would pass is next to the answer. An end that stays put twice
+   running counts for half as much from then on, which draws it in. */
+function momentWithin(stretch, { lasts, beyond, passed }) {
+  let kept = { seconds: 0, off: passed(placeWithin(stretch, 0)) }, last = { seconds: lasts, off: beyond };
+  if (kept.off >= 0) return 0;
+  for (let guess = 0; guess < GUESSES && Math.abs(last.off) > CLOSE_METRES; guess++) {
+    const seconds = last.seconds + (kept.seconds - last.seconds) * last.off / (last.off - kept.off), next = { seconds, off: passed(placeWithin(stretch, seconds)) };
+    if (next.off * last.off < 0) kept = last; else kept.off /= 2;
+    last = next;
+  }
+  return last.seconds;
+}
+
+// How long until it is on the grass; a ball that lies or rolls there already needs no time.
 export function simulationBallLandingSeconds(ball) {
-  const gravity = MATCH_SIM_DATA.ball.gravity;
-  return (ball.verticalVelocity + sqrt(ball.verticalVelocity ** 2 + 2 * gravity * ball.height)) / gravity;
+  for (const stretch of stretchesUntil(pathOf(ball), LATEST_SECONDS)) {
+    if (!isFlying(stretch)) return stretch.begins;
+    if (stretch.arrives) return endOf(stretch);
+  }
+  return LATEST_SECONDS;
 }
 
-function advanceRollingBall(ball, seconds) {
-  const speed = hypot(ball.velocity.x, ball.velocity.y);
-  if (!speed) return;
-  const friction = MATCH_SIM_DATA.ball.rollingDeceleration;
-  const rolling = min(seconds, speed / friction);
-  const travel = speed * rolling - friction * rolling * rolling / 2;
-  ball.position.x += ball.velocity.x / speed * travel;
-  ball.position.y += ball.velocity.y / speed * travel;
-  const factor = max(0, speed - friction * rolling) / speed;
-  ball.velocity.x *= factor;
-  ball.velocity.y *= factor;
+// How long until it has gone so far over the ground, however it curls; Infinity when it stops before.
+export const simulationBallTravelSeconds = (ball, distance) => secondsAlong(pathOf(ball), distance);
+
+/* The way of a ball that somebody only thinks of, for whoever asks more than one thing about it: how long until it has gone so far, and
+   where it is after a while. */
+export const wayOfBall = beginPath;
+
+export function secondsAlong(way, distance) {
+  const { position } = way.stretches[0].motion;
+  return momentOn(way, ({ x, y }) => { const along = x - position.x, aside = y - position.y; return sqrt(along * along + aside * aside) - distance; }) ?? Infinity;
 }
 
-export function simulationPassFlight(start, target, lofted = false) {
-  const options = typeof lofted === 'object' ? lofted : { lofted };
-  const distance = hypot(target.x - start.x, target.y - start.y);
-  const settings = MATCH_SIM_DATA.passing;
-  const seconds = settings.lobMinimumSeconds + distance * settings.lobSecondsPerMetre;
-  const speed = options.lofted ? distance / seconds : min(settings.maximumSpeed, settings.minimumSpeed + distance * settings.distanceSpeedFactor);
-  const factor = distance ? speed / distance : 0;
-  return { position: { ...start }, velocity: { x: (target.x - start.x) * factor, y: (target.y - start.y) * factor },
-    height: options.startHeight ?? 0, verticalVelocity: options.lofted ? MATCH_SIM_DATA.ball.gravity * seconds / 2
-      + ((options.arrivalHeight ?? 0) - (options.startHeight ?? 0)) / seconds : 0 };
+export function placeAlong(way, seconds) {
+  const stretch = stretchAt(way, seconds);
+  return placeWithin(stretch, seconds - stretch.begins);
 }
 
-export function simulationBallTravelSeconds(flight, distance) {
-  const speed = hypot(flight.velocity.x, flight.velocity.y);
-  if (!speed) return distance === 0 ? 0 : Infinity;
-  const gravity = MATCH_SIM_DATA.ball.gravity;
-  const airborne = flight.height > 0 || flight.verticalVelocity > 0;
-  const landing = airborne ? (flight.verticalVelocity + sqrt(flight.verticalVelocity ** 2 + 2 * gravity * flight.height)) / gravity : 0;
-  if (distance <= speed * landing) return distance / speed;
-  const rollingDistance = distance - speed * landing;
-  const discriminant = speed * speed - 2 * MATCH_SIM_DATA.ball.rollingDeceleration * rollingDistance;
-  return discriminant >= 0 ? landing + 2 * rollingDistance / (speed + sqrt(discriminant)) : Infinity;
+// How long until it is level with a line across the pitch; Infinity when it goes the other way or stops before.
+export function simulationBallSecondsToLine(ball, x) {
+  const way = Math.sign(x - ball.position.x);
+  return way ? momentOn(pathOf(ball), place => (place.x - x) * way) ?? Infinity : 0;
+}
+
+// How long until it has come down to a height from above, a hair late so that it is not over it by a rounding; Infinity when it stays below it.
+export function simulationBallDescentSeconds(ball, height) {
+  for (const stretch of stretchesUntil(pathOf(ball), LATEST_SECONDS)) {
+    if (!isFlying(stretch)) return Infinity;
+    const seconds = secondsDownTo(stretch, height);
+    if (seconds >= 0 && seconds <= stretch.lasts) return stretch.begins + seconds + MATCH_SIM_DATA.clock.epsilon;
+  }
+  return Infinity;
 }

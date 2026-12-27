@@ -42,13 +42,13 @@ function recordKeeperScenario(options) {
 
 function ordinaryKeeperCareer() {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73;startMatch();setMatchView("3d")');
+  game.run('S=fresh();init();S.matchSalt=78;startMatch();setMatchView("3d")');
   const observed = observeOrdinarySave(game), frames = observed.frames;
   for (let tick = 0; tick < 45; tick++) {
     game.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
     frames.push(plain(game.api.captureSimulationFrame(game.api.M.simulation)));
   }
-  return { ...observed, frames, source: 'ordinary career; seed salt 73; no geometry or results overridden' };
+  return { ...observed, frames, source: 'ordinary career; seed salt 78; no geometry or results overridden' };
 }
 
 function observeOrdinarySave(game) {

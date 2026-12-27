@@ -7,9 +7,9 @@ const { SRC, locate } = require('./support/game.cjs');
 const { readLegSurface } = require('../tools/ball-report/leg-surface.cjs');
 const { ball: { radius } } = require('../src/data/match-sim.json');
 
-// The ball comes down close to him at the height of his hip, where no foot gets to: he takes it with his knee or his shin,
-// wherever in his stride that is.
-const MOST_METRES = 0.045;
+// The ball comes down close to him at the height of his hip, where no foot gets to: he takes it with his thigh, his knee or
+// his shin, wherever in his stride that is.
+const MOST_METRES = 0.045, THIGH_TOP = 0.85;
 
 for (const direction of [-1, 1]) test(`juggle running recovery has a leg at the real ball, ${direction}`, async () => {
   const f = airSkillCareer({ kind: 'juggle', direction });
@@ -26,7 +26,7 @@ for (const direction of [-1, 1]) test(`juggle running recovery has a leg at the 
     scene.actors.apply(api.careerScenePicture(frame, null));
     if (touch) {
       const actor = scene.runtime.players.find(item => item.id === owner.id);
-      const surfaceOf = await readLegSurface({ SRC, locate }), gap = Math.min(...['Left', 'Right'].map(side => surfaceOf(actor, side, frame.ball.position) - radius));
+      const surfaceOf = await readLegSurface({ SRC, locate, highest: THIGH_TOP }), gap = Math.min(...['Left', 'Right'].map(side => surfaceOf(actor, side, frame.ball.position) - radius));
       assert.ok(Math.abs(gap) < MOST_METRES, `his leg is ${gap.toFixed(3)} m off the ball`);
       return;
     }

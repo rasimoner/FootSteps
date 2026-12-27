@@ -9,6 +9,7 @@ import { pointDistance } from './geometry.js';
 import { simulationShortRestartTarget } from './restart-layout.js';
 import { simulationFreeKickShot } from './restart-decision.js';
 import { reactSimulationWall } from './wall-reaction.js';
+import { throwBallIn } from './throw-in.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 import { releaseManualRestart } from './manual-strike.js';
@@ -53,11 +54,7 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
     target: simulationShortRestartTarget(restart.position, receiver.position, distance) });
   Object.assign(simulation.events.at(-1), { restartKind: restart.kind, temporaryRestart: false });
   if (restart.kind !== 'throwIn') return;
-  const ball = simulation.ball, settings = MATCH_SIM_DATA.deadBalls;
-  ball.height = settings.throwHeight;
-  ball.verticalVelocity = settings.throwVerticalSpeed;
-  const factor = settings.throwSpeed / Math.hypot(ball.velocity.x, ball.velocity.y);
-  ball.velocity.x *= factor; ball.velocity.y *= factor;
+  throwBallIn(simulation.ball, { pace: MATCH_SIM_DATA.deadBalls.throwSpeed });
 }
 
 function releasePenalty(simulation, taker) {

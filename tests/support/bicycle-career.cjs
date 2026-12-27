@@ -14,7 +14,7 @@ function bicycleCareer(direction = 1, leadSeconds = 0) {
   player.heading = direction > 0 ? Math.PI : 0;
   Object.assign(player.attributes, { technique: 95, finishing: 95, dribbling: 95 });
   deliverIncomingCross({ api, simulation, attack }, { player, direction });
-  if (leadSeconds) rewindIncomingCross(simulation.ball, leadSeconds);
+  if (leadSeconds) rewindIncomingCross(api, simulation.ball, leadSeconds);
   api.refreshPlaybackFrame(match.simulationPlayback, simulation);
   match.simulationDisplayFrame = match.simulationPlayback.frame;
   api.pauseLive();
@@ -22,13 +22,11 @@ function bicycleCareer(direction = 1, leadSeconds = 0) {
   return { game, simulation, player, controller, save: game.storage.get('msv4') };
 }
 
-// Extend the same airborne trajectory backward, without changing its velocity
-// along the pitch or inventing a contact/shot outcome.
-function rewindIncomingCross(ball, seconds) {
-  const gravity = require('../../src/data/match-sim.json').ball.gravity;
-  ball.position.x -= ball.velocity.x * seconds;
-  ball.height -= ball.verticalVelocity * seconds + gravity * seconds ** 2 / 2;
-  ball.verticalVelocity += gravity * seconds;
+// The same cross so much earlier: it comes by where it is now, without inventing a contact/shot outcome.
+function rewindIncomingCross(api, ball, seconds) {
+  const { gravity } = require('../../src/data/match-sim.json').ball, now = { position: { ...ball.position }, height: ball.height };
+  const from = { position: { x: ball.position.x - ball.velocity.x * seconds, y: ball.position.y }, height: ball.height - ball.verticalVelocity * seconds - gravity * seconds ** 2 / 2 };
+  Object.assign(ball, api.launchToArriveIn(from, now, { seconds, contact: { right: 0, above: 0 } }));
 }
 
 function parkBicyclePlayers(simulation, direction) {

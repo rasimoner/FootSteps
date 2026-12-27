@@ -1,48 +1,81 @@
 import { simulationWorldPoint } from './scene-frame.js';
-import MATCH_SIM_DATA from '../../../data/match-sim.json';
-import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { predictSimulationBall } from '../../sim/ball-physics.js';
+import { ballOnWay } from '../../sim/ball-walls.js';
+import { wayIntoNet } from '../../sim/goal-net.js';
 
-// Interpolate through observed contacts in time order. Goal bookkeeping clears height immediately,
-// but the picture must still reach the measured crossing before settling inside the goal.
+/* The ball between two steps of the match: it goes from one observed contact to the next, and a loose one on the very way the match has
+   it go, so that it touches the grass where it bounces. After a goal, where the match no longer moves it, the net has it. */
 export function sampleSceneBall(previous, current, time) {
-  const from = { time: previous.physicsTime, position: previous.ball.position, height: previous.ball.height };
+  const goal = goalUpTo(current, time);
+  if (goal) return worldPointOf(settledBall(goal, time));
+  const from = { time: previous.physicsTime, position: previous.ball.position, height: previous.ball.height, loose: isLoose(previous.ball) ? previous.ball : null };
   const to = { time: current.physicsTime, position: current.ball.position, height: current.ball.height };
-  const goal = current.phase === 'goal' && current.contacts.findLast(event => event.type === 'goal' && event.toPos && event.height != null);
-  if (goal && time >= goal.time) return settleGoalBall(goal, time);
-  const anchors = current.contacts.map(event => contactAnchor(event, from.height))
+  const anchors = current.contacts.map(event => contactAnchor(event, previous))
     .filter(anchor => anchor && anchor.time > from.time && anchor.time <= to.time)
     .sort((left, right) => left.time - right.time);
   let start = from;
   for (const anchor of anchors) {
-    if (time <= anchor.time) return interpolateBallPoints(start, anchor, time);
+    if (time <= anchor.time) return pointBetween(start, anchor, time);
     start = anchor;
   }
-  return interpolateBallPoints(start, to, time);
+  return pointBetween(start, to, time);
 }
 
-function contactAnchor(event, previousHeight) {
-  const position = ballContactPosition(event);
-  const height = event.height ?? (event.strike || event.type === 'shot' ? previousHeight : null);
+/* How it turns meanwhile, in radians a second about the engine's axes; null when somebody has it at his feet or in his hands, for then it
+   turns as he takes it along. `observed` is the frame whose ball is the one to be seen. */
+export function sampleSceneSpin(current, observed, time) {
+  const goal = goalUpTo(current, time);
+  if (goal) return settledBall(goal, time).spin;
+  if (!isLoose(observed.ball)) return null;
+  return predictSimulationBall(observed.ball, Math.max(0, time - observed.physicsTime)).spin;
+}
+
+const isLoose = ({ controlledBy, heldBy, restart, keeperPunt }) => controlledBy == null && heldBy == null && !restart && !keeperPunt;
+
+// Goal bookkeeping clears height immediately, but the picture must still reach the measured crossing before settling inside the goal.
+function goalUpTo({ phase, contacts }, time) {
+  const goal = phase === 'goal' && contacts.findLast(event => event.type === 'goal' && event.toPos && event.height != null);
+  return goal && time >= goal.time ? goal : null;
+}
+
+const waysIntoNet = new WeakMap();
+
+function wayAfter(goal) {
+  if (!waysIntoNet.has(goal)) waysIntoNet.set(goal, wayIntoNet({ ...goal.ballOver, position: goal.toPos, height: goal.height }));
+  return waysIntoNet.get(goal);
+}
+
+const settledBall = (goal, time) => ballOnWay(wayAfter(goal), time - goal.time);
+
+// Where the ball has run into the net, for the net to give way there, null as long as it has not.
+export function sampleNetStrike(current, time) {
+  const goal = goalUpTo(current, time), struck = goal && wayAfter(goal).struck;
+  return struck && goal.time + struck.seconds <= time ? { time: goal.time + struck.seconds, position: worldPointOf(struck), pace: struck.pace } : null;
+}
+
+function contactAnchor(event, { ball }) {
+  const position = ballContactPosition(event), height = event.height ?? (event.strike || event.type === 'shot' ? ball.height : null);
   return position && height != null ? { time: event.time, position, height } : null;
 }
 
+const MET_AT_ITS_END = ['goal', 'keeperPunch', 'save', 'post', 'block'], MET_AT_ITS_START = ['firstTouch', 'aerialContact', 'shot', 'keeperPuntDrop', 'keeperDistribution'];
+
 function ballContactPosition(event) {
-  // A save's fromPos is the keeper's root; toPos is the actual ball/glove contact, also when the ball goes in all the same.
-  if (['goal', 'keeperPunch', 'save'].includes(event.type)) return event.toPos;
-  if (event.strike) return event.fromPos;
-  return ['firstTouch', 'aerialContact', 'shot', 'keeperPuntDrop', 'keeperDistribution'].includes(event.type) ? event.fromPos : null;
+  // The fromPos of a save or a block is the man's root; toPos is where the ball was met, also when it goes in all the same.
+  if (MET_AT_ITS_END.includes(event.type)) return event.toPos;
+  return event.strike || MET_AT_ITS_START.includes(event.type) ? event.fromPos : null;
 }
 
-function settleGoalBall(goal, time) {
-  const age = Math.max(0, time - goal.time), settings = SIM_VIEW_DATA.goalCelebration;
-  const progress = 1 - (1 - Math.min(1, age / settings.ballSettleSeconds)) ** 2;
-  const x = goal.toPos.x + Math.sign(goal.toPos.x) * settings.netDepth * progress;
-  const height = Math.max(0, goal.height - MATCH_SIM_DATA.ball.gravity * age ** 2 / 2);
-  return simulationWorldPoint({ x, y: goal.toPos.y }, height);
+/* Where the match says it has got to by the end wins: what a loose ball misses that by, it makes up for on the way. */
+function pointBetween(from, to, time) {
+  const share = to.time <= from.time ? 1 : Math.min(1, Math.max(0, (time - from.time) / (to.time - from.time)));
+  const now = from.loose ? predictSimulationBall(from.loose, (to.time - from.time) * share) : blended(from, to, share), end = from.loose ? predictSimulationBall(from.loose, to.time - from.time) : to;
+  return worldPointOf({ position: { x: now.position.x + (to.position.x - end.position.x) * share, y: now.position.y + (to.position.y - end.position.y) * share },
+    height: Math.max(0, now.height + (to.height - end.height) * share) });
 }
 
-function interpolateBallPoints(from, to, time) {
-  const alpha = to.time <= from.time ? 1 : Math.min(1, Math.max(0, (time - from.time) / (to.time - from.time)));
-  return simulationWorldPoint({ x: from.position.x + (to.position.x - from.position.x) * alpha,
-    y: from.position.y + (to.position.y - from.position.y) * alpha }, from.height + (to.height - from.height) * alpha);
-}
+const between = (from, to, share) => from + (to - from) * share;
+
+const blended = (from, to, share) => ({ position: { x: between(from.position.x, to.position.x, share), y: between(from.position.y, to.position.y, share) }, height: between(from.height, to.height, share) });
+
+const worldPointOf = ({ position, height }) => simulationWorldPoint(position, height);

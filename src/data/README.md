@@ -94,6 +94,7 @@ Yeni saniyelik çekirdeğin ve ayrı laboratuvarın verisi; V7.15.0 deneysel kar
 - `tactics`: `tactics.json`'daki pres seçeneklerinin metre tetik mesafeleri ve savunma hattı seçeneklerinin metre kaydırmaları; `passing.styles` pas stilinin mesafe/ilerleme/boşluk tercihlerini taşır. Seçeneklerin adları kopya bir seçenek listesi oluşturmaz; arayüz doğrudan `TACTIC_DATA.options` okur.
 - `formations`: yalnız deneyin 4-2-3-1 ve 4-4-2 yuvaları; hat ve merkezlenmiş normalize çapa. `x` boyuna, `y` enine. Kalecinin yeri ayrı hesaplanır. Kariyerdeki `SLOT_POS`/`oppRadarPos` aynen kalır.
 - `ball`: kontrol yarıçapı (1,2 m), erişim yüksekliği (1,8 m), yuvarlanma ivmesi (1,25 m/sn²), yerçekimi (9,81 m/sn²), sahiplik ofseti (0,35 m), eski girdilerde teknik alan varsayılanı ve tekrar temas bekleyişi. `firstTouch`: beceri/hız riski ve sekmenin yatay/düşey hız/yön katsayıları. Her biri `docs/match-sim.md`'de formülüyle açıklanır.
+- `ball.firstTouch.thighHeight/chestHeight/headHeight` topu neyle indirdiğini söyler (topun oyuncuya vardığı yükseklik, altları ayak). `meeting`: yüksek top gövdeye kadar kendi yolunda gelir (`bodyMetres` gövdenin yanı, `besideMetres` bundan uzaktan geçecekse beklemeden gidip alır, `latestSeconds` en çok beklediği süre, `lookSeconds` hesabın adımı).
 - `passing`: özellik/baskıdan tutma, pas hızı ve lob uçuş süresi, minimum otomatik mesafe, öne koşu hedefi, 0,1 sn yol değerlendirmesi, alıcı toleransı, görüş ufku, boşluk/güvenlik ağırlıkları, lob maliyeti, seed'li uygulama hatası, riskli çıkış bekleyişi ve karşılama ufku/sayısı. `styles`: yalnız `Kısa/Dengeli/Direkt` davranış katsayıları; seçenek adlarının arayüz kaynağı yine `tactics.json`.
 - `lab`: başlangıç tohumu/taktik/diziliş/top, takım renkleri/kimlikleri, seed'li fiziksel örnek özellikler ve bunlardan türetilen teknik özellikler; 0,25× dahil hızlar, klavye metre adımı, hız/yol çizimi ufku, 90 dakika süresi, etiket kenar payı ve rol etiketleri. `ballSpeed/holdMinimumSeconds/holdRangeSeconds/turnoverProbability` eski topsuz tekrar fikstürü içindir; canlı laboratuvar bu betiği kullanmaz. Otomatik oyun çekirdeğin fizik/pas/sürme/mücadele adımıdır.
 
@@ -213,13 +214,25 @@ Temasın çizimi; motorun kaydettiği itişi okur, oyunu değiştirmez. Uzunlukl
 
 ## match-sim-restarts.json (`RESTART_DATA`)
 
-Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas yarıçapı; frikik çıkış hızı ve barajın tepki/sıçrama zarfı. Sonuç zarı yoktur. Aynı ortak top uçuşu ve oyuncu hareket sınırlarını kullanır.
+Doğrudan frikik mesafe/açı/beceri kararı, koşu mesafesi ve gerçek temas yarıçapı; frikik çıkış hızı ve barajın tepki/sıçrama zarfı. Sonuç zarı yoktur. Aynı ortak top uçuşu ve oyuncu hareket sınırlarını kullanır. `aerial.halfVolley`: yerden yeni sekmiş ortaya yarım vole için topun en fazla yüksekliği ve en az yükselme hızı. `aerial.foreseen`: durdurmadan vurulacak topun önceden görülmesi: kaç saniye ileri (`latestSeconds`) ve hangi aralıkla (`lookSeconds`) bakıldığı, top kaç metre yakındayken (`nearMetres`), bekleyenin en yüksek hızı (`standsBelowSpeed`), topa vücudun ne kadar önünde vurulduğu (`aheadMetres`) ve en uzak erişim (`reachMetres`).
 
 `match-sim-restarts.json`: frikikte kapalı açıklığın beceri maliyeti, gerçek penaltı erken yönelim/Panenka koşulları ve ofsaytın noktasal mücadele/görüş/kasti oyun ölçüleri. Hareket ve sonuç mevcut fiziktedir. `match-sim-view.json.replay`: 360 kare sınırı (ekranın gösterdiği sıklıkta, yaklaşık 6 sn), 0,35× görsel tekrar ve eski yıldız kadraj ölçüleri; `offside`: eski sarı çizgi ve görünür olay kadrajı.
+
+## ball-physics.json (`BALL_DATA`)
+
+Topun fiziği: uçuş, sekme, kayma, yuvarlanma ve çarpma. Hepsini `core/sim/ball-path.js` ve `ball-impact.js` okur; oyunda topun nereye gideceğini soran herkes aynı hesabı kullanır. Yarıçap, yerçekimi ve yuvarlanma yavaşlaması `match-sim.json.ball` içindedir. Sayılar denge ayarı değildir, gerçek toptan ölçülmüş değerlerdir; kaynakları [top fiziği raporunda](../../docs/ball-physics-report.md).
+
+- **`massKilograms`, `slipCoupling`:** topun kütlesi; içi boş topun dönüşe direncinden çıkan, kaymanın ne kadarının dönüşe gittiğini söyleyen katsayı.
+- **`air`:** havanın yoğunluğu, direnç (`drag`: yavaş topta `slow`, hızlı topta `fast`; geçiş `crisisSpeed` m/sn çevresinde `crisisWidth` genişliğinde), dönen topu yana iten kuvvet (`lift`: en çok `most`, `spinScale` ne kadar dönüşte ona yaklaştığı), dönüşün havada sönme süresi (`spinFadeSeconds`) ve uçuşun hesaplandığı parça (`stretchSeconds`).
+- **`turf`:** çimden sekmede geri kalan dik hız payı (`restitution`), sekerken (`friction`) ve kayarken (`slidingFriction`) sürtünme, bu hızın altında artık sekmediği eşik (`settlesBelow`, m/sn), kendi etrafında dönen topun yerde yavaşlaması (`swivelDeceleration`).
+- **`frame`, `body`, `net`, `boards`:** direk, gövde ve eldiven, ağ, reklam panosu: aynı iki değer. `body.tilt`: gövdeden dönen topun ne kadar yukarı kalktığı. `net`: ağın derinliği, arkasının yüksekliği ve gol sonrası topun izlendiği süre.
+- **`launch`:** ayaktan çıkış hızını bulan aramanın deneme sayısı, düzeltme payı ve yeterli yakınlığı (metre). `knownLobs`: pası düşünen oyuncunun baktığı, önceden hesaplanmış havadan toplar; kaç metrede bir (`gridMetres`), ayağın topa değdiği yer kaç metrede bir (`gridContactMetres`) ve yol kaç parçaya bölünüyor (`samples`). Aradaki uzunluklar iki komşusundan alınır.
 
 ## match-sim-strikes.json (`STRIKE_DATA`)
 
 Pas ve şutun ayaktan çıkışı. `pass`/`shot`: tuşla vurulan topta en kısa hazırlık (`windupSeconds`), bırakınca bacağın inişi (`downswingSeconds`), koşarken şutun sığdığı son adım (`shot.lastStepSeconds`), nişan diğer tarafa geçince öbür bacağı getirme süresi (`legChangeSeconds`), takımın kendi vuruşunda hazırlık (`plannedWindupSeconds`). `maximumHoldSeconds` ayağın geride kalabileceği en uzun süre: tuş hâlâ basılıysa vuruş kendiliğinden çıkar, takımın kendi vuruşunda yeni hedef aranıyorsa ayak iner. `pressedSpareSeconds`: sırtında rakip olan oyuncu ayağını ancak pas yolu bu kadar payla açıksa kaldırır. `runningSpeed`: bu hızın üstündeki oyuncu tuş basılıyken bacağını germez, koşar. `techniques`: her ayak tekniğinin kapsadığı açı (vücudun baktığı yöne göre, ayağın iç tarafına doğru derece), zorluğu ve en uzun mesafesi. `choice`: dönme, zayıf ayak, topun durduğu taraf ve kararı değiştirmeme ağırlıkları. `ballSpot`: hazırlıkta topun ayağın önünde yuvarlandığı nokta. Sonuç zarı veya isabet yardımı içermez.
+
+`contacts`: her vuruşta ayağın topa değdiği yer, topun ortasından metre olarak; `across` ayağın iç tarafına, `above` yukarıya. Topun dönüşü yalnız buradan çıkar: içten değen top kıvrılır, üstten değen dalar, alttan değen havada kalır. `choice.curlCost`: plasede kaleciden uzağa kıvırmayan ayağın bedeli. `curl.least`: tekniği en düşük oyuncunun verebildiği falso payı; `curl.freeKickAcross`: serbest vuruşta falso sonuna kadar çekilince değilen yer.
 
 ## match-sim-strike-view.json (`STRIKE_VIEW`)
 
@@ -269,7 +282,7 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
-`playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
+`playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `placed` plase: direğe ne kadar yakın nişan alınabildiği (`caution`, sert şutun payına göre), ayağın içiyle vurmanın sapmadan bıraktığı pay (`errorShare`) ve halkadaki kıvrılan yolun nokta sayısı (`wayPoints`). `halfVolley` sekip kalkan topa durdurmadan vuruş: sapmanın katı (`errorShare`) ve vücudun kaleden en fazla dönüklüğü (`mostTurn`, 1 yarım tur). `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
 
 ## santra-demo.json (`SANTRA_DEMO`)
 

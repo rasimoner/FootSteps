@@ -5,15 +5,11 @@ import { createSimulationBallAnchor } from './scene-grip.js';
 
 export function createSimulationBallView(ball, shadow, { runtime } = {}) {
   let previous = null;
-  const axis = new THREE.Vector3(), anchor = createSimulationBallAnchor(runtime);
+  const anchor = createSimulationBallAnchor(runtime);
   return {
     apply(frame) {
       const point = frame.ball.position, elapsed = frame.physicsTime - (previous?.time ?? frame.physicsTime);
-      if (previous && elapsed > 0 && elapsed <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds && !previous.held && frame.ball.heldBy == null) {
-        axis.set(point.z - previous.position.z, 0, previous.position.x - point.x);
-        const distance = axis.length();
-        if (distance > 0) ball.rotateOnWorldAxis(axis.normalize(), distance / BALL_R);
-      }
+      if (previous && elapsed > 0 && elapsed <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds && !previous.held && frame.ball.heldBy == null) turnBall(ball, turnOf(frame.ball, { elapsed, from: previous.position }));
       ball.position.copy(anchor(frame));
       const opacity = ballExitOpacity(frame);
       paintBallExitOpacity(ball.material, opacity);
@@ -24,6 +20,18 @@ export function createSimulationBallView(ball, shadow, { runtime } = {}) {
       previous = { time: frame.physicsTime, position: { ...point }, held: frame.ball.heldBy != null };
     },
   };
+}
+
+const turn = new THREE.Vector3();
+
+// A loose ball turns as the match has it spin; one that somebody takes along at his feet rolls under them.
+function turnOf({ spin, position }, { elapsed, from }) {
+  return spin ? turn.copy(spin).multiplyScalar(elapsed) : turn.set(position.z - from.z, 0, from.x - position.x).divideScalar(BALL_R);
+}
+
+function turnBall(ball, turned) {
+  const angle = turned.length();
+  if (angle > 0) ball.rotateOnWorldAxis(turned.divideScalar(angle), angle);
 }
 
 function ballExitOpacity(frame) { return frame.ball.exitOpacity ?? 1; }

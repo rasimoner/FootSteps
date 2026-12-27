@@ -6,6 +6,7 @@ import { emitSimulationEvent } from './ball-events.js';
 import { invalidateSimulationRuntime } from './simulation-runtime.js';
 import { usesSimulationRestartSpecialist } from './restart-state.js';
 import { invalidateSimulationPlanning } from './off-ball-roles.js';
+import { lyingStill } from './ball-motion.js';
 
 export function requestSimulationSubstitution(simulation, command) {
   const team = simulation.teams.find(candidate => candidate.id === command.teamId);
@@ -72,7 +73,7 @@ function releaseReplacedBallOwner(simulation, outgoing) {
   const ball = simulation.ball;
   if (![ball.ownerId, ball.heldBy, ball.carry?.playerId].includes(outgoing.id)) return;
   endSimulationCarry(simulation);
-  Object.assign(ball, { ownerId: null, heldBy: null, control: null, velocity: { x: 0, y: 0 }, height: 0, verticalVelocity: 0, excludedId: null });
+  Object.assign(ball, { ownerId: null, heldBy: null, control: null, ...lyingStill(), excludedId: null });
   delete ball.keeperPunt;
   delete ball.keeperThrow;
   simulation.ownerDecision = { selected: null, forcedPlayerId: null };

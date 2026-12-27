@@ -4,9 +4,10 @@ import { simulationReceivingTurnMotion } from './receiving-turn.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { predictSimulationBall } from './ball-physics.js';
+import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { bootContactFraction, goForBall, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
+import { askedContactFraction, askedStrikerId } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
@@ -45,29 +46,34 @@ function contactOnTheWay(simulation, motion, taker) {
 
 // While somebody goes for the ball, it is not enough for anybody to be near it.
 function earliestBootContact(simulation, motion, mayTouch = () => true) {
-  const runtime = simulationRuntime(simulation);
+  const runtime = simulationRuntime(simulation), askedId = askedStrikerId(simulation);
   return runtime.players.reduce((earliest, player, index) => {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
-    const previous = playerSegmentStart(runtime, index, motion), fraction = bootContactFraction(player, previous, motion);
+    const previous = playerSegmentStart(runtime, index, motion), fraction = player.id === askedId ? askedContactFraction(simulation, motion) : bootContactFraction(player, previous, motion);
     return fraction !== null && contactPrecedes(simulation, { player, fraction }, earliest) ? { player, fraction, previous } : earliest;
   }, null);
 }
 
 function earliestContactWithin(simulation, motion, mayTouch) {
-  const runtime = simulationRuntime(simulation);
+  const runtime = simulationRuntime(simulation), askedId = askedStrikerId(simulation);
   let earliest = null;
   const contactMotion = { startTime: simulation.time - MATCH_SIM_DATA.clock.stepSeconds, ...motion, radius: simulationShotContactRadius(simulation) };
   runtime.players.forEach((player, index) => {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
-    const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, startingCarryContactMotion(simulation, player, contactMotion)));
     const skill = pendingFreeSkillContact(simulation.ball, player);
-    const fraction = skill ? freeSkillContactFraction(simulation, player, motion) : simulationContactFraction(player, previous, simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach)));
+    const fraction = player.id === askedId ? askedContactFraction(simulation, contactMotion) : skill ? freeSkillContactFraction(simulation, player, motion)
+      : simulationContactFraction(player, previous, reachMotion(simulation, player, contactMotion));
     if (fraction === null) return;
     const candidate = { player, fraction, previous, ...(skill ? { freeSkill: skill } : {}) };
     if (contactPrecedes(simulation, candidate, earliest)) earliest = candidate;
   });
   return earliest;
+}
+
+function reachMotion(simulation, player, motion) {
+  const reach = juggleRecoveryMotion(simulation.ball, player, yieldingShotContactMotion(player, startingCarryContactMotion(simulation, player, motion)));
+  return simulationNutmegContactMotion(simulation, player, simulationAerialContactMotion(simulation, player, reach));
 }
 
 // Let a goal-bound shot pass a yielding teammate's reach, not through their body.
@@ -151,8 +157,9 @@ export function simulationContactFraction(player, previous, motion) {
   if (!interval) return null;
   if (simulationWallJumpActive(player, motion)) return simulationWallContactFraction(player, interval, motion);
   const seconds = motion.seconds ?? MATCH_SIM_DATA.clock.stepSeconds;
-  if (predictSimulationBall(motion.before, interval.start * seconds).height <= (motion.reachableHeight ?? MATCH_SIM_DATA.ball.reachableHeight)) return interval.start;
-  const descending = reachableDescentSeconds(motion.before, motion.reachableHeight) / seconds;
+  const { reachableHeight = MATCH_SIM_DATA.ball.reachableHeight } = motion;
+  if (predictSimulationBall(motion.before, interval.start * seconds).height <= reachableHeight) return interval.start;
+  const descending = simulationBallDescentSeconds(motion.before, reachableHeight) / seconds;
   return descending >= interval.start && descending <= interval.end ? descending : null;
 }
 
@@ -172,12 +179,6 @@ function circleContactInterval(offset, relative, radius = MATCH_SIM_DATA.ball.co
   const root = sqrt(discriminant);
   const start = max(0, (-product - root) / squared), end = min(1, (-product + root) / squared);
   return start <= end ? { start, end } : null;
-}
-
-function reachableDescentSeconds(ball, reachableHeight = MATCH_SIM_DATA.ball.reachableHeight) {
-  const { gravity } = MATCH_SIM_DATA.ball;
-  const discriminant = ball.verticalVelocity ** 2 + 2 * gravity * (ball.height - reachableHeight);
-  return discriminant >= 0 ? (ball.verticalVelocity + sqrt(discriminant)) / gravity : Infinity;
 }
 
 function keeperAwaitsShotContact(simulation, player) {

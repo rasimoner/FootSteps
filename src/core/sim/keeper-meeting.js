@@ -1,6 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import SAVES from '../../data/match-sim-keeper-saves.json';
-import { predictSimulationBall } from './ball-physics.js';
+import { predictSimulationBall, simulationBallSecondsToLine } from './ball-physics.js';
 import { clampSimValue } from './geometry.js';
 import { keeperReachDifficulty } from './keeper-reach.js';
 import { chooseSaveTechnique } from './keeper-save-technique.js';
@@ -9,7 +9,6 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 const { technique: settings, hands } = SAVES, { stepSeconds } = MATCH_SIM_DATA.clock;
 const { abs, sign, min, max, ceil } = Math;
-const ARRIVAL_PASSES = 3;
 
 export const fieldSideOf = (simulation, { teamId }) => simulation.teams.find(({ id }) => id === teamId).direction;
 
@@ -31,13 +30,9 @@ export function foreseeKeeperMeeting(simulation, keeper, now = simulation.time -
 function ballAtHands(simulation, keeper, now) {
   const { ball } = simulation, plane = handsPlane(simulation, keeper, keeper.position.x);
   if ((plane - ball.position.x) * ball.velocity.x <= 0) return null;
-  let seconds = 0, touching = ball;
-  for (let pass = 0; pass < ARRIVAL_PASSES; pass++) {
-    seconds += (plane - touching.position.x) / touching.velocity.x;
-    if (!(seconds < settings.longestSeconds)) return null;
-    touching = predictSimulationBall(ball, seconds);
-  }
-  const arrival = { touching, time: now + seconds, position: keeperThen(keeper, now, seconds) };
+  const seconds = simulationBallSecondsToLine(ball, plane);
+  if (!(seconds < settings.longestSeconds)) return null;
+  const arrival = { touching: predictSimulationBall(ball, seconds), time: now + seconds, position: keeperThen(keeper, now, seconds) };
   if (canReach(simulation, keeper, arrival)) return arrival;
   const time = ceil(arrival.time / stepSeconds) * stepSeconds, next = { touching: predictSimulationBall(ball, time - now), time, position: keeperThen(keeper, now, time - now) };
   return comesIntoArms(simulation, keeper, next) ? next : arrival;

@@ -3,26 +3,25 @@ import { isOnHisFeet, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { planningDistance, clampSimValue } from './geometry.js';
-import { simulationBallTravelSeconds } from './ball-physics.js';
-import { simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
+import { placeAlong, secondsAlong, wayOfBall } from './ball-physics.js';
+import { deliveryContact, knownLob, simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
+import { knownWay, lineBetween } from './known-lobs.js';
 import { simulationPlayerArrival, simulationOpponentArrival } from './player-arrival.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { instructedPassBonus } from './individual-tactics.js';
 import { tacticalPassBonus } from './tactical-approach.js';
-import { simulationPassPace, capGroundPassSpeed } from './pass-pace.js';
+import { groundPassPace } from './pass-flight.js';
+import { simulationPassPace } from './pass-pace.js';
+import { runOnGrass } from './ground-run.js';
 
-const { min, max, abs, hypot } = Math;
+const { min, max, abs } = Math, STEP = MATCH_SIM_DATA.passing.evaluationStepSeconds, CLOSE_LOOK = 0.5, LOW_STEPS = 2;
 
 export function evaluateSimulationPass(simulation, request, prepared) {
   const context = prepared ?? preparePassEvaluation(simulation, request);
   const { passer, receiver, fromPos, target, distance, receiverSeconds, opponentSeconds, space } = context;
-  const flight = simulationDeliveryFlight(simulation, passer, { ...request, target });
-  const pace = simulationPassPace(simulation, { ...request, target });
-  capGroundPassSpeed(flight.velocity, pace.speedLimit);
-  const ballSeconds = simulationBallTravelSeconds(flight, distance);
+  const way = passWay(simulation, passer, { ...request, target, distance }), { ballSeconds } = way;
   const reachable = receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds;
-  const route = reachable ? evaluatePassRoute({ flight, ballSeconds, opponents: context.opponents, launchChecked: context.launchChecked })
-    : { interceptingId: null, interceptionSeconds: null, minimumMargin: -Infinity };
+  const route = reachable ? evaluatePassRoute(way, context) : { interceptingId: null, interceptionSeconds: null, minimumMargin: -Infinity };
   const option = { fromId: passer.id, toId: receiver.id, fromPos, target, lofted: !!request.lofted, distance, ballSeconds, receiverSeconds,
     opponentSeconds, space, reachable, safe: reachable && route.interceptingId === null, ...route };
   option.score = scoreSimulationPass(context, option);
@@ -77,33 +76,50 @@ function evaluateTargetCompetition(opponents, target) {
   return { opponentSeconds, space };
 }
 
-function evaluatePassRoute({ flight, ballSeconds, opponents, launchChecked }) {
-  const interval = MATCH_SIM_DATA.passing.evaluationStepSeconds;
+/* How long the ball is on its way, and where it is after a while. A lob is over everybody's head from one moment until another. */
+function passWay(simulation, passer, option) {
+  const line = lineBetween(simulation.ball.position, option.target), lob = knownLob(simulation, passer, option);
+  if (lob) return knownWay(line, lob);
+  if (option.lofted) return wayThroughAir(simulationDeliveryFlight(simulation, passer, option), option.distance);
+  const contact = deliveryContact(simulation, passer, option), { speedLimit = Infinity } = simulationPassPace(simulation, option, contact);
+  return wayAlongGround(line, { pace: min(groundPassPace(line.distance, { powerFactor: option.powerFactor, contact }), speedLimit), above: contact.above });
+}
+
+function wayAlongGround({ start, distance, cosine, sine }, struck) {
+  const run = runOnGrass(struck);
+  return { ballSeconds: run.secondsTo(distance), placeAfter(seconds) {
+    const metres = run.metresAfter(seconds);
+    return { x: start.x + cosine * metres, y: start.y + sine * metres, height: 0 };
+  } };
+}
+
+function wayThroughAir(flight, distance) {
+  const way = wayOfBall(flight);
+  return { ballSeconds: secondsAlong(way, distance), placeAfter: seconds => placeAlong(way, seconds) };
+}
+
+/* The ball is low and fast when it leaves, so its first moments are looked at twice as closely: it would be past an opponent beside the
+   passer from one look to the next. Nobody is near enough to stop it at the very start when that has been looked at before. */
+function evaluatePassRoute(way, { opponents, launchChecked }) {
   const route = { interceptingId: null, interceptionSeconds: null, minimumMargin: Infinity };
-  const speed = hypot(flight.velocity.x, flight.velocity.y);
-  for (let time = launchChecked ? interval : 0; time < ballSeconds + interval; time += interval) {
-    const sampleTime = min(time, ballSeconds);
-    const sample = samplePassRoute(flight, sampleTime, speed);
-    if (sample.height > MATCH_SIM_DATA.ball.reachableHeight) continue;
-    inspectPassSample(route, opponents, { position: sample.position, time: sampleTime });
-    if (route.interceptingId !== null) break;
+  for (let step = launchChecked ? CLOSE_LOOK : 0; step < way.ballSeconds / STEP + 1 && route.interceptingId === null; step = stepAfter(step, way)) {
+    const time = min(step * STEP, way.ballSeconds), place = way.placeAfter(time);
+    if (place.height <= MATCH_SIM_DATA.ball.reachableHeight) inspectPassSample(route, opponents, { x: place.x, y: place.y, time });
   }
   return route;
 }
 
-function samplePassRoute(flight, time, speed) {
-  const airborne = flight.verticalVelocity > 0;
-  const distance = speed * time - (airborne ? 0 : MATCH_SIM_DATA.ball.rollingDeceleration * time * time / 2);
-  return { position: { x: flight.position.x + flight.velocity.x / speed * distance, y: flight.position.y + flight.velocity.y / speed * distance },
-    height: airborne ? max(0, flight.height + flight.verticalVelocity * time - MATCH_SIM_DATA.ball.gravity * time * time / 2) : 0 };
+function stepAfter(step, { highFrom = Infinity, highUntil = 0 }) {
+  const next = step < LOW_STEPS ? step + CLOSE_LOOK : step + 1, isHigh = next * STEP > highFrom && next * STEP < highUntil;
+  return isHigh ? max(next, Math.floor(highUntil / STEP)) : next;
 }
 
 function inspectPassSample(route, opponents, sample) {
   for (const opponent of opponents) {
-    const offsetX = opponent.position.x - sample.position.x, offsetY = opponent.position.y - sample.position.y;
+    const offsetX = opponent.position.x - sample.x, offsetY = opponent.position.y - sample.y;
     const reach = MATCH_SIM_DATA.ball.controlRadius + opponent.limits.maxSpeed * sample.time;
     if (offsetX * offsetX + offsetY * offsetY > reach * reach) continue;
-    const arrival = simulationOpponentArrival(opponent, sample.position);
+    const arrival = simulationOpponentArrival(opponent, sample);
     route.minimumMargin = min(route.minimumMargin, arrival - sample.time);
     if (arrival <= sample.time && route.interceptionSeconds === null) {
       route.interceptingId = opponent.id;

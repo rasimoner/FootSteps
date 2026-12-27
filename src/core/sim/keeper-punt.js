@@ -2,15 +2,16 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { emitSimulationEvent } from './ball-events.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { droppedFor, dropSeconds } from './ball-drop.js';
+import { noSpin } from './ball-spin.js';
 
-const { ball: { gravity }, clock: { stepSeconds }, goalkeeper } = MATCH_SIM_DATA;
-const settings = goalkeeper.punt;
+const { clock: { stepSeconds }, goalkeeper } = MATCH_SIM_DATA;
+const settings = goalkeeper.punt, DROP = { height: goalkeeper.carryHeight, onto: settings.contactHeight };
 
 export function beginKeeperPunt(simulation, keeper, outlet) {
   const turnSeconds = Math.abs(outletTurn(keeper, outlet.target)) / keeper.limits.turnRate;
   const dropTick = simulation.tick + simulationDurationTicks(Math.max(settings.prepareSeconds, turnSeconds));
-  const fallSeconds = Math.sqrt(2 * (goalkeeper.carryHeight - settings.contactHeight) / gravity);
-  const kickTick = dropTick + simulationDurationTicks(fallSeconds);
+  const kickTick = dropTick + simulationDurationTicks(dropSeconds(DROP));
   simulation.ball.keeperPunt = { keeperId: keeper.id, outlet, dropTick, kickTick };
   keeper.target = { ...keeper.position };
 }
@@ -19,11 +20,7 @@ export function stepKeeperPunt(simulation, keeper) {
   const { ball, tick } = simulation, punt = ball.keeperPunt;
   keeper.target = { ...keeper.position };
   if (!punt.dropPoint && !advanceHeldPunt(simulation, keeper)) return null;
-  const seconds = (tick - punt.dropTick) * stepSeconds;
-  ball.position = { ...punt.dropPoint };
-  ball.height = Math.max(settings.contactHeight, goalkeeper.carryHeight - gravity * seconds ** 2 / 2);
-  ball.velocity = { x: 0, y: 0 };
-  ball.verticalVelocity = -gravity * seconds;
+  Object.assign(ball, { position: { ...punt.dropPoint }, velocity: { x: 0, y: 0 }, spin: noSpin() }, droppedFor(DROP, (tick - punt.dropTick) * stepSeconds));
   return tick >= punt.kickTick ? finishKeeperPunt(simulation) : null;
 }
 

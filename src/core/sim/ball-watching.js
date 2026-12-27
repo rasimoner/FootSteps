@@ -7,6 +7,7 @@ import { clampSimValue, pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { footworkSpeed } from './player-movement.js';
 import { angleBetween, bearing } from './shielding.js';
+import { placeToStrikeAt } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
 const { abs, hypot, cos, sin, PI } = Math;
@@ -25,6 +26,13 @@ export function watchSimulationBall(simulation, control) {
     const man = player.role === 'mark' ? byId.get(player.laneTargetId) : null;
     lookWhileMoving(player, { look: placeToWatch(player, ball, man ? { ...marking, at: man.position } : goalToHeadAt(simulation, player)), man });
   }
+  openToStrike(simulation, byId.get(control?.playerId));
+}
+
+// He who waits for the ball with his shot let go stands as one who waits for a cross.
+function openToStrike(simulation, player) {
+  const at = player && placeToStrikeAt(simulation, player);
+  if (at) Object.assign(player, { motionMode: 'watch', facingTarget: placeToWatch(player, simulation.ball, { ...crossing, at }) });
 }
 
 // The stick tells a keeper whom to serve, and never where to go.

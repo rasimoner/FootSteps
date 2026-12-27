@@ -48,34 +48,48 @@ test('charge still adds pace, and the high pass remains airborne', () => {
   assert.ok(loft.ball.verticalVelocity > 0);
 });
 
-test('an untouched manual loft settles on the first landing without a long skid', () => {
+// What the turf takes from a ball that comes down on it, and what the air takes on the way there.
+const LEFT_AFTER_LANDING = .58;
+
+test('an untouched manual loft bounces lower each time, loses pace with each bounce and rolls to a stop', () => {
   const { api, ball, pass } = launch('loft', .18);
   const speed = Math.hypot(ball.velocity.x, ball.velocity.y);
   const landing = api.simulationBallLandingSeconds(ball);
   const firstTouch = api.predictSimulationBall(ball, landing);
   const stop = api.predictSimulationBall(ball, landing + 30);
   const roll = Math.hypot(stop.position.x - firstTouch.position.x, stop.position.y - firstTouch.position.y);
-  assert.equal(firstTouch.height, 0);
-  assert.ok(Math.hypot(firstTouch.velocity.x, firstTouch.velocity.y) < speed * .58);
+  assert.ok(firstTouch.height < .01);
+  const bounced = api.predictSimulationBall(ball, landing + .01);
+  assert.ok(bounced.verticalVelocity > 1, 'it comes up again');
+  assert.ok(Math.hypot(bounced.velocity.x, bounced.velocity.y) < speed * LEFT_AFTER_LANDING);
+  const tops = bounceTops(api, ball, landing);
+  assert.ok(tops.length >= 2 && tops.every((top, index) => index === 0 || top < tops[index - 1]), `each lower than the last: ${tops.map(top => top.toFixed(2))}`);
   assert.ok(roll < 18, `untouched loft skids ${roll.toFixed(1)} m after landing (${pass.distance.toFixed(1)} m delivery)`);
   assert.equal(Math.hypot(stop.velocity.x, stop.velocity.y), 0);
 });
 
-test('the career match step applies loft landing damping, not just the trajectory predictor', () => {
+// How high it comes up after each time it has been on the grass.
+function bounceTops(api, ball, landing) {
+  const heights = Array.from({ length: 400 }, (_, index) => api.predictSimulationBall(ball, landing + index * .01).height);
+  return heights.filter((height, index) => index > 0 && index < heights.length - 1 && height > heights[index - 1] && height >= heights[index + 1] && height > .02);
+}
+
+test('the career match step bounces a loft as the trajectory predictor says', () => {
   const { api, sim, ball } = launch('loft', .18);
   const initialSpeed = Math.hypot(ball.velocity.x, ball.velocity.y);
   for (const player of sim.teams.flatMap(team => team.players)) player.position = { x: -28, y: 23 };
   api.captureSimulationPlayerPositions(sim);
   const step = api.MATCH_SIM_DATA.clock.stepSeconds;
-  const steps = Math.ceil(api.simulationBallLandingSeconds(ball) / step);
+  const steps = Math.ceil(api.simulationBallLandingSeconds(ball) / step), foreseen = api.predictSimulationBall(ball, steps * step);
   for (let index = 0; index < steps; index++) {
     sim.time += step;
     sim.tick++;
     api.advanceSimulationFreeBall(sim);
   }
-  assert.equal(ball.height, 0);
+  assert.ok(Math.abs(ball.height - foreseen.height) < .01 && Math.hypot(ball.position.x - foreseen.position.x, ball.position.y - foreseen.position.y) < .05);
   assert.equal(ball.ownerId, null);
-  assert.ok(Math.hypot(ball.velocity.x, ball.velocity.y) < initialSpeed * .58);
+  assert.ok(ball.verticalVelocity > 0);
+  assert.ok(Math.hypot(ball.velocity.x, ball.velocity.y) < initialSpeed * LEFT_AFTER_LANDING);
   assert.equal(sim.events.some(event => event.type === 'firstTouch'), false);
 });
 
@@ -88,8 +102,8 @@ test('autonomous and manual passes share the same landing and capped rolling phy
     api.releaseSimulationPass(sim, owner, option);
     const ball = sim.ball, initial = Math.hypot(ball.velocity.x,ball.velocity.y);
     if (lofted) {
-      const landing = api.predictSimulationBall(ball,api.simulationBallLandingSeconds(ball));
-      assert.ok(Math.hypot(landing.velocity.x,landing.velocity.y) < initial * .58,'AI loft loses the same energy at landing');
+      const landing = api.predictSimulationBall(ball,api.simulationBallLandingSeconds(ball)+.01);
+      assert.ok(Math.hypot(landing.velocity.x,landing.velocity.y) < initial * LEFT_AFTER_LANDING,'AI loft loses the same energy at landing');
     } else {
       const stop = api.predictSimulationBall(ball,30);
       assert.ok(Math.hypot(stop.position.x-option.fromPos.x,stop.position.y-option.fromPos.y) <= option.distance + 12.01,'AI normal pass has a bounded runout');

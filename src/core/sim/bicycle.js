@@ -95,13 +95,20 @@ function behindDirection(player, point) {
 }
 
 function predictedContact(ball, player) {
-  const seconds = tune.maximumLeadSeconds;
-  const after = predictSimulationBall(ball, seconds);
-  const fraction = simulationContactFraction(player, player.position, { before: ball, after,
-    radius: RESTART_DATA.aerial.horizontalReach, seconds });
-  if (fraction === null || fraction * seconds < tune.minimumLeadSeconds) return null;
-  const predicted = predictSimulationBall(ball, fraction * seconds);
-  return validContact(player, predicted) ? { ball: predicted, seconds: fraction * seconds } : null;
+  const seconds = secondsUntilContact(ball, player);
+  if (seconds === null || seconds < tune.minimumLeadSeconds) return null;
+  const predicted = predictSimulationBall(ball, seconds);
+  return validContact(player, predicted) ? { ball: predicted, seconds } : null;
+}
+
+// He looks along the way of the ball piece by piece, for it is no straight one.
+function secondsUntilContact(ball, player) {
+  for (let begins = 0; begins < tune.maximumLeadSeconds; begins += step) {
+    const seconds = Math.min(step, tune.maximumLeadSeconds - begins), before = predictSimulationBall(ball, begins), after = predictSimulationBall(ball, begins + seconds);
+    const fraction = simulationContactFraction(player, player.position, { before, after, radius: RESTART_DATA.aerial.horizontalReach, seconds });
+    if (fraction !== null) return begins + fraction * seconds;
+  }
+  return null;
 }
 
 function validContact(player, touching) {

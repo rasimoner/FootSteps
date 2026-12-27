@@ -9,11 +9,13 @@
   "playerShot": {
     "clearanceAidDegrees": 45,
     "minimumDepth": 0.2,
+    "placed": { "caution": 0.25, "errorShare": 0.6, "wayPoints": 16 },
+    "halfVolley": { "errorShare": 1.3, "mostTurn": 0.55 },
     "press": { "lowestMetres": 0.15, "highestMetres": 2.3, "rise": 1.5, "angleErrors": [0.75, 1.45], "heightErrors": [0.25, 1.2] },
     "ring": { "smallestMetres": 0.3, "corners": 28, "screenEdge": 0.94 }
   },
   "careerPenalty": { "wideAimMetres": 4.45 },
-  "careerFreeKick": { "wideAimMetres": 5.2, "bendMetres": 2.45, "aimStepMetres": 0.38, "aimHoldDelayMs": 220, "aimRepeatMs": 50 },
+  "careerFreeKick": { "wideAimMetres": 5.2, "guide": { "metresPerSecond": 21, "heightMetres": 1.4 }, "aimStepMetres": 0.38, "aimHoldDelayMs": 220, "aimRepeatMs": 50 },
   "derby": {
     "touchTicks": 3,
     "reboundGuardTicks": 3,

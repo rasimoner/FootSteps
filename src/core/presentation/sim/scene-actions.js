@@ -38,8 +38,11 @@ const footedName = (name, { time, toPos }, actor) => name === 'standingPoke' ? p
 // What came before his own strike is over: a fall he got up from to strike does not go on afterwards.
 function lastAnimatedContact(sample, frame) {
   const last = frame.contacts.findLast(event => event.time <= frame.physicsTime && (event.strike ? event.fromId === sample.id : animationName(event, sample)));
-  return last?.strike ? null : last;
+  return last && isOfOwnStrike(last, sample, frame) ? null : last;
 }
+
+// The shot that a volley becomes is told at the same moment as the volley.
+const isOfOwnStrike = ({ time }, { id }, { contacts }) => contacts.some(event => event.strike && event.fromId === id && event.time === time);
 
 function tackleApproach(tackle, actor) {
   if (!tackle) return null;

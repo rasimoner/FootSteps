@@ -145,7 +145,7 @@ function saveCommentary(event, name) {
 }
 
 function aerialCommentary(event, name) {
-  const kind = { header: 'kafa vuruşuyla', volley: 'voleyle', bicycle: 'röveşatayla' }[event.kind] ?? 'havadan';
+  const kind = { header: 'kafa vuruşuyla', volley: 'voleyle', halfVolley: 'yarım voleyle', bicycle: 'röveşatayla' }[event.kind] ?? 'havadan';
   return `${name} ${kind} ${event.result === 'shot' ? 'şut çekti' : event.result === 'pass' ? 'pas verdi' : 'topu uzaklaştırdı'}.`;
 }
 

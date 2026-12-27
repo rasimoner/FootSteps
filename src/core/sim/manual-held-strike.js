@@ -73,11 +73,12 @@ export function readyManualStrike(simulation, control) {
   if (beginsStrike(player, control) && ownTouchWithinStride(simulation, player)) acquireSimulationBall(simulation, player);
 }
 
-// `since` is the start of the steps in a row in which he has asked for a strike. No save knows about the finger.
-function holdButton(simulation, { id }, { action }) {
+/* `since` is the start of the steps in a row in which he has asked for a strike, and `letGo` what he has let go for before the ball is
+   his. No save knows about the finger. */
+function holdButton(simulation, { id }, { action, request, letGo }) {
   const runtime = simulationRuntime(simulation), { tick } = simulation, last = runtime.heldButton;
   const since = last?.playerId === id && last.tick === tick - 1 ? last.since : strikeStepStart(simulation);
-  runtime.heldButton = { playerId: id, action, tick, since };
+  runtime.heldButton = { playerId: id, action, tick, since, letGo: letGo ? request : null };
 }
 
 /* Who runs with his strike button down, and for what, in the step just played; null once the strike itself has begun. */

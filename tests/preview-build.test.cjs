@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
 const { pitch } = require('../src/data/match-sim.json');
 
-const TO_THE_GOAL = { x: 0.77, y: -0.64 };
+const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_IN_THE_AIR = ['cross-and-header', 'bouncing-ball', 'long-ball'];
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
 const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
@@ -38,11 +38,11 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
-  assert.ok(opened(preview, 'open-play').M.pause);
-  for (const scene of scenes.filter(id => !['open-play', 'career', 'cross-and-header'].includes(id))) {
+  for (const scene of ['open-play', ...BALL_IN_THE_AIR]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
+  for (const scene of scenes.filter(id => !['open-play', 'career', ...BALL_IN_THE_AIR].includes(id))) {
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
@@ -65,6 +65,30 @@ test('in the two scenes of body contact an opponent is at him within a second an
   const preview = buildPreview();
   assert.ok(touchesAnOpponent(opened(preview, 'shoulder-to-shoulder'), { stick: { x: 1, y: 0 }, seconds: 1.5 }), 'they run shoulder to shoulder');
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
+});
+
+test('a placed shot curls round the keeper into the far corner, one struck straight there is saved', () => {
+  const preview = buildPreview(), { simulation } = opened(preview, 'curled-shot').M;
+  assert.equal(defendersInHisWay(simulation).length, 0, 'the way to the goal is open');
+  const shoots = (kind, afterSeconds) => shootsAt(opened(preview, 'curled-shot'), { metresToTheRight: -3, afterSeconds, power: 0.3, kind });
+  for (const afterSeconds of [1.1, 1.3, 1.6]) assert.equal(shoots('placed', afterSeconds), 'goal', `placed after ${afterSeconds} s`);
+  for (const afterSeconds of [1.1, 1.4]) assert.equal(shoots(undefined, afterSeconds), 'save', `struck straight after ${afterSeconds} s`);
+});
+
+test('the ball bounces up to him: he strikes it as it comes when the shot was let go before, and takes it down otherwise', () => {
+  const preview = buildPreview(), takes = shotAfterSeconds => takesBallInTheAir(opened(preview, 'bouncing-ball'), { shotAfterSeconds, seconds: 4 });
+  for (const afterSeconds of [0, 0.4, 0.8]) {
+    const { shot, goal } = takes(afterSeconds);
+    assert.equal(shot?.style, 'halfVolley', `let go after ${afterSeconds} s`);
+    assert.ok(goal);
+  }
+  const { touch, shot } = takes(Infinity);
+  assert.ok(touch.success && touch.kind === 'foot' && !shot);
+});
+
+test('the long ball comes down to the chest of a man with room around him', () => {
+  const { touch } = takesBallInTheAir(opened(buildPreview(), 'long-ball'), { shotAfterSeconds: Infinity, seconds: 4 });
+  assert.ok(touch.success && touch.kind === 'chest', `${touch.kind} at ${touch.height} m`);
 });
 
 test('from the side of the box, with only the keeper before him, the player chooses the corner and both can be a goal', () => {

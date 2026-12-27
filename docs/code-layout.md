@@ -10,7 +10,7 @@ Yere basan ayak: `core/presentation/sim/scene-boot.js` ayakkabıyı çime koyan 
 
 Top sürerken ayak ve top: motorun topu değişmez, çizim kendi topunu yuvarlar (`core/presentation/sim/scene-dribble-ball.js`). `scene-carrier-path.js` oyuncunun az sonraki yolunu, `scene-touch-plan.js` sıradaki dokunuşu (hangi ayak, ne zaman, nasıl) bulur, `scene-touch-reach.js` hangi dokunuşun rahat olduğunu söyler, `scene-body-heading.js` topla dönenin gövdesini çevirir, `scene-dribble-feet.js` ayağı topa götürür, `scene-ball-clearance.js` topa değmeyen bacağı etrafından dolandırır, `scene-leg-shape.js` bacağın biçimini, `scene-ball-return.js` topun motorun topuna dönüşünü, `scene-rolling-ball.js` kendi hâline bırakılan topun yuvarlanmasını tutar. `scene-actors.js`'in `apply` işlevi çizilen kareyi döndürür: gölge, kamera ve tekrar topu oradan alır. Testler: `ball-at-feet`, `ball-at-feet-moves`, `turn-with-ball`, `turn-with-ball-in-play`, `touch-reach`, `carrier-path`, `carrier-heading`, `leg-shape`; ölçüm: `npm run sim:ball-report`, dönüşlerde topun arkada kalması `npm run sim:turn-report` (`tools/turn-report/`: `breakaway.cjs` önizleme kayıtlarından çıkışlar, `sudden-turns.cjs` izlenen maçlardaki ani dönüşler, `left-behind.cjs` sonucun okunması).
 
-Eklemler ve geçişler: `scene-action-entry.js` çalıma, kafaya ve müdahaleye son karedeki pozdan geçirir, `scene-ankle-pace.js` havadaki ayağın bileğini yavaşlatır. Testler: `leg-joints`, `human-legs`, `action-entry`; ölçüm: `npm run sim:joint-report` (`tools/joint-report/`).
+Eklemler ve geçişler: `scene-thigh-control.js` uyluğa inen topta dizi topun altına kaldırır; `scene-action-entry.js` çalıma, kafaya ve müdahaleye son karedeki pozdan geçirir, `scene-ankle-pace.js` havadaki ayağın bileğini yavaşlatır. Testler: `leg-joints`, `human-legs`, `action-entry`; ölçüm: `npm run sim:joint-report` (`tools/joint-report/`).
 
 Vücut teması: `core/sim/body-contact.js` iki gövdeyi ayırır (hızları değiştirir, yerleri değil), `body-hold.js` kimin yerini koruduğunu kilo, güç, yön ve top saklamadan bulur, `body-push.js` itişi oyuncunun üstüne yazar (`player.push`), `body-paths.js` yoldaki oyuncunun etrafından dolaştırır ve takım arkadaşlarına yol verdirir. `ball-taking.js` rakibin topunun ancak ayak değince alınmasını ve o ayağın çizime önceden haber verilmesini tutar. `standing-pressure.js` topla duran oyuncuya baskıyı, `owned-ball-shoulder.js` omuz omuza koşuyu, `unsteady.js` denge kaybını, `push-consequences.js` itilenin sendelemesini ve arkadan itme faulünü, `lost-ball.js` yerdeki oyuncunun bıraktığı topu tutar. Çizimde `core/presentation/sim/scene-jostle.js` omuz, kol, gövde ve denge adımını itişten ve iki oyuncunun arasındaki yerden çizer, düşüşler `scene-falls.js`'te (pozları `match3d/newview/fall-actions.js`); topa uzanan ayak `scene-dribble-feet.js` ve `scene-dribble-ball.js`'tedir. Değerler `data/match-sim-bodies.json` ve `data/match-sim-bodies-view.json`. Testler: `body-contact`, `body-paths`, `ball-taking`, `standing-pressure`, `career-running-shoulder`, `losing-balance`, `shielding`, `body-contact-view`, `tackled-player-view`, `body-contact-save`; ölçüm: `npm run sim:body-report` (`tools/body-report/`: `meetings.cjs` yaklaşmalar, `changed-hands.cjs` ve `boot-on-ball.cjs` el değiştiren top, `drawn-bodies.cjs` çizilen gövdeler, `career-half.cjs` oynatılan maç) ve `npm run sim:pressure-report` (`tools/pressure-report/standing-carrier.cjs`: boş joystickle duran oyuncunun topu ne kadar sakladığı).
 
@@ -22,7 +22,7 @@ Kare başına iş: `core/presentation/sim/scene-in-picture.js` kimin karede olab
 
 Film şeridi: `tools/film-strip/draw-film.mjs` seçilen anları oyunun kendi çizimiyle yakından yan yana koyar (`film-page.js` tarayıcıdaki sayfası). `FILM_VIEW=<başka sürümün klasörü>` aynı anları başka sürümle çizer.
 
-Çimdeki izler: `core/presentation/sim/scene-grass-marks.js` ofsayt çizgisini (`scene-offside.js`) ve sert şutta kopan çimi (`scene-turf-spray.js`) çizer. Kopan çim yalnız temasın kaydından ve zamandan hesaplanır; tekrar aynı parçaları gösterir (`tests/turf-spray.test.cjs`).
+Oyunun bıraktığı izler: `core/presentation/sim/scene-play-marks.js` ofsayt çizgisini (`scene-offside.js`), sert şutta kopan çimi (`scene-turf-spray.js`) ve top çarpınca esneyen ağları (`scene-goal-nets.js`) çizer. Kopan çim yalnız temasın kaydından ve zamandan hesaplanır; tekrar aynı parçaları gösterir (`tests/turf-spray.test.cjs`).
 
 Kesintisiz gösterim (yeni doğal / eski referans): `core/match/continuous-playback.js`, `view-tempo.js`, `playback-frames.js`; anlık durum; yeni kısa maçlarda sabit doğal tempo, eski referansta yumuşak değişken hız. Gelecek tamponu yok. `core/engine/live-match.js` mevcut saat sürücüsünden motoru ilerletir; `core/presentation/sim/frame-clock.js` yalnız kare bütçesi ve maliyet ölçümü; `archive-persistence.js` ve `archive-worker.js` arka plan kayıt sıkıştırması. `core/match/archive-codec.js`, `match-storage.js`, `history-storage.js` aktif maç/sezon özetlerini kayıpsız saklar. `tests/match-sim-continuous.test.cjs`, `match-sim-storage.test.cjs` zaman/komut/RNG/kayıt sınırını; `tests/smoke/career-sim.mjs` gerçek 1× maç süresini ve telefon boyutlu akışı korur.
 
@@ -227,7 +227,12 @@ Genişletme noktaları (`core/hooks.js`):
 | `core/presentation/lab/main.js`, `controller.js`, `session.js` | Deneyi açma, dokunma/klavye/kontroller, sabit adım sürücüsü; kariyer durumuna erişim yok |
 | `core/presentation/lab/scenario.js`, `automatic-ball.js` | Seed'li örnek takımlar; eski otomatik betik yalnız değişmemiş topsuz tekrar testleri için, canlı oturumda kullanılmaz |
 | `core/presentation/lab/screen.js`, `field-view.js`, `field-layers.js`, `field-markings.js`, `laboratory.css` | Telefon arayüzü, SVG saha/22 oyuncu, rol/hat/hız/çapa katmanları, canlı ölçümler |
-| `core/sim/ball-physics.js`, `ball-state.js` | Analitik sürtünme/parabol ve tahmin; top girdisi, hakem müdahalesi/erişim doğrulaması |
+| `core/sim/ball-path.js`, `ball-physics.js`, `ball-motion.js` | Topun tek yolu: uçuş, sekme, kayma, yuvarlanma, duruş parçaları; bu yola sorulan her soru (nerede, ne zaman çizgide/yükseklikte/yerde); motorun topunu bu yolda ilerletme |
+| `core/sim/ball-impact.js`, `ball-spin.js`, `ball-walls.js`, `goal-net.js` | Çim, direk, gövde, ağ ve panonun ortak çarpma hesabı; vuruştan ve yuvarlanmadan gelen dönüş; ağ ve panoya çarpan topun yolu |
+| `core/sim/ball-launch.js`, `ball-rolling.js`, `ball-drop.js`, `pass-flight.js`, `throw-in.js`, `free-kick-path.js`, `known-lobs.js`, `ground-run.js` | Topu istenen noktaya istenen sürede götüren çıkış hızı; pası düşünen oyuncunun baktığı, önceden hesaplanmış havadan toplar ve yerdeki koşunun tek ölçüsü; yuvarlanma mesafeleri; elden bırakma; pas, taç ve frikik çıkışı |
+| `core/sim/strike-contact.js`, `shot-contact.js`, `shot-curl.js` | Ayağın topa değdiği nokta (dönüşü o verir); şutun türüne göre temas; plasenin kalecinin hangi yanından dolanacağı |
+| `core/sim/ball-relaunch.js` | Şema 22 ve öncesi kayıtta havada kalan topun yeni fizikle aynı yere, aynı anda inmesi |
+| `core/sim/ball-state.js` | Top girdisi, hakem müdahalesi/erişim doğrulaması |
 | `core/sim/player-arrival.js`, `pass-evaluation.js` | Fiziksel varış zamanları; alıcı/koşu alanı ve tüm pas yolunun rakip güvenliği; deterministik puan |
 | `core/sim/owner-decision.js`, `pass-execution.js` | Tutma/baskı/dönüş, bırakırken yeniden değerlendirme, seed'li yön/hız uygulama hatası |
 | `core/sim/ball-chasing.js`, `ball-contact.js`, `ball-possession.js` | Pas/bağımsız boş top karşılama hedefi (sürmede taktik rol korunur), süpürülmüş gerçek temas/erişilebilir yükseklik, ilk dokunuş ve sekme |
@@ -254,7 +259,7 @@ Build iki HTML girişini bağımsız grafiklerle paketler; laboratuvar için oyu
 | Dosya | Sorumluluk |
 |---|---|
 | `core/sim/shot-evaluation.js`, `shot-pass-value.js` | Mesafe/açı/örtülen açı/kaleci/baskı/vücut durumundan deterministik xG; daha iyi konumdaki pasın fırsat değeri |
-| `core/sim/shot-execution.js`, `shot-trajectory.js` | Özelliklerden köşe, stil ve güç; seed'li uygulama sapması; aynı parabol ve sürtünmeyle gerçek kale varış noktası |
+| `core/sim/shot-execution.js`, `shot-trajectory.js` | Özelliklerden köşe, stil ve güç; seed'li uygulama sapması; topun gerçek yolundan kale varış noktası |
 | `core/sim/shot-step.js`, `shot-blocks.js`, `goal-frame.js` | Adım içindeki en erken temas; gerçek blok/kaleci/direk sırası ve sekme; topun tamamının çizgi geçişi |
 | `core/sim/keeper-positioning.js`, `keeper-reaction.js` | Açıortayda konum (dip çizgide direğin önüne çekilir), set, şuta tepki saati, adım/plonjon erişim zarfı ve gerçek temas |
 | `core/sim/keeper-saves.js`, `keeper-possession.js`, `keeper-rushing.js` | Tutma/çelme/saptırma, zorluk/son an kaydı, elde dokunulmaz top/dağıtım, geri pas ve ceza alanı sınırı, birebir çıkış ve DOGSO'da erişim |
@@ -280,7 +285,9 @@ Build iki HTML girişini bağımsız grafiklerle paketler; laboratuvar için oyu
 | `tools/sim-report/compare.cjs` | CI’da kaydedilmiş 50 maç/güç/tek özellik sonuçlarını yeni koşuyla karşılaştırır; duvar süresi karşılaştırılmaz |
 | `tests/match-sim-balance-metrics.test.cjs` | Futbol aralıkları, açıkça belirtilen istisnalar, kontrollü özellik etkisi ve bağımsız 100 maçtaki ilk 50’nin birebir tekrarı |
 
-Şut nişanı ölçümü: `tools/aim-report.cjs`, `tools/aim-report/`; kariyer maçlarında gerçek şut düğmesiyle, joystick kalenin solu, ortası, sağı ve boşta, üç basış süresiyle: hedef, sonuç ve gol/xG. `npm run sim:aim-report -- [çıktı.json] [--fixtures=12] [--first=0] [--view=<başka sürümün klasörü>] [--shots]`; her maç ayrı süreçte koşar.
+Şut nişanı ölçümü: `tools/aim-report.cjs`, `tools/aim-report/` (`--played` iki sürüme aynı maçın aynı anlarından şut attırır); kariyer maçlarında gerçek şut düğmesiyle, joystick kalenin solu, ortası, sağı ve boşta, üç basış süresiyle: hedef, sonuç ve gol/xG. `npm run sim:aim-report -- [çıktı.json] [--fixtures=12] [--first=0] [--view=<başka sürümün klasörü>] [--shots]`; her maç ayrı süreçte koşar.
+
+Topun uçuşu ve falsolu plase ölçümü: `tools/flight-report.cjs`, `tools/flight-report/` (`npm run sim:flight-report`); kariyer maçlarında yere düşen boştaki topların sekmesini, havada ve sekerken kalan hızı ölçer. `tools/finesse-report.cjs`, `tools/finesse-report/` (`npm run sim:finesse-report`); önizlemenin bire bir ve "Köşeni seç" sahnelerinde plasenin ve düz şutun iki köşedeki golünü sayar. İkisi de `--view=<başka sürümün klasörü>` ile başka sürümü ölçer; işi `tools/match-processes.cjs` çekirdeklere böler. Test: `ball-reports`.
 
 Vuruş ölçümü: `tools/strike-report.cjs`, `tools/strike-report/`; açı, bırakma-temas süresi, temasta ayak-top mesafesi ve denge. `npm run sim:strike-report -- [çıktı.json] [--balance-matches=50]`; dört bölüm ayrı süreçlerde koşar.
 
@@ -317,7 +324,7 @@ V7.19.1: `core/presentation/sim/scene-atmosphere.js` gözlenmiş gol ve tribün 
 | `core/match/presentation-contacts.js` | Gerçek olaylardan bağımsız çizim verisi; eski final üçüncü bölge/her ikinci mücadele kamera işareti. Motor günlüğüne yazmaz. |
 | `core/presentation/match3d/newview/ball.js` | İki görünümün ortak eski top geometrisi, kaplaması ve temas gölgesi. |
 | `core/presentation/match3d/newview/pose-base.js` | Klip örneğini IK'den önce geri kurma ve yeni sahnede sürekli dirsek bükülme yönü. |
-| `core/presentation/sim/ball-sample.js`, `scene-ball.js`, `scene-grip.js` | Gözlenmiş ilk temastan ara konum, mesafeden dönüş; ikinci top fiziği yok. |
+| `core/presentation/sim/ball-sample.js`, `scene-ball.js`, `scene-grip.js` | İki motor adımı arasında top motorun kendi yolunda (`predictSimulationBall`) ilerler, sekmesi ve dönüşü de oradan; golden sonra ağdaki yol (`goal-net.js`). Çizimin ayrı top fiziği yok. |
 | `core/presentation/sim/scene-actions.js`, `scene-contact-feet.js`, `scene-hands.js`, `scene-gait.js` | Gerçek eyleme eski poz/klip ve görsel temas; motor kökü/topu değişmez. |
 | `core/presentation/sim/scene-hud.js`, `scene-status.js` | Kulüp/oyuncu bilgisi ve devre hazırlığının ortak görünür durumu. |
 
@@ -337,7 +344,7 @@ Faz 2 duran top modülleri: `core/sim/restart-state.js` yalnız hazırlık durum
 
 `core/sim/cross-delivery.js` servis seçimi, ortak pas uçuşu ve orta olayını; `cross-layout.js` gerçek koşucu/markajcı/kaleci yerleşim hedeflerini kurar. Eski director çalıştırılmaz. Kabul: `tests/match-sim-cross-delivery.test.cjs`.
 
-`core/sim/aerial-choice.js` gerçek temas yüksekliği, mesafe/yön ve güvenli çıkışla kafa/vole/uzaklaştırma niyetini seçer. `aerial-contact.js` aynı topun gerçek temasını ve kalan fizik adımını yürütür. Motor sonucu animasyondan okunmaz. Kabul `match-sim-aerial-finishes.test.cjs`; başarısız röveşata ayrı `tests/reproductions/remaining-bicycle.cjs`.
+`core/sim/aerial-choice.js` gerçek temas yüksekliği, mesafe/yön ve güvenli çıkışla kafa/vole/uzaklaştırma niyetini seçer. `aerial-contact.js` aynı topun gerçek temasını ve kalan fizik adımını yürütür. `first-time-strike.js` durdurmadan vurulacak topu önceden görür (kim, hangi ayak, ne zaman, nerede), `manual-half-volley.js` oyuncunun top gelmeden bıraktığı şutu yarım voleye çevirir. Motor sonucu animasyondan okunmaz. Kabul `match-sim-aerial-finishes.test.cjs`, `half-volley-on-demand.test.cjs`; başarısız röveşata ayrı `tests/reproductions/remaining-bicycle.cjs`.
 
 `core/players/move-eligibility.js` eski movesFor kurallarının saf tek kaynağıdır; eski motor ve yeni fizik aynı yetenek listesini okur. `sim/ground-skill-choice.js` gerçek alan/baskı/hız ve beceriden seçim; `ground-skills.js` aynı taşıma içindeki fiziksel temas dizileri; `presentation/sim/scene-skill-feet.js` eski salt ayak eğrileriyle çizimdir. Eski beat jeneratörleri veya hareket/top çözücüleri çalışmaz.
 
