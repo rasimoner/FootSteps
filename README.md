@@ -1,9 +1,11 @@
-# FootSteps V0.42.0
+# FootSteps V0.42.1
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.42.1](docs/v0.42.1-release.md): Topla dururken ters yöne ya da yana çıkınca top arkada kalmaz, dönüş topla başlar.
+
 - [0.42.0](docs/v0.42.0-release.md): Topla durana iki savunmacı gelir; omuz omuza koşu, denge kaybı, tek diz ve düşme, arkadan itmeye faul.
 
 - [0.41.0](docs/v0.41.0-release.md): Oyuncular birbirinin içinden geçmez, top ayak değince el değiştirir; telefon için daha az iş ve "Pil dostu".
