@@ -73,8 +73,12 @@ function copyPresentationContact(event, cue) {
     ...(event.type === 'goal' ? { matchTime: event.matchTime, score: { ...event.score }, ballOver: event.ballOver } : {}),
     observed: event.observed, reachDifficulty: event.reachDifficulty, lastMoment: event.lastMoment,
     time: event.physicsTime ?? event.time, kind: event.kind, style: event.style, lineX: event.lineX, height: event.height, success: event.success, result: event.result, restartKind: event.restartKind, turn: event.turn,
-    fromPos: event.fromPos ? { ...event.fromPos } : null, toPos: event.toPos ? { ...event.toPos } : null };
+    fromPos: event.fromPos ? { ...event.fromPos } : null, toPos: event.toPos ? { ...event.toPos } : null,
+    ...whereMet(event) };
 }
+
+// A high ball that he lets come on to him is seen to be taken where it meets him, not where it became his.
+const whereMet = ({ met }) => met ? { time: met.time, height: met.height, fromPos: { ...met.position } } : {};
 
 function keeperContactPresentation(event) {
   if (event.type === 'save') return { onTarget: event.onTarget, reactionAt: event.reactionAt };

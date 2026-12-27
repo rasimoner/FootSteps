@@ -344,6 +344,7 @@ V2 aktif maçının motor kontrol noktasında:
 
 - `ball.spin` (`x`, `y`, `up`): topun dönüşü, saniyede radyan, motorun kendi eksenlerinde (saha boyu, saha eni, yukarı). Yerdeki top ilerlediği yöne yuvarlanır, havadaki eski top dönmez.
 - `goal` olayının `ballOver` alanı: topun çizgiyi geçerkenki yeri, hızı ve dönüşü; ağa giden yolu çizim bundan bulur. `ballOut` olayının `ballExit.spin` alanı aynısını auta giden top için yapar. İkisi de isteğe bağlı.
+- `ball.control.comesOn`: yüksek top oyuncunun olmuş ama henüz gövdesine varmamışsa, geldiği yolun başı; `firstTouch` olayının `met` alanı topun ona nerede ve ne zaman değdiğidir. İkisi de isteğe bağlı.
 - `ball.shot.curveAcceleration` ve `ball.flight.landingSpeedFactor` kalktı: falso ve düşüşte yavaşlama artık topun dönüşünden çıkar.
 
 Dönüştürme topu yerinden oynatmaz. Eski kayıtta havada olan top hava direncini bilmeden vurulmuştu; aynı yere, aynı sürede düşecek hıza çevrilir. Skor, saat, oyuncular ve rastgelelik değişmez.

@@ -103,7 +103,7 @@ function controlTackledBall(simulation, defender) {
   const position = { ...simulation.ball.position };
   acquireSimulationBall(simulation, defender);
   if (!usesCareerGameplayRules(simulation)) return;
-  beginSimulationControl(simulation, { player: defender, fraction: 1, previous: defender.position }, { time: simulation.time, touching: { position, height: 0, verticalVelocity: 0 } });
+  beginSimulationControl(simulation, defender, { time: simulation.time, touching: { position, height: 0, verticalVelocity: 0 } });
   followSimulationBallOwner(simulation);
 }
 

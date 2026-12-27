@@ -55,6 +55,7 @@
       "thighHeight": 0.6,
       "chestHeight": 0.9,
       "headHeight": 1.5,
+      "meeting": { "bodyMetres": 0.26, "besideMetres": 0.5, "latestSeconds": 0.3, "lookSeconds": 0.01 },
       "controlVerticalRetention": 0.2,
       "controlFollowRate": 6,
       "controlSettleMetres": 0.015,

@@ -1,9 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { labFixture, plain } = require('./support/lab.cjs');
+const { loadGame } = require('./support/game.cjs');
 const { sceneFixture } = require('./support/simulation-scene.cjs');
 
-function controlledTouch(height) {
+function controlledTouch(height, { from = { x: .1, y: 0 }, velocity = { x: 3, y: 0 }, verticalVelocity = height ? -.5 : 0 } = {}) {
   const { api, simulation } = labFixture({ seed: 731 });
   const player = simulation.teams[0].players.at(-1);
   simulation.match.enabled = false;
@@ -14,7 +15,7 @@ function controlledTouch(height) {
   player.velocity = { x: 0, y: 0 };
   player.heading = 0;
   player.attributes.firstTouch = player.attributes.technique = 100;
-  const before = { position: { x: .1, y: 0 }, velocity: { x: 3, y: 0 }, height, verticalVelocity: height ? -.5 : 0 };
+  const before = { position: from, velocity, height, verticalVelocity };
   const after = api.predictSimulationBall(before, .1);
   Object.assign(simulation.ball, after, { ownerId: null, carry: null, flight: null });
   api.controlSimulationBall(simulation, { player, previous: player.position, fraction: 1 }, { before, after });
@@ -43,6 +44,28 @@ for (const [height, kind] of [[.5, 'foot'], [.75, 'thigh'], [1.2, 'chest'], [1.7
     assert.equal(simulation.rngState, rng);
   });
 }
+
+test('a high ball he can reach already comes on to his body and is taken with what it meets there', () => {
+  const { api, simulation, touching } = controlledTouch(1.7, { from: { x: 2, y: .1 }, velocity: { x: -9, y: 0 }, verticalVelocity: -2.5 }), { met, kind } = simulation.events.find(event => event.type === 'firstTouch');
+  assert.equal(simulation.ball.ownerId != null, true, 'it is his at once');
+  assert.ok(touching.position.x > 1 && Math.hypot(met.position.x, met.position.y) < .3, 'it meets him at his body');
+  assert.equal(kind, 'chest', 'though it was as high as his head when he got to it');
+  const { time: since } = simulation;
+  while (simulation.time < met.time - .02) {
+    simulation.time += .01;
+    api.followSimulationBallOwner(simulation);
+    const flown = api.predictSimulationBall(touching, simulation.time - since);
+    assert.deepEqual(plain(simulation.ball.position), plain(flown.position), 'until then it is on its own way');
+    assert.equal(simulation.ball.height, flown.height);
+  }
+  const [contact] = plain(loadGame({ quiet: true }).api.captureSimulationFrame(simulation).contacts).filter(({ type }) => type === 'firstTouch');
+  assert.deepEqual([contact.time, contact.height, contact.fromPos], [met.time, met.height, plain(met.position)], 'and there he is seen to take it');
+});
+
+test('a high ball that would pass beside him he gets at once', () => {
+  const { simulation } = controlledTouch(1.4, { from: { x: 1.4, y: .9 }, velocity: { x: -8, y: 0 } });
+  assert.equal(simulation.events.find(event => event.type === 'firstTouch').met, undefined);
+});
 
 test('ground possession changes keep contact coordinates and converge without a foot-offset teleport', () => {
   const { api, simulation, player, touching } = controlledTouch(0);
