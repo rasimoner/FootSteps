@@ -31,3 +31,12 @@ test('he turns the shorter way round, and no further than told', async () => {
   assert.ok(Math.abs(turnedTowards(3, -3, 0.1) - 3.1) < 1e-9);
   assert.equal(turnedTowards(0, 0.05, 0.1), 0.05);
 });
+
+test('a man whose ball lies behind him comes round to it as far as a foot needs, until he runs', async () => {
+  const { facingBall } = await loaded, off = (bearing, speed) => Math.abs(facingBall(0, { bearing, speed }) - bearing);
+  for (const bearing of [-3, -2, 2, 3]) {
+    assert.ok(off(bearing, 0.5) < 1.3, `a ball ${bearing} rad round is beside him or in front of him`);
+    assert.equal(facingBall(0, { bearing, speed: 6 }), 0, 'at a run his legs have the say');
+  }
+  assert.equal(facingBall(0, { bearing: 1, speed: 0 }), 0, 'one that lies in front of him does not turn him');
+});

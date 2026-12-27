@@ -66,8 +66,8 @@ function sceneBall(previous, current, alpha) {
   const changed = current.contacts.some(event => CHANGES_BALL.includes(event.type) && event.time <= time && isNew(event, previous));
   const observed = alpha < 1 && !changed ? previous.ball : current.ball;
   const exit = sampleBallExit(previous, current, time);
-  // The finger is down from the start of the step that ends in `current`.
-  return { ...observed, readied: current.ball.readied ?? observed.readied, position: exit?.position ?? sampleSceneBall(previous, current, time),
+  // The finger is down, and the stick held, from the start of the step that ends in `current`.
+  return { ...observed, readied: current.ball.readied ?? observed.readied, course: current.ball.course && { ...current.ball.course, heading: simulationWorldHeading(current.ball.course.heading) }, position: exit?.position ?? sampleSceneBall(previous, current, time),
     touch: sceneTouchCue(previous, current, time), exitOpacity: exit?.opacity ?? 1, velocity: simulationWorldPoint(observed.velocity) };
 }
 

@@ -54,6 +54,24 @@ export function finishOffBall(actor, { sample, frame, seconds }) {
   for (const side of SIDES.filter(side => !actor.sceneStanding.includes(side))) actor.sceneRoundBall[side] = goesRound(actor, side, { ball, seconds, went: went[side] });
 }
 
+/* Once everybody is drawn the ball has given way to a boot that stands, and may have come up against one in the air: that
+   one stops at it. */
+export function stopAtBall(actors, frame) {
+  const ball = ballOnGrass(frame);
+  for (const sample of ball ? frame.players : []) {
+    const actor = actors.get(sample.id);
+    if (!actor.sceneStanding || actor.keeper || !isNear(actor, ball) || strikesNow(sample, frame)) continue;
+    for (const side of SIDES.filter(side => !actor.sceneStanding.includes(side))) pushLegOffBall(actor, side, ball);
+  }
+}
+
+function pushLegOffBall(actor, side, ball) {
+  const leg = drawnLeg(actor, side);
+  if (ballGap(leg, ball).gap >= 0) return;
+  reachWithLeg(actor, side, { toe: toeOffBall(leg, ball, gapMetres), boot: leg.boot, poleWant: kneeWay(actor, side), stays: 1 });
+  layToes(actor, side, 0);
+}
+
 function goesRound(actor, side, { ball, seconds, went }) {
   const comesBack = went && swingBack(actor, side, seconds);
   return !!takeLegOffBall(actor, side, { ball, seconds }) || comesBack;

@@ -16,7 +16,7 @@ const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS
 const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
-const MATCHES = { manager: { seed: 1, skipSeconds: 20, seconds: 25 }, player: { seed: 8, skipSeconds: 20, seconds: 25 } };
+const MATCHES = { manager: { mode: 'manager', seed: 1, skipSeconds: 20, seconds: 25 }, player: { mode: 'player', seed: 8, skipSeconds: 20, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 4, skipSeconds: 20, seconds: 5 } };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 
@@ -33,8 +33,8 @@ for (const [name, record] of Object.entries(RUNS)) test(`${name}: the ball meets
   assert.ok(Math.max(...pictures.map(({ away }) => away)) < FARTHEST_METRES, 'the ball stays with him');
 });
 
-for (const [mode, stretch] of Object.entries(MATCHES)) test(`${mode}: in a match too, for both teams`, async () => {
-  const pictures = await drawn(recordStretch(await loadStrikeGame(), { mode, ...stretch }));
+for (const [name, stretch] of Object.entries(MATCHES)) test(`${name}: in a match too, for both teams`, async () => {
+  const pictures = await drawn(recordStretch(await loadStrikeGame(), stretch));
   assert.ok(new Set(pictures.filter(({ carrier }) => carrier).map(({ carrier }) => carrier.split('-')[0])).size === 2, 'both teams have the ball');
   assertMetFromOutside(pictures);
 });

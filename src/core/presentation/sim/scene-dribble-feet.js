@@ -35,13 +35,21 @@ function stepDown(actor, side) {
 }
 
 function reachForTouch(actor, { side, style, push, met, share, hurried }) {
-  const sole = style === 'sole', heelUp = sole ? soleTurn(actor, met) : settings.heelUp, way = sole ? down : push, free = drawnLeg(actor, side), facing = sole ? actor.heading : bootFacing(actor.heading, { side, push });
+  const sole = style === 'sole', heelUp = heelUpFor(actor, { style, met }), way = sole ? down : push, free = drawnLeg(actor, side), facing = facingFor(actor, { side, style, push });
   const boot = new THREE.Quaternion().setFromAxisAngle(up, facing).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
-  const start = met.clone().addScaledVector(way, -settings.startMetres);
+  const start = met.clone().addScaledVector(way, -settings.startMetres[style]);
   if (!sole) start.y = settings.toeHeight;
   const toe = toeAtBall(movedLeg(actor, side, { toe: start, boot }), met, way);
   actor.sceneLunge = { side, toe, facing, heelUp, stood: hurried || free.toe.y - STANDING_TOE < landHeight, wanted: { toe: free.toe.lerp(toe, share), boot: free.boot.slerp(boot, share) } };
   claimBoot(actor, side, share);
+}
+
+const heelUpFor = (actor, { style, met }) => style === 'sole' ? soleTurn(actor, met) : style === 'heel' ? 0 : settings.heelUp;
+
+// The heel looks the way it sends the ball.
+function facingFor({ heading }, { side, style, push }) {
+  if (style === 'sole') return heading;
+  return bootFacing(heading, { side, push: style === 'heel' ? push.clone().negate() : push });
 }
 
 // He pulls his toes up over a ball that is near, and points them at one he only just gets to.

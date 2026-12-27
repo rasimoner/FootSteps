@@ -92,15 +92,31 @@ function desiredPlayerVelocity(player, { turning, aim }) {
   if (distance <= movement.arrivalRadius) return { x: 0, y: 0 };
   const targetHeading = atan2(offset.y, offset.x);
   if (!turning) turnMovingBody(player, targetHeading);
-  const arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - movement.arrivalRadius));
-  const desiredSpeed = min(player.limits.maxSpeed * movement.gaits[player.gait] * playerMotionSpeedRatio(player), arrivalSpeed);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.
-  const directSteering = ['jockey', 'strike', 'manualSteering', 'shoulderRun'].includes(player.motionMode);
+  const directSteering = steersDirectly(player);
   const alignment = travelAlignment(player, targetHeading, directSteering);
-  const speed = desiredSpeed * alignment;
+  const speed = paceTowards(player, distance) * alignment;
   const travelHeading = directSteering ? targetHeading : player.heading;
   return { x: cos(travelHeading) * speed, y: sin(travelHeading) * speed };
 }
+
+const steersDirectly = ({ motionMode }) => ['jockey', 'strike', 'manualSteering', 'shoulderRun'].includes(motionMode);
+
+function paceTowards(player, distance) {
+  const { gaits, arrivalRadius } = MATCH_SIM_DATA.movement, arrivalSpeed = sqrt(2 * player.limits.acceleration * max(0, distance - arrivalRadius));
+  return min(player.limits.maxSpeed * gaits[player.gait] * playerMotionSpeedRatio(player), arrivalSpeed);
+}
+
+/* What he is about to do of himself: which way he wants to go and how fast, and how quickly he speeds up and turns for
+   that. Once he is where he wants to be he comes to a stand as he looks now. */
+export function playerCourse(player) {
+  const offset = subtractPoints(player.target, player.position), distance = Math.hypot(offset.x, offset.y), goes = distance > MATCH_SIM_DATA.movement.arrivalRadius;
+  return { heading: goes ? atan2(offset.y, offset.x) : player.heading, speed: goes ? paceTowards(player, distance + lastStride(player)) : 0,
+    acceleration: player.limits.acceleration, turnRate: turnRateOf(player), steersDirectly: steersDirectly(player) };
+}
+
+// He has chosen his pace before the last step: a stick sets the target anew from wherever he is.
+const lastStride = ({ velocity }) => Math.hypot(velocity.x, velocity.y) * MATCH_SIM_DATA.clock.stepSeconds;
 
 // He keeps his eyes on the man he jockeys, and on the way ahead while another leans on him.
 const looksElsewhere = ({ motionMode }) => motionMode === 'jockey' || motionMode === 'shoulderRun';
@@ -120,12 +136,13 @@ function travelAlignment(player, targetHeading, directSteering) {
 
 function turnPlayerTowards(player, targetHeading) {
   const difference = atan2(sin(targetHeading - player.heading), cos(targetHeading - player.heading));
-  const turnRatio = player.motionMode === 'dribble' ? MATCH_SIM_DATA.dribbling.turnRatio : 1;
-  const maximum = player.limits.turnRate * turnRatio * MATCH_SIM_DATA.clock.stepSeconds;
+  const maximum = turnRateOf(player) * MATCH_SIM_DATA.clock.stepSeconds;
   player.heading += clampSimValue(difference, -maximum, maximum);
   // Keep long headless runs numerically stable without changing the direction.
   player.heading = atan2(sin(player.heading), cos(player.heading));
 }
+
+const turnRateOf = ({ limits, motionMode }) => limits.turnRate * (motionMode === 'dribble' ? MATCH_SIM_DATA.dribbling.turnRatio : 1);
 
 export function faceSimulationPlayer(player, point) {
   turnPlayerTowards(player, atan2(point.y - player.position.y, point.x - player.position.x));

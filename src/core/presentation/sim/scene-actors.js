@@ -26,7 +26,7 @@ import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
 import { settleFall } from './scene-falls.js';
-import { ballOnGrass, finishOffBall } from './scene-ball-clearance.js';
+import { ballOnGrass, finishOffBall, stopAtBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
 import { turnedTowards } from './scene-body-heading.js';
 import { createRests } from './scene-in-picture.js';
@@ -61,10 +61,14 @@ export function createSimulationActors(runtime, describe, dress) {
         if (rests(actor, sample, order)) actor.sceneRested += seconds;
         else poseSimulationActor(runtime, actor, { sample, frame, seconds: seconds + actor.sceneRested });
       });
-      return dribble.meet(frame, actors);
+      const met = dribble.meet(frame, actors);
+      if (hasGivenWay(frame.ball, met.ball)) stopAtBall(actors, met);
+      return met;
     },
   };
 }
+
+const hasGivenWay = ({ position: before }, { position }) => before.x !== position.x || before.z !== position.z;
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
@@ -175,10 +179,10 @@ function finishActorPose(actor, { sample, frame, seconds }) {
    strikes it off his running line. The drawn body turns there no faster than a player can, and hardly at all on the one leg
    he stands on while he pokes at the ball. A keeper's pose depends on the time alone, so that a dive looks the same at any
    speed. */
-function drawnHeading(actor, sample, seconds) {
+function drawnHeading(actor, { sample, frame: { ball: { carrierHeading } } }, seconds) {
   if (actor.keeper || !actor.sceneSampled || sample.relocated || !isNextPicture(seconds)) return sample.heading;
   const pace = isOnOneLeg(actor) ? SIM_VIEW_DATA.standingPoke.turnRadiansPerSecond : SIM_VIEW_DATA.pose.bodyTurnRadiansPerSecond;
-  return turnedTowards(actor.heading, sample.heading, pace * seconds);
+  return turnedTowards(actor.heading, (carrierHeading?.playerId === sample.id ? carrierHeading.heading : null) ?? sample.heading, pace * seconds);
 }
 
 function isNextPicture(seconds) {
@@ -194,7 +198,7 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.sceneCelebrationAction = sample.celebration?.action;
   actor.scenePoseKey = actorPoseKey(sample, frame);
   actor.sceneHeading = sample.heading;
-  actor.heading = drawnHeading(actor, sample, seconds);
+  actor.heading = drawnHeading(actor, { sample, frame }, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
   const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? defaultCelebration(sample, frame);
