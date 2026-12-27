@@ -269,6 +269,8 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
+`playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
+
 ## santra-demo.json (`SANTRA_DEMO`)
 
 Yalnız bağımsız denemelerin başlangıç düzenleri, forma renkleri, örnek oyuncuları, süreleri ve taktikleri. Kariyer maçının kullandığı oyuncular ve takımlar aktif kayıttan gelir.
