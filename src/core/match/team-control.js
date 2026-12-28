@@ -6,7 +6,7 @@ import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
 import { santraDirection } from './pass-aim.js';
-import { choosePass } from './pass-receiver.js';
+import { choosePass, outlookOf } from './pass-receiver.js';
 
 const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
@@ -196,8 +196,8 @@ function rememberRun(game, control) {
 
 function strikeCommand(game,base,request) {
   if (request.action !== 'pass') return { ...base, action: request.action, request, receiver: null };
-  const { plan, ...pass } = passOf(game, request);
-  game.meantPass = pass.receiver && { receiverId: pass.receiver.id, clearMetres: plan?.clearMetres ?? null };
+  const { plan, ...pass } = passOf(game, request), { receiver } = pass;
+  game.meantPass = receiver && { receiverId: receiver.id, clearMetres: plan?.clearMetres ?? null, outlook: outlookOf(game.simulation, strikerOf(game, request), { receiver, plan }) };
   return { ...base, action: 'pass', ...pass };
 }
 

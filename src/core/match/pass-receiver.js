@@ -1,10 +1,11 @@
 import PASS_DATA from '../../data/player-passes.json';
 import { pointDistance, subtractPoints } from '../sim/geometry.js';
+import { attackingOffsideLine } from '../sim/offside-line.js';
 import { openness, planPlayerPass } from '../sim/player-pass.js';
 import { isInTheBox, isWideForCross } from '../sim/player-cross.js';
 import { santraDirection } from './pass-aim.js';
 
-const { choice, through, cross, useful } = PASS_DATA, DEGREES = 180 / Math.PI;
+const { choice, outlook, through, cross, useful } = PASS_DATA, DEGREES = 180 / Math.PI;
 
 /* Whom the player passes to, and how: the man his thumb shows him comes before everything else. Of two who stand the same way it is the
    one who is free; with the stick at rest, or when the thumb shows nobody, the best of all who are. A high ball from the wing to a man in
@@ -17,6 +18,15 @@ export function choosePass(simulation, { passer, mates, from }, request) {
   const plans = wanted.options.map(receiver => ({ receiver, plan: planPlayerPass(simulation, passer, { receiver, request: wanted.request, from }) }));
   const { receiver, plan } = plans.reduce((best, next) => !best || worthOf(next.plan) > worthOf(best.plan) ? next : best, null) ?? { receiver: null, plan: null };
   return { request: wanted.request, receiver, plan };
+}
+
+/* What becomes of a pass that is played now, as well as it can be told beforehand: `open`, `tight`, `closed`, or `offside`. */
+export function outlookOf(simulation, passer, { receiver, plan }) {
+  const team = simulation.teams.find(({ id }) => id === passer.teamId);
+  if (receiver.position.x * team.direction > attackingOffsideLine(simulation, team).threshold) return 'offside';
+  const { clearMetres } = plan ?? planPlayerPass(simulation, passer, { receiver });
+  if (clearMetres < outlook.tightMetres) return 'closed';
+  return clearMetres < outlook.openMetres ? 'tight' : 'open';
 }
 
 // A run and a jump make a through ball and a cross good. Any other pass he shows wants a free man, and one for which he shows nobody a useful one.
