@@ -351,7 +351,7 @@ Dönüştürme topu yerinden oynatmaz. Eski kayıtta havada olan top hava direnc
 
 ### Oyuncunun pası (biçim değişmez)
 
-`ball.flight.called`: pası oyuncu verdi, alıcı topu bekliyor ve vuruşla birlikte karşılamaya koşar. İsteğe bağlıdır; yokluğu takımın kendi pası demektir, bu yüzden göç yoktur.
+`ball.flight.called`: pası oyuncu verdi, alıcı topu bekliyor ve vuruşla birlikte harekete geçer. `feet`: topu karşılamaya koşar. `run`: ara pası; koşusuna devam eder, rakip de yetişecekse topa döner. İsteğe bağlıdır; yokluğu takımın kendi pası demektir, bu yüzden göç yoktur.
 
 ### Pil dostu ayarı (kayda girmez)
 
