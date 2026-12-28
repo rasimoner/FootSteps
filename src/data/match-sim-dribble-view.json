@@ -23,5 +23,5 @@
     "roulette": { "seconds": [0.05, 0.85] }
   },
   "settle": { "seconds": 0.3, "speed": 3, "airMetres": 0.03, "apartMetres": 1.4, "passedMetres": 0.4, "comesAlong": 0.5, "jumpMetres": 0.5, "jumpSpeed": 45, "aheadRadians": 0.7, "tamedSpeed": 8, "takenMetres": 0.5, "closesMetres": 0.05, "freeSpeed": 0.4, "homingSeconds": 0.2,
-    "lostMetres": 0.65, "leftBehindMetres": 0.4, "meetsSeconds": 0.3, "homingPush": 20, "bendSpeed": 9 }
+    "lostMetres": 0.65, "leftBehindMetres": 0.4, "meetsSeconds": 0.3, "homingPush": 20, "leftBehindPush": 28, "bendSpeed": 9 }
 }

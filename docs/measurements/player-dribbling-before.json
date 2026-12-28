@@ -1,11 +1,11 @@
 {
  "first": 420,
- "fixtures": 12,
+ "fixtures": 24,
  "turns": {
   "jog 000": {
-   "runs": 259,
-   "speed m/s": 3.06,
-   "kept 2 s": 183,
+   "runs": 503,
+   "speed m/s": 3.21,
+   "kept 2 s": 355,
    "70% again s": 0.1,
    "slowest tenth": 0.1,
    "faces s": 0.1,
@@ -16,15 +16,15 @@
    "ball farthest, tenth": 0.64,
    "ball usually m": 0.52,
    "touches a second": 2.57,
-   "top speed": 5.12,
-   "to an opponent %": 18.1,
-   "within 2 s %": 29.3
+   "top speed": 5.11,
+   "to an opponent %": 20.1,
+   "within 2 s %": 29.4
   },
   "jog 090": {
-   "runs": 518,
-   "speed m/s": 3.06,
-   "kept 2 s": 341,
-   "70% again s": 0.82,
+   "runs": 1006,
+   "speed m/s": 3.21,
+   "kept 2 s": 647,
+   "70% again s": 0.85,
    "slowest tenth": 1.45,
    "faces s": 0.2,
    "slides s": 0.5,
@@ -32,34 +32,34 @@
    "slides, longest": 2.7,
    "ball farthest m": 0.6,
    "ball farthest, tenth": 0.68,
-   "ball usually m": 0.49,
+   "ball usually m": 0.5,
    "touches a second": 2.57,
-   "top speed": 4.94,
-   "to an opponent %": 23,
-   "within 2 s %": 34.2
+   "top speed": 4.89,
+   "to an opponent %": 23.8,
+   "within 2 s %": 35.7
   },
   "jog 180": {
-   "runs": 259,
-   "speed m/s": 3.06,
-   "kept 2 s": 158,
-   "70% again s": 1.47,
+   "runs": 503,
+   "speed m/s": 3.21,
+   "kept 2 s": 317,
+   "70% again s": 1.49,
    "slowest tenth": 2.27,
    "faces s": 0.6,
    "slides s": 0,
    "slides, worst tenth": 0.4,
    "slides, longest": 0.6,
    "ball farthest m": 0.6,
-   "ball farthest, tenth": 0.68,
-   "ball usually m": 0.45,
+   "ball farthest, tenth": 0.67,
+   "ball usually m": 0.46,
    "touches a second": 2.29,
-   "top speed": 4.89,
-   "to an opponent %": 28.6,
-   "within 2 s %": 39
+   "top speed": 4.85,
+   "to an opponent %": 26,
+   "within 2 s %": 37
   },
   "sprint 000": {
-   "runs": 274,
-   "speed m/s": 4.19,
-   "kept 2 s": 223,
+   "runs": 527,
+   "speed m/s": 4.2,
+   "kept 2 s": 420,
    "70% again s": 0.1,
    "slowest tenth": 0.1,
    "faces s": 0.1,
@@ -67,73 +67,73 @@
    "slides, worst tenth": 0,
    "slides, longest": 0,
    "ball farthest m": 0.62,
-   "ball farthest, tenth": 0.71,
-   "ball usually m": 0.51,
+   "ball farthest, tenth": 0.72,
+   "ball usually m": 0.52,
    "touches a second": 2.57,
-   "top speed": 6.74,
-   "to an opponent %": 9.5,
-   "within 2 s %": 18.6
+   "top speed": 6.52,
+   "to an opponent %": 11.8,
+   "within 2 s %": 20.3
   },
   "sprint 090": {
-   "runs": 548,
-   "speed m/s": 4.19,
-   "kept 2 s": 435,
-   "70% again s": 0.86,
+   "runs": 1054,
+   "speed m/s": 4.2,
+   "kept 2 s": 807,
+   "70% again s": 0.88,
    "slowest tenth": 1.54,
    "faces s": 0.2,
    "slides s": 1.3,
    "slides, worst tenth": 1.7,
-   "slides, longest": 2.7,
+   "slides, longest": 2.8,
    "ball farthest m": 0.63,
-   "ball farthest, tenth": 0.97,
+   "ball farthest, tenth": 0.96,
    "ball usually m": 0.52,
    "touches a second": 2.57,
-   "top speed": 6.49,
-   "to an opponent %": 14.2,
-   "within 2 s %": 20.6
+   "top speed": 6.42,
+   "to an opponent %": 16.5,
+   "within 2 s %": 23.4
   },
   "sprint 180": {
-   "runs": 274,
-   "speed m/s": 4.19,
-   "kept 2 s": 176,
-   "70% again s": 1.75,
+   "runs": 527,
+   "speed m/s": 4.2,
+   "kept 2 s": 329,
+   "70% again s": 1.78,
    "slowest tenth": 2.61,
    "faces s": 0.6,
    "slides s": 0.3,
    "slides, worst tenth": 0.8,
    "slides, longest": 0.9,
    "ball farthest m": 0.61,
-   "ball farthest, tenth": 0.96,
+   "ball farthest, tenth": 0.94,
    "ball usually m": 0.46,
    "touches a second": 2.29,
-   "top speed": 6.38,
-   "to an opponent %": 31.4,
-   "within 2 s %": 35.8
+   "top speed": 6.37,
+   "to an opponent %": 30.9,
+   "within 2 s %": 37.6
   }
  },
  "both paces": {
   "180": {
-   "runs": 533,
-   "speed m/s": 4.04,
-   "kept 2 s": 334,
-   "70% again s": 1.66,
+   "runs": 1030,
+   "speed m/s": 4.06,
+   "kept 2 s": 646,
+   "70% again s": 1.68,
    "slowest tenth": 2.61,
    "faces s": 0.6,
    "slides s": 0.2,
    "slides, worst tenth": 0.7,
    "slides, longest": 0.9,
-   "ball farthest m": 0.6,
-   "ball farthest, tenth": 0.78,
+   "ball farthest m": 0.61,
+   "ball farthest, tenth": 0.76,
    "ball usually m": 0.46,
    "touches a second": 2.29,
-   "top speed": 5.28,
-   "to an opponent %": 30,
+   "top speed": 5.27,
+   "to an opponent %": 28.5,
    "within 2 s %": 37.3
   },
   "000": {
-   "runs": 533,
-   "speed m/s": 4.04,
-   "kept 2 s": 406,
+   "runs": 1030,
+   "speed m/s": 4.06,
+   "kept 2 s": 775,
    "70% again s": 0.1,
    "slowest tenth": 0.1,
    "faces s": 0.1,
@@ -144,91 +144,91 @@
    "ball farthest, tenth": 0.68,
    "ball usually m": 0.52,
    "touches a second": 2.57,
-   "top speed": 5.94,
-   "to an opponent %": 13.7,
-   "within 2 s %": 23.8
+   "top speed": 5.86,
+   "to an opponent %": 15.8,
+   "within 2 s %": 24.8
   },
   "090": {
-   "runs": 1066,
-   "speed m/s": 4.04,
-   "kept 2 s": 776,
-   "70% again s": 0.85,
+   "runs": 2060,
+   "speed m/s": 4.06,
+   "kept 2 s": 1454,
+   "70% again s": 0.86,
    "slowest tenth": 1.53,
    "faces s": 0.2,
    "slides s": 1.2,
    "slides, worst tenth": 1.7,
-   "slides, longest": 2.7,
+   "slides, longest": 2.8,
    "ball farthest m": 0.61,
-   "ball farthest, tenth": 0.88,
+   "ball farthest, tenth": 0.87,
    "ball usually m": 0.51,
    "touches a second": 2.57,
-   "top speed": 5.45,
-   "to an opponent %": 18.5,
-   "within 2 s %": 27.2
+   "top speed": 5.4,
+   "to an opponent %": 20,
+   "within 2 s %": 29.4
   }
  },
  "first touch, the way shown from the way the ball comes": {
   "180": {
-   "touches": 64,
+   "touches": 129,
    "off within s": 0.3,
    "slowest tenth": "never",
-   "ball off the way deg": 42.8,
-   "rolled that way m": 0.41,
-   "clean %": 90.6,
-   "to an opponent %": 26.6,
-   "ball farthest, tenth": 2.13
+   "ball off the way deg": 25.67,
+   "rolled that way m": 0.49,
+   "clean %": 93.8,
+   "to an opponent %": 23.3,
+   "ball farthest, tenth": 2.66
   },
   "000": {
-   "touches": 62,
+   "touches": 128,
    "off within s": 1.2,
    "slowest tenth": "never",
-   "ball off the way deg": 29.96,
-   "rolled that way m": 0.4,
-   "clean %": 90.3,
-   "to an opponent %": 16.1,
-   "ball farthest, tenth": 2.18
+   "ball off the way deg": 25.73,
+   "rolled that way m": 0.37,
+   "clean %": 93.8,
+   "to an opponent %": 13.3,
+   "ball farthest, tenth": 1.39
   },
   "090": {
-   "touches": 123,
+   "touches": 253,
    "off within s": 0.8,
    "slowest tenth": "never",
-   "ball off the way deg": 48.69,
-   "rolled that way m": 0.39,
-   "clean %": 90.2,
-   "to an opponent %": 9.8,
-   "ball farthest, tenth": 3.86
+   "ball off the way deg": 42.38,
+   "rolled that way m": 0.4,
+   "clean %": 93.7,
+   "to an opponent %": 11.5,
+   "ball farthest, tenth": 1.6
   }
  },
  "first touch": {
   "all": {
-   "touches": 249,
+   "touches": 510,
    "off within s": 0.8,
    "slowest tenth": "never",
-   "ball off the way deg": 42.8,
-   "rolled that way m": 0.39,
-   "clean %": 90.4,
-   "to an opponent %": 15.7,
-   "ball farthest, tenth": 2.48
+   "ball off the way deg": 34.87,
+   "rolled that way m": 0.4,
+   "clean %": 93.7,
+   "to an opponent %": 14.9,
+   "ball farthest, tenth": 1.91
   },
   "opponent under 2 m": {
-   "touches": 25,
-   "off within s": 1.7,
+   "touches": 38,
+   "off within s": 1.6,
    "slowest tenth": "never",
-   "ball off the way deg": 31.37,
-   "rolled that way m": 0.32,
-   "clean %": 68,
-   "to an opponent %": 36,
-   "ball farthest, tenth": 4.56
+   "ball off the way deg": 77.77,
+   "rolled that way m": 0.28,
+   "clean %": 78.9,
+   "to an opponent %": 36.8,
+   "ball farthest, tenth": 4.28
   },
   "opponent farther": {
-   "touches": 224,
+   "touches": 472,
    "off within s": 0.8,
    "slowest tenth": "never",
-   "ball off the way deg": 42.83,
-   "rolled that way m": 0.4,
-   "clean %": 92.9,
-   "to an opponent %": 13.4,
-   "ball farthest, tenth": 2.34
+   "ball off the way deg": 34.6,
+   "rolled that way m": 0.41,
+   "clean %": 94.9,
+   "to an opponent %": 13.1,
+   "ball farthest, tenth": 1.9
   },
   "hard pass": {
    "touches": 4,
@@ -241,524 +241,578 @@
    "ball farthest, tenth": 0.76
   },
   "softer pass": {
-   "touches": 245,
+   "touches": 506,
    "off within s": 0.8,
    "slowest tenth": "never",
-   "ball off the way deg": 42.83,
-   "rolled that way m": 0.39,
-   "clean %": 90.2,
-   "to an opponent %": 15.9,
-   "ball farthest, tenth": 2.48
+   "ball off the way deg": 34.87,
+   "rolled that way m": 0.4,
+   "clean %": 93.7,
+   "to an opponent %": 15,
+   "ball farthest, tenth": 1.91
   },
   "skilled": {
-   "touches": 112,
+   "touches": 240,
    "off within s": 0.8,
    "slowest tenth": "never",
-   "ball off the way deg": 39.1,
+   "ball off the way deg": 35.13,
    "rolled that way m": 0.4,
-   "clean %": 89.3,
-   "to an opponent %": 17.9,
-   "ball farthest, tenth": 2.57
+   "clean %": 95,
+   "to an opponent %": 17.1,
+   "ball farthest, tenth": 2.56
   },
   "less skilled": {
-   "touches": 137,
+   "touches": 270,
    "off within s": 0.8,
    "slowest tenth": "never",
-   "ball off the way deg": 43.63,
-   "rolled that way m": 0.39,
-   "clean %": 91.2,
-   "to an opponent %": 13.9,
-   "ball farthest, tenth": 2.18
+   "ball off the way deg": 32.96,
+   "rolled that way m": 0.42,
+   "clean %": 92.6,
+   "to an opponent %": 13,
+   "ball farthest, tenth": 1.9
   }
  },
  "moves in time and not": {
   "cruyff early": {
-   "moves": 71,
-   "done %": 7,
-   "past him %": 50.7,
-   "lost %": 31,
+   "moves": 123,
+   "done %": 7.3,
+   "past him %": 48,
+   "lost %": 37.4,
+   "past him and his after 3 s %": 34.1,
    "fell for it %": 0,
-   "seconds": 1.1,
-   "fouled %": 23.9
+   "seconds": 1,
+   "fouled %": 20.3
   },
   "cruyff in time": {
-   "moves": 215,
-   "done %": 42.3,
-   "past him %": 50.7,
-   "lost %": 33,
+   "moves": 427,
+   "done %": 41.9,
+   "past him %": 45.9,
+   "lost %": 37.7,
+   "past him and his after 3 s %": 35.8,
    "fell for it %": 0,
    "seconds": 0.8,
-   "fouled %": 16.7
+   "fouled %": 14.1
   },
   "cruyff late": {
-   "moves": 130,
-   "done %": 22.3,
-   "past him %": 28.5,
-   "lost %": 51.5,
+   "moves": 303,
+   "done %": 24.4,
+   "past him %": 24.4,
+   "lost %": 59.4,
+   "past him and his after 3 s %": 20.5,
    "fell for it %": 0,
    "seconds": 0.5,
-   "fouled %": 24.6
+   "fouled %": 16.8
   },
   "dash early": {
-   "moves": 231,
+   "moves": 456,
    "done %": 100,
-   "past him %": 28.1,
-   "lost %": 48.1,
+   "past him %": 25.2,
+   "lost %": 52.9,
+   "past him and his after 3 s %": 22.1,
    "fell for it %": 0,
    "seconds": 0.9,
-   "fouled %": 19
+   "fouled %": 19.1
   },
   "dash in time": {
-   "moves": 151,
+   "moves": 312,
    "done %": 100,
-   "past him %": 25.8,
-   "lost %": 57.6,
+   "past him %": 24,
+   "lost %": 63.5,
+   "past him and his after 3 s %": 21.5,
    "fell for it %": 0,
    "seconds": 0.6,
-   "fouled %": 23.8
-  },
-  "dash late": {
-   "moves": 34,
-   "done %": 100,
-   "past him %": 17.6,
-   "lost %": 76.5,
-   "fell for it %": 0,
-   "seconds": 0.5,
    "fouled %": 17.6
   },
-  "none early": {
-   "moves": 123,
+  "dash late": {
+   "moves": 85,
    "done %": 100,
-   "past him %": 33.3,
-   "lost %": 48,
+   "past him %": 10.6,
+   "lost %": 82.4,
+   "past him and his after 3 s %": 9.4,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 15.3
+  },
+  "none early": {
+   "moves": 236,
+   "done %": 100,
+   "past him %": 28.8,
+   "lost %": 54.2,
+   "past him and his after 3 s %": 23.7,
    "fell for it %": 0,
    "seconds": 1.1,
-   "fouled %": 18.7
+   "fouled %": 17.8
   },
   "none in time": {
-   "moves": 171,
+   "moves": 343,
    "done %": 100,
-   "past him %": 33.3,
-   "lost %": 50.3,
+   "past him %": 33.5,
+   "lost %": 51.6,
+   "past him and his after 3 s %": 29.2,
    "fell for it %": 0,
-   "seconds": 0.7,
-   "fouled %": 19.9
+   "seconds": 0.8,
+   "fouled %": 17.5
   },
   "none late": {
-   "moves": 122,
+   "moves": 274,
    "done %": 100,
-   "past him %": 27.9,
-   "lost %": 61.5,
+   "past him %": 19.3,
+   "lost %": 72.6,
+   "past him and his after 3 s %": 17.9,
    "fell for it %": 0,
    "seconds": 0.5,
-   "fouled %": 24.6
+   "fouled %": 17.5
   },
   "rainbow early": {
-   "moves": 21,
+   "moves": 41,
    "done %": 0,
-   "past him %": 9.5,
-   "lost %": 52.4,
+   "past him %": 14.6,
+   "lost %": 58.5,
+   "past him and his after 3 s %": 9.8,
    "fell for it %": 0,
-   "seconds": 2.6,
-   "fouled %": 19
+   "seconds": 1.5,
+   "fouled %": 19.5
   },
   "rainbow in time": {
-   "moves": 171,
-   "done %": 0.6,
-   "past him %": 34.5,
-   "lost %": 45,
+   "moves": 317,
+   "done %": 1.3,
+   "past him %": 30.3,
+   "lost %": 51.1,
+   "past him and his after 3 s %": 25.6,
    "fell for it %": 0,
-   "seconds": 1,
-   "fouled %": 20.5
+   "seconds": 1.1,
+   "fouled %": 18
   },
   "rainbow late": {
-   "moves": 224,
+   "moves": 495,
    "done %": 0.4,
-   "past him %": 32.1,
-   "lost %": 58.5,
+   "past him %": 27.1,
+   "lost %": 64,
+   "past him and his after 3 s %": 23.6,
    "fell for it %": 0,
    "seconds": 0.7,
-   "fouled %": 21
+   "fouled %": 17
   },
   "roulette early": {
-   "moves": 136,
-   "done %": 13.2,
-   "past him %": 40.4,
-   "lost %": 36.8,
+   "moves": 263,
+   "done %": 15.2,
+   "past him %": 34.2,
+   "lost %": 45.6,
+   "past him and his after 3 s %": 27,
    "fell for it %": 0,
-   "seconds": 1.1,
-   "fouled %": 20.6
+   "seconds": 1,
+   "fouled %": 18.3
   },
   "roulette in time": {
-   "moves": 198,
-   "done %": 26.8,
-   "past him %": 38.4,
-   "lost %": 46,
+   "moves": 417,
+   "done %": 28.1,
+   "past him %": 35,
+   "lost %": 50.6,
+   "past him and his after 3 s %": 22.5,
    "fell for it %": 0,
    "seconds": 0.6,
-   "fouled %": 15.7
+   "fouled %": 13.7
   },
   "roulette late": {
-   "moves": 82,
-   "done %": 2.4,
-   "past him %": 23.2,
-   "lost %": 65.9,
+   "moves": 173,
+   "done %": 2.3,
+   "past him %": 17.3,
+   "lost %": 76.9,
+   "past him and his after 3 s %": 16.2,
    "fell for it %": 0,
    "seconds": 0.5,
-   "fouled %": 20.7
+   "fouled %": 12.7
   },
   "stepover early": {
-   "moves": 93,
-   "done %": 11.8,
-   "past him %": 40.9,
-   "lost %": 37.6,
+   "moves": 173,
+   "done %": 12.7,
+   "past him %": 37,
+   "lost %": 44.5,
+   "past him and his after 3 s %": 30.1,
    "fell for it %": 0,
    "seconds": 1.2,
-   "fouled %": 20.4
+   "fouled %": 19.7
   },
   "stepover in time": {
-   "moves": 206,
+   "moves": 412,
    "done %": 42.2,
    "past him %": 44.7,
-   "lost %": 36.9,
-   "fell for it %": 0,
-   "seconds": 0.7,
-   "fouled %": 18.9
-  },
-  "stepover late": {
-   "moves": 117,
-   "done %": 18.8,
-   "past him %": 28.2,
-   "lost %": 57.3,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 23.1
-  }
- },
- "moves": {
-  "cruyff at 1.1 m": {
-   "moves": 57,
-   "done %": 35.1,
-   "past him %": 24.6,
-   "lost %": 52.6,
-   "fell for it %": 0,
-   "seconds": 0.6,
-   "fouled %": 19.3
-  },
-  "cruyff at 1.7 m": {
-   "moves": 72,
-   "done %": 18.1,
-   "past him %": 34.7,
-   "lost %": 48.6,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 25
-  },
-  "cruyff at 2.4 m": {
-   "moves": 80,
-   "done %": 31.3,
-   "past him %": 38.8,
-   "lost %": 41.3,
-   "fell for it %": 0,
-   "seconds": 0.6,
-   "fouled %": 20
-  },
-  "cruyff at 3.1 m": {
-   "moves": 84,
-   "done %": 44,
-   "past him %": 46.4,
-   "lost %": 36.9,
-   "fell for it %": 0,
-   "seconds": 1,
-   "fouled %": 16.7
-  },
-  "cruyff at 4 m": {
-   "moves": 69,
-   "done %": 34.8,
-   "past him %": 60.9,
-   "lost %": 21.7,
-   "fell for it %": 0,
-   "seconds": 0.9,
-   "fouled %": 20.3
-  },
-  "cruyff at 5 m": {
-   "moves": 54,
-   "done %": 11.1,
-   "past him %": 57.4,
-   "lost %": 29.6,
-   "fell for it %": 0,
-   "seconds": 1,
-   "fouled %": 22.2
-  },
-  "dash at 1.1 m": {
-   "moves": 57,
-   "done %": 100,
-   "past him %": 15.8,
-   "lost %": 75.4,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 15.8
-  },
-  "dash at 1.7 m": {
-   "moves": 72,
-   "done %": 100,
-   "past him %": 23.6,
-   "lost %": 63.9,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 25
-  },
-  "dash at 2.4 m": {
-   "moves": 80,
-   "done %": 100,
-   "past him %": 25,
-   "lost %": 57.5,
-   "fell for it %": 0,
-   "seconds": 0.6,
-   "fouled %": 17.5
-  },
-  "dash at 3.1 m": {
-   "moves": 84,
-   "done %": 100,
-   "past him %": 23.8,
-   "lost %": 53.6,
-   "fell for it %": 0,
-   "seconds": 0.8,
-   "fouled %": 19
-  },
-  "dash at 4 m": {
-   "moves": 69,
-   "done %": 100,
-   "past him %": 33.3,
-   "lost %": 37.7,
-   "fell for it %": 0,
-   "seconds": 0.9,
-   "fouled %": 23.2
-  },
-  "dash at 5 m": {
-   "moves": 54,
-   "done %": 100,
-   "past him %": 38.9,
-   "lost %": 33.3,
-   "fell for it %": 0,
-   "seconds": 1.1,
-   "fouled %": 24.1
-  },
-  "none at 1.1 m": {
-   "moves": 57,
-   "done %": 100,
-   "past him %": 19.3,
-   "lost %": 68.4,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 17.5
-  },
-  "none at 1.7 m": {
-   "moves": 72,
-   "done %": 100,
-   "past him %": 22.2,
-   "lost %": 63.9,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 25
-  },
-  "none at 2.4 m": {
-   "moves": 80,
-   "done %": 100,
-   "past him %": 31.3,
-   "lost %": 53.8,
-   "fell for it %": 0,
-   "seconds": 0.7,
-   "fouled %": 17.5
-  },
-  "none at 3.1 m": {
-   "moves": 84,
-   "done %": 100,
-   "past him %": 31,
-   "lost %": 52.4,
-   "fell for it %": 0,
-   "seconds": 0.8,
-   "fouled %": 20.2
-  },
-  "none at 4 m": {
-   "moves": 69,
-   "done %": 100,
-   "past him %": 43.5,
-   "lost %": 42,
-   "fell for it %": 0,
-   "seconds": 1,
-   "fouled %": 21.7
-  },
-  "none at 5 m": {
-   "moves": 54,
-   "done %": 100,
-   "past him %": 44.4,
-   "lost %": 35.2,
-   "fell for it %": 0,
-   "seconds": 1.1,
-   "fouled %": 24.1
-  },
-  "rainbow at 1.1 m": {
-   "moves": 57,
-   "done %": 0,
-   "past him %": 19.3,
-   "lost %": 68.4,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 17.5
-  },
-  "rainbow at 1.7 m": {
-   "moves": 72,
-   "done %": 0,
-   "past him %": 22.2,
-   "lost %": 63.9,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 25
-  },
-  "rainbow at 2.4 m": {
-   "moves": 80,
-   "done %": 0,
-   "past him %": 31.3,
-   "lost %": 53.8,
-   "fell for it %": 0,
-   "seconds": 0.7,
-   "fouled %": 17.5
-  },
-  "rainbow at 3.1 m": {
-   "moves": 84,
-   "done %": 0,
-   "past him %": 31,
-   "lost %": 52.4,
-   "fell for it %": 0,
-   "seconds": 0.8,
-   "fouled %": 20.2
-  },
-  "rainbow at 4 m": {
-   "moves": 69,
-   "done %": 2.9,
-   "past him %": 44.9,
-   "lost %": 40.6,
-   "fell for it %": 0,
-   "seconds": 0.9,
-   "fouled %": 20.3
-  },
-  "rainbow at 5 m": {
-   "moves": 54,
-   "done %": 0,
-   "past him %": 44.4,
-   "lost %": 35.2,
-   "fell for it %": 0,
-   "seconds": 1.1,
-   "fouled %": 24.1
-  },
-  "roulette at 1.1 m": {
-   "moves": 57,
-   "done %": 14,
-   "past him %": 19.3,
-   "lost %": 70.2,
-   "fell for it %": 0,
-   "seconds": 0.5,
-   "fouled %": 12.3
-  },
-  "roulette at 1.7 m": {
-   "moves": 72,
-   "done %": 9.7,
-   "past him %": 29.2,
-   "lost %": 55.6,
-   "fell for it %": 0,
-   "seconds": 0.4,
-   "fouled %": 26.4
-  },
-  "roulette at 2.4 m": {
-   "moves": 80,
-   "done %": 20,
-   "past him %": 36.3,
-   "lost %": 46.3,
-   "fell for it %": 0,
-   "seconds": 0.6,
-   "fouled %": 16.3
-  },
-  "roulette at 3.1 m": {
-   "moves": 84,
-   "done %": 29.8,
-   "past him %": 33.3,
-   "lost %": 46.4,
+   "lost %": 39.3,
+   "past him and his after 3 s %": 32,
    "fell for it %": 0,
    "seconds": 0.8,
    "fouled %": 15.5
   },
-  "roulette at 4 m": {
-   "moves": 69,
-   "done %": 21.7,
-   "past him %": 49.3,
-   "lost %": 33.3,
+  "stepover late": {
+   "moves": 268,
+   "done %": 21.3,
+   "past him %": 22,
+   "lost %": 67.2,
+   "past him and his after 3 s %": 19.4,
    "fell for it %": 0,
-   "seconds": 0.8,
-   "fouled %": 17.4
-  },
-  "roulette at 5 m": {
-   "moves": 54,
-   "done %": 3.7,
-   "past him %": 50,
-   "lost %": 29.6,
-   "fell for it %": 0,
-   "seconds": 1.1,
-   "fouled %": 22.2
-  },
-  "stepover at 1.1 m": {
-   "moves": 57,
-   "done %": 33.3,
-   "past him %": 26.3,
-   "lost %": 57.9,
+   "seconds": 0.5,
+   "fouled %": 16.4
+  }
+ },
+ "moves": {
+  "cruyff at 1.1 m": {
+   "moves": 119,
+   "done %": 34.5,
+   "past him %": 23.5,
+   "lost %": 57.1,
+   "past him and his after 3 s %": 16.8,
    "fell for it %": 0,
    "seconds": 0.6,
-   "fouled %": 19.3
+   "fouled %": 14.3
   },
-  "stepover at 1.7 m": {
-   "moves": 72,
-   "done %": 18.1,
-   "past him %": 29.2,
-   "lost %": 52.8,
+  "cruyff at 1.7 m": {
+   "moves": 150,
+   "done %": 20.7,
+   "past him %": 29.3,
+   "lost %": 56.7,
+   "past him and his after 3 s %": 22.7,
    "fell for it %": 0,
-   "seconds": 0.4,
-   "fouled %": 23.6
+   "seconds": 0.5,
+   "fouled %": 17.3
   },
-  "stepover at 2.4 m": {
-   "moves": 80,
-   "done %": 27.5,
-   "past him %": 36.3,
-   "lost %": 47.5,
+  "cruyff at 2.4 m": {
+   "moves": 170,
+   "done %": 30,
+   "past him %": 38.2,
+   "lost %": 46.5,
+   "past him and his after 3 s %": 28.8,
    "fell for it %": 0,
    "seconds": 0.6,
-   "fouled %": 20
+   "fouled %": 13.5
   },
-  "stepover at 3.1 m": {
-   "moves": 84,
-   "done %": 44,
-   "past him %": 44,
-   "lost %": 35.7,
+  "cruyff at 3.1 m": {
+   "moves": 176,
+   "done %": 44.9,
+   "past him %": 43.2,
+   "lost %": 39.2,
+   "past him and his after 3 s %": 34.7,
    "fell for it %": 0,
    "seconds": 1,
-   "fouled %": 16.7
+   "fouled %": 14.8
   },
-  "stepover at 4 m": {
-   "moves": 69,
-   "done %": 33.3,
-   "past him %": 49.3,
-   "lost %": 31.9,
+  "cruyff at 4 m": {
+   "moves": 135,
+   "done %": 31.1,
+   "past him %": 48.1,
+   "lost %": 36.3,
+   "past him and his after 3 s %": 40,
+   "fell for it %": 0,
+   "seconds": 0.9,
+   "fouled %": 16.3
+  },
+  "cruyff at 5 m": {
+   "moves": 103,
+   "done %": 17.5,
+   "past him %": 49.5,
+   "lost %": 35.9,
+   "past him and his after 3 s %": 37.9,
+   "fell for it %": 0,
+   "seconds": 1,
+   "fouled %": 21.4
+  },
+  "dash at 1.1 m": {
+   "moves": 119,
+   "done %": 100,
+   "past him %": 12.6,
+   "lost %": 79.8,
+   "past him and his after 3 s %": 10.9,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 13.4
+  },
+  "dash at 1.7 m": {
+   "moves": 150,
+   "done %": 100,
+   "past him %": 18,
+   "lost %": 70.7,
+   "past him and his after 3 s %": 17.3,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 17.3
+  },
+  "dash at 2.4 m": {
+   "moves": 170,
+   "done %": 100,
+   "past him %": 26.5,
+   "lost %": 62.4,
+   "past him and his after 3 s %": 24.1,
+   "fell for it %": 0,
+   "seconds": 0.7,
+   "fouled %": 13.5
+  },
+  "dash at 3.1 m": {
+   "moves": 176,
+   "done %": 100,
+   "past him %": 23.3,
+   "lost %": 55.7,
+   "past him and his after 3 s %": 18.8,
    "fell for it %": 0,
    "seconds": 0.8,
-   "fouled %": 21.7
+   "fouled %": 19.3
   },
-  "stepover at 5 m": {
-   "moves": 54,
-   "done %": 11.1,
-   "past him %": 50,
-   "lost %": 31.5,
+  "dash at 4 m": {
+   "moves": 135,
+   "done %": 100,
+   "past him %": 28.9,
+   "lost %": 45.9,
+   "past him and his after 3 s %": 27.4,
+   "fell for it %": 0,
+   "seconds": 1,
+   "fouled %": 22.2
+  },
+  "dash at 5 m": {
+   "moves": 103,
+   "done %": 100,
+   "past him %": 31.1,
+   "lost %": 40.8,
+   "past him and his after 3 s %": 25.2,
    "fell for it %": 0,
    "seconds": 1.1,
-   "fouled %": 22.2
+   "fouled %": 25.2
+  },
+  "none at 1.1 m": {
+   "moves": 119,
+   "done %": 100,
+   "past him %": 14.3,
+   "lost %": 76.5,
+   "past him and his after 3 s %": 12.6,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 14.3
+  },
+  "none at 1.7 m": {
+   "moves": 150,
+   "done %": 100,
+   "past him %": 18.7,
+   "lost %": 68.7,
+   "past him and his after 3 s %": 18,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 18
+  },
+  "none at 2.4 m": {
+   "moves": 170,
+   "done %": 100,
+   "past him %": 30,
+   "lost %": 58.8,
+   "past him and his after 3 s %": 25.3,
+   "fell for it %": 0,
+   "seconds": 0.7,
+   "fouled %": 14.1
+  },
+  "none at 3.1 m": {
+   "moves": 176,
+   "done %": 100,
+   "past him %": 30.1,
+   "lost %": 54,
+   "past him and his after 3 s %": 26.1,
+   "fell for it %": 0,
+   "seconds": 0.8,
+   "fouled %": 19.9
+  },
+  "none at 4 m": {
+   "moves": 135,
+   "done %": 100,
+   "past him %": 35.6,
+   "lost %": 51.1,
+   "past him and his after 3 s %": 31.9,
+   "fell for it %": 0,
+   "seconds": 1,
+   "fouled %": 18.5
+  },
+  "none at 5 m": {
+   "moves": 103,
+   "done %": 100,
+   "past him %": 37.9,
+   "lost %": 44.7,
+   "past him and his after 3 s %": 30.1,
+   "fell for it %": 0,
+   "seconds": 1.1,
+   "fouled %": 21.4
+  },
+  "rainbow at 1.1 m": {
+   "moves": 119,
+   "done %": 0,
+   "past him %": 14.3,
+   "lost %": 76.5,
+   "past him and his after 3 s %": 12.6,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 14.3
+  },
+  "rainbow at 1.7 m": {
+   "moves": 150,
+   "done %": 0,
+   "past him %": 18.7,
+   "lost %": 68.7,
+   "past him and his after 3 s %": 18,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 18
+  },
+  "rainbow at 2.4 m": {
+   "moves": 170,
+   "done %": 1.2,
+   "past him %": 30,
+   "lost %": 58.8,
+   "past him and his after 3 s %": 24.7,
+   "fell for it %": 0,
+   "seconds": 0.7,
+   "fouled %": 14.1
+  },
+  "rainbow at 3.1 m": {
+   "moves": 176,
+   "done %": 0.6,
+   "past him %": 30.1,
+   "lost %": 54,
+   "past him and his after 3 s %": 25.6,
+   "fell for it %": 0,
+   "seconds": 0.8,
+   "fouled %": 19.9
+  },
+  "rainbow at 4 m": {
+   "moves": 135,
+   "done %": 2.2,
+   "past him %": 35.6,
+   "lost %": 50.4,
+   "past him and his after 3 s %": 31.1,
+   "fell for it %": 0,
+   "seconds": 0.9,
+   "fouled %": 17.8
+  },
+  "rainbow at 5 m": {
+   "moves": 103,
+   "done %": 0,
+   "past him %": 37.9,
+   "lost %": 44.7,
+   "past him and his after 3 s %": 30.1,
+   "fell for it %": 0,
+   "seconds": 1.1,
+   "fouled %": 21.4
+  },
+  "roulette at 1.1 m": {
+   "moves": 119,
+   "done %": 16.8,
+   "past him %": 16.8,
+   "lost %": 71.4,
+   "past him and his after 3 s %": 10.1,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 10.9
+  },
+  "roulette at 1.7 m": {
+   "moves": 150,
+   "done %": 12,
+   "past him %": 24,
+   "lost %": 64,
+   "past him and his after 3 s %": 20,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 18.7
+  },
+  "roulette at 2.4 m": {
+   "moves": 170,
+   "done %": 20,
+   "past him %": 33.5,
+   "lost %": 53.5,
+   "past him and his after 3 s %": 25.3,
+   "fell for it %": 0,
+   "seconds": 0.6,
+   "fouled %": 11.8
+  },
+  "roulette at 3.1 m": {
+   "moves": 176,
+   "done %": 31.8,
+   "past him %": 31.3,
+   "lost %": 50.6,
+   "past him and his after 3 s %": 19.9,
+   "fell for it %": 0,
+   "seconds": 0.7,
+   "fouled %": 14.8
+  },
+  "roulette at 4 m": {
+   "moves": 135,
+   "done %": 19.3,
+   "past him %": 41.5,
+   "lost %": 44.4,
+   "past him and his after 3 s %": 33.3,
+   "fell for it %": 0,
+   "seconds": 0.8,
+   "fouled %": 14.8
+  },
+  "roulette at 5 m": {
+   "moves": 103,
+   "done %": 6.8,
+   "past him %": 40.8,
+   "lost %": 41.7,
+   "past him and his after 3 s %": 27.2,
+   "fell for it %": 0,
+   "seconds": 1.1,
+   "fouled %": 19.4
+  },
+  "stepover at 1.1 m": {
+   "moves": 119,
+   "done %": 32.8,
+   "past him %": 21.8,
+   "lost %": 64.7,
+   "past him and his after 3 s %": 16.8,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 14.3
+  },
+  "stepover at 1.7 m": {
+   "moves": 150,
+   "done %": 20.7,
+   "past him %": 25.3,
+   "lost %": 60.7,
+   "past him and his after 3 s %": 19.3,
+   "fell for it %": 0,
+   "seconds": 0.5,
+   "fouled %": 16.7
+  },
+  "stepover at 2.4 m": {
+   "moves": 170,
+   "done %": 28.2,
+   "past him %": 38.2,
+   "lost %": 48.8,
+   "past him and his after 3 s %": 29.4,
+   "fell for it %": 0,
+   "seconds": 0.6,
+   "fouled %": 15.9
+  },
+  "stepover at 3.1 m": {
+   "moves": 176,
+   "done %": 43.8,
+   "past him %": 41.5,
+   "lost %": 40.9,
+   "past him and his after 3 s %": 31.3,
+   "fell for it %": 0,
+   "seconds": 0.9,
+   "fouled %": 15.3
+  },
+  "stepover at 4 m": {
+   "moves": 135,
+   "done %": 30.4,
+   "past him %": 44.4,
+   "lost %": 40,
+   "past him and his after 3 s %": 38.5,
+   "fell for it %": 0,
+   "seconds": 0.9,
+   "fouled %": 17.8
+  },
+  "stepover at 5 m": {
+   "moves": 103,
+   "done %": 16.5,
+   "past him %": 43.7,
+   "lost %": 40.8,
+   "past him and his after 3 s %": 29.1,
+   "fell for it %": 0,
+   "seconds": 1.1,
+   "fouled %": 21.4
   }
  }
 }

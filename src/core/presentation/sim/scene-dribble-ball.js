@@ -3,7 +3,6 @@ import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { standingSkill } from '../../sim/carry-skill-data.js';
-import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { arrivalOf, rollOntoBoot, stopArriving } from './scene-ball-arrival.js';
 import { bendWay, rollBack, settleDown } from './scene-ball-return.js';
 import { wrap } from './scene-body-heading.js';
@@ -102,13 +101,19 @@ function secondsToStrike({ players, physicsTime }) {
   return strike?.contactAt == null ? null : Math.max(0, strike.contactAt - physicsTime);
 }
 
-/* A pass he can play is met by his own boots. One that comes faster than that he has taken already, if it is drawn anywhere
-   near where the motor has it: a boot is there when it arrives. One that has gone out to take it plays it at once. */
+/* A pass he can play is met by his own boots. One that comes faster than that, or rolls off from him, he has taken already, if it
+   is drawn anywhere near where the motor has it: a boot is there when it arrives, or stops it. One that has gone out to take it
+   plays it at once. */
 function takeOver(ball, { carrier, motor, actor, time }) {
   const run = new THREE.Vector3(carrier.velocity.x, 0, carrier.velocity.z), { sceneTaking: taking } = actor;
   Object.assign(ball, { carrierId: carrier.id, touch: null, held: null, settling: null });
   if (taking) Object.assign(ball, { velocity: run, touch: takingTouch(taking) });
-  else if (ball.velocity.distanceTo(run) > settle.tamedSpeed && ball.position.distanceTo(motor) < settle.lostMetres) ball.touch = { ...takingTouch(arrivalOf(ball, { actor, run, time })), arrives: true };
+  else if ((ball.velocity.distanceTo(run) > settle.tamedSpeed || rollsOff(ball, carrier, run)) && ball.position.distanceTo(motor) < settle.lostMetres) ball.touch = { ...takingTouch(arrivalOf(ball, { actor, run, time })), arrives: true };
+}
+
+function rollsOff({ position, velocity }, carrier, run) {
+  const off = position.clone().sub(carrier.position).setY(0);
+  return off.length() > settle.takenMetres && velocity.clone().sub(run).dot(off) > 0;
 }
 
 const takingTouch = ({ side, time }) => ({ side, style: 'low', half: limits.dragSeconds, time, hurried: true, takes: true });
@@ -122,11 +127,14 @@ function rollAlong(ball, { carrier, actor, motor, course, seconds, time }) {
   ball.path = path;
   if (isDown(actor, ball.lifted) || playsAgain(actor, ball, time)) ball.lifted = null;
   ball.touch = nextTouch(ball, path, { time });
-  if (!ball.touch && !ball.held) comeBack(ball, path, seconds);
+  if (!ball.held && !isBootOnItsWay(ball, time)) comeBack(ball, path, { seconds, time });
 }
 
-// A boot plays the ball once, and stands on the grass before it does so again, or goes round it while he stands on the other.
-const isDown = ({ scenePlants, sceneBoots }, side) => !!scenePlants[side] && sceneBoots[side].y - STANDING_TOE < FOOTING.footing.movedMetres;
+const isBootOnItsWay = ({ touch }, time) => touch != null && touch.time - time < limits.leadSeconds;
+
+/* A boot plays the ball once, and comes down before it does so again, or goes round it while he stands on the other. On the run it
+   hardly gets off its toes. */
+const isDown = ({ scenePlants }, side) => !!scenePlants[side];
 
 const playsAgain = ({ scenePlants }, { lifted, playedAt }, time) => !!scenePlants[otherSide[lifted]] && time >= playedAt + limits.againSeconds;
 
@@ -146,12 +154,12 @@ const takenAt = (ball, path, after) => { const met = rolled(ball, after); return
 const isTaking = (touch, time) => !!touch?.takes && time <= touch.time + limits.takingLateSeconds;
 
 /* No leg gets to it, and the motor has it at his feet all the same: it runs after him, bending its way no more than a
-   ball on grass does, until he can play it again. Sooner so if he runs away from it. */
-function comeBack(ball, path, seconds) {
-  const off = ball.position.clone().sub(path.positionAt(0)).setY(0);
-  if (off.length() < (leavesBehind(path, off) ? settle.leftBehindMetres : settle.lostMetres) || runsOnto(path, ball)) return;
-  const left = spotAhead(path, 0).sub(ball.position).setY(0);
-  bendWay(ball, path.velocityAt(0).addScaledVector(left, 1 / settle.homingSeconds), seconds);
+   ball on grass does, until he can play it again. Sooner so if he runs away from it, and harder until he knows with which boot. */
+function comeBack(ball, path, { seconds, time }) {
+  const off = ball.position.clone().sub(path.positionAt(0)).setY(0), isBehind = leavesBehind(path, off);
+  if (off.length() < (isBehind ? settle.leftBehindMetres : settle.lostMetres) || runsOnto(path, ball)) return;
+  const left = spotAhead(path, 0).sub(ball.position).setY(0), isLost = isBehind && !ball.touch && !leavesBall(path.actor, time);
+  bendWay(ball, path.velocityAt(0).addScaledVector(left, 1 / settle.homingSeconds), { seconds, hardest: isLost ? settle.leftBehindPush : settle.homingPush });
 }
 
 // He wants to go the other way.
