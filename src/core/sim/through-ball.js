@@ -1,7 +1,7 @@
 import PASS_DATA from '../../data/player-passes.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
-import { attackingOffsideLine } from './offside-line.js';
+import { attackingOffsideLine, standsOffside } from './offside-line.js';
 import { isThereAfter } from './pass-meeting.js';
 
 const { aheadMetres, towardsGoal, arrivalSpeeds, rollOnMetres, unreachableCost, tapMetres, fullMetres, awayFromWishedCost, raceSeconds, behindWorth, pastManWorth, backwardsCost, offsideCost, chip, marginMetres } = PASS_DATA.through, { pitch } = MATCH_SIM_DATA;
@@ -28,17 +28,18 @@ const insidePitch = ({ x, y }) => ({ x: clampSimValue(x, marginMetres - pitch.le
 /* It is a good one when he is at the ball before every opponent, and when it has left as many of them behind as it can, their last line too.
    One he does not get to, one back towards his own goal and one to a man who stands offside are none. */
 export function throughWorth(scene, plan, { offWish }) {
-  const pitchWays = { ...attackingOffsideLine(scene.simulation, teamOf(scene)), ahead: ({ x }) => x * teamOf(scene).direction };
-  return Math.min(raceSeconds, plan.opponentSeconds - Math.max(plan.receiverSeconds, plan.ballSeconds)) + menLeftBehind(scene, plan, pitchWays)
-    - offWish * awayFromWishedCost - (plan.lofted ? chip.cost : 0) - spoiled(scene, plan, pitchWays);
+  const ahead = ({ x }) => x * teamOf(scene).direction;
+  return Math.min(raceSeconds, plan.opponentSeconds - Math.max(plan.receiverSeconds, plan.ballSeconds)) + menLeftBehind(scene, plan, ahead)
+    - offWish * awayFromWishedCost - (plan.lofted ? chip.cost : 0) - spoiled(scene, plan, ahead);
 }
 
-function menLeftBehind({ opponents, start }, { target }, { ahead, line }) {
+function menLeftBehind(scene, { target }, ahead) {
+  const { opponents, start } = scene, { line } = attackingOffsideLine(scene.simulation, teamOf(scene));
   const past = opponents.filter(({ position }) => ahead(position) > ahead(start) && ahead(position) < ahead(target)).length;
   return past * pastManWorth + (ahead(target) > line ? behindWorth : 0);
 }
 
-function spoiled({ receiver, start }, { target, reachable, ballSeconds, waitSeconds }, { ahead, threshold }) {
+function spoiled({ simulation, receiver, start }, { target, reachable, ballSeconds, waitSeconds }, ahead) {
   const isThere = reachable && isThereAfter(receiver, target, ballSeconds + waitSeconds);
-  return (isThere ? 0 : unreachableCost) + (ahead(target) > ahead(start) ? 0 : backwardsCost) + (ahead(receiver.position) > threshold ? offsideCost : 0);
+  return (isThere ? 0 : unreachableCost) + (ahead(target) > ahead(start) ? 0 : backwardsCost) + (standsOffside(simulation, receiver) ? offsideCost : 0);
 }

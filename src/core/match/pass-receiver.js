@@ -1,6 +1,6 @@
 import PASS_DATA from '../../data/player-passes.json';
 import { pointDistance, subtractPoints } from '../sim/geometry.js';
-import { attackingOffsideLine } from '../sim/offside-line.js';
+import { standsOffside } from '../sim/offside-line.js';
 import { openness, planPlayerPass } from '../sim/player-pass.js';
 import { isInTheBox, isWideForCross } from '../sim/player-cross.js';
 import { santraDirection } from './pass-aim.js';
@@ -22,8 +22,7 @@ export function choosePass(simulation, { passer, mates, from }, request) {
 
 /* What becomes of a pass that is played now, as well as it can be told beforehand: `open`, `tight`, `closed`, or `offside`. */
 export function outlookOf(simulation, passer, { receiver, plan }) {
-  const team = simulation.teams.find(({ id }) => id === passer.teamId);
-  if (receiver.position.x * team.direction > attackingOffsideLine(simulation, team).threshold) return 'offside';
+  if (standsOffside(simulation, receiver)) return 'offside';
   const { clearMetres } = plan ?? planPlayerPass(simulation, passer, { receiver });
   if (clearMetres < outlook.tightMetres) return 'closed';
   return clearMetres < outlook.openMetres ? 'tight' : 'open';
@@ -41,7 +40,7 @@ function usefulness({ fromPos, target, space, distance }, direction) {
 }
 
 function asCross(simulation, passer, { request, options, isShown }) {
-  const inTheBox = options.filter(mate => mate.slot !== 'GK' && isInTheBox(simulation, mate));
+  const inTheBox = options.filter(mate => mate.slot !== 'GK' && isInTheBox(simulation, mate) && !standsOffside(simulation, mate));
   const isHighBall = request.kind === 'loft' && isWideForCross(simulation, passer) && (isShown ? inTheBox.length === options.length : inTheBox.length > 0);
   if (request.kind !== 'cross' && !isHighBall) return { request, options };
   return { request: { ...request, kind: 'cross' }, options: inTheBox.length ? inTheBox : options };

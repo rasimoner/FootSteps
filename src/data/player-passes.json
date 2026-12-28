@@ -15,6 +15,6 @@
   },
   "cross": {
     "sameWayDegrees": 12, "area": { "nearestToGoal": 5.5, "farthestFromGoal": 14, "side": 9 }, "shares": [1, 0.6, 0.3, 0], "waitSeconds": 0.3,
-    "raceSeconds": 1, "goalMetreCost": 0.05, "aerialWorth": 0.5, "unreachableCost": 3
+    "raceSeconds": 1, "goalMetreCost": 0.05, "hangingMetreCost": 0.03, "aerialWorth": 0.5, "unreachableCost": 3, "offsideCost": 3
   }
 }

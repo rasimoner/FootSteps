@@ -227,7 +227,7 @@ Oyuncunun kendi pasları (Pas, Ara pası, Orta): kime, nereye, ne hızla. Yapay 
 - **`outlook`:** Pas basılıyken işaretin rengi: yolda en yakın rakibin uzanabileceği yerle top arasında `openMetres` varsa açık, `tightMetres` varsa dar, daha azsa kapalı.
 - **`mark`:** alıcının ayaklarının önündeki yay: yarıçapı, köşe sayısı, açıklığı (`arcDegrees`) ve adam görüntüde değilken beklediği kenar (`screenEdge`).
 - **`through`:** arkadaşın `aheadMetres` kadar önündeki yerler, dümdüz ya da kaleye doğru (`towardsGoal`). Her yer için üç vuruş denenir: orada ölen ve daha sert yer pası (`arrivalSpeeds`, varış hızı m/sn) ile savunmanın üstünden aşırtma (`chip`; `cost` kadar geride başlar). Alıcı, top `rollOnMetres` daha yuvarlanmadan orada olabilmelidir, yoksa `unreachableCost`. Basış `tapMetres`-`fullMetres` arası bir uzaklık ister, ondan sapmak `awayFromWishedCost`. Rakibin önünde varmak en çok `raceSeconds`, geçilen her rakip `pastManWorth`, savunmanın arkası `behindWorth` kazandırır; geriye giden `backwardsCost`, ofsaytta duran `offsideCost` kaybeder.
-- **`cross`:** kalenin önündeki alan (`area`), koşan adamın oraya ne kadar kayacağı (`shares`), rakipten önce varmak, kaleye yakınlık (`goalMetreCost`), havadan iyi olmak (`aerialWorth`), yetişemeyen `unreachableCost`.
+- **`cross`:** kalenin önündeki alan (`area`), koşan adamın oraya ne kadar kayacağı (`shares`), rakipten önce varmak, kaleye yakınlık (`goalMetreCost`), ortanın kısalığı (`hangingMetreCost`: uzun orta havada kalır, herkes yetişir), havadan iyi olmak (`aerialWorth`), yetişemeyen `unreachableCost`, ofsaytta duran `offsideCost`.
 
 ## match-sim-restarts.json (`RESTART_DATA`)
 

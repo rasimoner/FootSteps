@@ -3,8 +3,9 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { effectiveCareerSkill } from './career-attributes.js';
 import { clampSimValue, pointDistance } from './geometry.js';
+import { standsOffside } from './offside-line.js';
 
-const { area, shares, raceSeconds, goalMetreCost, aerialWorth, unreachableCost } = PASS_DATA.cross, { pitch } = MATCH_SIM_DATA, { delivery } = RESTART_DATA;
+const { area, shares, raceSeconds, goalMetreCost, hangingMetreCost, aerialWorth, unreachableCost, offsideCost } = PASS_DATA.cross, { pitch } = MATCH_SIM_DATA, { delivery } = RESTART_DATA;
 
 const directionOf = ({ teams }, { teamId }) => teams.find(({ id }) => id === teamId).direction;
 
@@ -26,10 +27,10 @@ export function crossPlaces(scene, secondsToCome) {
 const scoringSpot = ({ x, y }, direction) => ({ x: direction * clampSimValue(x * direction, pitch.length / 2 - area.farthestFromGoal, pitch.length / 2 - area.nearestToGoal), y: clampSimValue(y, -area.side, area.side) });
 const insidePitch = ({ x, y }) => ({ x: clampSimValue(x, -pitch.length / 2, pitch.length / 2), y: clampSimValue(y, -pitch.width / 2, pitch.width / 2) });
 
-// The right man is near the goal, good in the air, and at the ball before the men who mark him.
-export function crossWorth({ simulation, receiver }, { target, opponentSeconds, ballSeconds, reachable }) {
+// The right man is near the goal and not so far off that everybody gets there, good in the air, at the ball before the men who mark him, and not offside.
+export function crossWorth({ simulation, receiver }, { target, distance, opponentSeconds, ballSeconds, reachable }) {
   const lead = clampSimValue(opponentSeconds - ballSeconds, -raceSeconds, raceSeconds), goal = { x: directionOf(simulation, receiver) * pitch.length / 2, y: 0 };
-  return lead - pointDistance(target, goal) * goalMetreCost + aerialSkill(receiver) * aerialWorth - (reachable ? 0 : unreachableCost);
+  return lead - pointDistance(target, goal) * goalMetreCost - distance * hangingMetreCost + aerialSkill(receiver) * aerialWorth - (reachable ? 0 : unreachableCost) - (standsOffside(simulation, receiver) ? offsideCost : 0);
 }
 
 function aerialSkill(player) {
