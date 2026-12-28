@@ -1,6 +1,6 @@
 {
   "usualPower": 0.4,
-  "choice": { "minimumMetres": 2, "sameWayDegrees": 2, "shownDegrees": 30, "farMetres": 32, "degreesPerFarMetre": 1.5, "keeperDegrees": 12 },
+  "choice": { "minimumMetres": 2, "sameWayDegrees": 1.5, "shownDegrees": 30, "farMetres": 32, "degreesPerFarMetre": 1.5, "keeperDegrees": 12 },
   "openness": { "enoughMetres": 1.5, "unreachableCost": 0.5 },
   "useful": { "forwardMetreWorth": 0.03, "spaceMetreWorth": 0.03, "usualMetres": 14, "awayFromUsualCost": 0.02 },
   "arrival": { "tapSpeed": 7, "fullSpeed": 11 },
