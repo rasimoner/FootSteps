@@ -96,7 +96,7 @@ function startingTeam(team) {
 }
 
 function playCurrentCareer(options) {
-  const game = loadGame({ quiet: true });
+  const game = loadGame({ quiet: true, root: options.root });
   configureCareer(game, options);
   const { api } = game, baseline = new Map(api.M.simulation.teams.flatMap(team => team.players).map(player => [player.id, player.attributes.fitness]));
   const starting = Object.fromEntries(api.M.simulation.teams.map(team => [team.id, startingTeam(team)]));

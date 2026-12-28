@@ -289,6 +289,8 @@ Build iki HTML girişini bağımsız grafiklerle paketler; laboratuvar için oyu
 
 Topun uçuşu ve falsolu plase ölçümü: `tools/flight-report.cjs`, `tools/flight-report/` (`npm run sim:flight-report`); kariyer maçlarında yere düşen boştaki topların sekmesini, havada ve sekerken kalan hızı ölçer. `tools/finesse-report.cjs`, `tools/finesse-report/` (`npm run sim:finesse-report`); önizlemenin bire bir ve "Köşeni seç" sahnelerinde plasenin ve düz şutun iki köşedeki golünü sayar. İkisi de `--view=<başka sürümün klasörü>` ile başka sürümü ölçer; işi `tools/match-processes.cjs` çekirdeklere böler. Test: `ball-reports`.
 
+Savunma ölçümü: `tools/defence-report.cjs`, `tools/defence-report/` (`npm run sim:defence-report`); savunma hattının derinlik farkını, ceza sahasında boş kalan rakipleri, topa basanı, arkasını kollayanı orta gelebilecek anda ön direk, arka direk ve penaltı noktasını, top kaybından sonraki dört saniyeyi sayar. Denge ölçümü: `tools/balance-report.cjs`, `tools/balance-report/` (`npm run sim:balance-report`); bütün kariyer maçları, maç başına ortalamalar, `--before` ile iki sürümün farkı ve belirsizliği.
+
 Vuruş ölçümü: `tools/strike-report.cjs`, `tools/strike-report/`; açı, bırakma-temas süresi, temasta ayak-top mesafesi ve denge. `npm run sim:strike-report -- [çıktı.json] [--balance-matches=50]`; dört bölüm ayrı süreçlerde koşar.
 
 Süre ölçümü: `tools/match-sim-duration-report.cjs`, `tools/duration-report/measure.cjs`, `career.cjs`, `summary.cjs`; aynı 50 tohum/eşit kadro, beş süre, gerçek kariyer gol/kart/dakika/asist yazıcıları. `tests/match-sim-duration*.test.cjs` saat/fizik/ayar/eski kayıt/rapor; `tests/support/native.cjs` adla bulunan oyun API'sini yerel ölçüme paketler. Ham veriler `docs/measurements/match-sim-duration*.json`.
