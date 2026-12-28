@@ -19,7 +19,7 @@ const KINDS = {
   usual: { places: scene => placesInRun(scene, lead.shares), worth: leadWorth, struck: power => ({ arrivalSpeed: between(arrival, power) }) },
   inside: { places: scene => placesInRun(scene, lead.toFeetShares), worth: leadWorth, struck: power => ({ arrivalSpeed: between(arrival, power) }) },
   loft: { places: scene => placesInRun(scene, lead.shares), worth: leadWorth, struck: () => ({ lofted: true }) },
-  through: { places: throughPlaces, worth: throughWorth, struck: () => ({}) },
+  through: { places: throughPlaces, worth: throughWorth, struck: () => ({ called: 'run' }) },
   cross: { places: scene => crossPlaces(scene, secondsToCome), worth: crossWorth, struck: () => ({ lofted: true, cross: true, waitSeconds: cross.waitSeconds }) },
 };
 
@@ -29,7 +29,7 @@ const between = ({ tapSpeed, fullSpeed }, power) => tapSpeed + (fullSpeed - tapS
    pass to another man. `from` is where it will be struck when the ball is not there yet. */
 export function planPlayerPass(simulation, passer, { receiver, request, from }) {
   const power = clampSimValue(request?.power ?? usualPower, 0, 1), kind = KINDS[request?.kind] ?? KINDS.usual;
-  const pass = { fromId: passer.id, toId: receiver.id, called: true, charge: power, powerFactor: minPass + passGain * power, ...(from ? { strikeFrom: { ...from } } : {}), ...kind.struck(power) };
+  const pass = { fromId: passer.id, toId: receiver.id, called: 'feet', charge: power, powerFactor: minPass + passGain * power, ...(from ? { strikeFrom: { ...from } } : {}), ...kind.struck(power) };
   const opponents = simulation.teams.find(({ id }) => id !== passer.teamId).players.filter(simulationPlayerAvailable);
   const scene = { simulation, passer, receiver, request, pass, opponents, start: from ?? simulation.ball.position };
   const plans = kind.places(scene).map(({ target, struck, ...place }) => {
