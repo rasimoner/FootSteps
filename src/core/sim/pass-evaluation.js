@@ -17,14 +17,17 @@ const { min, max, abs } = Math, STEP = MATCH_SIM_DATA.passing.evaluationStepSeco
 export function evaluateSimulationPass(simulation, request, prepared) {
   const context = prepared ?? preparePassEvaluation(simulation, request);
   const { passer, receiver, fromPos, target, distance, receiverSeconds, opponentSeconds, space } = context;
-  const way = passWay(simulation, passer, { ...request, target, distance }), { ballSeconds } = way;
-  const reachable = receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds + (request.waitSeconds ?? 0);
+  const way = context.way ?? passWay(simulation, passer, { ...request, target, distance }), { ballSeconds } = way;
+  const reachable = isInTime(request, { ballSeconds, receiverSeconds });
   const route = reachable ? evaluatePassRoute(way, context) : { interceptingId: null, interceptionSeconds: null, minimumMargin: -Infinity };
   const option = { fromId: passer.id, toId: receiver.id, fromPos, target, lofted: !!request.lofted, distance, ballSeconds, receiverSeconds,
     opponentSeconds, space, reachable, safe: reachable && route.interceptingId === null, ...route };
   option.score = scoreSimulationPass(context, option);
   return option;
 }
+
+// Whether the man it is meant for is there before it has gone by.
+export const isInTime = ({ waitSeconds = 0 }, { ballSeconds, receiverSeconds }) => receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds + waitSeconds;
 
 /* The same pass as it will stand in a moment, everyone having run on the way he runs now and the ball rolled to where he
    strikes it: a boot that has yet to come down meets that lane, not the one the passer is looking at. */
@@ -42,7 +45,8 @@ function struckFrom({ position }, target) {
 const runOn = (player, seconds) => ({ ...player,
   position: { x: player.position.x + player.velocity.x * seconds, y: player.position.y + player.velocity.y * seconds } });
 
-function preparePassEvaluation(simulation, request, scope) {
+// What there is to know about a pass before the way of the ball: who is at the place it goes to, and when.
+export function preparePassEvaluation(simulation, request, scope) {
   const { owner: passer, team, opponents, fromPos } = scope ?? createPassEvaluationScope(simulation, request);
   const receiver = scope?.receiver ?? simulationRuntime(simulation).byId.get(request.toId);
   validatePassParticipants(passer, receiver);

@@ -1,7 +1,7 @@
 import PASS_DATA from '../../data/player-passes.json';
 import { pointDistance, subtractPoints } from '../sim/geometry.js';
 import { standsOffside } from '../sim/offside-line.js';
-import { openness, planPlayerPass } from '../sim/player-pass.js';
+import { planPassToOneOf, planPlayerPass } from '../sim/player-pass.js';
 import { isInTheBox, isWideForCross } from '../sim/player-cross.js';
 import { santraDirection } from './pass-aim.js';
 
@@ -14,11 +14,13 @@ export function choosePass(simulation, { passer, mates, from }, request) {
   const others = mates.filter(mate => mate !== passer && !mate.sentOff && pointDistance(mate.position, from) >= choice.minimumMetres);
   const { options, isShown } = whomHeShows(others, from, { ...santraDirection(request), picture: request.picture, kind: request.kind });
   const wanted = asCross(simulation, passer, { request, options, isShown });
-  const { direction } = simulation.teams.find(({ id }) => id === passer.teamId), worthOf = valuedBy(wanted.request.kind, { isShown, direction });
-  const plans = wanted.options.map(receiver => ({ receiver, plan: planPlayerPass(simulation, passer, { receiver, request: wanted.request, from }) }));
-  const { receiver, plan } = plans.reduce((best, next) => !best || worthOf(next.plan) > worthOf(best.plan) ? next : best, null) ?? { receiver: null, plan: null };
-  return { request: wanted.request, receiver, plan };
+  const usefulness = isShown || isIntoTheRoom(wanted.request) ? undefined : usefulTo(simulation.teams.find(({ id }) => id === passer.teamId));
+  const plan = planPassToOneOf(simulation, passer, { receivers: wanted.options, request: wanted.request, from, usefulness });
+  return { request: wanted.request, receiver: wanted.options.find(({ id }) => id === plan?.toId) ?? null, plan };
 }
+
+// A run and a jump make a through ball and a cross good, wherever they are played to.
+const isIntoTheRoom = ({ kind }) => kind === 'through' || kind === 'cross';
 
 /* What becomes of a pass that is played now, as well as it can be told beforehand: `open`, `tight`, `closed`, or `offside`. */
 export function outlookOf(simulation, passer, { receiver, plan }) {
@@ -28,16 +30,10 @@ export function outlookOf(simulation, passer, { receiver, plan }) {
   return clearMetres < outlook.openMetres ? 'tight' : 'open';
 }
 
-// A run and a jump make a through ball and a cross good. Any other pass he shows wants a free man, and one for which he shows nobody a useful one.
-function valuedBy(kind, { isShown, direction }) {
-  if (kind === 'through' || kind === 'cross') return ({ worth }) => worth;
-  return isShown ? openness : plan => openness(plan) + usefulness(plan, direction);
-}
-
-// Up the pitch rather than back, to a man with room around him, and neither under the passer's feet nor over half the pitch.
-function usefulness({ fromPos, target, space, distance }, direction) {
-  return (target.x - fromPos.x) * direction * useful.forwardMetreWorth + space * useful.spaceMetreWorth - Math.abs(distance - useful.usualMetres) * useful.awayFromUsualCost;
-}
+/* Any other pass wants a free man, and one for which he shows nobody a useful one: up the pitch rather than back, to a man with room around
+   him, and neither under the passer's feet nor over half the pitch. */
+const usefulTo = ({ direction }) => ({ fromPos, target, space, distance }) => (target.x - fromPos.x) * direction * useful.forwardMetreWorth
+  + space * useful.spaceMetreWorth - Math.abs(distance - useful.usualMetres) * useful.awayFromUsualCost;
 
 function asCross(simulation, passer, { request, options, isShown }) {
   const inTheBox = options.filter(mate => mate.slot !== 'GK' && isInTheBox(simulation, mate) && !standsOffside(simulation, mate));
