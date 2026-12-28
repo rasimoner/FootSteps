@@ -30,6 +30,7 @@ import { poseSimulationPassGaze } from './scene-pass-gaze.js';
 import { prepareSimulationTrapFeet } from './scene-trap-feet.js';
 import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
+import { followRunningMove, poseRunningMove, turnedAbout } from './scene-running-moves.js';
 import { settleFall } from './scene-falls.js';
 import { ballOnGrass, finishOffBall, stopAtBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
@@ -77,7 +78,7 @@ const hasGivenWay = ({ position: before }, { position }) => before.x !== positio
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null, sceneTakeOff: null });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null, sceneTakeOff: null, sceneMove: null, sceneTurned: 0 });
   forgetFooting(actor);
 }
 
@@ -112,7 +113,7 @@ function addDressedActor(runtime, description, dress) {
 
 function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   if (actor.sceneSampled && sameActorPose(actor, sample, frame)) return;
-  beginStrikeEntry(actor, sample, frame);
+  beginAct(actor, sample, frame);
   sampleActorVelocity(actor, sample, seconds);
   feelForces(actor, { sample, frame, seconds });
   prepareActorPose(actor, sample, { frame, seconds });
@@ -124,13 +125,18 @@ function poseSimulationActor(runtime, actor, { sample, frame, seconds }) {
   fitStride(actor, { seconds });
   shortenSteps(runtime, actor, { sample, frame, seconds });
   if (keepsHisFeet(actor)) poseJostle(runtime, actor, { sample, frame });
-  poseSimulationContactFoot(runtime, actor, { sample, frame, seconds });
+  poseFeetAtBall(runtime, actor, { sample, frame, seconds });
   poseFeetAndStrike(runtime, actor, { sample, frame, seconds });
   poseSimulationSkillContact(runtime, actor, { sample, frame });
   poseHeadAndGloves(runtime, actor, { sample, frame, seconds });
   poseSimulationBicycle(runtime, actor, frame);
   poseKeeperPuntFoot(runtime, actor, frame);
   finishActorPose(actor, { sample, frame, seconds });
+}
+
+function poseFeetAtBall(runtime, actor, context) {
+  poseSimulationContactFoot(runtime, actor, context);
+  poseRunningMove(actor, context.frame);
 }
 
 function poseHeadAndGloves(runtime, actor, { sample, frame, seconds }) {
@@ -146,6 +152,12 @@ function poseKeeper(actor, { sample, frame }) {
   actor.sceneSaves = null;
   if (foreseesBall(sample)) poseKeeperSave(actor, { sample, frame });
   else poseSimulationKeeper(actor, sample, frame);
+}
+
+// What he has just begun: a strike, or a move on the run.
+function beginAct(actor, sample, frame) {
+  beginStrikeEntry(actor, sample, frame);
+  followRunningMove(actor, sample, frame);
 }
 
 // What his own changes of speed and the bodies around him do to the way he stands, and to how fast his boots have to be.
@@ -205,6 +217,14 @@ function drawnHeading(actor, { sample, frame: { ball: { carrierHeading } } }, se
   return turnedTowards(actor.heading, (carrierHeading?.playerId === sample.id ? carrierHeading.heading : null) ?? sample.heading, pace * seconds);
 }
 
+// A turn about himself comes on top of the way he goes.
+function turnTo(actor, moment, seconds) {
+  const turned = turnedAbout(actor, moment.frame.physicsTime);
+  actor.heading -= actor.sceneTurned;
+  actor.heading = drawnHeading(actor, moment, seconds) + turned;
+  actor.sceneTurned = turned;
+}
+
 function isNextPicture(seconds) {
   return seconds > SIM_VIEW_DATA.pose.minimumStepSeconds && seconds <= SIM_VIEW_DATA.pose.maximumAnimationGapSeconds;
 }
@@ -218,7 +238,7 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.sceneCelebrationAction = sample.celebration?.action;
   actor.scenePoseKey = actorPoseKey(sample, frame);
   actor.sceneHeading = sample.heading;
-  actor.heading = drawnHeading(actor, { sample, frame }, seconds);
+  turnTo(actor, { sample, frame }, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
   const animation = simulationContactAnimation(sample, frame, actor);
   const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? keeperGesture(sample, frame) ?? defaultCelebration(sample, frame);

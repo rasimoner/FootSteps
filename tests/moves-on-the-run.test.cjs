@@ -2,25 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadGame } = require('./support/game.cjs');
-const { careerGame, giveBall } = require('./support/career-buttons.cjs');
+const { runningAt, metresInTime, RUN_SPEED } = require('./support/one-on-one.cjs');
 const { momentsOf } = require('../tools/dribble-report/moments.cjs');
 const { moveFrom } = require('../tools/dribble-report/moves.cjs');
 const { running } = require('../src/data/match-sim-skills.json');
 
 /* The moves of the player's man at a defender, done with the swipes of the real buttons. He does them on the run. In time the other one
    puts his weight on the wrong foot and cannot follow; too late he has the ball, too soon he sees through it. */
-const SWIPES = { rainbow: ['run', { y: -40 }], dash: ['run', { x: 40 }], stepover: ['run', { y: 40 }], roulette: ['run', { x: -40 }], cruyff: ['shoot', { x: -40 }] };
-const VIEW = path.join(__dirname, '..'), UNSEEN_FIXTURES = [414, 415, 416, 417], RUN_SPEED = 5, distance = (from, to) => Math.hypot(to.x - from.x, to.y - from.y);
-
-// He runs at one man who waits for him, or comes at him, that far from the ball.
-function runningAt({ metres, speed = RUN_SPEED, comes = 1, skill = 70, reading = 60 }) {
-  const game = careerGame('touch'), carrier = giveBall(game, { speed, x: 5 }), { simulation } = game, { direction } = simulation.teams[0], rival = simulation.teams[1].players[3];
-  Object.assign(carrier.attributes, { dribbling: skill, technique: skill });
-  Object.assign(rival.attributes, { positioning: reading, reactions: reading });
-  Object.assign(rival, { position: { x: simulation.ball.position.x + direction * metres, y: carrier.position.y }, velocity: { x: -direction * comes, y: 0 }, heading: direction > 0 ? Math.PI : 0 });
-  game.steer(direction);
-  return { ...game, carrier, rival, direction, swipe(kind) { const [button, to] = SWIPES[kind]; game.touch(button, 'pointerdown'); game.touch(button, 'pointermove', to); game.touch(button, 'pointerup', to); } };
-}
+const VIEW = path.join(__dirname, '..'), UNSEEN_FIXTURES = [414, 415, 416, 417], distance = (from, to) => Math.hypot(to.x - from.x, to.y - from.y);
 
 const moveOf = ({ simulation }) => simulation.ball.carry?.skill;
 const isWrongFooted = ({ duel }) => duel.unsteady?.kind === 'wrongFooted';
@@ -35,12 +24,9 @@ function play(game, steps) {
   return seen;
 }
 
-// So far away that he is in the middle of the move's span when it counts.
-const inTime = kind => { const { at, nearest, farthest } = running.moves[kind].fools; return (nearest + farthest) / 2 + at * (RUN_SPEED + 1); };
-
 test('a move in time sends the defender the wrong way, and the man is past him with the ball without having stopped', () => {
   for (const kind of ['stepover', 'roulette', 'rainbow', 'dash']) {
-    const game = runningAt({ metres: inTime(kind) });
+    const game = runningAt({ metres: metresInTime(kind) });
     game.swipe(kind);
     const seen = play(game, 22);
     assert.ok(seen.some(({ fooled }) => fooled), `${kind}: he falls for it`);
@@ -51,7 +37,7 @@ test('a move in time sends the defender the wrong way, and the man is past him w
 });
 
 test('the shot he only shapes to take has the defender go for it while he cuts the ball back', () => {
-  const game = runningAt({ metres: inTime('cruyff') }), { y } = game.carrier.position;
+  const game = runningAt({ metres: metresInTime('cruyff') }), { y } = game.carrier.position;
   game.swipe('cruyff');
   const seen = play(game, 4), { side, heading } = moveOf(game);
   assert.ok(seen.some(({ fooled }) => fooled));
@@ -94,7 +80,7 @@ test('a better dribbler may begin sooner; who has had the move done to him befor
 
 test('whoever stands on the wrong foot is slow and cannot reach for the ball, and an agile man is over it sooner', () => {
   const secondsOf = attribute => {
-    const game = runningAt({ metres: inTime('stepover') });
+    const game = runningAt({ metres: metresInTime('stepover') });
     Object.assign(game.rival.attributes, { acceleration: attribute, fitness: attribute });
     game.swipe('stepover');
     return play(game, 20).filter(({ fooled }) => fooled).length / 10;
@@ -112,7 +98,7 @@ test('nobody to do it to: the swipe costs him nothing', () => {
 });
 
 test('a match saved in the middle of a move goes on as it would have', () => {
-  const game = runningAt({ metres: inTime('stepover') }), { api } = game;
+  const game = runningAt({ metres: metresInTime('stepover') }), { api } = game;
   game.swipe('stepover');
   play(game, 3);
   const saved = api.restoreSimulation(JSON.parse(JSON.stringify(api.snapshotSimulation(game.simulation))));

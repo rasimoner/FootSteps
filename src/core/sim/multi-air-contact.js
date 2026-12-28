@@ -65,8 +65,8 @@ export function airSkillRelativePoint(player, point, heading) {
   return { forward: dx * Math.cos(heading) + dy * Math.sin(heading), lateral: dy * Math.cos(heading) - dx * Math.sin(heading) };
 }
 
-// Who has played it over a man on the run has it again only once it comes down to his legs.
-const awaitsItsFall = ({ carry }, player) => carry?.playerId === player.id && !!carry.skill?.onTheRun;
+// Who has played it over a man on the run has it again only once it comes down to his boot.
+export const awaitsItsFall = ({ carry }, player) => carry?.playerId === player.id && !!carry.skill?.onTheRun;
 
 // The juggler deliberately lets the final loft descend into their running stride.
 export function recoveringJuggle(ball, player) {
@@ -75,7 +75,7 @@ export function recoveringJuggle(ball, player) {
 
 export function juggleRecoveryMotion(ball, player, motion) {
   const tune = SKILL_DATA.multiAirChoice;
-  if (awaitsItsFall(ball, player)) return { ...motion, reachableHeight: tune.juggleRecoveryHeight };
+  if (awaitsItsFall(ball, player)) return { ...motion, reachableHeight: SKILL_DATA.running.bootHeight };
   if (!recoveringJuggle(ball, player)) return motion;
   return { ...motion, reachableHeight: tune.juggleRecoveryHeight, radius: tune.juggleRecoveryRadius };
 }

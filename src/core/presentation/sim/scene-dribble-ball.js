@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import { standingSkill } from '../../sim/carry-skill-data.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { arrivalOf, rollOntoBoot, stopArriving } from './scene-ball-arrival.js';
 import { bendWay, rollBack, settleDown } from './scene-ball-return.js';
@@ -9,6 +10,7 @@ import { wrap } from './scene-body-heading.js';
 import { carrierPath } from './scene-carrier-path.js';
 import { ballGap, drawnLeg } from './scene-leg-shape.js';
 import { isOffHisFeet } from './scene-off-feet.js';
+import { leavesBall } from './scene-running-moves.js';
 import { rolled, rollOn } from './scene-rolling-ball.js';
 import { keepTouch, liesWell, planTouch, spotAhead, velocityAfter } from './scene-touch-plan.js';
 
@@ -81,7 +83,7 @@ function carrierAt({ ball, players, phase }) {
 }
 
 // A trick or a special pass moves the ball in its own way, and so does whoever has it in his hands or puts it down.
-const isAtFeet = ({ heldBy, position, restart, carry, passTechnique }) => heldBy == null && position.y <= radius + settle.airMetres && !restart && !carry?.skill && !passTechnique;
+const isAtFeet = ({ heldBy, position, restart, carry, passTechnique }) => heldBy == null && position.y <= radius + settle.airMetres && !restart && !standingSkill(carry) && carry?.skill?.kind !== 'rainbow' && !passTechnique;
 
 // Whose boots it meets on the grass goes for every ball but one that is held, laid down or about to be struck.
 const rollsFree = ({ ball: { heldBy, position, restart }, players }) => heldBy == null && !restart && position.y <= radius + settle.airMetres && !players.some(({ strike }) => strike);
@@ -129,7 +131,7 @@ const isDown = ({ scenePlants, sceneBoots }, side) => !!scenePlants[side] && sce
 const playsAgain = ({ scenePlants }, { lifted, playedAt }, time) => !!scenePlants[otherSide[lifted]] && time >= playedAt + limits.againSeconds;
 
 function nextTouch(ball, path, { time }) {
-  if (ball.held) return null;
+  if (ball.held || leavesBall(path.actor, time)) return null;
   if (isTaking(ball.touch, time)) return takenAt(ball, path, Math.max(0, ball.touch.time - time));
   const last = ball.touch, isDue = last && time <= last.time + limits.lateSeconds && (last.hurried || last.time - time < limits.leadSeconds);
   const kept = isDue && keepTouch(ball, path, { ...last, after: Math.max(0, last.time - time) });

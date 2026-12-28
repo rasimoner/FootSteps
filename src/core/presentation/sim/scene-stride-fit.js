@@ -9,6 +9,7 @@ import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { isOffHisFeet } from './scene-off-feet.js';
 import { bodyFromWorld, worldFromBody } from './scene-boot.js';
 import { feelPush, hipsGive, leanInto } from './scene-balance.js';
+import { feignedPush } from './scene-running-moves.js';
 
 const { gait: settings } = FOOTING, { lerp } = THREE.MathUtils, SIDES = ['Left', 'Right'];
 
@@ -18,7 +19,7 @@ const { gait: settings } = FOOTING, { lerp } = THREE.MathUtils, SIDES = ['Left',
 export function fitStride(actor, { seconds }) {
   const runs = !isOffHisFeet(actor) && !actor.feet, drop = hipDrop(actor, { seconds, wanted: runs ? actor.gait.share : 0 });
   if (!runs) return leaveStride(actor, drop);
-  const upright = runsFreely(actor), balance = feelPush(actor, { seconds, upright }), share = actor.sceneGaitShare = gaitShare(actor, { seconds, upright });
+  const upright = runsFreely(actor), balance = feelPush(actor, { seconds, upright, feigned: feignedPush(actor, actor.scenePoseTime) }), share = actor.sceneGaitShare = gaitShare(actor, { seconds, upright });
   if (balance.share === 0 && share === 0 && drop === 0) return;
   const spots = SIDES.map(side => fittedToe(actor, side, share)), boots = SIDES.map(side => ({ boot: turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()), poleWant: kneeWay(actor, side), stays: 1 }));
   const level = levelHips(actor, { seconds, share });

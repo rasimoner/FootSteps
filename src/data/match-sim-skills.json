@@ -9,7 +9,7 @@
   "exitDistance": 6,
   "feint": { "craftMetres": 2, "seenMetres": 0.5, "sentMetres": 2, "lateSeconds": 0.4, "answersMetres": 1.6, "goesForMetres": 4 },
   "running": {
-    "fromSpeed": 1.2, "leastPace": 3, "noticeMetres": 6, "aheadRadians": 1.2, "sideRadians": 0.25, "pushesOffRadians": 0.12, "foreseenSeconds": 0.25,
+    "fromSpeed": 1.2, "leastPace": 3, "noticeMetres": 6, "aheadRadians": 1.2, "sideRadians": 0.25, "pushesOffRadians": 0.12, "foreseenSeconds": 0.25, "bootHeight": 0.35,
     "moves": {
       "stepover": { "duration": 1.3, "gait": "run", "action": "stepover", "feet": ["Left"], "fools": { "at": 0.2, "nearest": 0.9, "farthest": 2.6 },
         "contacts": [{ "at": 0.4, "angle": 0.6, "gains": 0.9, "seconds": 0.35 }] },

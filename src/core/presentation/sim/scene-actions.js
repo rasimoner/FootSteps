@@ -4,9 +4,10 @@ import { MOTIONS } from '../match3d/newview/runtime.js';
 import KEEPER_VIEW from '../../../data/match-sim-keeper-view.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
-import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
+import { simulationCarrySkillData, standingSkill } from '../../sim/carry-skill-data.js';
 import { observedOpenPlayStrike, strikePreparationWeight } from './scene-strike.js';
 import { fallAnimation } from './scene-falls.js';
+import { feignedShot } from './scene-running-moves.js';
 import { pokeWith } from './scene-standing-poke.js';
 import { PUNT_ACTION } from './scene-keeper-punt.js';
 import { THROW_ACTION } from './scene-keeper-throw.js';
@@ -14,7 +15,7 @@ import { THROW_ACTION } from './scene-keeper-throw.js';
 export function simulationContactAnimation(sample, frame, actor) {
   // A strike is laid over the run afterwards; no other action plays under it.
   if (sample.strike) return {};
-  const going = fallAnimation(actor, sample) ?? pendingSimulationAnimation(sample, frame) ?? tackleApproach(sample.duel.tackle, actor);
+  const going = fallAnimation(actor, sample) ?? feignedShot(actor, frame.physicsTime) ?? pendingSimulationAnimation(sample, frame) ?? tackleApproach(sample.duel.tackle, actor);
   if (going) return going;
   const strike = observedOpenPlayStrike(sample, frame);
   if (strike && strike.time > frame.physicsTime) return { act: { ...actionAt(shotAnimationName(strike), strike.time), weight: strikePreparationWeight(frame.physicsTime - strike.time) } };
@@ -71,7 +72,7 @@ function pendingFlairPassAnimation(sample, frame) {
 }
 
 function pendingSkillAnimation(sample, frame) {
-  const skill = frame.ball.carry?.playerId === sample.id ? frame.ball.carry.skill : null;
+  const skill = frame.ball.carry?.playerId === sample.id ? standingSkill(frame.ball.carry) : null;
   if (['pirouette', 'flairnutmeg'].includes(skill?.kind)) return null;
   return skill ? { act: { name: simulationCarrySkillData(skill.kind).action, t0: skill.startedAt } } : null;
 }
@@ -119,7 +120,7 @@ function shotAnimationName(contact) {
 function movementAnimationName(contact) {
   if (contact.type === 'aerialContact') return contact.kind === 'header' ? 'header' : 'shot';
   if (contact.type === 'beat') return 'cut';
-  return contact.type === 'skill' && !['pirouette', 'flairnutmeg'].includes(contact.kind) ? skillAnimationName(contact) : null;
+  return contact.type === 'skill' && !contact.onTheRun && !['pirouette', 'flairnutmeg'].includes(contact.kind) ? skillAnimationName(contact) : null;
 }
 
 function skillAnimationName(contact) {

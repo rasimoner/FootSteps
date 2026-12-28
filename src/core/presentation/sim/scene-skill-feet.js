@@ -13,12 +13,12 @@ import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { entryShare } from './scene-action-entry.js';
 import { standOnGrass } from './scene-boot.js';
 import { usesMultiAirPose, poseMultiAirSkill } from './scene-multi-air-feet.js';
-import { simulationCarrySkillData } from '../../sim/carry-skill-data.js';
+import { simulationCarrySkillData, standingSkill } from '../../sim/carry-skill-data.js';
 
 const paths = { stepover: stepoverFeet, elastico: elasticoFeet, cruyff: cruyffFeet };
 
 export function prepareSimulationSkillFeet(runtime, actor, { sample, frame }) {
-  const skill = frame.ball.carry?.playerId === sample.id ? frame.ball.carry.skill : null;
+  const skill = frame.ball.carry?.playerId === sample.id ? standingSkill(frame.ball.carry) : null;
   if (!skill) { actor.feet = simulationNutmegDefenderFeet(sample, frame); actor.sceneSkill = null; return; }
   const key = `${skill.kind}:${skill.startedAt}`;
   if (actor.sceneSkill?.key !== key) actor.sceneSkill = { key, ...createSkillFeet(runtime, actor, skill) };
@@ -60,8 +60,9 @@ function skillFeetFor(context, actor, { skill, m }) {
 }
 
 export function poseSimulationSkillContact(runtime, actor, { sample, frame }) {
-  if (frame.ball.carry?.playerId === sample.id && usesMultiAirPose(frame.ball.carry.skill?.kind)) return poseMultiAirSkill(runtime, actor, frame);
-  const special = specialContactPose(frame.ball.carry?.skill?.kind);
+  const skill = standingSkill(frame.ball.carry);
+  if (frame.ball.carry?.playerId === sample.id && usesMultiAirPose(skill?.kind)) return poseMultiAirSkill(runtime, actor, frame);
+  const special = specialContactPose(skill?.kind);
   if (special) return special(runtime, actor, { sample, frame });
   const contact = activeSkillContact(sample, frame);
   if (contact) poseTouch(runtime, actor, { ...contact, frame });
@@ -90,7 +91,7 @@ function specialContactPose(kind) {
 }
 
 function activeSkillContact(sample, frame) {
-  const carry = frame.ball.carry, skill = carry?.playerId === sample.id ? carry.skill : null;
+  const carry = frame.ball.carry, skill = carry?.playerId === sample.id ? standingSkill(carry) : null;
   if (!skill || carry.touchTick == null || skill.phase === 0) return null;
   if (simulationCarrySkillData(skill.kind).throughLegs && skill.phase > 1) return null;
   const elapsed = frame.physicsTime - carry.touchTick * MATCH_SIM_DATA.clock.stepSeconds;

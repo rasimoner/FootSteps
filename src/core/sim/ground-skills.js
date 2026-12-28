@@ -163,7 +163,7 @@ export function recordSimulationSkillTouch(simulation, owner) {
 function emitSimulationSkill(simulation, owner, skill) {
   emitSimulationEvent(simulation, { type: 'skill', kind: skill.kind, fromId: owner.id, toId: skill.defenderId,
     teamId: owner.teamId, fromPos: { ...skill.position }, toPos: { ...simulation.ball.position },
-    startedAt: skill.startedAt, heading: skill.heading, side: skill.side, observed: false });
+    startedAt: skill.startedAt, heading: skill.heading, side: skill.side, observed: false, ...skill.onTheRun && { onTheRun: true } });
 }
 
 export function recordSimulationNutmeg(simulation, before) {

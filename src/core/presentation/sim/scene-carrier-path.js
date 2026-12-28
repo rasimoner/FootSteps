@@ -18,7 +18,7 @@ export function carrierPath(actor, sample, { course, motorBall, ball }) {
   const positionAt = after => between(moments, 'position', after), velocityAt = after => between(moments, 'velocity', after);
   const headingAt = after => bodyHeading({ facing: momentAt(moments, after).facing, velocity: velocityAt(after) });
   const headingWithBall = after => isGuarding ? headingAt(after) : facingBall(headingAt(after), { bearing: bearingOf(rolled(ball, after).sub(positionAt(after))), speed: velocityAt(after).length() });
-  const turnedAt = (heading, after) => directionOf(turnedTowards(actor.heading, heading, bodyTurnRadiansPerSecond * after)), later = momentAt(moments, settings.lookAheadSeconds);
+  const turnedAt = (heading, after) => directionOf(turnedTowards(actor.heading - actor.sceneTurned, heading, bodyTurnRadiansPerSecond * after)), later = momentAt(moments, settings.lookAheadSeconds);
   return { actor, facing: directionOf(sample.facing), wanted: directionOf(wanted.heading), positionAt, velocityAt, heading: headingWithBall(0),
     wayAt: after => turnedAt(headingAt(after), after), bodyAt: after => turnedAt(headingWithBall(after), after),
     guarded: isGuarding ? motorBall.clone().sub(from).setY(0) : null, setsOff: wanted.speed > 0 && Math.abs(wrap(wanted.heading - sample.facing)) > settings.straightRadians,

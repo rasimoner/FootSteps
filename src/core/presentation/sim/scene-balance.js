@@ -11,12 +11,13 @@ export function followPace(actor, { seconds, starts }) {
 }
 
 /* How that pace changes, taken from the way he was drawn. A man who brakes, sets off or turns has his weight on the
-   other side of his feet: he leans the way he is pushed, and his knees give under it. */
-export function feelPush(actor, { seconds, upright }) {
+   other side of his feet: he leans the way he is pushed, and his knees give under it. So he does the way he pretends to go. */
+export function feelPush(actor, { seconds, upright, feigned }) {
   const last = actor.sceneBalance;
   if (!last || !(seconds > 0) || seconds > pose.maximumAnimationGapSeconds) return actor.sceneBalance = { push: new THREE.Vector3(), share: 0 };
   const follow = 1 - Math.exp(-seconds / settings.followSeconds), ease = seconds / settings.easeSeconds;
-  last.push.lerp(actor.vel.clone().sub(actor.pace).divideScalar(settings.followSeconds), follow);
+  const pushed = actor.vel.clone().sub(actor.pace).divideScalar(settings.followSeconds);
+  last.push.lerp(feigned ? pushed.add(feigned) : pushed, follow);
   last.share = THREE.MathUtils.clamp(last.share + (upright ? ease : -ease), 0, 1);
   return last;
 }
