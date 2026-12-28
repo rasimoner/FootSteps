@@ -7,7 +7,7 @@ import { createCareerFieldCamera } from './career-field-camera.js';
 import { createCareerPad } from './career-pad.js';
 import { createScenePause } from './scene-pause.js';
 import { careerControl } from '../../match/team-control.js';
-import { passesInARow } from '../../match/pass-streak.js';
+import { attackStreaks } from '../../match/pass-streak.js';
 import { animateCareerCrowd, observedSimulationGoal } from './scene-atmosphere.js';
 import { createGoalCelebration } from './goal-celebration.js';
 import { goalPlayerCamera, presentGoalBall } from './goal-celebration-shot.js';
@@ -277,7 +277,7 @@ const stadiumShowClock = () => M.pause || M.finished ? undefined : performance.n
 
 function updateStadium(frame) {
   const score = [M.hg, M.ag], showClock = stadiumShowClock();
-  const response = animateCareerCrowd(stage.stadium, frame, { userHome: M.userHome, score, showClock, passes: passesInARow(M.simulation, careerControl(M).team) });
+  const response = animateCareerCrowd(stage.stadium, frame, { userHome: M.userHome, score, showClock, ...attackStreaks(M.simulation, careerControl(M).team) });
   const playing = !M.pause && !M.finished && !M.skipExperimental && M.speed <= 1
     && (frame.phase === 'playing' || frame.phase === 'goal' || frame.phase === 'restart' || frame.phase === 'kickoff' || !frame.phase);
   stadiumAudio.observe(frame, { response, playing, userHome: M.userHome, score });
