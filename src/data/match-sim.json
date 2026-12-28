@@ -64,10 +64,13 @@
       "speedRisk": 0.28,
       "referenceSpeed": 25,
       "techniqueRisk": 0.05,
+      "pressureRisk": 0.3,
+      "pressedMetres": 3,
       "maximumRisk": 0.85,
       "deflectionSpeedFactor": 0.48,
       "minimumDeflectionSpeed": 2,
       "deflectionAngle": 1.1,
+      "shownSpread": 0.6,
       "verticalDeflectionFactor": 0.2
     }
   },

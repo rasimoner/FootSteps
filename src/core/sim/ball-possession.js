@@ -1,4 +1,3 @@
-import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationReceivingTurnIntent, releaseSimulationReceivingTurn } from './receiving-turn.js';
 import { prepareTemporaryCornerPass } from './goal-line-restart.js';
 import { punchSimulationCross } from './keeper-cross.js';
@@ -18,6 +17,7 @@ import { penalizeSimulationOffsideTouch, clearSimulationOffsideOnControl, simula
 import { redirectSimulationAerial } from './aerial-contact.js';
 import { playOneTouchPass } from './one-touch-pass.js';
 import { strikeManualHalfVolley } from './manual-half-volley.js';
+import { firstTouchRisk, shownWay, strayTouch } from './first-touch-error.js';
 import { simulationFirstTouchStyle } from './first-touch-technique.js';
 import { holdSimulationPassBall } from './pass-technique.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
@@ -26,7 +26,7 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { shieldedBallSpot, standsShielding } from './shielding.js';
 import { takesBallAlong } from './sharp-turn.js';
 
-const { hypot, max, min, sin, cos, atan2, ceil, abs } = Math;
+const { hypot, min, sin, cos, atan2, ceil, abs } = Math;
 
 export function controlSimulationBall(simulation, contact, motion) {
   const seconds = motion.seconds ?? MATCH_SIM_DATA.clock.stepSeconds;
@@ -43,13 +43,13 @@ export function controlSimulationBall(simulation, contact, motion) {
     claimSimulationKeeperBall(simulation, contact.player, { time });
     return null;
   }
-  return resolveFirstTouch(simulation, contact, { touching, time, remaining, manualId: motion.manualId });
+  return resolveFirstTouch(simulation, contact, { touching, time, remaining, control: motion.control });
 }
 
-function resolveFirstTouch(simulation, contact, { touching, time, remaining, manualId }) {
+function resolveFirstTouch(simulation, contact, { touching, time, remaining, control }) {
   const returning = simulation.ball.carry?.playerId === contact.player.id;
-  const success = returning || drawSimulationRandom(simulation) >= firstTouchRisk(contact.player, touching);
-  const intent = success && !returning && contact.player.id !== manualId ? simulationReceivingTurnIntent(simulation, contact.player, touching) : null;
+  const success = returning || drawSimulationRandom(simulation) >= firstTouchRisk(simulation, contact.player, touching);
+  const way = shownWay(simulation, contact.player, control), intent = success && !returning ? receivingTurn(simulation, contact.player, { touching, way, control }) : null;
   const meeting = success && !intent ? simulationMeeting(simulation, contact, { touching, time }) : undefined;
   recordSimulationTouch(simulation, contact, { touching, time, success, intent, meeting });
   if (intent) {
@@ -57,9 +57,12 @@ function resolveFirstTouch(simulation, contact, { touching, time, remaining, man
     return releaseSimulationReceivingTurn(simulation, contact.player, { touching, time, intent, remaining });
   }
   if (success) { completeSimulationControl(simulation, contact.player, { touching, time, meeting }); return null; }
-  const deflected = deflectSimulationBall(simulation, contact.player, { touching, remaining, time });
+  const deflected = deflectSimulationBall(simulation, contact.player, { touching, remaining, time, way });
   return { before: deflected, seconds: remaining, startTime: time };
 }
+
+// The player's own men turn where he wants them to.
+const receivingTurn = (simulation, player, { touching, way, control }) => way != null || player.id === control?.playerId ? null : simulationReceivingTurnIntent(simulation, player, touching);
 
 function redirectSimulationContact(simulation, contact, result) {
   if (!contact.freeSkill) return redirectSimulationAerial(simulation, contact.player, result) || strikeManualHalfVolley(simulation, contact.player, result) || playOneTouchPass(simulation, contact.player, result);
@@ -73,13 +76,6 @@ function completeSimulationControl(simulation, player, result) {
   beginSimulationControl(simulation, player, result);
   followSimulationBallOwner(simulation);
   captureSimulationOffside(simulation, player);
-}
-
-function firstTouchRisk(player, ball) {
-  const settings = MATCH_SIM_DATA.ball.firstTouch, scale = MATCH_SIM_DATA.attributes.maximum;
-  const speed = hypot(ball.velocity.x, ball.velocity.y, ball.verticalVelocity);
-  const touchError = 1 - effectiveCareerSkill(player, 'firstTouch') / scale, techniqueError = 1 - effectiveCareerSkill(player, 'technique') / scale;
-  return clampSimValue(touchError * (settings.baseRisk + settings.speedRisk * speed / settings.referenceSpeed) + techniqueError * settings.techniqueRisk, 0, settings.maximumRisk);
 }
 
 function recordSimulationTouch(simulation, contact, result) {
@@ -149,11 +145,8 @@ export function acquireSimulationBall(simulation, player) {
   prepareTemporaryCornerPass(simulation, player, restart);
 }
 
-function deflectSimulationBall(simulation, player, { touching, remaining, time }) {
-  const settings = MATCH_SIM_DATA.ball.firstTouch;
-  const angle = atan2(touching.velocity.y, touching.velocity.x) + (drawSimulationRandom(simulation) * 2 - 1) * settings.deflectionAngle;
-  const speed = max(settings.minimumDeflectionSpeed, hypot(touching.velocity.x, touching.velocity.y) * settings.deflectionSpeedFactor);
-  const deflected = knocked(touching, { velocity: { x: cos(angle) * speed, y: sin(angle) * speed }, verticalVelocity: abs(touching.verticalVelocity) * settings.verticalDeflectionFactor });
+function deflectSimulationBall(simulation, player, { touching, remaining, time, way }) {
+  const deflected = knocked(touching, { velocity: strayTouch(simulation, touching, way), verticalVelocity: abs(touching.verticalVelocity) * MATCH_SIM_DATA.ball.firstTouch.verticalDeflectionFactor });
   Object.assign(simulation.ball, predictSimulationBall(deflected, remaining), { ownerId: null, lastTouchId: player.id, lastTouchTeamId: player.teamId,
     excludedId: player.id, assist: null, controlAfterTick: simulation.tick + ceil(MATCH_SIM_DATA.ball.contactCooldownSeconds / MATCH_SIM_DATA.clock.stepSeconds) });
   emitSimulationEvent(simulation, { type: 'looseBall', time, fromId: player.id, fromPos: { ...touching.position }, toPos: { ...touching.position }, success: false });

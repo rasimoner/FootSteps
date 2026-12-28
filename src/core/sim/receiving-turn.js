@@ -42,7 +42,7 @@ function markerCanBeRounded(player, defender, { direction, side }) {
 }
 
 export function simulationReceivingTurnMotion(simulation, player, motion) {
-  return player.id !== motion.manualId && simulationReceivingTurnIntent(simulation, player, motion.before) ? { ...motion, radius: settings.contactReach } : motion;
+  return player.id !== motion.control?.playerId && simulationReceivingTurnIntent(simulation, player, motion.before) ? { ...motion, radius: settings.contactReach } : motion;
 }
 
 export function releaseSimulationReceivingTurn(simulation, player, { touching, time, remaining, intent }) {
