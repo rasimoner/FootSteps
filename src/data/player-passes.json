@@ -11,7 +11,7 @@
   "oneTouch": { "highestMetres": 0.4, "turnDegrees": 20, "errorFactor": 1.4, "impatientSeconds": 0.15 },
   "through": {
     "sameWayDegrees": 6, "aheadMetres": [7, 12, 18], "towardsGoal": [0, 0.5], "arrivalSpeeds": [4, 7], "rollOnMetres": 2, "tapMetres": 8, "fullMetres": 20, "awayFromWishedCost": 0.03,
-    "raceSeconds": 1, "unreachableCost": 3, "behindWorth": 1.5, "pastManWorth": 0.15, "backwardsCost": 2, "offsideCost": 3, "chip": { "waitSeconds": 0.3, "cost": 0.8 }, "marginMetres": 3
+    "raceSeconds": 1, "lateBallCost": 0.5, "unreachableCost": 3, "behindWorth": 1.5, "pastManWorth": 0.15, "backwardsCost": 2, "offsideCost": 3, "chip": { "waitSeconds": 0.3, "cost": 0.8 }, "marginMetres": 3
   },
   "cross": {
     "sameWayDegrees": 12, "area": { "nearestToGoal": 5.5, "farthestFromGoal": 14, "side": 9 }, "shares": [1, 0.6, 0.3, 0], "waitSeconds": 0.3,

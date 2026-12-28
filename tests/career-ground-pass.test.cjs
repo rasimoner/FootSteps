@@ -28,8 +28,8 @@ function launch(kind, power) {
 
 const TO_THE_BYLINE = 52.5;
 
-// A ball to his feet comes firmly, one into the room ahead of him dies there.
-for (const [kind, [slowest, fastest]] of [[undefined, [6, 9]], ['through', [3, 6]]]) {
+// A ball to his feet comes firmly, one into the room ahead of him is there when he is.
+for (const [kind, [slowest, fastest]] of [[undefined, [6, 9]], ['through', [3, 7.5]]]) {
   test(`a tapped ${kind ?? 'normal'} ground pass comes at the right pace, slows and cannot run to the byline untouched`, () => {
     const { api, ball, pass } = launch(kind, .18);
     const speed = Math.hypot(ball.velocity.x, ball.velocity.y);

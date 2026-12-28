@@ -4,7 +4,7 @@ import { clampSimValue } from './geometry.js';
 import { attackingOffsideLine, standsOffside } from './offside-line.js';
 import { isThereAfter } from './pass-meeting.js';
 
-const { aheadMetres, towardsGoal, arrivalSpeeds, rollOnMetres, unreachableCost, tapMetres, fullMetres, awayFromWishedCost, raceSeconds, behindWorth, pastManWorth, backwardsCost, offsideCost, chip, marginMetres } = PASS_DATA.through, { pitch } = MATCH_SIM_DATA;
+const { aheadMetres, towardsGoal, arrivalSpeeds, rollOnMetres, unreachableCost, tapMetres, fullMetres, awayFromWishedCost, raceSeconds, lateBallCost, behindWorth, pastManWorth, backwardsCost, offsideCost, chip, marginMetres } = PASS_DATA.through, { pitch } = MATCH_SIM_DATA;
 
 // One that dies in the room, a firmer one that is past the others before they can turn, and one over their heads.
 const WAYS = [...arrivalSpeeds.map(arrivalSpeed => ({ arrivalSpeed, waitSeconds: rollOnMetres / arrivalSpeed })), { lofted: true, waitSeconds: chip.waitSeconds }];
@@ -25,12 +25,12 @@ export function throughPlaces(scene) {
 
 const insidePitch = ({ x, y }) => ({ x: clampSimValue(x, marginMetres - pitch.length / 2, pitch.length / 2 - marginMetres), y: clampSimValue(y, marginMetres - pitch.width / 2, pitch.width / 2 - marginMetres) });
 
-/* It is a good one when he is at the ball before every opponent, and when it has left as many of them behind as it can, their last line too.
+/* It is a good one when he is at the ball before every opponent, when he need not stop and wait for it, and when it has left as many of them behind as it can, their last line too.
    One he does not get to, one back towards his own goal and one to a man who stands offside are none. */
 export function throughWorth(scene, plan, { offWish }) {
   const ahead = ({ x }) => x * teamOf(scene).direction;
   return Math.min(raceSeconds, plan.opponentSeconds - Math.max(plan.receiverSeconds, plan.ballSeconds)) + menLeftBehind(scene, plan, ahead)
-    - offWish * awayFromWishedCost - (plan.lofted ? chip.cost : 0) - spoiled(scene, plan, ahead);
+    - offWish * awayFromWishedCost - Math.max(0, plan.ballSeconds - plan.receiverSeconds) * lateBallCost - (plan.lofted ? chip.cost : 0) - spoiled(scene, plan, ahead);
 }
 
 function menLeftBehind(scene, { target }, ahead) {
