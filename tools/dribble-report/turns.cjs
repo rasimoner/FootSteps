@@ -29,8 +29,14 @@ const holderOf = ({ ball }) => ball.ownerId ?? ball.carry?.playerId;
 function lookAt(simulation, man, { course, way }) {
   const { ball } = simulation, holder = holderOf(simulation), isOurs = holder == null ? null : usersTeam(simulation).players.some(({ id }) => id === holder);
   const old = turnedFrom(way, course);
-  return { forth: along(man.velocity, course), slide: old == null ? 0 : along(man.velocity, old), faces: Math.cos(man.heading - course) >= FACES_COSINE,
+  return { forth: along(man.velocity, course), slide: old == null ? 0 : along(pastHisLook(man), old), faces: Math.cos(man.heading - course) >= FACES_COSINE,
     ballMetres: metres(man.position, ball.position), ballForth: along({ x: ball.position.x - man.position.x, y: ball.position.y - man.position.y }, course), hasIt: holder === man.id, isLost: isOurs === false };
+}
+
+// What of his speed does not go where he looks.
+function pastHisLook({ velocity, heading }) {
+  const ahead = Math.max(0, along(velocity, heading));
+  return { x: velocity.x - ahead * Math.cos(heading), y: velocity.y - ahead * Math.sin(heading) };
 }
 
 // The old way as far as it is another one than the new.
@@ -43,7 +49,7 @@ function turnedFrom(way, course) {
 function read(steps, speed) {
   const { stepSeconds } = clock, wanted = speed * SHARE_OF_OLD_SPEED, lostAt = steps.findIndex(({ isLost }) => isLost), keptSteps = lostAt < 0 ? steps.length : lostAt;
   return { againSeconds: crossing(steps, wanted), slideSeconds: steps.filter(({ faces, slide }) => faces && slide > SLIDES).length * stepSeconds, faceSeconds: secondsUntil(steps, ({ faces }) => faces),
-    keptSeconds: keptSteps * stepSeconds, isKept: keptSteps * stepSeconds >= KEPT_SECONDS, isLost: lostAt >= 0, farthestBall: Math.max(...steps.slice(0, keptSteps).map(({ ballMetres }) => ballMetres), 0),
+    keptSeconds: keptSteps * stepSeconds, isKept: keptSteps * stepSeconds >= KEPT_SECONDS, isLost: lostAt >= 0, farthestBall: Math.max(...steps.slice(0, keptSteps).filter(({ hasIt }) => hasIt).map(({ ballMetres }) => ballMetres), 0),
     behindSeconds: steps.slice(0, keptSteps).filter(({ forth, ballForth, hasIt }) => hasIt && forth > 0.3 && ballForth < 0).length * stepSeconds };
 }
 

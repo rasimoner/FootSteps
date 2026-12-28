@@ -16,7 +16,7 @@ import { evaluateSimulationPass, simulationOwnerPressure } from './pass-evaluati
 import { evaluateSimulationOwnerOptions } from './owner-options.js';
 import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { faceSimulationPlayer } from './player-movement.js';
+import { faceSimulationPlayer, plantForTurn } from './player-movement.js';
 import { simulationShieldTarget } from './dribble-evaluation.js';
 import { runOnUnderShoulder } from './owned-ball-shoulder.js';
 import { turnToShield } from './shielding.js';
@@ -40,11 +40,13 @@ export function requestSimulationPass(simulation, request) {
 export function prepareSimulationOwner(simulation, control) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   if (!owner) return;
+  const turning = owner.motionMode === 'sharpTurn';
+  if (turning) owner.motionMode = null;
   if (control?.playerId === owner.id) {
     delete simulation.ownerDecision.intent;
-    return prepareManualOwner(simulation, owner, control);
-  }
-  prepareAutonomousOwner(simulation, owner);
+    prepareManualOwner(simulation, owner, control);
+  } else prepareAutonomousOwner(simulation, owner);
+  if (usesCareerGameplayRules(simulation)) plantForTurn(owner, turning);
 }
 
 function prepareAutonomousOwner(simulation, owner) {

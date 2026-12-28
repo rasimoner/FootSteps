@@ -144,12 +144,16 @@ const takenAt = (ball, path, after) => { const met = rolled(ball, after); return
 const isTaking = (touch, time) => !!touch?.takes && time <= touch.time + limits.takingLateSeconds;
 
 /* No leg gets to it, and the motor has it at his feet all the same: it runs after him, bending its way no more than a
-   ball on grass does, until he can play it again. */
+   ball on grass does, until he can play it again. Sooner so if he runs away from it. */
 function comeBack(ball, path, seconds) {
-  if (ball.position.distanceTo(path.positionAt(0)) < settle.lostMetres || runsOnto(path, ball)) return;
-  const off = spotAhead(path, 0).sub(ball.position).setY(0);
-  bendWay(ball, path.velocityAt(0).addScaledVector(off, 1 / settle.homingSeconds), seconds);
+  const off = ball.position.clone().sub(path.positionAt(0)).setY(0);
+  if (off.length() < (leavesBehind(path, off) ? settle.leftBehindMetres : settle.lostMetres) || runsOnto(path, ball)) return;
+  const left = spotAhead(path, 0).sub(ball.position).setY(0);
+  bendWay(ball, path.velocityAt(0).addScaledVector(left, 1 / settle.homingSeconds), seconds);
 }
+
+// He wants to go the other way.
+const leavesBehind = (path, off) => path.runs && off.dot(path.wanted) < 0;
 
 // It rolls on in front of him while he runs that way: he gets there.
 function runsOnto(path, { position }) {

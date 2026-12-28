@@ -22,3 +22,11 @@ export function projectOntoSegment(point, start, end) {
   const fraction = squared ? clampSimValue((offset.x * line.x + offset.y * line.y) / squared, 0, 1) : 0;
   return { x: start.x + line.x * fraction, y: start.y + line.y * fraction };
 }
+
+// Reads a table of [at, value] rows between its rows, and at its ends beyond them.
+export function valueInTable(table, at) {
+  const next = table.findIndex(([from]) => from >= at);
+  if (next < 1) return table.at(next)[1];
+  const [from, before] = table[next - 1], [to, after] = table[next];
+  return before + (after - before) * (at - from) / (to - from);
+}

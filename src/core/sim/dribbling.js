@@ -48,13 +48,16 @@ function releaseCarryTouch(simulation, owner, special) {
   const push = carryTouchGeometry(owner, touchContext(simulation, owner, { error, special }), special), touch = special || !outruns(simulation, owner, push) ? push : pullPastHim(simulation, owner);
   const angle = touch.angle + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorAngle * error;
   const speed = touch.speed + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorDistance * error;
-  Object.assign(ball, rollingAlong({ x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }), { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + simulationDurationTicks(touch.duration) });
+  Object.assign(ball, rollingAlong({ x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }), { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + simulationDurationTicks(special ? touch.duration : secondsToNextTouch(simulation, touch)) });
   if (special) flickUp(ball, special);
   if (ball.control) ball.control = null;
   ball.carry.touchTick = simulation.tick;
   simulation.events[ball.carry.eventIndex].touches++;
   if (special) recordSimulationSkillTouch(simulation, owner);
 }
+
+// Whoever dribbles in a career match can play the ball again with his next step, however slowly it rolls.
+const secondsToNextTouch = (simulation, { duration }) => usesCareerGameplayRules(simulation) ? Math.min(duration, MATCH_SIM_DATA.dribbling.touchMinimumSeconds) : duration;
 
 // A trick may lift the ball; its foot rolls over it, so it turns as it goes.
 function flickUp(ball, { height = 0, verticalVelocity = 0 }) { Object.assign(ball, { height, verticalVelocity }); }

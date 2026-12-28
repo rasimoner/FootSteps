@@ -24,6 +24,7 @@ import { usesNaturalMatchClock } from './simulation-clock.js';
 import { activeStrike, strikeBallSpot } from './strike-process.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { shieldedBallSpot, standsShielding } from './shielding.js';
+import { takesBallAlong } from './sharp-turn.js';
 
 const { hypot, max, min, sin, cos, atan2, ceil, abs } = Math;
 
@@ -197,7 +198,8 @@ function rolledBallPosition(current, owner, { target, led }) {
 
 // A runner pushes the ball along his path; a carrier turning on the spot keeps it where it lies, so it never orbits him.
 function carryDirection(owner, ball) {
-  const settings = MATCH_SIM_DATA.ball;
+  const settings = MATCH_SIM_DATA.ball, way = atan2(owner.target.y - owner.position.y, owner.target.x - owner.position.x);
+  if (owner.motionMode === 'sharpTurn' && takesBallAlong(owner.velocity, way)) return way;
   if (hypot(owner.velocity.x, owner.velocity.y) >= settings.carryPathSpeed) return atan2(owner.velocity.y, owner.velocity.x);
   const x = ball.x - owner.position.x, y = ball.y - owner.position.y, distance = hypot(x, y);
   return distance > settings.carryMinimumRadius && distance <= settings.carryPlantedRadius ? atan2(y, x) : owner.heading;

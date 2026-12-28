@@ -10,6 +10,7 @@ import { playerCourse } from '../sim/player-movement.js';
 import { captureKeeperPresentation } from './keeper-presentation.js';
 import { capturePresentationContacts } from './presentation-contacts.js';
 import { usesNaturalMatchClock } from '../sim/simulation-clock.js';
+import { usesCareerGameplayRules } from '../sim/gameplay-rules.js';
 
 export function captureSimulationFrame(simulation) {
   const punt = simulation.ball.heldBy != null && simulation.ball.keeperPunt;
@@ -33,9 +34,9 @@ export function captureSimulationFrame(simulation) {
     statistics: Object.fromEntries(Object.entries(simulation.statistics.teams).map(([id, stats]) => [id, { ...stats }])) };
 }
 
-function courseOfCarrier({ ball, teams }) {
-  const carrierId = ball.ownerId ?? ball.carry?.playerId, carrier = carrierId == null ? null : teams.flatMap(team => team.players).find(({ id }) => id === carrierId);
-  return carrier ? playerCourse(carrier) : null;
+function courseOfCarrier(simulation) {
+  const { ball, teams } = simulation, carrierId = ball.ownerId ?? ball.carry?.playerId, carrier = carrierId == null ? null : teams.flatMap(team => team.players).find(({ id }) => id === carrierId);
+  return carrier ? playerCourse(carrier, { plants: usesCareerGameplayRules(simulation) }) : null;
 }
 
 function captureKeeperThrow({ heldBy, keeperThrow }) {

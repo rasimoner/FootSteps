@@ -6,6 +6,7 @@ import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
+import { isDribbling } from './player-movement.js';
 import { bootContactFraction, goForBall, isStruckPastHim, legsContactFraction, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
 import { askedContactFraction, askedStrikerId } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -104,7 +105,7 @@ function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
   if (!simulationPlayerAvailable(player) || cannotPlayYet(simulation, player)) return false;
   if (ball.heldBy != null) return false;
-  if (keeperAwaitsShotContact(simulation, player) || keeperLeavesToCarrier(simulation, player)) return false;
+  if (keeperAwaitsShotContact(simulation, player) || leavesToCarrier(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;
   return ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick || canRecoverStartingCarry(simulation, player);
 }
@@ -114,7 +115,7 @@ function canTouchSimulationBall(simulation, player) {
 function canRecoverStartingCarry(simulation, player) {
   const ball = simulation.ball, carry = ball.carry, settings = MATCH_SIM_DATA.dribbling;
   if (!usesCareerGameplayRules(simulation) || carry?.playerId !== player.id || carry.skill || ball.height || ball.verticalVelocity) return false;
-  if (player.motionMode !== 'dribble' || simulation.events[carry.eventIndex].distance >= settings.startTouchDistance) return false;
+  if (!isDribbling(player) || simulation.events[carry.eventIndex].distance >= settings.startTouchDistance) return false;
   const seconds = (ball.controlAfterTick - simulation.tick) * MATCH_SIM_DATA.clock.stepSeconds;
   return closingStartingTouch(ball, player, seconds);
 }
@@ -187,11 +188,11 @@ function keeperAwaitsShotContact(simulation, player) {
   return simulationPenaltyAreaContains(simulation.teams.find(team => team.id === player.teamId), player.position);
 }
 
-// Between two touches the ball is loose, but it is still his team-mate's: the keeper takes it only once that man is down
-// or has let it run further than he ever pushes it ahead of him.
-function keeperLeavesToCarrier(simulation, player) {
+// Between two touches the ball is loose, but it is still his team-mate's: nobody else of them takes it, the keeper neither,
+// before that man is down or has let it run further than he ever pushes it ahead of him.
+function leavesToCarrier(simulation, player) {
   const { carry, position } = simulation.ball;
-  if (!usesCareerGameplayRules(simulation) || player.slot !== 'GK' || carry?.teamId !== player.teamId || carry.playerId === player.id) return false;
+  if (!usesCareerGameplayRules(simulation) || carry?.teamId !== player.teamId || carry.playerId === player.id) return false;
   const carrier = simulationRuntime(simulation).byId.get(carry.playerId);
   return simulationPlayerAvailable(carrier) && pointDistance(carrier.position, position) <= LONGEST_TOUCH;
 }

@@ -7,6 +7,7 @@ import { clampSimValue, pointDistance, subtractPoints } from './geometry.js';
 import { unsteadySpeedRatio } from './unsteady.js';
 import { isKeeperDown, slideToLanding } from './keeper-fall.js';
 import { accelerateInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
+import { turnPowers, turnsSharply, turnStep } from './sharp-turn.js';
 
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
 const { ceil, max, min, atan2, cos, sin, sqrt, SQRT2 } = Math;
@@ -54,15 +55,37 @@ function isTouchDefense(player, control) {
 // `aim` is the point he runs at on his way to the target: another man may stand in between.
 export function integrateSimPlayer(player, control, aim = player.target) {
   if (isKeeperDown(player)) { slideToLanding(player); return; }
-  const seconds = MATCH_SIM_DATA.clock.stepSeconds;
+  if (player.motionMode === 'sharpTurn' && !hasArrived(player)) { turnSharply(player, aim); return; }
   const turning = isTouchDefense(player, control);
   const desired = desiredPlayerVelocity(player, { turning, aim });
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
   easeManualRun(player, desired, control);
   const next = accelerateInsidePitch(player, desired);
-  player.velocity = turning ? turnDefensiveRun(player, desired, next) : next;
-  player.position.x += player.velocity.x * seconds;
-  player.position.y += player.velocity.y * seconds;
+  moveOn(player, turning ? turnDefensiveRun(player, desired, next) : next);
+}
+
+function moveOn(player, velocity) {
+  const seconds = MATCH_SIM_DATA.clock.stepSeconds;
+  player.velocity = velocity;
+  player.position.x += velocity.x * seconds;
+  player.position.y += velocity.y * seconds;
+}
+
+const hasArrived = ({ target, position }) => pointDistance(target, position) <= MATCH_SIM_DATA.movement.arrivalRadius;
+const wayTo = ({ position }, point) => atan2(point.y - position.y, point.x - position.x);
+
+// The man with the ball has planted a foot to go another way: see sharp-turn.js.
+function turnSharply(player, aim) {
+  const { velocity, heading } = turnStep(player, { way: wayTo(player, aim), pace: paceTowards(player, pointDistance(player.target, player.position)), powers: turnPowers(player) }, MATCH_SIM_DATA.clock.stepSeconds);
+  player.heading = heading;
+  moveOn(player, limitTurnAtBoundary(player, velocity));
+}
+
+// Says so of a carrier who wants to go quite another way than he runs; `turning` if he has done so in the last step as well.
+export function plantForTurn(player, turning) {
+  if (player.motionMode !== 'dribble' || hasArrived(player)) return;
+  const wanted = { way: wayTo(player, player.target), pace: paceTowards(player, pointDistance(player.target, player.position)), turning };
+  if (turnsSharply({ velocity: player.velocity, heading: player.heading, powers: turnPowers(player) }, wanted)) player.motionMode = 'sharpTurn';
 }
 
 // Preserve normal acceleration and braking. A running player can also push
@@ -114,11 +137,12 @@ function paceTowards(player, distance) {
 }
 
 /* What he is about to do of himself: which way he wants to go and how fast, and how quickly he speeds up and turns for
-   that. Once he is where he wants to be he comes to a stand as he looks now. */
-export function playerCourse(player) {
+   that. Once he is where he wants to be he comes to a stand as he looks now. `plants` says that he plants a foot for a sharp
+   turn, as whoever has the ball does in a career match. */
+export function playerCourse(player, { plants = false } = {}) {
   const offset = subtractPoints(player.target, player.position), distance = Math.hypot(offset.x, offset.y), goes = distance > MATCH_SIM_DATA.movement.arrivalRadius;
   return { heading: goes ? atan2(offset.y, offset.x) : player.heading, speed: goes ? paceTowards(player, distance + lastStride(player)) : 0,
-    acceleration: player.limits.acceleration, turnRate: turnRateOf(player), steersDirectly: steersDirectly(player) };
+    acceleration: player.limits.acceleration, turnRate: turnRateOf(player), steersDirectly: steersDirectly(player), powers: plants && goes && isDribbling(player) ? turnPowers(player) : null, turning: player.motionMode === 'sharpTurn' };
 }
 
 // He has chosen his pace before the last step: a stick sets the target anew from wherever he is.
@@ -161,16 +185,18 @@ function turnPlayerTowards(player, targetHeading) {
   player.heading = atan2(sin(player.heading), cos(player.heading));
 }
 
-const turnRateOf = ({ limits, motionMode }) => limits.turnRate * (motionMode === 'dribble' ? MATCH_SIM_DATA.dribbling.turnRatio : 1);
+// He runs with the ball at his feet, straight on or round a planted foot.
+export const isDribbling = ({ motionMode }) => motionMode === 'dribble' || motionMode === 'sharpTurn';
+
+const turnRateOf = player => player.limits.turnRate * (isDribbling(player) ? MATCH_SIM_DATA.dribbling.turnRatio : 1);
 
 export function faceSimulationPlayer(player, point) {
-  turnPlayerTowards(player, atan2(point.y - player.position.y, point.x - player.position.x));
+  turnPlayerTowards(player, wayTo(player, point));
 }
-
 
 function playerMotionSpeedRatio(player) {
   let ratio = 1;
-  if (player.motionMode === 'dribble' || player.motionMode === 'strike') ratio = player.carrySpeedRatio;
+  if (isDribbling(player) || player.motionMode === 'strike') ratio = player.carrySpeedRatio;
   if (player.motionMode === 'shield') ratio = MATCH_SIM_DATA.dribbling.shieldSpeedRatio;
   if (player.motionMode === 'jockey') ratio = MATCH_SIM_DATA.duels.jockeySpeedRatio;
   return ratio * (player.shoulderSpeedRatio ?? 1) * unsteadySpeedRatio(player);

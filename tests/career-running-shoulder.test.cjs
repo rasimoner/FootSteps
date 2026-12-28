@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./support/game.cjs');
 
-function challenge({ speed = 4, angle = 'side', strength = 99 } = {}) {
+function challenge({ speed = 4, angle = 'side', strength = 99, towards = 1 } = {}) {
   const { api, run } = loadGame({ quiet: true });
   run("S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d');");
   const sim = api.M.simulation;
@@ -10,12 +10,12 @@ function challenge({ speed = 4, angle = 'side', strength = 99 } = {}) {
   spreadPlayers(sim);
   const [home, away] = sim.teams, defender = home.players.at(-1), carrier = away.players.at(-1);
   const position = angle === 'behind' ? { x: 4.15, y: -9 } : { x: 4.96, y: angle === 'far' ? -11 : -9.66 };
-  runner(defender, { position, speed, strength });
-  runner(carrier, { position: { x: 5, y: -9 }, speed: angle === 'head-on' ? -3 : 3, strength: 40 });
+  runner(defender, { position, speed: towards * speed, strength });
+  runner(carrier, { position: { x: 5, y: -9 }, speed: towards * (angle === 'head-on' ? -3 : 3), strength: 40 });
   api.placeSimulationBall(sim, { position: { x: 5.1, y: -9 }, teamId: away.id, ownerId: carrier.id });
   const game = api.careerControl(api.M);
   Object.assign(game, { manual: true, defending: true, selectedId: defender.id, switchAt: sim.time + 2 });
-  return { api, sim, defender, carrier, step: (action, run = false, footOnly = false) => api.stepDerby(game, { action, x: 1, run, footOnly }) };
+  return { api, sim, defender, carrier, step: (action, run = false, footOnly = false) => api.stepDerby(game, { action, x: towards, run, footOnly }) };
 }
 
 function spreadPlayers(sim) {
@@ -148,14 +148,14 @@ test('the loser needs a moment to find his balance, and the winner has the ball 
 });
 
 test('on the run he comes up to the man on the ball from two steps away, and they lean on each other', () => {
-  const fixture = challenge({ strength: 42 });
+  const fixture = challenge({ strength: 42, towards: -1 }); // towards the goal he attacks: he does not turn round
   fixture.defender.position.y = -10.7;
   fixture.sim.ownerDecision.forcedPlayerId = fixture.carrier.id; // he runs on with the ball: a pass would end it
   fixture.step('tackle');
   const apart = [];
   for (; isRunning(fixture) && apart.length < 25; fixture.step()) {
     apart.push(metresApart(fixture));
-    fixture.carrier.velocity = { x: 3, y: 0 };
+    fixture.carrier.velocity = { x: -3, y: 0 };
   }
   assert.ok(apart[0] > 1.4, `he starts ${apart[0]?.toFixed(2)} m away`);
   assert.ok(apart.filter(metres => metres < 0.62).length >= 4, `they are ${apart.map(metres => metres.toFixed(2)).join(' ')} m apart`);

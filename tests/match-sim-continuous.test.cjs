@@ -88,6 +88,8 @@ test('a whole continuous match has the same physical events and RNG as the headl
   assert.equal(watched.run('M.simulation.rngState'), headless.run('M.simulation.rngState'));
   assert.deepEqual(watched.json('M.simulation.events'), headless.json('M.simulation.events'));
   assert.deepEqual(watched.json('M.simulation.match.score'), headless.json('M.simulation.match.score'));
-  assert.equal(watched.run('M.simulationPlayback.metrics.steps-M.simulation.clock.stoppedTicks'), 4200);
+  // The whistle waits for a chance that is on when the time is up (final-whistle.js).
+  const { maximumSeconds } = watched.json('BALANCE.finalWhistle'), playedSteps = watched.run('M.simulationPlayback.metrics.steps-M.simulation.clock.stoppedTicks');
+  assert.ok(playedSteps >= 4200 && playedSteps <= 4200 + maximumSeconds * 10, `${playedSteps} steps`);
   assert.equal(watched.run('M.fieldView'), '3d');
 });

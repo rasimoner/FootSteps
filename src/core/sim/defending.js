@@ -24,7 +24,7 @@ export function prepareSimulationDefenders(simulation, control) {
   const manualId = control?.playerId;
   const context = { victim, direct: defendingManualRunner(control, victim), pressers: pressersOfStanding(simulation, victim, manualId) };
   for (const player of runtime.players) {
-    player.motionMode = null;
+    if (player !== victim || player.motionMode !== 'sharpTurn') player.motionMode = null;
     recoverSimulationDefender(simulation, player);
     if (simulation.ball.heldBy != null) { player.duel.tackle = null; continue; }
     if (defenderAvailable(player, victim, manualId)) prepareDefender(simulation, player, context);

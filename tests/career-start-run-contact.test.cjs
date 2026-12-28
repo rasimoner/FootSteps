@@ -13,7 +13,7 @@ function acceleratingCarrier(direction, pressured, { opponent = false, ball = { 
     Object.assign(player, {position:{x:-direction*(side?30:15), y:index*4-20}, velocity:{x:0,y:0}});
   }
   Object.assign(owner,{position:{x:direction*10,y:0}, heading:direction>0?0:Math.PI, velocity:{x:0,y:0}});
-  if (pressured) Object.assign(them.players[3], {position:{x:direction*11.4,y:.4},heading:Math.PI});
+  if (pressured) Object.assign(them.players[3], {position:{x:direction*11.4,y:.2},heading:Math.PI});
   api.placeSimulationBall(sim,{position:{x:direction*(10+ball.ahead),y:ball.beside},teamId:us.id,ownerId:owner.id});
   api.forceSimulationDribble(sim,owner.id);
   api.resumeLive(); game.manual=false;
@@ -57,7 +57,7 @@ for (const direction of [-1, 1]) {
   });
 }
 
-test('an established moving carry retains its original release interval and speed', () => {
+test('a runner pushes the ball as far as ever and can play it again with his next step', () => {
   const { api, sim, owner } = acceleratingCarrier(1, false);
   owner.attributes.dribbling = 100;
   owner.attributes.technique = 100;
@@ -71,14 +71,13 @@ test('an established moving carry retains its original release interval and spee
   const distance = (settings.touchMinimum + owner.carrySpeedRatio * settings.touchSpeedDistance) * (1 + settings.naturalTouchLead);
   const duration = Math.max(settings.touchMinimumSeconds, distance / owner.velocity.x);
   api.kickSimulationDribble(sim, owner, false);
-  assert.equal(sim.ball.controlAfterTick - sim.tick, Math.ceil((duration - data.clock.epsilon) / data.clock.stepSeconds));
+  assert.equal(sim.ball.controlAfterTick - sim.tick, Math.round(settings.touchMinimumSeconds / data.clock.stepSeconds));
   assert.ok(Math.abs(sim.ball.velocity.x - (distance / duration + data.ball.rollingDeceleration * duration / 2)) < 1e-8);
 });
 
 test('early recovery does not beat an opponent already in contact with the same ball', () => {
   const { api, sim, game, owner } = acceleratingCarrier(1, false);
-  for (let index = 0; index < 4; index++) api.stepDerby(game, {});
-  assert.equal(sim.ball.ownerId, null);
+  while (sim.ball.ownerId != null) api.stepDerby(game, {});
   const ball = sim.ball, rival = sim.teams[1].players[3];
   const before = { position: { ...ball.position }, velocity: { ...ball.velocity }, height: 0, verticalVelocity: 0 };
   rival.position = { ...before.position };
