@@ -38,12 +38,15 @@ export function bindStick(pad, start, element = id => document.getElementById(id
 
 const justLifted = ({ lifted }) => !!lifted && performance.now() - lifted.at < SANTRA_DATA.derby.liftTogetherMs;
 
-/* Where the thumb shows a team-mate. Both thumbs often come up together, and the one on the stick a moment earlier: it still means the man
-   it has shown so far. */
-export const stickForPass = pad => justLifted(pad) ? { x: pad.lifted.x, y: pad.lifted.y } : { x: pad.x, y: pad.y };
+/* Where the thumb shows a team-mate, or a part of the goal. Both thumbs often come up together, and the one on the stick a moment earlier: it
+   still means what it has shown so far. */
+export const stickForStrike = pad => justLifted(pad) ? { x: pad.lifted.x, y: pad.lifted.y } : { x: pad.x, y: pad.y };
 
-// Whether what is asked for is shown by a thumb on the screen: that of a pass may have come up just now.
-export const isShownByThumb = (pad, { action, preparing }) => pad.touchSteering || (action ?? preparing?.action) === 'pass' && justLifted(pad);
+const STRIKES = ['pass', 'shot'];
+export const isStrike = action => STRIKES.includes(action);
+
+// Whether what is asked for is shown by a thumb on the screen: that of a pass or a shot may have come up just now.
+export const isShownByThumb = (pad, { action, preparing }) => pad.touchSteering || isStrike(action ?? preparing?.action) && justLifted(pad);
 
 function bindKeys(pad, actions) {
   const held = new Set();

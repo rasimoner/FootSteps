@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { careerGame, giveBall } = require('./support/career-buttons.cjs');
 
 /* Both thumbs often come up together, the one on the stick a moment before the other. The pass still goes to the man it has shown: the man
-   who had the mark under his feet. */
+   who had the mark under his feet. And the shot goes to the side of the goal it has shown. */
 const MOMENT = 1, LATER = 3;
 
 /* One man stands free up the pitch, where the best pass goes; the other one behind the passer, where the thumb points. Everybody else is far
@@ -46,4 +46,23 @@ test('one that has left the stick a while ago shows nobody any more', () => {
   scene.letGoStick(); scene.step(LATER);
   scene.release('pass');
   assert.equal(receiverOf(scene), scene.ahead.id);
+});
+
+// Where the shot goes whose thumb has pointed to one side of the goal, 1 or -1, and came up `wait` steps before the button.
+function shotLetGo(side, wait) {
+  const scene = careerGame('touch');
+  giveBall(scene, { x: 38 });
+  scene.touch('stick', 'pointerdown', { pointer: 2, x: 50 + 40 * scene.simulation.teams[0].direction, y: 50 + 30 * side });
+  scene.press('shoot'); scene.step(MOMENT);
+  scene.touch('stick', 'pointerup', { pointer: 2 });
+  scene.step(wait); scene.release('shoot'); scene.step(8);
+  return scene.simulation.events.find(({ type }) => type === 'shot').target.y;
+}
+
+test('a shot goes to the side the thumb has shown a moment before the button came up', () => {
+  for (const side of [1, -1]) assert.ok(shotLetGo(side, MOMENT) * side > 2, `side ${side}`);
+});
+
+test('a thumb that is long gone leaves the corner to him', () => {
+  assert.equal(shotLetGo(1, LATER), shotLetGo(-1, LATER));
 });

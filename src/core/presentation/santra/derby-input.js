@@ -1,7 +1,7 @@
 import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
-import { bindStick, stickForPass } from './controls.js';
+import { bindStick, isStrike, stickForStrike } from './controls.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
@@ -181,7 +181,7 @@ function submit({ pad, actions }, id, rec) {
   pad.request = { action, kind, power:power(rec.start), ...stickFor(action,pad) };
 }
 
-const stickFor = (action,pad) => action === 'pass' ? stickForPass(pad) : { x:pad.x, y:pad.y };
+const stickFor = (action,pad) => isStrike(action) ? stickForStrike(pad) : { x:pad.x, y:pad.y };
 
 function heldStrikeButton({ active, layout }) {
   return layout === 'attack' ? ['shoot','pass','through'].find(button => active.has(button) && !active.get(button).cancelSwipe) : null;
