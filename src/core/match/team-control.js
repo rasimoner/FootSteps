@@ -110,7 +110,7 @@ function keepPassRequest(game, previous) {
   const index = game.pending?.passIndex;
   if (index == null) return previous === game.selectedId;
   const { ball, events } = game.simulation;
-  if (ball.flight?.eventIndex === index) return true;
+  if (ball.flight) return ball.flight.eventIndex === index;
   const pass = events[index];
   return pass.success && pass.actualToId === ball.ownerId && game.selectedId === ball.ownerId || outlastsBadTouch(game, pass);
 }

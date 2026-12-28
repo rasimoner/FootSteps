@@ -46,6 +46,14 @@ test('the thumb may still change its mind while the ball is on its way', () => {
   assert.deepEqual([second.fromId, second.toId], [man.id, passer.id]);
 });
 
+test('once he has played it on nothing is asked for any more', () => {
+  const fixture = triangle(), { simulation, game, last } = fixture;
+  play(fixture);
+  assert.equal(simulation.ball.flight?.toId, last.id, 'the second pass is on its way');
+  fixture.api.stepDerby(game, {});
+  assert.deepEqual([game.pending, game.meantPass], [null, null]);
+});
+
 test('a button pressed twice in a hurry is one pass', () => {
   const played = play(triangle(), { after: 0 });
   assert.equal(played.filter(({ type }) => type === 'pass').length, 1);
