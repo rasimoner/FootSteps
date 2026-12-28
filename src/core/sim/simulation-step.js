@@ -52,7 +52,8 @@ export function stepSimulation(simulation, replayBall, control) {
   if (replayBall === undefined) watchSimulationBall(simulation, control);
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   const aims = aimsRoundBodies(simulation, control);
-  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, { aim: aims.get(player), brake: brakeOf(simulation, player) });
+  const followsLine = usesCareerGameplayRules(simulation);
+  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, { aim: aims.get(player), brake: brakeOf(simulation, player), followsLine });
   separateSimulationBodies(simulation);
   if (replayBall === undefined) {
     observePossessionCommentary(simulation, control);

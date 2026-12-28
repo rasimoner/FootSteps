@@ -2,7 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
 
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
-const { max, sqrt, hypot, abs, SQRT2 } = Math;
+const { max, sqrt, hypot, abs, atan2, sin, cos, SQRT2 } = Math;
 
 // `brake` is how hard he can stop, which is more than he can speed up when he goes for the ball.
 export function accelerateInsidePitch(player, desired, brake = player.limits.acceleration) {
@@ -53,4 +53,12 @@ export function limitTurnAtBoundary(player, velocity) {
   if (isClearOfPitchBoundaries(player)) return velocity;
   const bounds = pitchVelocityBounds(player, MATCH_SIM_DATA.clock.stepSeconds);
   return { x: clampSimValue(velocity.x, bounds.minX, bounds.maxX), y: clampSimValue(velocity.y, bounds.minY, bounds.maxY) };
+}
+
+/* A man with the ball who heads for the line runs on along it. He looks the way he really goes, not out over the line, unless
+   he goes nearly straight at it and little is left of his run. */
+export function courseInsidePitch(player, { way, pace }) {
+  const wanted = { x: cos(way) * pace, y: sin(way) * pace }, { x, y } = limitTurnAtBoundary(player, wanted), left = hypot(x, y);
+  if (x === wanted.x && y === wanted.y) return { way, pace };
+  return { way: left > MATCH_SIM_DATA.dribbling.followsLineSpeed ? atan2(y, x) : way, pace: left };
 }

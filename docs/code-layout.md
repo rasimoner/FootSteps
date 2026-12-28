@@ -219,7 +219,7 @@ Genişletme noktaları (`core/hooks.js`):
 | `src/lab.html` | Oyunla bağlantısız ikinci Vite girişi; `/ManagerStory/lab.html` |
 | `core/sim/simulation-state.js` | Girdi kopyası, takım/oyuncu durumu ve salt-okunur bağımsız çıktı kopyası |
 | `core/sim/simulation-step.js` | 0,1 sn adım, kare zamanı birikimi, sahiplik geçişleri ve faz saati |
-| `core/sim/player-movement.js`, `pitch-movement.js` | Özelliklerden kapasite, aciliyet/yürüyüş, ivme ve dönüş; çizgide vektör ivme bütçesiyle önceden frenleme |
+| `core/sim/player-movement.js`, `pitch-movement.js` | Özelliklerden kapasite, aciliyet/yürüyüş, ivme ve dönüş; çizgide vektör ivme bütçesiyle önceden frenleme, topu süren adamın çizgi boyunca dönmesi |
 | `core/sim/team-shape.js` | Top/taktikten blok, hat çapaları, ortak hedef zarfı ve kaleci |
 | `core/sim/off-ball-roles.js`, `off-ball-targets.js` | Ayrı karar saatleri; basan, örten, markaj, destek, derin koşu; gerçek rakip pas çizgisi |
 | `core/sim/team-measurements.js` | Kaleci hariç, basan dahil gerçek boy/en; pres uzaklığı ve ilk tepki |
