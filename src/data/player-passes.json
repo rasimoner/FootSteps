@@ -7,7 +7,7 @@
   "lead": { "guesses": 5, "shares": [1, 0.6, 0.2], "toFeetShares": [0.2], "worthSeconds": 0.3, "marginMetres": 1 },
   "meeting": { "atHisFeetMetres": 0.6 },
   "outlook": { "openMetres": 0.3, "tightMetres": 0 },
-  "mark": { "radiusMetres": 0.75, "corners": 19, "arcDegrees": 200, "screenEdge": 0.92 },
+  "mark": { "radiusMetres": 0.75, "corners": 19, "arcDegrees": 200, "screenEdge": 0.92, "bodyHeights": [0, 0.9, 1.8] },
   "oneTouch": { "highestMetres": 0.4, "turnDegrees": 20, "errorFactor": 1.4, "impatientSeconds": 0.15 },
   "through": {
     "sameWayDegrees": 6, "aheadMetres": [7, 12, 18], "towardsGoal": [0, 0.5], "arrivalSpeeds": [4, 7], "rollOnMetres": 2, "tapMetres": 8, "fullMetres": 20, "awayFromWishedCost": 0.03,

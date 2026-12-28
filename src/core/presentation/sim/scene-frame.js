@@ -2,6 +2,7 @@ import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { sampleNetStrike, sampleSceneBall, sampleSceneSpin } from './ball-sample.js';
 import { bodyHeading } from './scene-body-heading.js';
+import { standingSkill } from '../../sim/carry-skill-data.js';
 import { sampleBallExit } from './ball-exit.js';
 import { sceneStrikeCue } from './scene-strike-cue.js';
 import { sceneTouchCue } from './scene-touch-cue.js';
@@ -23,7 +24,7 @@ export function sampleSimulationScene(playback, options = {}) {
   return { tick: current.tick, half: current.half, phase: current.phase, teamsRelocated: current.teamsRelocated, alpha,
     physicsTime, matchTime: current.matchTime,
     players: current.players.filter(player => !player.sentOff).map(player => scenePlayer(player, before.get(player.id), { alpha, cut, time: physicsTime, strike: sceneStrikeCue(player.id, current, physicsTime),
-      carrying: isDribbling(player, current.ball), inTrick: !!current.ball.carry?.skill })),
+      carrying: isDribbling(player, current.ball), inTrick: !!standingSkill(current.ball.carry) })),
     ball: sceneBall(previous, current, alpha), contacts: current.contacts };
 }
 

@@ -42,7 +42,7 @@ function turnsOf(pictures, seconds) {
     const around = angles.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1);
     if (angle < TURN_RADIANS || angle < Math.max(...around) || angles.slice(Math.max(0, index - TURN_PICTURES), index).includes(angle)) return [];
     const near = pictures.slice(Math.max(0, index - 1), index + EARLY_PICTURES + 1);
-    return [{ time: pictures[index].time, degrees: angle * 180 / Math.PI, touched: near.some(({ gap }) => gap < TOUCHED_METRES), isTaken: !!pictures[index].isTaken }];
+    return [{ time: pictures[index].time, degrees: angle * 180 / Math.PI, touched: near.some(({ gap }) => gap < TOUCHED_METRES), isTaken: near.some(({ isTaken }) => isTaken) }];
   });
 }
 

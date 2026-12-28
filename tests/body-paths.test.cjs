@@ -10,8 +10,8 @@ function chase({ shielder, chaser, api, simulation, seconds = 1.5 }) {
   for (let step = 0; step < Math.round(seconds / STEP_SECONDS); step++) {
     simulation.tick++;
     const aims = api.aimsRoundBodies(simulation, null);
-    api.integrateSimPlayer(shielder, null, aims.get(shielder));
-    api.integrateSimPlayer(chaser, null, aims.get(chaser));
+    api.integrateSimPlayer(shielder, null, { aim: aims.get(shielder) });
+    api.integrateSimPlayer(chaser, null, { aim: aims.get(chaser) });
     api.separateSimulationBodies(simulation);
     track.push(plain(chaser.position));
   }
@@ -40,7 +40,7 @@ test('team-mates whose ways cross give each other room before they meet', () => 
   for (let step = 0; step < 15; step++) {
     simulation.tick++;
     const aims = api.aimsRoundBodies(simulation, null);
-    for (const player of [one, other]) api.integrateSimPlayer(player, null, aims.get(player));
+    for (const player of [one, other]) api.integrateSimPlayer(player, null, { aim: aims.get(player) });
     nearest = Math.min(nearest, Math.hypot(one.position.x - other.position.x, one.position.y - other.position.y));
   }
   assert.ok(nearest > 0.6, `they pass ${nearest.toFixed(2)} m apart by themselves`);

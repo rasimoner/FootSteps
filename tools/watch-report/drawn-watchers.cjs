@@ -3,7 +3,7 @@ const { readLegSurface } = require('../ball-report/leg-surface.cjs');
 const { ball: { radius: BALL_RADIUS } } = require('../../src/data/match-sim.json');
 const path = require('node:path');
 
-const PICTURES_PER_SECOND = 60, SIDES = ['Left', 'Right'], DEGREES = 180 / Math.PI, STANDING_SPEED = 0.5, NEAR_METRES = 20;
+const PICTURES_PER_SECOND = 60, SIDES = ['Left', 'Right'], DEGREES = 180 / Math.PI, STANDING_SPEED = 0.5, SETS_OFF_STEPS = 4, NEAR_METRES = 20;
 const GLOVE = { longMetres: 0.17, thickMetres: 0.031 }; // from the wrist to the finger tips, and from the bones to the palm
 
 /* What a phone shows of all this: which way the chest and the head of the drawn men go from the ball, how far a neck is turned, and how
@@ -24,7 +24,7 @@ function createPictures(scene, sampler) {
     for (const time of timesOf(frames, moments)) {
       while (frames[index].physicsTime < time) index++;
       const sample = sampler.sampleSimulationScene({ previousFrame: frames[index - 1], frame: frames[index], accumulatorSeconds: time - frames[index - 1].physicsTime });
-      yield { time, sample, ball: scene.actors.apply(sample).ball };
+      yield { time, sample, ball: scene.actors.apply(sample).ball, soon: frames[Math.min(frames.length - 1, index + SETS_OFF_STEPS)] };
     }
   };
 }
@@ -47,18 +47,21 @@ function readShot({ frames, keeperId, shot, outcome }, { scene, surfaceOf, pictu
 // Read picture by picture: the next one moves the same bodies on.
 function readStretch(frames, { scene, pictures }) {
   const looks = [];
-  for (const { sample, ball } of pictures(frames)) looks.push(...sample.players.filter(player => defends(player, sample)).map(player => readLook(scene, { player, ball })));
+  for (const { sample, ball, soon } of pictures(frames)) looks.push(...sample.players.filter(player => defends(player, sample)).map(player => ({ ...readLook(scene, { player, ball }), stands: isStill(player) && isStill(soon.players.find(({ id }) => id === player.id)) })));
   return looks;
 }
+
+// Who has set off a moment later is taking his first step.
+const isStill = ({ velocity: { x, y = 0, z = 0 } }) => Math.hypot(x, y, z) < STANDING_SPEED;
 
 const defends = ({ teamId, duel, position, slot }, { ball }) => slot !== 'GK' && ball.teamId !== teamId && !ball.restart && duel.state !== 'grounded' && Math.hypot(ball.position.x - position.x, ball.position.z - position.z) < NEAR_METRES;
 
 const actorOf = ({ runtime }, id) => runtime.players.find(player => player.id === id && !player.offPitch);
 
 // In degrees away from the ball, seen from above; the head also from the chest it is on, whichever way that leans.
-function readLook(scene, { player: { id, velocity }, ball }) {
+function readLook(scene, { player: { id }, ball }) {
   const { bones } = actorOf(scene, id), [chest, head] = [bones.Spine2, bones.Head].map(bone => frontOf(scene, bone)), at = placeOf(scene, bones.Head), way = Math.atan2(ball.position.x - at.x, ball.position.z - at.z);
-  return { chest: apart(Math.atan2(chest.x, chest.z), way), head: apart(Math.atan2(head.x, head.z), way), neck: head.angleTo(chest) * DEGREES, stands: Math.hypot(velocity.x, velocity.z) < STANDING_SPEED };
+  return { chest: apart(Math.atan2(chest.x, chest.z), way), head: apart(Math.atan2(head.x, head.z), way), neck: head.angleTo(chest) * DEGREES };
 }
 
 const frontOf = ({ THREE }, bone) => new THREE.Vector3(0, 0, 1).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()));

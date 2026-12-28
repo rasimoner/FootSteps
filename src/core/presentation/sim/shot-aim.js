@@ -1,5 +1,6 @@
 import { foreseeManualShot } from '../../sim/manual-shot.js';
 import { activeStrike } from '../../sim/strike-process.js';
+import { isShownByThumb, stickForStrike } from '../santra/controls.js';
 import { careerScreenDirection } from './career-screen-direction.js';
 import { createShotAimRing } from './shot-aim-ring.js';
 
@@ -36,7 +37,7 @@ function strikingPlace({ ball }, { id, position }) {
 function heldShot({ held, pad }, view) {
   const preparing = held();
   if (preparing?.action !== 'shot' || preparing.kind === 'fake') return null;
-  return pad.touchSteering ? aimOnScreen({ x:pad.x, y:pad.y, preparing }, view).preparing : preparing;
+  return isShownByThumb(pad, { preparing }) ? aimOnScreen({ ...stickForStrike(pad), preparing }, view).preparing : preparing;
 }
 
 // Once the button is up it is the strike itself. Nothing is known yet of a shot whose ball is still on its way to him.

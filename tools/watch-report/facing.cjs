@@ -1,7 +1,8 @@
-const STEP_SECONDS = 0.1, KEEPER_METRES = 35, DEFENDER_METRES = 20, STANDING_SPEED = 0.5;
+const STEP_SECONDS = 0.1, KEEPER_METRES = 35, DEFENDER_METRES = 20, STANDING_SPEED = 0.5, SETS_OFF_METRES = 2;
 
 /* Follows a match step by step and keeps how far everybody who defends has turned away from the ball: the keeper while the
-   other team has it within 35 metres of him, a defender who marks a man, one who is near the ball. */
+   other team has it within 35 metres of him, a defender who marks a man, one who is near the ball. Who is wanted somewhere
+   else runs there from his first step on: he does not stand any more. */
 function createWatchers() {
   const kept = { keeper: [], marker: [], near: [] }, shots = [], away = createStretches();
   let before = null, seconds = 0, seen = 0;
@@ -22,14 +23,14 @@ function createWatchers() {
 function lookOf({ ball, teams, match, referee, time }) {
   const isOpen = match.phase === 'playing' && !ball.restart && !referee.stoppage;
   const men = teams.flatMap(({ id: teamId, players }) => players.filter(({ sentOff }) => !sentOff).map(player => ({ id: player.id, teamId, slot: player.slot, role: player.role, line: player.line, x: player.position.x, y: player.position.y, heading: player.heading,
-    speed: Math.hypot(player.velocity.x, player.velocity.y), isDown: player.duel.state === 'grounded' })));
+    speed: Math.hypot(player.velocity.x, player.velocity.y), setsOff: Math.hypot(player.target.x - player.position.x, player.target.y - player.position.y) > SETS_OFF_METRES, isDown: player.duel.state === 'grounded' })));
   return { time, isOpen, men, ball: { ...ball.position, teamId: ball.teamId, heldBy: ball.heldBy } };
 }
 
 function keepStep(kept, { now: { men, ball, time }, away }) {
   for (const man of men) {
     if (man.teamId === ball.teamId || man.isDown) { away.end(man.id); continue; }
-    const metres = Math.hypot(ball.x - man.x, ball.y - man.y), look = { degrees: turnedAway(man, ball), stands: man.speed < STANDING_SPEED };
+    const metres = Math.hypot(ball.x - man.x, ball.y - man.y), look = { degrees: turnedAway(man, ball), stands: man.speed < STANDING_SPEED && !man.setsOff };
     if (man.slot === 'GK') {
       if (metres < KEEPER_METRES) { kept.keeper.push(look); away.follow(man.id, look.degrees > 90, time); } else away.end(man.id);
       continue;

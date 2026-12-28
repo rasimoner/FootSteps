@@ -1,6 +1,6 @@
 {
   "name": "footsteps",
-  "version": "0.45.0",
+  "version": "0.46.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -27,6 +27,7 @@
     "sim:pressure-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/pressure-report.cjs",
     "sim:watch-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/watch-report.cjs",
     "sim:pass-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/pass-report.cjs",
+    "sim:dribble-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/dribble-report.cjs",
     "sim:aim-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/aim-report.cjs",
     "sim:flight-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/flight-report.cjs",
     "sim:finesse-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/finesse-report.cjs",

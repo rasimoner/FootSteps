@@ -6,14 +6,14 @@ const { settle } = DRIBBLE_VIEW, NOBODYS = { touch: null, held: null, carrierId:
    bending its way no more than a ball on grass does. */
 export function rollBack(ball, { motor, seconds }) {
   const goal = motor.clone().sub(ball.motor).divideScalar(seconds).setY(0).addScaledVector(motor.clone().sub(ball.position).setY(0), 1 / settle.homingSeconds);
-  bendWay(ball, goal, seconds);
+  bendWay(ball, goal, { seconds });
   ball.position.addScaledVector(ball.velocity, seconds).setY(motor.y);
   Object.assign(ball, NOBODYS);
 }
 
 /* A ball that nobody is at never turns sharply: it slows down first, or comes round in a curve. */
-export function bendWay({ velocity }, goal, seconds) {
-  const push = goal.sub(velocity).clampLength(0, settle.homingPush * seconds), speed = velocity.length();
+export function bendWay({ velocity }, goal, { seconds, hardest = settle.homingPush }) {
+  const push = goal.sub(velocity).clampLength(0, hardest * seconds), speed = velocity.length();
   if (speed < settle.freeSpeed) return velocity.add(push);
   const along = velocity.clone().multiplyScalar(push.dot(velocity) / speed ** 2);
   return velocity.add(along).add(push.sub(along).clampLength(0, settle.bendSpeed * seconds * speed));

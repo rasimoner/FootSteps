@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% paslar</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try its passes on a phone: the ball goes to the teammate the thumb points at, and a bow of light in front of him shows who it will be. A launcher opens twenty-one scenes in the page with the frame rate above them: first a passing triangle, a through ball behind the defence and a one-touch pass, then shots, a cross, turns, duels, open play watched as the manager, and a new career. A table compares the passes before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% top sürme ve çalım</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try its dribbling on a phone: the player plants a foot and turns, beats a defender with a well-timed move, and takes a pass along the way the thumb shows. A launcher opens twenty-four scenes in the page with the frame rate above them: first a sharp turn, a one against one and a first touch, then passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares the dribbling before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -43,23 +43,23 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Pas, gösterdiğin adama gidiyor</h1>
-<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.44.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
+<h1>Ayağını bas, dön, adamını geç</h1>
+<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.45.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Paslar, önce ve sonra</h2>
-<p>Canlı sürüm (0.44.0) ve bu sürüm. Ayar yaparken kullanılmayan 20 maçta aynı anlardan 2.166 pas, dik ve yatay telefonda; frikik 1.200 maçtan.</p>
+<h2>Top sürme, önce ve sonra</h2>
+<p>Canlı sürüm (0.45.0) ve bu sürüm, ayar yaparken kullanılmayan 24 maçta, aynı anlardan.</p>
 <table>
 <thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
-<tr><td>Gösterdiğin arkadaşa atılan pas</td><td>%71</td><td>%97</td></tr>
-<tr><td>Yolu açık, 20 metreden yakın: takımda kalan</td><td>%57</td><td>%92</td></tr>
-<tr><td>Joystick boşta: takımda kalan</td><td>%40</td><td>%90</td></tr>
-<tr><td>Rastgele seçilen arkadaş, kapalılar dahil</td><td>%53</td><td>%79</td></tr>
-<tr><td>Aynı anlarda yapay zekânın kendi pası</td><td>%90</td><td>%90</td></tr>
-<tr><td>Ara pası, joystick boşta: takımda kalan</td><td>%39</td><td>%71</td></tr>
-<tr><td>Yapay zekânın direkt frikiğinden gol</td><td>%15</td><td>%7</td></tr>
+<tr><td>Geriye dönüş, hızının %70’ine</td><td>1,7 sn</td><td>1,0 sn</td></tr>
+<tr><td>Yana dönüş, hızının %70’ine</td><td>0,9 sn</td><td>0,5 sn</td></tr>
+<tr><td>Geriye dönüşten sonra top rakipte</td><td>%29</td><td>%17</td></tr>
+<tr><td>İlk dokunuştan sonra gösterdiğin yöne koşmak</td><td>0,8 sn</td><td>0,4 sn</td></tr>
+<tr><td>Makas, doğru anda: rakibi geçtin</td><td>%45</td><td>%85</td></tr>
+<tr><td>Makas, geç kalınca: top rakipte</td><td>%67</td><td>%73</td></tr>
+<tr><td>Şut çalımı, doğru anda: rakibi geçtin</td><td>%46</td><td>%77</td></tr>
 </tbody>
 </table>
 </section>
@@ -73,7 +73,10 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
-  {id:'passing-triangle',name:'Pas üçgeni',text:'Oyuncu modu, yakın kamera. İki arkadaşın yakınında, ortada bir rakip var. Ekranda bir arkadaşını göster, Pas’a bas: top ona gider, sıra ona geçer, oradan devam et. Pas basılıyken alıcının ayağının önünde bir yay çıkar: yeşil açık, sarı dar, kesik pembe kapalı ya da ofsayt. Joysticke hiç dokunmadan da bas: en iyi boş arkadaşa gider',hint:'Joystickle bir arkadaşını göster, Pas’a bas. Yay, topun kime gideceğini gösterir. Dokununca oyun başlar.',camera:'close'},
+  {id:'sharp-turn',name:'Ani dönüş',text:'Oyuncu modu, yakın kamera. Topla koşuyorsun, bir rakip karşıdan geliyor: joysticki sağa it, bir saniye sonra birden sola çevir. Oyuncu ayağını basar, frenler, topu yeni yöne alır ve hızlanır. Baştan’a bas, bu kez yukarı ya da aşağı dön; sonra Depar basılıyken dene: hızlıyken dönmek daha uzun sürer',hint:'Joysticki sağa it, bir saniye sonra birden sola çevir. Dokununca oyun başlar.',camera:'close'},
+  {id:'beat-your-man',name:'Bire bir çalım',text:'Oyuncu modu, yakın kamera. Stoper üstüne geliyor: joysticki sağa it, o 3 metre önündeyken Depar’a basıp aşağı kaydır: makas. Doğru andaysa ters ayakta kalır, ekranda “Ters ayak!” yazar ve yanından geçersin. Geç yaparsan topu kaptırırsın; erken yaparsan rakip çalımı okur ve topa koşar. Baştan’a bas, sola kaydır: dönüş. Yukarı: gökkuşağı, biraz daha erken. Sağa: topu açıp depar',hint:'Joysticki sağa it. Rakip 3 metre önündeyken Depar’a bas ve aşağı kaydır: makas.',camera:'close'},
+  {id:'first-touch',name:'İlk dokunuş',text:'Oyuncu modu, yakın kamera. Pas sana geliyor, arkadan bir rakip koşuyor: top gelmeden joysticki bir yöne it ve tut. Oyuncu topu durdurmadan o yöne alır ve koşar. Baştan’a bas, başka bir yön dene; sonra joysticke dokunmadan bekle ve farkı gör',hint:'Pas geliyor: joysticki gitmek istediğin yöne it ve tut. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
+  {id:'passing-triangle',name:'Pas üçgeni',text:'Oyuncu modu, yakın kamera. İki arkadaşın yakınında, ortada bir rakip var. Ekranda bir arkadaşını göster, Pas’a bas: top ona gider, sıra ona geçer, oradan devam et. Pas basılıyken alıcının ayağının önünde bir yay çıkar: yeşil açık, sarı dar, kesik pembe kapalı ya da ofsayt. Arkadaşın ekranda değilse kenarda aynı renkte bir ok görürsün. Joysticke hiç dokunmadan da bas: en iyi boş arkadaşa gider',hint:'Joystickle bir arkadaşını göster, Pas’a bas. Yay, topun kime gideceğini gösterir. Dokununca oyun başlar.',camera:'close'},
   {id:'through-ball',name:'Ara pası',text:'Oyuncu modu, yakın kamera. Önündeki arkadaşın savunmanın arkasına koşuyor: joysticke dokunma ya da sağa it, hemen Ara Pası’na bas. Kısa basınca top yerden, koşu yoluna gider; uzun basınca savunmanın üstünden aşar. Arkadaşın durmadan, koşarak alır. Sonra kaleye koş, önünde yalnız kaleci var',hint:'Arkadaşın koşuyor: hemen Ara Pası’na bas, sonra kaleye koş. Dokununca oyun başlar.',camera:'close'},
   {id:'one-touch-pass',name:'Tek pas',text:'Oyuncu modu, yakın kamera. Pas sana geliyor: top gelmeden Pas’a bas. Oyuncu topu durdurmadan arkadaşına çevirir. Sonra Baştan’a bas, bu kez joystickle başka birini göster; vücudunun arkasında kalan arkadaşa önce topu alır, sonra atar',hint:'Pas sana geliyor. Top gelmeden Pas’a bas: durdurmadan çevirir. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
   {id:'curled-shot',name:'Falsolu plase',text:'Oyuncu modu, yakın kamera. Önünde yalnız kaleci var ve yolunu kapatıyor. Joysticki uzak köşeye (sol direk) doğru it ve koş; ceza sahasına girince Şut’a bas, parmağını aşağı kaydırıp bırak: Plase. Top kalecinin etrafından dolanıp uzak köşeye girer. Noktalar topun kıvrılan yolunu gösterir. Sonra Baştan’a bas, aynı yere düz vur: çoğunlukla kaleci tutar',hint:'Joysticki sol direğe doğru it ve koş. Ceza sahasında Şut’a basıp aşağı kaydır: Plase.',camera:'close'},

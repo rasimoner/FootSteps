@@ -3,7 +3,7 @@ const { readBootPoints } = require('./boot-points.cjs');
 
 const PICTURES_PER_SECOND = 60, SIDES = ['Left', 'Right'], KEEPER_DOWN_SECONDS = 1.8, NANOSECONDS_PER_MILLISECOND = 1e6;
 const SLOW_MOTION = 0.5, REPLAY_MARGIN_SECONDS = 1.2, REPLAY_GAP_SECONDS = 0.05;
-const OFF_HIS_FEET = /dive|cheer|fall|slide|bicycle|scorpion/i;
+const OFF_HIS_FEET = /dive|cheer|fall|slide|kneel|bicycle|scorpion/i;
 
 /* Draws every picture of a recorded stretch as a phone shows it and keeps where the boots are. `view` is the checkout
    whose view draws them, so that two versions can be asked about the same match. The scripted keyboard holds
@@ -75,7 +75,7 @@ function readBody(actor, { soleOf, THREE }) {
     boots: Object.fromEntries(SIDES.map(side => { const { x, y, z } = placeOf(`${side}ToeBase`); return [side, { x, y, z, sole: soleOf(actor, side) }]; })) };
 }
 
-// A slide, a fall, a dive or a celebration: there a boot may go over the grass.
+// A slide, a fall, one knee on the grass, a dive or a celebration: there a boot may go over the grass.
 function isOffHisFeet({ motion, act, keeper }, { sample, time }) {
   if (motion?.name === 'tackle' || sample.celebration?.action || act && OFF_HIS_FEET.test(act.name)) return true;
   return keeper && reactionsOf(sample).some(at => at <= time && time - at < KEEPER_DOWN_SECONDS);

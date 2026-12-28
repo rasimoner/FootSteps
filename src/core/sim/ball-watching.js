@@ -1,6 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import WATCHING from '../../data/match-sim-watching.json';
+import { takerOf } from './ball-taking.js';
 import { preparingBicycleId } from './bicycle.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { clampSimValue, pointDistance } from './geometry.js';
@@ -38,7 +39,8 @@ function openToStrike(simulation, player) {
 // The stick tells a keeper whom to serve, and never where to go.
 const steeredId = (byId, control) => byId.get(control?.playerId)?.slot === 'GK' ? null : control?.playerId;
 
-const withTheBall = simulation => [simulation.ball.ownerId, simulation.ball.carry?.playerId, simulation.ball.heldBy, preparingBicycleId(simulation)];
+// Whoever goes for the ball runs, whatever his place in the team.
+const withTheBall = simulation => [simulation.ball.ownerId, simulation.ball.carry?.playerId, simulation.ball.heldBy, takerOf(simulation)?.id, preparingBicycleId(simulation)];
 
 // With the ball in his hands he looks for a team-mate, not at his own goal.
 function lookUpfield({ teams, ball }, keeper) {

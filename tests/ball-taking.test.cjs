@@ -34,6 +34,13 @@ test('whoever is first to it goes for it, and the ball stays free until then', (
   assert.equal(simulation.ball.taking, undefined);
 });
 
+test('whatever his place in the team, he runs for it and does not walk there sideways', () => {
+  const { api, simulation, taker } = looseBall({ velocity: { x: 0, y: 3 }, rival: { x: 3, y: 0 } });
+  taker.role = 'block';
+  api.goForBall(simulation, taker);
+  for (let step = 0; step < 4; step++) { api.stepSimulation(simulation); assert.notEqual(taker.motionMode, 'watch'); }
+});
+
 test('the picture is told ahead of time whose boot comes, where and when', () => {
   const { api, simulation, taker } = looseBall({ velocity: { x: 3, y: 0 }, rival: { x: 3, y: 0.2 } }), foreseen = [];
   for (let step = 0; step < 25 && simulation.ball.ownerId == null; step++) {
@@ -79,6 +86,8 @@ test('nobody reaches for the ball through the man who shields it', () => {
   taker.position = { x: -0.7, y: 0 };
   assert.equal(api.mayGoForBall(simulation, taker, carrier), false);
   taker.position = { x: 0.5, y: 1.2 };
+  assert.equal(api.mayGoForBall(simulation, taker, carrier), false, 'nor when it is close at his feet');
+  simulation.ball.position = { x: 0.7, y: 0 };
   assert.equal(api.mayGoForBall(simulation, taker, carrier), true);
 });
 

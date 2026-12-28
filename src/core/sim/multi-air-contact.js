@@ -3,10 +3,10 @@ import SKILL_DATA from '../../data/match-sim-skills.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { simulationCarrySkillData } from './carry-skill-data.js';
+import { carrySkillPattern } from './carry-skill-data.js';
 
 export function completedMultiAirSkill(ball) {
-  const skill = ball.carry?.skill, pattern = SKILL_DATA.air[skill?.kind];
+  const skill = ball.carry?.skill, pattern = skill && !skill.onTheRun ? SKILL_DATA.air[skill.kind] : null;
   return !!pattern?.contacts.some(phase => phase.freeContact) && skill.phase >= pattern.contacts.length;
 }
 
@@ -26,7 +26,7 @@ export function multiAirReleasePattern(simulation, { skill, phase }) {
 export function pendingFreeSkillContact(ball, player) {
   const carry = ball.carry;
   if (carry?.playerId !== player.id || !carry.skill) return null;
-  const skill = carry.skill, phase = simulationCarrySkillData(skill.kind).contacts[skill.phase];
+  const skill = carry.skill, phase = carrySkillPattern(skill).contacts[skill.phase];
   return phase?.freeContact ? { skill, phase } : null;
 }
 
@@ -65,13 +65,17 @@ export function airSkillRelativePoint(player, point, heading) {
   return { forward: dx * Math.cos(heading) + dy * Math.sin(heading), lateral: dy * Math.cos(heading) - dx * Math.sin(heading) };
 }
 
+// Who has played it over a man on the run has it again only once it comes down to his boot.
+export const awaitsItsFall = ({ carry }, player) => carry?.playerId === player.id && !!carry.skill?.onTheRun;
+
 // The juggler deliberately lets the final loft descend into their running stride.
 export function recoveringJuggle(ball, player) {
   return ball.carry?.playerId === player.id && ball.carry.skill?.kind === 'juggle' && completedMultiAirSkill(ball);
 }
 
 export function juggleRecoveryMotion(ball, player, motion) {
-  if (!recoveringJuggle(ball, player)) return motion;
   const tune = SKILL_DATA.multiAirChoice;
+  if (awaitsItsFall(ball, player)) return { ...motion, reachableHeight: SKILL_DATA.running.bootHeight };
+  if (!recoveringJuggle(ball, player)) return motion;
   return { ...motion, reachableHeight: tune.juggleRecoveryHeight, radius: tune.juggleRecoveryRadius };
 }

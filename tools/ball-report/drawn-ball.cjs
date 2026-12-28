@@ -57,8 +57,8 @@ const distanceToCarrier = ({ players, ball }, { x, z }) => {
   return carrier ? Math.hypot(carrier.position.x - x, carrier.position.z - z) : null;
 };
 
-// From the wind-up on, and just after the contact, the ball belongs to the strike.
-const strikes = ({ players, ball, contacts }, time) => !!ball.strike || players.some(({ strike }) => strike) || contacts.some(event => ['pass', 'shot'].includes(event.type) && time >= event.time && time - event.time < 0.2);
+// From the wind-up on, a heel's and a punt's too, and just after the contact, the ball belongs to the strike.
+const strikes = ({ players, ball, contacts }, time) => !!ball.strike || !!ball.keeperPunt || !!ball.passTechnique || players.some(({ strike }) => strike) || contacts.some(event => ['pass', 'shot'].includes(event.type) && time >= event.time && time - event.time < 0.2);
 
 function legsNear(runtime, ball, { surfaceOf, soleOf }) {
   if (ball.y > LOW_METRES) return [];

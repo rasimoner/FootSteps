@@ -12,10 +12,10 @@ export function animateSimulationCrowd(stadium, frame, userHome) {
   writeCrowdUniforms(stadium, frame, reaction(frame, observedSimulationGoal(frame), userHome));
 }
 
-export function animateCareerCrowd(stadium, frame, { userHome, score, showClock, passes = 0 }) {
+export function animateCareerCrowd(stadium, frame, { userHome, score, showClock, passes = 0, beaten = 0 }) {
   const response = stadiumCrowdMix(reaction(frame, observedSimulationGoal(frame), userHome), score);
   if (response.time < 0) addMissReaction(response, frame, userHome);
-  cheerThePassing(response, { userHome, passes });
+  cheerThePlay(response, { userHome, passes, beaten });
   const showcaseHome = response.time < 0 && score[0] > score[1];
   writeCrowdUniforms(stadium, frame, { ...response, showcaseHome, showClock });
   return response;
@@ -30,10 +30,11 @@ function addMissReaction(response, frame, userHome) {
   response[key] = Math.max(response[key], postSurge * .67 * (1 - (frame.physicsTime - cue.time) / seconds));
 }
 
-// The longer the ball goes from man to man, the louder the user's own supporters get.
-function cheerThePassing(response, { userHome, passes }) {
-  const { firstPasses, moodPerPass, mostMood } = SIM_VIEW_DATA.atmosphere.passing, side = userHome ? 'home' : 'away';
-  if (passes >= firstPasses) response[side] = Math.max(response[side], Math.min(mostMood, response[side] + (passes - firstPasses + 1) * moodPerPass));
+// The longer the ball goes from man to man, and the more opponents are dribbled past, the louder the user's own supporters get.
+function cheerThePlay(response, { userHome, passes, beaten }) {
+  const { passing: { firstPasses, moodPerPass, mostMood }, dribbling: { moodPerMan } } = SIM_VIEW_DATA.atmosphere, side = userHome ? 'home' : 'away';
+  const cheer = Math.max(0, passes - firstPasses + 1) * moodPerPass + beaten * moodPerMan;
+  response[side] = Math.max(response[side], Math.min(mostMood, response[side] + cheer));
 }
 
 function writeCrowdUniforms(stadium, frame, response) {

@@ -11,7 +11,7 @@ import { resolveSimulationBallOut, simulationBallExitFraction } from './ball-res
 
 export function advanceSimulationFreeBall(simulation, yielding, control) {
   if (simulation.ball.shot) { advanceSimulationShotBall(simulation, yielding); return; }
-  advanceRollingSegment(simulation, { seconds: MATCH_SIM_DATA.clock.stepSeconds, manualId: control?.playerId });
+  advanceRollingSegment(simulation, { seconds: MATCH_SIM_DATA.clock.stepSeconds, control });
 }
 
 /* A strike inside the step leaves the rest of it to the ball: whatever stands in its way is met there too. */
@@ -22,10 +22,10 @@ export function advanceStruckBall(simulation, contactTime) {
   else advanceRollingSegment(simulation, { seconds });
 }
 
-function advanceRollingSegment(simulation, { seconds, manualId }) {
+function advanceRollingSegment(simulation, { seconds, control }) {
   const before = motionOf(simulation.ball), after = predictSimulationBall(before, seconds), startTime = simulation.time - seconds;
   Object.assign(simulation.ball, after);
-  const motion = { before, after, manualId, seconds, startTime };
+  const motion = { before, after, control, seconds, startTime };
   const contact = earliestSimulationBallContact(simulation, motion);
   if (resolveFreeBallFrame(simulation, { before, after, seconds }, contact)) return;
   let continuation = { before, startTime, seconds };

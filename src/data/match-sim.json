@@ -47,6 +47,7 @@
     "carryPlantedRadius": 0.6,
     "carryMinimumRadius": 0.1,
     "carryLeadMetres": 0.25,
+    "closeLeadMetres": 0.12,
     "carryLeadSpeed": 5,
     "carryCatchUpSpeed": 3,
     "defaultAttribute": 65,
@@ -63,10 +64,13 @@
       "speedRisk": 0.28,
       "referenceSpeed": 25,
       "techniqueRisk": 0.05,
+      "pressureRisk": 0.3,
+      "pressedMetres": 3,
       "maximumRisk": 0.85,
       "deflectionSpeedFactor": 0.48,
       "minimumDeflectionSpeed": 2,
       "deflectionAngle": 1.1,
+      "shownSpread": 0.6,
       "verticalDeflectionFactor": 0.2
     }
   },
@@ -128,6 +132,7 @@
     "observedTurnaroundRadians": 2.3,
     "feintCommitSpeed": 0.4,
     "minimumSpeedRatio": 0.68,
+    "followsLineSpeed": 1,
     "skillSpeedRatio": 0.2,
     "turnRatio": 0.62,
     "touchMinimum": 0.5,
@@ -141,6 +146,7 @@
     "naturalTouchLead": 0.2,
     "touchErrorAngle": 0.16,
     "touchErrorDistance": 0.35,
+    "openRun": { "clearSeconds": 0.8, "fromSpeed": 4, "straightRadians": 0.35, "seconds": 1.2, "catchMetres": 0.68, "farthestMetres": 1.15, "asideMetres": 0.35 },
     "lookAheadSeconds": 1.6,
     "minimumLookAhead": 3,
     "safeTimeCap": 3,
@@ -160,6 +166,18 @@
       0.5,
       1
     ]
+  },
+  "sharpTurn": {
+    "leastSpeed": 0.5,
+    "sharpRadians": 0.6,
+    "slidesSpeed": 0.5,
+    "runsSpeed": 1.5,
+    "sliceSeconds": 0.02,
+    "brake": { "base": 4.9, "agility": 3.9 },
+    "push": { "base": 4.2, "agility": 3.2 },
+    "turnRate": { "base": 7, "agility": 2.5 },
+    "takesBallBelowSpeed": 2.2,
+    "turnedAway": [[1, 3.15], [1.5, 0.9], [2, 0.5], [3, 0.33], [4, 0.24], [6, 0.16]]
   },
   "careerOwnerContinuity": { "holdSeconds": 0.85, "scoreMargin": 3, "minimumDribbleSafetySeconds": 0 },
   "ownerDecision": {

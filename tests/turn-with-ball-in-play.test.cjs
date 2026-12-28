@@ -29,6 +29,12 @@ for (const [save, pace] of [['under-pressure', 'jog'], ['shield-the-ball', 'jog'
   staysWithHim(runs);
 });
 
+// One wins back a ball that rolls away from him, the others run into an opponent long after they have turned. The long report found them.
+for (const [save, direction, turned, pace] of [['turn-with-ball', 7, -3, 'sprint'], ['heel-pass', 0, 4, 'sprint'], ['heel-pass', 0, 4, 'jog']]) test(`${save}, ${pace}: a ball that gets away from him in a duel is soon in front of him again`, async () => {
+  const { behindSeconds } = await read(recordTurnRound(save, { firstSeconds: FIRST_SECONDS, direction, turned, pace, runSeconds: 3.5 }));
+  assert.ok(behindSeconds <= LONGEST_BEHIND_SECONDS, `it is behind him for ${behindSeconds.toFixed(2)} s`);
+});
+
 test('an opponent who reaches for the ball and gives up does not send it away from him', async () => {
   const { behindSeconds } = await read(recordTurnRound('shoulder-to-shoulder', { firstSeconds: 0.8, direction: 4, turned: -3, pace: 'jog', runSeconds: RUN_SECONDS }));
   assert.ok(behindSeconds <= LONGEST_BEHIND_SECONDS, `it is behind him for ${behindSeconds.toFixed(2)} s`);

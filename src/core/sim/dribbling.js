@@ -9,6 +9,7 @@ import { simulationCarrySkillTouch, recordSimulationSkillTouch, simulationSkillR
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { keepTackleFirstTouchClose } from './tackle-first-touch.js';
+import { runsInTheOpen } from './open-run.js';
 import { rollingAlong } from './ball-motion.js';
 import { paceToRoll } from './ball-rolling.js';
 
@@ -45,16 +46,30 @@ export function releaseSimulationFreeSkillContact(simulation, contact, touching)
 function releaseCarryTouch(simulation, owner, special) {
   const ball = simulation.ball, settings = MATCH_SIM_DATA.dribbling;
   const error = 1 - (effectiveCareerSkill(owner, 'dribbling') + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
-  const push = carryTouchGeometry(owner, touchContext(simulation, owner, { error, special }), special), touch = special || !outruns(simulation, owner, push) ? push : pullPastHim(simulation, owner);
+  const touch = special || !runsInTheOpen(simulation, owner) ? closeTouch(simulation, owner, { error, special }) : knockOn(simulation, owner);
   const angle = touch.angle + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorAngle * error;
   const speed = touch.speed + (drawSimulationRandom(simulation) * 2 - 1) * settings.touchErrorDistance * error;
-  Object.assign(ball, rollingAlong({ x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }), { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + simulationDurationTicks(touch.duration) });
+  Object.assign(ball, rollingAlong({ x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }), { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + simulationDurationTicks(special ? touch.duration : secondsToNextTouch(simulation, touch)) });
   if (special) flickUp(ball, special);
   if (ball.control) ball.control = null;
   ball.carry.touchTick = simulation.tick;
   simulation.events[ball.carry.eventIndex].touches++;
   if (special) recordSimulationSkillTouch(simulation, owner);
 }
+
+function closeTouch(simulation, owner, { error, special }) {
+  const push = carryTouchGeometry(owner, touchContext(simulation, owner, { error, special }), special);
+  return special || !outruns(simulation, owner, push) ? push : pullPastHim(simulation, owner);
+}
+
+// So that he is nearly at it again a good second later.
+function knockOn(simulation, owner) {
+  const { seconds, catchMetres } = MATCH_SIM_DATA.dribbling.openRun;
+  return { angle: owner.heading, duration: seconds, speed: paceToRoll(metresRun(owner, seconds) + catchMetres - metresAhead(simulation, owner), seconds) };
+}
+
+// Whoever dribbles in a career match can play the ball again with his next step, however slowly it rolls.
+const secondsToNextTouch = (simulation, { duration }) => usesCareerGameplayRules(simulation) ? Math.min(duration, MATCH_SIM_DATA.dribbling.touchMinimumSeconds) : duration;
 
 // A trick may lift the ball; its foot rolls over it, so it turns as it goes.
 function flickUp(ball, { height = 0, verticalVelocity = 0 }) { Object.assign(ball, { height, verticalVelocity }); }

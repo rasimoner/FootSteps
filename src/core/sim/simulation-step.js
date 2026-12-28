@@ -19,6 +19,7 @@ import { updateSimulationReferee } from './refereeing.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
+import { brakeOf } from './defender-footwork.js';
 import { sendTakerToBall } from './ball-taking.js';
 import { foreseeFirstTimeStrike } from './first-time-strike.js';
 import { watchSimulationBall } from './ball-watching.js';
@@ -35,7 +36,7 @@ import { clearSimulationShotLane } from './shot-spacing.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { strikeDue } from './strike-process.js';
-import { readyManualStrike } from './manual-held-strike.js';
+import { readyManualBall } from './manual-held-strike.js';
 import { observeSimulationOffBallRuns } from './off-ball-run-observation.js';
 import { observePossessionCommentary } from './possession-commentary.js';
 
@@ -45,13 +46,14 @@ export function stepSimulation(simulation, replayBall, control) {
   advanceSimulationClock(simulation);
   if (prepareLiveSimulationStep(simulation, replayBall, control)) return simulation;
   updateTeamDecisions(simulation, control);
-  if (replayBall === undefined) readyManualStrike(simulation, control);
+  if (replayBall === undefined) readyManualBall(simulation, control);
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   if (replayBall === undefined) watchSimulationBall(simulation, control);
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   const aims = aimsRoundBodies(simulation, control);
-  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, aims.get(player));
+  const followsLine = usesCareerGameplayRules(simulation);
+  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, { aim: aims.get(player), brake: brakeOf(simulation, player), followsLine });
   separateSimulationBodies(simulation);
   if (replayBall === undefined) {
     observePossessionCommentary(simulation, control);

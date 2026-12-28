@@ -6,13 +6,15 @@ import { isInShoulderRun, simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
+import { isDribbling } from './player-movement.js';
+import { letsItRun } from './open-run.js';
 import { bootContactFraction, goForBall, isStruckPastHim, legsContactFraction, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
 import { askedContactFraction, askedStrikerId } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationWallContactFraction, simulationWallJumpActive } from './wall-reaction.js';
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
 import { simulationTrapContactMotion } from './first-touch-technique.js';
-import { pendingFreeSkillContact, freeSkillContactFraction, juggleRecoveryMotion } from './multi-air-contact.js';
+import { pendingFreeSkillContact, freeSkillContactFraction, awaitsItsFall, juggleRecoveryMotion } from './multi-air-contact.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 const { max, min, sqrt } = Math;
@@ -46,12 +48,19 @@ function contactOnTheWay(simulation, motion, taker) {
 
 // While somebody goes for the ball, it is not enough for anybody to be near it.
 function earliestBootContact(simulation, motion, mayTouch = () => true) {
-  const runtime = simulationRuntime(simulation), askedId = askedStrikerId(simulation), reach = isStruckPastHim(simulation, motion) ? legsContactFraction : bootContactFraction;
+  const runtime = simulationRuntime(simulation);
   return runtime.players.reduce((earliest, player, index) => {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
-    const previous = playerSegmentStart(runtime, index, motion), fraction = player.id === askedId ? askedContactFraction(simulation, motion) : reach(player, previous, motion);
+    const previous = playerSegmentStart(runtime, index, motion), fraction = shareToBoot(simulation, { player, previous }, motion);
     return fraction !== null && contactPrecedes(simulation, { player, fraction }, earliest) ? { player, fraction, previous } : earliest;
   }, null);
+}
+
+function shareToBoot(simulation, { player, previous }, motion) {
+  const { ball } = simulation;
+  if (player.id === askedStrikerId(simulation)) return askedContactFraction(simulation, motion);
+  if (awaitsItsFall(ball, player)) return simulationContactFraction(player, previous, juggleRecoveryMotion(ball, player, { ...motion, radius: simulationShotContactRadius(simulation) }));
+  return isStruckPastHim(simulation, motion) ? legsContactFraction(player, previous, motion) : bootContactFraction(player, previous, motion);
 }
 
 function earliestContactWithin(simulation, motion, mayTouch) {
@@ -100,11 +109,13 @@ const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player
 
 const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
 
+const leavesBallAlone = (simulation, player) => leavesToCarrier(simulation, player) || letsItRun(simulation, player);
+
 function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
   if (!simulationPlayerAvailable(player) || cannotPlayYet(simulation, player)) return false;
   if (ball.heldBy != null) return false;
-  if (keeperAwaitsShotContact(simulation, player) || keeperLeavesToCarrier(simulation, player)) return false;
+  if (keeperAwaitsShotContact(simulation, player) || leavesBallAlone(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;
   return ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick || canRecoverStartingCarry(simulation, player);
 }
@@ -114,7 +125,7 @@ function canTouchSimulationBall(simulation, player) {
 function canRecoverStartingCarry(simulation, player) {
   const ball = simulation.ball, carry = ball.carry, settings = MATCH_SIM_DATA.dribbling;
   if (!usesCareerGameplayRules(simulation) || carry?.playerId !== player.id || carry.skill || ball.height || ball.verticalVelocity) return false;
-  if (player.motionMode !== 'dribble' || simulation.events[carry.eventIndex].distance >= settings.startTouchDistance) return false;
+  if (!isDribbling(player) || simulation.events[carry.eventIndex].distance >= settings.startTouchDistance) return false;
   const seconds = (ball.controlAfterTick - simulation.tick) * MATCH_SIM_DATA.clock.stepSeconds;
   return closingStartingTouch(ball, player, seconds);
 }
@@ -187,11 +198,11 @@ function keeperAwaitsShotContact(simulation, player) {
   return simulationPenaltyAreaContains(simulation.teams.find(team => team.id === player.teamId), player.position);
 }
 
-// Between two touches the ball is loose, but it is still his team-mate's: the keeper takes it only once that man is down
-// or has let it run further than he ever pushes it ahead of him.
-function keeperLeavesToCarrier(simulation, player) {
+// Between two touches the ball is loose, but it is still his team-mate's: nobody else of them takes it, the keeper neither,
+// before that man is down or has let it run further than he ever pushes it ahead of him.
+function leavesToCarrier(simulation, player) {
   const { carry, position } = simulation.ball;
-  if (!usesCareerGameplayRules(simulation) || player.slot !== 'GK' || carry?.teamId !== player.teamId || carry.playerId === player.id) return false;
+  if (!usesCareerGameplayRules(simulation) || carry?.teamId !== player.teamId || carry.playerId === player.id) return false;
   const carrier = simulationRuntime(simulation).byId.get(carry.playerId);
   return simulationPlayerAvailable(carrier) && pointDistance(carrier.position, position) <= LONGEST_TOUCH;
 }

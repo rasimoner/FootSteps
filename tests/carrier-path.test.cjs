@@ -11,7 +11,7 @@ const loaded = Promise.all([bundleModules(['scene-carrier-path.js']), loadStrike
 const RUNS = {
   'sets off the other way from a stand': () => recordBreakaway('turn-with-ball', { ...RUN, restSeconds: 1.3, direction: 6 }),
   'turns round at a run': () => recordTurnRound('run-stop-turn', { ...RUN, firstSeconds: 1.2, direction: 0, turned: 4 }),
-  'turns aside at a run': () => recordTurnRound('shoulder-to-shoulder', { ...RUN, firstSeconds: 1.2, direction: 2, turned: 2 }),
+  'turns aside at a run': () => recordTurnRound('turn-with-ball', { ...RUN, firstSeconds: 1.2, direction: 5, turned: 2 }),
 };
 
 for (const [name, record] of Object.entries(RUNS)) test(`the view knows where he gets to who ${name}`, async () => {

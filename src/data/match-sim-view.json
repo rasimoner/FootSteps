@@ -228,7 +228,8 @@
       "saveDifficulty": 0.75, "saveSurge": 1, "postSurge": 0.9,
       "riseSeconds": 0.16, "holdUntilSeconds": 0.42, "seconds": 1.35
     },
-    "passing": { "firstPasses": 4, "moodPerPass": 0.07, "mostMood": 0.7, "saidAt": [5, 8, 12, 16, 20] }
+    "passing": { "firstPasses": 4, "moodPerPass": 0.07, "mostMood": 0.7, "saidAt": [5, 8, 12, 16, 20] },
+    "dribbling": { "saidFrom": 2, "moodPerMan": 0.14 }
   },
   "matchIntro": {
     "assetWaitMs": 2200,

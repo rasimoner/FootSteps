@@ -6,6 +6,7 @@ import { continuePlannedStrike, beginPlannedStrike } from './planned-strike.js';
 import { activeStrike } from './strike-process.js';
 import { finishStrike } from './strike-release.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { letsItRun } from './open-run.js';
 import { releaseOpenPlayShot } from './shot-execution.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -16,7 +17,7 @@ import { evaluateSimulationPass, simulationOwnerPressure } from './pass-evaluati
 import { evaluateSimulationOwnerOptions } from './owner-options.js';
 import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { faceSimulationPlayer } from './player-movement.js';
+import { faceSimulationPlayer, plantForTurn } from './player-movement.js';
 import { simulationShieldTarget } from './dribble-evaluation.js';
 import { runOnUnderShoulder } from './owned-ball-shoulder.js';
 import { turnToShield } from './shielding.js';
@@ -40,18 +41,23 @@ export function requestSimulationPass(simulation, request) {
 export function prepareSimulationOwner(simulation, control) {
   const owner = simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId);
   if (!owner) return;
+  const turning = owner.motionMode === 'sharpTurn';
+  if (turning) owner.motionMode = null;
   if (control?.playerId === owner.id) {
     delete simulation.ownerDecision.intent;
-    return prepareManualOwner(simulation, owner, control);
-  }
-  prepareAutonomousOwner(simulation, owner);
+    prepareManualOwner(simulation, owner, control);
+  } else prepareAutonomousOwner(simulation, owner);
+  if (usesCareerGameplayRules(simulation)) plantForTurn(owner, turning);
 }
+
+// With the ball at his feet, or while it runs on ahead of him.
+const thinksAgain = (simulation, owner) => (simulation.ball.ownerId != null || letsItRun(simulation, owner)) && simulation.tick >= simulation.passing.nextEvaluationTick;
 
 function prepareAutonomousOwner(simulation, owner) {
   if (continuePlannedStrike(simulation, owner, () => refreshSimulationOwnerPlan(simulation, owner))) return;
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   if (prepareOwnerFirstControl(simulation, owner)) return;
-  if (simulation.ball.ownerId != null && simulation.tick >= simulation.passing.nextEvaluationTick) refreshSimulationOwnerPlan(simulation, owner);
+  if (thinksAgain(simulation, owner)) refreshSimulationOwnerPlan(simulation, owner);
   runOnUnderShoulder(simulation, owner);
   const decision = simulation.ownerDecision;
   if (decision.selected === 'dribble' && prepareSimulationMultiAirChoice(simulation, owner)) return prepareSimulationCarrySkill(simulation, owner);

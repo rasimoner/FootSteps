@@ -40,11 +40,19 @@ export function sendTakerToBall(simulation, control) {
   Object.assign(player, { target: { x: player.position.x + way.x * through, y: player.position.y + way.y * through }, gait: 'sprint', motionMode: null });
 }
 
-/* He cannot go for it through the one who shields it, nor again and again: when he has not got there in time he has it only
-   if it comes to his feet, until somebody has played it. */
+/* He cannot go for it through the one who shields it or has it close at his feet, nor again and again: when he has not got
+   there in time he has it only if it comes to his feet, until somebody has played it. */
 export function mayGoForBall({ ball, tick }, player, carrier) {
   if (ball.taking?.playerId === player.id && tick > ball.taking.untilTick) return false;
+  if (carrier && !ball.carry?.skill && isAtHisFeet(ball, carrier)) return false;
   return !carrier || pointDistance(projectOntoSegment(carrier.position, player.position, ball.position), carrier.position) > settings.shieldMetres;
+}
+
+const isAtHisFeet = ({ position }, player) => pointDistance(position, player.position) <= settings.closeMetres;
+
+// He has pushed it ahead of him: until he is there again it is nobody's.
+export function isPushedAhead({ ball }, player) {
+  return ball.ownerId == null && ball.carry?.playerId === player.id && !ball.carry.skill && !isAtHisFeet(ball, player);
 }
 
 /* A ball that has just been struck is past a man before his foot has moved: for that moment he stops it only when it runs into his legs. */

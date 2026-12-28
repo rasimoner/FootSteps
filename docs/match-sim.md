@@ -248,6 +248,27 @@ Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; laboratuvar maçlar
 - **Arkadan itme.** Topla oynayanı ya da 2 m içindeki boş topa gideni arkasından, koştuğu yöne 1,5 m/sn ve üstü bir hızla itmek fauldür; geç kalıp bacağa giren ayak da öyle. Yandan omuz omuza temas serbesttir. Kart ve avantaj aşağıdaki kurallarla verilir.
 - **Hariç olanlar.** Yerde yatan ve kayan oyuncu gövdeyle değil ayakla karşılanır. Kaleci degajı için ayağını kaldırmışken yerinden oynamaz.
 
+### Topla dönüş, açık koşu, ilk dokunuş ve çalım
+
+Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; iki mod ve iki takım aynı kuralı kullanır. Oyuncunun farkı yalnız kararı kendi vermesidir.
+
+- **Ani dönüş** (`sharp-turn.js`). İstenen yön gidilenden 0,6 radyandan çok ayrılırsa topu süren ayağını basar: önce frenler, sonra aynı ayakla yeni yöne iter. Fren 4,9-8,8, itiş 4,2-7,4 m/sn²; çeviklik (hızlanma ve kondisyon) belirler, yorulunca düşer. İtiş hız arttıkça azalır. Ayağın çimde tutabildiği kuvvet frenle itiş arasında bölüşülür. Hızlı gelen bu yüzden geç döner. Gövde, eski yöne kayma bitmeden yeni yöne bakmaz (`turnedAway`). Eski yöndeki hız 2,2 m/sn'nin altına inince ayak topu yeni yöne alır. Topa çıkan savunmacı aynı sertlikte frenler (`defender-footwork.js`).
+- **Çizgi boyunca** (`courseInsidePitch`, `pitch-movement.js`). Topu çizgiye doğru süren adam çizgi boyunca gider ve gittiği yöne bakar. Eskiden dışarı bakıp yan yan kayıyordu. Dimdik çizgiye sürülürse durur.
+- **Yakın sürüş ve açık koşu** (`open-run.js`). Depar yokken top yarım metre içinde, her adımda oynanır. Deparda, düz koşarken ve önü açıksa oyuncu topu bir iki metre önüne açar, ona yetişene kadar dokunmaz. O sırada top sahipsizdir: savunmacı müdahale etmez, topu alır. Bilgisayarın oyuncusu topu ancak yolu 0,8 saniye boşsa açar.
+- **İlk dokunuş** (`first-touch-error.js`, `ball-possession.js`). Pas gelirken joystick bir yönü gösteriyorsa top o yöne alınır. Hata payı topun hızı, rakibin yakınlığı (3 m içinde artar) ve yetenekle büyür. Kaçan top gösterilen yönün çevresine gider; joystick duruyorsa geldiği yöne.
+- **Koşarken çalım** (`running-moves.js`, `feints.js`). Oyuncu en çok 6 m önündeki rakibe durmadan çalım yapar. Her çalımın bir karar anı vardır; o anda rakibin topa uzaklığı sonucu belirler. Aralıktaysa **ters ayağında kalır**: 0,6-1 saniye hızının üçte biriyle, gönderildiği yana gider. Daha yakındaysa ayağını koyar ve topu alır. Daha uzaktaysa çalımı okur: ayağını basar ve topu, yolunda ilk yetişebileceği yerde keser (`readsMove`). Usta çalımcı daha erken başlayabilir. Aynı rakip aynı çalımı ikinci kez görünce yarım metre daha geç kanar. Zar yoktur.
+- Bilgisayarın oyuncuları koşarken çalıma başlamaz; duran çalımları seçer (`ground-skill-choice.js`). O çalımlar da aynı karar anını kullanır; bilgisayarın oyuncusu, ikisi böyle hareket ederken o an artık gelmeyecekse çalıma başlamaz (`comesInTime`).
+
+| Çalım | Karar anı | Rakibin topa uzaklığı | Top |
+|---|---|---|---|
+| Makas | 0,2 sn | 0,9-2,6 m | 0,4 sn'de yana |
+| Şut çalımı | 0,2 sn | 1,0-3,0 m | 0,4 sn'de içeri |
+| Dönüş | 0,2 sn | 0,6-2,0 m | 0,1 ve 0,6 sn'de iki taban |
+| Gökkuşağı | 0,4 sn | 1,4-3,5 m | 0,3 sn'de başın üstünden |
+| Topu açıp depar | hemen | 0,7-2,2 m | rakibin 1 m yanından, 3,5 m arkasına |
+
+Ölçüm: `npm run sim:dribble-report`; sonuçlar [top sürme ve çalım raporunda](player-dribbling-report.md).
+
 ### Faul, kart ve avantaj
 
 Yeni çekirdek eski dakika motorunun faul zarını çağırmaz. Bir `foul` yalnız gerçek bacak temasının hemen ardından, aynı zaman ve oyuncularla yazılır. `tackle`/`duel` olmadan faul yoktur. Kod bu kaydı sahneleme öncesinde bir niyet olarak üretmez.
@@ -604,7 +625,8 @@ Motor, sürülen topu oyuncunun önündeki bir noktada tutar; yön değişince t
 2. **Dokunuşun planı.** `scene-carrier-path.js` oyuncunun az sonraki yolunu motorun kendi hareket kuralıyla önceden görür: ne istediğini (yön, hız, dönüş hızı) motor her karede söyler (`playerCourse`, `ball.course`). Böylece dönüşün, frenin ve çıkışın ortasında da nereye varacağı bilinir. `scene-touch-plan.js` sıradaki dokunuşu bulur: hangi ayak, ne zaman, topun neresine. Düz koşuda iki adımda bir ayağın üstüyle öne açar; dönüşte iç veya dışla çevirir; geri dönüş, sert fren ve durmada topa tabanıyla basıp çeker; gövdesi ters yöne bakıyorsa topukla geri gönderir. Rahat olmayan dokunuşu `scene-touch-reach.js` eler: ayak öbür ayağın tarafına geçmez, taban yalnız önünde veya yanında ve yakındaki topa basar, arkada kalan bacak ancak koşarken ve topu öne götürecekse dokunur. Topla dönüp çıkarken taban biraz daha uzağa uzanır; başlamış bir uzanış yarıda bırakılmaz. Öyle bir dokunuş yoksa öbür ayak ya da bir sonraki adım seçilir. Düz koşan oyuncu topu altına alana kadar beklemez. Top oyuncunun gövdesinden ve bastığı ayaktan geçmez, kısa olan yandan dolandırılır. Duran oyuncunun topu ayağının yanında bekler; oyuncu başka yöne çıkınca bu beklemez, dönüş topla başlar.
 3. **Oyuncu topa döner, ayak topa gider.** `scene-body-heading.js` gövdeyi oyuncu yavaşladıkça yeni yöne çevirir; bacak dönüşü tek başına yapmaz. Topu arkasında kalan oyuncu, ayağı ona yetişecek kadar topa döner; koştuğu yön ve hız motorundur, değişmez. `scene-dribble-feet.js` ayağı topun dışına, gideceği yönün tersine koyar ve içini ya da dışını topa çevirir. Koşunun bastığı ayak topa giderse öbür ayak kalçanın altına küçük bir adım atar: ağırlık hep bir ayaktadır. Uzaktaki top için kalça alçalır ve yana kayar. Koşarken topa değen ayak orada yere basar ve adım sürer; adımın temposu bu ana ayarlanır (`scene-stride-timing.js`).
 4. **Dokunmayan bacak dolanır.** `scene-ball-clearance.js` çizilen her bacağı topun dışında tutar: havadaki ayak topun etrafından veya üstünden geçer, yere basan ayak yerinde kalır ve top onun etrafından gider. Çalımda, kayarak müdahalede ve topu kapmaya gelen rakipte de geçerlidir. Bacağın biçimi `scene-leg-shape.js` içindedir. Vuruşun kendisi bunun dışındadır.
-5. **Topun geri dönmesi** (`scene-ball-return.js`). Vuruş, uzun top ve çalım motorun topuyla çizilir; aradaki fark vuruş anına kadar erir. Motorda oyuncu topundan uzaklaşırsa top yolunu bükerek ona döner. Topa uzanıp vazgeçen rakipten sonra top, onu tutan oyuncuyla birlikte yuvarlanmayı sürdürür.
+5. **Koşarken çalım.** `scene-running-moves.js` makasta ayağı topun üstünden ve çevresinden geçirir, gövdeyi aldatılan yana yatırır; şut çalımında bacağı şuta çeker; dönüşte oyuncuyu tam tur çevirir; gökkuşağında topu topukla kaldırır. Bu sırada ayak topa ancak motorun dokunduğu anda değer.
+6. **Topun geri dönmesi** (`scene-ball-return.js`). Vuruş, uzun top ve çalım motorun topuyla çizilir; aradaki fark vuruş anına kadar erir. Motorda oyuncu topundan uzaklaşırsa top yolunu bükerek ona döner. Oyuncunun gitmek istediği yönün gerisinde kalan top daha çabuk toparlanır, hangi ayağın dokunacağı belli olunca yumuşar. Kendisinden kaçan sahipsiz topu kazanan oyuncu ayağını uzatıp durdurur. Koşarken parmak ucuna basan ayak da basmış sayılır; yoksa hızlanan oyuncu topa yarım saniyeden uzun dokunamazdı. Topa uzanıp vazgeçen rakipten sonra top, onu tutan oyuncuyla birlikte yuvarlanmayı sürdürür.
 
 Ağır çekim çizilen topu ve bacakları kaydeder. Değerler `match-sim-dribble-view.json` içindedir. Ölçüm: `npm run sim:ball-report`, sonuçlar [top sürme raporunda](dribble-touch-report.md); dönüşte topun arkada kalması: `npm run sim:turn-report`, sonuçlar [topla dönüş raporunda](turn-with-ball-report.md).
 

@@ -11,10 +11,11 @@ import { beginSimulationTackle } from './defending.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { finishManualShot } from './manual-shot.js';
 import { planPlayerPass } from './player-pass.js';
-import { prepareManualStrike, strikeAsked, strikeCommitted } from './manual-held-strike.js';
+import { MOVES, prepareManualStrike, strikeAsked, strikeCommitted } from './manual-held-strike.js';
 import { isOnTheRun, runningCourse } from './strike-run.js';
 import { nearestSimulationSkillDefender } from './ground-skill-choice.js';
 import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground-skills.js';
+import { beginRunningMove, isRunning } from './running-moves.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
 import { hasShielded, turnToShield } from './shielding.js';
 import { prepareCareerCloseMark } from './career-close-mark.js';
@@ -23,7 +24,7 @@ import { prepareOwnedBallShoulder, runShoulderToShoulder, staysInShoulderRun, ru
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
 export function prepareManualOwner(simulation, owner, control) {
   cancelReceivingTurn(simulation, control);
-  if (control.action === 'skill' && !strikeCommitted(simulation)) startManualSkill(simulation, owner, control.request);
+  if (MOVES.includes(control.action) && !strikeCommitted(simulation)) startManualMove(simulation, owner, control);
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   steerOwner(simulation, owner, control);
   prepareManualStrike(simulation, owner, control);
@@ -80,6 +81,12 @@ function finishManualPass(simulation, owner, control) {
   releaseSimulationPass(simulation, owner, planPlayerPass(simulation, owner, control));
 }
 
+function startManualMove(simulation, owner, { action, request, stick }) {
+  if (!isRunning(simulation, owner)) { if (action === 'skill') startManualSkill(simulation, owner, request); return; }
+  simulation.ownerDecision.dribble ??= { target: { ...owner.position } };
+  if (beginRunningMove(simulation, owner, { kind: request.kind, stick })) delete simulation.ball.strike;
+}
+
 function startManualSkill(simulation, owner, request) {
   const defender = nearestSimulationSkillDefender(simulation, owner);
   if (!defender) return;
@@ -91,7 +98,7 @@ function startManualSkill(simulation, owner, request) {
 export function finishManualAction(simulation, owner, control) {
   if (control.receiver) return finishManualPass(simulation, owner, control);
   followSimulationBallOwner(simulation);
-  if (control.action === 'dash') return pushSimulationBallAhead(simulation,owner,control.stick);
+  if (control.action === 'dash' && !simulation.ball.carry?.skill) return pushSimulationBallAhead(simulation,owner,control.stick);
   if (control.action === 'shot') return finishManualShot(simulation, owner, control.request);
   if (simulation.ownerDecision.selected !== 'dribble') return endSimulationCarry(simulation);
   finishManualCarry(simulation, owner, control);

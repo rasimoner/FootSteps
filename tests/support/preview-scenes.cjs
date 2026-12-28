@@ -130,7 +130,38 @@ function towards({ ball, teams }, { position }) {
   return distance ? { x: way.x / distance, y: way.y / distance } : { x: 0, y: 0 };
 }
 
+const speedOf = ({ velocity }, { x, y }) => velocity.x * x + velocity.y * y, FAST_AGAIN = 0.7;
+
+/* He runs one way with the ball and then the stick goes another: after how many seconds he is nearly as fast again that way, and whether
+   the ball is still his by then. */
+function turnsWithBall(api, { from, to, afterSeconds, longestSeconds }) {
+  const { simulation } = api.M, carrier = usersCarrier(simulation), turnStep = Math.round(afterSeconds / clock.stepSeconds);
+  let speed, steps = 0;
+  playOn(api, { input: step => { if (step === turnStep) speed = speedOf(carrier, from); steps = step - turnStep; return step < turnStep ? from : to; }, seconds: afterSeconds + longestSeconds,
+    until: () => speed && speedOf(carrier, to) >= FAST_AGAIN * speed });
+  return { seconds: (steps + 1) * clock.stepSeconds, isHis: holds(simulation, carrier) };
+}
+
+const holds = ({ ball }, { id }) => (ball.ownerId ?? ball.carry?.playerId) === id;
+
+// He runs at the man before him and does a move once that man is so near; without a `kind` he just runs on.
+function runsAtHisMan(api, { kind, metres, seconds }) {
+  const { simulation } = api.M, carrier = usersCarrier(simulation), { ball } = simulation, { direction } = usersTeam(simulation), ahead = { x: direction, y: 0 };
+  const distance = ({ position }) => Math.hypot(position.x - ball.position.x, position.y - ball.position.y), rival = theOthers(simulation).filter(({ position }) => (position.x - ball.position.x) * direction > 0).toSorted((left, right) => distance(left) - distance(right))[0];
+  let pressed = !kind;
+  playOn(api, { input: () => { if (pressed || distance(rival) > metres) return ahead; pressed = true; return { ...ahead, action: 'skill', kind }; }, seconds });
+  return { isHis: holds(simulation, carrier), isPast: (carrier.position.x - rival.position.x) * direction > 0 };
+}
+
+// The stick shows a way while the pass is still coming: how he goes that way one second after his touch.
+function takesPassAlong(api, stick) {
+  const { simulation } = api.M, touched = events => events.find(({ type }) => type === 'firstTouch');
+  const touch = touched(playOn(api, { input: () => stick, seconds: LONGEST_PASS_SECONDS, until: touched })), receiver = usersTeam(simulation).players.find(({ id }) => id === touch.toId);
+  playOn(api, { input: () => stick, seconds: 1 });
+  return { speed: speedOf(receiver, stick), isHis: holds(simulation, receiver) };
+}
+
 // How many of the opponents but their keeper are still nearer to their goal than this spot.
 const defendersBehind = (simulation, { x }) => theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && position.x * usersTeam(simulation).direction > x * usersTeam(simulation).direction).length;
 
-module.exports = { givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+module.exports = { turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

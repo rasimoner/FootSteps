@@ -9,6 +9,7 @@ const { recordDribble, turningStick, straightStick, plannedStick } = require('..
 const { drawBall, drawBallAgain } = require('../tools/ball-report/drawn-ball.cjs');
 const { readTouches } = require('../tools/ball-report/touches.cjs');
 const { bundleModules, sceneFixture } = require('./support/simulation-scene.cjs');
+const { findCrowdedBall, findHighBall, findPlayOfBoth } = require('./support/match-moments.cjs');
 
 /* Whoever dribbles, the ball meets his boots from outside: no leg goes through it, and it turns only where a boot is at
    it. Measured on the mesh the phone draws, for the user's player, his team-mates and the other team alike. */
@@ -16,9 +17,8 @@ const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS
 const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTLED_SECONDS = 3, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
-const MATCHES = { manager: { mode: 'manager', seed: 2, skipSeconds: 18, seconds: 25 }, player: { mode: 'player', seed: 9, skipSeconds: 18, seconds: 25 }, 'three boots at one ball': { mode: 'player', seed: 8, skipSeconds: 53, seconds: 5 },
-  'passes that come hard': { mode: 'player', seed: 2, skipSeconds: 10, seconds: 14 } };
-const HIGH_BALLS = { chest: { taker: 'home-RCM', seed: 1, skipSeconds: 105.3, seconds: 4 }, thigh: { taker: 'home-LW', seed: 1, skipSeconds: 32.6, seconds: 4 } };
+const MATCHES = { manager: api => findPlayOfBoth(api, { mode: 'manager', seconds: 25 }).frames, player: api => findPlayOfBoth(api, { mode: 'player', seconds: 25 }).frames, 'three boots at one ball': api => findCrowdedBall(api).frames,
+  'passes that come hard': api => recordStretch(api, { mode: 'player', seed: 2, skipSeconds: 10, seconds: 14 }) };
 
 const drawn = async frames => drawBall(frames, { view: VIEW });
 
@@ -41,14 +41,14 @@ test('a man who walks straight on keeps the ball at his feet', async () => {
   assert.ok(usual < WALKING_METRES, `the ball is usually ${usual.toFixed(2)} m from him`);
 });
 
-for (const [name, stretch] of Object.entries(MATCHES)) test(`${name}: in a match too, for both teams`, async () => {
-  const pictures = await drawn(recordStretch(await loadStrikeGame(), stretch));
+for (const [name, record] of Object.entries(MATCHES)) test(`${name}: in a match too, for both teams`, async () => {
+  const pictures = await drawn(record(await loadStrikeGame()));
   assert.ok(new Set(pictures.filter(({ carrier }) => carrier).map(({ carrier }) => carrier.split('-')[0])).size === 2, 'both teams have the ball');
   assertMetFromOutside(pictures);
 });
 
-for (const [name, { taker, ...stretch }] of Object.entries(HIGH_BALLS)) test(`a high ball he has taken with his ${name} stays with him, and does not roll on as fast as it came`, async () => {
-  const pictures = (await drawn(recordStretch(await loadStrikeGame(), { mode: 'manager', ...stretch }))).filter(({ carrier }) => carrier === taker), farthest = Math.max(...pictures.map(({ away }) => away));
+for (const bodyPart of ['chest', 'thigh']) test(`a high ball he has taken with his ${bodyPart} stays with him, and does not roll on as fast as it came`, async () => {
+  const { taker, frames } = findHighBall(await loadStrikeGame(), bodyPart), pictures = (await drawn(frames)).filter(({ carrier }) => carrier === taker), farthest = Math.max(...pictures.map(({ away }) => away));
   assert.ok(pictures.length > 30, 'he has it');
   assert.ok(farthest < FARTHEST_AFTER_A_CROSS, `the ball is drawn ${farthest.toFixed(1)} m from him`);
 });

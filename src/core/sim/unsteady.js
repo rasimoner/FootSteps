@@ -4,10 +4,10 @@ import { simulationDurationTicks } from './duel-state.js';
 
 const settings = BODY_DATA.balance;
 // From what a man shakes off soonest to what takes him the longest to get over.
-const WORSE = ['outmuscled', 'lunge', 'knee', 'fall'];
+const WORSE = ['outmuscled', 'wrongFooted', 'lunge', 'knee', 'fall'];
 
 /* A man who has lost his balance needs a moment to find it again: after a tackle at nothing (`lunge`), beaten shoulder to
-   shoulder (`outmuscled`), down on one knee (`knee`) or on the grass (`fall`). `thrown` is the way it took him, from
+   shoulder (`outmuscled`), sent the wrong way by a feint (`wrongFooted`), down on one knee (`knee`) or on the grass (`fall`). `thrown` is the way it took him, from
    `sinceTick` on. What is worse takes the place of what is not; the other way round he first gets over what he has. */
 export function loseBalance({ tick }, player, { kind, thrown = { x: 0, y: 0 }, sinceTick = tick }) {
   const { duel } = player;

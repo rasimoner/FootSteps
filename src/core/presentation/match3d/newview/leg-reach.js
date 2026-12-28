@@ -72,13 +72,16 @@ function bendTowards(actor, side, { toe, boot, stays }) {
 // `leans` is how far the thigh goes further out than the way to the ankle.
 function bendOnce({ side, boot, bones, stays }, { leans }) {
   keepOffHip(way, { pelvis, nearest: foldedLength(bones) });
-  const kept = keepBesideHip(keepUnderHip(way, { pelvis, bones, ahead: bendLeg(bones, way.length()).angle }), { side, pelvis, leans }), bent = bendLeg(bones, kept.length());
+  const { y: high } = way, kept = keepOffGrass(keepBesideHip(keepUnderHip(way, { pelvis, bones, ahead: bendLeg(bones, way.length()).angle }), { side, pelvis, leans }), high), bent = bendLeg(bones, kept.length());
   line.copy(way).normalize();
   const hinge = kneeAxis({ side, pelvis, line }, { pole, boot, stays });
   layBones(bent, hinge);
   const gives = bendAnkle({ side, shin: { way: shin, hinge }, wanted: boot }, turned), leant = outwardOf(thigh, side, pelvis) - outwardOf(line, side, pelvis);
   return { hinge, leans: leant, settled: !gives && Math.abs(leant - leans) < SETTLED };
 }
+
+// A leg the hip has turned downwards bends until the ankle is as high again as it was wanted.
+const keepOffGrass = (way, high) => way.y < high && high < 0 ? way.multiplyScalar(high / way.y) : way;
 
 /* Which way the knee points in the pose he is in now. A leg that is nearly straight does not tell; that one bends
    forwards. */
