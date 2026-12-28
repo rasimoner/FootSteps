@@ -63,7 +63,7 @@
     "punt": { "usual": { "across": 0, "above": -0.01 } },
     "chip": { "usual": { "across": 0, "above": -0.02 } },
     "freeKick": { "usual": { "across": 0.018, "above": 0.002 } },
-    "plannedFreeKick": { "usual": { "across": 0.018, "above": -0.004 } },
+    "plannedFreeKick": { "usual": { "across": 0.018, "above": -0.003 } },
     "header": { "usual": { "across": 0, "above": 0 } },
     "thrown": { "usual": { "across": 0, "above": 0.07333333333333333 } }
   },
