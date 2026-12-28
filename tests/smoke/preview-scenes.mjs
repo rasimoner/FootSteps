@@ -154,7 +154,7 @@ async function answersWithItsStrike(page, wanted) {
 async function goesBackToItsStart(page) {
   await openPlayerScene(page, 'shot');
   const start = await tick(page);
-  await strike(page, STRIKES[0]);
+  await strike(page, STRIKES.find(({ scene }) => scene === 'shot'));
   assert.ok(await tick(page) > start + 5);
   await page.locator('#again').tap();
   await game(page).locator('.sim-scene-full[data-mode=player]').waitFor();
