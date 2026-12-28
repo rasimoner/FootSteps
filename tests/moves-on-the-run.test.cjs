@@ -5,7 +5,7 @@ const { loadGame } = require('./support/game.cjs');
 const { runningAt, metresInTime, RUN_SPEED } = require('./support/one-on-one.cjs');
 const { momentsOf } = require('../tools/dribble-report/moments.cjs');
 const { moveFrom } = require('../tools/dribble-report/moves.cjs');
-const { running } = require('../src/data/match-sim-skills.json');
+const { running, ground, minimumAttackX } = require('../src/data/match-sim-skills.json');
 
 /* The moves of the player's man at a defender, done with the swipes of the real buttons. He does them on the run. In time the other one
    puts his weight on the wrong foot and cannot follow; too late he has the ball, too soon he sees through it. */
@@ -87,6 +87,23 @@ test('whoever stands on the wrong foot is slow and cannot reach for the ball, an
   };
   const [agile, clumsy] = [90, 40].map(secondsOf);
   assert.ok(agile >= 0.4 && agile < clumsy && clumsy <= 1, `${agile} s and ${clumsy} s`);
+});
+
+test("the computer's man begins a move only while its moment can still come", () => {
+  const metresOfMoment = ({ nearest, farthest }) => (nearest + farthest) / 2;
+  const { api, simulation, carrier, rival, direction } = runningAt({ metres: metresOfMoment(ground.stepover.fools), speed: 0, comes: 0, skill: 95 }), ahead = metres => { rival.position.x = simulation.ball.position.x + direction * metres; };
+  Object.assign(carrier, { position: { x: minimumAttackX * direction + carrier.position.x, y: 0 } });
+  api.placeSimulationBall(simulation, { teamId: carrier.teamId, ownerId: carrier.id, position: { x: carrier.position.x + direction * 0.35, y: 0 } });
+  rival.position.y = 0;
+  api.forceSimulationDribble(simulation, carrier.id);
+  simulation.ownerDecision.dribble = { target: { x: carrier.position.x + direction * 10, y: 0 }, score: 100 };
+  ahead(metresOfMoment(ground.stepover.fools));
+  assert.equal(api.chooseSimulationGroundSkill(simulation, carrier)?.kind, 'stepover');
+  ahead(ground.stepover.fools.nearest - 0.1);
+  assert.equal(api.chooseSimulationGroundSkill(simulation, carrier), null, 'the man is on top of the ball already');
+  ahead(metresOfMoment(ground.stepover.fools));
+  rival.velocity.x = -direction * 5;
+  assert.equal(api.chooseSimulationGroundSkill(simulation, carrier), null, 'he will be by then');
 });
 
 test('nobody to do it to: the swipe costs him nothing', () => {

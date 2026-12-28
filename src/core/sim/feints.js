@@ -1,7 +1,7 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import SKILL_DATA from '../../data/match-sim-skills.json';
 import { goForBall } from './ball-taking.js';
-import { carrySkillPattern } from './carry-skill-data.js';
+import { carrySkillPattern, simulationCarrySkillData } from './carry-skill-data.js';
 import { effectiveCareerSkill } from './career-attributes.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { isOnHisFeet, simulationDurationTicks } from './duel-state.js';
@@ -22,6 +22,14 @@ export function sellFeint(simulation, owner, { skill, pattern }) {
   const gap = pointDistance(defender.position, simulation.ball.position), { nearest } = pattern.fools;
   if (gap < nearest) leaveBallTo(simulation, defender, owner);
   else if (gap <= farthestFrom(simulation, { owner, defender, skill, fools: pattern.fools })) sendWrongWay(simulation, defender, skill);
+}
+
+// Whether the moment can still come when he begins the move now and the two of them go on as they do.
+export function comesInTime(simulation, { owner, defender, kind }) {
+  const { fools } = simulationCarrySkillData(kind), { ball: { position }, time } = simulation;
+  if (!fools || !usesCareerGameplayRules(simulation)) return true;
+  const closing = subtractPoints(defender.velocity, owner.velocity), gap = pointDistance({ x: defender.position.x + closing.x * fools.at, y: defender.position.y + closing.y * fools.at }, position);
+  return gap >= fools.nearest && gap <= farthestFrom(simulation, { owner, defender, skill: { kind, startedAt: time }, fools });
 }
 
 // A foot he had already put out for the ball comes down where the ball is not.
