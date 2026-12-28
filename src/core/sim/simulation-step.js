@@ -36,7 +36,7 @@ import { clearSimulationShotLane } from './shot-spacing.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { strikeDue } from './strike-process.js';
-import { readyManualStrike } from './manual-held-strike.js';
+import { readyManualBall } from './manual-held-strike.js';
 import { observeSimulationOffBallRuns } from './off-ball-run-observation.js';
 import { observePossessionCommentary } from './possession-commentary.js';
 
@@ -46,7 +46,7 @@ export function stepSimulation(simulation, replayBall, control) {
   advanceSimulationClock(simulation);
   if (prepareLiveSimulationStep(simulation, replayBall, control)) return simulation;
   updateTeamDecisions(simulation, control);
-  if (replayBall === undefined) readyManualStrike(simulation, control);
+  if (replayBall === undefined) readyManualBall(simulation, control);
   const owned = simulation.ball.ownerId != null;
   const yielding = replayBall === undefined ? prepareBallMovement(simulation, owned, control) : null;
   if (replayBall === undefined) watchSimulationBall(simulation, control);

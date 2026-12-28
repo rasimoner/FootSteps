@@ -12,6 +12,7 @@ import { isInShoulderRun, simulationDurationTicks, simulationPlayerAvailable, re
 import { predictSimulationBall } from './ball-physics.js';
 import { resolveSimulationTackle } from './tackle-resolution.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
+import { followsFeint, readsMove } from './feints.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { goForBall, isPushedAhead, takerOf } from './ball-taking.js';
@@ -34,6 +35,8 @@ export function prepareSimulationDefenders(simulation, control) {
 
 function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (player.duel.tackle) { player.motionMode = 'tackling'; return; }
+  const way = followsFeint(player) ?? readsMove(simulation, player);
+  if (way) { Object.assign(player, { target: way, facingTarget: victim.position, motionMode: 'jockey', gait: 'sprint' }); return; }
   if (isInShoulderRun(simulation, player)) { runShoulderToShoulder(player, victim); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);

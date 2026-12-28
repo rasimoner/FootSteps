@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **23** (`SAVE_SCHEMA`).
+Şu anki biçim: **24** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -348,6 +348,17 @@ V2 aktif maçının motor kontrol noktasında:
 - `ball.shot.curveAcceleration` ve `ball.flight.landingSpeedFactor` kalktı: falso ve düşüşte yavaşlama artık topun dönüşünden çıkar.
 
 Dönüştürme topu yerinden oynatmaz. Eski kayıtta havada olan top hava direncini bilmeden vurulmuştu; aynı yere, aynı sürede düşecek hıza çevrilir. Skor, saat, oyuncular ve rastgelelik değişmez.
+
+### Şema 23 → 24: koşarken çalım
+
+V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
+
+- `ball.carry.skill.onTheRun`: çalım koşarken yapılıyor. Olmaması, duran oyuncunun çalımı demektir.
+- `ball.carry.skill.kind` artık `dash` da olabilir: topu rakibin yanından vurup koşmak.
+- `player.duel.unsteady.kind` artık `wrongFooted` da olabilir: bir çalıma kanıp ağırlığı ters ayağında kalan savunmacı.
+- `player.motionMode` artık `sharpTurn` da olabilir: topla dönmek için ayağını basmış oyuncu. Her adımda yeniden kurulur.
+
+Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu değişmeden devam eder.
 
 ### Oyuncunun pası (biçim değişmez)
 

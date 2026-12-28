@@ -7,8 +7,26 @@
   "maximumWidth": 29,
   "cooldownSeconds": 12,
   "exitDistance": 6,
+  "feint": { "craftMetres": 2, "seenMetres": 0.5, "sentMetres": 2, "lateSeconds": 0.4, "answersMetres": 1.6, "goesForMetres": 4 },
+  "running": {
+    "fromSpeed": 1.2, "leastPace": 3, "noticeMetres": 6, "aheadRadians": 1.2, "sideRadians": 0.25, "pushesOffRadians": 0.12, "foreseenSeconds": 0.25,
+    "moves": {
+      "stepover": { "duration": 1.3, "gait": "run", "action": "stepover", "feet": ["Left"], "fools": { "at": 0.2, "nearest": 0.9, "farthest": 2.6 },
+        "contacts": [{ "at": 0.4, "angle": 0.6, "gains": 0.9, "seconds": 0.35 }] },
+      "cruyff": { "duration": 1.3, "gait": "jog", "action": "pass", "feet": ["Left"], "fools": { "at": 0.2, "nearest": 1, "farthest": 3 },
+        "contacts": [{ "at": 0.4, "angle": 1.35, "gains": -1.5, "seconds": 0.35 }] },
+      "roulette": { "duration": 1.5, "gait": "run", "action": "dragBack", "feet": ["Right", "Left"], "fools": { "at": 0.2, "nearest": 0.6, "farthest": 2 },
+        "contacts": [{ "at": 0.1, "angle": 0.35, "gains": 0.3, "seconds": 0.3 }, { "at": 0.6, "angle": 0.2, "gains": 1.2, "seconds": 0.35 }] },
+      "rainbow": { "duration": 2.6, "gait": "run", "action": "dragBack", "feet": ["Right", "Left"], "fools": { "at": 0.4, "nearest": 1.4, "farthest": 3.5 },
+        "contacts": [{ "at": 0.1, "angle": 0, "gains": -3.6, "seconds": 0.2 }, { "at": 0.3, "angle": 0.1, "gains": 0.3, "verticalVelocity": 7.8, "seconds": 0.5,
+          "freeContact": { "minimumHeight": 0, "maximumHeight": 0.12, "minimumForward": -0.8, "maximumForward": 0.1, "maximumLateral": 0.3 } }] },
+      "dash": { "duration": 2, "gait": "sprint", "isPlain": true, "noticeMetres": 3.4, "feet": ["Right"], "fools": { "at": 0, "nearest": 0.7, "farthest": 2.2 },
+        "contacts": [{ "at": 0, "angle": 0, "besideMetres": 1, "beyondMetres": 3.5, "widestRadians": 0.55, "seconds": 0.8 }] }
+    }
+  },
   "ground": {
     "stepover": {
+      "fools": { "at": 0.4, "nearest": 0.8, "farthest": 2.4 },
       "duration": 1.0,
       "preferredTurn": 0,
       "exitAngle": 0.72,
@@ -50,6 +68,7 @@
       ]
     },
     "cruyff": {
+      "fools": { "at": 0.3, "nearest": 0.8, "farthest": 2.6 },
       "duration": 1.3,
       "preferredTurn": 2.4,
       "exitAngle": 2.3,
@@ -91,6 +110,7 @@
       ]
     },
     "roulette": {
+      "fools": { "at": 0.3, "nearest": 0.6, "farthest": 1.8 },
       "duration": 2.2,
       "preferredTurn": 1.6,
       "exitAngle": 0.25,

@@ -11,7 +11,9 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { faceSimulationPlayer } from './player-movement.js';
-import { simulationCarrySkillData } from './carry-skill-data.js';
+import { carrySkillPattern, simulationCarrySkillData } from './carry-skill-data.js';
+import { answerMove, sellFeint } from './feints.js';
+import { prepareRunningMove, runningTouch } from './running-moves.js';
 import { canStartMultiAirSkill, missedFreeSkillContact, pendingFreeSkillContact, completedMultiAirSkill, multiAirReleasePattern, recoveringJuggle } from './multi-air-contact.js';
 import { chooseSimulationAirSkill, simulationSkillLandingTarget } from './air-skills.js';
 
@@ -40,8 +42,14 @@ function skillPreparationAvailable(simulation, owner, { choice, defender }) {
 export function prepareSimulationCarrySkill(simulation, owner) {
   const skill = simulation.ball.carry?.skill;
   if (!skill) return false;
+  return skill.onTheRun ? prepareRunningMove(simulation, owner) : prepareStandingMove(simulation, owner, skill);
+}
+
+function prepareStandingMove(simulation, owner, skill) {
   const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
   if (elapsed >= pattern.duration || missedFreeSkillContact(simulation, owner) || collectedMultiAirBall(simulation, owner)) { expireSimulationSkill(simulation, pattern); return false; }
+  sellFeint(simulation, owner, { skill, pattern });
+  if (!simulation.ball.carry.skill) return false;
   prepareSkillMovement(simulation, owner, pattern);
   if (isSpecialExit(skill, pattern)) return prepareSpecialExit(simulation, owner, skill);
   prepareSimulationNutmegRoute(simulation, owner, { skill, pattern });
@@ -116,7 +124,7 @@ export function simulationCarrySkillTouch(simulation, owner) {
     if (!choice || !beginSimulationCarrySkill(simulation, owner, choice)) return null;
     skill = simulation.ball.carry.skill;
   }
-  const pattern = simulationCarrySkillData(skill.kind), phase = pattern.contacts[skill.phase];
+  const pattern = carrySkillPattern(skill), phase = pattern.contacts[skill.phase];
   if (!phase || phase.freeContact || simulation.time - skill.startedAt + MATCH_SIM_DATA.clock.epsilon < phase.at) return false;
   const angle = skillContactAngle(simulation, owner, { skill, phase });
   if (angle === null) return false;
@@ -124,6 +132,7 @@ export function simulationCarrySkillTouch(simulation, owner) {
 }
 
 export function simulationSkillRelease(simulation, { skill, phase, angle }) {
+  if (skill.onTheRun) return runningTouch(simulation, { skill, contact: phase });
   const release = multiAirReleasePattern(simulation, { skill, phase });
   return { angle: angle ?? skill.heading + release.angle * skill.side, distance: release.distance,
     duration: release.seconds, speed: release.speed, height: simulation.ball.height, verticalVelocity: release.verticalVelocity };
@@ -142,10 +151,11 @@ export function recordSimulationSkillTouch(simulation, owner) {
   if (!skill) return;
   if (skill.kind === 'flairnutmeg') skill.position = { ...simulation.ball.position };
   skill.phase++; skill.lastTouch = simulation.time;
-  const pattern = simulationCarrySkillData(skill.kind);
+  const pattern = carrySkillPattern(skill);
   if (skill.phase !== pattern.contacts.length) return;
-  if (!pattern.throughLegs) emitSimulationSkill(simulation, owner, skill);
-  const heading = skill.heading + pattern.exitAngle * skill.side;
+  if (pattern.fools) answerMove(simulation, skill);
+  if (!pattern.throughLegs && !pattern.isPlain) emitSimulationSkill(simulation, owner, skill);
+  const heading = skill.heading + (pattern.exitAngle ?? 0) * skill.side;
   simulation.ownerDecision.dribble.target = fitCarryTarget({ x: owner.position.x + Math.cos(heading) * SKILL_DATA.exitDistance,
     y: owner.position.y + Math.sin(heading) * SKILL_DATA.exitDistance });
 }
@@ -183,7 +193,7 @@ function finishFlairNutmeg(simulation, skill) {
 export function simulationSkillDefenderTarget(simulation, defender, target) {
   const skill = simulation.ball.carry?.skill;
   if (!skill || skill.defenderId !== defender.id) return target;
-  const pattern = simulationCarrySkillData(skill.kind), elapsed = simulation.time - skill.startedAt;
+  const pattern = carrySkillPattern(skill), elapsed = simulation.time - skill.startedAt;
   if (pattern.throughLegs || pattern.receiving) return target;
   if (elapsed < SKILL_DATA.feintStartSeconds || elapsed > pattern.contacts[0].at) return target;
   const error = 1 - (effectiveCareerSkill(defender, 'positioning') + defender.attributes.reactions) / (2 * MATCH_SIM_DATA.attributes.maximum);

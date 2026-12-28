@@ -8,6 +8,7 @@
   "push": { "staggerSpeed": 1.7, "memorySeconds": 0.3, "foulSpeed": 1.5, "foulRunningSpeed": 0.5, "behindCosine": 0.7, "alongCosine": 0.7, "goingForMetres": 2 },
   "balance": {
     "outmuscled": { "longestSeconds": 0.7, "skillSeconds": 0.3, "speedRatio": 0.72 },
+    "wrongFooted": { "longestSeconds": 1, "skillSeconds": 0.4, "speedRatio": 0.35 },
     "lunge": { "longestSeconds": 0.9, "skillSeconds": 0.4, "speedRatio": 0.45 },
     "knee": { "longestSeconds": 1.1, "skillSeconds": 0.3, "speedRatio": 0, "grounded": true, "pushSpeed": 2.1, "tackleSpeed": 8.6 },
     "fall": { "longestSeconds": 2, "skillSeconds": 0.5, "speedRatio": 0, "grounded": true, "pushSpeed": 2.6, "tackleSpeed": 10 }

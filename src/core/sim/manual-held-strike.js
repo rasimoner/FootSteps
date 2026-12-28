@@ -33,6 +33,9 @@ function swingThrough(simulation, owner) {
 
 export const strikeCommitted = simulation => activeStrike(simulation.ball)?.contactAt != null;
 
+// What a button asks for that is not a strike: his way past a man.
+export const MOVES = ['skill', 'dash'];
+
 const strikeCommand = control => ['pass', 'shot'].includes(control.action) ? control : control.preparing;
 
 // From the press to the contact, also while he is still running after the ball.
@@ -65,12 +68,21 @@ const ownTouchWithinStride = (simulation, player) => usesCareerGameplayRules(sim
   && pointDistance(simulation.ball.position, player.position) <= STRIKE_DATA.reclaimMetres;
 
 /* The player's finger, read before the step is played, so that the whole of it knows whose ball it is: when his last
-   touch is still within a stride, a strike does not wait for the next one, he meets the ball where it rolls. */
-export function readyManualStrike(simulation, control) {
-  const command = control && strikeCommand(control), player = command && simulationRuntime(simulation).byId.get(command.strikerId ?? control.playerId);
+   touch is still within a stride, a strike or a move does not wait for the next one, he meets the ball where it rolls. */
+export function readyManualBall(simulation, control) {
+  if (MOVES.includes(control?.action)) reclaimOwnTouch(simulation, simulationRuntime(simulation).byId.get(control.playerId));
+  else if (control) readyManualStrike(simulation, control);
+}
+
+function readyManualStrike(simulation, control) {
+  const command = strikeCommand(control), player = command && simulationRuntime(simulation).byId.get(command.strikerId ?? control.playerId);
   if (!player || !usesCareerGameplayRules(simulation)) return;
   holdButton(simulation, player, command);
-  if (beginsStrike(player, control) && ownTouchWithinStride(simulation, player)) acquireSimulationBall(simulation, player);
+  if (beginsStrike(player, control)) reclaimOwnTouch(simulation, player);
+}
+
+function reclaimOwnTouch(simulation, player) {
+  if (player && ownTouchWithinStride(simulation, player)) acquireSimulationBall(simulation, player);
 }
 
 /* `since` is the start of the steps in a row in which he has asked for a strike, and `letGo` what he has let go for before the ball is

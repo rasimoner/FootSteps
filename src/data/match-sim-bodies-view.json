@@ -8,5 +8,5 @@
   },
   "room": { "nearMetres": 1, "headMetres": 0.36, "straightensRadians": 0.7 },
   "step": { "metres": 0.26, "hurry": 0.8 },
-  "staggers": { "outmuscled": 0.9, "lunge": 1.2, "fadesShare": 0.6 }
+  "staggers": { "outmuscled": 0.9, "wrongFooted": 1, "lunge": 1.2, "fadesShare": 0.6 }
 }

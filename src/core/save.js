@@ -32,7 +32,7 @@ import { normalizeMatchDurationMinutes } from './match/duration-setting.js';
 import { trimStarRecordings } from './match/star-recording-format.js';
 export const SAVE_KEY = storedName("msv4");
 const backupName = suffix => storedName(`msv4-${suffix}`);
-export const SAVE_SCHEMA = 23;
+export const SAVE_SCHEMA = 24;
 export let saveWarning = false;
 let saveSerial = 0;
 
@@ -217,6 +217,7 @@ export const SAVE_MIGRATIONS = [
       state.activeMatchV71 = stored.simulationArchive ? packExperimentalMatch(active) : active;
     },
   },
+  { from: 23, to: 24, about: 'optional move on the run, man sent the wrong way by a feint and man who has planted a foot to turn with the ball; earlier matches have none', run() {} },
 ];
 
 const peopleOf = state => ({ squad: state.players, clubs: state.opponentSquads, market: state.v6?.transferPool, academy: state.v6?.academy });
