@@ -49,17 +49,17 @@ main>p{margin:10px 0 20px;max-width:58ch}
 <p id="status" role="status"></p>
 <section id="measured">
 <h2>Top sürme, önce ve sonra</h2>
-<p>Canlı sürüm (0.45.0) ve bu sürüm, ayar yaparken kullanılmayan 12 maçta, aynı anlardan.</p>
+<p>Canlı sürüm (0.45.0) ve bu sürüm, ayar yaparken kullanılmayan 24 maçta, aynı anlardan.</p>
 <table>
 <thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
 <tr><td>Geriye dönüş, hızının %70’ine</td><td>1,7 sn</td><td>1,0 sn</td></tr>
 <tr><td>Yana dönüş, hızının %70’ine</td><td>0,9 sn</td><td>0,5 sn</td></tr>
-<tr><td>Geriye dönüşten sonra top rakipte</td><td>%30</td><td>%17</td></tr>
+<tr><td>Geriye dönüşten sonra top rakipte</td><td>%29</td><td>%17</td></tr>
 <tr><td>İlk dokunuştan sonra gösterdiğin yöne koşmak</td><td>0,8 sn</td><td>0,4 sn</td></tr>
-<tr><td>Makas, doğru anda: rakibi geçtin</td><td>%45</td><td>%87</td></tr>
-<tr><td>Makas, geç kalınca: top rakipte</td><td>%57</td><td>%70</td></tr>
-<tr><td>Şut çalımı, doğru anda: rakibi geçtin</td><td>%51</td><td>%75</td></tr>
+<tr><td>Makas, doğru anda: rakibi geçtin</td><td>%45</td><td>%85</td></tr>
+<tr><td>Makas, geç kalınca: top rakipte</td><td>%67</td><td>%73</td></tr>
+<tr><td>Şut çalımı, doğru anda: rakibi geçtin</td><td>%46</td><td>%77</td></tr>
 </tbody>
 </table>
 </section>
@@ -74,9 +74,9 @@ main>p{margin:10px 0 20px;max-width:58ch}
 const SAVE='onizleme:msv4';
 const scenes=[
   {id:'sharp-turn',name:'Ani dönüş',text:'Oyuncu modu, yakın kamera. Topla koşuyorsun, bir rakip karşıdan geliyor: joysticki sağa it, bir saniye sonra birden sola çevir. Oyuncu ayağını basar, frenler, topu yeni yöne alır ve hızlanır. Baştan’a bas, bu kez yukarı ya da aşağı dön; sonra Depar basılıyken dene: hızlıyken dönmek daha uzun sürer',hint:'Joysticki sağa it, bir saniye sonra birden sola çevir. Dokununca oyun başlar.',camera:'close'},
-  {id:'beat-your-man',name:'Bire bir çalım',text:'Oyuncu modu, yakın kamera. Stoper üstüne geliyor: joysticki sağa it, o 3 metre önündeyken Depar’a basıp aşağı kaydır: makas. Doğru andaysa ters ayakta kalır, ekranda “Ters ayak!” yazar ve yanından geçersin. Erken ya da geç yaparsan topu kaptırırsın. Baştan’a bas, sola kaydır: dönüş. Yukarı: gökkuşağı, biraz daha erken. Sağa: topu açıp depar',hint:'Joysticki sağa it. Rakip 3 metre önündeyken Depar’a bas ve aşağı kaydır: makas.',camera:'close'},
+  {id:'beat-your-man',name:'Bire bir çalım',text:'Oyuncu modu, yakın kamera. Stoper üstüne geliyor: joysticki sağa it, o 3 metre önündeyken Depar’a basıp aşağı kaydır: makas. Doğru andaysa ters ayakta kalır, ekranda “Ters ayak!” yazar ve yanından geçersin. Geç yaparsan topu kaptırırsın; erken yaparsan rakip çalımı okur ve topa koşar. Baştan’a bas, sola kaydır: dönüş. Yukarı: gökkuşağı, biraz daha erken. Sağa: topu açıp depar',hint:'Joysticki sağa it. Rakip 3 metre önündeyken Depar’a bas ve aşağı kaydır: makas.',camera:'close'},
   {id:'first-touch',name:'İlk dokunuş',text:'Oyuncu modu, yakın kamera. Pas sana geliyor, arkadan bir rakip koşuyor: top gelmeden joysticki bir yöne it ve tut. Oyuncu topu durdurmadan o yöne alır ve koşar. Baştan’a bas, başka bir yön dene; sonra joysticke dokunmadan bekle ve farkı gör',hint:'Pas geliyor: joysticki gitmek istediğin yöne it ve tut. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
-  {id:'passing-triangle',name:'Pas üçgeni',text:'Oyuncu modu, yakın kamera. İki arkadaşın yakınında, ortada bir rakip var. Ekranda bir arkadaşını göster, Pas’a bas: top ona gider, sıra ona geçer, oradan devam et. Pas basılıyken alıcının ayağının önünde bir yay çıkar: yeşil açık, sarı dar, kesik pembe kapalı ya da ofsayt. Joysticke hiç dokunmadan da bas: en iyi boş arkadaşa gider',hint:'Joystickle bir arkadaşını göster, Pas’a bas. Yay, topun kime gideceğini gösterir. Dokununca oyun başlar.',camera:'close'},
+  {id:'passing-triangle',name:'Pas üçgeni',text:'Oyuncu modu, yakın kamera. İki arkadaşın yakınında, ortada bir rakip var. Ekranda bir arkadaşını göster, Pas’a bas: top ona gider, sıra ona geçer, oradan devam et. Pas basılıyken alıcının ayağının önünde bir yay çıkar: yeşil açık, sarı dar, kesik pembe kapalı ya da ofsayt. Arkadaşın ekranda değilse kenarda aynı renkte bir ok görürsün. Joysticke hiç dokunmadan da bas: en iyi boş arkadaşa gider',hint:'Joystickle bir arkadaşını göster, Pas’a bas. Yay, topun kime gideceğini gösterir. Dokununca oyun başlar.',camera:'close'},
   {id:'through-ball',name:'Ara pası',text:'Oyuncu modu, yakın kamera. Önündeki arkadaşın savunmanın arkasına koşuyor: joysticke dokunma ya da sağa it, hemen Ara Pası’na bas. Kısa basınca top yerden, koşu yoluna gider; uzun basınca savunmanın üstünden aşar. Arkadaşın durmadan, koşarak alır. Sonra kaleye koş, önünde yalnız kaleci var',hint:'Arkadaşın koşuyor: hemen Ara Pası’na bas, sonra kaleye koş. Dokununca oyun başlar.',camera:'close'},
   {id:'one-touch-pass',name:'Tek pas',text:'Oyuncu modu, yakın kamera. Pas sana geliyor: top gelmeden Pas’a bas. Oyuncu topu durdurmadan arkadaşına çevirir. Sonra Baştan’a bas, bu kez joystickle başka birini göster; vücudunun arkasında kalan arkadaşa önce topu alır, sonra atar',hint:'Pas sana geliyor. Top gelmeden Pas’a bas: durdurmadan çevirir. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
   {id:'curled-shot',name:'Falsolu plase',text:'Oyuncu modu, yakın kamera. Önünde yalnız kaleci var ve yolunu kapatıyor. Joysticki uzak köşeye (sol direk) doğru it ve koş; ceza sahasına girince Şut’a bas, parmağını aşağı kaydırıp bırak: Plase. Top kalecinin etrafından dolanıp uzak köşeye girer. Noktalar topun kıvrılan yolunu gösterir. Sonra Baştan’a bas, aynı yere düz vur: çoğunlukla kaleci tutar',hint:'Joysticki sol direğe doğru it ve koş. Ceza sahasında Şut’a basıp aşağı kaydır: Plase.',camera:'close'},

@@ -1,9 +1,11 @@
-# FootSteps V0.45.0
+# FootSteps V0.46.0
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.46.0](docs/v0.46.0-release.md): Topla ani dönüş, yakın sürüş ve açık koşu, yönlü ilk dokunuş; doğru anda yapılan çalım rakibi ters ayakta bırakır.
+
 - [0.45.0](docs/v0.45.0-release.md): Pas ekranda gösterdiğin arkadaşa, koşu yoluna gider; alıcının önündeki yay yolun açık mı kapalı mı olduğunu gösterir.
 
 - [0.44.0](docs/v0.44.0-release.md): Gerçek top fiziği: top seker, havada yavaşlar, falso alır; plase kalecinin etrafından uzak köşeye kıvrılır.
