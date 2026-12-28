@@ -9,6 +9,7 @@ import { careerScreenDirection } from './career-screen-direction.js';
 import { createShotAim } from './shot-aim.js';
 import { createPassPointer } from './pass-pointer.js';
 import { createPassMark } from './pass-mark.js';
+import { createPassStreakCall } from './pass-streak-call.js';
 import './career-pad.css';
 
 function addPad(surface) {
@@ -81,10 +82,10 @@ function readCameraInput(controls, views) {
 
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
-  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game'))], [shotAim, passAim] = pointers;
-  const aim = createFreeKickAim(element('game')), feedback = element('feedback');
+  const aim = createFreeKickAim(element('game')), feedback = element('feedback'), signal = signalIn(feedback);
+  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal)], [shotAim, passAim] = pointers;
   let previous = null, steeringView, freeKickPassView;
-  const controls = bindDerbyControls({ element, state, enabled, signal: signalIn(feedback), compactDefense: true });
+  const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
   const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView }));
   bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {

@@ -187,6 +187,8 @@ Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/rada
 
 `standingPoke` ayakta müdahalenin çizimi: denge ayağı `plantStart` anında ya da topa uzanınca `standSeconds` içinde yere basar, müdahaleden önce durduğu yerden en çok `farthestMetres` ayrılır, `releaseStart`-`releaseEnd` arasında bırakılır. O ayak üstündeyken gövde en çok `turnRadiansPerSecond` ile döner; böylece basan ayak kalkmaz. `falls` düşüşlerin çizimi: motorun söylediği yön oyuncunun önünden en çok `aheadRadians` saparsa öne (`fallForward`), arkasından en çok `behindRadians` saparsa geriye (`fallBack`), arada kalırsa yana düşer. `tilts` gövdenin öne ve yana eğimi, `tiltTiming` ve `restWeight` bu eğimin ve yere yatmanın düşüş süresindeki payları, `groundClearance` ve `hipsMetres` yere değen kemiklerin çimden yüksekliği.
 
+`atmosphere.passing`: takım topu ayaktan ayağa çevirirken kendi tribününün yükselmesi: kaçıncı pasta başlar (`firstPasses`), pas başına ne kadar (`moodPerPass`), en çok ne kadar (`mostMood`) ve sayının ekranda söylendiği paslar (`saidAt`).
+
 ## match-sim-bodies.json (`BODY_DATA`)
 
 Oyuncuların birbirine değmesi ve rakibin topunu almak. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir.
