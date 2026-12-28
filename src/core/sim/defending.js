@@ -14,6 +14,7 @@ import { resolveSimulationTackle } from './tackle-resolution.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { goForBall, isPushedAhead, takerOf } from './ball-taking.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder } from './owned-ball-shoulder.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { closeInOnStanding, pressersOfStanding, reachesBesideStanding } from './standing-pressure.js';
@@ -93,6 +94,7 @@ function checkChallenge(simulation, defender, { victim, chasing, direct }) {
   if (simulation.tick < defender.duel.nextTackleTick) return;
   if (usesCareerGameplayRules(simulation) && prepareOwnedBallShoulder(simulation, defender, victim)) return;
   if (chasing && !canReachUnshieldedBall(simulation, defender, victim)) return;
+  if (usesCareerGameplayRules(simulation) && isPushedAhead(simulation, victim)) { stepToLooseBall(simulation, defender, victim); return; }
   considerDefenderTackle(simulation, defender, victim);
   if (direct && defender.duel.tackle) defender.duel.tackle.interactive = true;
 }
@@ -105,6 +107,13 @@ function jockeyTarget(simulation, defender, victim) {
   const standOff = MATCH_SIM_DATA.duels.jockeyDistance * (defender.role === 'cover' ? MATCH_SIM_DATA.duels.coverJockeyFactor : 1);
   return fitCarryTarget({ x: victim.position.x + victim.velocity.x * lead + (goal.x - victim.position.x) / distance * standOff,
     y: victim.position.y + victim.velocity.y * lead + (goal.y - victim.position.y) / distance * standOff });
+}
+
+/* A ball the runner has pushed ahead of him is nobody's for a while: whoever can be there first goes and gets it. A leg swung at
+   it from anywhere else would bring the man down. */
+function stepToLooseBall(simulation, defender, victim) {
+  const isNear = planningDistance(defender.position, simulation.ball.position) <= MATCH_SIM_DATA.duels.standingReach;
+  if (isNear && !takerOf(simulation) && canReachUnshieldedBall(simulation, defender, victim)) goForBall(simulation, defender);
 }
 
 function considerDefenderTackle(simulation, defender, victim) {

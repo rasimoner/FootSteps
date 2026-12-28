@@ -7,6 +7,7 @@ import { firstTimeStrike } from '../sim/first-time-strike.js';
 import { readiedStrike } from '../sim/manual-held-strike.js';
 import { keeperThrowAt } from '../sim/keeper-throw.js';
 import { playerCourse } from '../sim/player-movement.js';
+import { runsInTheOpen } from '../sim/open-run.js';
 import { captureKeeperPresentation } from './keeper-presentation.js';
 import { capturePresentationContacts } from './presentation-contacts.js';
 import { usesNaturalMatchClock } from '../sim/simulation-clock.js';
@@ -36,7 +37,7 @@ export function captureSimulationFrame(simulation) {
 
 function courseOfCarrier(simulation) {
   const { ball, teams } = simulation, carrierId = ball.ownerId ?? ball.carry?.playerId, carrier = carrierId == null ? null : teams.flatMap(team => team.players).find(({ id }) => id === carrierId);
-  return carrier ? playerCourse(carrier, { plants: usesCareerGameplayRules(simulation) }) : null;
+  return carrier ? { ...playerCourse(carrier, { plants: usesCareerGameplayRules(simulation) }), knocksOn: runsInTheOpen(simulation, carrier) } : null;
 }
 
 function captureKeeperThrow({ heldBy, keeperThrow }) {

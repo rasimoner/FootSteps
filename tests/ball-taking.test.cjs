@@ -79,6 +79,8 @@ test('nobody reaches for the ball through the man who shields it', () => {
   taker.position = { x: -0.7, y: 0 };
   assert.equal(api.mayGoForBall(simulation, taker, carrier), false);
   taker.position = { x: 0.5, y: 1.2 };
+  assert.equal(api.mayGoForBall(simulation, taker, carrier), false, 'nor when it is close at his feet');
+  simulation.ball.position = { x: 0.7, y: 0 };
   assert.equal(api.mayGoForBall(simulation, taker, carrier), true);
 });
 

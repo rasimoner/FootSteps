@@ -10,7 +10,7 @@ function quantile(values, at) {
 function summarizeTurns(runs) {
   const kept = runs.filter(({ isKept }) => isKept), of = name => kept.map(run => run[name]);
   return { runs: runs.length, 'speed m/s': quantile(runs.map(({ speed }) => speed), 0.5), 'kept 2 s': kept.length, '70% again s': quantile(of('againSeconds'), 0.5), 'slowest tenth': quantile(of('againSeconds'), 0.9), 'faces s': quantile(of('faceSeconds'), 0.5),
-    'slides s': quantile(of('slideSeconds'), 0.5), 'slides, worst tenth': quantile(of('slideSeconds'), 0.9), 'slides, longest': quantile(of('slideSeconds'), 1), 'ball farthest m': quantile(of('farthestBall'), 0.5), 'ball farthest, tenth': quantile(of('farthestBall'), 0.9), 'to an opponent %': share(runs, ({ isLost }) => isLost), 'within 2 s %': share(runs, ({ isKept }) => !isKept) };
+    'slides s': quantile(of('slideSeconds'), 0.5), 'slides, worst tenth': quantile(of('slideSeconds'), 0.9), 'slides, longest': quantile(of('slideSeconds'), 1), 'ball farthest m': quantile(of('farthestBall'), 0.5), 'ball farthest, tenth': quantile(of('farthestBall'), 0.9), 'ball usually m': quantile(of('usualBall'), 0.5), 'touches a second': quantile(of('touchesPerSecond'), 0.5), 'top speed': quantile(of('topSpeed'), 0.5), 'to an opponent %': share(runs, ({ isLost }) => isLost), 'within 2 s %': share(runs, ({ isKept }) => !isKept) };
 }
 
 function summarizeTouches(runs) {

@@ -4,7 +4,7 @@
   "maximumHoldSeconds": 0.8,
   "pressedSpareSeconds": 0.2,
   "reachMetres": 0.8,
-  "reclaimMetres": 0.9,
+  "reclaimMetres": 1.15,
   "bearingToleranceDegrees": 1,
   "turnMarginDegrees": 6,
   "comfortableDegrees": 35,

@@ -52,15 +52,19 @@ function isTouchDefense(player, control) {
     && player.motionMode === 'manualSteering' && !control.action && !player.duel.tackle;
 }
 
-// `aim` is the point he runs at on his way to the target: another man may stand in between.
-export function integrateSimPlayer(player, control, aim = player.target) {
+// `aim` is the point he runs at on his way to the target: another man may stand in between. `brake` is how hard he can stop.
+export function integrateSimPlayer(player, control, { aim, brake } = {}) {
+  runTowards(player, control, { aim: aim ?? player.target, brake });
+}
+
+function runTowards(player, control, { aim, brake }) {
   if (isKeeperDown(player)) { slideToLanding(player); return; }
   if (player.motionMode === 'sharpTurn' && !hasArrived(player)) { turnSharply(player, aim); return; }
   const turning = isTouchDefense(player, control);
   const desired = desiredPlayerVelocity(player, { turning, aim });
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
   easeManualRun(player, desired, control);
-  const next = accelerateInsidePitch(player, desired);
+  const next = accelerateInsidePitch(player, desired, brake);
   moveOn(player, turning ? turnDefensiveRun(player, desired, next) : next);
 }
 

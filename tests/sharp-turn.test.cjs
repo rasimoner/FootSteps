@@ -55,8 +55,8 @@ test('a small change of his way is no sharp turn', () => {
   assert.equal(api.turnsSharply(runs, { way: ASIDE, pace: 6, turning: false }), true);
 });
 
-// The report's own measure on two matches the numbers were not tuned with.
-const UNSEEN_FIXTURES = [404, 407], VIEW = path.join(__dirname, '..'), TARGETS = { 90: 0.6, 180: 1.1 };
+// The report's own measure on matches the numbers were not tuned with; four, for in one match it is often the same few men who turn.
+const UNSEEN_FIXTURES = [404, 405, 406, 407], VIEW = path.join(__dirname, '..'), TARGETS = { 90: 0.6, 180: 1.1 };
 
 test("the player's man is on his way again soon after a turn, without sliding the old way", () => {
   const runs = UNSEEN_FIXTURES.flatMap(fixture => momentsOf({ fixture, view: VIEW }).holding.flatMap(moment => turnFrom({ api }, moment)));
@@ -69,6 +69,6 @@ test("the player's man is on his way again soon after a turn, without sliding th
 });
 
 test('whoever the computer plays turns by the same rule', () => {
-  const turned = recordSuddenTurns(UNSEEN_FIXTURES[0]).flatMap(({ frames, carrierId }) => frames.map(({ players }) => players.find(({ id }) => id === carrierId))).filter(({ motionMode }) => motionMode === 'sharpTurn');
-  assert.ok(turned.length > 0, 'they plant a foot as well');
+  const plants = ({ frames, carrierId }) => frames.some(({ players }) => players.find(({ id }) => id === carrierId).motionMode === 'sharpTurn');
+  assert.ok(UNSEEN_FIXTURES.some(fixture => recordSuddenTurns(fixture).some(plants)), 'they plant a foot as well');
 });

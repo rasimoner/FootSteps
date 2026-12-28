@@ -58,12 +58,15 @@ function passOnce(game, simulation, { kind, phone: phoneName, pressSeconds, turn
   const mate = passer && canAskFor(simulation, passer, KINDS[kind]) ? shownMate({ simulation, phone: hand.phone, carrier: passer, turn }) : null;
   if (!mate) return null;
   const lane = describeLane(simulation, passer, mate), isBallAtFoot = simulation.ball.ownerId === passer.id, pressedAt = simulation.time;
-  const given = pressAndLetGo(simulation, hand, { button, pressSeconds, passer, thumb: () => isPointed ? hand.phone.point(passer.id, mate.id, tremble) : AT_REST });
+  const given = pressAndLetGo(simulation, hand, { button, pressSeconds, passer, thumb: () => isPointed && areOnPitch(simulation, passer, mate) ? hand.phone.point(passer.id, mate.id, tremble) : AT_REST });
   if (!given) return null;
   const { pass, clearMetres } = given, released = whereTheyStand(simulation, pass, isPointed ? mate : null), became = whatBecameOf(simulation, pass, () => hand.step(AT_REST));
   return { by: 'player', isBallAtFoot, kind, phone: phoneName, pressSeconds, clearMetres, ...lane, ...released, isToHim: !isPointed || pass.toId === mate.id, secondsToContact: pass.time - pressedAt - pressSeconds,
     ...became, ...(isPlayedOn ? { isFirstTime: !given.hasTouched } : {}), ...(isPlain(kind) ? {} : { isShot: leadsToShot(game, simulation, pass) }) };
 }
+
+// One of them may be taken off while the button is down.
+const areOnPitch = ({ teams }, ...men) => men.every(man => !man.sentOff && teams.some(({ players }) => players.includes(man)));
 
 const canAskFor = (simulation, passer, { isFromTheWing }) => !isFromTheWing || isOnTheWing(simulation, passer);
 

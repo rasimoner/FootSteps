@@ -19,6 +19,7 @@ import { updateSimulationReferee } from './refereeing.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { validateSimBall } from './validation.js';
 import { integrateSimPlayer } from './player-movement.js';
+import { brakeOf } from './defender-footwork.js';
 import { sendTakerToBall } from './ball-taking.js';
 import { foreseeFirstTimeStrike } from './first-time-strike.js';
 import { watchSimulationBall } from './ball-watching.js';
@@ -51,7 +52,7 @@ export function stepSimulation(simulation, replayBall, control) {
   if (replayBall === undefined) watchSimulationBall(simulation, control);
   // Decisions read the same positions; neither team's integration gets a first-mover advantage.
   const aims = aimsRoundBodies(simulation, control);
-  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, aims.get(player));
+  for (const team of simulation.teams) for (const player of team.players) integrateSimPlayer(player, control, { aim: aims.get(player), brake: brakeOf(simulation, player) });
   separateSimulationBodies(simulation);
   if (replayBall === undefined) {
     observePossessionCommentary(simulation, control);

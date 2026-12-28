@@ -22,7 +22,7 @@ export function carrierPath(actor, sample, { course, motorBall, ball }) {
   return { actor, facing: directionOf(sample.facing), wanted: directionOf(wanted.heading), positionAt, velocityAt, heading: headingWithBall(0),
     wayAt: after => turnedAt(headingAt(after), after), bodyAt: after => turnedAt(headingWithBall(after), after),
     guarded: isGuarding ? motorBall.clone().sub(from).setY(0) : null, setsOff: wanted.speed > 0 && Math.abs(wrap(wanted.heading - sample.facing)) > settings.straightRadians,
-    runs: moments[0].velocity.length() > settings.slowSpeed, brakes: moments[0].velocity.length() - later.velocity.length() > settings.steadyPush, steady: later.velocity.distanceTo(moments[0].velocity) < settings.steadyPush && Math.abs(wrap(later.facing - sample.facing)) < settings.steadyTurn, steps: stepsOf(actor) };
+    knocksOn: !!wanted.knocksOn && !isGuarding, runs: moments[0].velocity.length() > settings.slowSpeed, brakes: moments[0].velocity.length() - later.velocity.length() > settings.steadyPush, steady: later.velocity.distanceTo(moments[0].velocity) < settings.steadyPush && Math.abs(wrap(later.facing - sample.facing)) < settings.steadyTurn, steps: stepsOf(actor) };
 }
 
 // A stretch that was kept before the motor told his course: he goes on as he does.

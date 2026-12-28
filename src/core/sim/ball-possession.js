@@ -179,7 +179,7 @@ const isShielding = (simulation, owner) => usesCareerGameplayRules(simulation) &
 function carriedBallSpot(simulation, owner) {
   if (isShielding(simulation, owner)) return shieldedBallSpot(simulation, owner);
   const natural = usesNaturalMatchClock(simulation);
-  const offset = natural ? carryOffset(owner) : MATCH_SIM_DATA.ball.footOffset;
+  const offset = natural ? carryOffset(owner, staysClose(simulation, owner)) : MATCH_SIM_DATA.ball.footOffset;
   const direction = natural ? carryDirection(owner, simulation.ball.position) : owner.heading;
   return { x: owner.position.x + cos(direction) * offset, y: owner.position.y + sin(direction) * offset };
 }
@@ -206,7 +206,10 @@ function carryDirection(owner, ball) {
 }
 
 // A running carrier plays the ball a little ahead of his stride instead of under his feet.
-function carryOffset(owner) {
+// Who does not sprint keeps the ball at his feet.
+const staysClose = (simulation, { gait }) => usesCareerGameplayRules(simulation) && gait !== 'sprint';
+
+function carryOffset(owner, isClose) {
   const settings = MATCH_SIM_DATA.ball;
-  return settings.footOffset + settings.carryLeadMetres * min(1, hypot(owner.velocity.x, owner.velocity.y) / settings.carryLeadSpeed);
+  return settings.footOffset + (isClose ? settings.closeLeadMetres : settings.carryLeadMetres) * min(1, hypot(owner.velocity.x, owner.velocity.y) / settings.carryLeadSpeed);
 }

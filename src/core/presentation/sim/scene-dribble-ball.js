@@ -155,10 +155,11 @@ function comeBack(ball, path, seconds) {
 // He wants to go the other way.
 const leavesBehind = (path, off) => path.runs && off.dot(path.wanted) < 0;
 
-// It rolls on in front of him while he runs that way: he gets there.
-function runsOnto(path, { position }) {
-  const off = position.clone().sub(path.positionAt(0)).setY(0), run = path.velocityAt(0);
-  return path.runs && !path.setsOff && off.dot(run) > Math.cos(settle.aheadRadians) * off.length() * run.length();
+// It rolls on in front of him while he runs that way: he gets there, unless it runs away from him faster than he meant it to.
+function runsOnto(path, ball) {
+  const off = ball.position.clone().sub(path.positionAt(0)).setY(0), run = path.velocityAt(0);
+  if (!path.runs || path.setsOff || off.dot(run) <= Math.cos(settle.aheadRadians) * off.length() * run.length()) return false;
+  return path.knocksOn || rolled(ball, settle.meetsSeconds).sub(path.positionAt(settle.meetsSeconds)).setY(0).length() < off.length();
 }
 
 /* A sole on the ball takes it along to where he wants it for as long as he stands on the other boot, and leaves it with a

@@ -30,7 +30,7 @@ function lookAt(simulation, man, { course, way }) {
   const { ball } = simulation, holder = holderOf(simulation), isOurs = holder == null ? null : usersTeam(simulation).players.some(({ id }) => id === holder);
   const old = turnedFrom(way, course);
   return { forth: along(man.velocity, course), slide: old == null ? 0 : along(pastHisLook(man), old), faces: Math.cos(man.heading - course) >= FACES_COSINE,
-    ballMetres: metres(man.position, ball.position), ballForth: along({ x: ball.position.x - man.position.x, y: ball.position.y - man.position.y }, course), hasIt: holder === man.id, isLost: isOurs === false };
+    ballMetres: metres(man.position, ball.position), ballForth: along({ x: ball.position.x - man.position.x, y: ball.position.y - man.position.y }, course), hasIt: holder === man.id, isLost: isOurs === false, touchTick: ball.carry?.touchTick ?? null };
 }
 
 // What of his speed does not go where he looks.
@@ -46,9 +46,17 @@ function turnedFrom(way, course) {
   return Math.abs(across) < 1e-6 ? way : course + Math.sign(across) * Math.PI / 2;
 }
 
+// How he runs with it for as long as he has it: how far the ball is from him, how fast he gets, and how often he plays it.
+function runningWithIt(steps) {
+  const held = steps.filter(({ hasIt }) => hasIt), touches = new Set(held.map(({ touchTick }) => touchTick).filter(tick => tick != null));
+  return { usualBall: median(held.map(({ ballMetres }) => ballMetres)), topSpeed: Math.max(0, ...held.map(({ forth }) => forth)), touchesPerSecond: held.length ? touches.size / (held.length * clock.stepSeconds) : null };
+}
+
+const median = values => values.toSorted((left, right) => left - right)[Math.floor(values.length / 2)] ?? null;
+
 function read(steps, speed) {
   const { stepSeconds } = clock, wanted = speed * SHARE_OF_OLD_SPEED, lostAt = steps.findIndex(({ isLost }) => isLost), keptSteps = lostAt < 0 ? steps.length : lostAt;
-  return { againSeconds: crossing(steps, wanted), slideSeconds: steps.filter(({ faces, slide }) => faces && slide > SLIDES).length * stepSeconds, faceSeconds: secondsUntil(steps, ({ faces }) => faces),
+  return { ...runningWithIt(steps.slice(0, keptSteps)), againSeconds: crossing(steps, wanted), slideSeconds: steps.filter(({ faces, slide }) => faces && slide > SLIDES).length * stepSeconds, faceSeconds: secondsUntil(steps, ({ faces }) => faces),
     keptSeconds: keptSteps * stepSeconds, isKept: keptSteps * stepSeconds >= KEPT_SECONDS, isLost: lostAt >= 0, farthestBall: Math.max(...steps.slice(0, keptSteps).filter(({ hasIt }) => hasIt).map(({ ballMetres }) => ballMetres), 0),
     behindSeconds: steps.slice(0, keptSteps).filter(({ forth, ballForth, hasIt }) => hasIt && forth > 0.3 && ballForth < 0).length * stepSeconds };
 }

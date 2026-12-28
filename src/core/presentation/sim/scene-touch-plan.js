@@ -48,7 +48,7 @@ const unsteadyCost = ({ scenePlants }, side) => (scenePlants[side] ? limits.stan
 
 export function liesWell(ball, path, after) {
   const off = rolled(ball, after).sub(spotAhead(path, after)), direction = path.wayAt(after);
-  const ahead = off.dot(direction), [behind, before] = path.steady ? settings.steadyAheadMetres : settings.aheadMetres;
+  const ahead = off.dot(direction), [behind, before] = path.knocksOn ? settings.openAheadMetres : path.steady ? settings.steadyAheadMetres : settings.aheadMetres;
   return ahead > behind && ahead < before && Math.abs(off.dot(leftOf(direction))) < settings.acrossMetres;
 }
 
@@ -76,8 +76,8 @@ function ranUpon(path, { met, after, start }) {
   return path.steady || start.dot(way) < -settings.slowSpeed ? Math.max(0, spotAhead(path, after).sub(met).dot(way)) : 0;
 }
 
-/* How the ball leaves the boot: so that it lies where he can play it again when he takes his next step but one, or his
-   next one while he turns or brakes. */
+/* How the ball leaves the boot: so that it lies where he can play it again when he takes his next step but one, his next one
+   while he turns or brakes, or a few steps later when he has the open pitch before him. */
 export const velocityAfter = ({ velocity, ...touch }) => leavesBoot(touch, { velocity, aimed: wantedVelocity(touch).aimed });
 
 // A boot on the grass can send it on or aside; only a sole holds it back.
@@ -88,7 +88,7 @@ function leavesBoot({ style, path, after }, { velocity, aimed }) {
 
 function wantedVelocity({ met, path, after, half, side }) {
   const turns = path.wayAt(after).dot(path.wayAt(after + 2 * half)) < Math.cos(settings.straightRadians) || path.velocityAt(after + half).distanceTo(path.velocityAt(after)) > settings.steadySpeed;
-  const seconds = turns ? Math.max(half, limits.turnSeconds) : 2 * half, straight = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(met).setY(0);
+  const seconds = turns ? Math.max(half, limits.turnSeconds) : (path.knocksOn ? settings.openSteps : settings.closeSteps) * half, straight = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(met).setY(0);
   const way = roundThem({ straight, before: path.wayAt(after + seconds / 2) }, inTheWay(path, { met, side, after, seconds })), covers = metres => metres.clone().setLength(metres.length() > 0 ? paceToRoll(metres.length(), seconds) : 0);
   return { aimed: covers(way), straight: covers(straight) };
 }
@@ -96,7 +96,7 @@ function wantedVelocity({ met, path, after, half, side }) {
 // Where the ball lies well for a man at that moment: ahead of him, a little to the side of the boot that plays it next.
 export function spotAhead(path, after, side) {
   if (path.guarded) return path.positionAt(after).add(path.guarded);
-  const direction = path.wayAt(after), ahead = leadAt(path.velocityAt(after).length()) * sizeOf(path.actor);
+  const direction = path.wayAt(after), ahead = (path.knocksOn ? settings.openLeadMetres : leadAt(path.velocityAt(after).length())) * sizeOf(path.actor);
   return path.positionAt(after).addScaledVector(direction, ahead).addScaledVector(leftOf(direction), side ? sideSign[side] * settings.sideMetres : 0);
 }
 

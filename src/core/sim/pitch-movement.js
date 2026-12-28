@@ -4,27 +4,31 @@ import { clampSimValue } from './geometry.js';
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
 const { max, sqrt, hypot, abs, SQRT2 } = Math;
 
-export function accelerateInsidePitch(player, desired) {
-  if (isClearOfPitchBoundaries(player)) return accelerateAwayFromBoundaries(player, desired);
+// `brake` is how hard he can stop, which is more than he can speed up when he goes for the ball.
+export function accelerateInsidePitch(player, desired, brake = player.limits.acceleration) {
+  const most = isSlowingDown(player, desired) ? brake : player.limits.acceleration;
+  if (isClearOfPitchBoundaries(player)) return accelerateAwayFromBoundaries(player, desired, most);
   const seconds = MATCH_SIM_DATA.clock.stepSeconds;
   const bounds = pitchVelocityBounds(player, seconds);
   const safeX = clampSimValue(player.velocity.x, bounds.minX, bounds.maxX);
   const safeY = clampSimValue(player.velocity.y, bounds.minY, bounds.maxY);
-  const remaining = max(0, player.limits.acceleration * seconds - hypot(safeX - player.velocity.x, safeY - player.velocity.y));
+  const remaining = max(0, most * seconds - hypot(safeX - player.velocity.x, safeY - player.velocity.y));
   const changeX = desired.x - safeX, changeY = desired.y - safeY;
   const length = hypot(changeX, changeY);
   const factor = length > remaining ? remaining / length : 1;
   return { x: clampSimValue(safeX + changeX * factor, bounds.minX, bounds.maxX), y: clampSimValue(safeY + changeY * factor, bounds.minY, bounds.maxY) };
 }
 
+const isSlowingDown = ({ velocity: { x, y } }, desired) => (desired.x - x) * x + (desired.y - y) * y < 0;
+
 function isClearOfPitchBoundaries(player) {
   const clearance = player.limits.boundaryClearance;
   return abs(player.position.x) < MATCH_SIM_DATA.pitch.length / 2 - clearance && abs(player.position.y) < MATCH_SIM_DATA.pitch.width / 2 - clearance;
 }
 
-function accelerateAwayFromBoundaries(player, desired) {
+function accelerateAwayFromBoundaries(player, desired, most) {
   const changeX = desired.x - player.velocity.x, changeY = desired.y - player.velocity.y;
-  const length = hypot(changeX, changeY), maximum = player.limits.acceleration * MATCH_SIM_DATA.clock.stepSeconds;
+  const length = hypot(changeX, changeY), maximum = most * MATCH_SIM_DATA.clock.stepSeconds;
   const factor = length > maximum ? maximum / length : 1;
   return { x: player.velocity.x + changeX * factor, y: player.velocity.y + changeY * factor };
 }

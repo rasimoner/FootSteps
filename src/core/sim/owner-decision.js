@@ -6,6 +6,7 @@ import { continuePlannedStrike, beginPlannedStrike } from './planned-strike.js';
 import { activeStrike } from './strike-process.js';
 import { finishStrike } from './strike-release.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { letsItRun } from './open-run.js';
 import { releaseOpenPlayShot } from './shot-execution.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -49,11 +50,14 @@ export function prepareSimulationOwner(simulation, control) {
   if (usesCareerGameplayRules(simulation)) plantForTurn(owner, turning);
 }
 
+// With the ball at his feet, or while it runs on ahead of him.
+const thinksAgain = (simulation, owner) => (simulation.ball.ownerId != null || letsItRun(simulation, owner)) && simulation.tick >= simulation.passing.nextEvaluationTick;
+
 function prepareAutonomousOwner(simulation, owner) {
   if (continuePlannedStrike(simulation, owner, () => refreshSimulationOwnerPlan(simulation, owner))) return;
   if (prepareSimulationCarrySkill(simulation, owner)) return;
   if (prepareOwnerFirstControl(simulation, owner)) return;
-  if (simulation.ball.ownerId != null && simulation.tick >= simulation.passing.nextEvaluationTick) refreshSimulationOwnerPlan(simulation, owner);
+  if (thinksAgain(simulation, owner)) refreshSimulationOwnerPlan(simulation, owner);
   runOnUnderShoulder(simulation, owner);
   const decision = simulation.ownerDecision;
   if (decision.selected === 'dribble' && prepareSimulationMultiAirChoice(simulation, owner)) return prepareSimulationCarrySkill(simulation, owner);

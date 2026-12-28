@@ -7,6 +7,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { predictSimulationBall, simulationBallDescentSeconds } from './ball-physics.js';
 import { pointDistance } from './geometry.js';
 import { isDribbling } from './player-movement.js';
+import { letsItRun } from './open-run.js';
 import { bootContactFraction, goForBall, isStruckPastHim, legsContactFraction, lungeReaches, mayGoForBall, takerOf, takesWithBoot } from './ball-taking.js';
 import { askedContactFraction, askedStrikerId } from './first-time-strike.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -101,11 +102,13 @@ const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player
 
 const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
 
+const leavesBallAlone = (simulation, player) => leavesToCarrier(simulation, player) || letsItRun(simulation, player);
+
 function canTouchSimulationBall(simulation, player) {
   const ball = simulation.ball;
   if (!simulationPlayerAvailable(player) || cannotPlayYet(simulation, player)) return false;
   if (ball.heldBy != null) return false;
-  if (keeperAwaitsShotContact(simulation, player) || leavesToCarrier(simulation, player)) return false;
+  if (keeperAwaitsShotContact(simulation, player) || leavesBallAlone(simulation, player)) return false;
   if (ball.restart && ball.restart.takerId !== player.id) return false;
   return ball.excludedId !== player.id || simulation.tick >= ball.controlAfterTick || canRecoverStartingCarry(simulation, player);
 }

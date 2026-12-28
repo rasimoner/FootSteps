@@ -7,6 +7,8 @@ const { filmStrike, bootDistance } = require('./support/strike-film.cjs');
    A touch lasts one picture, but the boot has to get there. It reaches at most a metre in a tenth of a
    second: 10 m/s on average, on top of what the running leg does itself. */
 const PICTURE_SECONDS = 0.016, KICKED_METRES_PER_SECOND = 0.4, FEWEST_TOUCHES = 3, BOOT_SPEED = 16, TOUCH_DISTANCE = 0.25, RECEIVING_DISTANCE = 0.4, REACHED_SECONDS = 0.15;
+// Whoever sprints knocks the ball on and touches it less often.
+const DRIBBLE_STEPS = 30, RUN_STEPS = 55;
 const fromBody = (picture, bone) => picture[bone].clone().sub(picture.root.clone().setY(0));
 
 function assertNoSnap(pictures) {
@@ -31,8 +33,8 @@ function assertBootAtBall(touches, scene) {
 }
 
 for (const speed of [2, 5, 8]) for (const turn of [0, 0.04, -0.04]) test(`dribbling at ${speed} m/s, turning ${turn} a step: the boot goes to the ball for every touch`, async () => {
-  const fixture = strikeFixture({ position: { x: -20, y: 0 }, speed });
-  const controls = Array.from({ length: 30 }, (_, step) => manualControl(fixture, { run: speed > 5, stick: { x: Math.cos(turn * step), y: Math.sin(turn * step), strength: speed / 8 } }));
+  const fixture = strikeFixture({ position: { x: -20, y: 0 }, speed }), run = speed > 5;
+  const controls = Array.from({ length: run ? RUN_STEPS : DRIBBLE_STEPS }, (_, step) => manualControl(fixture, { run, stick: { x: Math.cos(turn * step), y: Math.sin(turn * step), strength: speed / 8 } }));
   const { pictures, scene } = await filmStrike(fixture, controls, { pictureSeconds: PICTURE_SECONDS });
   assertNoSnap(pictures);
   assertBootAtBall(touchesOf(pictures), scene);

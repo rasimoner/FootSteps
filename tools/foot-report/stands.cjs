@@ -10,7 +10,7 @@ function readFeet(pictures) {
   const stands = tracks.flatMap(track => SIDES.flatMap(side => standsOf(track, side))).filter(stand => stand.pictures * seconds >= SHORTEST_STAND);
   return { stands: standTable(stands, minutes), slides: stands.filter(stand => stand.slide > HELD_METRES),
     picture: { deepestCentimetres: round(-100 * soles.reduce((least, sole) => Math.min(least, sole), 0)), deeperThanOneCentimetrePercent: percent(soles.filter(sole => sole < -DEEP_METRES).length, soles.length),
-      jumps: tracks.flatMap(track => SIDES.map(side => jumpsOf(track, side))).reduce((sum, count) => sum + count, 0), jerkyHipsPercent: jerkyHips(tracks) } };
+      jumps: jumpsOf(tracks, player => !player.offHisFeet), jumpsOffHisFeet: jumpsOf(tracks, player => player.offHisFeet), jerkyHipsPercent: jerkyHips(tracks) } };
 }
 
 // One list for each man, in the order of the pictures; a stretch he is taken elsewhere in begins a new one.
@@ -64,8 +64,9 @@ function standTable(stands, minutes) {
     'all on their feet': rowOf(stands.filter(({ situation }) => situation !== 'off his feet')) };
 }
 
-function jumpsOf(track, side) {
-  return track.filter((player, index) => index > 0 && distance(player.boots[side], track[index - 1].boots[side]) > JUMP_METRES).length;
+// Who slides into a tackle or falls throws his legs forward, faster than he ever swings one on his feet.
+function jumpsOf(tracks, isMeant) {
+  return tracks.flatMap(track => SIDES.map(side => track.filter((player, index) => index > 0 && isMeant(player) && distance(player.boots[side], track[index - 1].boots[side]) > JUMP_METRES).length)).reduce((sum, count) => sum + count, 0);
 }
 
 // The hips of a man who runs go up and down softly: how often their pace changes at once from one picture to the next.
