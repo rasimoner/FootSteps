@@ -18,7 +18,7 @@ function summarizeTouches(runs) {
     'clean %': share(runs, ({ isClean }) => isClean), 'to an opponent %': share(runs, ({ isLost }) => isLost), 'ball farthest, tenth': quantile(runs.map(({ farthestBall }) => farthestBall), 0.9) };
 }
 
-const summarizeMoves = runs => ({ moves: runs.length, 'done %': share(runs, ({ isDone }) => isDone), 'past him %': share(runs, ({ became }) => became === 'past'), 'lost %': share(runs, ({ became }) => became === 'lost'), 'fell for it %': share(runs, ({ isFooled }) => isFooled), 'seconds': quantile(runs.filter(({ seconds }) => seconds).map(({ seconds }) => seconds), 0.5), 'fouled %': share(runs, ({ isFouled }) => isFouled) });
+const summarizeMoves = runs => ({ moves: runs.length, 'done %': share(runs, ({ isDone }) => isDone), 'past him %': share(runs, ({ became }) => became === 'past'), 'lost %': share(runs, ({ became }) => became === 'lost'), 'past him and his after 3 s %': share(runs, ({ became, isKept }) => became === 'past' && isKept), 'fell for it %': share(runs, ({ isFooled }) => isFooled), 'seconds': quantile(runs.filter(({ seconds }) => seconds).map(({ seconds }) => seconds), 0.5), 'fouled %': share(runs, ({ isFouled }) => isFouled) });
 
 const rows = (runs, groups, summarize) => Object.fromEntries(Object.entries(groups).map(([name, belongs]) => [name, summarize(runs.filter(belongs))]));
 const groupsOf = (runs, nameOf) => Object.fromEntries([...new Set(runs.map(nameOf))].toSorted().map(name => [name, run => nameOf(run) === name]));

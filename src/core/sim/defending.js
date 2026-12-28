@@ -35,13 +35,20 @@ export function prepareSimulationDefenders(simulation, control) {
 
 function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (player.duel.tackle) { player.motionMode = 'tackling'; return; }
-  const way = followsFeint(player) ?? readsMove(simulation, player);
-  if (way) { Object.assign(player, { target: way, facingTarget: victim.position, motionMode: 'jockey', gait: 'sprint' }); return; }
+  if (answersRunningMove(simulation, player, victim)) return;
   if (isInShoulderRun(simulation, player)) { runShoulderToShoulder(player, victim); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);
   else if (['press', 'cover'].includes(player.role)) planDefenderMovement(simulation, player, { victim, direct });
   else player.duel.state = 'idle';
+}
+
+// Sent the wrong way he goes on that way for a moment; a move he has read he cuts off, and pushes himself off for it as hard as the runner does.
+function answersRunningMove(simulation, player, victim) {
+  const sentTo = followsFeint(player), meets = sentTo ? null : readsMove(simulation, player);
+  if (sentTo) Object.assign(player, { target: sentTo, facingTarget: victim.position, motionMode: 'jockey', gait: 'sprint' });
+  if (meets) Object.assign(player, { target: meets, motionMode: 'sharpTurn', gait: 'sprint' });
+  return !!(sentTo ?? meets);
 }
 
 function simulationDuelVictim(ball, runtime) {

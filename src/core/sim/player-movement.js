@@ -76,12 +76,12 @@ function moveOn(player, velocity) {
   player.position.y += velocity.y * seconds;
 }
 
-const hasArrived = ({ target, position }) => pointDistance(target, position) <= MATCH_SIM_DATA.movement.arrivalRadius;
+const hasArrived = player => distanceLeft(player) <= MATCH_SIM_DATA.movement.arrivalRadius;
 const wayTo = ({ position }, point) => atan2(point.y - position.y, point.x - position.x);
 
 // The man with the ball has planted a foot to go another way: see sharp-turn.js.
 function turnSharply(player, aim) {
-  const { velocity, heading } = turnStep(player, { ...courseTo(player, aim, { followsLine: true }), powers: turnPowers(player) }, MATCH_SIM_DATA.clock.stepSeconds);
+  const { velocity, heading } = turnStep(player, { ...courseWithBall(player, aim), powers: turnPowers(player) }, MATCH_SIM_DATA.clock.stepSeconds);
   player.heading = heading;
   moveOn(player, limitTurnAtBoundary(player, velocity));
 }
@@ -89,15 +89,16 @@ function turnSharply(player, aim) {
 // Says so of a carrier who wants to go quite another way than he runs; `turning` if he has done so in the last step as well.
 export function plantForTurn(player, turning) {
   if (player.motionMode !== 'dribble' || hasArrived(player)) return;
-  const wanted = { ...courseTo(player, player.target, { followsLine: true }), turning };
+  const wanted = { ...courseWithBall(player, player.target), turning };
   if (turnsSharply({ velocity: player.velocity, heading: player.heading, powers: turnPowers(player) }, wanted)) player.motionMode = 'sharpTurn';
 }
 
-// Which way he goes for `aim` and how fast; `lastStride` is how much nearer his last step has already brought him.
-function courseTo(player, aim, { followsLine, lastStride = 0 }) {
-  const course = { way: wayTo(player, aim), pace: paceTowards(player, pointDistance(player.target, player.position) + lastStride) };
-  return followsLine && isDribbling(player) ? courseInsidePitch(player, course) : course;
-}
+// Which way he goes for `aim` and how fast, so far from his target.
+const courseTo = (player, aim, distance) => ({ way: wayTo(player, aim), pace: paceTowards(player, distance) });
+
+const courseWithBall = (player, aim, distance = distanceLeft(player)) => courseInsidePitch(player, courseTo(player, aim, distance));
+
+const distanceLeft = ({ target, position }) => pointDistance(target, position);
 
 // Preserve normal acceleration and braking. A running player can also push
 // across the stride, so a reversal need not wait for a complete stop.
@@ -121,13 +122,16 @@ function turnDefensiveRun(player, desired, next) {
   return safe;
 }
 
+const isOutOfIt = ({ sentOff, duel }) => sentOff || duel?.state === 'grounded';
+
 function desiredPlayerVelocity(player, { turning, aim, followsLine }) {
-  if (player.sentOff || player.duel?.state === 'grounded') return { x: 0, y: 0 };
-  if (hasArrived(player)) {
+  if (isOutOfIt(player)) return { x: 0, y: 0 };
+  const distance = distanceLeft(player);
+  if (distance <= MATCH_SIM_DATA.movement.arrivalRadius) {
     if (player.motionMode === 'watch') faceSimulationPlayer(player, player.facingTarget);
     return { x: 0, y: 0 };
   }
-  const { way: targetHeading, pace } = courseTo(player, aim, { followsLine });
+  const { way: targetHeading, pace } = (followsLine && isDribbling(player) ? courseWithBall : courseTo)(player, aim, distance);
   if (!turning) turnMovingBody(player, targetHeading);
   // The facing limit also steers travel; a target switch cannot rotate a sprint instantly.
   const directSteering = steersDirectly(player);
@@ -148,9 +152,9 @@ function paceTowards(player, distance) {
    that. Once he is where he wants to be he comes to a stand as he looks now. `plants` says that he plants a foot for a sharp
    turn and follows the line, as whoever has the ball does in a career match. */
 export function playerCourse(player, { plants = false } = {}) {
-  const goes = !hasArrived(player), { way, pace } = goes ? courseTo(player, player.target, { followsLine: plants, lastStride: lengthOfStride(player) }) : { way: player.heading, pace: 0 };
+  const goes = !hasArrived(player), runsWithBall = plants && goes && isDribbling(player), { way, pace } = goes ? (runsWithBall ? courseWithBall : courseTo)(player, player.target, distanceLeft(player) + lengthOfStride(player)) : { way: player.heading, pace: 0 };
   return { heading: way, speed: pace,
-    acceleration: player.limits.acceleration, turnRate: turnRateOf(player), steersDirectly: steersDirectly(player), powers: plants && goes && isDribbling(player) ? turnPowers(player) : null, turning: player.motionMode === 'sharpTurn' };
+    acceleration: player.limits.acceleration, turnRate: turnRateOf(player), steersDirectly: steersDirectly(player), powers: runsWithBall ? turnPowers(player) : null, turning: player.motionMode === 'sharpTurn' };
 }
 
 // He has chosen his pace before the last step: a stick sets the target anew from wherever he is.

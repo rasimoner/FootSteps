@@ -7,7 +7,7 @@
   "maximumWidth": 29,
   "cooldownSeconds": 12,
   "exitDistance": 6,
-  "feint": { "craftMetres": 2, "seenMetres": 0.5, "sentMetres": 2, "lateSeconds": 0.4, "answersMetres": 1.6, "goesForMetres": 4 },
+  "feint": { "craftMetres": 2, "seenMetres": 0.5, "sentMetres": 2, "lateSeconds": 0.4, "goesForMetres": 4 },
   "running": {
     "fromSpeed": 1.2, "leastPace": 3, "noticeMetres": 6, "aheadRadians": 1.2, "sideRadians": 0.25, "pushesOffRadians": 0.12, "foreseenSeconds": 0.25, "bootHeight": 0.35,
     "moves": {

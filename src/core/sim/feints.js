@@ -1,9 +1,9 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import SKILL_DATA from '../../data/match-sim-skills.json';
+import { simulationInterceptTarget } from './ball-chasing.js';
 import { goForBall } from './ball-taking.js';
 import { carrySkillPattern, simulationCarrySkillData } from './carry-skill-data.js';
 import { effectiveCareerSkill } from './career-attributes.js';
-import { fitCarryTarget } from './dribble-evaluation.js';
 import { isOnHisFeet, simulationDurationTicks } from './duel-state.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { pointDistance, subtractPoints } from './geometry.js';
@@ -58,16 +58,21 @@ function leaveBallTo(simulation, defender, owner) {
   goForBall(simulation, defender);
 }
 
-// The way a man goes who has not fallen for the move: straight across to where the ball will come. Null for everybody else.
-export function readsMove({ ball, time }, defender) {
-  const skill = ball.carry?.skill, pattern = skill?.onTheRun && carrySkillPattern(skill);
+// The way a man goes who has not fallen for the move: where he can meet the ball on the way it is played. Null for everybody else.
+export function readsMove(simulation, defender) {
+  const { ball, time } = simulation, skill = ball.carry?.skill, pattern = skill?.onTheRun && carrySkillPattern(skill);
   if (!pattern?.fools || skill.defenderId !== defender.id || !isOnHisFeet(defender) || time < skill.startedAt + pattern.fools.at + epsilon) return null;
-  const way = unit(skill.heading + pattern.contacts[Math.max(skill.phase - 1, 0)].angle * skill.side);
-  const toHim = subtractPoints(defender.position, ball.position), ahead = Math.max(settings.answersMetres, toHim.x * way.x + toHim.y * way.y);
-  return fitCarryTarget({ x: ball.position.x + way.x * ahead, y: ball.position.y + way.y * ahead });
+  return simulationInterceptTarget(defender, skill.phase >= pattern.contacts.length ? ball : ballAsPlayed(simulation, { skill, contact: pattern.contacts[skill.phase] }));
 }
 
-export function answerMove(simulation, { defenderId }) {
+function ballAsPlayed(simulation, { skill, contact }) {
+  const { ball } = simulation, { velocity } = simulationRuntime(simulation).byId.get(ball.carry.playerId), way = unit(skill.heading + contact.angle * skill.side), pace = Math.hypot(velocity.x, velocity.y) + contact.gains;
+  return { ...ball, velocity: { x: way.x * pace, y: way.y * pace } };
+}
+
+// The man a standing move is done to goes for the ball when it is played; one on the run he has cut off already, if he has read it.
+export function answerMove(simulation, { defenderId, onTheRun }) {
+  if (onTheRun) return;
   const defender = simulationRuntime(simulation).byId.get(defenderId);
   if (usesCareerGameplayRules(simulation) && defender && isOnHisFeet(defender) && pointDistance(defender.position, simulation.ball.position) <= settings.goesForMetres) goForBall(simulation, defender);
 }

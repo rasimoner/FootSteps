@@ -47,14 +47,15 @@ test('the shot he only shapes to take has the defender go for it while he cuts t
   assert.ok(Math.abs(game.carrier.position.y - y) > 1, 'he has gone off to the side');
 });
 
-test('too late the defender has the ball, too soon he has seen through it', () => {
+test('too late the defender has the ball, too soon he has seen through it and cuts it off', () => {
   const late = runningAt({ metres: 1.4 });
   late.swipe('stepover');
   assert.ok(play(late, 10).some(({ lostIt }) => lostIt), 'right on top of him he puts his boot in');
   const soon = runningAt({ metres: 5.5 });
   soon.swipe('stepover');
   assert.ok(!play(soon, 8).some(({ fooled }) => fooled), 'far away he does not fall for it');
-  assert.equal(soon.simulation.ball.taking?.playerId, soon.rival.id, 'he is on his way to where the ball goes');
+  const gaps = Array.from({ length: 8 }, () => { soon.step(); return distance(soon.rival.position, soon.simulation.ball.position); });
+  assert.ok(Math.min(...gaps) < 0.8, `he is in its way, ${Math.min(...gaps).toFixed(1)} m from it`);
 });
 
 test('the stick says past which side of him', () => {
