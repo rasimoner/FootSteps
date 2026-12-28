@@ -39,16 +39,16 @@ async function pictureOf(phone, { manAt = { x: 6, y: 3 }, ballAt = { x: 0, y: 0 
   man.position = manAt;
   const frame = view.sampleSimulationScene({ frame: { ...view.captureSimulationFrame(simulation), phase: 'playing' }, accumulatorSeconds: 0 }, { immediate: true }), camera = new PerspectiveCamera(46, PHONES[phone], 0.1, 400);
   view.followBall(camera, { x: ballAt.x, z: ballAt.y, time: Infinity, full: true }, frame);
-  const { mark, points, isShown } = drawnMark(view), draw = (meantPass, ball = simulation.ball) => mark.draw({ frame, camera }, { simulation: { ball }, meantPass, waiting: null });
+  const { mark, arrow, points, isShown } = drawnMark(view), draw = (meantPass, ball = simulation.ball) => mark.draw({ frame, camera }, { simulation: { ball }, meantPass, waiting: null });
   const feet = new Vector3(man.position.x, 0, man.position.y).project(camera), beside = new Vector3(man.position.x + radiusMetres, 0, man.position.y).project(camera);
-  return { man, draw, points, isShown, feet, farthest: Math.hypot(beside.x - feet.x, beside.y - feet.y) };
+  return { man, draw, arrow, points, isShown, feet, farthest: Math.hypot(beside.x - feet.x, beside.y - feet.y) };
 }
 
 function drawnMark(view) {
-  let isHidden = true, points = '';
-  const svg = { dataset: {}, toggleAttribute(_, on) { isHidden = on; }, querySelectorAll: () => [{ setAttribute(_, value) { points = value; } }] };
-  const mark = view.createPassMark({ insertAdjacentHTML() {}, querySelector: () => svg });
-  return { mark, isShown: () => !isHidden, points: () => points.split(' ').map(pair => pair.split(',').map(Number)).map(([x, y]) => ({ x, y: -y })) };
+  let points = '';
+  const bow = { dataset: {}, toggleAttribute(_, on) { bow.isHidden = on; }, querySelectorAll: () => [{ setAttribute(_, value) { points = value; } }] }, arrow = { dataset: {}, style: {}, toggleAttribute(_, on) { arrow.isHidden = on; } };
+  const mark = view.createPassMark({ insertAdjacentHTML() {}, querySelector: name => name.includes('arrow') ? arrow : bow });
+  return { mark, arrow, isShown: () => !bow.isHidden, points: () => points.split(' ').map(pair => pair.split(',').map(Number)).map(([x, y]) => ({ x, y: -y })) };
 }
 
 const middleOf = points => points[Math.floor(points.length / 2)];
@@ -61,19 +61,27 @@ for (const phone of Object.keys(PHONES)) test(`the bow lies before his feet, pho
   assert.ok(points().every(({ x, y }) => Math.hypot(x - feet.x, y - feet.y) < farthest * 2), 'and close to him');
 });
 
-test('a man out of the picture has his bow at the edge', async () => {
-  const { man, draw, points } = await pictureOf('upright', { manAt: { x: -50, y: 30 } });
+// Where the arrow stands, seen from the middle of the picture (-1 to 1, up is positive), and which way it points.
+const arrowOf = ({ style }) => ({ x: parseFloat(style.left) / 50 - 1, y: 1 - parseFloat(style.top) / 50, turned: parseFloat(style.rotate) });
+
+for (const phone of Object.keys(PHONES)) for (const [where, scene, points] of [
+  ['far to the left', { ballAt: { x: 0, y: 0 }, manAt: { x: -40, y: 12 } }, ({ x, turned }) => x < -screenEdge + 0.05 && Math.abs(turned) > 90],
+  ['far to the right', { ballAt: { x: 0, y: 0 }, manAt: { x: 40, y: 12 } }, ({ x, turned }) => x > screenEdge - 0.05 && Math.abs(turned) < 90],
+  ['behind the eye', { ballAt: { x: 0, y: -25 }, manAt: { x: 1, y: 25 } }, ({ y, turned }) => y < -screenEdge + 0.05 && turned > 45 && turned < 135],
+]) test(`a man out of the picture, ${where}, has a small arrow at the edge instead of the bow, phone ${phone}`, async () => {
+  const { man, draw, arrow, isShown } = await pictureOf(phone, scene);
   draw({ receiverId: man.id, outlook: 'tight' });
-  const { x, y } = middleOf(points());
-  assert.ok(Math.abs(x) < 1.1 && Math.abs(y) < 1.1 && Math.max(Math.abs(x), Math.abs(y)) > screenEdge - 0.1, `at ${x.toFixed(2)}, ${y.toFixed(2)}`);
+  assert.ok(!isShown() && !arrow.isHidden);
+  assert.equal(arrow.dataset.outlook, 'tight', 'in the same colour');
+  const at = arrowOf(arrow);
+  assert.ok(Math.max(Math.abs(at.x), Math.abs(at.y)) <= screenEdge + 0.001 && points(at), JSON.stringify(at));
 });
 
-for (const phone of Object.keys(PHONES)) test(`a man behind the eye has a bow of the usual size at the lower edge, phone ${phone}`, async () => {
-  const { man, draw, points } = await pictureOf(phone, { ballAt: { x: 0, y: -25 }, manAt: { x: 1, y: 25 } });
+test('one whose head is still in the picture has his bow, and no arrow', async () => {
+  const { man, draw, arrow, points, isShown } = await pictureOf('upright');
   draw({ receiverId: man.id, outlook: 'open' });
-  const { y } = middleOf(points()), xs = points().map(({ x }) => x);
-  assert.ok(y < -screenEdge + 0.05 && y > -1.1, `at ${y.toFixed(2)}`);
-  assert.ok(Math.max(...xs) - Math.min(...xs) < 0.5, 'not right across the picture');
+  assert.ok(isShown() && arrow.isHidden);
+  assert.ok(Math.max(...points().map(({ x }) => x)) - Math.min(...points().map(({ x }) => x)) < 0.5);
 });
 
 test('the bow stays while the ball is on its way to him, and goes when he has it', async () => {
