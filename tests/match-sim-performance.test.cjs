@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
 const { labFixture, loadNativeLab } = require('./support/lab.cjs');
+const { careerGame, giveBall } = require('./support/career-buttons.cjs');
 
 let measuredLab;
 function loadMeasuredLab() {
@@ -138,3 +139,31 @@ function assertFullMatchScoringLog(simulation) {
   assert.equal(simulation.events.filter(event => event.type === 'half').length, 1);
   assert.equal(simulation.events.filter(event => event.type === 'end').length, 1);
 }
+
+/* As long as the button is down every step of the engine asks anew whom the pass would go to, for the mark at his feet. Among 180 places of ten
+   men that took 54 ms with the through ball; a phone is several times slower and has 100 ms for a step. */
+const HELD_STEP_BUDGET_MS = 10;
+
+function stepsWithHeld(button) {
+  const career = careerGame('touch'), times = [];
+  for (let x = -30; x <= 20; x += 5) {
+    const opponents = career.simulation.teams[1].players, places = opponents.map(({ position }) => position);
+    giveBall(career, { x });
+    for (const [index, opponent] of opponents.entries()) opponent.position = places[index];
+    career.press(button);
+    for (let step = 0; step < 4; step++) {
+      const started = performance.now();
+      career.step();
+      times.push(performance.now() - started);
+    }
+    career.release(button);
+    career.step(10);
+  }
+  return times.sort((left, right) => left - right);
+}
+
+for (const button of ['pass', 'through']) test(`a step with the ${button} button held stays within its budget`, t => {
+  const times = stepsWithHeld(button), median = times[Math.floor(times.length / 2)];
+  t.diagnostic(`Node ${process.version}: ${button} held, median ${median.toFixed(2)} ms a step, longest ${times.at(-1).toFixed(2)} ms`);
+  assert.ok(median < HELD_STEP_BUDGET_MS, `${median.toFixed(2)} ms`);
+});
