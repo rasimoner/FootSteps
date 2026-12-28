@@ -22,7 +22,11 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 
 Top size gelirken D (Şut) daha önce bırakılırsa ve top yerden sekip kalkıyorsa oyuncu durdurmadan vurur: yarım vole veya vole, gösterdiğiniz köşeye. Tuş basılı tutulursa ya da top alçalıyorsa önce indirir. Durdurmadan vuruşun sapması biraz fazladır.
 
-Kariyer Oyuncu modundaki E + üst (mobil Koşu butonunu yukarı kaydırma) artık gerçek gökkuşağı hareketini ister: top önde kontrol edilebilir yakınlıkta ve oyuncu yavaşken üç ayrı ayak temasıyla arkadan havalandırılır. Rakip her aşamada topu kazanabilir. Yüksek teknikli otonom oyuncular uygun konumda iki ayrı havalandırma temasından oluşan sektirme veya mevcut sombrero hareketini de seçebilir. Ayrı derbi demosunun eski sombrero kontrolü değiştirilmemiştir.
+**Koşarken çalım.** Kariyer Oyuncu modunda dört çalım ve topu açıp depar koşarken de yapılır, oyuncu durmaz. Zamanı sen seçersin: rakip 1-2,5 metre önündeyken yaparsan ters ayakta kalır ve ekranda "Ters ayak!" yazar; üstüne geldikten sonra yaparsan topu alır; çok erken yaparsan çalımı okur. Joystick koşudan sapıyorsa rakibin o yanından geçersin, sapmıyorsa oyuncu boş yanı seçer. Aynı adama aynı çalımı tekrarlarsan daha yakınına gelmen gerekir. Rakip yoksa hareket boşa gitmez, koşuna devam edersin.
+
+**Yakın sürüş ve depar.** Depar yokken top ayağında kalır; ani yön değiştirmek kolaydır. Deparda top öne açılır: daha hızlısın, ama top bir an kimsenin değildir ve rakip araya girebilir. Hızlıyken dönmek uzun sürer; çevik ve dinç oyuncu daha çabuk döner. Pas gelirken joystick bir yönü gösteriyorsa ilk dokunuş topu o yöne alır.
+
+Kariyer Oyuncu modundaki E + üst (mobil Koşu butonunu yukarı kaydırma) gerçek gökkuşağı hareketini ister. Oyuncu yavaşken top üç ayrı ayak temasıyla arkadan havalandırılır; koşarken topukla, tek harekette. Rakip her aşamada topu kazanabilir. Yüksek teknikli otonom oyuncular uygun konumda iki ayrı havalandırma temasından oluşan sektirme veya mevcut sombrero hareketini de seçebilir. Ayrı derbi demosunun eski sombrero kontrolü değiştirilmemiştir.
 
 E basılı tutulunca koşulur. Hücumda ilk 140 ms çalım seçimine ayrılır. E ile seçilen hareket hemen istenir ve E bırakılana kadar tekrarlanmaz. Rakibe karşı yapılan çalımlarda mevcut yakınlık ve top kontrolü koşulları geçerlidir. Kısa depar 760 ms sürer, bu sırada tekrar basmak süreyi uzatmaz. Ok verilmezse oyuncu baktığı yöne açar.
 

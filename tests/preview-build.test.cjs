@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
 const { pitch } = require('../src/data/match-sim.json');
 
-const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], NEAR_MATES = [6, 11], RUNNER = 12;
+const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], NEAR_MATES = [6, 11], RUNNER = 12;
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
 const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
@@ -38,7 +38,7 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
   for (const scene of ['open-play', ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
@@ -65,6 +65,27 @@ test('in the two scenes of body contact an opponent is at him within a second an
   const preview = buildPreview();
   assert.ok(touchesAnOpponent(opened(preview, 'shoulder-to-shoulder'), { stick: { x: 1, y: 0 }, seconds: 1.5 }), 'they run shoulder to shoulder');
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
+});
+
+test('he turns away from the man who comes at him, sooner to the side than right round', () => {
+  const preview = buildPreview(), turns = (to, run) => turnsWithBall(opened(preview, 'sharp-turn'), { from: { x: 1, y: 0, run }, to: { ...to, run }, afterSeconds: 1, longestSeconds: 2.5 });
+  const round = turns({ x: -1, y: 0 }), aside = turns({ x: 0, y: -1 }), sprinting = turns({ x: -1, y: 0 }, true);
+  for (const { isHis } of [round, aside, sprinting]) assert.ok(isHis, 'the ball goes with him');
+  assert.ok(aside.seconds < round.seconds && round.seconds < sprinting.seconds, `${aside.seconds} s aside, ${round.seconds} s right round, ${sprinting.seconds} s from a sprint`);
+});
+
+test('a move in time takes him past the man who comes at him; too early, too late or none at all, and the ball is lost', () => {
+  const preview = buildPreview(), runs = move => runsAtHisMan(opened(preview, 'beat-your-man'), { seconds: 2.7, ...move });
+  for (const [kind, metres] of [['stepover', 3.5], ['roulette', 3], ['rainbow', 4.2]]) assert.deepEqual(runs({ kind, metres }), { isHis: true, isPast: true }, `${kind} at ${metres} m`);
+  for (const move of [{}, { kind: 'stepover', metres: 5 }, { kind: 'stepover', metres: 1.5 }]) assert.equal(runs(move).isHis, false, JSON.stringify(move));
+});
+
+test('he takes the pass along the way the stick shows and has the ball a second later', () => {
+  const preview = buildPreview();
+  for (const stick of [{ x: 1, y: 0 }, { x: 0.7, y: -0.7 }, { x: 0, y: -1 }, { x: -1, y: 0 }]) {
+    const { speed, isHis } = takesPassAlong(opened(preview, 'first-touch'), stick);
+    assert.ok(isHis && speed > 3, `${JSON.stringify(stick)}: ${speed.toFixed(1)} m/s`);
+  }
 });
 
 test('in the triangle the ball goes to the near man he shows, and to one of the two when he shows nobody', () => {
