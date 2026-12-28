@@ -11,7 +11,7 @@ import { lobSeconds } from './known-lobs.js';
 import { crossPlaces, crossWorth } from './player-cross.js';
 import { throughPlaces, throughWorth } from './through-ball.js';
 
-const { lead, arrival, openness: { enoughMetres, unreachableCost }, through, cross, usualPower } = PASS_DATA, { minPass, passGain } = SANTRA_DATA.derby, { pitch } = MATCH_SIM_DATA;
+const { lead, arrival, openness: { enoughMetres, unreachableCost }, cross, usualPower } = PASS_DATA, { minPass, passGain } = SANTRA_DATA.derby, { pitch } = MATCH_SIM_DATA;
 
 /* What the player asks for with each way of passing: where the ball may go, how it is struck, and what makes one place better than
    another. Without a kind it is a firm ball along the grass into his man's run. */
@@ -19,7 +19,7 @@ const KINDS = {
   usual: { places: scene => placesInRun(scene, lead.shares), worth: leadWorth, struck: power => ({ arrivalSpeed: between(arrival, power) }) },
   inside: { places: scene => placesInRun(scene, lead.toFeetShares), worth: leadWorth, struck: power => ({ arrivalSpeed: between(arrival, power) }) },
   loft: { places: scene => placesInRun(scene, lead.shares), worth: leadWorth, struck: () => ({ lofted: true }) },
-  through: { places: throughPlaces, worth: throughWorth, struck: power => ({ arrivalSpeed: between(through, power), waitSeconds: through.waitSeconds }) },
+  through: { places: throughPlaces, worth: throughWorth, struck: () => ({}) },
   cross: { places: scene => crossPlaces(scene, secondsToCome), worth: crossWorth, struck: () => ({ lofted: true, cross: true, waitSeconds: cross.waitSeconds }) },
 };
 
@@ -30,10 +30,10 @@ const between = ({ tapSpeed, fullSpeed }, power) => tapSpeed + (fullSpeed - tapS
 export function planPlayerPass(simulation, passer, { receiver, request, from }) {
   const power = clampSimValue(request?.power ?? usualPower, 0, 1), kind = KINDS[request?.kind] ?? KINDS.usual;
   const pass = { fromId: passer.id, toId: receiver.id, called: true, charge: power, powerFactor: minPass + passGain * power, ...(from ? { strikeFrom: { ...from } } : {}), ...kind.struck(power) };
-  const scene = { simulation, passer, receiver, pass, start: from ?? simulation.ball.position };
   const opponents = simulation.teams.find(({ id }) => id !== passer.teamId).players.filter(simulationPlayerAvailable);
-  const plans = kind.places(scene).map(({ target, ...place }) => {
-    const option = { ...pass, target }, plan = { ...pass, ...evaluateSimulationPass(simulation, option), clearMetres: clearanceOfPass(passWay(simulation, passer, { ...option, distance: pointDistance(scene.start, target) }), opponents) };
+  const scene = { simulation, passer, receiver, request, pass, opponents, start: from ?? simulation.ball.position };
+  const plans = kind.places(scene).map(({ target, struck, ...place }) => {
+    const option = { ...pass, ...struck, target }, plan = { ...option, ...evaluateSimulationPass(simulation, option), clearMetres: clearanceOfPass(passWay(simulation, passer, { ...option, distance: pointDistance(scene.start, target) }), opponents) };
     return { ...plan, worth: openness(plan) + kind.worth(scene, plan, place) };
   });
   return plans.reduce((best, next) => next.worth > best.worth ? next : best);

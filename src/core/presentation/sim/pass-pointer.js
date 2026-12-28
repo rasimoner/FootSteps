@@ -11,10 +11,15 @@ export function createPassPointer() {
     onScreen: input => view ? aimOnScreen(input, view) : input,
     draw({ frame, selected, camera }, session) {
       const canPass = selected && frame.phase === 'playing' && !session.defending && !session.waiting;
-      view = canPass ? { position: selected.position, camera } : null;
+      view = canPass ? { position: (comingMan(frame, session) ?? selected).position, camera } : null;
     },
     clear() { view = null; },
   };
+}
+
+// While a pass is on its way the thumb is about where the man it comes to will play it on.
+function comingMan({ players }, { simulation: { ball: { flight } }, team }) {
+  return flight?.teamId === team.id ? players.find(({ id }) => id === flight.toId) : null;
 }
 
 function aimOnScreen(input, { position, camera }) {

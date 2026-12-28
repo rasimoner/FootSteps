@@ -5,10 +5,11 @@
   "useful": { "forwardMetreWorth": 0.03, "spaceMetreWorth": 0.03, "usualMetres": 14, "awayFromUsualCost": 0.02 },
   "arrival": { "tapSpeed": 7, "fullSpeed": 11 },
   "lead": { "guesses": 5, "shares": [1, 0.6, 0.2], "toFeetShares": [0.2], "worthSeconds": 0.3, "marginMetres": 1 },
+  "meeting": { "atHisFeetMetres": 0.6 },
   "oneTouch": { "highestMetres": 0.4, "turnDegrees": 20, "errorFactor": 1.4, "impatientSeconds": 0.15 },
   "through": {
-    "sameWayDegrees": 12, "aheadMetres": [6, 9, 13, 17, 22], "towardsGoal": [0, 0.5], "tapMetres": 8, "fullMetres": 20, "awayFromWishedCost": 0.03,
-    "tapSpeed": 3.5, "fullSpeed": 5.5, "waitSeconds": 1, "raceSeconds": 1, "behindWorth": 0.5, "offsideCost": 3, "marginMetres": 3
+    "sameWayDegrees": 6, "aheadMetres": [7, 12, 18], "towardsGoal": [0, 0.5], "arrivalSpeeds": [4, 7], "rollOnMetres": 2, "tapMetres": 8, "fullMetres": 20, "awayFromWishedCost": 0.03,
+    "raceSeconds": 1, "unreachableCost": 3, "behindWorth": 1.5, "pastManWorth": 0.15, "backwardsCost": 2, "offsideCost": 3, "chip": { "waitSeconds": 0.3, "cost": 0.8 }, "marginMetres": 3
   },
   "cross": {
     "sameWayDegrees": 12, "area": { "nearestToGoal": 5.5, "farthestFromGoal": 14, "side": 9 }, "shares": [1, 0.6, 0.3, 0], "waitSeconds": 0.3,

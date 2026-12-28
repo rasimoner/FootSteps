@@ -11,7 +11,7 @@ import { choosePass } from './pass-receiver.js';
 const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
-    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', defending: false, switchAt: 0, liveShot: null, slideAfter: 0 };
+    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0 };
 }
 
 export function toggleDerbyMode(game) {
@@ -195,7 +195,10 @@ function rememberRun(game, control) {
 }
 
 function strikeCommand(game,base,request) {
-  return { ...base, action: request.action, ...(request.action === 'pass' ? passOf(game, request) : { request, receiver: null }) };
+  if (request.action !== 'pass') return { ...base, action: request.action, request, receiver: null };
+  const { plan, ...pass } = passOf(game, request);
+  game.meantPass = pass.receiver && { receiverId: pass.receiver.id, clearMetres: plan?.clearMetres ?? null };
+  return { ...base, action: 'pass', ...pass };
 }
 
 // What the leg is being drawn back for: a release that waits for the ball, or else the button still held.
@@ -233,6 +236,7 @@ export function stepDerby(game, input = {}) {
   if (game.waiting && !input.action) return;
   const sim = game.simulation;
   if (sim.match.phase === 'ended') return;
+  game.meantPass = null;
   const control = game.manual ? command(game, input) : { derby:true };
   stepSimulation(sim, undefined, control);
   game.waiting = control.waiting ?? null;

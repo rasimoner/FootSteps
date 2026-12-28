@@ -13,14 +13,10 @@ export function choosePass(simulation, { passer, mates, from }, request) {
   const others = mates.filter(mate => mate !== passer && !mate.sentOff && pointDistance(mate.position, from) >= choice.minimumMetres);
   const { options, isShown } = whomHeShows(others, from, { ...santraDirection(request), picture: request.picture, kind: request.kind });
   const wanted = asCross(simulation, passer, { request, options, isShown });
-  const { direction } = simulation.teams.find(({ id }) => id === passer.teamId), plan = receiver => planPlayerPass(simulation, passer, { receiver, request: wanted.request, from }), worthOf = valuedBy(wanted.request.kind, { isShown, direction });
-  return { request: wanted.request, receiver: best(wanted.options, receiver => worthOf(plan(receiver))) };
-}
-
-function best(options, worthOf) {
-  if (options.length < 2) return options[0] ?? null;
-  const worths = options.map(worthOf);
-  return options[worths.indexOf(Math.max(...worths))];
+  const { direction } = simulation.teams.find(({ id }) => id === passer.teamId), worthOf = valuedBy(wanted.request.kind, { isShown, direction });
+  const plans = wanted.options.map(receiver => ({ receiver, plan: planPlayerPass(simulation, passer, { receiver, request: wanted.request, from }) }));
+  const { receiver, plan } = plans.reduce((best, next) => !best || worthOf(next.plan) > worthOf(best.plan) ? next : best, null) ?? { receiver: null, plan: null };
+  return { request: wanted.request, receiver, plan };
 }
 
 // A run and a jump make a through ball and a cross good. Any other pass he shows wants a free man, and one for which he shows nobody a useful one.

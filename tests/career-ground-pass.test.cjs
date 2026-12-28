@@ -49,7 +49,8 @@ for (const [kind, [slowest, fastest]] of [[undefined, [6, 9]], ['through', [3, 6
 test('charge still adds pace, and the high pass remains airborne', () => {
   const tap = launch('through', .18), charged = launch('through', 1), loft = launch('loft', .18);
   const speed = ({ball}) => Math.hypot(ball.velocity.x, ball.velocity.y);
-  assert.ok(speed(charged) > speed(tap) * 1.12);
+  assert.ok(speed(launch(undefined, 1)) > speed(launch(undefined, .18)) * 1.12, 'to his feet it is the harder ball');
+  assert.ok(speed(charged) > speed(tap) && charged.pass.distance > tap.pass.distance + 3, 'into the room it is the longer one');
   assert.ok(loft.ball.verticalVelocity > 0);
 });
 

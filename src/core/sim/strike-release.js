@@ -45,7 +45,11 @@ function shotOption(simulation, owner, { request, target }) {
   return request ? manualShotOption(simulation, owner, { ...request, settledLateral:target?.y }) : evaluateSimulationShot(simulation, owner);
 }
 
-const playerPass = (simulation, owner, { receiverId, request }) => planPlayerPass(simulation, owner, { receiver: simulationRuntime(simulation).byId.get(receiverId), request });
+// With his leg on its way he can no longer chip a ball that he meant to roll, nor the other way round.
+function playerPass(simulation, owner, { receiverId, request, technique, committedAt, lofted }) {
+  const receiver = simulationRuntime(simulation).byId.get(receiverId), isDecided = technique != null && committedAt != null;
+  return planPlayerPass(simulation, owner, { receiver, request: isDecided ? { ...request, lofted: !!lofted } : request });
+}
 
 function releaseStrike(simulation, owner, { strike, cue }) {
   if (strike.action === 'shot') { releaseOpenPlayShot(simulation, owner, { ...shotOption(simulation, owner, strike), ...cue }); return; }

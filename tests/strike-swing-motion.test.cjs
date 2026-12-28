@@ -14,8 +14,8 @@ const PICTURE_SECONDS = 0.016, RADIANS = Math.PI / 180, STANDING = 0, RUNNING = 
 const BOOT_SPEED = { shot: 20, pass: 16, passInStride: 21, drawing: 10 }, DOWNSWING_SECONDS = { shot: 0.12, pass: 0.08 }, FOLLOWED_SECONDS = 0.7;
 // A tap leaves a tenth of a second for both ways, so the boot goes back by less than its own length; a pass out of the
 // stride leaves less than that. One that goes back the way he came is played while he turns round: the ball lies ahead of
-// him, and the boot is behind it only as it meets it. So is one he still stands on when he lets go: it has a metre to go.
-const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1, offTheGrass: 0.05, turningRound: -0.03 }, STRAIGHT_BACK = 180, STANDING_METRES = 0.01;
+// him, and the boot is over it until it comes back down behind it. So is one he still stands on when he lets go: it has a metre to go.
+const DRAWN = { full: 0.3, short: 0.18, inStride: 0.1, offTheGrass: 0.05, turningRound: 0.15 }, STRAIGHT_BACK = 180, STANDING_METRES = 0.01;
 
 // A pass let go of on the run after a wait: the only strike that has to come out of whatever the legs are doing.
 const isInStride = ({ type }, { held, speed }) => type === 'pass' && speed === RUNNING && held > 0;
@@ -59,11 +59,12 @@ function assertNoSnap(film, { time, type, strike }, { inStride = false } = {}) {
   }
 }
 
-// Along the ball's path; positive while the boot is still behind the ball.
+// Along the ball's path; positive while the boot is still behind the ball. In the picture of the contact it is the spot the ball has left.
 function assertDrawnBack(film, event, metres) {
   const x = event.toPos.x - event.fromPos.x, z = event.toPos.y - event.fromPos.y, side = event.strike.foot;
-  const behind = film.pictures.filter(picture => picture.time >= event.strike.beganAt && picture.time < event.time)
-    .map(picture => ((picture.ball.x - picture[side].x) * x + (picture.ball.z - picture[side].z) * z) / Math.hypot(x, z));
+  const spot = ({ time, ball }) => time < event.time ? ball : { x: event.fromPos.x, z: event.fromPos.y }, contact = film.pictures.findIndex(({ time }) => time >= event.time);
+  const behind = film.pictures.slice(0, contact + 1).filter(({ time }) => time >= event.strike.beganAt)
+    .map(picture => ((spot(picture).x - picture[side].x) * x + (spot(picture).z - picture[side].z) * z) / Math.hypot(x, z));
   assert.ok(Math.max(...behind) >= metres, `the boot is never more than ${Math.max(...behind).toFixed(2)} m behind the ball`);
 }
 

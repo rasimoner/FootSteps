@@ -4,6 +4,7 @@ import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointSquaredDistance, clampSimValue } from './geometry.js';
 import { predictSimulationBall } from './ball-physics.js';
+import { whereHeMeetsBall } from './pass-meeting.js';
 import { simulationPlayerArrival } from './player-arrival.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
@@ -43,11 +44,11 @@ function canChaseSimulationBall(simulation, player) {
 function chaseSimulationBall(simulation, player, role) {
   if (!canChaseSimulationBall(simulation, player)) return;
   const runtime = simulationRuntime(simulation), ball = simulation.ball;
-  const { reactionTicks, lookSeconds } = attentionOf(player, role === 'receive' && ball.flight.called);
+  const { reactionTicks, targetFor } = attentionOf(player, role === 'receive' && ball.flight.called);
   if (simulation.tick < setOffAt(ball) + reactionTicks) return;
   let chase = runtime.chaseTicks.get(player.id);
   if (!chase || simulation.tick >= chase.nextTick) {
-    chase = { target: simulationInterceptPlan(player, ball, lookSeconds).target, nextTick: simulation.tick + reactionTicks };
+    chase = { target: targetFor(player, ball), nextTick: simulation.tick + reactionTicks };
     runtime.chaseTicks.set(player.id, chase);
   }
   player.target = chase.target;
@@ -61,17 +62,17 @@ function chaseSimulationBall(simulation, player, role) {
 const setOffAt = ball => ball.flight?.launchTick ?? ball.shot?.launchTick ?? (multiAirBallFree(ball) ? ball.carry.touchTick : 0);
 
 // Whom the player has called has his eye on the ball before it is struck, and goes to meet it.
-const attentionOf = ({ limits: { reactionTicks } }, isCalled) => isCalled ? { reactionTicks: 1, lookSeconds: MATCH_SIM_DATA.clock.stepSeconds }
-  : { reactionTicks, lookSeconds: MATCH_SIM_DATA.passing.chaseStepSeconds };
+const attentionOf = ({ limits: { reactionTicks } }, isCalled) => isCalled ? { reactionTicks: 1, targetFor: (player, ball) => fitBallChaseTarget(whereHeMeetsBall(player, ball)) }
+  : { reactionTicks, targetFor: simulationInterceptTarget };
 
 export function simulationInterceptTarget(player, ball) {
   return simulationInterceptPlan(player, ball).target;
 }
 
-export function simulationInterceptPlan(player, ball, lookSeconds = MATCH_SIM_DATA.passing.chaseStepSeconds) {
+export function simulationInterceptPlan(player, ball) {
   const settings = MATCH_SIM_DATA.passing;
   let predicted = ball, reachable = false;
-  for (let time = 0; time <= settings.chaseHorizonSeconds; time += lookSeconds) {
+  for (let time = 0; time <= settings.chaseHorizonSeconds; time += settings.chaseStepSeconds) {
     predicted = predictSimulationBall(ball, time);
     if (predicted.height > MATCH_SIM_DATA.ball.reachableHeight) continue;
     if (Math.max(0, simulationPlayerArrival(player, predicted.position) - player.limits.reactionSeconds) <= time) {

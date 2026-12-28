@@ -6,10 +6,10 @@ const { clock, pitch } = require('../../src/data/match-sim.json');
 const { createPhone, loadPhoneView, PHONES } = require('./phone.cjs');
 const { describeLane, metres } = require('./lanes.cjs');
 
-const BETWEEN_MOMENTS_SECONDS = 2, REACH_METRES = [5, 30], PRESS_SECONDS = [0.1, 0.4], LATEST_CONTACT_SECONDS = 2.5, LONGEST_WAY_SECONDS = 6, LONGEST_CARRY_SECONDS = 10, SHOT_SECONDS = 4, MATE_STRIDE = 7, AT_REST = { x: 0, y: 0 };
+const BETWEEN_MOMENTS_SECONDS = 2, REACH_METRES = [5, 30], PRESS_SECONDS = [0.1, 0.4], LATEST_CONTACT_SECONDS = 2.5, LONGEST_WAY_SECONDS = 6, LONGEST_CARRY_SECONDS = 10, SHOT_SECONDS = 4, PLAYED_ON_AFTER_SECONDS = 0.2, MATE_STRIDE = 7, AT_REST = { x: 0, y: 0 };
 // The button of each kind, whether the thumb shows a man while it is pressed, and from where it is asked for.
-const KINDS = { pass: { button: 'KeyS', isPointed: true }, idle: { button: 'KeyS' }, through: { button: 'KeyW', isPointed: true }, 'through-idle': { button: 'KeyW' }, cross: { button: 'KeyA', isFromTheWing: true } };
-const isPlain = kind => ['pass', 'idle'].includes(kind);
+const KINDS = { pass: { button: 'KeyS', isPointed: true }, idle: { button: 'KeyS' }, through: { button: 'KeyW', isPointed: true }, 'through-idle': { button: 'KeyW' }, cross: { button: 'KeyA', isFromTheWing: true }, 'one-touch': { button: 'KeyS', isPointed: true, isPlayedOn: true } };
+const isPlain = kind => ['pass', 'idle', 'one-touch'].includes(kind);
 const WING = { fromGoalMetres: 28.5, besideMetres: 18 };
 
 /* Every moment of a first half in which one of the user's men has the ball at his feet, played on from there with each phone and each
@@ -54,14 +54,24 @@ function shownMate({ simulation, phone, carrier, turn }) {
 /* One press of the button, the thumb on the team-mate all the way from the press to the contact. Nothing comes of it when the ball is
    taken off him first. */
 function passOnce(game, simulation, { kind, phone: phoneName, pressSeconds, turn, tremble }) {
-  const hand = playerWithPhone(game, simulation, phoneName), passer = usersPasser(simulation), { isPointed, isFromTheWing } = KINDS[kind], mate = shownMate({ simulation, phone: hand.phone, carrier: passer, turn });
-  if (!mate || isFromTheWing && !isOnTheWing(simulation, passer)) return null;
+  const hand = playerWithPhone(game, simulation, phoneName), { button, isPointed, isPlayedOn } = KINDS[kind], passer = isPlayedOn ? sendOnItsWay(simulation, hand) : usersPasser(simulation);
+  const mate = passer && canAskFor(simulation, passer, KINDS[kind]) ? shownMate({ simulation, phone: hand.phone, carrier: passer, turn }) : null;
+  if (!mate) return null;
   const lane = describeLane(simulation, passer, mate), isBallAtFoot = simulation.ball.ownerId === passer.id, pressedAt = simulation.time;
-  const pass = pressAndLetGo(simulation, hand, { button: KINDS[kind].button, pressSeconds, passer, thumb: () => isPointed ? hand.phone.point(passer.id, mate.id, tremble) : AT_REST });
-  if (!pass) return null;
-  const released = whereTheyStand(simulation, pass, isPointed ? mate : null), became = whatBecameOf(simulation, pass, () => hand.step(AT_REST));
-  return { by: 'player', isBallAtFoot, kind, phone: phoneName, pressSeconds, ...lane, ...released, isToHim: !isPointed || pass.toId === mate.id, secondsToContact: pass.time - pressedAt - pressSeconds,
-    ...became, ...(isPlain(kind) ? {} : { isShot: leadsToShot(game, simulation, pass) }) };
+  const given = pressAndLetGo(simulation, hand, { button, pressSeconds, passer, thumb: () => isPointed ? hand.phone.point(passer.id, mate.id, tremble) : AT_REST });
+  if (!given) return null;
+  const { pass, clearMetres } = given, released = whereTheyStand(simulation, pass, isPointed ? mate : null), became = whatBecameOf(simulation, pass, () => hand.step(AT_REST));
+  return { by: 'player', isBallAtFoot, kind, phone: phoneName, pressSeconds, clearMetres, ...lane, ...released, isToHim: !isPointed || pass.toId === mate.id, secondsToContact: pass.time - pressedAt - pressSeconds,
+    ...became, ...(isPlayedOn ? { isFirstTime: !given.hasTouched } : {}), ...(isPlain(kind) ? {} : { isShot: leadsToShot(game, simulation, pass) }) };
+}
+
+const canAskFor = (simulation, passer, { isFromTheWing }) => !isFromTheWing || isOnTheWing(simulation, passer);
+
+// A pass to somebody free, whom the next one is asked of while this one is still coming to him.
+function sendOnItsWay(simulation, hand) {
+  const first = pressAndLetGo(simulation, hand, { button: KINDS.idle.button, pressSeconds: 0.1, passer: usersPasser(simulation), thumb: () => AT_REST });
+  for (let seconds = 0; seconds < PLAYED_ON_AFTER_SECONDS; seconds += clock.stepSeconds) hand.step(AT_REST);
+  return first && simulation.ball.flight?.toId === first.pass.toId ? simulation.teams.flatMap(({ players }) => players).find(({ id }) => id === first.pass.toId) : null;
 }
 
 function playerWithPhone({ api, page, view }, simulation, phoneName) {
@@ -69,17 +79,20 @@ function playerWithPhone({ api, page, view }, simulation, phoneName) {
   const phone = createPhone({ view, api, simulation, held: () => null }, PHONES[phoneName]);
   api.setCareerControl(match, true, () => phone.read({ ...keyboard.read(), touchSteering: true }));
   phone.look(api.careerControl(match));
-  return { keyboard, phone, step(thumb) { keyboard.steer(thumb); keyboard.advance(clock.stepSeconds); api.careerDriver(match)(); phone.look(api.careerControl(match)); } };
+  return { keyboard, phone, roomShown: () => api.careerControl(match).meantPass?.clearMetres, step(thumb) { keyboard.steer(thumb); keyboard.advance(clock.stepSeconds); api.careerDriver(match)(); phone.look(api.careerControl(match)); } };
 }
 
-function pressAndLetGo(simulation, { keyboard, step }, { button, pressSeconds, passer, thumb }) {
+function pressAndLetGo(simulation, { keyboard, step, roomShown }, { button, pressSeconds, passer, thumb }) {
   const since = simulation.events.length, given = () => simulation.events.slice(since).find(({ type, fromId }) => type === 'pass' && fromId === passer.id);
+  let clearMetres = null;
   keyboard.press(button);
   for (let seconds = 0; seconds < LATEST_CONTACT_SECONDS && !given(); seconds += clock.stepSeconds) {
     if (Math.abs(seconds - pressSeconds) < clock.stepSeconds / 2) keyboard.release(button);
     step(thumb());
+    clearMetres = roomShown() ?? clearMetres;
   }
-  return given() ?? null;
+  const pass = given();
+  return pass ? { pass, clearMetres, hasTouched: simulation.events.slice(since, simulation.events.indexOf(pass)).some(({ type, toId }) => type === 'firstTouch' && toId === passer.id) } : null;
 }
 
 const isOnTheWing = ({ teams }, { teamId, position }) => pitch.length / 2 - position.x * teams.find(({ id }) => id === teamId).direction <= WING.fromGoalMetres && Math.abs(position.y) >= WING.besideMetres;
@@ -87,7 +100,13 @@ const isOnTheWing = ({ teams }, { teamId, position }) => pitch.length / 2 - posi
 function whereTheyStand(simulation, pass, mate) {
   const { velocity } = simulation.ball, angle = Math.atan2(pass.toPos.y - pass.fromPos.y, pass.toPos.x - pass.fromPos.x);
   const shown = mate && Math.atan2(mate.position.y - pass.fromPos.y, mate.position.x - pass.fromPos.x), off = shown == null ? null : Math.abs(Math.atan2(Math.sin(angle - shown), Math.cos(angle - shown))) * 180 / Math.PI;
-  return { speed: Math.hypot(velocity.x, velocity.y), passMetres: metres(pass.fromPos, pass.toPos), offDegrees: off };
+  return { speed: Math.hypot(velocity.x, velocity.y), passMetres: metres(pass.fromPos, pass.toPos), offDegrees: off, isBehindThem: isBehindThem(simulation, pass) };
+}
+
+// Into the room behind the last of the opponents but their keeper.
+function isBehindThem({ teams }, { teamId, toPos }) {
+  const { direction } = teams.find(({ id }) => id === teamId), last = teams.find(({ id }) => id !== teamId).players.filter(({ sentOff }) => !sentOff).map(({ position }) => position.x * direction).toSorted((left, right) => right - left)[1];
+  return toPos.x * direction > last;
 }
 
 // Counted in steps: after the whistle the match clock stands still.
@@ -113,9 +132,12 @@ function whatBecameOf(simulation, pass, step) {
   const next = type => events.slice(index + 1).find(event => event.type === type), takenBy = () => next('aerialContact')?.fromId ?? ball.heldBy ?? ball.ownerId, isStopped = () => !!ball.restart || !!simulation.referee.stoppage;
   while (stepsLeft() && takenBy() == null && !isStopped()) step();
   const takerId = takenBy(), teamOf = id => simulation.teams.find(({ players }) => players.some(player => player.id === id))?.id, sideOf = id => teamOf(id) === pass.teamId ? 'own' : 'opponent';
-  const wentTo = takerId != null ? sideOf(takerId) : isStopped() ? 'whistle' : 'nobody';
+  const wentTo = takerId != null ? sideOf(takerId) : isStopped() ? whistledFor(ball.restart, pass) : 'nobody';
   return { wentTo, isTakenByHim: takerId === pass.toId, isOffside: !!next('offside'), lofted: !!pass.lofted, isCross: !!pass.cross, ...describeTouch(next('firstTouch'), pass, sideOf) };
 }
+
+// One that wins a free kick or a throw-in is kept as well.
+const whistledFor = (restart, { teamId }) => restart?.teamId === teamId ? 'own' : 'whistle';
 
 function describeTouch(touch, pass, sideOf) {
   return touch ? { waySeconds: touch.time - pass.time, touchMetres: metres(pass.fromPos, touch.fromPos), touchSpeed: touch.speed, touchedBy: sideOf(touch.toId), isTouchClean: touch.success } : {};

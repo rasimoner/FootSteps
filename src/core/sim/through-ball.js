@@ -2,26 +2,43 @@ import PASS_DATA from '../../data/player-passes.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
 import { attackingOffsideLine } from './offside-line.js';
+import { isThereAfter } from './pass-meeting.js';
 
-const { aheadMetres, towardsGoal, tapMetres, fullMetres, awayFromWishedCost, raceSeconds, behindWorth, offsideCost, marginMetres } = PASS_DATA.through, { pitch } = MATCH_SIM_DATA;
+const { aheadMetres, towardsGoal, arrivalSpeeds, rollOnMetres, unreachableCost, tapMetres, fullMetres, awayFromWishedCost, raceSeconds, behindWorth, pastManWorth, backwardsCost, offsideCost, chip, marginMetres } = PASS_DATA.through, { pitch } = MATCH_SIM_DATA;
+
+// One that dies in the room, a firmer one that is past the others before they can turn, and one over their heads.
+const WAYS = [...arrivalSpeeds.map(arrivalSpeed => ({ arrivalSpeed, waitSeconds: rollOnMetres / arrivalSpeed })), { lofted: true, waitSeconds: chip.waitSeconds }];
 
 const teamOf = ({ simulation, passer }) => simulation.teams.find(({ id }) => id === passer.teamId);
 
 /* A ball into the room ahead of a man, straight up the pitch or more towards the goal, for him to run onto. */
 export function throughPlaces(scene) {
-  const { receiver: { position }, pass } = scene, { direction } = teamOf(scene), goal = { x: direction * pitch.length / 2, y: 0 };
+  const { receiver: { position }, request, pass } = scene, goal = { x: teamOf(scene).direction * pitch.length / 2, y: 0 };
+  const ways = WAYS.filter(({ lofted = false }) => request?.lofted == null || lofted === request.lofted);
   const wished = tapMetres + (fullMetres - tapMetres) * pass.charge;
-  return towardsGoal.flatMap(share => aheadMetres.map(ahead => {
+  return towardsGoal.flatMap(share => aheadMetres.flatMap(ahead => {
     const course = Math.atan2((goal.y - position.y) * share, goal.x - position.x);
-    return { target: insidePitch({ x: position.x + Math.cos(course) * ahead, y: position.y + Math.sin(course) * ahead }), offWish: Math.abs(ahead - wished) };
+    const target = insidePitch({ x: position.x + Math.cos(course) * ahead, y: position.y + Math.sin(course) * ahead }), offWish = Math.abs(ahead - wished);
+    return ways.map(struck => ({ target, struck, offWish }));
   }));
 }
 
 const insidePitch = ({ x, y }) => ({ x: clampSimValue(x, marginMetres - pitch.length / 2, pitch.length / 2 - marginMetres), y: clampSimValue(y, marginMetres - pitch.width / 2, pitch.width / 2 - marginMetres) });
 
-/* It is a good one when he is at the ball before every opponent and has their last line behind him. A man who stands offside cannot have it. */
-export function throughWorth(scene, { target, opponentSeconds, receiverSeconds, ballSeconds }, { offWish }) {
-  const team = teamOf(scene), { line, threshold } = attackingOffsideLine(scene.simulation, team), ahead = ({ x }) => x * team.direction;
-  const lead = clampSimValue(opponentSeconds - Math.max(receiverSeconds, ballSeconds), -raceSeconds, raceSeconds);
-  return lead + (ahead(target) > line ? behindWorth : 0) - (ahead(scene.receiver.position) > threshold ? offsideCost : 0) - offWish * awayFromWishedCost;
+/* It is a good one when he is at the ball before every opponent, and when it has left as many of them behind as it can, their last line too.
+   One he does not get to, one back towards his own goal and one to a man who stands offside are none. */
+export function throughWorth(scene, plan, { offWish }) {
+  const pitchWays = { ...attackingOffsideLine(scene.simulation, teamOf(scene)), ahead: ({ x }) => x * teamOf(scene).direction };
+  return Math.min(raceSeconds, plan.opponentSeconds - Math.max(plan.receiverSeconds, plan.ballSeconds)) + menLeftBehind(scene, plan, pitchWays)
+    - offWish * awayFromWishedCost - (plan.lofted ? chip.cost : 0) - spoiled(scene, plan, pitchWays);
+}
+
+function menLeftBehind({ opponents, start }, { target }, { ahead, line }) {
+  const past = opponents.filter(({ position }) => ahead(position) > ahead(start) && ahead(position) < ahead(target)).length;
+  return past * pastManWorth + (ahead(target) > line ? behindWorth : 0);
+}
+
+function spoiled({ receiver, start }, { target, reachable, ballSeconds, waitSeconds }, { ahead, threshold }) {
+  const isThere = reachable && isThereAfter(receiver, target, ballSeconds + waitSeconds);
+  return (isThere ? 0 : unreachableCost) + (ahead(target) > ahead(start) ? 0 : backwardsCost) + (ahead(receiver.position) > threshold ? offsideCost : 0);
 }
