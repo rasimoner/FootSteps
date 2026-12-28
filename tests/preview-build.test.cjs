@@ -75,11 +75,11 @@ test('in the triangle the ball goes to the near man he shows, and to one of the 
   }
 });
 
-test('the through ball goes over the defence into the run of the man ahead, who has only the keeper before him then', () => {
+test('the through ball meets the man ahead behind the defence, along the grass after a short press and over them after a long one', () => {
   const preview = buildPreview();
-  for (const [afterSeconds, power] of [[0, 0.1], [0.3, 0.1], [0.6, 0.1], [0.2, 0.5]]) {
+  for (const [afterSeconds, power, lofted] of [[0, 0.1, false], [0.2, 0.1, false], [0.2, 0.5, true], [0.6, 0.5, true]]) {
     const api = opened(preview, 'through-ball'), { pass, touch } = givesPass(api, { kind: 'through', afterSeconds, power });
-    assert.ok(pass.lofted && touch.toId === RUNNER, `pressed after ${afterSeconds} s for ${power}`);
+    assert.deepEqual([!!pass.lofted, touch.toId], [lofted, RUNNER], `pressed after ${afterSeconds} s for ${power}`);
     assert.equal(defendersBehind(api.M.simulation, touch.fromPos), 0, `${afterSeconds} s: only the keeper is left`);
   }
 });
