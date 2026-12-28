@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { presentation } from '../registry.js';
 import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
+import { isShownByThumb } from '../santra/controls.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
 import { renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
@@ -74,7 +75,7 @@ function describePad(element,session) {
 
 function readCameraInput(controls, views) {
   const input = controls.read();
-  if (!controls.pad.touchSteering) return input;
+  if (!isShownByThumb(controls.pad, input)) return input;
   const view = (input.action === 'pass' && views.freeKick) || views.defense;
   if (view) return careerScreenDirection(input, view.position, view.camera);
   return views.pass.onScreen(views.shot.onScreen(input));

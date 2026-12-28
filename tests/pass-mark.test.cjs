@@ -33,12 +33,12 @@ for (const [outlook, others] of [['open', {}], ['closed', { opponent: { x: 7, y:
 });
 
 /* One picture of the match with the mark drawn into it, as the phone shows it. */
-async function pictureOf(phone, { isInPicture = true } = {}) {
+async function pictureOf(phone, { manAt = { x: 6, y: 3 }, ballAt = { x: 0, y: 0 } } = {}) {
   const view = await bundleModules(['pass-mark.js', 'tv-camera.js', 'scene-frame.js', 'playback-frames.js']), { PerspectiveCamera, Vector3 } = await import('three');
-  const { simulation, team, carrier } = strikeFixture({ position: { x: 0, y: 0 } }), man = team.players.find(({ id }) => id !== carrier.id);
-  man.position = isInPicture ? { x: 6, y: 3 } : { x: -50, y: 30 };
+  const { simulation, team, carrier } = strikeFixture({ position: ballAt }), man = team.players.find(({ id }) => id !== carrier.id);
+  man.position = manAt;
   const frame = view.sampleSimulationScene({ frame: { ...view.captureSimulationFrame(simulation), phase: 'playing' }, accumulatorSeconds: 0 }, { immediate: true }), camera = new PerspectiveCamera(46, PHONES[phone], 0.1, 400);
-  view.followBall(camera, { x: 0, z: 0, time: Infinity, full: true }, frame);
+  view.followBall(camera, { x: ballAt.x, z: ballAt.y, time: Infinity, full: true }, frame);
   const { mark, points, isShown } = drawnMark(view), draw = (meantPass, ball = simulation.ball) => mark.draw({ frame, camera }, { simulation: { ball }, meantPass, waiting: null });
   const feet = new Vector3(man.position.x, 0, man.position.y).project(camera), beside = new Vector3(man.position.x + radiusMetres, 0, man.position.y).project(camera);
   return { man, draw, points, isShown, feet, farthest: Math.hypot(beside.x - feet.x, beside.y - feet.y) };
@@ -62,10 +62,18 @@ for (const phone of Object.keys(PHONES)) test(`the bow lies before his feet, pho
 });
 
 test('a man out of the picture has his bow at the edge', async () => {
-  const { man, draw, points } = await pictureOf('upright', { isInPicture: false });
+  const { man, draw, points } = await pictureOf('upright', { manAt: { x: -50, y: 30 } });
   draw({ receiverId: man.id, outlook: 'tight' });
   const { x, y } = middleOf(points());
   assert.ok(Math.abs(x) < 1.1 && Math.abs(y) < 1.1 && Math.max(Math.abs(x), Math.abs(y)) > screenEdge - 0.1, `at ${x.toFixed(2)}, ${y.toFixed(2)}`);
+});
+
+for (const phone of Object.keys(PHONES)) test(`a man behind the eye has a bow of the usual size at the lower edge, phone ${phone}`, async () => {
+  const { man, draw, points } = await pictureOf(phone, { ballAt: { x: 0, y: -25 }, manAt: { x: 1, y: 25 } });
+  draw({ receiverId: man.id, outlook: 'open' });
+  const { y } = middleOf(points()), xs = points().map(({ x }) => x);
+  assert.ok(y < -screenEdge + 0.05 && y > -1.1, `at ${y.toFixed(2)}`);
+  assert.ok(Math.max(...xs) - Math.min(...xs) < 0.5, 'not right across the picture');
 });
 
 test('the bow stays while the ball is on its way to him, and goes when he has it', async () => {

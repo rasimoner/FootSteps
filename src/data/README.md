@@ -299,7 +299,7 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 ## santra.json (`SANTRA_DATA`)
 
-Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. `derby.liftTogetherMs`: iki başparmak birlikte kalkarken, joystick’i bırakan parmağın gösterdiği arkadaş bu süre boyunca pas için geçerli kalır. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
 `playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `placed` plase: direğe ne kadar yakın nişan alınabildiği (`caution`, sert şutun payına göre), ayağın içiyle vurmanın sapmadan bıraktığı pay (`errorShare`) ve halkadaki kıvrılan yolun nokta sayısı (`wayPoints`). `halfVolley` sekip kalkan topa durdurmadan vuruş: sapmanın katı (`errorShare`) ve vücudun kaleden en fazla dönüklüğü (`mostTurn`, 1 yarım tur). `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
 

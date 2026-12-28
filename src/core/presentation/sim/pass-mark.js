@@ -4,7 +4,7 @@ import { activeStrike } from '../../sim/strike-process.js';
 import './pass-mark.css';
 
 const { radiusMetres, corners, arcDegrees, screenEdge } = PASS_DATA.mark, RADIANS = Math.PI / 180;
-const point = new Vector3(), eye = new Vector3();
+const point = new Vector3(), eye = new Vector3(), look = new Vector3();
 
 /* A bow on the grass before the feet of the man the pass goes to, from the press of the button until the ball is with him. Its colour says
    how good the pass is: free, tight, closed or to a man who stands offside. When he is out of the picture it waits at the edge. */
@@ -34,15 +34,25 @@ function passShown({ simulation: { ball }, meantPass }, last) {
 }
 
 // The part of the ring round him that is nearer to the eye than his feet, so that it hides nothing of him.
-export function bowOnScreen({ x, z }, camera) {
+export function bowOnScreen(position, camera) {
   eye.setFromMatrixPosition(camera.matrixWorld);
-  const towardsEye = Math.atan2(eye.z - z, eye.x - x);
+  const { x, z } = inFrontOfEye(position, camera), towardsEye = Math.atan2(eye.z - z, eye.x - x);
   const bow = Array.from({ length: corners }, (_, index) => {
     const angle = towardsEye + (index / (corners - 1) - 0.5) * arcDegrees * RADIANS;
     return onScreen({ x: x + radiusMetres * Math.cos(angle), z: z + radiusMetres * Math.sin(angle) }, camera);
   });
   const middle = onScreen({ x, z }, camera), aside = { x: outside(middle.x), y: outside(middle.y) };
   return bow.map(place => ({ x: place.x + aside.x, y: place.y + aside.y }));
+}
+
+/* One who is nearer than the grass at the lower edge, or even behind the eye, has his bow on that edge: beyond it the picture turns over
+   and the bow would go right across it. */
+function inFrontOfEye({ x, z }, camera) {
+  camera.getWorldDirection(look);
+  const level = Math.hypot(look.x, look.z), ahead = { x: look.x / level, z: look.z / level };
+  const downToEdge = Math.atan2(-look.y, level) + Math.atan(screenEdge * Math.tan(camera.fov * RADIANS / 2));
+  const missing = Math.max(0, eye.y / Math.tan(downToEdge) - (x - eye.x) * ahead.x - (z - eye.z) * ahead.z);
+  return { x: x + ahead.x * missing, z: z + ahead.z * missing };
 }
 
 const outside = value => Math.max(-screenEdge, Math.min(screenEdge, value)) - value;
