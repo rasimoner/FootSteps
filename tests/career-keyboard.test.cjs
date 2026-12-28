@@ -83,16 +83,21 @@ test('W, A, S and D commit one distinct command on release without steering',()=
   }
 });
 
-test('a cross targets the opposing box, unlike a lob to the selected teammate',()=>{
+test('a cross goes to a man in front of the goal, unlike a lob to the selected teammate',()=>{
   for(const cross of [false,true]) {
-    const {game,key,tap,up,read}=keyboard();
+    const {game,key,tap,up,read}=keyboard(), {direction,players}=game.team, striker=players.at(-1), winger=players.find(player=>player.id===game.selectedId);
+    Object.assign(winger,{position:{x:direction*(cross?44:0),y:-26}});
+    api.placeSimulationBall(game.simulation,{ownerId:winger.id,teamId:game.team.id,position:{...winger.position}});
+    Object.assign(striker,{position:{x:direction*40,y:2}});
     if(cross)tap('KeyA');
     else {key('KeyS');tap('KeyX');up('KeyS');}
     api.stepDerby(game,read());
     const {ball,events}=game.simulation;
     assert.ok(events[ball.flight.eventIndex].lofted);
     assert.equal(!!ball.flight.cross,cross);
-    if(cross)assert.equal(ball.flight.target.x,game.team.direction*api.RESTART_DATA.delivery.runnerPositions[0].x);
+    if(!cross)continue;
+    assert.equal(ball.flight.toId,striker.id);
+    assert.ok(ball.flight.target.x*direction>=api.RESTART_DATA.delivery.minimumTargetX && Math.abs(ball.flight.target.y)<=api.RESTART_DATA.delivery.maximumTargetY);
   }
 });
 

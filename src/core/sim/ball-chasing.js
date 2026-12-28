@@ -4,6 +4,7 @@ import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointSquaredDistance, clampSimValue } from './geometry.js';
 import { predictSimulationBall } from './ball-physics.js';
+import { whereHeMeetsBall } from './pass-meeting.js';
 import { simulationPlayerArrival } from './player-arrival.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
@@ -43,11 +44,11 @@ function canChaseSimulationBall(simulation, player) {
 function chaseSimulationBall(simulation, player, role) {
   if (!canChaseSimulationBall(simulation, player)) return;
   const runtime = simulationRuntime(simulation), ball = simulation.ball;
-  const launchTick = ball.flight?.launchTick ?? ball.shot?.launchTick ?? (multiAirBallFree(ball) ? ball.carry.touchTick : 0);
-  if (simulation.tick < launchTick + player.limits.reactionTicks) return;
+  const { reactionTicks, targetFor } = attentionOf(simulation, player, role === 'receive' && ball.flight.called);
+  if (simulation.tick < setOffAt(ball) + reactionTicks) return;
   let chase = runtime.chaseTicks.get(player.id);
   if (!chase || simulation.tick >= chase.nextTick) {
-    chase = { target: simulationInterceptTarget(player, ball), nextTick: simulation.tick + player.limits.reactionTicks };
+    chase = { target: targetFor(player, ball), nextTick: simulation.tick + reactionTicks };
     runtime.chaseTicks.set(player.id, chase);
   }
   player.target = chase.target;
@@ -56,6 +57,16 @@ function chaseSimulationBall(simulation, player, role) {
   player.coveringId = null;
   player.laneTargetId = null;
 }
+
+// When the ball was last sent on its way.
+const setOffAt = ball => ball.flight?.launchTick ?? ball.shot?.launchTick ?? (multiAirBallFree(ball) ? ball.carry.touchTick : 0);
+
+// Whom the player has called has his eye on the ball before it is struck, and goes to meet it.
+const attentionOf = ({ teams }, { teamId, limits: { reactionTicks } }, isCalled) => {
+  if (!isCalled) return { reactionTicks, targetFor: simulationInterceptTarget };
+  const others = teams.find(({ id }) => id !== teamId).players.filter(simulationPlayerAvailable);
+  return { reactionTicks: 1, targetFor: (player, ball) => fitBallChaseTarget(whereHeMeetsBall(player, ball, others)) };
+};
 
 export function simulationInterceptTarget(player, ball) {
   return simulationInterceptPlan(player, ball).target;

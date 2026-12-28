@@ -7,10 +7,10 @@ function loadScene() { return pending ??= bundleModules(SCENE_MODULES); }
 
 const SCENE_MODULES = ['career-footballer.js', 'body-shape.js', 'scene-atmosphere.js', 'stadium-sound-cues.js', 'scene-goal-crowd.js', 'scene-ball.js', 'scene-grip.js', 'camera.js', 'scene-actors.js', 'scene-turn-animation.js', 'scene-camera.js', 'free-kick-camera.js', 'scene-kits.js', 'runtime.js', 'rig.js', 'stadium.js', 'terraces.js', 'supporters.js', 'scene-event-label.js', 'scene-offside.js', 'scene-turf-spray.js', 'scene-replay.js', 'archive-star-playback.js', 'archive-star-camera.js', 'recorded-replay-camera.js', 'goal-replay-sequence.js', 'goal-celebration.js', 'goal-celebration-shot.js', 'newview/actions.js', 'match-intro-direction.js', 'tv-camera.js', 'career-screen-direction.js', 'match-intro-handshake.js', 'scene-picture.js', 'footballer/lettering.js', 'footballer/kit-material.js', 'footballer/head-model.js', 'face-maker.js', 'face-recipe.js', 'roster-identity.js', 'core/state.js'];
 
-// Everything the named modules of the view export, for a test that asks one of them itself.
-async function bundleModules(modules) {
+// Everything the named modules of the view export, for a test that asks one of them itself. `root` is the tree they are read from.
+async function bundleModules(modules, root = SRC) {
   const { build } = await import('vite');
-  const entry = modules.map(name => `export * from ${JSON.stringify(path.join(SRC, locate(name)))};`).join('\n');
+  const entry = modules.map(name => `export * from ${JSON.stringify(path.join(root, locate(name, root)))};`).join('\n');
   const result = await build({ configFile: false, logLevel: 'silent',
     plugins: [{ name: 'scene-test', resolveId: id => id.endsWith('scene-test') ? '\0scene-test' : null,
       load: id => id === '\0scene-test' ? entry : null }],

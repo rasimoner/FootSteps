@@ -10,23 +10,24 @@ import { simulationPlayerArrival, simulationOpponentArrival } from './player-arr
 import { simulationRuntime } from './simulation-runtime.js';
 import { instructedPassBonus } from './individual-tactics.js';
 import { tacticalPassBonus } from './tactical-approach.js';
-import { groundPassPace } from './pass-flight.js';
-import { simulationPassPace } from './pass-pace.js';
-import { runOnGrass } from './ground-run.js';
+import { groundPassRun } from './pass-pace.js';
 
 const { min, max, abs } = Math, STEP = MATCH_SIM_DATA.passing.evaluationStepSeconds, CLOSE_LOOK = 0.5, LOW_STEPS = 2;
 
 export function evaluateSimulationPass(simulation, request, prepared) {
   const context = prepared ?? preparePassEvaluation(simulation, request);
   const { passer, receiver, fromPos, target, distance, receiverSeconds, opponentSeconds, space } = context;
-  const way = passWay(simulation, passer, { ...request, target, distance }), { ballSeconds } = way;
-  const reachable = receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds;
+  const way = context.way ?? passWay(simulation, passer, { ...request, target, distance }), { ballSeconds } = way;
+  const reachable = isInTime(request, { ballSeconds, receiverSeconds });
   const route = reachable ? evaluatePassRoute(way, context) : { interceptingId: null, interceptionSeconds: null, minimumMargin: -Infinity };
   const option = { fromId: passer.id, toId: receiver.id, fromPos, target, lofted: !!request.lofted, distance, ballSeconds, receiverSeconds,
     opponentSeconds, space, reachable, safe: reachable && route.interceptingId === null, ...route };
   option.score = scoreSimulationPass(context, option);
   return option;
 }
+
+// Whether the man it is meant for is there before it has gone by.
+export const isInTime = ({ waitSeconds = 0 }, { ballSeconds, receiverSeconds }) => receiverSeconds <= ballSeconds + MATCH_SIM_DATA.passing.arrivalGraceSeconds + waitSeconds;
 
 /* The same pass as it will stand in a moment, everyone having run on the way he runs now and the ball rolled to where he
    strikes it: a boot that has yet to come down meets that lane, not the one the passer is looking at. */
@@ -44,21 +45,25 @@ function struckFrom({ position }, target) {
 const runOn = (player, seconds) => ({ ...player,
   position: { x: player.position.x + player.velocity.x * seconds, y: player.position.y + player.velocity.y * seconds } });
 
-function preparePassEvaluation(simulation, request, scope) {
+// What there is to know about a pass before the way of the ball: who is at the place it goes to, and when.
+export function preparePassEvaluation(simulation, request, scope) {
   const { owner: passer, team, opponents, fromPos } = scope ?? createPassEvaluationScope(simulation, request);
   const receiver = scope?.receiver ?? simulationRuntime(simulation).byId.get(request.toId);
   validatePassParticipants(passer, receiver);
   const target = { ...(request.target ?? receiver.position) };
   return { passer, receiver, team, opponents, target, fromPos, distance: planningDistance(fromPos, target),
-    receiverSeconds: simulationPlayerArrival(receiver, target), launchChecked: scope?.launchChecked ?? false, ...evaluateTargetCompetition(opponents, target) };
+    receiverSeconds: receiverArrival(receiver, target, request), launchChecked: scope?.launchChecked ?? false, ...evaluateTargetCompetition(opponents, target) };
 }
+
+// One whom the player calls is on his way as soon as the ball is.
+const receiverArrival = (receiver, target, { called }) => simulationPlayerArrival(receiver, target) - (called ? receiver.limits.reactionSeconds : 0);
 
 function createPassEvaluationScope(simulation, request) {
   const owner = simulationRuntime(simulation).byId.get(request.fromId ?? simulation.ball.ownerId);
   if (!owner) throw new TypeError('Pass requires an owner and a different teammate.');
   const team = simulation.teams.find(candidate => candidate.id === owner.teamId);
   const opponents = simulation.teams.find(candidate => candidate.id !== team.id).players.filter(simulationPlayerAvailable);
-  return { owner, team, opponents, fromPos: { ...simulation.ball.position } };
+  return { owner, team, opponents, fromPos: { ...request.strikeFrom ?? simulation.ball.position } };
 }
 
 function validatePassParticipants(passer, receiver) {
@@ -77,16 +82,14 @@ function evaluateTargetCompetition(opponents, target) {
 }
 
 /* How long the ball is on its way, and where it is after a while. A lob is over everybody's head from one moment until another. */
-function passWay(simulation, passer, option) {
-  const line = lineBetween(simulation.ball.position, option.target), lob = knownLob(simulation, passer, option);
+export function passWay(simulation, passer, option) {
+  const line = lineBetween(option.strikeFrom ?? simulation.ball.position, option.target), lob = knownLob(simulation, passer, option);
   if (lob) return knownWay(line, lob);
   if (option.lofted) return wayThroughAir(simulationDeliveryFlight(simulation, passer, option), option.distance);
-  const contact = deliveryContact(simulation, passer, option), { speedLimit = Infinity } = simulationPassPace(simulation, option, contact);
-  return wayAlongGround(line, { pace: min(groundPassPace(line.distance, { powerFactor: option.powerFactor, contact }), speedLimit), above: contact.above });
+  return wayAlongGround(line, groundPassRun(simulation, option, { distance: line.distance, contact: deliveryContact(simulation, passer, option) }));
 }
 
-function wayAlongGround({ start, distance, cosine, sine }, struck) {
-  const run = runOnGrass(struck);
+function wayAlongGround({ start, distance, cosine, sine }, run) {
   return { ballSeconds: run.secondsTo(distance), placeAfter(seconds) {
     const metres = run.metresAfter(seconds);
     return { x: start.x + cosine * metres, y: start.y + sine * metres, height: 0 };

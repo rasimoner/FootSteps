@@ -22,14 +22,28 @@ export function bindStick(pad, start, element = id => document.getElementById(id
     if (pointer !== null) return;
     event.preventDefault();
     pointer = event.pointerId;
+    pad.lifted = null;
     stick.setPointerCapture(pointer); move(event);
   });
   stick.addEventListener('pointermove', move);
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    stick.addEventListener(type, event => { if (event.pointerId === pointer) reset(); });
+    stick.addEventListener(type, event => {
+      if (event.pointerId !== pointer) return;
+      if (type === 'pointerup') pad.lifted = { x: pad.x, y: pad.y, at: performance.now() };
+      reset();
+    });
   }
-  return reset;
+  return () => { reset(); pad.lifted = null; };
 }
+
+const justLifted = ({ lifted }) => !!lifted && performance.now() - lifted.at < SANTRA_DATA.derby.liftTogetherMs;
+
+/* Where the thumb shows a team-mate. Both thumbs often come up together, and the one on the stick a moment earlier: it still means the man
+   it has shown so far. */
+export const stickForPass = pad => justLifted(pad) ? { x: pad.lifted.x, y: pad.lifted.y } : { x: pad.x, y: pad.y };
+
+// Whether what is asked for is shown by a thumb on the screen: that of a pass may have come up just now.
+export const isShownByThumb = (pad, { action, preparing }) => pad.touchSteering || (action ?? preparing?.action) === 'pass' && justLifted(pad);
 
 function bindKeys(pad, actions) {
   const held = new Set();

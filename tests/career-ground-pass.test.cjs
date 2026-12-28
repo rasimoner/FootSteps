@@ -26,14 +26,19 @@ function launch(kind, power) {
   return { api, sim, ball: sim.ball, pass };
 }
 
-for (const kind of [undefined, 'through']) {
-  test(`a tapped ${kind ?? 'normal'} ground pass slows and cannot run to the byline untouched`, () => {
+const TO_THE_BYLINE = 52.5;
+
+// A ball to his feet comes firmly, one into the room ahead of him is there when he is.
+for (const [kind, [slowest, fastest]] of [[undefined, [6, 9]], ['through', [3, 7.5]]]) {
+  test(`a tapped ${kind ?? 'normal'} ground pass comes at the right pace, slows and cannot run to the byline untouched`, () => {
     const { api, ball, pass } = launch(kind, .18);
     const speed = Math.hypot(ball.velocity.x, ball.velocity.y);
     const stop = api.predictSimulationBall(ball, 30).position;
     const travel = Math.hypot(stop.x - pass.fromPos.x, stop.y - pass.fromPos.y);
     assert.ok(travel > pass.distance, 'the pass can reach its intended target');
-    assert.ok(travel < pass.distance + 8, `tap can roll ${travel.toFixed(1)} m for a ${pass.distance.toFixed(1)} m pass`);
+    assert.ok(travel < TO_THE_BYLINE, `tap can roll ${travel.toFixed(1)} m for a ${pass.distance.toFixed(1)} m pass`);
+    const atHim = api.predictSimulationBall(ball, api.simulationBallTravelSeconds(ball, pass.distance)), arrives = Math.hypot(atHim.velocity.x, atHim.velocity.y);
+    assert.ok(arrives > slowest && arrives < fastest, `it comes to him with ${arrives.toFixed(1)} m/s`);
     for (const time of [.1, .4, 1]) {
       const next = api.predictSimulationBall(ball, time);
       assert.ok(Math.hypot(next.velocity.x, next.velocity.y) < speed);
@@ -44,7 +49,8 @@ for (const kind of [undefined, 'through']) {
 test('charge still adds pace, and the high pass remains airborne', () => {
   const tap = launch('through', .18), charged = launch('through', 1), loft = launch('loft', .18);
   const speed = ({ball}) => Math.hypot(ball.velocity.x, ball.velocity.y);
-  assert.ok(speed(charged) > speed(tap) * 1.12);
+  assert.ok(speed(launch(undefined, 1)) > speed(launch(undefined, .18)) * 1.12, 'to his feet it is the harder ball');
+  assert.ok(speed(charged) > speed(tap) && charged.pass.distance > tap.pass.distance + 3, 'into the room it is the longer one');
   assert.ok(loft.ball.verticalVelocity > 0);
 });
 

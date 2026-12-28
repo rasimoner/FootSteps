@@ -1,7 +1,7 @@
 import STRIKE_DATA from '../../data/match-sim-strikes.json';
 import { curlShare, strikeContactOn } from './strike-contact.js';
 
-const KINDS = { placed: 'placed', chip: 'chip', freeKick: 'freeKick', header: 'header', halfVolley: 'hard' };
+const KINDS = { placed: 'placed', chip: 'chip', freeKick: 'plannedFreeKick', header: 'header', halfVolley: 'hard' };
 
 // At a free kick the player says himself which way it bends and how far, from -1, all the way to the left, to 1.
 export const bentContact = bend => ({ ...strikeContactOn('freeKick'), right: -bend * STRIKE_DATA.curl.freeKickAcross });

@@ -75,9 +75,9 @@ each([['shoot', 'pass'], PACES], (button, pace) => test(`${button}, ${pace}: the
   const distances = pictures.filter(({ time }) => time >= press.pressedAt && time < event.time).map(picture => ahead(picture, picture.ball));
   assert.ok(Math.min(...distances) > 0.4, `the ball is ${Math.min(...distances).toFixed(2)} m ahead of him`);
   const contact = pictures.find(({ time }) => time >= event.time - EPSILON);
-  // Which pass he plays depends on where the others are; for a heel the boot has gone over the ball.
-  const metres = ahead(contact, contact.ball) - ahead(contact, contact[event.strike.foot]);
-  assert.ok(event.strike.technique === 'heel' ? metres < 0 : metres > 0, 'the boot comes from the side it plays the ball with');
+  // Which pass he plays depends on where the others are: ahead, square or with the heel, the boot comes from behind the ball's way.
+  const boot = contact[event.strike.foot], way = { x: event.toPos.x - event.fromPos.x, z: event.toPos.y - event.fromPos.y };
+  assert.ok((contact.ball.x - boot.x) * way.x + (contact.ball.z - boot.z) * way.z > 0, 'the boot comes from the side it plays the ball with');
 }));
 
 each([['shoot', 'pass', 'through'], PACES], (button, pace) => test(`${button}, ${pace}: the ball leaves soon after the button is let go`, () => {

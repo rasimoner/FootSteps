@@ -23,6 +23,25 @@ for (const direction of [-1, 1]) {
   });
 }
 
+const WALL_METRES = 9.15, JUMPING_MAN = 2.15;
+
+function heightAtTheWall({ api, simulation }, spot) {
+  const { predictSimulationBall } = api;
+  for (let seconds = 0; seconds < 1; seconds += .005) {
+    const { position, height } = predictSimulationBall(simulation.ball, seconds);
+    if (Math.hypot(position.x - spot.x, position.y - spot.y) >= WALL_METRES) return height;
+  }
+}
+
+test('a free kick the team plans passes the wall where a man who jumps can still reach it', () => {
+  for (const x of [25, 28, 31]) for (const y of [0, 8]) {
+    const fixture = freeKick({ x, y }, 1), spot = { ...fixture.simulation.ball.position };
+    untilRelease(fixture);
+    const height = heightAtTheWall(fixture, spot);
+    assert.ok(height > 1.4 && height < JUMPING_MAN, `from ${x}, ${y} it is ${height.toFixed(2)} m high at the wall`);
+  }
+});
+
 test('long, narrow-angle and low-skill free kicks retain football alternatives', () => {
   for (const [position, skill] of [[{x:-10,y:0},90],[{x:43,y:30},90],[{x:25,y:0},25]]) {
     const fixture = freeKick(position, 1, skill); untilRelease(fixture);

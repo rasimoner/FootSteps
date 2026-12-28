@@ -40,8 +40,8 @@ test('a little later, when it has come up to his knee, it is a volley', () => {
   assert.deepEqual(kindsOf(play({ height: 0.6, verticalVelocity: 2 })), [['aerialContact', 'volley'], ['shot', 'volley']]);
 });
 
-test('with the button still down, for a pass, or without it he takes the ball down', () => {
-  for (const asked of [null, { letGo: false }, { letGo: true, action: 'pass', receiver: strikeFixture().team.players[5] }])
+test('with the button still down, or without it, he takes the ball down', () => {
+  for (const asked of [null, { letGo: false }])
     assert.deepEqual(kindsOf(play({ asked })).map(([type]) => type), ['firstTouch']);
 });
 

@@ -5,7 +5,6 @@ import { strikeShot } from './manual-shot.js';
 import { releaseSimulationShot, markSimulationPenaltyShot } from './shot-execution.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
-import { evaluateSimulationPass } from './pass-evaluation.js';
 import { freeKickAimMetres, freeKickBend } from './free-kick-path.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -47,27 +46,8 @@ function deadBallLateral(input, { direction, cameraAim, fallback }) {
   return cameraAim ? cameraRelativeBearing(input, direction, cameraAim) : shotBearing(input, direction, fallback);
 }
 
-function manualPassFactor(input) {
+function restartPassFactor(input) {
   return settings.minPass + settings.passGain * powerOf(input);
-}
-
-// A tap commits the player's decision, including a risky pass, at the next controlled touch.
-export function manualPassTarget(simulation, owner, { receiver, request, crossTarget }) {
-  if (crossTarget) return crossTarget;
-  const lead = request?.kind === 'inside' ? settings.shortLead : SANTRA_DATA.pass.lead;
-  const target = { x: receiver.position.x + receiver.velocity.x * lead, y: receiver.position.y + receiver.velocity.y * lead };
-  if (request?.kind === 'through') target.x += simulation.teams.find(team => team.id === owner.teamId).direction * settings.throughLead;
-  return target;
-}
-
-export function manualPassOption(simulation, owner, command) {
-  const { receiver, request } = command, cross = !!command.crossTarget;
-  const option = evaluateSimulationPass(simulation, { toId: receiver.id, target: manualPassTarget(simulation, owner, command), cross,
-    lofted: cross || request?.kind === 'loft' });
-  if (cross) option.cross = true;
-  if (request) option.powerFactor = manualPassFactor(request);
-  option.charge = request?.power;
-  return option;
 }
 
 function restartDirection(restart, input, fallback) {
@@ -93,7 +73,7 @@ export function manualRestartPass(simulation, restart, input) {
   const nearest = candidates.sort((a,b)=>pointDistance(a.position,target)-pointDistance(b.position,target))[0];
   const assisted = !Math.hypot(input.x ?? 0,input.y ?? 0) && restart.kind === 'kickoff';
   return { toId: assisted ? restart.receiverId : nearest.id, target: assisted ? { ...fallback } : target,
-    lofted: loftedRestart(restart.kind,input), powerFactor: manualPassFactor(input), charge: powerOf(input), restartKind: restart.kind };
+    lofted: loftedRestart(restart.kind,input), powerFactor: restartPassFactor(input), charge: powerOf(input), restartKind: restart.kind };
 }
 
 function loftedRestart(kind,input) {

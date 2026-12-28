@@ -151,9 +151,21 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 - Dokunmatikte savunmacının koşu yönü, joystick açısının oyuncunun bulunduğu noktada sahaya yansıtılmasıyla bulunur. Yön değiştirirken oyuncu frenleyerek bir yay çizer. Hız arttıkça aynı açıyı dönmek daha uzun sürer. Baskı, müdahale ve klavye komutları kendi davranışlarını korur.
 - Dikey yayın kamerası, top yakın taç çizgisine yaklaştığında açık oyunda da kadrajı sahaya çeker; saha dışındaki boş zemini kadrajın önüne almaz.
 
-### Elle oynanan yerden pas
+### Oyuncunun pası
 
-3D Oyuncu modunda normal yerden pas ve ara pasının hızı, çime göre hedefe ve basış süresine bağlı sınırlanır. Top, temas etmeden kendi kendine hızlanmaz; güçlü pas daha fazla yuvarlanır. Havadan pas, duran top ve Menajer modu ayrı kalır.
+Değerler `data/player-passes.json`, açıklamaları `data/README.md`. Kapalı yola verilen pas kesilebilir; hata yetenek, baskı ve seçimden gelir.
+
+- **Kime:** önce yön. Joystick ekranda kimi gösteriyorsa pas ona gider (`pass-receiver.js`); dokunmatikte yön, kameranın gözünden okunur. Neredeyse aynı çizgide iki arkadaş varsa (1,5 derece) yolu açık olana gider.
+- **Joystick boşta:** en iyi boş arkadaşa gider; yolu açık, topa rakipten önce yetişen ve takımı ileri taşıyan öne geçer.
+- **Yay:** pas düğmesi basılıyken ve top yoldayken alıcının ayağının önünde bir yay durur. Yeşil: yol açık. Sarı: dar. Kesik pembe: kapalı ya da alıcı ofsaytta. Alıcı ekranda değilse yay kenarda bekler.
+- **Hız** mesafeye göredir: top alıcıya kısa basışta yaklaşık 7, dolu çubukta 11 m/sn hızla varır. Koşan arkadaşın önüne atılır. Alıcı topu görür görmez karşılamaya gelir.
+- **Tek pas:** pas gelirken Pas’a basılırsa oyuncu topu durdurmadan çevirir. Hedef vücudunun arkasında kalıyorsa ya da top yüksekse önce alır, sonra atar.
+- **Ara pası:** arkadaşın 7, 12 ya da 18 metre önüne, savunmanın arkası tercih edilir. Yerden ya da savunmanın üstünden gider; koşan arkadaş durup beklemesin diye topla aynı anda varacağı yer seçilir. Ofsaytta duran arkadaşa atılmaz.
+- **Orta:** ceza sahasında, ofsaytta olmayan ve topa rakipten önce yetişen arkadaşa gider.
+
+### Tribünün paslara cevabı
+
+Takım dört pası üst üste yaparsa tribün canlanmaya başlar ve her pasta biraz daha yükselir. Oyuncu modunda 5, 8, 12, 16 ve 20. pasta ekranda “5 pas üst üste” gibi kısa bir yazı çıkar. Oyunun gidişini değiştirmez.
 
 ### Vuruş hazırlığı
 
@@ -202,7 +214,7 @@ Serbest vuruşta çok yakındaki takım arkadaşları topun ilk birkaç metresin
 
 ### Kariyer 3D oyuncu kontrolünde pas ve saha dışına çıkış
 
-Manuel yerden pasın hafif dokunuşu amaçlanan oyuncuya ulaşır, fakat hedefin çok ötesine yuvarlanmaz. Tam güç sınırı aynı kalır. Havadan pas ve orta, bütün toplar gibi yere değince seker ve çim yatay hızının bir kısmını alır; bunun için ayrı bir kural yoktur (`docs/match-sim.md`, "Fizik ve kontrol").
+Paslar: [Oyuncunun pası](#oyuncunun-pası). Havadan pas ve orta, bütün toplar gibi yere değince seker ve çim yatay hızının bir kısmını alır; bunun için ayrı bir kural yoktur (`docs/match-sim.md`, "Fizik ve kontrol").
 
 Taç veya kale vuruşu kararı çizgide verilir. 3D sunum, oyun yeniden başlamadan önce topun saha dışına doğru kısa hareketini ve uygun açıdaki reklam panosu temasını gösterir. Hareket sadece görseldir: yeniden başlama yeri ve anı değişmez, topu alan taççı gizlenmez.
 

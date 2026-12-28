@@ -2,11 +2,15 @@ import { Vector3 } from 'three';
 import { presentation } from '../registry.js';
 import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
+import { isShownByThumb } from '../santra/controls.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
 import { renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
 import { careerScreenDirection } from './career-screen-direction.js';
 import { createShotAim } from './shot-aim.js';
+import { createPassPointer } from './pass-pointer.js';
+import { createPassMark } from './pass-mark.js';
+import { createPassStreakCall } from './pass-streak-call.js';
 import './career-pad.css';
 
 function addPad(surface) {
@@ -71,24 +75,19 @@ function describePad(element,session) {
 
 function readCameraInput(controls, views) {
   const input = controls.read();
-  if (!controls.pad.touchSteering) return input;
+  if (!isShownByThumb(controls.pad, input)) return input;
   const view = (input.action === 'pass' && views.freeKick) || views.defense;
   if (view) return careerScreenDirection(input, view.position, view.camera);
-  return views.shot.onScreen(input);
+  return views.pass.onScreen(views.shot.onScreen(input));
 }
 
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
-  const aim = createFreeKickAim(element('game')), shotAim = createShotAim(element('game')), feedback = element('feedback');
-  let expiry, previous = null, steeringView, freeKickPassView;
-  const signal = text => {
-    feedback.textContent = text;
-    feedback.hidden = false;
-    clearTimeout(expiry);
-    expiry = setTimeout(()=>{ feedback.hidden=true; },1000);
-  };
+  const aim = createFreeKickAim(element('game')), feedback = element('feedback'), signal = signalIn(feedback);
+  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal)], [shotAim, passAim] = pointers;
+  let previous = null, steeringView, freeKickPassView;
   const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
-  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, freeKick:freeKickPassView }));
+  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView }));
   bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {
     clear();
@@ -107,15 +106,27 @@ export function createCareerPad(surface,enter) {
     const selected = frame.players.find(player => player.id === session.selectedId);
     steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
-    shotAim.draw({ frame, selected, camera }, session, controls);
+    for (const pointer of pointers) pointer.draw({ frame, selected, camera }, session, controls);
     element('hint').hidden = !session.waiting;
     pointToPlayer(element('marker'),frame,camera);
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
-  function clear() { controls.clear(); aim.clear(); shotAim.clear(); }
+  function clear() { controls.clear(); aim.clear(); for (const pointer of pointers) pointer.clear(); }
   document.addEventListener('visibilitychange',clear);
   return { draw, clear, release:()=>switchMode(false), freeKickAim:()=>aim.aim };
+}
+
+const FEEDBACK_MILLISECONDS = 1000;
+
+function signalIn(feedback) {
+  let expiry;
+  return text => {
+    feedback.textContent = text;
+    feedback.hidden = false;
+    clearTimeout(expiry);
+    expiry = setTimeout(() => { feedback.hidden = true; }, FEEDBACK_MILLISECONDS);
+  };
 }
 
 function drawFreeKickAim(aim, frame, { camera, surface, active }) {

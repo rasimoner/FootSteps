@@ -6,6 +6,7 @@ const { api } = loadGame({ page: 'derbi.html', quiet: true });
 const step = (game, input) => api.stepDerby(game, input);
 const fixture = () => api.createDerby(180);
 const attack = () => api.controlDerby(api.createSantraPilot().simulation);
+const distance = (one, other) => Math.hypot(one.position.x-other.position.x, one.position.y-other.position.y);
 const pass = { action: 'pass', power: .4 };
 const shot = { action: 'shot', power: .8 };
 // A derby thrown with the dice of a match that has goals in it, one of them after half-time.
@@ -189,7 +190,8 @@ test('a controlled keeper can distribute by hand or punt on demand', () => {
     api.claimSimulationKeeperBall(sim,keeper);
     step(g);
     assert.equal(g.selectedId,keeper.id);
-    step(g,{...pass,kind,x:1});
+    const [near] = g.team.players.filter(mate => mate !== keeper).toSorted((one,other) => distance(one,keeper)-distance(other,keeper));
+    step(g,{...pass,kind,x:near.position.x-keeper.position.x,y:near.position.y-keeper.position.y});
     const outlet = sim.events.find(e=>e.type==='keeperDistribution');
     assert.equal(outlet?.kind,kind==='loft'?'punt':'throw');
     assert.equal(sim.ball.heldBy,null);

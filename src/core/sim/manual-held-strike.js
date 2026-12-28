@@ -48,8 +48,8 @@ function isAlmostCharged({ power = 0 }) {
 }
 
 // The target is his to change for as long as the button is down; the one he lets go with stands.
-function strikeIntent({ action, request, receiver, crossTarget }) {
-  return { action, target: null, request: { ...request }, receiverId: receiver?.id ?? null, crossTarget: crossTarget ? { ...crossTarget } : null };
+function strikeIntent({ action, request, receiver }) {
+  return { action, target: null, request: { ...request }, receiverId: receiver?.id ?? null };
 }
 
 const ballAtFoot = ({ ball }, owner) => ball.ownerId === owner.id && !(ball.control && ball.height > 0);
@@ -67,18 +67,18 @@ const ownTouchWithinStride = (simulation, player) => usesCareerGameplayRules(sim
 /* The player's finger, read before the step is played, so that the whole of it knows whose ball it is: when his last
    touch is still within a stride, a strike does not wait for the next one, he meets the ball where it rolls. */
 export function readyManualStrike(simulation, control) {
-  const command = control && strikeCommand(control), player = command && simulationRuntime(simulation).byId.get(control.playerId);
+  const command = control && strikeCommand(control), player = command && simulationRuntime(simulation).byId.get(command.strikerId ?? control.playerId);
   if (!player || !usesCareerGameplayRules(simulation)) return;
   holdButton(simulation, player, command);
   if (beginsStrike(player, control) && ownTouchWithinStride(simulation, player)) acquireSimulationBall(simulation, player);
 }
 
 /* `since` is the start of the steps in a row in which he has asked for a strike, and `letGo` what he has let go for before the ball is
-   his. No save knows about the finger. */
-function holdButton(simulation, { id }, { action, request, letGo }) {
+   his, a pass for `receiverId`. No save knows about the finger. */
+function holdButton(simulation, { id }, { action, request, receiver, letGo }) {
   const runtime = simulationRuntime(simulation), { tick } = simulation, last = runtime.heldButton;
   const since = last?.playerId === id && last.tick === tick - 1 ? last.since : strikeStepStart(simulation);
-  runtime.heldButton = { playerId: id, action, tick, since, letGo: letGo ? request : null };
+  runtime.heldButton = { playerId: id, action, tick, since, letGo: letGo ? request : null, receiverId: receiver?.id ?? null };
 }
 
 /* Who runs with his strike button down, and for what, in the step just played; null once the strike itself has begun. */

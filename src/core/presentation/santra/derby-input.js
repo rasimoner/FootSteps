@@ -1,7 +1,7 @@
 import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
-import { bindStick } from './controls.js';
+import { bindStick, stickForPass } from './controls.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
@@ -178,8 +178,10 @@ function submit({ pad, actions }, id, rec) {
   const action = actionFor(id, actions.state(), rec.kind);
   if (!action || !actions.enabled()) return;
   const kind = id === 'through' ? 'through' : rec.kind === 'fake' ? 'cruyff' : rec.kind;
-  pad.request = { action, kind, power:power(rec.start), x:pad.x, y:pad.y };
+  pad.request = { action, kind, power:power(rec.start), ...stickFor(action,pad) };
 }
+
+const stickFor = (action,pad) => action === 'pass' ? stickForPass(pad) : { x:pad.x, y:pad.y };
 
 function heldStrikeButton({ active, layout }) {
   return layout === 'attack' ? ['shoot','pass','through'].find(button => active.has(button) && !active.get(button).cancelSwipe) : null;
@@ -204,8 +206,8 @@ function endFinishedPress(context) {
 function heldStrike(context) {
   const { pad, active } = context, id = heldStrikeButton(context);
   if (!id) return null;
-  const rec = active.get(id);
-  return { action:id === 'shoot' ? 'shot' : 'pass', kind:id === 'through' ? 'through' : rec.kind, power:power(rec.start), x:pad.x, y:pad.y };
+  const rec = active.get(id), action = id === 'shoot' ? 'shot' : 'pass';
+  return { action, kind:id === 'through' ? 'through' : rec.kind, power:power(rec.start), ...stickFor(action,pad) };
 }
 
 function bindButton(context, id) {

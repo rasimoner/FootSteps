@@ -300,6 +300,10 @@ Vuran ayak ve yüzeyi vuruş sürecinde seçilir (aşağıda). Top, ayağın de�
 
 **Durdurmadan vuruş.** Oyuncu modunda şut tuşunu top gelmeden bırakan, sekip kalkan topa (0,4 m altında yarım vole, 0,95 m altında vole) gösterdiği köşeye durdurmadan vurur (`manual-half-volley.js`); kaleye 18 m içinde olması ve sırtının dönük olmaması gerekir. Sapması 1,3 katıdır. Tuş hâlâ basılıysa, pas istenmişse, top alçalıyor veya yuvarlanıyorsa topu indirir. Beklerken vücudunu ortayı bekleyen gibi kaleye açar. Kimin, hangi ayakla, ne zaman ve nerede vuracağı 0,24 sn önceden görülür (`first-time-strike.js`): bacak temastan önce geri çekilir, top vücudun yaklaşık yarım metre önündeyken ayak ordadır. Ortadan gelen voleler de aynı yoldan çizilir; onların teması ve kararı değişmez.
 
+**Tek pas.** Pas düğmesini top yoldayken bırakan, topu durdurmadan gösterdiği arkadaşa çevirir (`one-touch-pass.js`, `first-time-strike.js`): vuruş, top ayağına varmadan başlar. Top 0,4 metreden yüksekse ya da hedef hiçbir ayak tekniğine uymuyorsa önce indirir. Sapması 1,4 katıdır.
+
+**Yapay zekânın direkt frikiği** topa ortasının 3 mm altından değer (`contacts.plannedFreeKick`): top daha düz gider ve sıçrayan baraj yetişebilir. Oyuncunun kendi frikiği kendi temas noktasını kullanır.
+
 ### Uçuş, blok, direk ve gol
 
 Top yukarıdaki fizikle uçar. Kontrol altındaki topa veya kaleye bağlanan bir şut animasyonu yoktur. Her 0,1 sn adımda saha oyuncusu, kaleci ve kale çerçevesi temasları çizgi çıkışıyla **aynı zaman sırasına** girer. Şut yolundaki savunmacının süpürülmüş **0,72 m şut blok / 1,8 m yükseklik** zarfına ilk temas **blok**tur; top gövdeden de aynı çarpma hesabıyla döner (gövde hızın 0,45'ini geri verir, bacak hafif yatık olduğu için top biraz yükselir, gövdenin kendi hızı da eklenir) ve serbest kalır. Sonraki temaslar tekrar sonsuz blok sayılmaz; topa gerçekten ilk yetişen kontrol/ilk dokunuş kurallarıyla alır. Basan kale tarafı jokeyini korur, örten şut tehdidinde pas alıcısı yerine top–kale çizgisini kapatır.

@@ -7,7 +7,7 @@ import { endSimulationCarry } from './dribbling.js';
 import { followSimulationBallOwner } from './ball-possession.js';
 import { advanceStruckBall } from './ball-step.js';
 import { manualShotOption } from './manual-shot.js';
-import { manualPassOption, manualPassTarget } from './manual-strike.js';
+import { planPlayerPass } from './player-pass.js';
 import { curlRoundKeeper } from './shot-curl.js';
 import { activeStrike, prepareStrike, strikeContact, strikeDue } from './strike-process.js';
 
@@ -34,17 +34,22 @@ function strikeAim(simulation, owner, strike) {
     const { target, style } = shotOption(simulation, owner, strike);
     return { target, style, lofted: false, curl: curlRoundKeeper(simulation, owner, { target, style }) };
   }
-  const { request, crossTarget, pass } = strike;
+  const { request, pass } = strike;
   if (pass) return { target: pass.target, lofted: !!pass.lofted };
   if (!request) { const { target, lofted } = simulation.passing.selected; return { target, lofted }; }
-  return { target: manualPassTarget(simulation, owner, manualCommand(simulation, strike)), lofted: !!crossTarget || request.kind === 'loft' };
+  const { target, lofted } = playerPass(simulation, owner, strike);
+  return { target, lofted };
 }
 
 function shotOption(simulation, owner, { request, target }) {
   return request ? manualShotOption(simulation, owner, { ...request, settledLateral:target?.y }) : evaluateSimulationShot(simulation, owner);
 }
 
-const manualCommand = (simulation, { receiverId, request, crossTarget }) => ({ receiver: simulationRuntime(simulation).byId.get(receiverId), request, crossTarget });
+// With his leg on its way he can no longer chip a ball that he meant to roll, nor the other way round.
+function playerPass(simulation, owner, { receiverId, request, technique, committedAt, lofted }) {
+  const receiver = simulationRuntime(simulation).byId.get(receiverId), isDecided = technique != null && committedAt != null;
+  return planPlayerPass(simulation, owner, { receiver, request: isDecided ? { ...request, lofted: !!lofted } : request });
+}
 
 function releaseStrike(simulation, owner, { strike, cue }) {
   if (strike.action === 'shot') { releaseOpenPlayShot(simulation, owner, { ...shotOption(simulation, owner, strike), ...cue }); return; }
@@ -55,7 +60,7 @@ function releaseStrike(simulation, owner, { strike, cue }) {
 
 function passOption(simulation, owner, strike) {
   if (strike.pass) return strike.pass;
-  return strike.request ? manualPassOption(simulation, owner, manualCommand(simulation, strike)) : plannedPassOption(simulation);
+  return strike.request ? playerPass(simulation, owner, strike) : plannedPassOption(simulation);
 }
 
 // The lane was judged while the leg was up; the boot that meets the ball plays the pass.

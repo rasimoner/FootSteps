@@ -110,4 +110,27 @@ function takesBallInTheAir(api, { shotAfterSeconds, seconds }) {
   return { touch: of('firstTouch'), shot: of('shot'), goal: of('goal') };
 }
 
-module.exports = { takesBallInTheAir, shootsAt, usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+/* What becomes of one press of a pass button, `kind` being the button's own ('through'): the thumb is on that team-mate until the ball has
+   gone, or off the stick. Gives the pass, who touched the ball before it and who has the first touch after it. */
+function givesPass(api, { kind, mateId, afterSeconds, power }) {
+  const { simulation } = api.M, pressStep = Math.round(afterSeconds / clock.stepSeconds), mate = usersTeam(simulation).players.find(({ id }) => id === mateId);
+  const passOf = events => events.find(({ type }) => type === 'pass'), touchesOf = events => events.filter(({ type }) => type === 'firstTouch');
+  const events = playOn(api, { input: step => ({ ...(mate ? towards(simulation, mate) : {}), ...(step === pressStep ? { action: 'pass', kind, power } : {}) }),
+    seconds: LONGEST_PASS_SECONDS, until: since => !!passOf(since) && touchesOf(since).at(-1)?.time > passOf(since).time });
+  const pass = passOf(events), touches = touchesOf(events);
+  return { pass, touchBefore: touches.find(({ time }) => time <= pass?.time), touch: touches.find(({ time }) => time > pass?.time) };
+}
+
+const LONGEST_PASS_SECONDS = 6;
+
+// The ball is still coming to him, or he has it already.
+function towards({ ball, teams }, { position }) {
+  const { toPos } = ball.flight ?? {}, from = toPos ?? usersTeam({ teams }).players.find(({ id }) => id === ball.lastTouchId)?.position ?? ball.position;
+  const way = { x: position.x - from.x, y: position.y - from.y }, distance = Math.hypot(way.x, way.y);
+  return distance ? { x: way.x / distance, y: way.y / distance } : { x: 0, y: 0 };
+}
+
+// How many of the opponents but their keeper are still nearer to their goal than this spot.
+const defendersBehind = (simulation, { x }) => theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && position.x * usersTeam(simulation).direction > x * usersTeam(simulation).direction).length;
+
+module.exports = { givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

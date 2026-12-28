@@ -15,11 +15,11 @@ import { struckSpin } from './ball-spin.js';
 
 const { cos, sin } = Math;
 
-export function releaseSimulationPass(simulation, owner, { autonomous, ...option }) {
+export function releaseSimulationPass(simulation, owner, { autonomous, errorFactor = 1, ...option }) {
   captureSimulationOffside(simulation, owner, option.restartKind);
   const ball = simulation.ball, fromPos = { ...ball.position };
   const flight = simulationDeliveryFlight(simulation, owner, option), contact = deliveryContact(simulation, owner, option);
-  applyPassError(simulation, owner, { flight, contact, speedLimit: simulationPassPace(simulation, option, contact).speedLimit, autonomous });
+  applyPassError(simulation, owner, { flight, contact, speedLimit: simulationPassPace(simulation, option, contact).speedLimit, autonomous, errorFactor });
   Object.assign(ball, flight, { ownerId: null, excludedId: owner.id, controlAfterTick: simulation.tick + owner.limits.reactionTicks });
   if (ball.control) ball.control = null;
   const eventIndex = emitSimulationEvent(simulation, { type: 'pass', fromId: owner.id, toId: option.toId, fromPos,
@@ -30,7 +30,7 @@ export function releaseSimulationPass(simulation, owner, { autonomous, ...option
     toPos: { ...option.target }, teamId: owner.teamId, lofted: option.lofted, leadDistance: pointDistance(option.target, simulationRuntime(simulation).byId.get(option.toId).position), distance: pointDistance(fromPos, option.target) });
   ball.backpassTeamId = owner.teamId;
   ball.shot = null;
-  ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick };
+  ball.flight = { eventIndex, teamId: owner.teamId, fromId: owner.id, toId: option.toId, fromPos, target: { ...option.target }, launchTick: simulation.tick, ...(option.called ? { called: option.called } : {}) };
   simulation.statistics.teams[owner.teamId].passes++;
   simulation.passing.selected = { ...option, fromPos };
   simulation.passing.requested = null;
@@ -45,11 +45,11 @@ export function strikeContactFields({ contactTime, strike, style }, ball) {
   return strike ? { time: contactTime, strike } : { time: contactTime, ...(style ? { style } : {}), height: ball.height };
 }
 
-function applyPassError(simulation, owner, { flight, contact, speedLimit, autonomous }) {
+function applyPassError(simulation, owner, { flight, contact, speedLimit, autonomous, errorFactor }) {
   const settings = MATCH_SIM_DATA.passing;
   const team = autonomous ? simulation.teams.find(candidate => candidate.id === owner.teamId) : null;
   const tempo = careerTempoProfile(simulation, team).pressure;
-  const error = (1 - effectiveCareerSkill(owner, 'passing') / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor * tempo);
+  const error = errorFactor * (1 - effectiveCareerSkill(owner, 'passing') / MATCH_SIM_DATA.attributes.maximum) * (1 + simulationOwnerPressure(simulation, owner) * settings.pressureErrorFactor * tempo);
   const angle = (drawSimulationRandom(simulation) * 2 - 1) * settings.angleError * error;
   const speed = 1 + (drawSimulationRandom(simulation) * 2 - 1) * settings.speedError * error;
   const { x, y } = flight.velocity;
