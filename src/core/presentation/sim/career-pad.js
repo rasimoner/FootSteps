@@ -97,7 +97,7 @@ export function createCareerPad(surface,enter) {
     feedback.hidden = true;
     if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,readInput);
   }
-  function draw(frame,camera,freeKickView) {
+  function draw(frame,{ camera, ball },freeKickView) {
     const session = state();
     freeKickPassView = freeKickView ? { position: new Vector3(frame.ball.position.x, 0, frame.ball.position.z), camera } : null;
     if (previous !== session || !enabled()) clear();
@@ -109,7 +109,7 @@ export function createCareerPad(surface,enter) {
     const selected = frame.players.find(player => player.id === session.selectedId);
     steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
-    for (const pointer of pointers) pointer.draw({ frame, selected, camera }, session, controls);
+    for (const pointer of pointers) pointer.draw({ frame, selected, camera, shownBall: ball.position }, session, controls);
     element('hint').hidden = !hasHint(session);
     pointToPlayer(element('marker'),frame,camera);
   }

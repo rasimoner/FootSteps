@@ -9,7 +9,7 @@ const { radiusMetres, corners, steadySeconds, fadeSeconds } = PLAYER_DEFENCE.cue
 const ticksIn = seconds => Math.round(seconds / MATCH_SIM_DATA.clock.stepSeconds), STEADY_TICKS = ticksIn(steadySeconds), FADE_TICKS = ticksIn(fadeSeconds);
 const NOTHING = { isOpen: false, isShown: false, since: -Infinity, shownTick: -Infinity };
 
-/* A thin ring on the grass round the ball, for as long as a foot that the man in the player's hand puts in now gets it cleanly, and for nothing
+/* A thin ring on the grass round the ball as it is drawn, for as long as a foot that the man in the player's hand puts in now gets it cleanly, and for nothing
    else. The button he puts his foot in with lights up with it. */
 export function createTackleCue(container, button) {
   container.insertAdjacentHTML('beforeend', '<svg class="sim-tackle-cue" viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true"><polygon/></svg>');
@@ -18,10 +18,10 @@ export function createTackleCue(container, button) {
   let seen = NOTHING;
   const show = isShown => { button.dataset.moment = cue.dataset.moment = isShown ? 'open' : ''; };
   return {
-    draw({ frame, camera }, session) {
+    draw({ frame, shownBall, camera }, session) {
       seen = follow(seen, session, frame.phase === 'playing');
       show(seen.isShown);
-      if (seen.isShown || seen.tick - seen.shownTick <= FADE_TICKS) ring.setAttribute('points', ringOnScreen(frame.ball.position, camera));
+      if (seen.isShown || seen.tick - seen.shownTick <= FADE_TICKS) ring.setAttribute('points', ringOnScreen(shownBall, camera));
     },
     clear() { seen = NOTHING; show(false); },
   };

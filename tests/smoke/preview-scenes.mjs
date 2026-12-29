@@ -245,7 +245,8 @@ async function winsTheBallCleanly(page) {
   await openPlayerScene(page, 'win-it-clean', DEFENDING);
   await picture(page, `win-it-clean-${page.position}`);
   const { api } = sceneGame('win-it-clean'), { time } = api.M.simulation, client = await page.context().newCDPSession(page);
-  const thumb = { id: 1, ...await centreOf(page, 'stick', towardsOpponent(api.controlDerby(api.M.simulation))) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  api.setCareerControl(api.M, true);
+  const thumb = { id: 1, ...await centreOf(page, 'stick', towardsOpponent(api.careerControl(api.M))) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const isOpen = async () => await surface(page).locator('.sim-tackle-cue[data-moment=open]').count() > 0;
   await holdClock(page);
   await touch('touchStart', thumb);

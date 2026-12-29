@@ -6,16 +6,16 @@ const { cue: { radiusMetres, corners } } = require('../src/data/player-defence.j
 
 /* A small ring round the ball while the foot of the man in the player's hand would get it cleanly, and the button lit with it. Nothing else is
    drawn. `play` lets that many steps of the match go by with a picture after each. */
-async function cueOn({ defending = true, waiting = null, phase = 'playing', ...options } = {}) {
-  const view = await bundleModules(['tackle-cue.js']), { PerspectiveCamera } = await import('three'), { simulation, man, rival } = playerDuel(options), points = [];
+async function cueOn({ defending = true, waiting = null, phase = 'playing', drawnAside = 0, ...options } = {}) {
+  const view = await bundleModules(['tackle-cue.js']), { PerspectiveCamera, Vector3 } = await import('three'), { simulation, man, rival } = playerDuel(options), points = [];
   const ring = { setAttribute(_, value) { points.splice(0, points.length, ...value.split(' ')); } }, svg = { dataset: {}, style: {}, querySelector: () => ring }, button = { dataset: {} };
   const cue = view.createTackleCue({ insertAdjacentHTML() {}, querySelector: () => svg }, button), camera = new PerspectiveCamera(46, 844 / 390, 0.1, 400), { x, y: z } = simulation.ball.position;
   camera.position.set(x, 9, z + 14); camera.lookAt(x, 0, z); camera.updateMatrixWorld();
-  const draw = () => cue.draw({ frame: { phase, ball: { position: { x, z } } }, camera }, { simulation, selectedId: man.id, defending, waiting });
+  const shownBall = new Vector3(x + drawnAside, 0, z), draw = () => cue.draw({ frame: { phase, ball: { position: { x, z } } }, shownBall, camera }, { simulation, selectedId: man.id, defending, waiting });
   const play = steps => { for (let step = 0; step < steps; step++) { simulation.tick++; draw(); } return [svg.dataset.moment, button.dataset.moment]; };
   const home = { ...man.position }, step = isOpen => { Object.assign(man.position, isOpen ? home : { x: home.x + 4, y: home.y }); return play(1)[0]; };
   draw();
-  return { cue, play, step, points, simulation, man, rival };
+  return { cue, play, step, points, simulation, man, rival, ballOnScreen: shownBall.clone().project(camera) };
 }
 
 test('the ring and the button say when a foot put in gets the ball cleanly', async () => {
@@ -33,6 +33,13 @@ for (const [when, options] of [['too far off', { metres: 2.6 }], ['behind the ma
     assert.equal(points.length, 0);
   });
 }
+
+test('it lies round the ball that is seen, which the boot of the man on it holds a little beside the one of the match', async () => {
+  const { play, points, ballOnScreen } = await cueOn({ drawnAside: 0.2 });
+  play(3);
+  const across = points.map(point => Number(point.split(',')[0]));
+  assert.ok(Math.abs((Math.max(...across) + Math.min(...across)) / 2 - ballOnScreen.x) < 0.001);
+});
 
 test('it neither flashes for a single step nor flickers when one is missing', async () => {
   const flash = await cueOn({ metres: 9 }), steady = await cueOn();

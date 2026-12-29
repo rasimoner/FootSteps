@@ -180,7 +180,7 @@ function paint(frame) {
     paintScene(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
-    pad.draw(frame,stage.camera,fieldCamera.restartView === 'freeKick');
+    pad.draw(frame,stage,fieldCamera.restartView === 'freeKick');
     recordSceneReplay(frame);
   } catch (error) { fail(error); }
 }
