@@ -1,6 +1,6 @@
 const { clock, ball: { controlRadius } } = require('../../src/data/match-sim.json');
 const { takeHand } = require('../dribble-report/hand.cjs');
-const { metres, onHisFeet, theOthers, usersTeam } = require('./moments.cjs');
+const { holderId, metres, onHisFeet, theOthers, usersTeam } = require('./moments.cjs');
 const { selectedOf, towardsBall } = require('./habits.cjs');
 
 const WATCHED_SECONDS = 8, SOON_SECONDS = 0.3, LOOKS_AHEAD_SECONDS = 4, LOOK_SECONDS = 0.1, AS_GOOD_SECONDS = 0.25, FAR_METRES = 5, SEES_AFTER_SECONDS = 0.4, WRONG_WAY_SPEED = 0.7;
@@ -56,8 +56,8 @@ function secondsToBall(api, player, path) {
 }
 
 function readFlight(hand, { before, ranking }) {
-  const selected = hand.session.selectedId, secondsOf = id => ranking.find(row => row.id === id)?.seconds ?? Infinity;
-  return { isBest: secondsOf(selected) <= ranking[0].seconds + AS_GOOD_SECONDS, wasBest: secondsOf(before) <= ranking[0].seconds + AS_GOOD_SECONDS, hasChanged: selected !== before, goesWrong: selected !== before && speedTowards(selectedOf(hand), hand.simulation.ball) < -WRONG_WAY_SPEED, isFar: null };
+  const selected = hand.session.selectedId, hasIt = holderId(hand.simulation) === selected, secondsOf = id => ranking.find(row => row.id === id)?.seconds ?? Infinity;
+  return { isBest: hasIt || secondsOf(selected) <= ranking[0].seconds + AS_GOOD_SECONDS, wasBest: secondsOf(before) <= ranking[0].seconds + AS_GOOD_SECONDS, hasChanged: selected !== before, goesWrong: selected !== before && speedTowards(selectedOf(hand), hand.simulation.ball) < -WRONG_WAY_SPEED, isFar: null };
 }
 
 // He runs away from where the ball is on its way to.
