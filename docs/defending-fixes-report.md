@@ -50,6 +50,18 @@ Sayılar ayar yaparken kullanmadığım 500-531 numaralı 32 maçtan. Üç sür�
 
 Kazanma sütunu arkadaşlarının aldıklarını içerir.
 
+## Gerçek bir elde
+
+Yukarıdaki ölçüm halkayı görür görmez basar ve joystick'i her an tam topa tutar. Aynı 775 anı kusurlu bir elle de oynadım: joystick yarım saniyede bir düzeltilir ve 20 derece şaşar, parmak halkadan 0,3 saniye sonra iner.
+
+| Kazanma / faul | 0.47.0 | 0.48.0 | 0.48.1 |
+|---|---|---|---|
+| Halkayı bekleyip basmak | %33 / %13 | %42 / %7 | %39 / %7 |
+| Aynısı, takip tuşu basılı | | %38 / %9 | gerek yok |
+| Aynısı, ikinci adam açık | | %50 / %14 | **%55** / %10 |
+
+Yani beklemen gereken sayı %59 değil, %40 dolayı; alıştıkça artar. Tuşsuz duruş, tuşlu 0.48.0 kadar iyi. Basmadan ikinci adamı açmak (%45) kusurlu elle tek başına basmaktan iyi, ikisi birlikte hepsinden iyi.
+
 ## İkinci adam hep açık kalırsa
 
 64 ilk yarı baştan sona oynandı, savunmada başparmak hep boş. Hücumda takım kendisi oynuyor:
@@ -79,11 +91,15 @@ Halka dik telefonda 8 × 4, yatayda 11 × 4 piksel; en geniş olduğu an 25 piks
 
 Topa iterken iki oyuncunun gövde merkezleri yarım metreden yakın olduğu süre %49'dan %1'e indi; birbirinin içine giren gövde yok.
 
+## Denge: 1.200 maç
+
+Bilgisayarın bilgisayara karşı oynadığı 1.200 tam maçın (10000-11199) sonuç dosyaları 0.48.0 ile **bayt bayt aynı**: gol, şut, pas, faul, kart, müdahale (kazanma %46,4) ve müdahale başına faul (0,170) hiç oynamadı. Değişen her şey yalnız senin takımının savunmasında, sen oynarken çalışıyor.
+
 ## Korunanlar
 
-Bilgisayarın oynadığı maçlarda hiçbir kural değişmedi. Aynı maçlarda iki sürümün rapor dosyaları **harfi harfine aynı**: duran toplar (taç 2,2 sn, serbest vuruş 2,6 sn, aut 2,9 sn), paslar, tuş tepkisi, şut nişanı, takım savunması, kaleci, top uçuşu, gövde teması, baskı altında top kaybı.
+Aynı maçlarda iki sürümün rapor dosyaları **harfi harfine aynı**: duran toplar (taç 2,2 sn, serbest vuruş 2,6 sn, aut 2,9 sn), paslar, tuş tepkisi, şut nişanı, takım savunması, kaleci, top uçuşu, gövde teması, baskı altında top kaybı.
 
-| Oynadığın takımda ölçülenler | 0.48.0 | 0.48.1 |
+| Sen oynarken | 0.48.0 | 0.48.1 |
 |---|---|---|
 | Top sürme, 1.592 dönüş | | top sendeyken aynı; 52'sinde top kaybından sonraki savunma farklı |
 | Pastan 0,3 sn sonra seçilen adam, aynı 519 pas | | hepsinde aynı adam |
@@ -95,3 +111,13 @@ Bilgisayarın oynadığı maçlarda hiçbir kural değişmedi. Aynı maçlarda i
 Alttaki iki satır birlikte okunmalı: seçim kuralı aynı, ama takım daha çok bastığı için rakip daha sıkışık paslar atıyor ve onlarda doğru adam daha zor yetişiyor.
 
 Ayaklarda tek küçük iz: 8 maçta (10 dakika) bir ayağın bir karede sınırdan (35 cm) uzağa gittiği anlar 5'ten 12'ye çıktı. Üçü bir kalecinin uzanışı, sekizi vuran bacağın savruluşu; bunların kodu değişmedi, anlar başka. Biri duruştan: bir kare, 37 cm.
+
+## Önizleme sahneleri
+
+"Topu temiz al" sahnesini yeniden seçtim. Eskisi, başparmağı ekranda biraz yana iten ve halkadan yarım saniye sonra basan birine 15 denemede 2 kez topu veriyordu. Yenisi 25 dereceye kadar şaşan, 1,2 saniyeye kadar geciken 65 denemenin 64'ünde veriyor; halkadan önce basmak boşa gidiyor. "İkinci adam" tek basışla açılıyor. İkisi de telefonun iki tutuluşunda gerçek dokunuşla oynandı.
+
+## Tam karşılanmayan ya da bilmen gereken
+
+- Senin 0.48.0'da ölçtüğün %7'yi (hiçbir şeye basmayınca) üretemedim; bende aynı sürüm %17-18.
+- İkinci adam açık ve sen de basarken faul %5 (kusursuz elde), %10 (kusurlu elde): iki kişi basınca ikisi de faul yapabiliyor.
+- Topu kazandıktan sonra durursan rakip çoğu zaman bir saniye içinde geri basıyor. Joystick'le uzaklaşmak gerekiyor.
