@@ -25,7 +25,7 @@ Ayarı 0-47 numaralı maçlarda yaptım. Aşağıdaki sayılar, yazmıyorsa, hi�
 | Korner | 5,8 | 5,7 (7,3) sn |
 | Penaltı | 7,1 | 6,0 (6,6) sn |
 
-Resim aynı. Ben 32 maçın ilk yarısından 879 savunma anı aldım, sen 113; faulüm biraz daha yüksek. Atıcının yerini almasını ben geç sayıyorum: topun başında ve durmuş olmasını bekliyorum. Kazanma sütununda topu senin adamının alması var; arkadaşının aldıkları aşağıdaki tabloda ayrı.
+Resim aynı. Ben 32 maçın ilk yarısından 879 savunma anı aldım, sen 113; faulüm biraz daha yüksek. Atıcının yerini almasını ben geç sayıyorum: topun başında ve durmuş olmasını bekliyorum. Kazanma sütununda arkadaşının aldıkları da var; aşağıdaki tablo bu kısmı ayrıca gösterir.
 
 ## Hedefler
 
@@ -53,7 +53,7 @@ Bir satır tam tutmadı: **bilgisayarın yakındaki atıcısı 1,9 saniyede atı
 
 Top rakipteyken 8 saniye, 879 an, iki sürüm aynı anlardan:
 
-| Ne yapıyorsun | Sen kazandın | Arkadaşın kazandı | Faul | Top onlarda kaldı |
+| Ne yapıyorsun | Takım kazandı | Bunun arkadaşının aldığı kısmı | Faul | Top onlarda kaldı |
 |---|---|---|---|---|
 | Halka yeşilken basmak | %31,5 → **%45,4** | %10,7 → %11,5 | %10,1 → %9,3 | %46 → %34 |
 | Takip Et, sonra müdahale | %37,1 → **%48,7** | %6,0 → %6,5 | %26,7 → %27,8 | %25 → %15 |
@@ -67,7 +67,7 @@ Buradan çıkanlar:
 
 - **Beklemek artık en iyi savunma.** Halkayı bekleyen, topa koşup dalan kadar kazanıyor ama beşte bir faul yapıyor.
 - **Gözü kapalı dalmak ödüllendirilmedi:** kazanması da faulü de aynı kaldı.
-- **İkinci adam işe yarıyor.** Değiştir'i basılı tutan takım 8 saniyede topu %47 geri alıyor, hiçbir şeye basmayan %28; faul %5.
+- **Düzeltme (0.48.1).** Bu raporda önce "ikinci adamı çağıran takım topu %47 geri alıyor, hiçbir şeye basmayan %28" yazıyordu. Yanlıştı: "kazandı" sütunu arkadaşının aldıklarını zaten içeriyor, ben ikisini bir daha toplamıştım. Doğrusu **%25,5** ve **%18,0** (0.47.0'da %24,9). İkinci adam bu sürümde az işe yarıyordu; 0.48.1'de değişti: [savunma düzeltmeleri raporu](defending-fixes-report.md).
 - **Hiçbir şeye basmamak eskisinden zayıf.** Bu isteğinin sonucu: joystick boşken adamın karşılıyor ama topu senin yerine kazanmıyor. Eskiden bilgisayar o adamla da topu alıyordu.
 
 Topa Kay, topa göre (0.47.0 → 0.48.0):
