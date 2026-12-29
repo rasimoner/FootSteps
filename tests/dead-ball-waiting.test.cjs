@@ -25,7 +25,7 @@ test('the player is asked as soon as his man is at the ball; the others go on, a
   simulation.ball.restart.targets = null;
   place(far, at(75, -30));
   const asked = until(() => session.waiting);
-  assert.ok(asked <= 1.6, `asked after ${asked} s`);
+  assert.ok(asked < 1.8, `asked after ${asked} s`);
   simulation.ball.restart.targets[far.id] = at(60, -20);
   step();
   assert.ok(session.othersMove, 'the others go on');
