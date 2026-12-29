@@ -193,7 +193,7 @@ function prepareActorFeet(runtime, actor, context) {
 }
 
 function finishActorPose(actor, { sample, frame, seconds }) {
-  actor.model.position.y += simulationWallLift(sample, frame.physicsTime);
+  actor.model.position.y += actor.sceneWallLift;
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
   actor.model.position.z = sample.position.z;
@@ -240,6 +240,7 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.sceneHeading = sample.heading;
   turnTo(actor, { sample, frame }, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
+  actor.sceneWallLift = simulationWallLift(sample, frame.physicsTime);
   const animation = simulationContactAnimation(sample, frame, actor);
   const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? keeperGesture(sample, frame) ?? defaultCelebration(sample, frame);
   Object.assign(actor, easeIntoAction(actor, { act, motion: sample.celebration ? null : recordedMotion(actor, animation.motion) }, { time: frame.physicsTime, firstSample }));
