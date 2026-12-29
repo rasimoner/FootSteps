@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong, winsBallBack, goesRoundKeeper } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
 const { pitch } = require('../src/data/match-sim.json');
 
-const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], NEAR_MATES = [6, 11], RUNNER = 12;
+const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], OPPONENTS_BALL = 'win-it-back', NEAR_MATES = [6, 11], RUNNER = 12;
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
 const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
@@ -38,11 +38,11 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['break-the-line', 'win-it-back', 'beat-the-keeper', 'sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
-  for (const scene of ['open-play', ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
-  for (const scene of scenes.filter(id => !['open-play', 'career', ...BALL_ON_ITS_WAY].includes(id))) {
+  for (const scene of ['open-play', OPPONENTS_BALL, ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
+  for (const scene of scenes.filter(id => !['open-play', 'career', OPPONENTS_BALL, ...BALL_ON_ITS_WAY].includes(id))) {
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
@@ -65,6 +65,30 @@ test('in the two scenes of body contact an opponent is at him within a second an
   const preview = buildPreview();
   assert.ok(touchesAnOpponent(opened(preview, 'shoulder-to-shoulder'), { stick: { x: 1, y: 0 }, seconds: 1.5 }), 'they run shoulder to shoulder');
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
+});
+
+test('a through ball in time breaks the flat line, along the grass or over it; a late one is cut out', () => {
+  const preview = buildPreview(), gives = (afterSeconds, power) => {
+    const api = opened(preview, 'break-the-line'), { touch } = givesPass(api, { kind: 'through', afterSeconds, power });
+    return { toId: touch?.toId, behind: touch && defendersBehind(api.M.simulation, touch.fromPos) };
+  };
+  for (const power of [0.1, 0.5]) for (const afterSeconds of [0.2, 0.5, 0.8]) assert.deepEqual(gives(afterSeconds, power), { toId: RUNNER, behind: 0 }, `after ${afterSeconds} s for ${power}`);
+  for (const power of [0.1, 0.5]) assert.notEqual(gives(1.4, power).toId, RUNNER, 'too late');
+});
+
+test('the ball is won back by who presses and puts his foot in when he is near, while a team-mate covers behind him; not by who waits', () => {
+  const preview = buildPreview(), defends = plan => winsBallBack(opened(preview, 'win-it-back'), { seconds: 5, ...plan });
+  for (const afterSeconds of [0.2, 0.4, 1]) {
+    const { isWon, isCovered } = defends({ presses: true, afterSeconds });
+    assert.ok(isWon && isCovered, `pressed after ${afterSeconds} s: won ${isWon}, covered ${isCovered}`);
+  }
+  assert.equal(defends({ presses: false }).isWon, false);
+});
+
+test('who steps aside in time gets round the keeper; too late or straight at him, and he has the ball', () => {
+  const preview = buildPreview(), goes = plan => goesRoundKeeper(opened(preview, 'beat-the-keeper'), plan);
+  for (const metres of [3.5, 4]) assert.equal(goes({ metres, side: 1 }), 'goal', `aside at ${metres} m`);
+  for (const metres of [0, 2.2]) assert.notEqual(goes({ metres, side: 1 }), 'goal', `aside at ${metres} m`);
 });
 
 test('he turns away from the man who comes at him, sooner to the side than right round', () => {

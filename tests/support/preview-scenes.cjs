@@ -161,7 +161,49 @@ function takesPassAlong(api, stick) {
   return { speed: speedOf(receiver, stick), isHis: holds(simulation, receiver) };
 }
 
+const PUTS_FOOT_IN_METRES = 1, LETS_GO_STEPS = 2;
+
+/* The opponent has the ball: the user holds the button of the pressing man, lets go when he is near and taps it once, or does nothing. Whether
+   the ball is his team's by the end, and whether a team-mate was behind him on the way there. */
+function winsBallBack(api, { presses, afterSeconds = 0, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation);
+  api.setCareerControl(api.M, true);
+  const presser = () => team.players.find(({ id }) => id === api.careerControl(api.M).selectedId), metresToBall = ({ position }) => Math.hypot(position.x - ball.position.x, position.y - ball.position.y);
+  let near = 0, isCovered = false;
+  const press = step => {
+    if (step * clock.stepSeconds < afterSeconds) return {};
+    if (near || metresToBall(presser()) < PUTS_FOOT_IN_METRES) near++;
+    isCovered ||= team.players.some(({ role }) => role === 'cover');
+    if (!near || near > LETS_GO_STEPS + 1) return { action: 'press' };
+    return near > LETS_GO_STEPS ? { action: 'tackle', footOnly: true } : {};
+  };
+  playOn(api, { input: presses ? press : undefined, seconds, until: () => ball.ownerId != null && ball.teamId === team.id });
+  return { isWon: ball.teamId === team.id, isCovered };
+}
+
+const CORNER_METRES = 3, OPEN_METRES = 1.7, ASIDE = { ahead: 0.45, across: 0.9 };
+
+/* He runs at the goal, steps aside once the keeper is so near (1 is to his right) and shoots at the corner that opens; straight on without
+   any `metres`. What becomes of it. */
+function goesRoundKeeper(api, { metres, side }) {
+  const { simulation } = api.M, { ball } = simulation, keeper = itsKeeper(simulation), goalX = usersTeam(simulation).direction * pitch.length / 2;
+  const metresTo = ({ x, y }) => Math.hypot(x - keeper.position.x, y - keeper.position.y), thumbTo = ({ x, y }) => { const away = Math.hypot(x - ball.position.x, y - ball.position.y); return { x: (x - ball.position.x) / away, y: (y - ball.position.y) / away }; };
+  const corners = [-CORNER_METRES, CORNER_METRES].map(y => ({ x: goalX, y })), isOpen = corner => metresTo(api.projectOntoSegment(keeper.position, ball.position, corner)) > OPEN_METRES;
+  let isAside = false, corner;
+  const events = playOn(api, { seconds: LONGEST_SHOT_SECONDS, until: since => !!endOf(since), input: () => {
+    isAside ||= metresTo(ball.position) < metres;
+    if (corner) return thumbTo(corner);
+    corner = isAside ? corners.find(isOpen) : undefined;
+    if (corner) return { ...thumbTo(corner), action: 'shot', power: 0.35 };
+    const { x, y } = thumbTo({ x: goalX, y: 0 });
+    return isAside ? { x: x * ASIDE.ahead - y * side * ASIDE.across, y: y * ASIDE.ahead + x * side * ASIDE.across } : { x, y };
+  } });
+  return endOf(events)?.type;
+}
+
+const endOf = events => events.find(({ type }) => ['goal', 'save', 'wide', 'block', 'post', 'keeperClaim', 'ballOut'].includes(type));
+
 // How many of the opponents but their keeper are still nearer to their goal than this spot.
 const defendersBehind = (simulation, { x }) => theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && position.x * usersTeam(simulation).direction > x * usersTeam(simulation).direction).length;
 
-module.exports = { turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+module.exports = { winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
