@@ -9,6 +9,7 @@ import { activeScorpionPlan, evaluateScorpionContact, planSimulationScorpion } f
 import { clampSimValue, pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { comesIntoArms, fieldSideOf, foreseeKeeperMeeting, handsPlane, isInsideHisArms, noteKeeperMeeting } from './keeper-meeting.js';
+import { isKeeperDown } from './keeper-fall.js';
 import { cornerOf, expectationSeconds } from './keeper-memory.js';
 import { divesEarly, wrongSide } from './keeper-early-dive.js';
 import { readShot } from './keeper-reading.js';
@@ -26,13 +27,14 @@ export function armSimulationKeepers(simulation) {
 }
 
 /* A shot that comes off somebody on its way and still goes in: he has to see that first. Before he has moved he looks where it goes now, a little
-   later than for one that comes straight; once he has thrown himself to the one side he cannot get to the other any more. */
+   later than for one that comes straight; once he has thrown himself to the one side, or lies there beaten by one from right before him, he
+   cannot get to the other any more. */
 export function seeDeflection(simulation, struckAt) {
   const { ball } = simulation, event = simulation.events[ball.shot.eventIndex], team = simulation.teams.find(({ id }) => id !== ball.shot.teamId);
   const keeper = team.players.find(player => player.slot === 'GK' && player.keeper.shotIndex === ball.shot.eventIndex), arrival = simulationShotGoalProjection(simulation);
   // From right before the line it is in at once.
   if (!keeper || !arrival || event.keeper.scorpion) return;
-  if (struckAt < keeper.keeper.reactionAt) { delete event.keeper; armKeeper(simulation, keeper, { struckAt, isDeflected: true }); return; }
+  if (struckAt < keeper.keeper.reactionAt && !isKeeperDown(keeper)) { delete event.keeper; armKeeper(simulation, keeper, { struckAt, isDeflected: true }); return; }
   event.keeper.misled = (arrival.position.y - keeper.position.y) * (keeper.keeper.target.y - keeper.position.y) < 0;
 }
 

@@ -195,12 +195,13 @@ test('who lies in the wrong corner saves nothing but what hits his legs', () => 
   assert.ok(api.keeperReachDifficulty(simulation, keeper, { ...at, touching: { ...at.touching, position: { ...at.touching.position, y: early.leftBehindMetres / 2 } } }).difficulty < 1);
 });
 
-function deflected({ moved }) {
+function deflected({ moved, isDown = false }) {
   const fixture = facingKeeper({ metres: 18 }), { api, simulation, keeper } = fixture, shot = shootTo(fixture, { y: 2, height: 0.4, seconds: 0.9 });
   const before = { ...shot.keeper }, at = keeper.keeper.reactionAt + (moved ? 0.1 : -0.05);
   simulation.ball.velocity.y = -simulation.ball.velocity.y * 1.2;
+  if (isDown) api.throwToGround(simulation, keeper, { meeting: shot.keeper.meeting, mood: 'beaten', landing: { ...keeper.position } });
   api.seeDeflection(simulation, at);
-  return { shot, before, keeper, at };
+  return { api, simulation, shot, before, keeper, at };
 }
 
 test('a shot that somebody turns he has to see anew, and once he has gone he cannot turn any more', () => {
@@ -209,6 +210,13 @@ test('a shot that somebody turns he has to see anew, and once he has gone he can
   assert.ok(inTime.keeper.keeper.target.y < 0);
   assert.equal(inTime.shot.keeper.early, undefined);
   assert.equal(deflected({ moved: true }).shot.keeper.misled, true);
+});
+
+test('a keeper who already lies on the grass when the ball comes off somebody stays there, and is on his feet again at the kick-off', () => {
+  const { api, simulation, keeper, shot } = deflected({ moved: false, isDown: true });
+  assert.ok(shot.keeper.meeting.upAt > simulation.time && keeper.keeper.down);
+  api.relocateTeamsToKickoff(simulation);
+  assert.equal(keeper.keeper.down, undefined);
 });
 
 // A cross that comes down before the goal, with attackers so far from there.
