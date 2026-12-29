@@ -5,7 +5,7 @@ const { summarizePlayerDefence } = require('../tools/player-defence-report/summa
 test('the player defence report tells how each habit of the thumb ends', () => {
   const duel = (habit, end, timings = []) => ({ habit, end, timings });
   const { 'eight seconds against the man with the ball': rows } = summarizePlayerDefence({ duels: [duel('waits', 'won', ['in time']), duel('waits', 'foul', ['in time', 'from behind']), duel('waits', 'won by a team-mate'), duel('waits', 'they keep it', ['covered']), duel('runs', 'foul')] });
-  assert.deepEqual(rows.waits, { moments: 4, 'won %': 50, 'by a team-mate %': 25, 'foul %': 25, 'they keep it %': 25, presses: 4, 'in time %': 50 });
+  assert.deepEqual(rows.waits, { moments: 4, 'won %': 50, 'of these by a team-mate %': 25, 'foul %': 25, 'they keep it %': 25, presses: 4, 'in time %': 50 });
   assert.equal(rows.runs['foul %'], 100);
 });
 

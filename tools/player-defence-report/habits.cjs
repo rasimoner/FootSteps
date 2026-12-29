@@ -6,15 +6,22 @@ const { mayTackle, timingOf } = require('./opening.cjs');
 const WATCHED_SECONDS = 8, FOOT_METRES = 1.7, SLIDE_METRES = 2.6, SEES_AFTER_STEPS = 2, NEAR_METRES = 2.2;
 const POKE = { action: 'tackle', footOnly: true };
 
-/* What people do when the opponent has the ball. `timed` watches the ball and puts his foot in when it is in the open; it takes him a
-   moment to see that. */
+// Up to 0.48.0 the second man came for as long as a button was held; since then one press calls him and another sends him back.
+const hasSwitch = ({ session }) => 'callsHelp' in session;
+const callHelp = hand => (hasSwitch(hand) ? { togglesHelp: !hand.session.callsHelp } : { help: true });
+
+/* What people do when the opponent has the ball. Whoever waits for the opening watches the ball and puts his foot in when it is in the open; it
+   takes him a moment to see that. */
 const HABITS = {
   'runs at the ball and tackles': hand => at(hand, FOOT_METRES, POKE) ?? { ...towardsBall(hand), run: true },
   'follows closely and tackles': hand => at(hand, FOOT_METRES, POKE) ?? follow(hand),
   'runs at the ball and slides': hand => at(hand, SLIDE_METRES, { action: 'slide' }) ?? { ...towardsBall(hand), run: true },
   'holds the press button': () => ({ action: 'press' }),
-  'calls the second man': () => ({ help: true }),
-  'waits for the opening': hand => (hand.openSteps >= SEES_AFTER_STEPS ? POKE : follow(hand)),
+  'calls the second man': callHelp,
+  'heads for the ball and waits for the opening': hand => inTime(hand) ?? towardsBall(hand),
+  'the same with the second man': hand => ({ ...callHelp(hand), ...inTime(hand) ?? towardsBall(hand) }),
+  'stands before him and waits for the opening': hand => inTime(hand) ?? follow(hand),
+  'only steers at the ball': towardsBall,
   'does nothing': () => ({}),
 };
 
@@ -58,10 +65,12 @@ function towardsBall({ simulation, session }) {
   return { x: (ball.position.x - position.x) / away, y: (ball.position.y - position.y) / away };
 }
 
-// Far from the man the button has nobody to follow yet: he runs there first.
+const inTime = ({ openSteps }) => (openSteps >= SEES_AFTER_STEPS ? POKE : null);
+
+// He runs up to the man and stands before him: up to 0.48.0 with a button for it, since then with the thumb off.
 function follow(hand) {
   const { simulation } = hand, isNear = metres(selectedOf(hand).position, simulation.ball.position) <= NEAR_METRES;
-  return isNear ? { action: 'mark' } : { ...towardsBall(hand), action: 'mark' };
+  return { ...isNear ? {} : towardsBall(hand), ...hasSwitch(hand) ? {} : { action: 'mark' } };
 }
 
 module.exports = { duelsFrom, selectedOf, towardsBall, HABITS };

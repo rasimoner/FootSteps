@@ -8,9 +8,9 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
-import { LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
+import { AT_REST, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
-const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier } = require('../support/preview-scenes.cjs');
+const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier, towardsOpponent } = require('../support/preview-scenes.cjs');
 const { pitch } = require('../../src/data/match-sim.json');
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
@@ -184,7 +184,8 @@ async function swipes(page, touch, { thumb, button, slide }) {
 // Who has the ball, or whom it is on its way to.
 const usersManOf = simulation => usersCarrier(simulation) ?? simulation.teams.flatMap(({ players }) => players).find(({ id }) => id === simulation.ball.flight.toId);
 
-const sceneMatch = scene => loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, `saves/${scene}.json`), 'utf8')]]) }).api.M.simulation;
+const sceneGame = scene => loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, `saves/${scene}.json`), 'utf8')]]) });
+const sceneMatch = scene => sceneGame(scene).api.M.simulation;
 
 async function runsAndStops(page) {
   const { start, end } = await steers(page, 'run-stop-turn', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }], restMilliseconds: STOP_MILLISECONDS });
@@ -239,28 +240,33 @@ async function takesThePassAlong(page) {
   assert.ok(holds(simulation, start), 'with the ball');
 }
 
-// Nothing is touched until the ring round the ball is green, and then the button once.
+// The thumb pushes at the opponent until the ring round the ball is there, and then the other one presses the button once.
 async function winsTheBallCleanly(page) {
   await openPlayerScene(page, 'win-it-clean', DEFENDING);
   await picture(page, `win-it-clean-${page.position}`);
-  const { time } = sceneMatch('win-it-clean'), isOpen = async () => await surface(page).locator('.sim-tackle-cue[data-moment=open]').count() > 0;
+  const { api } = sceneGame('win-it-clean'), { time } = api.M.simulation, client = await page.context().newCDPSession(page);
+  const thumb = { id: 1, ...await centreOf(page, 'stick', towardsOpponent(api.controlDerby(api.M.simulation))) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const isOpen = async () => await surface(page).locator('.sim-tackle-cue[data-moment=open]').count() > 0;
   await holdClock(page);
-  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
+  await touch('touchStart', thumb);
   for (let glance = 0; glance < LONGEST_GLANCES && !await isOpen(); glance++) await page.clock.runFor(GLANCE_MILLISECONDS);
-  await pressesFor(page, 'run', [TAP_MILLISECONDS]);
+  await swipes(page, touch, { thumb, button: 'run', slide: AT_REST });
   await page.clock.runFor(TACKLE_MILLISECONDS);
+  await touch('touchEnd');
   await page.clock.resume();
   const { ball, events } = await savedMatch(page);
   assert.equal(ball.teamId, 'user', 'he has won it');
   assert.ok(!events.some(event => event.time > time && event.type === 'foul'), 'and cleanly');
 }
 
-// The finger stays on the button that changes the man: a team-mate goes to the ball.
+// One short press: the button stays lit, and a team-mate goes to the ball.
 async function callsTheSecondMan(page) {
   await openPlayerScene(page, 'second-man', DEFENDING);
   await picture(page, `second-man-${page.position}`);
   await holdClock(page);
-  await pressesFor(page, 'pass', [HELP_MILLISECONDS]);
+  await pressesFor(page, 'helper', [TAP_MILLISECONDS]);
+  assert.equal(await surface(page).locator('[data-pad=helper]').getAttribute('aria-pressed'), 'true', 'the button is lit');
+  await page.clock.runFor(HELP_MILLISECONDS);
   await page.clock.resume();
   const { ball: { position: { x, y } }, teams } = await savedMatch(page);
   assert.ok(teams.find(({ id }) => id === 'user').players.some(({ position }) => Math.hypot(position.x - x, position.y - y) < AT_THE_BALL_METRES), 'a team-mate is at the ball');

@@ -5,7 +5,7 @@ const isWon = ({ end }) => end.startsWith('won');
 
 function duelRow(duels) {
   const pressed = duels.flatMap(({ timings }) => timings);
-  return { moments: duels.length, 'won %': share(duels, isWon), 'by a team-mate %': share(duels, ({ end }) => end === 'won by a team-mate'), 'foul %': share(duels, ({ end }) => end === 'foul'),
+  return { moments: duels.length, 'won %': share(duels, isWon), 'of these by a team-mate %': share(duels, ({ end }) => end === 'won by a team-mate'), 'foul %': share(duels, ({ end }) => end === 'foul'),
     'they keep it %': share(duels, ({ end }) => end === 'they keep it'), presses: pressed.length, 'in time %': share(pressed, timing => timing === 'in time') };
 }
 
