@@ -144,6 +144,20 @@ Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kuralları
 - **`crossing`:** takım arkadaşının ortasını kale önünde bekleyen oyuncu topla kalenin arasına bakar (aynı iki sayı): gövdesi kaleye açık, gözü toptadır.
 - **`turning`:** koşmaya başlayan oyuncu gideceği yere bakmıyorsa (`aheadCosine`) ve o yöne `goesSpeed`'den hızlı gidiyorsa önce gövdesini çevirir.
 
+## player-defence.json (`PLAYER_DEFENCE`)
+
+Oyuncu modunda elindeki adamla savunma. Temas, faul ve top kazanma kuralları burada değil, iki modun ortak dosyalarındadır (`match-sim.json` `duels`); burada yalnız oyuncunun nişanı, seçimi ve giriş kontrolü var.
+
+- **`moment`:** ayağın doğru anı. Top `seenMetres`'ten yakınsa halka çizilir; `openMetres`'ten yakın, savunmacıyla top arasındaki yol rakibin bacaklarına `legsMetres`'ten çok yaklaşmıyor ve savunmacı rakibin arkasında değilse (`behindCosine`) an açıktır. Açık anda ayak topun `pastBallMetres` ötesinde durur.
+- **`cue`:** topun çevresindeki halkanın yarıçapı ve köşe sayısı.
+- **`tackle`:** oyuncunun müdahaleleri arasındaki süre (`cooldownSeconds`); yanlış anda ayağın topu kaçırdığı açı (`blindError`, radyan: en az, en çok).
+- **`slide`:** sahipsiz topa kayma: en çok ne kadar sonrasını hedefler (`longestSeconds`), ne kadarla kaçıracağı kaymaya yine de girer (`missesByMetres`), kendini ne hızla iter (`pushSpeed`).
+- **`jockey`:** yan dönük eşlik: yerinden bu kadar uzaksa döner koşar (`runsFromMetres`), bu kadar uzaksa hızlanır (`hurriesFromMetres`), rakibin kaç saniye sonrasına göre durur, ne kadar yan döner, rakibin hangi hız ve dönüşünde taraf değiştirir.
+- **`closeMark`:** "Yakından Takip Et" uzaklıkları; `stickMetres` joystick iterken bir adımın boyu.
+- **`shadow`:** joystick boşken: rakibin kaç metre önünde durur, ikinci adam bastığında kaç metre arkasını tutar.
+- **`selection`:** rakip pasından sonra seçim: eldeki adam ancak `keepsSeconds` daha erken varacak biri varsa değişir; başparmak eski yönü en çok `handOverSeconds` sürdürürse yeni adam kendisi koşar, yön `turnedDegrees`'ten çok değişince ya da adamın koştuğu yöne `sameWayDegrees`'ten yakınsa hemen devreder; oyuncu `ownChoiceSeconds` içinde kendisi seçtiyse karışılmaz.
+- **`secondMan`:** çağrılan arkadaş ancak `keepsSeconds` daha erken varacak biri varsa değişir; bırakınca `takesOverSeconds` boyunca, `takesOverWithinMetres` içindeyse baskı eldeki adamındır.
+
 ## match-sim-team-defence.json (`DEFENCE_DATA`)
 
 Topu olmayan takım birlikte nasıl durur. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; iki takım ve iki mod aynı sayıları kullanır. "Kaleye uzaklık" kendi kale çizgisinden metredir.

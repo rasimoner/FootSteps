@@ -3,14 +3,13 @@ import { multiAirBallFree } from './multi-air-contact.js';
 import { receivingTurnBallFree } from './receiving-turn.js';
 import SANTRA_DATA from '../../data/santra.json';
 import { faceSimulationPlayer } from './player-movement.js';
-import { predictSimulationPlayerPosition } from './player-arrival.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import BODY_DATA from '../../data/match-sim-bodies.json';
-import { simulationRuntime, drawSimulationRandom } from './simulation-runtime.js';
+import { simulationRuntime } from './simulation-runtime.js';
 import { planningDistance } from './geometry.js';
-import { isInShoulderRun, simulationDurationTicks, simulationPlayerAvailable, recoverSimulationDefender } from './duel-state.js';
-import { predictSimulationBall } from './ball-physics.js';
+import { isInShoulderRun, simulationPlayerAvailable, recoverSimulationDefender } from './duel-state.js';
 import { resolveSimulationTackle } from './tackle-resolution.js';
+import { beginSimulationTackle } from './tackle-start.js';
 import { fitCarryTarget } from './dribble-evaluation.js';
 import { followsFeint, readsMove } from './feints.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
@@ -154,26 +153,6 @@ function blocksRiskyBoxChallenge(simulation, defender, { victim, team }) {
   return !canReachUnshieldedBall(simulation, defender, victim);
 }
 
-export function beginSimulationTackle(simulation, defender, { victim, kind, manual = false }) {
-  const settings = MATCH_SIM_DATA.duels;
-  const error = 1 - effectiveCareerSkill(defender, 'tackling') / MATCH_SIM_DATA.attributes.maximum;
-  const slide = usesCareerGameplayRules(simulation) || manual ? settings.controlledSlideSeconds : settings.slidingSeconds;
-  const duration = (kind === 'sliding' ? slide : settings.standingSeconds)
-    + drawSimulationRandom(simulation) * settings.timingErrorSeconds * error;
-  const contactTick = simulation.tick + simulationDurationTicks(duration);
-  const preparation = (contactTick - simulation.tick) * MATCH_SIM_DATA.clock.stepSeconds;
-  const predicted = predictTackleBall(simulation, victim, preparation);
-  const aimError = (drawSimulationRandom(simulation) * 2 - 1) * settings.directionError * error;
-  const direction = Math.atan2(predicted.y - defender.position.y, predicted.x - defender.position.x) + aimError;
-  const reach = kind === 'sliding' ? settings.slidingReach : settings.standingReach;
-  defender.duel.tackle = { victimId: victim.id, kind, direction, reach, aim: predicted, aimError, startTick: simulation.tick, contactTick,
-    distance: planningDistance(defender.position, simulation.ball.position), victimSpeed: Math.hypot(victim.velocity.x, victim.velocity.y) };
-  if (manual) defender.duel.tackle.interactive = true;
-  defender.duel.state = 'tackling';
-  defender.target = fitCarryTarget(predicted);
-  defender.motionMode = 'tackling';
-}
-
 // The approach has already moved the defender. Only the extended boot can make contact now.
 function aimTackleEndpoint(defender, tackle, modern) {
   const from = defender.position;
@@ -181,7 +160,7 @@ function aimTackleEndpoint(defender, tackle, modern) {
   const slide = modern && tackle.kind === 'sliding';
   if (slide) faceSimulationPlayer(defender, { x: from.x + Math.cos(aim), y: from.y + Math.sin(aim) });
   const direction = slide ? defender.heading : aim;
-  const reach = slide ? Math.min(tackle.reach, MATCH_SIM_DATA.duels.slidingContactReach) : pokeReach(from, tackle);
+  const reach = Math.min(pokeReach(from, tackle), slide ? MATCH_SIM_DATA.duels.slidingContactReach : Infinity);
   return { x: from.x + Math.cos(direction) * reach, y: from.y + Math.sin(direction) * reach };
 }
 
@@ -203,7 +182,6 @@ export function finishSimulationTackles(simulation, control) {
   }
 }
 
-
 function canReachUnshieldedBall(simulation, defender, victim) {
   const settings = MATCH_SIM_DATA.duels;
   const bodyDistance = planningDistance(defender.position, victim.position);
@@ -212,17 +190,4 @@ function canReachUnshieldedBall(simulation, defender, victim) {
   const skill = (effectiveCareerSkill(defender, 'tackling') + effectiveCareerSkill(defender, 'positioning') + effectiveCareerSkill(defender, 'composure')) / (3 * MATCH_SIM_DATA.attributes.maximum);
   const margin = (1 - skill) * settings.controlledBodyMargin;
   return ballDistance + settings.legRadius + caution + margin < bodyDistance;
-}
-
-// A shielded ball is not in front of the man, but wherever he has turned it.
-const rollsBallRoundHim = ({ defending, ownerDecision }, { id }) => ownerDecision.selected === 'shield' || defending.standing?.playerId === id;
-
-function predictTackleBall(simulation, victim, seconds) {
-  const { ball, ownerDecision } = simulation;
-  if (ball.ownerId == null) return predictSimulationBall(ball, seconds).position;
-  const shields = usesCareerGameplayRules(simulation) && rollsBallRoundHim(simulation, victim), motion = { ...victim, motionMode: ownerDecision.selected };
-  if (shields || ['pass', 'shot'].includes(motion.motionMode)) { motion.target = victim.position; motion.gait = 'walk'; }
-  const { position, heading } = predictSimulationPlayerPosition(motion, seconds), offset = MATCH_SIM_DATA.ball.footOffset;
-  if (shields) return { x: ball.position.x + position.x - victim.position.x, y: ball.position.y + position.y - victim.position.y };
-  return { x: position.x + Math.cos(heading) * offset, y: position.y + Math.sin(heading) * offset };
 }

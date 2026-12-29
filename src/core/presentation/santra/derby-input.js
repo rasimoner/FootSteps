@@ -2,7 +2,7 @@ import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick, isStrike, stickForStrike } from './controls.js';
-import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
+import { combinedDefenseTouch, combinedDefenseHold, hasCalledSecondMan, quickDefensePoke, secondManCall } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
 const byId = id => document.getElementById(id);
@@ -172,8 +172,8 @@ function startBurst(pad,actions) {
   if (actions.element && !actions.state().defending) pad.request = {action:'dash',kind:'dash'};
 }
 
-function submit({ pad, actions }, id, rec) {
-  if (rec.cancelSwipe) return;
+function submit({ pad, actions, career, layout }, id, rec) {
+  if (rec.cancelSwipe || id === 'pass' && hasCalledSecondMan({ career, layout }, rec, performance.now())) return;
   if (rec.kind === 'dash') return startBurst(pad,actions);
   const action = actionFor(id, actions.state(), rec.kind);
   if (!action || !actions.enabled()) return;
@@ -297,7 +297,7 @@ export function bindDerbyControls(actions) {
     syncPanel(context);
     const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
     const now = performance.now();
-    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
+    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...secondManCall(context,now), ...combinedDefenseHold(context,now), ...pad.request };
     if (active.has('mark') && !input.action && !input.run) input.action = 'mark';
     if (context.career && now < pad.burst) input.burst = true;
     const preparing = context.career ? heldStrike(context) : null;

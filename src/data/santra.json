@@ -4,8 +4,7 @@
   "camera":{"lookAhead":0.15,"maxLead":3,"portrait":1.16,"response":4.9,"maxPixels":1800000,"portraitTouchline":{"blendStart":16,"blendEnd":24,"focusLimit":24,"distance":18,"height":15,"fov":58}},
   "maxFrameSeconds":0.25,
   "careerDefensiveTurn": { "minimumSpeed": 2, "lateralAcceleration": 11.8, "maximumRate": 3.6 },
-  "careerCloseMark": { "rangeMetres": 7, "standOffMetres": 2.2 },
-  "careerDefenseTouch": { "holdMilliseconds": 160 },
+  "careerDefenseTouch": { "holdMilliseconds": 160, "callMilliseconds": 220 },
   "playerShot": {
     "clearanceAidDegrees": 45,
     "minimumDepth": 0.2,

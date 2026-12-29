@@ -1,0 +1,23 @@
+import MATCH_SIM_DATA from '../../data/match-sim.json';
+import PLAYER_DEFENCE from '../../data/player-defence.json';
+import { pointDistance } from './geometry.js';
+import { simulationRuntime } from './simulation-runtime.js';
+
+const { stepSeconds } = MATCH_SIM_DATA.clock, settings = PLAYER_DEFENCE.secondMan;
+
+/* The team-mate whom the player has called to the ball presses for as long as he is called, and everybody sees at once that he has been called
+   or sent back. Then the man in the player's hand takes the ball over from him, if he is near enough. */
+export function followCall(simulation, control) {
+  const { defending, tick } = simulation, calledId = control?.helperId ?? null, before = defending.called;
+  if (calledId === (before?.playerId ?? null)) return;
+  for (const id of [calledId, before?.playerId]) { const player = simulationRuntime(simulation).byId.get(id); if (player) player.nextDecisionTick = tick; }
+  if (calledId != null) { defending.called = { playerId: calledId }; delete defending.sentBackTick; return; }
+  delete defending.called;
+  defending.sentBackTick = tick;
+}
+
+export const calledMan = ({ defending }) => defending.called?.playerId ?? null;
+
+export function takesOver({ defending: { sentBackTick }, ball, tick }, { position }) {
+  return sentBackTick != null && (tick - sentBackTick) * stepSeconds < settings.takesOverSeconds && pointDistance(position, ball.position) <= settings.takesOverWithinMetres;
+}

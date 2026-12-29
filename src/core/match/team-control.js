@@ -1,18 +1,18 @@
 import SANTRA_DATA from '../../data/santra.json';
 import PASS_DATA from '../../data/player-passes.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { pointDistance } from '../sim/geometry.js';
-import { bestDefender } from '../sim/press-choice.js';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
+import { chooseDefender, followTheirPass, secondManOf, stickOfDefender } from './defender-selection.js';
 import { santraDirection } from './pass-aim.js';
 import { choosePass, outlookOf } from './pass-receiver.js';
 
 const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
-    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0 };
+    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0,
+    choseAt: -Infinity, followed: null, handOver: null, helperId: null, helpedAgainst: null };
 }
 
 export function toggleDerbyMode(game) {
@@ -31,18 +31,6 @@ export function derbyCanShoot(game) {
   const phase = derbyInputPhase(game);
   if (!phase || phase === 'penalty') return true;
   return phase === 'freeKick' && !game.simulation.ball.restart.indirect;
-}
-
-function chooseDefender(game, change) {
-  const sim = game.simulation;
-  if (!change && game.defending && sim.time < game.switchAt) return;
-  const options = game.team.players.filter(p => !p.sentOff && p.slot !== 'GK' && (!change || p.id !== game.selectedId));
-  game.selectedId = (game.separateTackles ? bestDefender(sim, game.team, options) : nearestTo(sim.ball.position, options))?.id ?? game.selectedId;
-  game.switchAt = sim.time + settings.switchSeconds;
-}
-
-function nearestTo(spot, players) {
-  return players.toSorted((left, right) => pointDistance(left.position, spot) - pointDistance(right.position, spot))[0];
 }
 
 function currentCarrier(ball) {
@@ -67,6 +55,7 @@ function updateSelection(game, input) {
   const defend = selectPossessor(game);
   chooseDefenderWhenNeeded(game, input, defend);
   game.defending = defend;
+  if (!defend) Object.assign(game, { helperId: null, handOver: null });
   if (defend || !keepPending(game,previous)) game.pending = null;
   if (defend || game.simulation.ball.restart || game.simulation.match.phase !== 'playing') game.runner = null;
   if (game.runner && (game.simulation.time >= game.runner.until || game.simulation.ball.ownerId === game.runner.id)) game.runner = null;
@@ -76,7 +65,8 @@ function chooseDefenderWhenNeeded(game, input, defend) {
   if (!defend) return;
   const change = input.action === 'switch';
   const steering = game.separateTackles && santraDirection(input).strength > 0;
-  if (change || (!steering && input.action !== 'mark')) chooseDefender(game, change);
+  if (change || (!steering && input.action !== 'mark' && !input.help)) chooseDefender(game, change);
+  if (game.separateTackles) followTheirPass(game, input);
 }
 
 // A save or a deflection need not be a change of possession.
@@ -218,7 +208,7 @@ function command(game, input) {
     return { ...base, playerId, restart: input.action === 'pass' ? input : null };
   }
   if (game.waiting) return { ...base, restart: { ...input, careerRestart: game.separateTackles } };
-  if (game.defending) return defenseCommand(game,base,input);
+  if (game.defending) return defenseCommand(game,{ ...base, ...stickOfDefender(game, input), helperId: secondManOf(game, input) },input);
   if (isManualChallenge(input.action) || input.action === 'mark') return base;
   const request = queueAction(game, input);
   if (request) return strikeCommand(game,base,request);
@@ -292,7 +282,7 @@ export function careerDriver(match) {
   }
   return () => {
     const input = session.read();
-    updateSelection(session, { x: input.x, y: input.y });
+    updateSelection(session, { ...input, action: input.action === 'switch' ? null : input.action });
     stepDerby(session,input);
   };
 }

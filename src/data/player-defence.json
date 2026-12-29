@@ -1,0 +1,11 @@
+{
+  "moment": { "seenMetres": 3, "openMetres": 1.4, "legsMetres": 0.3, "behindCosine": -0.2, "pastBallMetres": 0.1 },
+  "cue": { "radiusMetres": 0.5, "corners": 24 },
+  "tackle": { "cooldownSeconds": 1.2, "blindError": { "least": 0.25, "most": 0.8 } },
+  "slide": { "longestSeconds": 0.8, "missesByMetres": 1, "pastBallMetres": 0.05, "pushSpeed": 2.5 },
+  "jockey": { "runsFromMetres": 2.5, "hurriesFromMetres": 0.6, "leadSeconds": 0.3, "halfTurnDegrees": 40, "followsFromSpeed": 0.6, "followsFromTurn": 0.5 },
+  "closeMark": { "rangeMetres": 7, "standOffMetres": 1.7, "stickMetres": 2 },
+  "shadow": { "standOffMetres": 2, "behindHelperMetres": 5.5, "watchesWithinMetres": 6 },
+  "selection": { "keepsSeconds": 0.25, "handOverSeconds": 0.5, "turnedDegrees": 35, "sameWayDegrees": 60, "ownChoiceSeconds": 0.6, "goesFromSpeed": 1 },
+  "secondMan": { "keepsSeconds": 0.5, "takesOverSeconds": 1.5, "takesOverWithinMetres": 10 }
+}

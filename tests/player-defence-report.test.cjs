@@ -17,7 +17,7 @@ test('the player defence report keeps the tackles in time and the others apart',
 });
 
 test('the player defence report counts who is in hand after their pass, and only passes that came to somebody for the distance', () => {
-  const pass = fields => ({ isBest: false, wasBest: false, hasChanged: false, isFar: null, ...fields });
-  const { all } = summarizePlayerDefence({ passes: [pass({ isBest: true, isFar: true }), pass({ wasBest: true, isFar: false }), pass({}), pass({ isBest: true, hasChanged: true })] })['after their pass, stick pushed'];
-  assert.deepEqual(Object.values(all), [4, 50, 25, 25, 50]);
+  const pass = fields => ({ isBest: false, wasBest: false, hasChanged: false, goesWrong: false, isFar: null, ...fields });
+  const { all } = summarizePlayerDefence({ passes: [pass({ isBest: true, isFar: true }), pass({ wasBest: true, isFar: false }), pass({}), pass({ isBest: true, hasChanged: true, goesWrong: true })] })['after their pass, stick pushed'];
+  assert.deepEqual(Object.values(all), [4, 50, 25, 25, 100, 50]);
 });

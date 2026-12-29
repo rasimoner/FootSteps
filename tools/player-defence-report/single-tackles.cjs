@@ -27,12 +27,12 @@ function singleTackles(game, { fixture, view }) {
 function pressOnce(game, checkpoint, { id, button }) {
   const hand = takeHand(game, checkpoint), { simulation, session } = hand, since = simulation.events.length;
   Object.assign(session, { selectedId: id, defending: true });
-  const man = usersTeam(simulation).players.find(player => player.id === id), timing = timingOf(simulation, man);
+  const man = usersTeam(simulation).players.find(player => player.id === id), timing = timingOf(simulation, man), sign = game.api.tackleMoment?.(simulation, man) ?? null;
   hand.step({ ...towardsBall(hand), ...PRESSES[button] });
   const isOurs = () => usersTeam(simulation).players.some(player => player.id === holderId(simulation)), isFoul = () => simulation.events.slice(since).some(({ type, fromId }) => type === 'foul' && fromId === id);
   let isWon = isOurs();
   for (let step = 1; step < WATCHED_SECONDS / clock.stepSeconds && !isWon && !isFoul(); step++) { hand.step(towardsBall({ simulation, session: { selectedId: id } })); isWon = isOurs(); }
-  return { timing, end: isFoul() ? 'foul' : isWon ? 'won' : 'missed' };
+  return { timing, sign, end: isFoul() ? 'foul' : isWon ? 'won' : 'missed' };
 }
 
 module.exports = { singleTackles };

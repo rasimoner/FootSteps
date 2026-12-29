@@ -9,6 +9,7 @@ import { clampSimValue, pointDistance } from './geometry.js';
 import { goalLineCover } from './goal-line-cover.js';
 import { goalSideOf, metresFromOwnGoal, placeFromOwnGoal } from './own-goal.js';
 import { huntsAfterLoss } from './loss-reaction.js';
+import { calledMan, takesOver } from './second-man.js';
 import { canPressNow, pressesOnHisOwn, pressingOrder, pressingTarget, threatOf } from './press-choice.js';
 import { planPressureLanes } from './press-support.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -45,8 +46,9 @@ function give(defence, player, instruction) {
 
 function choosePresser(defence, everybody) {
   const { simulation, team, manualId, threat, lineMetres } = defence;
-  const steered = everybody.find(({ id }) => id === manualId);
-  if (steered && pressesOnHisOwn(steered, threat)) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
+  const steered = everybody.find(({ id }) => id === manualId), called = everybody.find(({ id }) => id === calledMan(simulation));
+  if (called) { give(defence, called, { role: 'press', target: pressingTarget(called, { place: threat.position, threat }) }); return called; }
+  if (steered && (takesOver(simulation, steered) || pressesOnHisOwn(steered, threat))) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
   const told = careerIndividualPressRanking(simulation, team, { candidates: defence.available, manualId });
   const order = pressingOrder(simulation, team, { candidates: defence.available.filter(player => told?.includes(player) || goesForBall(player, defence)), lineMetres });
   const best = order.find(({ player }) => player === told?.[0]), pressing = order.find(({ player: { role } }) => role === 'press');

@@ -1,0 +1,9 @@
+.sim-tackle-cue{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sim-tackle-cue[hidden]{display:none}
+/* Two lines, the dark one below, as with the mark of a pass. */
+.sim-tackle-cue polygon{fill:none;stroke:var(--palette-mint-5-21);stroke-width:5px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sim-tackle-cue polygon+polygon{stroke:var(--palette-amber-66);stroke-width:2px}
+.sim-tackle-cue:is([data-moment=covered],[data-moment=behind]) polygon+polygon{stroke:var(--palette-rose-61-2);stroke-width:3px;stroke-dasharray:5 6}
+.sim-tackle-cue[data-moment=open] polygon{stroke-width:9px}
+.sim-tackle-cue[data-moment=open] polygon+polygon{stroke:var(--palette-mint-71);stroke-width:6px}
+.sim-pad [data-pad=touch] button[data-moment=open]:not(.down){border-color:var(--palette-mint-71);box-shadow:0 0 0 4px var(--palette-mint-71),0 0 18px var(--palette-mint-71),inset 0 0 0 6px var(--palette-mint-14-4)}

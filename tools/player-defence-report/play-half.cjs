@@ -3,14 +3,15 @@ const path = require('node:path');
 const { loadGame } = require('../../tests/support/game.cjs');
 const { duelsFrom } = require('./habits.cjs');
 const { theirMoments } = require('./moments.cjs');
+const { slidesAtFreeBalls } = require('./cut-passes.cjs');
 const { singleTackles } = require('./single-tackles.cjs');
 const { passesFrom } = require('./their-passes.cjs');
 
-const FROM_MOMENTS = { duels: duelsFrom, passes: passesFrom };
+const FROM_MOMENTS = { duels: duelsFrom, passes: passesFrom }, FROM_HALF = { tackles: singleTackles, slides: slidesAtFreeBalls };
 
 function playHalf({ fixture, view, played, kinds }) {
   const { api } = loadGame({ quiet: true, root: path.join(view, 'src') }), moments = kinds.some(kind => FROM_MOMENTS[kind]) ? theirMoments({ fixture, view: played }) : [];
-  return Object.fromEntries(kinds.map(kind => [kind, FROM_MOMENTS[kind] ? moments.flatMap(moment => FROM_MOMENTS[kind]({ api }, moment).map(run => ({ fixture, moment: moment.time, ...run }))) : singleTackles({ api }, { fixture, view: played })]));
+  return Object.fromEntries(kinds.map(kind => [kind, FROM_MOMENTS[kind] ? moments.flatMap(moment => FROM_MOMENTS[kind]({ api }, moment).map(run => ({ fixture, moment: moment.time, ...run }))) : FROM_HALF[kind]({ api }, { fixture, view: played })]));
 }
 
 process.stdout.write(JSON.stringify(playHalf(JSON.parse(process.argv[2]))));

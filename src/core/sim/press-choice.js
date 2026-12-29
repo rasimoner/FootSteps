@@ -23,17 +23,18 @@ export function pressingOrder(simulation, team, { candidates = outfieldOf(team),
 const isAtBall = ({ ball }, { position }) => pointDistance(position, ball.position) <= settings.withinReachMetres;
 
 /* The man the player gets when he asks for another one: whoever takes the ball off its way, or is the first at one that nobody has,
-   and else whoever stands in the way of the man on the ball the soonest. */
-export function bestDefender(simulation, team, candidates) {
-  return firstAtFreeBall(simulation, candidates) ?? pressingOrder(simulation, team, { candidates, lineMetres: backLineMetres(simulation, team) })[0]?.player;
+   and else whoever stands in the way of the man on the ball the soonest. The one he `keeps` is changed only for somebody who is that many
+   `seconds` sooner. */
+export function bestDefender(simulation, team, { candidates, keeps, seconds = 0 }) {
+  const least = options => options.map(option => ({ ...option, cost: option.cost - (option.player.id === keeps ? seconds : 0) })).toSorted((left, right) => left.cost - right.cost)[0]?.player;
+  return least(firstAtFreeBall(simulation, candidates)) ?? least(pressingOrder(simulation, team, { candidates, lineMetres: backLineMetres(simulation, team) }));
 }
 
 function firstAtFreeBall(simulation, candidates) {
   const { ball } = simulation, receiver = simulationRuntime(simulation).byId.get(ball.flight?.toId);
-  if (ball.ownerId != null || ball.carry || ball.heldBy != null) return null;
-  const runs = candidates.filter(player => simulationPlayerAvailable(player) && !leavesBallToReceiver(simulation, player, receiver))
-    .map(player => ({ player, ...simulationInterceptPlan(player, ball) })).filter(({ reachable }) => reachable);
-  return runs.toSorted((left, right) => left.seconds - right.seconds)[0]?.player;
+  if (ball.ownerId != null || ball.carry || ball.heldBy != null) return [];
+  return candidates.filter(player => simulationPlayerAvailable(player) && !leavesBallToReceiver(simulation, player, receiver))
+    .map(player => ({ player, plan: simulationInterceptPlan(player, ball) })).filter(({ plan }) => plan.reachable).map(({ player, plan }) => ({ player, cost: plan.seconds }));
 }
 
 const outfieldOf = ({ players }) => players.filter(({ slot }) => slot !== 'GK');

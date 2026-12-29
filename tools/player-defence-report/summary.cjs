@@ -16,12 +16,19 @@ function tackleRows(tackles) {
   return { 'in time': tackleRow(timely), 'at the wrong time': tackleRow(Object.values(others).flat()), ...Object.fromEntries(Object.entries(others).map(([timing, rows]) => [`  ${timing}`, tackleRow(rows)])) };
 }
 
-const passRow = passes => ({ passes: passes.length, 'the best man in hand after 0.3 s %': share(passes, ({ isBest }) => isBest), 'was the best before %': share(passes, ({ wasBest }) => wasBest), 'another man in hand %': share(passes, ({ hasChanged }) => hasChanged),
+const slideRow = slides => ({ balls: slides.length, 'slides %': share(slides, ({ hasSlid }) => hasSlid), 'gets a leg to it %': share(slides, ({ hasBall }) => hasBall), 'foul %': share(slides, ({ isFoul }) => isFoul), 'they have it after all %': share(slides, ({ theyKeepIt }) => theyKeepIt) });
+
+function slideRows(slides) {
+  return Object.fromEntries(Object.entries(groupBy(slides, 'what')).flatMap(([what, rows]) => [[`${what}, he slides`, slideRow(rows.filter(({ button }) => button))], [`${what}, he lets it be`, slideRow(rows.filter(({ button }) => !button))]]));
+}
+
+const passRow = passes => ({ passes: passes.length, 'the best man in hand after 0.3 s %': share(passes, ({ isBest }) => isBest), 'was the best before %': share(passes, ({ wasBest }) => wasBest), 'another man in hand %': share(passes, ({ hasChanged }) => hasChanged), 'who runs away from it %': share(passes.filter(({ hasChanged }) => hasChanged), ({ goesWrong }) => goesWrong),
   'a team-mate 5 m nearer when it has come %': share(passes.filter(({ isFar }) => isFar != null), ({ isFar }) => isFar) });
 
 const SUMMARIES = {
   duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
   tackles: tackles => Object.fromEntries(Object.entries(groupBy(tackles, 'button')).map(([button, rows]) => [`one press: ${button}`, tackleRows(rows)])),
+  slides: slides => ({ 'a ball that comes by': slideRows(slides) }),
   passes: passes => ({ 'after their pass, stick pushed': { all: passRow(passes) } }),
 };
 
