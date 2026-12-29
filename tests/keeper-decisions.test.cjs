@@ -152,6 +152,12 @@ test('men in his way and a ball that bends make him see it later', () => {
   assert.ok(api.readShot(simulation, keeper, { position: { ...line.position, y: line.position.y + 2 } }).bent > 1.9);
 });
 
+for (const side of BOTH) test(`a shot from far out is read later than one from the edge of the box (${name(side)})`, () => {
+  const [near, far, farther] = [16, 20, 30].map(metres => seen({ side, metres }).reactionSeconds);
+  assert.ok(far - near > 0.05, `${(far - near).toFixed(2)} s later`);
+  assert.ok(farther - near < 0.15, 'but never very late');
+});
+
 // How often a keeper so calm goes before he has seen it, and how often to the wrong side.
 function earlyDives({ composure, penalty = false }) {
   const kinds = [];
