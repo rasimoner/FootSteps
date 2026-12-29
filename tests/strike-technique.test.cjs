@@ -50,3 +50,11 @@ test('a chosen foot is kept for a small change of aim', () => {
   const held = choose(40, { current: { technique: 'inside', foot: 'Left' } });
   assert.equal(held.foot, 'Left');
 });
+
+test('who chooses the moment himself turns to a man beside or half behind him, and keeps the heel for one straight behind him', () => {
+  for (const degrees of [-140, -115, 115, 140]) {
+    assert.equal(choose(degrees).technique, 'heel', 'at once, as the player asks for it');
+    assert.notEqual(choose(degrees, { choosesMoment: true }).technique, 'heel', `${degrees} degrees`);
+  }
+  assert.equal(choose(178, { choosesMoment: true }).technique, 'heel');
+});

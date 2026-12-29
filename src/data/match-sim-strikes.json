@@ -12,6 +12,7 @@
   "minimumStride": 0.4,
   "ballSpot": { "forward": 0.38, "side": 0.12, "leadSeconds": 0.03 },
   "choice": { "turnCost": 1, "weakFootCost": 12, "ballSideCost": 60, "keepBonus": 10, "curlCost": 18 },
+  "chosenHeel": { "half": 30, "cost": 50 },
   "techniques": {
     "pass": {
       "inside": { "centre": 45, "half": 55, "cost": 0, "strain": 0.05 },

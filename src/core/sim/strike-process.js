@@ -48,7 +48,7 @@ export function prepareStrike(simulation, owner, aim) {
   simulationRuntime(simulation).strikeStart = { position: { ...owner.position }, heading: owner.heading, ball: { ...ball.position } };
   owner.motionMode = 'strike';
   const bearing = bearingFrom(owner.heading, ball.position, aim.target);
-  const request = { action: strike.action, lofted: aim.lofted, curl: aim.curl, distance: pointDistance(ball.position, aim.target), bearing };
+  const request = { action: strike.action, lofted: aim.lofted, curl: aim.curl, choosesMoment: aim.choosesMoment, distance: pointDistance(ball.position, aim.target), bearing };
   const { technique, foot, seconds } = strikingLeg({ owner, strike, request, ballSide: ballSide(owner, ball.position), start: strikeStepStart(simulation) });
   Object.assign(strike, { technique, foot, lofted: aim.lofted, style: aim.style, target: { ...aim.target } });
   if (strike.contactAt != null) strike.contactAt = Math.max(strike.contactAt, strikeStepStart(simulation) + seconds);
@@ -96,7 +96,7 @@ export function strikeContact(simulation, owner, aim) {
 
 // The part of the step after which the boot reaches the ball's path; above 1 when that is a later step.
 function alignedFraction({ owner, start, strike, ball, aim }) {
-  const request = { ...strike, lofted: aim.lofted, distance: 0 };
+  const request = { ...strike, lofted: aim.lofted, choosesMoment: aim.choosesMoment, distance: 0 };
   const excess = heading => {
     const turned = { ...request, bearing: bearingFrom(heading, ball.position, aim.target) };
     return strikeReaches(turned) ? 0 : Math.abs(strikeTurn(turned));

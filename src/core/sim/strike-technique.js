@@ -5,6 +5,8 @@ import STRIKE_DATA from '../../data/match-sim-strikes.json';
 const RADIANS = Math.PI / 180;
 const FEET = { Right: 1, Left: -1 }, CURLS = { left: 1, right: -1 };
 const { choice, contacts, bearingToleranceDegrees } = STRIKE_DATA;
+// Who chooses the moment himself turns to his man first, and keeps his heel for one who is straight behind him.
+const chosenPasses = { ...STRIKE_DATA.techniques.pass, heel: { ...STRIKE_DATA.techniques.pass.heel, ...STRIKE_DATA.chosenHeel } };
 
 export function chooseStrikeTechnique({ ballSide = 0, current = null, ...request }) {
   const techniques = Object.entries(techniquesFor(request)).filter(([, settings]) => request.distance <= (settings.maximumDistance ?? Infinity));
@@ -30,8 +32,9 @@ export function strikeReaches(request) {
 // A ball hit another way than planned, high or at the goal, may have no use for the technique he was drawn back for.
 export const isTechniqueFor = (request, technique) => technique in techniquesFor(request);
 
-function techniquesFor({ action, lofted }) {
-  return STRIKE_DATA.techniques[action === 'pass' && lofted ? 'loft' : action];
+function techniquesFor({ action, lofted, choosesMoment }) {
+  if (action !== 'pass') return STRIKE_DATA.techniques[action];
+  return lofted ? STRIKE_DATA.techniques.loft : choosesMoment ? chosenPasses : STRIKE_DATA.techniques.pass;
 }
 
 function turnDegrees(settings, { foot, bearing }, margin = 0) {
