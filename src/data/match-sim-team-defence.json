@@ -49,5 +49,6 @@
     "gaitMetres": { "jog": 0.4, "run": 1, "sprint": 2 }
   },
   "cross": { "ballWithinMetres": 18, "behindLineMetres": 2, "ballWideMetres": 14, "mannedWithinMetres": 2.5, "postMetres": 4, "farPostMetres": 5, "spotMetres": 10 },
+  "goalLine": { "keeperOutMetres": 3.2, "ballWithinMetres": 20, "aheadMetres": 2, "beforeLineMetres": 0.7, "besideMetres": 1.4 },
   "lanes": { "behindBallMetres": 12, "nearMetres": 20, "shadowShare": 0.12, "shiftMetres": 14, "keepsOffMetres": 8.5 }
 }

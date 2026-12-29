@@ -1,6 +1,8 @@
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { sampleNetStrike, sampleSceneBall, sampleSceneSpin } from './ball-sample.js';
+import { interpolateScenePoint, interpolateSceneValue } from './scene-interpolation.js';
+import { keeperPresentationAt } from './keeper-foresight.js';
 import { bodyHeading } from './scene-body-heading.js';
 import { standingSkill } from '../../sim/carry-skill-data.js';
 import { sampleBallExit } from './ball-exit.js';
@@ -47,14 +49,11 @@ function scenePlayer(player, previous = player, { alpha, cut, time, carrying, in
   // A striker opens his body to the target, off his running line.
   const bodyFollowsTravel = !strike && (carrying || observed.motionMode === 'manualSteering'), relocated = cut || isRelocation(previous.position, player.position);
   // Keep the pre-contact pose until the interpolated clock reaches the recorded tackle.
-  return { ...player, strike, relocated, duel: observed.duel, unsteady: unsteadyAt(player, previous, time), keeper: observed.keeper, keeperPresentation: keeperPresentationAt(observed, player),
+  return { ...player, strike, relocated, duel: observed.duel, unsteady: unsteadyAt(player, previous, time), keeper: observed.keeper, keeperPresentation: keeperPresentationAt({ previous, player, observed, alpha }),
     position: simulationWorldPoint(relocated ? player.position : interpolateScenePoint(previous.position, player.position, alpha)),
     distanceMetres: interpolateSceneValue(previous.distanceMetres, player.distanceMetres, alpha),
     velocity: simulationWorldPoint(velocity), facing, heading: bodyFollowsTravel ? bodyHeading({ facing, velocity: simulationWorldPoint(velocity), inTrick }) : facing };
 }
-
-// What he does for the ball has its own times: the latest that is known of it is the best.
-const keeperPresentationAt = ({ keeperPresentation }, { keeperPresentation: latest }) => latest?.attempts ? { ...keeperPresentation, attempts: latest.attempts } : keeperPresentation;
 
 // A blow that falls in the middle of this step takes him from that moment on.
 const unsteadyAt = ({ duel }, before, time) => duel?.unsteady?.sinceTick * MATCH_SIM_DATA.clock.stepSeconds <= time ? duel.unsteady : before.duel?.unsteady;
@@ -83,8 +82,3 @@ function ballInPicture({ previous, current, seen }, time) {
 
 // The axes of the match have the other handedness than those of the picture.
 const worldSpin = spin => spin && { x: -spin.x, y: -spin.up, z: -spin.y };
-
-function interpolateSceneValue(from, to, alpha) { return from + (to - from) * alpha; }
-function interpolateScenePoint(from, to, alpha) {
-  return { x: interpolateSceneValue(from.x, to.x, alpha), y: interpolateSceneValue(from.y, to.y, alpha) };
-}

@@ -21,7 +21,7 @@ import { fitTeamTarget, simAnchorPosition, simKeeperTarget, simTeamShape, teamOw
 import { dangerousSimReceiver, simCoverTarget, simMarkTarget, simSupportTarget } from './off-ball-targets.js';
 
 const { assign } = Object;
-const exclusiveRoles = new Set(['press', 'pressLane', 'cover', 'mark', 'zone', 'support', 'depth', 'rebound']);
+const exclusiveRoles = new Set(['press', 'pressLane', 'cover', 'mark', 'zone', 'support', 'depth', 'rebound', 'goalLine']);
 const planningStates = new WeakMap();
 function teamPlanningState(team) {
   if (!planningStates.has(team)) {
@@ -70,7 +70,7 @@ function applyIndividualTargets(context, attacking) {
   const { simulation, team, shape, plan } = context;
   for (const player of teamPlanningState(team).instructed) {
     const instruction = plan.get(player.id);
-    if (!instruction || ['press', 'pressLane', 'cover', 'mark'].includes(instruction.role)) continue;
+    if (!instruction || ['press', 'pressLane', 'cover', 'mark', 'goalLine'].includes(instruction.role)) continue;
     instruction.target = instructedOffBallTarget({ player, team, shape, ball: simulation.ball.position }, instruction.target, attacking);
   }
 }

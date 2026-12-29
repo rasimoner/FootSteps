@@ -53,12 +53,12 @@ test('what he does is chosen in the same way for a ball as far to his left as to
 
 const reactionTo = (shot, place) => struck({ to: shot, ...place }).shot.keeper.reactionSeconds;
 
-test('he stands between the ball and the middle of the goal, however near the goal line the ball is', () => {
+test('he stands between the ball and the goal, a little nearer to the near post, however near the goal line the ball is', () => {
   for (const side of BOTH) for (const [out, aside] of [[20, 0], [16, 12], [6, 14], [3, -10], [2, 18]]) {
     const { api, simulation, keeper, carrier, forward } = facingKeeper({ side, metres: out, aside }), team = simulation.teams.find(({ id }) => id === keeper.teamId);
     const stands = api.simulationKeeperTarget(simulation, team, keeper), goal = { x: forward * 52.5, y: 0 }, way = { x: simulation.ball.position.x - goal.x, y: carrier.position.y };
-    const beside = Math.abs((stands.x - goal.x) * way.y - stands.y * way.x) / Math.hypot(way.x, way.y);
-    assert.ok(beside < 0.35, `${out} m from the line and ${aside} m aside he stands ${beside.toFixed(2)} m beside the way to the goal`);
+    const beside = (stands.y * way.x - (stands.x - goal.x) * way.y) * Math.sign(way.x * way.y || 1) / Math.hypot(way.x, way.y);
+    assert.ok(beside > -0.35 && beside < 0.6, `${out} m from the line and ${aside} m aside he stands ${beside.toFixed(2)} m beside the way to the goal`);
     assert.ok(Math.abs(stands.x - goal.x) >= 0.45, 'and has room behind him');
   }
 });
@@ -78,8 +78,7 @@ for (const side of BOTH) test(`during a cross he goes to where it comes down, no
    he only just gets his fingers to is over the line all the same. */
 for (const side of BOTH) test(`at a penalty he goes along his line, and one off his finger tips still goes in (${side ? 'our' : 'their'} keeper)`, () => {
   const fixture = facingKeeper({ side, metres: 11, out: 0 }), { api, simulation, forward } = fixture;
-  const shot = shootTo(fixture, { y: 2.9, height: 0.6, seconds: 0.5 });
-  simulation.ball.shot.penalty = shot.penalty = true;
+  shootTo(fixture, { y: 2.9, height: 0.6, seconds: 0.5, penalty: true });
   const save = playShot(fixture);
   assert.equal(save?.type, 'save');
   assert.ok(Math.abs(forward * GOAL_LINE - save.toPos.x) < 0.15, `he meets it ${Math.abs(forward * GOAL_LINE - save.toPos.x).toFixed(2)} m before his line`);
@@ -101,7 +100,7 @@ test('a ball that is past him as soon as it is struck has to hit him', () => {
 });
 
 test('his arms and legs need time to spread: what they cover from farther off passes him from close by', () => {
-  const [close, farther] = [{ metres: 4, y: 2, seconds: 0.18 }, { metres: 6.6, y: 1.6, seconds: 0.3 }].map(({ metres, ...to }) => playShot(struck({ metres, to: { height: 0.9, ...to } })));
+  const [close, farther] = [{ metres: 4, y: 2.5, seconds: 0.18 }, { metres: 9, y: 1.6, seconds: 0.45 }].map(({ metres, ...to }) => playShot(struck({ metres, to: { height: 0.9, ...to } })));
   assert.equal(close?.type, 'goal');
   assert.equal(farther?.type, 'save');
   assert.ok(farther.toPos.y - farther.fromPos.y > 1.1, 'as far to his side as the other one');

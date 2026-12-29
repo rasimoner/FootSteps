@@ -107,7 +107,7 @@ function shootsAt(api, { metresToTheRight, afterSeconds, power, kind }) {
 function takesBallInTheAir(api, { shotAfterSeconds, seconds }) {
   const shotStep = Math.round(shotAfterSeconds / clock.stepSeconds), events = playOn(api, { input: step => step === shotStep ? { action: 'shot', power: 0.45 } : {}, seconds });
   const of = type => events.find(event => event.type === type);
-  return { touch: of('firstTouch'), shot: of('shot'), goal: of('goal') };
+  return { touch: of('firstTouch'), shot: of('shot'), goal: of('goal'), save: of('save') };
 }
 
 /* What becomes of one press of a pass button, `kind` being the button's own ('through'): the thumb is on that team-mate until the ball has

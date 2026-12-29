@@ -11,6 +11,8 @@ import { simulationInterceptPlan } from './ball-chasing.js';
 import { fallAfterSave, isKeeperDown } from './keeper-fall.js';
 import { foreseeKeeperMeeting } from './keeper-meeting.js';
 import { prepareKeeperStance } from './keeper-stance.js';
+import { highBallToTake } from './keeper-high-ball.js';
+import { ballToGoFor, placeBeforeLoneAttacker, placeOfLoneAttacker } from './keeper-coming-out.js';
 
 export function simulationPenaltyAreaContains(team, point) {
   const pitch = MATCH_SIM_DATA.pitch;
@@ -19,11 +21,13 @@ export function simulationPenaltyAreaContains(team, point) {
 }
 
 export function simulationKeeperTarget(simulation, team, keeper) {
-  const settings = MATCH_SIM_DATA.goalkeeper;
+  const settings = MATCH_SIM_DATA.goalkeeper, comesOut = usesCareerGameplayRules(simulation);
+  const beforeHim = comesOut ? placeBeforeLoneAttacker(simulation, team, keeperOf(team)) : null;
+  if (beforeHim) return beforeHim;
   const goalX = -MATCH_SIM_DATA.pitch.length / 2 * team.direction;
   const ball = placeToCover(simulation, team);
   const distance = Math.abs(ball.x - goalX);
-  const depth = keeperRushDepth(simulation, team) ?? normalKeeperDepth({ simulation, team, keeper }, distance);
+  const depth = (comesOut ? null : keeperRushDepth(simulation, team)) ?? normalKeeperDepth({ simulation, team, keeper }, distance);
   const half = MATCH_SIM_DATA.pitch.goalWidth / 2;
   const upper = { x: ball.x - goalX, y: ball.y - half }, lower = { x: ball.x - goalX, y: ball.y + half };
   const upperLength = Math.hypot(upper.x, upper.y) || 1, lowerLength = Math.hypot(lower.x, lower.y) || 1;
@@ -31,7 +35,7 @@ export function simulationKeeperTarget(simulation, team, keeper) {
   const bisectorY = upper.y / upperLength + lower.y / lowerLength;
   const side = Math.abs(bisectorX) > MATCH_SIM_DATA.clock.epsilon ? Math.abs(depth / bisectorX) * bisectorY : 0;
   const y = clampSimValue(side, -settings.bisectorSideLimit, settings.bisectorSideLimit);
-  return { x: goalX + (usesCareerGameplayRules(simulation) ? depthBesidePost(depth, y / side) : depth) * team.direction, y };
+  return { x: goalX + (comesOut ? depthBesidePost(depth, y / side) : depth) * team.direction, y };
 }
 
 // A cross is headed where it comes down: whoever followed it through the air would still be at his near post by then.
@@ -75,12 +79,26 @@ function prepareTeamKeeper(simulation, team) {
   if (!keeper || isBusyWithBall(simulation, keeper)) return;
   if (isKeeperDown(keeper)) { faceShotFromGround(simulation, keeper); return; }
   if (prepareScorpionKeeper(simulation, keeper) || keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
-  if (keeperFollowsFreeBall(simulation, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
+  if (goesForFreeBall(simulation, team, keeper)) { keeper.keeper.setSeconds = 0; keeper.keeper.mode = 'rush'; return; }
   keeper.role = 'keeper';
   if (isFacingShot(simulation, keeper)) { prepareKeeperReaction(simulation, keeper); return; }
   keeper.target = simulationKeeperTarget(simulation, team, keeper);
   keeper.gait = 'sprint';
-  prepareKeeperStance(simulation, { team, keeper, isRushing: keeperRushDepth(simulation, team) !== null });
+  prepareKeeperStance(simulation, { team, keeper, isRushing: isComingOut(simulation, team) });
+}
+
+const keeperOf = ({ players }) => players.find(({ slot }) => slot === 'GK');
+
+function isComingOut(simulation, team) {
+  return usesCareerGameplayRules(simulation) ? placeOfLoneAttacker(simulation, team) != null : keeperRushDepth(simulation, team) !== null;
+}
+
+/* In a career match he goes for a ball that is his to take and for no other, however near to him it is. */
+function goesForFreeBall(simulation, team, keeper) {
+  if (!usesCareerGameplayRules(simulation) || ['restart', 'receive'].includes(keeper.role)) return keeperFollowsFreeBall(simulation, keeper);
+  const target = highBallToTake(simulation, team, keeper) ?? ballToGoFor(simulation, team, keeper);
+  if (target) Object.assign(keeper, { role: 'recover', target, gait: 'sprint' });
+  return target != null;
 }
 
 const isBusyWithBall = (simulation, keeper) => holdKeeperDeliveryStance(simulation, keeper) || keeperUnavailableForPositioning(simulation, keeper);

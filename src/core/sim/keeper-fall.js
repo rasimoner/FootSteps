@@ -10,9 +10,12 @@ export const isKeeperDown = ({ keeper }) => keeper?.down != null;
 /* A dive carries him to where he lands and he is no use until he has got to his feet again. `mood` says how he gets up: at once
    while the ball is `live`, with it in his arms when he has `caught` it, slowly when he is `beaten`. */
 export function fallAfterSave(simulation, keeper, { meeting, mood }) {
-  if (!fallsWith(meeting.technique) && !kneelsWith(meeting.technique)) return;
-  const landing = landingOf(keeper, meeting), landsAt = max(simulation.time, meeting.time + secondsToGrass(meeting));
-  const risesAt = landsAt + (fallsWith(meeting.technique) ? down.settleSeconds[mood] : 0), upTick = ceil((risesAt + (fallsWith(meeting.technique) ? down.riseSeconds[mood] : down.kneelSeconds)) / stepSeconds);
+  if (fallsWith(meeting.technique) || kneelsWith(meeting.technique)) throwToGround(simulation, keeper, { meeting, mood, landing: landingOf(keeper, meeting) });
+}
+
+export function throwToGround(simulation, keeper, { meeting, mood, landing }) {
+  const landsAt = max(simulation.time, meeting.time + secondsToGrass(meeting)), falls = fallsWith(meeting.technique);
+  const risesAt = landsAt + (falls ? down.settleSeconds[mood] : 0), upTick = ceil((risesAt + (falls ? down.riseSeconds[mood] : down.kneelSeconds)) / stepSeconds);
   Object.assign(meeting, { landing, landsAt, risesAt, upAt: upTick * stepSeconds });
   Object.assign(keeper.duel, { state: 'grounded', untilTick: upTick, tackle: null });
   keeper.keeper.down = { ...landing, slideTicks: max(1, ceil((landsAt - simulation.time) / stepSeconds)) };

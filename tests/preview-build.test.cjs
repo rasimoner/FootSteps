@@ -115,20 +115,20 @@ test('the pass that is coming is played on without a touch when the pass is pres
   assert.equal(first(Infinity).pass, undefined);
 });
 
-test('a placed shot curls round the keeper into the far corner, one struck straight there is saved', () => {
+test('a placed shot curls round the keeper into the far corner more often than one struck straight there, and neither is sure', () => {
   const preview = buildPreview(), { simulation } = opened(preview, 'curled-shot').M;
   assert.equal(defendersInHisWay(simulation).length, 0, 'the way to the goal is open');
-  const shoots = (kind, afterSeconds) => shootsAt(opened(preview, 'curled-shot'), { metresToTheRight: -3, afterSeconds, power: 0.3, kind });
-  for (const afterSeconds of [1.1, 1.3, 1.6]) assert.equal(shoots('placed', afterSeconds), 'goal', `placed after ${afterSeconds} s`);
-  for (const afterSeconds of [1.1, 1.4]) assert.equal(shoots(undefined, afterSeconds), 'save', `struck straight after ${afterSeconds} s`);
+  const goals = kind => [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2, 2.2].filter(afterSeconds => shootsAt(opened(preview, 'curled-shot'), { metresToTheRight: -3, afterSeconds, power: 0.3, kind }) === 'goal').length;
+  const [placed, straight] = [goals('placed'), goals()];
+  assert.ok(placed > straight && placed < 8, `${placed} and ${straight} of 8`);
 });
 
 test('the ball bounces up to him: he strikes it as it comes when the shot was let go before, and takes it down otherwise', () => {
   const preview = buildPreview(), takes = shotAfterSeconds => takesBallInTheAir(opened(preview, 'bouncing-ball'), { shotAfterSeconds, seconds: 4 });
   for (const afterSeconds of [0, 0.4, 0.8]) {
-    const { shot, goal } = takes(afterSeconds);
+    const { shot, goal, save } = takes(afterSeconds);
     assert.equal(shot?.style, 'halfVolley', `let go after ${afterSeconds} s`);
-    assert.ok(goal);
+    assert.ok(goal ?? save, 'and it goes at the goal');
   }
   const { touch, shot } = takes(Infinity);
   assert.ok(touch.success && touch.kind === 'foot' && !shot);

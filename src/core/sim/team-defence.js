@@ -6,6 +6,7 @@ import { markingPlace, shareOutMen } from './defensive-marking.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { clampSimValue, pointDistance } from './geometry.js';
+import { goalLineCover } from './goal-line-cover.js';
 import { goalSideOf, metresFromOwnGoal, placeFromOwnGoal } from './own-goal.js';
 import { huntsAfterLoss } from './loss-reaction.js';
 import { canPressNow, pressesOnHisOwn, pressingOrder, pressingTarget, threatOf } from './press-choice.js';
@@ -20,16 +21,21 @@ export function planTeamDefence(context) {
   const { simulation, team, manualId } = context, threat = threatOf(simulation);
   const defence = { ...context, threat, lineMetres: backLineMetres(simulation, team) };
   defence.available = defence.available.filter(({ id }) => id !== manualId);
-  const presser = choosePresser(defence, context.available);
+  const presser = isInKeepersHands(simulation) ? null : choosePresser(defence, context.available);
   if (presser) {
     planPressureLanes(defence, presser, give);
     planCover(defence, presser);
   }
+  const lastMan = goalLineCover(defence);
+  if (lastMan) give(defence, lastMan.player, { role: 'goalLine', target: lastMan.target });
   for (const { man, player } of shareOutMen(defence, threat.id)) give(defence, player, { role: 'mark', target: markingPlace(simulation, player, { ...defence, man }), laneTargetId: man.id });
   manCrossingSpots(defence);
   planRebound(defence);
   standInPassingLanes(defence);
 }
+
+// Nobody may stand in the way of a keeper who is about to send the ball out: they all go back to their places.
+const isInKeepersHands = ({ ball }) => ball.heldBy != null;
 
 function give(defence, player, instruction) {
   if (!player) return;

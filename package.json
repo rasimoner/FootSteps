@@ -31,6 +31,7 @@
     "sim:aim-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/aim-report.cjs",
     "sim:flight-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/flight-report.cjs",
     "sim:finesse-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/finesse-report.cjs",
+    "sim:keeper-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/keeper-report.cjs",
     "sim:defence-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/defence-report.cjs",
     "sim:balance-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/balance-report.cjs",
     "sim:strike-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/strike-report.cjs",

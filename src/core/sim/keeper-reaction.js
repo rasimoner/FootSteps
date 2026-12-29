@@ -3,47 +3,71 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { simulationShotGoalProjection } from './shot-trajectory.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import SAVES from '../../data/match-sim-keeper-saves.json';
+import KEEPER_DECISIONS from '../../data/match-sim-keeper-decisions.json';
 import { predictSimulationBall } from './ball-physics.js';
 import { activeScorpionPlan, evaluateScorpionContact, planSimulationScorpion } from './keeper-scorpion.js';
-import { clampSimValue } from './geometry.js';
+import { clampSimValue, pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { comesIntoArms, fieldSideOf, foreseeKeeperMeeting, handsPlane, isInsideHisArms, noteKeeperMeeting } from './keeper-meeting.js';
 import { cornerOf, expectationSeconds } from './keeper-memory.js';
+import { divesEarly, wrongSide } from './keeper-early-dive.js';
+import { readShot } from './keeper-reading.js';
 import { keeperBodyReach, keeperReachDifficulty, simulationShotKeeperReach } from './keeper-reach.js';
+
+const settings = MATCH_SIM_DATA.goalkeeper;
 
 export function armSimulationKeepers(simulation) {
   const shot = simulation.ball.shot;
   for (const team of simulation.teams) {
     if (team.id === shot.teamId) continue;
     const keeper = team.players.find(player => player.slot === 'GK' && !player.sentOff);
-    if (keeper) armKeeper(simulation, keeper);
+    if (keeper) armKeeper(simulation, keeper, { struckAt: simulation.events[shot.eventIndex].strike ? simulation.events[shot.eventIndex].time : simulation.time });
   }
 }
 
-function armKeeper(simulation, keeper) {
+/* A shot that comes off somebody on its way and still goes in: he has to see that first. Before he has moved he looks where it goes now, a little
+   later than for one that comes straight; once he has thrown himself to the one side he cannot get to the other any more. */
+export function seeDeflection(simulation, struckAt) {
+  const { ball } = simulation, event = simulation.events[ball.shot.eventIndex], team = simulation.teams.find(({ id }) => id !== ball.shot.teamId);
+  const keeper = team.players.find(player => player.slot === 'GK' && player.keeper.shotIndex === ball.shot.eventIndex), arrival = simulationShotGoalProjection(simulation);
+  // From right before the line it is in at once.
+  if (!keeper || !arrival || event.keeper.scorpion) return;
+  if (struckAt < keeper.keeper.reactionAt) { delete event.keeper; armKeeper(simulation, keeper, { struckAt, isDeflected: true }); return; }
+  event.keeper.misled = (arrival.position.y - keeper.position.y) * (keeper.keeper.target.y - keeper.position.y) < 0;
+}
+
+function armKeeper(simulation, keeper, { struckAt, isDeflected = false }) {
   if (keeper.duel.state === 'grounded' && keeper.keeper.mode === 'scorpion') return;
-  const settings = MATCH_SIM_DATA.goalkeeper;
-  const reflexes = effectiveCareerKeeperSkill(keeper, 'reflexes') / MATCH_SIM_DATA.attributes.maximum;
-  const ball = simulation.ball;
-  const arrival = simulationShotGoalProjection(simulation) ?? ball, event = simulation.events[ball.shot.eventIndex], corner = usesCareerGameplayRules(simulation) ? cornerOf(arrival.position, fieldSideOf(simulation, keeper)) : null;
-  const delay = settings.reactionMinimum + (1 - reflexes) * settings.reactionSkillSeconds + expectationSeconds(simulation, { fromId: event.fromId, corner })
-    + (keeper.keeper.setSeconds >= settings.setSeconds ? 0 : settings.unsetDelay) + caughtMovingSeconds(simulation, keeper, arrival.position);
-  const struckAt = event.strike ? event.time : simulation.time;
+  const { ball } = simulation, event = simulation.events[ball.shot.eventIndex], arrival = simulationShotGoalProjection(simulation) ?? ball;
+  const isSet = keeper.keeper.setSeconds >= settings.setSeconds;
+  const { delay, ...read } = reactionTo(simulation, keeper, { event, arrival, isSet, isDeflected }), target = read.early === 'wrong' ? wrongSide(keeper, arrival.position) : arrival.position;
   keeper.keeper = { ...keeper.keeper, shotIndex: ball.shot.eventIndex, reactionAt: struckAt + delay,
-    launchPosition: { ...keeper.position }, launchMode: keeper.keeper.mode, target: { ...arrival.position, height: arrival.height }, mode: 'reacting' };
-  event.keeper = { set: keeper.keeper.setSeconds >= settings.setSeconds, reactionSeconds: delay,
-    distance: Math.hypot(ball.position.x - keeper.position.x, ball.position.y - keeper.position.y),
-    lateralDistance: Math.abs(arrival.position.y - keeper.position.y), contact: false, saved: false, ...(corner ? { corner } : {}) };
-  const scorpion = planSimulationScorpion(simulation, keeper, event);
+    launchPosition: { ...keeper.position }, launchMode: keeper.keeper.mode, target: { ...target, height: arrival.height }, mode: 'reacting' };
+  event.keeper = { set: isSet, reactionSeconds: delay, distance: pointDistance(ball.position, keeper.position),
+    lateralDistance: Math.abs(arrival.position.y - keeper.position.y), contact: false, saved: false, ...read };
+  const scorpion = isDeflected ? null : planSimulationScorpion(simulation, keeper, event);
   if (scorpion) event.keeper.scorpion = scorpion;
   else foreseeKeeperMeeting(simulation, keeper, struckAt);
 }
 
+function reactionTo(simulation, keeper, { event, arrival, isSet, isDeflected }) {
+  const reflexes = effectiveCareerKeeperSkill(keeper, 'reflexes') / MATCH_SIM_DATA.attributes.maximum;
+  const seconds = settings.reactionMinimum + (1 - reflexes) * settings.reactionSkillSeconds + (isSet ? 0 : settings.unsetDelay);
+  if (!usesCareerGameplayRules(simulation)) return { delay: seconds };
+  const corner = cornerOf(arrival.position, fieldSideOf(simulation, keeper)), { seconds: readingSeconds, ...seen } = readShot(simulation, keeper, arrival), early = isDeflected ? null : divesEarly(simulation, keeper);
+  const delay = seconds + expectationSeconds(simulation, { fromId: event.fromId, corner }) + caughtMovingSeconds(keeper, arrival.position) + readingSeconds + changeSeconds({ early, isDeflected });
+  return { delay: Math.max(MATCH_SIM_DATA.clock.stepSeconds / 2, delay), ...seen, ...(corner ? { corner } : {}), ...(early ? { early } : {}) };
+}
+
+function changeSeconds({ early, isDeflected }) {
+  if (isDeflected) return KEEPER_DECISIONS.deflected.laterSeconds;
+  return early ? -KEEPER_DECISIONS.early.soonerSeconds : 0;
+}
+
 // A keeper whom the shot catches on the move has to stop himself first, the more so when the ball goes the other way.
-function caughtMovingSeconds(simulation, { position, velocity }, arrival) {
-  if (!usesCareerGameplayRules(simulation)) return 0;
+function caughtMovingSeconds({ position, velocity }, arrival) {
   const { delaySecondsPerSpeed, maximumDelaySeconds, wrongFootedShare } = SAVES.caughtMoving, speed = Math.hypot(velocity.x, velocity.y);
-  if (speed <= MATCH_SIM_DATA.goalkeeper.setSpeed) return 0;
+  if (speed <= settings.setSpeed) return 0;
   const isWrongFooted = velocity.y * (arrival.y - position.y) < 0;
   return Math.min(maximumDelaySeconds, delaySecondsPerSpeed * speed * (isWrongFooted ? wrongFootedShare : 1));
 }

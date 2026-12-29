@@ -17,9 +17,10 @@ function facingKeeper(options) {
 const headingOf = direction => direction > 0 ? 0 : Math.PI;
 
 /* He shoots, and the ball goes where the test wants it: over the line `y` from the middle of the goal and so high, after `seconds`. */
-function shootTo({ api, simulation, forward }, { y, height = 0, seconds = 0.6 }) {
+function shootTo({ api, simulation, forward }, { y, height = 0, seconds = 0.6, penalty = false }) {
   api.requestSimulationShot(simulation);
   const { ball } = simulation;
+  if (penalty) ball.shot.penalty = simulation.events[ball.shot.eventIndex].penalty = true;
   ball.velocity = { x: (forward * GOAL_LINE - ball.position.x) / seconds, y: (y - ball.position.y) / seconds };
   ball.verticalVelocity = (height - ball.height + GRAVITY * seconds ** 2 / 2) / seconds;
   ball.spin = 0;

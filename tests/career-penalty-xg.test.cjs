@@ -53,9 +53,8 @@ test('penalty reporting xG does not change the existing rating categorization',(
   assert.deepEqual(api.simulationPlayerRatings(sim)[taker.id],current);
 });
 
-test('a repeated mark does not count a penalty twice and the match UI receives the same total',()=>{
+test('a penalty counts once and the match UI receives the same total',()=>{
   const {api,sim,team,shot}=penalty({side:0,direction:1,manual:true});
-  api.markSimulationPenaltyShot(sim);
   assert.equal(sim.statistics.teams[team.id].shots,1);
   assert.equal(sim.statistics.teams[team.id].xg,.75);
   assert.equal(shot.xg,.75);

@@ -5,14 +5,23 @@ const { plain } = require('./support/lab.cjs');
 
 const everybody = ({ teams }) => teams.flatMap(team => team.players);
 
-// A career match at the first moment that `isReached`, saved there and opened again.
-function savedAt(isReached) {
+function matchUntil(isReached, salt) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=75;startMatch();pauseLive()');
+  game.run(`S=fresh();init();S.matchSalt=${salt};startMatch();pauseLive()`);
   const { api } = game, { simulation } = api.M;
   simulation.paused = false;
   for (let step = 0; step < 1200 && !isReached(simulation); step++) api.stepSimulation(simulation);
-  assert.ok(isReached(simulation), 'the moment comes');
+  return isReached(simulation) ? game : null;
+}
+
+// Not every match has every moment.
+const SALTS = [75, 76, 77, 78, 79];
+
+// A career match at the first moment that `isReached`, saved there and opened again.
+function savedAt(isReached) {
+  const game = SALTS.map(salt => () => matchUntil(isReached, salt)).reduce((found, play) => found ?? play(), null);
+  assert.ok(game, 'the moment comes');
+  const { api } = game, { simulation } = api.M;
   game.run('save()');
   const reopened = loadGame({ quiet: true, storage: new Map(game.storage) });
   return { api, simulation, reopened, restored: reopened.api.M.simulation };

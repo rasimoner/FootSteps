@@ -28,9 +28,10 @@ export function reachWithBothHands(runtime, actor, grip) {
   }
 }
 
-// Animate only an observed glove contact. No ball or horizontal root movement belongs to the pose.
+/* Animate only an observed glove contact. No ball or horizontal root movement belongs to the pose. A keeper who has seen it coming goes up for it
+   by himself. */
 function observedPunch(actor, frame) {
-  if (!actor.keeper || frame.ball.heldBy === actor.id) return null;
+  if (!actor.keeper || actor.sceneSaves || frame.ball.heldBy === actor.id) return null;
   const settings = SIM_VIEW_DATA.pose.keeperPunch;
   const contact = frame.contacts.findLast(event => event.type === 'keeperPunch' && event.fromId === actor.id
     && event.time <= frame.physicsTime + settings.prepareSeconds);

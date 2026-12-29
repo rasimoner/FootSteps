@@ -138,6 +138,8 @@ Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Özel stilli paslar (topuk, rabona, bakmadan pas hazırlığı) `sim/pass-technique.js`'teki kendi süresini kullanır; `strike-process.js` ile birleştirilmedi.
 - Maç olaylarının kariyer kopyası (`M.events`), şutun isabetini anlatıldığı an bildiği kadarıyla saklar; isabet bir an sonra belli olursa kopya güncellenmez (0.40.1'de de vardı, 14 maçta 1). İstatistikler motordan geldiği için etkilenmez.
 - Kaleci şutu kendi hizasındaki (saha boyuna dik) düzlemde karşılar. Dip çizgiye yakın, çok dar açıdan gelen ve onunla direk arasından geçen top o düzlemi uzakta keser; kaleci yetişebileceği topa bazen uzanmaz. Düzlem topun yoluna dik olmalı (`keeper-meeting.js`, `keeper-reach.js`).
+- Gol beklentisi (xG) şutun yerini, açısını ve kalabalığı bilir, adamın kaleciyle yalnız kalıp kalmadığını bilmez: bire bir şutlara 0,07-0,10 verir, oysa bunların yaklaşık üçte biri goldür. 0.47.0'da görüldü; denge ayarıyla birlikte ele alınacak.
+- Sert gelen topun önüne giren savunmacıya top son karelerde hafifçe bükülerek gider (10 dakikalık oyunda birkaç kez); motor topu adımın sonunda alır, çizim ayağa götürür.
 
 
 ## Faz 4: saniyelik simülasyon ve laboratuvar

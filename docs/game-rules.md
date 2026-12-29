@@ -185,7 +185,13 @@ Santrada vuruşu yapan topun gerisinde bekler ve düdükten sonra vurur. Kaleci 
 
 Top rakipteyken kaleci hep topa bakar: yan adım ve geri adımla yer değiştirir, yalnız uzak bir yere dönüp koşar. Şut hazırlanırken ayaklarını yere basar; yürürken yakalanırsa tepkisi gecikir, ters yöne yürüyorsa daha çok gecikir. Aynı oyuncu üst üste iki kez aynı köşeye vurduysa kaleci orayı bekler: yine oraya gelirse 0,05 saniye erken, başka yere gelirse 0,05 saniye geç davranır. Çok yakından vurulan topa yalnız gövdesi ve o ana kadar açılabilen kolu bacağı değer.
 
-Kaleci topla kale ortasının arasında durur; bire birde öne çıkıp açıyı kapatır, orta havadayken topun ineceği yere gider. Kurtarışı topun geldiği yer ve kalan süre belirler: tutar, yumruklar, çeler, ayağıyla keser ya da uzanıp parmak ucuyla çevirir. Açık oyunda parmak ucuna gelen top dışarı döner; penaltıda kaleci çizgiden erken çıkamadığı için aynı dokunuş topu içeri kaçırabilir.
+Kaleci topla kale ortasının arasında durur. Çizgisini iki şey için bırakır: kendisinin önce yetişeceği boş top ve arada savunmacı olmadan gelen adam. Tek başına gelen adama karşı şuttan önce çıkar, durur ve açıyı kapatır; top yaklaştıkça çizgisine daha yakın durur. Top ayaktan açılırsa üstüne yatar; o anda topu yana alan adamın önü boş kalır. Ortada, rakipten önce elinin yetişeceği topa çıkar: rahatsa tutar, sert gelirse ya da kalabalıksa yumruklar, yetişemeyeceğine çıkmaz.
+
+Kaleci kusursuz okumaz. Falsolu topu ve önündeki adamların arkasından gelen şutu biraz geç görür, tepkisi her seferinde az da olsa değişir. Çok yakından vurulan topta bazen görmeden atlar: doğru tahmin ederse erken varır, yanlış tahmin ederse öteki köşede kalır. Birine çarpıp yön değiştiren şut hâlâ şuttur; kaleci atlamışsa dönemez. Penaltıda bunların hiçbiri geçerli değildir. Kaleci çıkmışsa en yakın savunmacı çizgiye koşar ve topu oradan çıkarabilir.
+
+Kaleci topu tutunca, önünde boş bir arkadaşı varsa ve rakibin en az beş oyuncusu geride kalmışsa hemen elle atar. Yoksa beş saniye bekleyip oyunu sakinleştirir ve yolunda kimse durmayan birine verir. Top elindeyken rakipler ondan uzaklaşır. Kaleciyi sen yönetiyorsan ne zaman atacağına sen karar verirsin.
+
+Kurtarışı topun geldiği yer ve kalan süre belirler: tutar, yumruklar, çeler, ayağıyla keser ya da uzanıp parmak ucuyla çevirir. Açık oyunda parmak ucuna gelen top dışarı döner; penaltıda kaleci çizgiden erken çıkamadığı için aynı dokunuş topu içeri kaçırabilir.
 
 Topu olmayan bütün oyuncular topa ya da topla adamının arasına yarı dönük durur; adamı arkasına koşunca döner ve koşar. Senin yönettiğin oyuncu çubuğa göre döner.
 

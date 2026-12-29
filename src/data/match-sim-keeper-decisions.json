@@ -1,0 +1,81 @@
+{
+  "alone": {
+    "fromMetres": 28,
+    "besideMetres": 15,
+    "coverWidthMetres": 2.5,
+    "outMetresByBall": [[0, 0.6], [3, 1.8], [6, 3.6], [8, 5], [10, 5.4], [14, 5.6], [18, 6.2], [24, 6], [28, 4.5]],
+    "leastShare": 0.8,
+    "nearPostShare": 0.12
+  },
+  "race": {
+    "withinMetres": 40,
+    "rivalsWithinMetres": 25,
+    "insideBoxMetres": 0.5,
+    "aheadSeconds": 0.1,
+    "unsureSeconds": 0.3
+  },
+  "smother": {
+    "withinMetres": 2.6,
+    "farthestMetres": 1.9,
+    "diveSeconds": 0.3,
+    "misjudgesMetres": 0.6,
+    "behindMetres": 0.25,
+    "besideMetres": 0.8,
+    "handsMetres": 0.55,
+    "touchMetres": 0.85,
+    "highestMetres": 0.8,
+    "pushSpeed": 5,
+    "closedMetres": 0.3,
+    "openMetres": 0.9,
+    "goesShare": { "closed": 0.03, "open": 0.5, "impatient": 0.1 }
+  },
+  "dive": { "speed": 3.7 },
+  "reading": {
+    "variesSeconds": 0.09,
+    "secondsPerBentMetre": 0.03,
+    "mostBentSeconds": 0.1,
+    "hidesWithinMetres": 0.55,
+    "secondsPerManInTheWay": 0.07,
+    "mostHiddenSeconds": 0.16
+  },
+  "early": {
+    "withinSeconds": 0.42,
+    "calmShare": 0.1,
+    "nervousShare": 0.45,
+    "rightShare": 0.35,
+    "rightSkillShare": 0.3,
+    "soonerSeconds": 0.14,
+    "leftBehindMetres": 0.45,
+    "wrongWayMetres": 1.6
+  },
+  "deflected": { "leastSpeed": 8, "laterSeconds": 0.08 },
+  "highBall": {
+    "handsMetres": 2.6,
+    "outMetres": 11,
+    "besideMetres": 10,
+    "lookSeconds": 0.05,
+    "aheadSeconds": 0,
+    "unsureSeconds": 0.15,
+    "crowdMetres": 1.4,
+    "softSpeed": 12,
+    "hardPerSpeed": 0.08,
+    "hardPerRival": 0.5,
+    "daresAtLeast": 0.2,
+    "daresWithSkill": 0.6,
+    "foreseenSeconds": 0.6,
+    "foreseesEverySeconds": 0.02,
+    "foreseesToSeconds": 0.001
+  },
+  "quickThrow": {
+    "withinSeconds": 1.8,
+    "rivalsCaughtUpfield": 5,
+    "nearestMetres": 12,
+    "farthestMetres": 32,
+    "freeMetres": 5,
+    "laneMetres": 2.5,
+    "roomAheadMetres": 7,
+    "leadSeconds": 0.8,
+    "calmSeconds": 5,
+    "mostSeconds": 8
+  }
+}

@@ -19,7 +19,7 @@ function career({ fixture = 0, manual = false, rivalKeeper = false } = {}) {
   return { api, sim, team, rivals, keeper, direction };
 }
 
-function cross(c, { speed = 15, height = 1.65, gap = .4, outside = false, sameTeam = false } = {}) {
+function cross(c, { speed = 22, height = 1.65, gap = .4, outside = false, sameTeam = false } = {}) {
   const { api, sim, keeper, direction } = c;
   const side = sameTeam ? c.team : c.rivals;
   const winger = side.players.find(p => p.slot === 'RW'), striker = side.players.find(p => p.slot === 'ST');
@@ -61,11 +61,14 @@ for (const fixture of [0, 1]) for (const manual of [false, true]) for (const riv
   });
 }
 
-test('a catchable cross is held; an out-of-reach, own-team or outside-box cross is not punched', () => {
+test('a catchable cross is held, a high one that comes slowly enough too; an out-of-reach, own-team or outside-box cross is not punched', () => {
   const held = career();
   cross(held, { speed: 8 });
   assert.equal(held.sim.ball.heldBy, held.keeper.id);
-  for (const options of [{ height: 2.65 }, { gap: 3 }, { outside: true }, { sameTeam: true }]) {
+  const high = career();
+  cross(high, { speed: 13, height: 2.65 });
+  assert.equal(high.sim.ball.heldBy, high.keeper.id);
+  for (const options of [{ height: 2.95 }, { gap: 3 }, { outside: true }, { sameTeam: true }]) {
     const c = career();
     cross(c, options);
     assert.equal(c.sim.events.filter(e => e.type === 'keeperPunch').length, 0);
@@ -129,11 +132,12 @@ for (const fixture of [0, 1]) for (const height of [1.65, 1.98]) test(`3D gloves
   assert.equal(actor.model.position.z, position.z);
 });
 
-test('a cross launched by the normal pass solver reaches the gloves and flies back out', () => {
+test('a cross launched by the normal pass solver reaches the gloves and flies back out when there are men around the keeper', () => {
   const { api, sim, keeper, rivals, direction } = career();
   const winger = rivals.players.find(p => p.slot === 'RW'), striker = rivals.players.find(p => p.slot === 'ST');
   winger.position = { x: -47 * direction, y: 30 };
   striker.position = { x: -41 * direction, y: -5 };
+  for (const [index, slot] of ['CAM', 'LW'].entries()) rivals.players.find(p => p.slot === slot).position = { x: keeper.position.x + index * 1.8 - .9, y: 1.1 };
   winger.attributes.passing = api.MATCH_SIM_DATA.attributes.maximum;
   api.placeSimulationBall(sim, { teamId: rivals.id, ownerId: winger.id, position: winger.position });
   api.releaseSimulationPass(sim, winger, { toId: striker.id, target: keeper.position, lofted: true, cross: true });

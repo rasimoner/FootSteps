@@ -14,7 +14,9 @@ const { findCrowdedBall, findHighBall, findPlayOfBoth } = require('./support/mat
 /* Whoever dribbles, the ball meets his boots from outside: no leg goes through it, and it turns only where a boot is at
    it. Measured on the mesh the phone draws, for the user's player, his team-mates and the other team alike. */
 const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS = 0.015;
-const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTLED_SECONDS = 3, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3, MOST_CURVES_TO_A_TAKER = 1;
+const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTLED_SECONDS = 3, LONGEST_FLIGHT_SECONDS = 1.5, FARTHEST_AFTER_A_CROSS = 3;
+// A hard ball that a defender steps in front of still bends to his boot in its last pictures.
+const MOST_CURVES_TO_A_TAKER = 2;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 const MATCHES = { manager: api => findPlayOfBoth(api, { mode: 'manager', seconds: 25 }).frames, player: api => findPlayOfBoth(api, { mode: 'player', seconds: 25 }).frames, 'three boots at one ball': api => findCrowdedBall(api).frames,

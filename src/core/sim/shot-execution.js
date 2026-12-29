@@ -42,7 +42,7 @@ export function releaseSimulationShot(simulation, owner, option) {
     power: Math.hypot(flight.velocity.x, flight.velocity.y), target: { ...option.target }, style: option.style, onTarget: false });
   Object.assign(ball, flight, { ownerId: null, heldBy: null, flight: null, carry: null, restart: null, excludedId: owner.id,
     controlAfterTick: simulation.tick + owner.limits.reactionTicks, lastTouchId: owner.id, lastTouchTeamId: owner.teamId,
-    shot: { eventIndex, fromId: owner.id, teamId: owner.teamId, assistId, launchTick: simulation.tick, saved: false }, assist: null, backpassTeamId: null });
+    shot: { eventIndex, fromId: owner.id, teamId: owner.teamId, assistId, launchTick: simulation.tick, saved: false, ...(option.penalty ? { penalty: true } : {}) }, assist: null, backpassTeamId: null });
   const stats = simulation.statistics.teams[owner.teamId];
   stats.shots++; stats.xg += option.xg;
   simulation.shooting = { option, path: [fromPos], lastShotTick: simulation.tick };
@@ -51,12 +51,10 @@ export function releaseSimulationShot(simulation, owner, option) {
   armSimulationKeepers(simulation);
 }
 
-// A penalty's pre-shot reporting probability is not the open-play decision score.
-// Mark the actual shot event after its unchanged flight has been released.
-export function markSimulationPenaltyShot(simulation) {
-  const shot = simulation.ball.shot, event = simulation.events[shot.eventIndex];
-  shot.penalty = true;
-  Object.assign(event, { penalty: true, restartKind: 'penalty' });
+// The keeper has to know that it is a penalty before he sees it coming. Its pre-shot reporting probability is not the open-play decision score.
+export function releaseSimulationPenalty(simulation, taker, option) {
+  releaseSimulationShot(simulation, taker, { ...option, penalty: true });
+  Object.assign(simulation.events[simulation.ball.shot.eventIndex], { penalty: true, restartKind: 'penalty' });
   updateSimulationShotExpectedGoals(simulation, RESTART_DATA.penalty.expectedGoals);
 }
 

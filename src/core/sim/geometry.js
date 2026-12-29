@@ -15,6 +15,12 @@ export function limitVector(vector, maximum) {
   return { x: vector.x * factor, y: vector.y * factor };
 }
 
+// The place so many metres from `from` on the way to `to`, and no farther than that.
+export function pointTowards(from, to, metres) {
+  const share = Math.min(1, metres / (pointDistance(from, to) || 1));
+  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+}
+
 export function projectOntoSegment(point, start, end) {
   const line = subtractPoints(end, start);
   const squared = line.x * line.x + line.y * line.y;

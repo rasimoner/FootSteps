@@ -2,7 +2,7 @@ import SANTRA_DATA from '../../data/santra.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { strikeShot } from './manual-shot.js';
-import { releaseSimulationShot, markSimulationPenaltyShot } from './shot-execution.js';
+import { releaseSimulationPenalty, releaseSimulationShot } from './shot-execution.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { freeKickAimMetres, freeKickBend } from './free-kick-path.js';
@@ -92,9 +92,10 @@ function restartCameraAim(simulation, restart) {
 export function releaseManualRestart(simulation, taker, restart) {
   const { input, kind } = restart;
   if (kind === 'penalty' || (kind === 'freeKick' && !restart.indirect && input.action === 'shot')) {
-    releaseSimulationShot(simulation, taker, deadBallShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) }));
-    if (kind === 'penalty') markSimulationPenaltyShot(simulation);
+    const option = deadBallShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) });
+    if (kind === 'penalty') releaseSimulationPenalty(simulation, taker, option);
     else {
+      releaseSimulationShot(simulation, taker, option);
       simulation.ball.shot[kind] = true;
       Object.assign(simulation.events.at(-1), { restartKind: kind, penalty: false });
     }

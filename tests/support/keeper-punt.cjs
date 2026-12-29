@@ -1,5 +1,7 @@
 const { loadGame } = require('./game.cjs');
 
+const CALMED_DOWN_TICKS = 51;
+
 function puntFixture({ manual = false, opponent = false, direction = 1, turn = 0 } = {}) {
   const { api, run } = loadGame({ quiet: true });
   run('S=fresh();init();S.matchSalt=73;startMatch()');
@@ -15,7 +17,7 @@ function puntFixture({ manual = false, opponent = false, direction = 1, turn = 0
   // The other keeper is at his own goal, not in the way of the kick.
   sim.teams.find(side => side !== team).players.find(p => p.slot === 'GK').position = { x: 50 * direction, y: 0 };
   api.claimSimulationKeeperBall(sim, keeper);
-  sim.tick += 40;
+  sim.tick += CALMED_DOWN_TICKS;
   sim.physicsTime = sim.time = sim.tick * .1;
   const control = manual ? { derby: true, playerId: keeper.id, receiver, request: { kind: 'loft' } } : undefined;
   api.advanceSimulationKeeperPossession(sim, control);
