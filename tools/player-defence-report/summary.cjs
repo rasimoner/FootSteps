@@ -30,11 +30,20 @@ function winRow(wins) {
   return { wins: wins.length, 'median s': at(0.5), 'slowest tenth s': at(0.9), 'not at all %': share(wins, row => row.seconds == null) };
 }
 
+const mean = (rows, key) => Number((rows.reduce((sum, row) => sum + row[key], 0) / rows.length).toFixed(2));
+
+function halfRow(halves) {
+  const theirMinutes = halves.reduce((sum, { theirSeconds }) => sum + theirSeconds, 0) / 60, theirShots = halves.reduce((sum, row) => sum + row.theirShots, 0);
+  return { halves: halves.length, 'our shots': mean(halves, 'shots'), 'their shots': mean(halves, 'theirShots'), 'their shots for a minute with the ball': Number((theirShots / theirMinutes).toFixed(2)),
+    'fitness left': mean(halves, 'fitness'), 'fitness of the most tired': mean(halves, 'mostTired') };
+}
+
 const SUMMARIES = {
   duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
   tackles: tackles => Object.fromEntries(Object.entries(groupBy(tackles, 'button')).map(([button, rows]) => [`one press: ${button}`, tackleRows(rows)])),
   slides: slides => ({ 'a ball that comes by': slideRows(slides) }),
   wins: wins => ({ 'the ball won, and the button pressed at once': Object.fromEntries(Object.entries(groupBy(wins, 'action')).map(([action, rows]) => [action, winRow(rows)])) }),
+  halves: halves => ({ 'whole first halves, the second man called': Object.fromEntries(Object.entries(groupBy(halves, 'use')).map(([use, rows]) => [use, halfRow(rows)])) }),
   passes: passes => ({ 'after their pass, stick pushed': { all: passRow(passes) } }),
 };
 

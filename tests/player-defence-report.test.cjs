@@ -9,6 +9,12 @@ test('the player defence report tells how each habit of the thumb ends', () => {
   assert.equal(rows.runs['foul %'], 100);
 });
 
+test('the player defence report sets their shots against the time they have the ball', () => {
+  const half = fields => ({ use: 'always', shots: 2, theirShots: 1, theirSeconds: 60, fitness: 90, mostTired: 80, ...fields });
+  const { always } = summarizePlayerDefence({ halves: [half({}), half({ shots: 3, theirShots: 2, theirSeconds: 30, mostTired: 70 })] })['whole first halves, the second man called'];
+  assert.deepEqual(Object.values(always), [2, 2.5, 1.5, 2, 90, 75]);
+});
+
 test('the player defence report keeps the tackles in time and the others apart', () => {
   const tackle = (timing, end) => ({ button: 'tackle', timing, end });
   const { 'one press: tackle': rows } = summarizePlayerDefence({ tackles: [tackle('in time', 'won'), tackle('in time', 'missed'), tackle('from behind', 'foul'), tackle('too far', 'missed')] });
