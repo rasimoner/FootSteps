@@ -1,0 +1,38 @@
+const { clock } = require('../../src/data/match-sim.json');
+const { takeHand } = require('../dribble-report/hand.cjs');
+const { playFirstHalf } = require('../body-report/career-half.cjs');
+const { holderId, metres, onHisFeet, theirCarrier, usersTeam } = require('./moments.cjs');
+const { REACHES, mayTackle, timingOf } = require('./opening.cjs');
+const { towardsBall } = require('./habits.cjs');
+
+const WATCHED_SECONDS = 2, EVERY_STEPS = 3;
+const PRESSES = { tackle: { action: 'tackle', footOnly: true }, slide: { action: 'slide' } };
+
+/* One press of a button from wherever somebody of the team stands within reach of the man with the ball, whether he should or not: what
+   becomes of it, by whether it came in time. */
+function singleTackles(game, { fixture, view }) {
+  const tackles = [];
+  playFirstHalf({ fixture, view }, (simulation, api) => {
+    if (simulation.tick % EVERY_STEPS || !theirCarrier(simulation)) return;
+    const near = usersTeam(simulation).players.filter(player => onHisFeet(player) && mayTackle(simulation, player) && metres(player.position, simulation.ball.position) <= REACHES.slide);
+    if (!near.length) return;
+    const checkpoint = JSON.stringify(api.snapshotSimulation(simulation));
+    for (const { id, position } of near) for (const button of Object.keys(PRESSES)) {
+      if (metres(position, simulation.ball.position) <= REACHES[button]) tackles.push({ time: Number(simulation.time.toFixed(1)), button, ...pressOnce(game, checkpoint, { id, button }) });
+    }
+  });
+  return tackles;
+}
+
+function pressOnce(game, checkpoint, { id, button }) {
+  const hand = takeHand(game, checkpoint), { simulation, session } = hand, since = simulation.events.length;
+  Object.assign(session, { selectedId: id, defending: true });
+  const man = usersTeam(simulation).players.find(player => player.id === id), timing = timingOf(simulation, man);
+  hand.step({ ...towardsBall(hand), ...PRESSES[button] });
+  const isOurs = () => usersTeam(simulation).players.some(player => player.id === holderId(simulation)), isFoul = () => simulation.events.slice(since).some(({ type, fromId }) => type === 'foul' && fromId === id);
+  let isWon = isOurs();
+  for (let step = 1; step < WATCHED_SECONDS / clock.stepSeconds && !isWon && !isFoul(); step++) { hand.step(towardsBall({ simulation, session: { selectedId: id } })); isWon = isOurs(); }
+  return { timing, end: isFoul() ? 'foul' : isWon ? 'won' : 'missed' };
+}
+
+module.exports = { singleTackles };

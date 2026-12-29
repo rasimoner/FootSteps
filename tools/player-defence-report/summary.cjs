@@ -1,0 +1,30 @@
+const PERCENT = 100;
+const share = (rows, holds) => rows.length ? Number((rows.filter(holds).length / rows.length * PERCENT).toFixed(1)) : null;
+const groupBy = (rows, key) => Object.groupBy(rows, row => row[key]);
+const isWon = ({ end }) => end.startsWith('won');
+
+function duelRow(duels) {
+  const pressed = duels.flatMap(({ timings }) => timings);
+  return { moments: duels.length, 'won %': share(duels, isWon), 'by a team-mate %': share(duels, ({ end }) => end === 'won by a team-mate'), 'foul %': share(duels, ({ end }) => end === 'foul'),
+    'they keep it %': share(duels, ({ end }) => end === 'they keep it'), presses: pressed.length, 'in time %': share(pressed, timing => timing === 'in time') };
+}
+
+const tackleRow = tackles => ({ tackles: tackles.length, 'won cleanly %': share(tackles, isWon), 'foul %': share(tackles, ({ end }) => end === 'foul'), 'missed %': share(tackles, ({ end }) => end === 'missed') });
+
+function tackleRows(tackles) {
+  const { 'in time': timely = [], ...others } = groupBy(tackles, 'timing');
+  return { 'in time': tackleRow(timely), 'at the wrong time': tackleRow(Object.values(others).flat()), ...Object.fromEntries(Object.entries(others).map(([timing, rows]) => [`  ${timing}`, tackleRow(rows)])) };
+}
+
+const passRow = passes => ({ passes: passes.length, 'the best man in hand after 0.3 s %': share(passes, ({ isBest }) => isBest), 'was the best before %': share(passes, ({ wasBest }) => wasBest), 'another man in hand %': share(passes, ({ hasChanged }) => hasChanged),
+  'a team-mate 5 m nearer when it has come %': share(passes.filter(({ isFar }) => isFar != null), ({ isFar }) => isFar) });
+
+const SUMMARIES = {
+  duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
+  tackles: tackles => Object.fromEntries(Object.entries(groupBy(tackles, 'button')).map(([button, rows]) => [`one press: ${button}`, tackleRows(rows)])),
+  passes: passes => ({ 'after their pass, stick pushed': { all: passRow(passes) } }),
+};
+
+const summarizePlayerDefence = measured => Object.assign({}, ...Object.entries(measured).map(([kind, rows]) => SUMMARIES[kind](rows)));
+
+module.exports = { summarizePlayerDefence };
