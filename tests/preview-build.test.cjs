@@ -76,11 +76,12 @@ test('a through ball in time breaks the flat line, along the grass or over it; a
   for (const power of [0.1, 0.5]) assert.notEqual(gives(1.4, power).toId, RUNNER, 'too late');
 });
 
-test('the ball is nearly always won back by who presses and puts his foot in when he is near, while a team-mate covers behind him; not by who waits', () => {
-  const preview = buildPreview(), defends = plan => winsBallBack(opened(preview, 'win-it-back'), { seconds: 5, ...plan });
-  const tries = [0, 0.2, 0.4, 0.6, 0.8, 1].map(afterSeconds => defends({ presses: true, afterSeconds }));
-  assert.ok(tries.every(({ isCovered }) => isCovered), 'a team-mate is behind him');
-  assert.ok(tries.filter(({ isWon }) => isWon).length >= tries.length - 1, `won back ${tries.filter(({ isWon }) => isWon).length} times out of ${tries.length}`);
+test('the ball is won back by who presses and puts his foot in as the ring lights up, while a team-mate covers behind him; hardly by who jabs at it, and not by who waits', () => {
+  const preview = buildPreview(), defends = plan => winsBallBack(opened(preview, 'win-it-back'), { seconds: 5, ...plan }), wins = tries => tries.filter(({ isWon }) => isWon).length;
+  const starts = [0, 0.2, 0.4, 0.6, 0.8, 1], inTime = starts.map(afterSeconds => defends({ presses: true, afterSeconds })), hasty = starts.map(afterSeconds => defends({ presses: true, isHasty: true, afterSeconds }));
+  assert.ok(inTime.every(({ isCovered }) => isCovered), 'a team-mate is behind him');
+  assert.ok(wins(inTime) >= starts.length - 1, `won back ${wins(inTime)} times out of ${starts.length}`);
+  assert.ok(wins(hasty) < wins(inTime), `jabbing at it won it ${wins(hasty)} times`);
   assert.equal(defends({ presses: false }).isWon, false);
 });
 

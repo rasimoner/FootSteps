@@ -161,21 +161,17 @@ function takesPassAlong(api, stick) {
   return { speed: speedOf(receiver, stick), isHis: holds(simulation, receiver) };
 }
 
-const PUTS_FOOT_IN_METRES = 1, LETS_GO_STEPS = 2;
-
-/* The opponent has the ball: the user holds the button of the pressing man, lets go when he is near and taps it once, or does nothing. Whether
-   the ball is his team's by the end, and whether a team-mate was behind him on the way there. */
-function winsBallBack(api, { presses, afterSeconds = 0, seconds }) {
-  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation);
+/* The opponent has the ball: the user holds the button of the pressing man and taps it as the ring round the ball lights up, puts his foot in as
+   soon as he is anywhere near, or does nothing. Whether the ball is his team's by the end, and whether a team-mate was behind him on the way. */
+function winsBallBack(api, { presses, isHasty = false, afterSeconds = 0, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), taps = isHasty ? ['open', 'covered', 'behind', 'far'] : ['open'];
   api.setCareerControl(api.M, true);
-  const presser = () => team.players.find(({ id }) => id === api.careerControl(api.M).selectedId), metresToBall = ({ position }) => Math.hypot(position.x - ball.position.x, position.y - ball.position.y);
-  let near = 0, isCovered = false;
+  const presser = () => team.players.find(({ id }) => id === api.careerControl(api.M).selectedId);
+  let isCovered = false;
   const press = step => {
     if (step * clock.stepSeconds < afterSeconds) return {};
-    if (near || metresToBall(presser()) < PUTS_FOOT_IN_METRES) near++;
     isCovered ||= team.players.some(({ role }) => role === 'cover');
-    if (!near || near > LETS_GO_STEPS + 1) return { action: 'press' };
-    return near > LETS_GO_STEPS ? { action: 'tackle', footOnly: true } : {};
+    return taps.includes(api.tackleMoment(simulation, presser())) ? { action: 'tackle', footOnly: true } : { action: 'press' };
   };
   playOn(api, { input: presses ? press : undefined, seconds, until: () => ball.ownerId != null && ball.teamId === team.id });
   return { isWon: ball.teamId === team.id, isCovered };
