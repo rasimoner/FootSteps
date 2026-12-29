@@ -1,0 +1,133 @@
+{
+ "first": 400,
+ "fixtures": 80,
+ "one against one": {
+  "all": {
+   "duels": 186,
+   "goal %": 15.1,
+   "saved %": 45.2,
+   "taken by the keeper %": 1.1,
+   "throws himself at the ball %": 2.2,
+   "turns back on the way %": 15.6,
+   "metres out at the shot": 4.1,
+   "goal of the shots %": 17.7
+  }
+ },
+ "crosses end with": {
+  "attacker": {
+   "times": 37,
+   "%": 74
+  },
+  "defender": {
+   "times": 11,
+   "%": 22
+  },
+  "taken": {
+   "times": 1,
+   "%": 2
+  },
+  "nobody": {
+   "times": 1,
+   "%": 2
+  }
+ },
+ "shots": {
+  "all": {
+   "shots": 225,
+   "xG": 26.8,
+   "goals": 43,
+   "goals / xG %": 160.6,
+   "goal of those at the goal %": 29.7
+  },
+  "0-12 m": {
+   "shots": 80,
+   "xG": 15.3,
+   "goals": 16,
+   "goals / xG %": 104.3,
+   "goal of those at the goal %": 39
+  },
+  "12-18 m": {
+   "shots": 134,
+   "xG": 10.9,
+   "goals": 26,
+   "goals / xG %": 238.9,
+   "goal of those at the goal %": 26.8
+  },
+  "18 m +": {
+   "shots": 11,
+   "xG": 0.6,
+   "goals": 1,
+   "goals / xG %": 178.7,
+   "goal of those at the goal %": 14.3
+  }
+ },
+ "how he sees them": {
+  "sees it": {
+   "shots": 151,
+   "xG": 19.1,
+   "goals": 30,
+   "goals / xG %": 157.1,
+   "goal of those at the goal %": 28.3
+  },
+  "men in the way": {
+   "shots": 34,
+   "xG": 3.7,
+   "goals": 6,
+   "goals / xG %": 161.3,
+   "goal of those at the goal %": 46.2
+  },
+  "it bends": {
+   "shots": 48,
+   "xG": 4.9,
+   "goals": 8,
+   "goals / xG %": 162,
+   "goal of those at the goal %": 28.6
+  },
+  "goes early, right": {
+   "shots": 17,
+   "xG": 2,
+   "goals": 2,
+   "goals / xG %": 100.5,
+   "goal of those at the goal %": 18.2
+  },
+  "goes early, wrong": {
+   "shots": 10,
+   "xG": 1,
+   "goals": 7,
+   "goals / xG %": 704.8,
+   "goal of those at the goal %": 87.5
+  }
+ },
+ "what he sends out": {
+  "all": {
+   "times": 30,
+   "seconds held": 4.6,
+   "arrives %": 70,
+   "a shot follows %": 3.3
+  },
+  "quick": {
+   "times": 6,
+   "seconds held": 0.8,
+   "arrives %": 50,
+   "a shot follows %": 0
+  },
+  "not quick": {
+   "times": 24,
+   "seconds held": 5.5,
+   "arrives %": 75,
+   "a shot follows %": 4.2
+  },
+  "throws": {
+   "times": 27,
+   "seconds held": 4.4,
+   "arrives %": 74.1,
+   "a shot follows %": 0
+  },
+  "kicks": {
+   "times": 3,
+   "seconds held": 5.8,
+   "arrives %": 33.3,
+   "a shot follows %": 33.3
+  }
+ }
+}
