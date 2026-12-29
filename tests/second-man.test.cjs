@@ -31,6 +31,20 @@ test('the player steers his own man meanwhile, and with the thumb off he stays g
   assert.ok(goalSide > 3, `${goalSide} m behind the ball`);
 });
 
+test('the man who has been called goes for the ball once it lies free before him and he has had the time to see it, not from behind', () => {
+  const goesAfter = metresAhead => {
+    const { api, simulation, by, place, at, carrier } = twoOnOne(), helper = by('RCM'), { tick } = simulation;
+    Object.assign(place(carrier, at(38, 4)), { heading: Math.PI });
+    api.placeSimulationBall(simulation, { teamId: carrier.teamId, ownerId: carrier.id, position: at(37.5, 4) });
+    place(helper, at(38 - metresAhead, 4));
+    simulation.defending.called = { playerId: helper.id };
+    for (simulation.tick = tick; simulation.tick < tick + 10; simulation.tick++) if (api.calledManGoesForBall(simulation, helper)) return simulation.tick - tick - helper.limits.reactionTicks;
+    return null;
+  };
+  assert.equal(goesAfter(1.2), 0);
+  assert.equal(goesAfter(-1.2), null);
+});
+
 test('let go, the helper stops pressing and goes back to his place', () => {
   const { hold, by, session, simulation } = twoOnOne(), helper = by('RCM');
   hold(HELP, 5);

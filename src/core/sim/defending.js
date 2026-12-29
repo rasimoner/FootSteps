@@ -17,6 +17,7 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { goForBall, isPushedAhead, takerOf } from './ball-taking.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder } from './owned-ball-shoulder.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
+import { calledManGoesForBall } from './second-man.js';
 import { closeInOnStanding, pressersOfStanding, reachesBesideStanding } from './standing-pressure.js';
 
 export function prepareSimulationDefenders(simulation, control) {
@@ -36,6 +37,7 @@ function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (player.duel.tackle) { player.motionMode = 'tackling'; return; }
   if (answersRunningMove(simulation, player, victim)) return;
   if (isInShoulderRun(simulation, player)) { runShoulderToShoulder(player, victim); return; }
+  if (calledManGoesForBall(simulation, player)) { beginSimulationTackle(simulation, player, { victim, kind: 'standing' }); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);
   else if (standsUpTo(simulation, player)) planDefenderMovement(simulation, player, { victim, direct });

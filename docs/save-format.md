@@ -364,7 +364,7 @@ Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu deği�
 
 V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
 
-- `defending.called` (`playerId`): oyuncunun topa çağırdığı ikinci adam. `defending.sentBackTick`: geri gönderildiği an; baskı bir süre eldeki adama geçer.
+- `defending.called` (`playerId`, isteğe bağlı `openSinceTick`): oyuncunun topa çağırdığı ikinci adam ve topu önünde açık gördüğü an. `defending.sentBackTick`: geri gönderildiği an; baskı bir süre eldeki adama geçer.
 - `player.duel.tackle.manual`: ayağı oyuncu uzattı. `pastAim`: ayağın hedeflediği topun kaç metre ötesinde durduğu; yokluğu eski davranıştır.
 - `ball.restart.stage` artık `held` da olabilir: atıcı topu eline aldı, henüz atmıyor.
 - `ball.restart.askers`: taçta yaklaşıp pas isteyen arkadaşlar. `isQuick`: oyuncu hızlı kullandı. `isAsked`: hazır olduğu oyuncuya söylendi.

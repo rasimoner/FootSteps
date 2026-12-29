@@ -13,6 +13,7 @@ const HABITS = {
   'follows closely and tackles': hand => at(hand, FOOT_METRES, POKE) ?? follow(hand),
   'runs at the ball and slides': hand => at(hand, SLIDE_METRES, { action: 'slide' }) ?? { ...towardsBall(hand), run: true },
   'holds the press button': () => ({ action: 'press' }),
+  'calls the second man': () => ({ help: true }),
   'waits for the opening': hand => (hand.openSteps >= SEES_AFTER_STEPS ? POKE : follow(hand)),
   'does nothing': () => ({}),
 };

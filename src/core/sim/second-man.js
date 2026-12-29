@@ -2,6 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import PLAYER_DEFENCE from '../../data/player-defence.json';
 import { pointDistance } from './geometry.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { tackleMoment } from './tackle-moment.js';
 
 const { stepSeconds } = MATCH_SIM_DATA.clock, settings = PLAYER_DEFENCE.secondMan;
 
@@ -17,6 +18,15 @@ export function followCall(simulation, control) {
 }
 
 export const calledMan = ({ defending }) => defending.called?.playerId ?? null;
+
+// He goes for the ball as the player himself would: once it lies free before him, and he has had the time to see it.
+export function calledManGoesForBall(simulation, player) {
+  const { defending: { called }, tick } = simulation;
+  if (called?.playerId !== player.id) return false;
+  if (tackleMoment(simulation, player) !== 'open') { delete called.openSinceTick; return false; }
+  called.openSinceTick ??= tick;
+  return tick - called.openSinceTick >= player.limits.reactionTicks && tick >= player.duel.nextTackleTick;
+}
 
 export function takesOver({ defending: { sentBackTick }, ball, tick }, { position }) {
   return sentBackTick != null && (tick - sentBackTick) * stepSeconds < settings.takesOverSeconds && pointDistance(position, ball.position) <= settings.takesOverWithinMetres;
