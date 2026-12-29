@@ -1,0 +1,53 @@
+{
+  "backLine": {
+    "metresByBall": [[0, 4], [8, 5.5], [16, 8.5], [24, 15], [32, 22], [40, 29], [52, 38], [75, 50], [105, 57]],
+    "tacticsFromMetres": 18,
+    "tacticsFullMetres": 40,
+    "stepsUpMetres": 1.5,
+    "dropsOffMetres": 3,
+    "pressedWithinMetres": 2.5,
+    "freeFromMetres": 7,
+    "readsPassShare": 0.5,
+    "waitsFromMetres": 6,
+    "waitsWhileBallMetres": 15,
+    "gaitMetres": { "jog": 0.5, "run": 1.5, "sprint": 3 },
+    "blockAheadShare": 0.4
+  },
+  "press": {
+    "everywhereWithinMetres": 62,
+    "looksAheadSeconds": 3,
+    "looksEverySeconds": 0.2,
+    "neverMeetsSeconds": 2,
+    "goalSideMetres": 1.8,
+    "leavesLineMetres": 3,
+    "leavesLineSecondsAMetre": 0.4,
+    "leavesLineMostSeconds": 0.5,
+    "keepsAtItSeconds": 0.3,
+    "foreseesLeastShare": 0.05,
+    "foreseesSkillShare": 0.2,
+    "withinReachMetres": 0.9,
+    "seesAtOnceMetres": 3,
+    "comesAtHimSpeed": 1,
+    "steeredWithinMetres": 4,
+    "steeredClosingSpeed": 1
+  },
+  "afterLoss": { "huntingPress": "Yüksek", "waitingPress": "Düşük", "waitingApproach": "Kontra", "sprintsFromMetres": 3 },
+  "cover": { "behindMetres": 8, "onLineWithinMetres": 3 },
+  "marking": {
+    "aheadOfLineMetres": 11,
+    "withinMetres": 34,
+    "leadSeconds": 0.6,
+    "besideMetres": 31,
+    "farthestMetres": 26,
+    "keepsManMetres": 2.5,
+    "leavesLineMetres": 4,
+    "followsMetres": 3,
+    "letsRunFromMetres": 20,
+    "outOfLineCost": 1.5,
+    "midfieldInTheLineCost": 3,
+    "attackerCost": 4,
+    "gaitMetres": { "jog": 0.4, "run": 1, "sprint": 2 }
+  },
+  "cross": { "ballWithinMetres": 18, "behindLineMetres": 2, "ballWideMetres": 14, "mannedWithinMetres": 2.5, "postMetres": 4, "farPostMetres": 5, "spotMetres": 10 },
+  "lanes": { "behindBallMetres": 12, "nearMetres": 20, "shadowShare": 0.12, "shiftMetres": 14, "keepsOffMetres": 8.5 }
+}

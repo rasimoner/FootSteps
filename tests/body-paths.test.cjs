@@ -56,7 +56,7 @@ test('nobody but the stick chooses the way of the man it leads', () => {
 
 function sprintWithStick({ inTheWay, seconds = 3 }) {
   const fixture = strikeFixture({ position: { x: -20, y: 0 } }), { api, simulation, carrier } = fixture;
-  if (inTheWay) Object.assign(simulation.teams[1].players[4], { position: { x: -14, y: 0.05 }, target: { x: -14, y: 0.05 }, nextDecisionTick: Infinity });
+  if (inTheWay) Object.assign(simulation.teams[1].players[4], { position: { x: -14, y: 0.05 }, target: { x: -14, y: 0.05 }, line: 'midfield', nextDecisionTick: Infinity });
   const input = manualControl(fixture, { stick: { x: 1, y: 0, strength: 1 } });
   Object.assign(fixture.team.players[2], { position: { x: -44.3, y: 30 }, target: { x: -44.3, y: 30 } });
   api.placeSimulationBall(simulation, { teamId: 'user', ownerId: fixture.team.players[2].id, position: { x: -44, y: 30 } });

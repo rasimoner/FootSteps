@@ -5,6 +5,7 @@ import { evaluateSimulationShot } from './shot-evaluation.js';
 import { instructedPassPreference } from './individual-tactics.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import BALANCE from '../../data/balance.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { simulationGoalProgress } from './attacking-space.js';
 import { simulationOwnerPressure } from './pass-evaluation.js';
@@ -26,7 +27,7 @@ export function evaluateSimulationOwnerOptions(simulation, owner) {
   const dribble = evaluateSimulationDribble(simulation, owner);
   dribble.score += weights.styleCarry[team.tactics.passingStyle ?? MATCH_SIM_DATA.passing.defaultStyle] - pressure * weights.dribblePressureCost + careerCarryPreference(simulation, owner, dribble);
   const skill = (effectiveCareerSkill(owner, 'strength') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);
-  const shield = { score: weights.shieldBase + pressure * weights.shieldPressureWeight + skill * weights.shieldSkillWeight - shieldingWaitCost(simulation) + (MATCH_SIM_DATA.instructions[owner.instruction]?.shieldBonus ?? 0) };
+  const shield = { score: weights.shieldBase + pressure * weights.shieldPressureWeight + skill * weights.shieldSkillWeight - shieldingWaitCost(simulation) - shieldingNearGoalCost(simulation, { owner, team }) + (MATCH_SIM_DATA.instructions[owner.instruction]?.shieldBonus ?? 0) };
   const perception = (effectiveCareerSkill(owner, 'vision') + effectiveCareerSkill(owner, 'composure')) / (2 * MATCH_SIM_DATA.attributes.maximum);
   const shot = evaluateSimulationShot(simulation, owner);
   shot.score *= MATCH_SIM_DATA.instructions[owner.instruction]?.shotScoreScale ?? 1;
@@ -60,6 +61,13 @@ function bestOwnerOutlet(options, { pressure, waiting, tempo, team, flow, tactic
 
 function careerOutletValue(preference, option) {
   return preference?.(option) ?? 0;
+}
+
+// Before the goal he looks for a shot, a pass or a way past his man before he turns his back on it.
+function shieldingNearGoalCost(simulation, { owner: { position }, team }) {
+  if (!usesCareerGameplayRules(simulation)) return 0;
+  const { metres, cost } = MATCH_SIM_DATA.ownerDecision.shieldNearGoal, away = Math.hypot(team.direction * MATCH_SIM_DATA.pitch.length / 2 - position.x, position.y);
+  return cost * Math.max(0, 1 - away / metres);
 }
 
 function shieldingWaitCost(simulation) {

@@ -26,6 +26,7 @@ import { watchSimulationBall } from './ball-watching.js';
 import { aimsRoundBodies } from './body-paths.js';
 import { separateSimulationBodies } from './body-contact.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
+import { holdDefenceTogether } from './team-defence.js';
 import { beginSimTransition, updateSimPhase } from './simulation-phases.js';
 import { captureSimulationPlayerPositions } from './ball-contact.js';
 import { updateSimulationBallChasers } from './ball-chasing.js';
@@ -68,6 +69,7 @@ function updateTeamDecisions(simulation, control) {
   for (const team of simulation.teams) {
     updateSimPhase(simulation, team);
     updateOffBallDecisions(simulation, team, control?.playerId);
+    holdDefenceTogether(simulation, team, control?.playerId);
   }
 }
 

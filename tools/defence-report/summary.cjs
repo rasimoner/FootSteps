@@ -17,7 +17,14 @@ function quantile(values, at) {
   return rounded(sorted[below] + ((sorted[below + 1] ?? sorted[below]) - sorted[below]) * (place - below), 2);
 }
 
-const lineRow = moments => ({ moments: moments.length, 'spread median m': quantile(moments.map(({ spread }) => spread), 0.5), 'spread worst tenth m': quantile(moments.map(({ spread }) => spread), 0.9) });
+const depths = values => ({ 'spread median m': quantile(values, 0.5), 'spread worst tenth m': quantile(values, 0.9) });
+const lineRow = moments => ({ moments: moments.length, ...depths(moments.map(({ spread }) => spread)) });
+
+// Right after a loss a defender may still be on his way back, and who goes to the ball has left the line on purpose.
+function lineInOrderRow(moments) {
+  const settled = moments.filter(({ phase }) => phase !== 'counterpress');
+  return { 'once the ball is theirs': lineRow(settled), 'and without the man at the ball': { moments: settled.length, ...depths(settled.map(({ spreadWithoutPresser }) => spreadWithoutPresser)) } };
+}
 
 function boxAndBallRow(moments) {
   const inTheBox = moments.flatMap(({ boxGaps }) => boxGaps), withCarrier = moments.filter(({ carrierGap }) => carrierGap != null);
@@ -44,7 +51,7 @@ function lossRow(losses) {
 const byDepth = (moments, row) => Object.fromEntries(Object.entries(DEPTHS).map(([name, holds]) => [name, row(moments.filter(holds))]));
 
 function summarizeDefence({ shape, crosses, losses }) {
-  return { 'back line': byDepth(shape, lineRow), 'box and ball': byDepth(shape, boxAndBallRow), 'ball where a cross comes from': { all: crossRow(crosses) },
+  return { 'back line': byDepth(shape, lineRow), 'back line in order': lineInOrderRow(shape), 'box and ball': byDepth(shape, boxAndBallRow), 'ball where a cross comes from': { all: crossRow(crosses) },
     'after losing the ball': Object.fromEntries(Object.entries(STYLES).map(([name, holds]) => [name, lossRow(losses.filter(holds))])) };
 }
 

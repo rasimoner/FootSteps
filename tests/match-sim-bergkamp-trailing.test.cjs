@@ -11,9 +11,11 @@ for (const direction of [1,-1]) test('the committed marker trails a successful n
   verifyCareerCompletion(fixture,direction,t);
 });
 
-function verifyCommittedPlan({ api, simulation, controller, defender }) {
+function verifyCommittedPlan({ api, simulation, controller, player, defender }) {
   api.stepDerby(controller,{});
   assert.equal(simulation.ball.carry.skill.kind,'pirouette');
+  // He was on his way to the man himself when the ball was turned past him.
+  defender.target={ ...player.position };
   const target=plain(defender.target), before=plain(defender.position);
   assert.equal(api.receivingTurnReadPending(simulation,defender),true);
   api.stepDerby(controller,{});

@@ -19,10 +19,15 @@ function shapeWatcher() {
 function lookAt(simulation, team) {
   const { ball, teams } = simulation, defenders = onThePitch(team), carrier = carrierId(simulation);
   const others = onThePitch(teams.find(({ id }) => id !== team.id)), nearestTo = place => Math.min(...defenders.map(({ position }) => metres(position, place)));
-  const line = defenders.filter(player => player.line === 'defence').map(({ position }) => depthOf(position, team)).toSorted((left, right) => left - right);
-  return { time: simulation.time, defends: team.id, phase: team.phase, ballDepth: depthOf(ball.position, team), spread: line.at(-1) - line[0],
+  const line = defenders.filter(player => player.line === 'defence'), holdingIt = line.filter(({ role }) => role !== 'press');
+  return { time: simulation.time, defends: team.id, phase: team.phase, ballDepth: depthOf(ball.position, team), spread: spreadOf(line, team), spreadWithoutPresser: spreadOf(holdingIt, team),
     boxGaps: others.filter(player => player.id !== carrier && isInTheBox(player, team)).map(({ position }) => nearestTo(position)),
     ...(carrier == null ? { carrierGap: null, atTheBall: null, coverGap: null } : lookAtTheBall(ball, defenders, team)) };
+}
+
+function spreadOf(players, team) {
+  const depths = players.map(({ position }) => depthOf(position, team));
+  return Math.max(...depths) - Math.min(...depths);
 }
 
 function lookAtTheBall({ position: ball }, defenders, team) {

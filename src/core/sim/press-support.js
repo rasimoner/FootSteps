@@ -7,7 +7,7 @@ const settings = BALANCE.careerTeamTactics.pressSupport;
 export function planPressureLanes(context, primary, assignRole) {
   const { simulation, team } = context;
   if (!hasSupportWindow(simulation, team)) return;
-  const { count, range } = settings[team.tactics.press];
+  const { count, range: usualRange, afterLossRange = usualRange } = settings[team.tactics.press], range = team.phase === 'counterpress' ? afterLossRange : usualRange;
   const ball = simulation.ball.position;
   const firstLane = primary.position.y > ball.y ? -1 : 1;
   for (let index = 0; index < count; index++) {

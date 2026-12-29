@@ -63,7 +63,7 @@ function lookWhileMoving(player, { look, man }) {
 /* He runs when it is far, when he still goes faster than anybody can sideways or backwards, and when the man he marks
    goes that fast. */
 function runsThere(player, { look, man }) {
-  const settings = player.slot === 'GK' ? WATCHING.keeper : WATCHING.outfield, distance = pointDistance(player.position, player.target);
+  const settings = WATCHING[man ? 'marker' : player.slot === 'GK' ? 'keeper' : 'outfield'], distance = pointDistance(player.position, player.target);
   if (distance <= settings.standsWithinMetres) return false;
   const at = bearing(player.position, look), looks = abs(angleBetween(player.heading, at)) < settings.seesDegrees * RADIANS;
   if (distance > (looks ? settings.keepsLookingMetres : settings.runsFromMetres)) return true;

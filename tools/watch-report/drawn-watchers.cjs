@@ -3,7 +3,7 @@ const { readLegSurface } = require('../ball-report/leg-surface.cjs');
 const { ball: { radius: BALL_RADIUS } } = require('../../src/data/match-sim.json');
 const path = require('node:path');
 
-const PICTURES_PER_SECOND = 60, SIDES = ['Left', 'Right'], DEGREES = 180 / Math.PI, STANDING_SPEED = 0.5, SETS_OFF_STEPS = 4, NEAR_METRES = 20;
+const PICTURES_PER_SECOND = 60, SIDES = ['Left', 'Right'], DEGREES = 180 / Math.PI, STANDING_SPEED = 0.5, SETS_OFF_STEPS = 4, NEAR_METRES = 20, DUEL_METRES = 1;
 const GLOVE = { longMetres: 0.17, thickMetres: 0.031 }; // from the wrist to the finger tips, and from the bones to the palm
 
 /* What a phone shows of all this: which way the chest and the head of the drawn men go from the ball, how far a neck is turned, and how
@@ -54,7 +54,10 @@ function readStretch(frames, { scene, pictures }) {
 // Who has set off a moment later is taking his first step.
 const isStill = ({ velocity: { x, y = 0, z = 0 } }) => Math.hypot(x, y, z) < STANDING_SPEED;
 
-const defends = ({ teamId, duel, position, slot }, { ball }) => slot !== 'GK' && ball.teamId !== teamId && !ball.restart && duel.state !== 'grounded' && Math.hypot(ball.position.x - position.x, ball.position.z - position.z) < NEAR_METRES;
+// Whoever is in a duel with the ball at his feet has his body to the man, and which way it lies from him says nothing.
+const isWithin = metres => metres > DUEL_METRES && metres < NEAR_METRES;
+
+const defends = ({ teamId, duel, position, slot }, { ball }) => slot !== 'GK' && ball.teamId !== teamId && !ball.restart && duel.state !== 'grounded' && isWithin(Math.hypot(ball.position.x - position.x, ball.position.z - position.z));
 
 const actorOf = ({ runtime }, id) => runtime.players.find(player => player.id === id && !player.offPitch);
 

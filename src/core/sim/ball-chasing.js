@@ -2,7 +2,8 @@ import { multiAirBallFree } from './multi-air-contact.js';
 import { receivingTurnBallFree, receivingTurnReadPending } from './receiving-turn.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { pointSquaredDistance, clampSimValue } from './geometry.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { clampSimValue, pointDistance, pointSquaredDistance, vectorLength } from './geometry.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { whereHeMeetsBall } from './pass-meeting.js';
 import { simulationPlayerArrival } from './player-arrival.js';
@@ -15,12 +16,21 @@ export function updateSimulationBallChasers(simulation) {
   const receiver = simulationRuntime(simulation).byId.get(ball.flight?.toId);
   if (receiver) chaseSimulationBall(simulation, receiver, 'receive');
   for (const team of simulation.teams) {
-    const selected = nearestBallChasers(team, ball);
-    for (const player of selected) {
-      if (player.id === receiver?.id) continue;
-      chaseSimulationBall(simulation, player, ball.flight ? 'intercept' : 'recover');
-    }
+    const selected = nearestBallChasers(team, ball).filter(player => player.id !== receiver?.id && !leavesBallToReceiver(simulation, player, receiver));
+    for (const player of selected) chaseSimulationBall(simulation, player, ball.flight ? 'intercept' : 'recover');
   }
+}
+
+/* A pass that gets to its man before him is not worth a run: he does his work in the defence instead, and somebody is there when the
+   ball comes. */
+export function leavesBallToReceiver(simulation, player, receiver) {
+  if (!usesCareerGameplayRules(simulation) || !receiver || receiver.teamId === player.teamId) return false;
+  const { reachable, seconds } = simulationInterceptPlan(player, simulation.ball);
+  return !reachable || seconds > secondsToReceiver(simulation.ball) + MATCH_SIM_DATA.passing.chaseStepSeconds;
+}
+
+function secondsToReceiver({ position, velocity, flight: { target } }) {
+  return pointDistance(position, target) / (vectorLength(velocity) || 1);
 }
 
 function nearestBallChasers(team, ball) {
@@ -74,8 +84,8 @@ export function simulationInterceptTarget(player, ball) {
 
 export function simulationInterceptPlan(player, ball) {
   const settings = MATCH_SIM_DATA.passing;
-  let predicted = ball, reachable = false;
-  for (let time = 0; time <= settings.chaseHorizonSeconds; time += settings.chaseStepSeconds) {
+  let predicted = ball, reachable = false, time = 0;
+  for (; time <= settings.chaseHorizonSeconds; time += settings.chaseStepSeconds) {
     predicted = predictSimulationBall(ball, time);
     if (predicted.height > MATCH_SIM_DATA.ball.reachableHeight) continue;
     if (Math.max(0, simulationPlayerArrival(player, predicted.position) - player.limits.reactionSeconds) <= time) {
@@ -84,7 +94,7 @@ export function simulationInterceptPlan(player, ball) {
       break;
     }
   }
-  return { target: fitBallChaseTarget(predicted.position), reachable };
+  return { target: fitBallChaseTarget(predicted.position), reachable, seconds: time };
 }
 
 function fitBallChaseTarget(position) {

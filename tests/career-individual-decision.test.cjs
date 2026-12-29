@@ -2,6 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./support/game.cjs');
 
+// So far from its own goal a team lets the man on the ball be until he comes near.
+const FAR_UP_METRES = 15;
+
 function career(fixture, side, manual = false) {
   const game = loadGame({ quiet: true });
   game.run(`S=fresh();init();S.matchSalt=73;S.fixture=${fixture};startMatch();pauseLive();setCareerControl(M,${manual},()=>({}))`);
@@ -34,13 +37,13 @@ function carryPlan(options, slot, instruction) {
 function arrangeDefence(c, instruction, extra = {}) {
   const { api, sim, team, rival } = c, actor = team.players.find(p => p.slot === (extra.defender ? 'LCB' : 'LCM'));
   const owner = rival.players.find(p => p.slot === 'ST');
-  for (const p of team.players) Object.assign(p, { position: { x: 30 * team.direction, y: 25 }, role: 'block', nextDecisionTick: 0 });
+  for (const p of team.players) Object.assign(p, { position: { x: 45 * team.direction, y: 25 }, role: 'block', nextDecisionTick: 0 });
   for (const p of rival.players) p.position = { x: -30 * team.direction, y: -25 };
-  owner.position = { x: 0, y: 0 };
+  owner.position = { x: FAR_UP_METRES * team.direction, y: 0 };
   team.tactics.press = 'Normal'; sim.match.phase = 'playing';
   api.placeSimulationBall(sim, { position: { ...owner.position }, teamId: rival.id, ownerId: owner.id });
   team.phase = 'defending'; team.phaseSinceTick = sim.tick; api.updateSimPhase(sim, team);
-  actor.position = { x: -(team.pressTriggerDistance + (extra.offset ?? 0.25)) * team.direction, y: 0 };
+  actor.position = { x: (FAR_UP_METRES - team.pressTriggerDistance - (extra.offset ?? 0.25)) * team.direction, y: 0 };
   api.commandSimulationInstruction(sim, { teamId: team.id, playerId: actor.id, key: instruction });
   actor.nextDecisionTick = 0;
   if (extra.manual) api.careerControl(api.M).selectedId = actor.id;
@@ -132,8 +135,8 @@ test('a nearby instructed defender may step up but does not create an extra prim
   function primary(order) {
     const c = career(0, 'user'), actor = arrangeDefence(c, order, { defender: true });
     const teammate = c.team.players.find(p => p.slot === 'LCM');
-    actor.position = { x: -5.8 * c.team.direction, y: 0 };
-    teammate.position = { x: -5 * c.team.direction, y: 0 }; teammate.nextDecisionTick = 0;
+    actor.position = { x: (FAR_UP_METRES - 5.8) * c.team.direction, y: 0 };
+    teammate.position = { x: (FAR_UP_METRES - 5) * c.team.direction, y: 0 }; teammate.nextDecisionTick = 0;
     c.api.updateOffBallDecisions(c.sim, c.team);
     const pressers = c.team.players.filter(p => p.role === 'press');
     assert.equal(pressers.length, 1);

@@ -4,8 +4,10 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { attackingOffsideLine } from './offside-line.js';
 import { fitTeamTarget } from './team-shape.js';
 import { pointDistance } from './geometry.js';
+import { runBehindLine } from './timed-run.js';
 
-function carrierId(ball) { return ball.ownerId ?? ball.carry?.playerId; }
+// While a pass is on its way the man it is meant for has the ball already, and the others stay onside for his next one.
+const carrierId = (ball, team) => ball.ownerId ?? ball.carry?.playerId ?? (ball.flight?.teamId === team.id ? ball.flight.toId : null);
 
 function disciplinedTarget(player, target, context) {
   const settings = MATCH_SIM_DATA.careerPositioning;
@@ -36,9 +38,15 @@ function openDepthLane(target, context) {
   return best;
 }
 
+// The man farthest forward waits and runs where there is no marker on his way through the line.
+function depthTarget(player, disciplined, context) {
+  const run = runBehindLine(context.simulation, { player, team: context.team, threshold: context.threshold });
+  return run ? { x: run.x, y: openDepthLane({ x: disciplined.x, y: run.y }, context).y } : openDepthLane(disciplined, context);
+}
+
 export function planCareerOffBallPositioning(context) {
   const { simulation, team, plan } = context;
-  const carrier = carrierId(simulation.ball);
+  const carrier = carrierId(simulation.ball, team);
   if (!usesCareerGameplayRules(simulation) || simulation.ball.teamId !== team.id || carrier == null) return;
   const { threshold } = attackingOffsideLine(simulation, team);
   const rival = simulation.teams.find(candidate => candidate.id !== team.id);
@@ -47,6 +55,6 @@ export function planCareerOffBallPositioning(context) {
     if (player.slot === 'GK' || player.id === carrier || player.sentOff) continue;
     const instruction = plan.get(player.id);
     const disciplined = disciplinedTarget(player, instruction.target, positioning);
-    instruction.target = instruction.role === 'depth' ? openDepthLane(disciplined, positioning) : disciplined;
+    instruction.target = instruction.role === 'depth' ? depthTarget(player, disciplined, positioning) : disciplined;
   }
 }

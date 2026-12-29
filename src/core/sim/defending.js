@@ -39,9 +39,12 @@ function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (isInShoulderRun(simulation, player)) { runShoulderToShoulder(player, victim); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);
-  else if (['press', 'cover'].includes(player.role)) planDefenderMovement(simulation, player, { victim, direct });
+  else if (standsUpTo(simulation, player)) planDefenderMovement(simulation, player, { victim, direct });
   else player.duel.state = 'idle';
 }
+
+// In a career match the man behind the one who presses stays there, for the moment in which that one is beaten.
+const standsUpTo = (simulation, { role }) => role === 'press' || role === 'cover' && !usesCareerGameplayRules(simulation);
 
 // Sent the wrong way he goes on that way for a moment; a move he has read he cuts off, and pushes himself off for it as hard as the runner does.
 function answersRunningMove(simulation, player, victim) {

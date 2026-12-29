@@ -8,7 +8,7 @@ const everybody = ({ teams }) => teams.flatMap(team => team.players);
 // A career match at the first moment that `isReached`, saved there and opened again.
 function savedAt(isReached) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=71;startMatch();pauseLive()');
+  game.run('S=fresh();init();S.matchSalt=75;startMatch();pauseLive()');
   const { api } = game, { simulation } = api.M;
   simulation.paused = false;
   for (let step = 0; step < 1200 && !isReached(simulation); step++) api.stepSimulation(simulation);

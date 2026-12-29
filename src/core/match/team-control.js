@@ -2,6 +2,7 @@ import SANTRA_DATA from '../../data/santra.json';
 import PASS_DATA from '../../data/player-passes.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { pointDistance } from '../sim/geometry.js';
+import { bestDefender } from '../sim/press-choice.js';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
@@ -35,11 +36,13 @@ export function derbyCanShoot(game) {
 function chooseDefender(game, change) {
   const sim = game.simulation;
   if (!change && game.defending && sim.time < game.switchAt) return;
-  const distance = p => pointDistance(p.position, sim.ball.position);
   const options = game.team.players.filter(p => !p.sentOff && p.slot !== 'GK' && (!change || p.id !== game.selectedId));
-  options.sort((a, b) => distance(a) - distance(b));
-  if (options.length) game.selectedId = options[0].id;
+  game.selectedId = (game.separateTackles ? bestDefender(sim, game.team, options) : nearestTo(sim.ball.position, options))?.id ?? game.selectedId;
   game.switchAt = sim.time + settings.switchSeconds;
+}
+
+function nearestTo(spot, players) {
+  return players.toSorted((left, right) => pointDistance(left.position, spot) - pointDistance(right.position, spot))[0];
 }
 
 function currentCarrier(ball) {
