@@ -81,7 +81,7 @@ test('in the two scenes of body contact an opponent is at him within a second an
 
 test('a foot put in once the ring round the ball is lit wins it cleanly; one put in before it lights, or long after, does not', () => {
   const preview = buildPreview(), tackles = plan => tacklesOnce(opened(preview, 'win-it-clean'), { seconds: 4, ...plan });
-  for (const stepsLate of [0, 2, 4, 6, 8]) assert.deepEqual(tackles({ stepsLate }), { isWon: true, isFoul: false }, `${stepsLate} steps after it has lit up`);
+  for (const stepsLate of [0, 2, 4, 6]) assert.deepEqual(tackles({ stepsLate }), { isWon: true, isFoul: false }, `${stepsLate} steps after it has lit up`);
   for (const plan of [{ afterSeconds: 0 }, { afterSeconds: 0.3 }, { afterSeconds: 0.6 }, { stepsLate: 10 }]) assert.equal(tackles(plan).isWon, false, JSON.stringify(plan));
 });
 

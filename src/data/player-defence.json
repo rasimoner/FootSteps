@@ -4,8 +4,8 @@
   "tackle": { "cooldownSeconds": 1.2, "blindError": { "least": 0.25, "most": 0.8 } },
   "slide": { "longestSeconds": 0.8, "missesByMetres": 1, "pastBallMetres": 0.05, "pushSpeed": 2.5 },
   "jockey": { "runsFromMetres": 2.5, "hurriesFromMetres": 0.6, "leadSeconds": 0.3, "halfTurnDegrees": 40, "followsFromSpeed": 0.6, "followsFromTurn": 0.5 },
-  "stance": { "withinMetres": 3.5, "stepMetres": 2, "keepsOffMetres": 0.7, "leadSeconds": 0.15, "runsAfterSpeed": 2.5 },
-  "shadow": { "standOffMetres": 2.4, "blocksAtMetres": 2, "watchesWithinMetres": 6, "footInAfterSeconds": 0.8, "cutsWithinMetres": 2.5 },
+  "stance": { "withinMetres": 3.5, "stepMetres": 2, "keepsOffMetres": 0.7, "passesFrom": 0.9, "leadSeconds": 0.15, "runsAfterSpeed": 2.5 },
+  "shadow": { "standOffMetres": 2.4, "blocksAtMetres": 2, "keepsOffMetres": 1.6, "watchesWithinMetres": 6, "footInAfterSeconds": 0.8, "cutsWithinMetres": 2.5 },
   "selection": { "keepsSeconds": 0.1, "handOverSeconds": 0.5, "turnedDegrees": 35, "sameWayDegrees": 60, "ownChoiceSeconds": 0.6, "goesFromSpeed": 1 },
   "secondMan": { "keepsSeconds": 0.5, "takesOverSeconds": 1.5, "takesOverWithinMetres": 10, "outletMetres": 22, "shutsShare": 0.4, "lineUpMetres": 8, "workload": 10 },
   "wonInARow": { "saidFrom": 2 }

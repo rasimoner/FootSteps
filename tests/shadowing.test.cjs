@@ -35,6 +35,15 @@ test('with the thumb off he goes between the ball and his goal, stands up to the
   assert.ok(!simulation.events.some(({ type, fromId }) => ['tackle', 'foul'].includes(type) && fromId === man.id));
 });
 
+test('from behind the man he runs round him to get goal-side, and does not push him in the back', () => {
+  const scene = oneOnOne({ from: [35, 6.2] }), { man, carrier, metresOf, simulation } = scene;
+  let nearest = Infinity;
+  scene.watch({}, 30, () => { nearest = Math.min(nearest, metres(man.position, carrier.position)); });
+  assert.ok(nearest > 1, `${nearest} m from him on the way`);
+  assert.ok(metresOf(man.position) < metresOf(carrier.position) - 1, 'and gets there');
+  assert.ok(!simulation.events.some(({ type }) => type === 'foul'));
+});
+
 test('once the ball lies open before him he puts his foot in, a moment later than the player could', () => {
   const pressedAfter = degrees => {
     const scene = oneOnOne(), { man, carrier, api, simulation, place } = scene, { heading, position: { x, y } } = carrier, angle = heading + degrees * Math.PI / 180;

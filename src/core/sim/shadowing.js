@@ -2,6 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import PLAYER_DEFENCE from '../../data/player-defence.json';
 import { leavesBallToReceiver, simulationInterceptPlan } from './ball-chasing.js';
 import { pointDistance } from './geometry.js';
+import { roundHisBody } from './defensive-stance.js';
 import { goalSidePlace, jockey } from './jockeying.js';
 import { tryManualTackle } from './manual-tackle.js';
 import { movementGait } from './player-movement.js';
@@ -33,7 +34,11 @@ export function shadowBall(simulation, player, { meets, helperId }) {
 
 const whoGetsIt = simulation => simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId ?? simulation.ball.flight?.toId);
 
-const standBefore = ({ teams }, player, { rival, metres }) => jockey(player, rival, goalSidePlace(rival, metres, teams.find(({ id }) => id === player.teamId)));
+// From behind he runs round the man to get there, not into his back.
+function standBefore({ teams }, player, { rival, metres }) {
+  const place = goalSidePlace(rival, metres, teams.find(({ id }) => id === player.teamId));
+  jockey(player, rival, roundHisBody(player, place, { victim: rival, keepsOffMetres: settings.keepsOffMetres }));
+}
 
 // A ball that is nobody's, or a pass that he is at before the man it is for: any, for one who has been sent to meet it, and else one that comes by.
 function isHisToFetch(simulation, player, { rival, meets }) {
