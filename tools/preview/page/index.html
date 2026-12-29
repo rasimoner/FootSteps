@@ -48,18 +48,18 @@ main>p{margin:10px 0 20px;max-width:58ch}
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Top sürme, önce ve sonra</h2>
-<p>Canlı sürüm (0.45.0) ve bu sürüm, ayar yaparken kullanılmayan 24 maçta, aynı anlardan.</p>
+<h2>Savunma ve kaleci, önce ve sonra</h2>
+<p>Canlı sürüm (0.46.0) ve bu sürüm, ayar yaparken kullanılmayan maçlarda.</p>
 <table>
 <thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
 <tbody>
-<tr><td>Geriye dönüş, hızının %70’ine</td><td>1,7 sn</td><td>1,0 sn</td></tr>
-<tr><td>Yana dönüş, hızının %70’ine</td><td>0,9 sn</td><td>0,5 sn</td></tr>
-<tr><td>Geriye dönüşten sonra top rakipte</td><td>%29</td><td>%17</td></tr>
-<tr><td>İlk dokunuştan sonra gösterdiğin yöne koşmak</td><td>0,8 sn</td><td>0,4 sn</td></tr>
-<tr><td>Makas, doğru anda: rakibi geçtin</td><td>%45</td><td>%85</td></tr>
-<tr><td>Makas, geç kalınca: top rakipte</td><td>%67</td><td>%73</td></tr>
-<tr><td>Şut çalımı, doğru anda: rakibi geçtin</td><td>%46</td><td>%77</td></tr>
+<tr><td>Savunma hattında en öndeki ile en gerideki arası</td><td>7,0 m</td><td>3,8 m</td></tr>
+<tr><td>Aynı fark, en dağınık onda birde</td><td>20 m</td><td>11 m</td></tr>
+<tr><td>Ceza sahasında boş kalan rakip</td><td>%43</td><td>%27</td></tr>
+<tr><td>Toplu rakibin yanında kimse yok</td><td>%18</td><td>%7</td></tr>
+<tr><td>Topa üç kişi birden gidiyor</td><td>%12</td><td>%8</td></tr>
+<tr><td>Baskı yapanın arkası boş</td><td>%30</td><td>%19</td></tr>
+<tr><td>Kaleciyle bire bir, uzak köşeye plase: gol</td><td>%2</td><td>%44</td></tr>
 </tbody>
 </table>
 </section>
@@ -74,7 +74,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 const SAVE='onizleme:msv4';
 const scenes=[
   {id:'break-the-line',name:'Hattı kır',text:'Oyuncu modu. Rakip savunma düz bir hatta, birlikte çıkıp iniyor. Santraforun hattın önünde koşuyor: joysticke dokunma, ilk saniye içinde Ara Pası’na bas. Kısa basınca top iki stoperin arasından yerden geçer, uzun basınca üstlerinden aşar; santraforun kaleciyle baş başa kalır. Baştan’a bas, bu kez bekle: hat kapanır, pası keser',hint:'Santraforun koşuyor: hemen Ara Pası’na bas. Geç kalırsan hat kapanır. Dokununca oyun başlar.'},
-  {id:'win-it-back',name:'Topu geri kazan',text:'Oyuncu modu. Top rakipte, senin yarı sahanda. Depar ve Baskı’yı basılı tut, joysticke dokunma: oyuncun topa gider, bir stoper arkasını kapatır, hat düz kalır. Dibine gelince bırak ve aynı düğmeye bir kez kısa bas: ayağını uzatıp topu alır. Baştan’a bas, bu kez Değiştir’i dene: sıra topun önünü kesebilecek adama geçer',hint:'Depar ve Baskı’yı basılı tut. Rakibin dibine gelince bırak, bir kez kısa bas. Dokununca oyun başlar.'},
+  {id:'win-it-back',name:'Topu geri kazan',text:'Oyuncu modu. Top rakipte, senin yarı sahanda. Depar ve Baskı’yı basılı tut, joysticke dokunma: oyuncun topa gider, bir arkadaşın arkasını kapatır, hat düz kalır. Bir saniyede dibine gelir: bırak ve aynı düğmeye bir kez kısa bas, ayağını uzatıp topu alır. Baştan’a bas, bu kez Değiştir’i dene: sıra topun önünü kesebilecek adama geçer',hint:'Depar ve Baskı’yı basılı tut. Rakibin dibine gelince bırak, bir kez kısa bas. Dokununca oyun başlar.'},
   {id:'beat-the-keeper',name:'Kaleciyi geç',text:'Oyuncu modu. Önünde yalnız kaleci var: joysticki sağa it ve koş, çıkıp açıyı kapatır. Yaklaşınca, o 4 metre önündeyken joysticki aşağı ya da yukarı çevir; kale açılınca boş köşeye Şut’a bas. Geç kalırsan ya da üstüne koşarsan ayağına yatar ve topu alır. Erken yatarsa yanından geç: kale boş',hint:'Sağa koş. Kaleci 4 metre önündeyken aşağı ya da yukarı çevir, boş köşeye vur. Dokununca oyun başlar.'},
   {id:'sharp-turn',name:'Ani dönüş',text:'Oyuncu modu, yakın kamera. Topla koşuyorsun, bir rakip karşıdan geliyor: joysticki sağa it, bir saniye sonra birden sola çevir. Oyuncu ayağını basar, frenler, topu yeni yöne alır ve hızlanır. Baştan’a bas, bu kez yukarı ya da aşağı dön; sonra Depar basılıyken dene: hızlıyken dönmek daha uzun sürer',hint:'Joysticki sağa it, bir saniye sonra birden sola çevir. Dokununca oyun başlar.',camera:'close'},
   {id:'beat-your-man',name:'Bire bir çalım',text:'Oyuncu modu, yakın kamera. Stoper üstüne geliyor: joysticki sağa it, o 3 metre önündeyken Depar’a basıp aşağı kaydır: makas. Doğru andaysa ters ayakta kalır, ekranda “Ters ayak!” yazar ve yanından geçersin. Geç yaparsan topu kaptırırsın; erken yaparsan rakip çalımı okur ve topa koşar. Baştan’a bas, sola kaydır: dönüş. Yukarı: gökkuşağı, biraz daha erken. Sağa: topu açıp depar',hint:'Joysticki sağa it. Rakip 3 metre önündeyken Depar’a bas ve aşağı kaydır: makas.',camera:'close'},
