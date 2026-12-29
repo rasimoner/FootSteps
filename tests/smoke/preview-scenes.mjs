@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 import { AT_REST, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
-const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier, towardsOpponent } = require('../support/preview-scenes.cjs');
+const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier } = require('../support/preview-scenes.cjs');
 const { pitch } = require('../../src/data/match-sim.json');
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
@@ -184,8 +184,7 @@ async function swipes(page, touch, { thumb, button, slide }) {
 // Who has the ball, or whom it is on its way to.
 const usersManOf = simulation => usersCarrier(simulation) ?? simulation.teams.flatMap(({ players }) => players).find(({ id }) => id === simulation.ball.flight.toId);
 
-const sceneGame = scene => loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, `saves/${scene}.json`), 'utf8')]]) });
-const sceneMatch = scene => sceneGame(scene).api.M.simulation;
+const sceneMatch = scene => loadGame({ quiet: true, storage: new Map([['msv4', readFileSync(join(folder, `saves/${scene}.json`), 'utf8')]]) }).api.M.simulation;
 
 async function runsAndStops(page) {
   const { start, end } = await steers(page, 'run-stop-turn', { ways: [{ stick: RIGHT, milliseconds: RUN_MILLISECONDS }], restMilliseconds: STOP_MILLISECONDS });
@@ -244,9 +243,8 @@ async function takesThePassAlong(page) {
 async function winsTheBallCleanly(page) {
   await openPlayerScene(page, 'win-it-clean', DEFENDING);
   await picture(page, `win-it-clean-${page.position}`);
-  const { api } = sceneGame('win-it-clean'), { time } = api.M.simulation, client = await page.context().newCDPSession(page);
-  api.setCareerControl(api.M, true);
-  const thumb = { id: 1, ...await centreOf(page, 'stick', towardsOpponent(api.careerControl(api.M))) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const { time } = sceneMatch('win-it-clean'), client = await page.context().newCDPSession(page);
+  const thumb = { id: 1, ...await centreOf(page, 'stick', RIGHT) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const isOpen = async () => await surface(page).locator('.sim-tackle-cue[data-moment=open]').count() > 0;
   await holdClock(page);
   await touch('touchStart', thumb);
@@ -307,16 +305,17 @@ async function pressesFor(page, button, presses) {
   await client.detach();
 }
 
-// The finger stays on the button until he is at his man, and then one short press puts his foot in.
+// The finger stays on the button until he is at his man, and then one short press puts his foot in. With the thumb off he does not get away with it.
 async function winsTheBallBack(page) {
   await openPlayerScene(page, 'win-it-back', DEFENDING);
   await picture(page, `win-it-back-${page.position}`);
+  const { time } = sceneMatch('win-it-back');
   await holdClock(page);
   await pressesFor(page, 'run', [PRESS_MILLISECONDS, TAP_MILLISECONDS]);
   await page.clock.runFor(TACKLE_MILLISECONDS);
   await page.clock.resume();
-  const { ball } = await savedMatch(page);
-  assert.equal(ball.teamId, 'user', 'the ball is his team\'s again');
+  const { teams, events } = await savedMatch(page), { players } = teams.find(({ id }) => id === 'user');
+  assert.ok(events.some(event => event.time > time && event.type === 'tackle' && event.result === 'won' && players.some(({ id }) => id === event.fromId)), 'he has won it');
 }
 
 async function drawsTheKeeperOut(page) {

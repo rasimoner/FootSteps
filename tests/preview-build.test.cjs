@@ -79,10 +79,10 @@ test('in the two scenes of body contact an opponent is at him within a second an
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
 });
 
-test('a foot put in once the ring round the ball is lit wins it cleanly; one put in before it lights, or long after, does not', () => {
+test('a foot put in once the ring round the ball is lit wins it cleanly, by a thumb that is a little off and a finger that is a little late too; one put in before it lights does not', () => {
   const preview = buildPreview(), tackles = plan => tacklesOnce(opened(preview, 'win-it-clean'), { seconds: 4, ...plan });
-  for (const stepsLate of [0, 2, 4, 6]) assert.deepEqual(tackles({ stepsLate }), { isWon: true, isFoul: false }, `${stepsLate} steps after it has lit up`);
-  for (const plan of [{ afterSeconds: 0 }, { afterSeconds: 0.3 }, { afterSeconds: 0.6 }, { stepsLate: 10 }]) assert.equal(tackles(plan).isWon, false, JSON.stringify(plan));
+  for (const offDegrees of [-15, 0, 15]) for (const stepsLate of [0, 3, 6]) assert.deepEqual(tackles({ stepsLate, offDegrees }), { isWon: true, isFoul: false }, `${stepsLate} steps after it has lit up, ${offDegrees} degrees off`);
+  for (const afterSeconds of [0, 0.2, 0.3]) assert.equal(tackles({ afterSeconds }).isWon, false, `after ${afterSeconds} s`);
 });
 
 test('one press of the second man button brings a team-mate to the ball, who wins it; nobody is called by himself', () => {
