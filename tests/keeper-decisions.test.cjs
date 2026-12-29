@@ -225,6 +225,12 @@ test('with room around him he takes it in both hands, in a crowd he hits it away
   assert.equal(api.takesInBothHands(simulation, keeper, ball), false);
 });
 
+test('with one attacker at his side only a keeper with sure hands holds on to it', () => {
+  const { api, simulation, keeper, others } = crossBefore({ side: 0 }), ball = { position: { ...keeper.position }, velocity: { x: 9, y: 0 } }, { gk } = keeper.attributes;
+  others[0].position = { x: keeper.position.x, y: keeper.position.y + 1 };
+  for (const [handling, holds] of [[65, false], [85, true]]) { gk.handling = handling; assert.equal(api.takesInBothHands(simulation, keeper, ball), holds); }
+});
+
 function withBallInHand({ side, isFree }) {
   const scene = defendingSide({ side, ball: [30, 0] }), { api, simulation, team, by, rivals, at, place } = scene, keeper = by('GK');
   for (const [index, player] of rivals.players.entries()) if (player.slot !== 'GK') place(player, at(isFree ? 22 : 34, -25 + index * 3));
