@@ -1,0 +1,6 @@
+.sim-lane-mark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sim-lane-mark[hidden]{display:none}
+/* The way of the pass is only hinted at; the bar that closes it is what counts. */
+.sim-lane-mark polyline{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sim-lane-mark polyline:nth-child(odd){stroke:var(--palette-rose-61-2);stroke-width:2px;stroke-dasharray:2 9;opacity:.85}
+.sim-lane-mark polyline:nth-child(even){stroke:var(--palette-mint-71);stroke-width:6px;filter:drop-shadow(0 0 2px var(--palette-mint-5-21))}

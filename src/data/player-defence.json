@@ -7,5 +7,7 @@
   "closeMark": { "rangeMetres": 7, "standOffMetres": 1.7, "stickMetres": 2 },
   "shadow": { "standOffMetres": 2, "behindHelperMetres": 5.5, "watchesWithinMetres": 6 },
   "selection": { "keepsSeconds": 0.25, "handOverSeconds": 0.5, "turnedDegrees": 35, "sameWayDegrees": 60, "ownChoiceSeconds": 0.6, "goesFromSpeed": 1 },
-  "secondMan": { "keepsSeconds": 0.5, "takesOverSeconds": 1.5, "takesOverWithinMetres": 10 }
+  "secondMan": { "keepsSeconds": 0.5, "takesOverSeconds": 1.5, "takesOverWithinMetres": 10 },
+  "lane": { "standsWithinMetres": 1.3, "nearestMetres": 5, "farthestMetres": 30, "clearOfMenMetres": 1, "barMetres": 1.1, "most": 2 },
+  "wonInARow": { "saidFrom": 2 }
 }
