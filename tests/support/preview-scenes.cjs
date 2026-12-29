@@ -177,6 +177,49 @@ function winsBallBack(api, { presses, isHasty = false, afterSeconds = 0, seconds
   return { isWon: ball.teamId === team.id, isCovered };
 }
 
+/* His man goes to meet the opponent by himself. The user puts a foot in once: some steps after the ring round the ball has lit up, or that
+   many seconds from the start, whether it is lit or not. */
+function tacklesOnce(api, { stepsLate = 0, afterSeconds, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), presser = () => team.players.find(({ id }) => id === api.careerControl(api.M).selectedId);
+  let litFor = -1, hasTackled = false;
+  api.setCareerControl(api.M, true);
+  const events = playOn(api, { seconds, until: () => ball.teamId === team.id && ball.ownerId != null, input: step => {
+    if (litFor >= 0 || api.tackleMoment(simulation, presser()) === 'open') litFor++;
+    if (hasTackled || (afterSeconds == null ? litFor < stepsLate : step * clock.stepSeconds < afterSeconds)) return {};
+    hasTackled = true;
+    return { action: 'tackle', footOnly: true };
+  } });
+  return { isWon: ball.teamId === team.id && ball.ownerId != null, isFoul: events.some(({ type }) => type === 'foul') };
+}
+
+// The button that changes the man is held from then on, or never: who has come to help, and whether the ball is won.
+function callsSecondMan(api, { afterSeconds = Infinity, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, helpers = new Set();
+  api.setCareerControl(api.M, true);
+  const control = api.careerControl(api.M), own = control.selectedId;
+  playOn(api, { seconds, until: () => ball.teamId === usersTeam(simulation).id && ball.ownerId != null, input: step => {
+    if (control.helperId != null) helpers.add(control.helperId);
+    return step * clock.stepSeconds >= afterSeconds ? { help: true } : {};
+  } });
+  return { isWon: ball.teamId === usersTeam(simulation).id && ball.ownerId != null, helpers: [...helpers].filter(id => id !== own) };
+}
+
+/* A throw-in the user has just been given: `Throw` is pressed after so many seconds, or that long after he has been asked. After how long the
+   ball is in play, and who gets it. */
+function throwsIn(api, { stick = { x: 0, y: 0 }, afterSeconds, onceAsked = false }) {
+  const { simulation } = api.M, { ball } = simulation, begins = simulation.time;
+  api.setCareerControl(api.M, true);
+  const control = api.careerControl(api.M);
+  let waits = 0, inPlay = null, isPressed = false;
+  const events = playOn(api, { seconds: LONGEST_PASS_SECONDS, until: () => { if (!ball.restart) inPlay ??= simulation.time; return inPlay != null; }, input: () => {
+    if (!onceAsked || control.waiting) waits++;
+    if (isPressed || (waits - 1) * clock.stepSeconds < afterSeconds) return stick;
+    isPressed = true;
+    return { ...stick, action: 'pass', power: 0.2 };
+  } });
+  return { seconds: inPlay - begins, toId: events.find(({ restartKind, type }) => type === 'pass' && restartKind === 'throwIn')?.toId };
+}
+
 const CORNER_METRES = 3, OPEN_METRES = 1.7, ASIDE = { ahead: 0.45, across: 0.9 };
 
 /* He runs at the goal, steps aside once the keeper is so near (1 is to his right) and shoots at the corner that opens; straight on without
@@ -202,4 +245,4 @@ const endOf = events => events.find(({ type }) => ['goal', 'save', 'wide', 'bloc
 // How many of the opponents but their keeper are still nearer to their goal than this spot.
 const defendersBehind = (simulation, { x }) => theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && position.x * usersTeam(simulation).direction > x * usersTeam(simulation).direction).length;
 
-module.exports = { winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+module.exports = { tacklesOnce, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

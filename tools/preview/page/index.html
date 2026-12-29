@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% savunma ve kaleci</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try its team defence and its goalkeeper on a phone: the player breaks a flat back line with a through ball, wins the ball back while a team-mate covers behind him, and goes round a keeper who comes out. A launcher opens twenty-seven scenes in the page with the frame rate above them: first those three, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares defence and keeper before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% savunma yapmak ve duran toplar</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try defending as one player and quick dead balls on a phone: the player wins the ball cleanly by tackling in time, calls a team-mate to press while keeping the lane shut, and takes a throw-in without a wait. A launcher opens thirty scenes in the page with the frame rate above them: first those three, then breaking a flat back line, winning the ball back and going round the keeper, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares tackles and dead balls before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -43,7 +43,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Hattı kır, topu geri kazan, kaleciyi geç</h1>
+<h1>Topu temiz al, arkadaşını çağır, tacı hemen at</h1>
 <p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.46.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
@@ -73,6 +73,9 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'win-it-clean',name:'Topu temiz al',text:'Oyuncu modu. Rakip topla üstüne geliyor: hiçbir şeye basma, oyuncun kendisi karşısına geçer. Top ayağından açılınca çevresindeki halka yeşile döner: o an Depar ve Baskı’ya bir kez kısa bas, ayağını uzatıp topu temiz alır. Baştan’a bas, bu kez halka sarıyken ya da çok geç bas: ayağın boşa gider',hint:'Rakip geliyor. Topun halkası yeşil olunca Depar ve Baskı’ya bir kez kısa bas. Dokununca oyun başlar.',startsAnywhere:true},
+  {id:'second-man',name:'İkinci adam',text:'Oyuncu modu. Top rakipte. Değiştir’i basılı tut: oyuncun değişmez, en uygun arkadaşın topa basar ve top önünde açılınca alır, sen arkasını tutarsın. Joystickle bir pas yolunun önüne geç: kapattığın yol sahada çizgiyle görünür. Bırakınca arkadaşın yerine döner. Kısa dokunursan eskisi gibi oyuncu değişir',hint:'Değiştir’i basılı tut: arkadaşın topa basar. Sen pas yolunu kapat. Dokununca oyun başlar.'},
+  {id:'quick-throw',name:'Hızlı taç',text:'Oyuncu modu. Taç senin: adamın topa koşuyor, iki arkadaşın yaklaşıp istiyor. At’a hemen bas: topu eline alır almaz atar. Baştan’a bas, bu kez joystickle sol aşağı ya da sağ aşağı göster: yay kime gideceğini gösterir, At deyince yarım saniyede oyunda',hint:'Taç senin. Hemen At’a bas ya da önce joystickle adamını seç. Dokununca oyun başlar.'},
   {id:'break-the-line',name:'Hattı kır',text:'Oyuncu modu. Rakip savunma düz bir hatta, birlikte çıkıp iniyor. Santraforun hattın önünde koşuyor: joysticke dokunma, ilk saniye içinde Ara Pası’na bas. Kısa basınca top iki stoperin arasından yerden geçer, uzun basınca üstlerinden aşar; santraforun kaleciyle baş başa kalır. Baştan’a bas, bu kez bekle: hat kapanır, pası keser',hint:'Santraforun koşuyor: hemen Ara Pası’na bas. Geç kalırsan hat kapanır. Dokununca oyun başlar.'},
   {id:'win-it-back',name:'Topu geri kazan',text:'Oyuncu modu. Top rakipte, senin yarı sahanda. Depar ve Baskı’yı basılı tut, joysticke dokunma: oyuncun topa gider, bir arkadaşın arkasını kapatır, hat düz kalır. Bir saniyede dibine gelir: bırak ve aynı düğmeye bir kez kısa bas, ayağını uzatıp topu alır. Baştan’a bas, bu kez Değiştir’i dene: sıra topun önünü kesebilecek adama geçer',hint:'Depar ve Baskı’yı basılı tut. Rakibin dibine gelince bırak, bir kez kısa bas. Dokununca oyun başlar.'},
   {id:'beat-the-keeper',name:'Kaleciyi geç',text:'Oyuncu modu. Önünde yalnız kaleci var: joysticki sağa it ve koş, çıkıp açıyı kapatır. Yaklaşınca, o 4 metre önündeyken joysticki aşağı ya da yukarı çevir; kale açılınca boş köşeye Şut’a bas. Geç kalırsan ya da üstüne koşarsan ayağına yatar ve topu alır. Erken yatarsa yanından geç: kale boş',hint:'Sağa koş. Kaleci 4 metre önündeyken aşağı ya da yukarı çevir, boş köşeye vur. Dokununca oyun başlar.'},

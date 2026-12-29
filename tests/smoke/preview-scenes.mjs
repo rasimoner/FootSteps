@@ -17,7 +17,8 @@ const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844
 const AT_REST = { x: 0, y: 0 }, LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 }, DOWN = { x: 0, y: 1 }, TO_THE_GOAL = { x: 0.77, y: -0.64 }, TO_THE_FAR_POST = { x: -0.2, y: -0.98 }, TO_THE_LEFT_POST = { x: 0.8, y: -0.6 };
 const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, BOUNCE_MILLISECONDS = 3200, LONG_BALL_MILLISECONDS = 4000, SLIDE_PIXELS = 40, RUN_ON_MILLISECONDS = 1000, BACK_AGAIN_MILLISECONDS = 3000, AT_HIS_MAN_MILLISECONDS = 1200, PAST_HIM_MILLISECONDS = 1300, PASS_AND_RUN_MILLISECONDS = 2200, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const PRESS_MILLISECONDS = 1000, BETWEEN_PRESSES_MILLISECONDS = 150, TACKLE_MILLISECONDS = 800, AT_THE_KEEPER_MILLISECONDS = 1600, ASIDE_MILLISECONDS = 800;
-const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
+const GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 80, HELP_MILLISECONDS = 2500, THROW_MILLISECONDS = 1700;
+const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, AT_THE_BALL_METRES = 3, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
 /* `once`: tried upright alone, the scene itself is opened in both positions by the strike before it. `held`: the finger
    stays down that long, far beyond the full bar, and the ball goes all the same. `corner`: -1 is the corner to the
    shooter's left, 1 the one to his right, as the thumb sees them on the screen. `slide`: where the finger goes on the
@@ -105,7 +106,6 @@ async function strike(page, { button, stick, runs, held, corner, slide, to }) {
   const client = await page.context().newCDPSession(page);
   const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
-  await holdClock(page);
   await touch('touchStart', thumb);
   await page.clock.runFor(runs ? 400 : 32);
   await touch('touchStart', thumb, finger);
@@ -260,27 +260,75 @@ async function takesThePassAlong(page) {
   assert.ok(holds(simulation, start), 'with the ball');
 }
 
-// The two scenes against the other team's attacker and its keeper, played as their cards say.
+// Nothing is touched until the ring round the ball is green, and then the button once.
+async function winsTheBallCleanly(page) {
+  await openPlayerScene(page, 'win-it-clean', DEFENDING);
+  await picture(page, `win-it-clean-${page.position}`);
+  const { time } = sceneMatch('win-it-clean'), isOpen = async () => await surface(page).locator('.sim-tackle-cue[data-moment=open]').count() > 0;
+  await holdClock(page);
+  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
+  for (let glance = 0; glance < LONGEST_GLANCES && !await isOpen(); glance++) await page.clock.runFor(GLANCE_MILLISECONDS);
+  await pressesFor(page, 'run', [TAP_MILLISECONDS]);
+  await page.clock.runFor(TACKLE_MILLISECONDS);
+  await page.clock.resume();
+  const { ball, events } = await savedMatch(page);
+  assert.equal(ball.teamId, 'user', 'he has won it');
+  assert.ok(!events.some(event => event.time > time && event.type === 'foul'), 'and cleanly');
+}
+
+// The finger stays on the button that changes the man: a team-mate goes to the ball.
+async function callsTheSecondMan(page) {
+  await openPlayerScene(page, 'second-man', DEFENDING);
+  await picture(page, `second-man-${page.position}`);
+  await holdClock(page);
+  await pressesFor(page, 'pass', [HELP_MILLISECONDS]);
+  await page.clock.resume();
+  const { ball: { position: { x, y } }, teams } = await savedMatch(page);
+  assert.ok(teams.find(({ id }) => id === 'user').players.some(({ position }) => Math.hypot(position.x - x, position.y - y) < AT_THE_BALL_METRES), 'a team-mate is at the ball');
+}
+
+// The button is pressed while his man is still running to the ball.
+async function throwsItInAtOnce(page) {
+  await openPlayerScene(page, 'quick-throw', ['stick', 'pass']);
+  await picture(page, `quick-throw-${page.position}`);
+  const { time } = sceneMatch('quick-throw'), { x, y } = await centreOf(page, 'pass');
+  await holdClock(page);
+  await page.touchscreen.tap(x, y);
+  await page.clock.runFor(THROW_MILLISECONDS);
+  await page.clock.resume();
+  assert.ok((await savedMatch(page)).events.some(event => event.time > time && event.type === 'pass' && event.restartKind === 'throwIn'), 'the ball is in play');
+}
+
+// The scenes against the other team's attacker and its keeper, and the throw-in, played as their cards say.
 async function winsHisDuels(page) {
+  await winsTheBallCleanly(page);
+  await callsTheSecondMan(page);
+  await throwsItInAtOnce(page);
   await winsTheBallBack(page);
   await drawsTheKeeperOut(page);
+}
+
+// One finger on one button, down for each of these times in turn; the clock is held already.
+async function pressesFor(page, button, presses) {
+  const client = await page.context().newCDPSession(page), finger = { id: 1, ...await centreOf(page, button) };
+  await holdClock(page);
+  for (const milliseconds of presses) {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger] });
+    await page.clock.runFor(milliseconds);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.clock.runFor(BETWEEN_PRESSES_MILLISECONDS);
+  }
+  await client.detach();
 }
 
 // The finger stays on the button until he is at his man, and then one short press puts his foot in.
 async function winsTheBallBack(page) {
   await openPlayerScene(page, 'win-it-back', DEFENDING);
   await picture(page, `win-it-back-${page.position}`);
-  const client = await page.context().newCDPSession(page), finger = { id: 1, ...await centreOf(page, 'run') };
   await holdClock(page);
-  for (const milliseconds of [PRESS_MILLISECONDS, TAP_MILLISECONDS]) {
-    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger] });
-    await page.clock.runFor(milliseconds);
-    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.clock.runFor(BETWEEN_PRESSES_MILLISECONDS);
-  }
+  await pressesFor(page, 'run', [PRESS_MILLISECONDS, TAP_MILLISECONDS]);
   await page.clock.runFor(TACKLE_MILLISECONDS);
   await page.clock.resume();
-  await client.detach();
   const { ball } = await savedMatch(page);
   assert.equal(ball.teamId, 'user', 'the ball is his team\'s again');
 }
