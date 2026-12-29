@@ -15,6 +15,7 @@ import { restartFacingTarget } from './restart-facing.js';
 import { everybodyIsSettled, opponentsKeepAway, restartMayBegin, takerIsReady, takesRunup } from './restart-readiness.js';
 import { pickUpForThrow } from './throw-in.js';
 import { turnPowers } from './sharp-turn.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function preparePositionedSimulationRestart(simulation, control) {
   const restart = simulation.ball.restart;
@@ -133,8 +134,8 @@ function moveRestartPlayer(simulation, player, restart) {
   player.gait = pointDistance(player.position, player.target) > RESTART_DATA.begin.hurriesFromMetres ? 'sprint' : 'run';
   recoverSimulationDefender(simulation, player);
   const settled = pointDistance(player.position, player.target) <= MATCH_SIM_DATA.movement.arrivalRadius;
-  // He stops as hard as he can, or he would run on past the ball and have to come back for it.
-  integrateSimPlayer(player, undefined, { brake: turnPowers(player).brake });
+  // In a career match he stops as hard as he can, or he would run on past the ball and have to come back for it.
+  integrateSimPlayer(player, undefined, { brake: usesCareerGameplayRules(simulation) ? turnPowers(player).brake : undefined });
   if (!settled) return;
   faceSimulationPlayer(player, restartFacingTarget(simulation, player, restart));
 }
