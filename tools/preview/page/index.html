@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FootSteps %APP_VERSION% savunma yapmak ve duran toplar</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try defending as one player and quick dead balls on a phone: the player wins the ball cleanly by tackling in time, calls a team-mate to press while keeping the lane shut, and takes a throw-in without a wait. A launcher opens thirty scenes in the page with the frame rate above them: first those three, then breaking a flat back line, winning the ball back and going round the keeper, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares tackles and dead balls before and after. Dark green pitch look with in-game pictures; version and commit are shown.">
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try defending as one player and quick dead balls on a phone: the player wins the ball cleanly by tackling when a small green ring shows, turns a second presser on and off with one button, and takes a throw-in without a wait. A launcher opens thirty scenes in the page with the frame rate above them: first those three, then breaking a flat back line, winning the ball back and going round the keeper, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares defending in three versions. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -30,7 +30,7 @@ main>p{margin:10px 0 20px;max-width:58ch}
 #measured :is(th,td){padding:7px 0 7px 12px;border-top:1px solid var(--rule);text-align:right;vertical-align:top}
 #measured :is(th,td):first-child{padding-left:0;text-align:left;font-weight:400}
 #measured thead th{border-top:0;font-weight:600}
-#measured td:nth-child(2){white-space:nowrap}
+#measured td:nth-child(n+2){white-space:nowrap}
 #measured td:last-child{color:var(--yellow);font-weight:600}
 #game{position:fixed;inset:0;display:grid;grid-template-rows:36px minmax(0,1fr);background:var(--deep)}
 #bar{display:flex;align-items:center;gap:6px;padding-right:12px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -43,24 +43,22 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Topu temiz al, arkadaşını çağır, tacı hemen at</h1>
+<h1>Halkada bas, ikinci adamı aç, tacı hemen at</h1>
 <p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.46.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
-<h2>Savunma ve duran toplar, önce ve sonra</h2>
-<p>Bir önceki deneme (0.47.0) ve bu sürüm, ayar yaparken kullanılmayan maçlarda.</p>
+<h2>Savunma, üç sürümde</h2>
+<p>Aynı 775 an, ayar yaparken kullanılmayan maçlarda. 0.48.0 sayfasında ikinci adam için yazan %47 yanlış toplanmıştı.</p>
 <table>
-<thead><tr><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
+<thead><tr><th>Ne yaptın</th><th>0.47.0</th><th>0.48.0</th><th>Şimdi</th></tr></thead>
 <tbody>
-<tr><td>Doğru anda, önden müdahale: topu temiz aldın</td><td>%68</td><td>%79</td></tr>
-<tr><td>Aynı müdahalede faul</td><td>%13</td><td>%5</td></tr>
-<tr><td>Yanlış anda ya da arkadan: topu aldın</td><td>%26</td><td>%23</td></tr>
-<tr><td>Rakip pas atınca 0,3 saniyede doğru adam elinde</td><td>%37</td><td>%89</td></tr>
-<tr><td>İkinci adamı çağırınca 8 saniyede top sizde</td><td>yoktu</td><td>%47</td></tr>
-<tr><td>Taç, düdükten oyuna</td><td>5,1 sn</td><td>2,2 sn</td></tr>
-<tr><td>Tehlikesiz serbest vuruş</td><td>4,9 sn</td><td>2,6 sn</td></tr>
-<tr><td>Kaleci autu</td><td>5,6 sn</td><td>2,9 sn</td></tr>
+<tr><td>Hiçbir şeye basmadın: 8 saniyede top sizde</td><td>%20</td><td>%17</td><td>%25</td></tr>
+<tr><td>İkinci adam açık, joystick boş</td><td>yoktu</td><td>%24</td><td>%45</td></tr>
+<tr><td>Topa gittin, halkada bastın</td><td>%46</td><td>%57</td><td>%59</td></tr>
+<tr><td>Aynısında faul</td><td>%37</td><td>%31</td><td>%4</td></tr>
+<tr><td>Halkada bastın, ikinci adam da açık</td><td>yoktu</td><td>%61</td><td>%74</td></tr>
+<tr><td>Yanlış anda tek basış: topu aldın</td><td>%23</td><td>%21</td><td>%22</td></tr>
 </tbody>
 </table>
 </section>
