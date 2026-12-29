@@ -4,39 +4,52 @@ const { playerDuel } = require('./support/player-duel.cjs');
 const { bundleModules } = require('./support/simulation-scene.cjs');
 const { cue: { radiusMetres, corners } } = require('../src/data/player-defence.json');
 
-/* While the ball lies open for the foot of the man in the player's hand the ring round it is whole and bright and the button lights up. */
+/* A small ring round the ball while the foot of the man in the player's hand would get it cleanly, and the button lit with it. Nothing else is
+   drawn. `play` lets that many steps of the match go by with a picture after each. */
 async function cueOn({ defending = true, waiting = null, phase = 'playing', ...options } = {}) {
-  const view = await bundleModules(['tackle-cue.js']), { PerspectiveCamera } = await import('three'), { simulation, man } = playerDuel(options), points = [];
-  const ring = { dataset: {}, toggleAttribute(_, on) { ring.isHidden = on; }, querySelectorAll: () => [{ setAttribute(_, value) { points.splice(0, points.length, ...value.split(' ')); } }] }, button = { dataset: {} };
-  const cue = view.createTackleCue({ insertAdjacentHTML() {}, querySelector: () => ring }, button), camera = new PerspectiveCamera(46, 844 / 390, 0.1, 400), { x, y: z } = simulation.ball.position;
+  const view = await bundleModules(['tackle-cue.js']), { PerspectiveCamera } = await import('three'), { simulation, man, rival } = playerDuel(options), points = [];
+  const ring = { setAttribute(_, value) { points.splice(0, points.length, ...value.split(' ')); } }, svg = { dataset: {}, style: {}, querySelector: () => ring }, button = { dataset: {} };
+  const cue = view.createTackleCue({ insertAdjacentHTML() {}, querySelector: () => svg }, button), camera = new PerspectiveCamera(46, 844 / 390, 0.1, 400), { x, y: z } = simulation.ball.position;
   camera.position.set(x, 9, z + 14); camera.lookAt(x, 0, z); camera.updateMatrixWorld();
   const draw = () => cue.draw({ frame: { phase, ball: { position: { x, z } } }, camera }, { simulation, selectedId: man.id, defending, waiting });
+  const play = steps => { for (let step = 0; step < steps; step++) { simulation.tick++; draw(); } return [svg.dataset.moment, button.dataset.moment]; };
+  const home = { ...man.position }, step = isOpen => { Object.assign(man.position, isOpen ? home : { x: home.x + 4, y: home.y }); return play(1)[0]; };
   draw();
-  return { cue, draw, ring, button, points, simulation, man };
+  return { cue, play, step, points, simulation, man, rival };
 }
 
 test('the ring and the button say when a foot put in gets the ball cleanly', async () => {
-  const { ring, button, points } = await cueOn();
-  assert.deepEqual([ring.isHidden, ring.dataset.moment, button.dataset.moment], [false, 'open', 'open']);
+  const { play, points } = await cueOn();
+  assert.deepEqual(play(3), ['open', 'open']);
   assert.equal(points.length, corners);
-  const across = points.map(point => Number(point.split(',')[0]));
-  assert.ok(Math.max(...across) - Math.min(...across) < radiusMetres / 2, 'a ring round the ball, no more');
+  const across = points.map(point => Number(point.split(',')[0])), pixels = (Math.max(...across) - Math.min(...across)) * 844 / 2;
+  assert.ok(radiusMetres <= 0.25 && pixels > 4 && pixels < 25, `${pixels} px across on a phone: a small ring round the ball`);
 });
 
-for (const [moment, options] of [['far', { metres: 2.6 }], ['behind', { degrees: 180 }]]) test(`one who is ${moment} sees that he had better wait`, async () => {
-  const { ring, button } = await cueOn(options);
-  assert.deepEqual([ring.isHidden, ring.dataset.moment, button.dataset.moment], [false, moment, moment]);
-});
+for (const [when, options] of [['too far off', { metres: 2.6 }], ['behind the man', { degrees: 180 }], ['with the ball in the own side', { defending: false }], ['at a dead ball', { waiting: 'freeKick' }], ['far from the ball', { metres: 9 }], ['before the kick-off', { phase: 'kickoff' }]]) {
+  test(`there is nothing to see ${when}`, async () => {
+    const { play, points } = await cueOn(options);
+    assert.deepEqual(play(3), ['', '']);
+    assert.equal(points.length, 0);
+  });
+}
 
-for (const [when, options] of [['with the ball in the own side', { defending: false }], ['at a dead ball', { waiting: 'freeKick' }], ['far from the ball', { metres: 9 }], ['before the kick-off', { phase: 'kickoff' }]]) test(`there is no ring ${when}`, async () => {
-  const { ring, button } = await cueOn(options);
-  assert.deepEqual([ring.isHidden, button.dataset.moment], [true, '']);
+test('it neither flashes for a single step nor flickers when one is missing', async () => {
+  const flash = await cueOn({ metres: 9 }), steady = await cueOn();
+  assert.deepEqual([false, true, false, false].map(isOpen => flash.step(isOpen)), ['', '', '', '']);
+  assert.deepEqual([true, true, false, true, true].map(isOpen => steady.step(isOpen)), ['open', 'open', 'open', 'open', 'open']);
 });
 
 test('it goes out while his foot is in, and while he cannot put it in again', async () => {
-  const { ring, draw, simulation, man } = await cueOn();
+  const { play, simulation, man } = await cueOn();
+  play(3);
   man.duel.nextTackleTick = simulation.tick + 5;
-  simulation.tick++;
-  draw();
-  assert.ok(ring.isHidden);
+  assert.deepEqual(play(2), ['', '']);
+});
+
+test('whoever takes the match out of his hand sees none', async () => {
+  const { cue, play } = await cueOn();
+  play(3);
+  cue.clear();
+  assert.deepEqual(play(1), ['', '']);
 });

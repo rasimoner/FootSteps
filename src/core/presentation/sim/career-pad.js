@@ -12,7 +12,6 @@ import { createPassPointer } from './pass-pointer.js';
 import { createBeatenMenCall } from './beaten-men-call.js';
 import { createPassMark } from './pass-mark.js';
 import { createTackleCue } from './tackle-cue.js';
-import { createLaneMark } from './lane-mark.js';
 import { createWonBallCall } from './won-ball-call.js';
 import { createPassStreakCall } from './pass-streak-call.js';
 import './career-pad.css';
@@ -88,7 +87,7 @@ function readCameraInput(controls, views) {
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
   const aim = createFreeKickAim(element('game')), feedback = element('feedback'), signal = signalIn(feedback);
-  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal), createBeatenMenCall(signal), createTackleCue(element('game'), element('run')), createLaneMark(element('game')), createWonBallCall(signal)], [shotAim, passAim] = pointers;
+  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal), createBeatenMenCall(signal), createTackleCue(element('game'), element('run')), createWonBallCall(signal)], [shotAim, passAim] = pointers;
   let previous = null, steeringView, freeKickPassView;
   const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
   const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView }));
