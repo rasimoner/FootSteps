@@ -1,0 +1,201 @@
+{
+ "first": 400,
+ "fixtures": 32,
+ "eight seconds against the man with the ball": {
+  "runs at the ball and tackles": {
+   "moments": 879,
+   "won %": 48.6,
+   "by a team-mate %": 5.2,
+   "foul %": 43.9,
+   "they keep it %": 2.7,
+   "presses": 903,
+   "in time %": 23.6
+  },
+  "follows closely and tackles": {
+   "moments": 879,
+   "won %": 37.1,
+   "by a team-mate %": 6,
+   "foul %": 26.7,
+   "they keep it %": 25.3,
+   "presses": 691,
+   "in time %": 22.4
+  },
+  "runs at the ball and slides": {
+   "moments": 879,
+   "won %": 23.4,
+   "by a team-mate %": 17.1,
+   "foul %": 52,
+   "they keep it %": 14.9,
+   "presses": 1048,
+   "in time %": 15.6
+  },
+  "holds the press button": {
+   "moments": 879,
+   "won %": 42.2,
+   "by a team-mate %": 11.4,
+   "foul %": 18.2,
+   "they keep it %": 31.2,
+   "presses": 0,
+   "in time %": null
+  },
+  "calls the second man": {
+   "moments": 879,
+   "won %": 24.9,
+   "by a team-mate %": 14.4,
+   "foul %": 2.7,
+   "they keep it %": 56.1,
+   "presses": 0,
+   "in time %": null
+  },
+  "waits for the opening": {
+   "moments": 879,
+   "won %": 31.5,
+   "by a team-mate %": 10.7,
+   "foul %": 10.1,
+   "they keep it %": 46.4,
+   "presses": 325,
+   "in time %": 100
+  },
+  "does nothing": {
+   "moments": 879,
+   "won %": 24.9,
+   "by a team-mate %": 14.4,
+   "foul %": 2.7,
+   "they keep it %": 56.1,
+   "presses": 0,
+   "in time %": null
+  }
+ },
+ "one press: tackle": {
+  "in time": {
+   "tackles": 872,
+   "won cleanly %": 67.9,
+   "foul %": 13.2,
+   "missed %": 18.9
+  },
+  "at the wrong time": {
+   "tackles": 3849,
+   "won cleanly %": 25.6,
+   "foul %": 57.3,
+   "missed %": 17.1
+  },
+  "  covered": {
+   "tackles": 932,
+   "won cleanly %": 28.5,
+   "foul %": 56.9,
+   "missed %": 14.6
+  },
+  "  from behind": {
+   "tackles": 2282,
+   "won cleanly %": 24.3,
+   "foul %": 61.8,
+   "missed %": 13.9
+  },
+  "  too far": {
+   "tackles": 635,
+   "won cleanly %": 25.8,
+   "foul %": 41.7,
+   "missed %": 32.4
+  }
+ },
+ "one press: slide": {
+  "in time": {
+   "tackles": 872,
+   "won cleanly %": 26.8,
+   "foul %": 28.6,
+   "missed %": 44.6
+  },
+  "at the wrong time": {
+   "tackles": 6383,
+   "won cleanly %": 12,
+   "foul %": 48.2,
+   "missed %": 39.8
+  },
+  "  covered": {
+   "tackles": 932,
+   "won cleanly %": 10.5,
+   "foul %": 61.9,
+   "missed %": 27.6
+  },
+  "  from behind": {
+   "tackles": 3663,
+   "won cleanly %": 11.8,
+   "foul %": 51.6,
+   "missed %": 36.6
+  },
+  "  too far": {
+   "tackles": 1788,
+   "won cleanly %": 12.9,
+   "foul %": 34.3,
+   "missed %": 52.8
+  }
+ },
+ "a ball that comes by": {
+  "their pass, he slides": {
+   "balls": 64,
+   "slides %": 0,
+   "gets a leg to it %": 0,
+   "foul %": 0,
+   "they have it after all %": 45.3
+  },
+  "their pass, he lets it be": {
+   "balls": 64,
+   "slides %": 0,
+   "gets a leg to it %": 0,
+   "foul %": 0,
+   "they have it after all %": 45.3
+  },
+  "a ball pushed ahead, from the front, he slides": {
+   "balls": 348,
+   "slides %": 74.4,
+   "gets a leg to it %": 12.4,
+   "foul %": 42.2,
+   "they have it after all %": 36.8
+  },
+  "a ball pushed ahead, from the front, he lets it be": {
+   "balls": 348,
+   "slides %": 0,
+   "gets a leg to it %": 0,
+   "foul %": 0.3,
+   "they have it after all %": 67.2
+  },
+  "a ball pushed ahead, from behind, he slides": {
+   "balls": 116,
+   "slides %": 85.3,
+   "gets a leg to it %": 2.6,
+   "foul %": 37.1,
+   "they have it after all %": 36.2
+  },
+  "a ball pushed ahead, from behind, he lets it be": {
+   "balls": 116,
+   "slides %": 0,
+   "gets a leg to it %": 0,
+   "foul %": 0.9,
+   "they have it after all %": 53.4
+  }
+ },
+ "after their pass, stick pushed": {
+  "all": {
+   "passes": 215,
+   "the best man in hand after 0.3 s %": 36.7,
+   "was the best before %": 36.3,
+   "another man in hand %": 0,
+   "who runs away from it %": null,
+   "a team-mate 5 m nearer when it has come %": 18.7
+  }
+ },
+ "the ball won, and the button pressed at once": {
+  "pass": {
+   "wins": 309,
+   "median s": 0.1,
+   "slowest tenth s": 0.1,
+   "not at all %": 0.3
+  },
+  "run": {
+   "wins": 309,
+   "median s": 0.6,
+   "slowest tenth s": 0.8,
+   "not at all %": 0.3
+  }
+ }
+}

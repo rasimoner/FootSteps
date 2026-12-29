@@ -1,0 +1,210 @@
+{
+ "first": 400,
+ "fixtures": 32,
+ "the computer takes them": {
+  "corner": {
+   "restarts": 23,
+   "taker in place s": 4.3,
+   "opponents away s": 0,
+   "in play s": 4.9,
+   "slowest tenth s": 5.98,
+   "idle s": 0.1,
+   "idle, slowest tenth s": 0.3,
+   "taker near, in play s": null
+  },
+  "freeKick near their goal": {
+   "restarts": 7,
+   "taker in place s": 1.8,
+   "opponents away s": 2.9,
+   "in play s": 3.9,
+   "slowest tenth s": 4.68,
+   "idle s": 0,
+   "idle, slowest tenth s": 0.28,
+   "taker near, in play s": 3.45
+  },
+  "freeKick": {
+   "restarts": 50,
+   "taker in place s": 1.7,
+   "opponents away s": 2.2,
+   "in play s": 2.55,
+   "slowest tenth s": 3.82,
+   "idle s": 0,
+   "idle, slowest tenth s": 0.3,
+   "taker near, in play s": 2.2
+  },
+  "goalKick": {
+   "restarts": 16,
+   "taker in place s": 2.35,
+   "opponents away s": 1.7,
+   "in play s": 2.9,
+   "slowest tenth s": 3.35,
+   "idle s": 0.2,
+   "idle, slowest tenth s": 0.3,
+   "taker near, in play s": 2.2
+  },
+  "penalty": {
+   "restarts": 5,
+   "taker in place s": 1.9,
+   "opponents away s": 2.5,
+   "in play s": 3.4,
+   "slowest tenth s": 3.9,
+   "idle s": 0,
+   "idle, slowest tenth s": 0,
+   "taker near, in play s": 3
+  },
+  "throwIn": {
+   "restarts": 20,
+   "taker in place s": 1.9,
+   "opponents away s": 0.9,
+   "in play s": 2.2,
+   "slowest tenth s": 2.82,
+   "idle s": 0,
+   "idle, slowest tenth s": 0,
+   "taker near, in play s": 1.9
+  }
+ },
+ "the player presses at once": {
+  "corner": {
+   "restarts": 11,
+   "taker in place s": 4.2,
+   "opponents away s": 0,
+   "in play s": 4.8,
+   "slowest tenth s": 5.2,
+   "idle s": 0.2,
+   "idle, slowest tenth s": 0.3,
+   "taker near, in play s": null
+  },
+  "freeKick near their goal": {
+   "restarts": 7,
+   "taker in place s": 3.5,
+   "opponents away s": 2.8,
+   "in play s": 3.5,
+   "slowest tenth s": 5.16,
+   "idle s": 0,
+   "idle, slowest tenth s": 0.24,
+   "taker near, in play s": 3.5
+  },
+  "freeKick": {
+   "restarts": 28,
+   "taker in place s": 2.1,
+   "opponents away s": 2.2,
+   "in play s": 2.6,
+   "slowest tenth s": 3.73,
+   "idle s": 0,
+   "idle, slowest tenth s": 0.3,
+   "taker near, in play s": 2.3
+  },
+  "goalKick": {
+   "restarts": 3,
+   "taker in place s": 2.4,
+   "opponents away s": 0,
+   "in play s": 2.8,
+   "slowest tenth s": 2.96,
+   "idle s": 0.3,
+   "idle, slowest tenth s": 0.38,
+   "taker near, in play s": null
+  },
+  "none": {
+   "restarts": 2,
+   "taker in place s": null,
+   "opponents away s": null,
+   "in play s": null,
+   "slowest tenth s": null,
+   "idle s": null,
+   "idle, slowest tenth s": null,
+   "taker near, in play s": null
+  },
+  "penalty": {
+   "restarts": 1,
+   "taker in place s": 2.9,
+   "opponents away s": 3.2,
+   "in play s": 4,
+   "slowest tenth s": 4,
+   "idle s": 0,
+   "idle, slowest tenth s": 0,
+   "taker near, in play s": null
+  },
+  "throwIn": {
+   "restarts": 15,
+   "taker in place s": 1.9,
+   "opponents away s": 0,
+   "in play s": 2.2,
+   "slowest tenth s": 2.86,
+   "idle s": 0,
+   "idle, slowest tenth s": 0,
+   "taker near, in play s": 1.35
+  }
+ },
+ "the player presses when he is asked": {
+  "corner": {
+   "restarts": 11,
+   "taker in place s": 4.2,
+   "opponents away s": 0,
+   "in play s": 4.9,
+   "slowest tenth s": 5.3,
+   "idle s": 0.3,
+   "idle, slowest tenth s": 0.4,
+   "taker near, in play s": null
+  },
+  "freeKick near their goal": {
+   "restarts": 7,
+   "taker in place s": 3.6,
+   "opponents away s": 2.7,
+   "in play s": 4.7,
+   "slowest tenth s": 6.5,
+   "idle s": 0.3,
+   "idle, slowest tenth s": 0.34,
+   "taker near, in play s": 3.5
+  },
+  "freeKick": {
+   "restarts": 28,
+   "taker in place s": 2.1,
+   "opponents away s": 2.2,
+   "in play s": 2.8,
+   "slowest tenth s": 4.24,
+   "idle s": 0,
+   "idle, slowest tenth s": 0.4,
+   "taker near, in play s": 2.5
+  },
+  "goalKick": {
+   "restarts": 3,
+   "taker in place s": 2.4,
+   "opponents away s": 0,
+   "in play s": 2.9,
+   "slowest tenth s": 3.06,
+   "idle s": 0.4,
+   "idle, slowest tenth s": 0.48,
+   "taker near, in play s": null
+  },
+  "none": {
+   "restarts": 2,
+   "taker in place s": null,
+   "opponents away s": null,
+   "in play s": null,
+   "slowest tenth s": null,
+   "idle s": null,
+   "idle, slowest tenth s": null,
+   "taker near, in play s": null
+  },
+  "penalty": {
+   "restarts": 1,
+   "taker in place s": 2.9,
+   "opponents away s": 3.3,
+   "in play s": 4.1,
+   "slowest tenth s": 4.1,
+   "idle s": 0,
+   "idle, slowest tenth s": 0,
+   "taker near, in play s": null
+  },
+  "throwIn": {
+   "restarts": 15,
+   "taker in place s": 2,
+   "opponents away s": 0,
+   "in play s": 2.3,
+   "slowest tenth s": 3.02,
+   "idle s": 0,
+   "idle, slowest tenth s": 0,
+   "taker near, in play s": 1.45
+  }
+ }
+}
