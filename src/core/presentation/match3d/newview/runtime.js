@@ -27,7 +27,7 @@ export const MOTIONS = {
 // V7.9 keeper footwork (Quaternius UAL, CC0): the set position, side-steps either way and the backpedal
 const GK_LOOPS = ['gkReady', 'gkLeft', 'gkRight', 'gkBack'];
 const LOCO = ['idle', 'walk', 'run', 'sprint'];
-const STANCES = ['jockey', 'shield', 'keeperReady', 'keeperSpread', 'throwHold'];
+const STANCES = ['jockey', 'shield', 'keeperReady', 'keeperSpread', 'throwHold', 'pickUp'];
 const noStance = () => Object.fromEntries(STANCES.map(name => [name, 0]));
 // engine coordinates are pitch percent: x along the length, y across
 export const toWorld = p => V((p[0] / 100 - 0.5) * 105, 0, (p[1] / 100 - 0.5) * 68);

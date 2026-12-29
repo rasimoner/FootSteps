@@ -8,7 +8,7 @@
     "hurriesFromMetres": 1, "retreatsFartherMetres": 1, "goesOnSeconds": 0.9
   },
   "throwIn": {
-    "pickUpMetres": 1.3, "pickUpSpeed": 4.5, "farthestMetres": 22, "fromLineMetres": 1.5,
+    "pickUpMetres": 1.15, "pickUpSpeed": 4.5, "farthestMetres": 22, "fromLineMetres": 1.5,
     "askers": [{ "least": 5, "most": 8 }, { "least": 7, "most": 11 }], "apartDegrees": 35,
     "takenHeight": 0.6, "flatMetres": 9, "metresPerPower": 11, "fastest": 16, "leadShare": 0.7, "outlook": { "closedMetres": 1.5, "tightMetres": 3 }
   },

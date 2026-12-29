@@ -333,6 +333,7 @@ V7.19.1: `core/presentation/sim/scene-atmosphere.js` gözlenmiş gol ve tribün 
 | `core/presentation/match3d/newview/pose-base.js` | Klip örneğini IK'den önce geri kurma ve yeni sahnede sürekli dirsek bükülme yönü. |
 | `core/presentation/sim/ball-sample.js`, `scene-ball.js`, `scene-grip.js` | İki motor adımı arasında top motorun kendi yolunda (`predictSimulationBall`) ilerler, sekmesi ve dönüşü de oradan; golden sonra ağdaki yol (`goal-net.js`). Çizimin ayrı top fiziği yok. |
 | `core/presentation/sim/scene-actions.js`, `scene-contact-feet.js`, `scene-hands.js`, `scene-gait.js` | Gerçek eyleme eski poz/klip ve görsel temas; motor kökü/topu değişmez. |
+| `core/presentation/sim/scene-pick-up.js` | Tacı atacak olan son adımlarında dizlerini kırıp eğilir, topu iki eliyle yerden alır ve doğrulurken başının üstüne kaldırır (`match-sim-view.json` `pose.pickUp`). |
 | `core/presentation/sim/scene-hud.js`, `scene-status.js` | Kulüp/oyuncu bilgisi ve devre hazırlığının ortak görünür durumu. |
 
 Özellik envanteri, kapsam ve açık Safari/motor sınırları: [3D restorasyon raporu](3d-restoration-report.md).

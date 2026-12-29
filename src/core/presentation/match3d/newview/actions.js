@@ -167,6 +167,8 @@ ACTIONS.throwIn = {
     { t: 1, p: {} },
   ],
 };
+// down on his bent knees for a ball on the grass (the hands go to it by themselves)
+ACTIONS.pickUp = { loop: true, mask: 'all', keys: [{ t: 0, p: { LeftUpLeg: [-92, 0, 10], RightUpLeg: [-48, 0, -10], LeftLeg: [98, 0, 0], RightLeg: [102, 0, 0], LeftFoot: [-14, 0, 0], RightFoot: [-4, 0, 0], Spine: [72, 0, 0], Head: [-16, 0, 0], LeftArm: [-60, 0, -60], RightArm: [-60, 0, 60], LeftForeArm: [0, -12, 0], RightForeArm: [0, 12, 0] } }] };
 // waiting at the touchline with the ball held at the chest
 ACTIONS.throwHold = { loop: true, mask: 'upper', keys: [{ t: 0, p: { LeftArm: [-55, 0, -70], RightArm: [-55, 0, 70], LeftForeArm: [0, -95, 0], RightForeArm: [0, 95, 0] } }] };
 // ---- V7.9 skill moves (the legs are placed by foot targets, see runtime footIK) ----

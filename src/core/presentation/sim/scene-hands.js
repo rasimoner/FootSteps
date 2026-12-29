@@ -3,6 +3,7 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { keeperPuntHandTarget } from './scene-keeper-punt.js';
 import { simulationKeeperGrip } from './scene-grip.js';
 import { simulationWorldPoint } from './scene-frame.js';
+import { pickUpReach } from './scene-pick-up.js';
 import { extraRise, sizeOf } from '../match3d/newview/rig.js';
 
 // Observed possession closes the gloves around a reachable chest grip, through the existing recovery pose.
@@ -11,7 +12,7 @@ export function poseSimulationHands(runtime, actor, frame) {
   if (punch) { reachWithBothHands(runtime, actor, punch); return; }
   const follow = actor.keeper ? null : throwFollowThrough(actor, frame);
   if (follow) { reachWithBothHands(runtime, actor, follow); return; }
-  if (actor.sceneSaves || !actor.keeper && frame.ball.heldBy !== actor.id) return;
+  if (actor.sceneSaves) return;
   const grip = observedGrip(actor, frame);
   if (!grip || grip.weight <= 0) return;
   const punt = keeperPuntHandTarget(actor, frame);
@@ -51,7 +52,7 @@ function observedPunch(actor, frame) {
 
 function observedGrip(actor, frame) {
   const holding = frame.ball.heldBy === actor.id;
-  if (!actor.keeper) return holding ? { target: throwGrip(actor, frame), weight: 1 } : null;
+  if (!actor.keeper) return pickUpReach(actor, holding && throwGrip(actor, frame));
   const claim = frame.contacts.findLast(event => event.type === 'keeperClaim' && event.fromId === actor.id && event.time <= frame.physicsTime);
   if (!claim) return holding ? { target: simulationKeeperGrip(actor), weight: 1 } : null;
   const release = frame.contacts.findLast(event => ['keeperDistribution', 'pass', 'shot'].includes(event.type)

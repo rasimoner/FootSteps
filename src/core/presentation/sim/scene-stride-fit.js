@@ -42,7 +42,7 @@ function runsFreely(actor) {
 const swingsLeg = ({ sceneSwings }) => !!sceneSwings?.current && !sceneSwings.current.landed;
 
 function gaitShare(actor, { seconds, upright }) {
-  return eased(actor.sceneGaitShare, { seconds, wanted: upright ? actor.gait.share * (1 - Math.max(actor.loops.jockey, actor.loops.shield)) : 0 });
+  return eased(actor.sceneGaitShare, { seconds, wanted: upright ? actor.gait.share * (1 - Math.max(actor.loops.jockey, actor.loops.shield, actor.loops.pickUp)) : 0 });
 }
 
 function eased(before = 0, { seconds, wanted }) {

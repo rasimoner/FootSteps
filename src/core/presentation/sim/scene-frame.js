@@ -76,9 +76,12 @@ function sceneBall(previous, current, alpha) {
 // Where it is, how it turns and what it does to the net: one that has gone out only runs on for the picture.
 function ballInPicture({ previous, current, seen }, time) {
   const exit = sampleBallExit(previous, current, time);
-  return { position: exit?.position ?? sampleSceneBall(previous, current, time), spin: worldSpin(exit?.spin ?? sampleSceneSpin(current, seen, time)),
+  return { position: exit?.position ?? (isYetToBePickedUp(seen.ball, current.ball) ? simulationWorldPoint(seen.ball.position, seen.ball.height) : sampleSceneBall(previous, current, time)), spin: worldSpin(exit?.spin ?? sampleSceneSpin(current, seen, time)),
     exitOpacity: exit?.opacity ?? 1, netStrike: sampleNetStrike(current, time) };
 }
+
+// It lies on the grass until the thrower has it, and does not go up to meet his hands.
+const isYetToBePickedUp = ({ restart, heldBy }, { heldBy: takenBy }) => restart?.kind === 'throwIn' && heldBy == null && takenBy != null;
 
 // The axes of the match have the other handedness than those of the picture.
 const worldSpin = spin => spin && { x: -spin.x, y: -spin.up, z: -spin.y };
