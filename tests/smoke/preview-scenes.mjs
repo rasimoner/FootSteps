@@ -106,6 +106,7 @@ async function strike(page, { button, stick, runs, held, corner, slide, to }) {
   const client = await page.context().newCDPSession(page);
   const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const thumb = { id: 1, ...await centreOf(page, 'stick', stick) }, finger = { id: 2, ...await centreOf(page, button) };
+  await holdClock(page);
   await touch('touchStart', thumb);
   await page.clock.runFor(runs ? 400 : 32);
   await touch('touchStart', thumb, finger);
@@ -467,7 +468,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {
