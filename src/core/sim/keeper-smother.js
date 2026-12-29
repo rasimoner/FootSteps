@@ -10,23 +10,33 @@ import { isKeeperDown, throwToGround } from './keeper-fall.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { claimSimulationKeeperBall } from './keeper-possession.js';
 import { loseTheBall } from './lost-ball.js';
+import { metresFromOwnGoal } from './own-goal.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
 import { activeStrike } from './strike-process.js';
 
 const settings = KEEPER_DECISIONS.smother, { maximum } = MATCH_SIM_DATA.attributes;
 
-/* A keeper who has the man with the ball right before him throws himself at it: nearly always when it has got away from the foot, and once
-   in a while when it has not, because he cannot wait any longer. Where he lands is settled as he goes, so that who takes the ball
-   elsewhere in that moment is past him, and he lies there. */
+/* A keeper who has the man with the ball right before him throws himself at it: nearly always when it has got away from the foot or is being
+   taken past him, and once in a while when it is not, because he cannot wait any longer. Where he lands is settled as he goes, so that who
+   takes the ball elsewhere in that moment is past him, and he lies there. */
 export function smotherAtFeet(simulation) {
   settleSmothers(simulation);
   const carrier = carrierInPlay(simulation);
   if (!carrier) return;
   const { ball } = simulation, team = simulation.teams.find(({ id }) => id !== carrier.teamId), keeper = team.players.find(({ slot, sentOff }) => slot === 'GK' && !sentOff);
   if (!keeper || !canThrowHimself(keeper) || pointDistance(keeper.position, ball.position) > settings.withinMetres) return;
-  const place = whereBallWillBe(ball, carrier);
-  if (pointDistance(keeper.position, place) > settings.farthestMetres || !simulationPenaltyAreaContains(team, place)) return;
-  if (drawSimulationRandom(simulation) < temptation(keeper, pointDistance(carrier.position, ball.position))) throwAtBall(simulation, keeper, { team, carrier, place });
+  const aim = aimOf({ keeper, team }, ball, carrier);
+  if (!aim || !simulationPenaltyAreaContains(team, aim.place)) return;
+  if (drawSimulationRandom(simulation) < temptation(keeper, { isPassing: aim.isPassing, metresFromFoot: pointDistance(carrier.position, ball.position) })) throwAtBall(simulation, keeper, { team, carrier, aim });
+}
+
+/* Where he can still have his hands in time, and by when. At a ball that is taken past him he throws himself as far as he can; for any other
+   that far away he stays on his feet. */
+function aimOf({ keeper, team }, ball, carrier) {
+  return [settings.short, settings.long].map(({ seconds, metres }) => {
+    const place = whereBallWillBe(ball, carrier, seconds), isPassing = metresFromOwnGoal(place, team) < metresFromOwnGoal(keeper.position, team) + settings.passingMetres;
+    return { seconds, place, isPassing, isInReach: pointDistance(keeper.position, place) <= metres && (isPassing || seconds === settings.short.seconds) };
+  }).find(({ isInReach }) => isInReach);
 }
 
 // The man with the ball in open play, unless he is already shooting: that one the keeper waits for.
@@ -37,20 +47,22 @@ function carrierInPlay(simulation) {
 
 const canThrowHimself = keeper => simulationPlayerAvailable(keeper) && !isKeeperDown(keeper);
 
-function whereBallWillBe(ball, { velocity }) {
-  if (ball.carry) return predictSimulationBall(ball, settings.diveSeconds).position;
-  return { x: ball.position.x + velocity.x * settings.diveSeconds, y: ball.position.y + velocity.y * settings.diveSeconds };
+function whereBallWillBe(ball, { velocity }, seconds) {
+  if (ball.carry) return predictSimulationBall(ball, seconds).position;
+  return { x: ball.position.x + velocity.x * seconds, y: ball.position.y + velocity.y * seconds };
 }
 
-// In a tenth of a second: the farther the ball is from the foot the more, and most of all for him who does not stay calm.
-function temptation(keeper, metresFromFoot) {
-  const { closed, open, impatient } = settings.goesShare, share = clampSimValue((metresFromFoot - settings.closedMetres) / (settings.openMetres - settings.closedMetres), 0, 1);
+// In a tenth of a second: it is now or never when the ball goes past; else the farther it is from the foot the more, and most of all for him who does not stay calm.
+function temptation(keeper, { isPassing, metresFromFoot }) {
+  const { closed, open, passing, impatient } = settings.goesShare;
+  if (isPassing) return passing;
+  const share = clampSimValue((metresFromFoot - settings.closedMetres) / (settings.openMetres - settings.closedMetres), 0, 1);
   return closed + (open - closed) * share + impatient * (1 - effectiveCareerSkill(keeper, 'composure') / maximum);
 }
 
-function throwAtBall(simulation, keeper, { team, carrier, place }) {
-  const point = misjudged(simulation, keeper, place), offset = point.y - keeper.position.y, side = Math.sign(offset) || 1, { time } = simulation;
-  const meeting = { keeperId: keeper.id, technique: 'low', time: time + settings.diveSeconds, startsAt: time, side, forward: team.direction, reached: true, from: { ...keeper.position }, point, lateral: Math.abs(offset), height: 0 };
+function throwAtBall(simulation, keeper, { team, carrier, aim }) {
+  const point = misjudged(simulation, keeper, aim.place), offset = point.y - keeper.position.y, side = Math.sign(offset) || 1, { time } = simulation;
+  const meeting = { keeperId: keeper.id, technique: 'low', time: time + aim.seconds, startsAt: time, side, forward: team.direction, reached: true, from: { ...keeper.position }, point, lateral: Math.abs(offset), height: 0 };
   emitSimulationEvent(simulation, { type: 'keeperSmother', fromId: keeper.id, toId: carrier.id, fromPos: { ...keeper.position }, toPos: { ...point }, keeper: { meeting, contact: false } });
   throwToGround(simulation, keeper, { meeting, mood: 'beaten', landing: { x: point.x - team.direction * settings.behindMetres, y: point.y - side * settings.besideMetres } });
 }

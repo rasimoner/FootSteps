@@ -3,8 +3,8 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { effectiveCareerKeeperSkill, effectiveCareerSkill } from './career-attributes.js';
 import { simulationInterceptPlan } from './ball-chasing.js';
 import { simulationPlayerAvailable } from './duel-state.js';
-import { pointDistance, pointTowards, projectOntoSegment, valueInTable } from './geometry.js';
-import { metresFromOwnGoal, ownGoal } from './own-goal.js';
+import { clampSimValue, pointDistance, pointTowards, projectOntoSegment, valueInTable } from './geometry.js';
+import { metresFromOwnGoal, ownGoal, placeFromOwnGoal } from './own-goal.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
 const { alone, race } = KEEPER_DECISIONS, { pitch, attributes } = MATCH_SIM_DATA;
@@ -49,8 +49,15 @@ const skillOf = keeper => (effectiveCareerKeeperSkill(keeper, 'oneOnOne') + effe
 export function placeBeforeLoneAttacker(simulation, team, keeper) {
   const at = placeOfLoneAttacker(simulation, team);
   if (!at) return null;
-  const goal = ownGoal(team), away = pointDistance(at, goal), out = valueInTable(alone.outMetresByBall, away) * (alone.leastShare + (1 - alone.leastShare) * skillOf(keeper));
-  return pointTowards({ x: goal.x, y: at.y * alone.nearPostShare }, at, out);
+  const goal = ownGoal(team), soon = placeSoon(simulation, at, { team, keeper }), out = valueInTable(alone.outMetresByBall, pointDistance(soon, goal)) * (alone.leastShare + (1 - alone.leastShare) * skillOf(keeper));
+  return pointTowards({ x: goal.x, y: soon.y * alone.nearPostShare }, soon, out);
+}
+
+// Near him he goes along with a man who runs across, and so it takes him a moment to come back when that one turns the other way.
+function placeSoon(simulation, at, { team, keeper }) {
+  const { velocity } = attackerWithBall(simulation, team), seconds = alone.leadSeconds * clampSimValue(alone.leadWithinMetres - pointDistance(keeper.position, at), 0, 1);
+  const y = at.y + velocity.y * seconds, forward = metresFromOwnGoal({ x: at.x + velocity.x * seconds, y }, team);
+  return placeFromOwnGoal(Math.max(alone.leadToMetres, forward), y, team);
 }
 
 export function placeOfLoneAttacker(simulation, team) {
@@ -69,8 +76,9 @@ function attackerWithBall(simulation, team) {
 
 const isOutOfHisReach = ({ shot, heldBy, flight }) => !!shot || heldBy != null || !!flight?.cross;
 
+// The nearer the goal, the closer to the way of a shot he has to be, and who only runs beside the man with the ball is no help any more.
 function isInTheWay(player, at, goal) {
   if (player.slot === 'GK' || !simulationPlayerAvailable(player)) return false;
-  const nearest = projectOntoSegment(player.position, at, goal);
-  return pointDistance(nearest, player.position) <= alone.coverWidthMetres && pointDistance(nearest, at) > 0;
+  const nearest = projectOntoSegment(player.position, at, goal), width = Math.min(alone.coverWidthMetres, pointDistance(at, goal) * alone.coverWidthShare);
+  return pointDistance(nearest, player.position) <= width && pointDistance(nearest, at) > alone.coverAheadMetres;
 }

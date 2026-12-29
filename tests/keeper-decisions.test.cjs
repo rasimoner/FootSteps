@@ -53,6 +53,24 @@ test('with a defender still between them he stays near his line', () => {
   assert.equal(api.placeBeforeLoneAttacker(simulation, team, keeper), null);
 });
 
+test('a defender who only runs beside the man with the ball is no help, and the keeper stays out', () => {
+  const fixture = leftAlone({ metres: 9 }), { api, simulation, keeper, forward } = fixture, team = simulation.teams.find(({ id }) => id === keeper.teamId), chaser = team.players.find(({ slot }) => slot === 'RCB');
+  const isLeftAlone = place => { chaser.position = place; return api.placeBeforeLoneAttacker(simulation, team, keeper) != null; };
+  assert.ok(isLeftAlone({ x: forward * (GOAL_LINE - 8.5), y: 1.2 }));
+  assert.ok(isLeftAlone({ x: forward * (GOAL_LINE - 6), y: 2.2 }), 'too far aside to stop a shot from there');
+  assert.ok(!isLeftAlone({ x: forward * (GOAL_LINE - 6), y: 0.5 }));
+});
+
+for (const side of BOTH) test(`he goes along with a man who runs across right before him, and not with one who is farther away (${name(side)})`, () => {
+  const placeFor = metres => {
+    const { api, simulation, carrier, keeper } = leftAlone({ side, metres, out: 4, keeperY: 0 }), team = simulation.teams.find(({ id }) => id === keeper.teamId);
+    Object.assign(carrier, { velocity: { x: 0, y: 5 } });
+    return api.placeBeforeLoneAttacker(simulation, team, keeper).y;
+  };
+  assert.ok(placeFor(8) > 0.6, `${placeFor(8).toFixed(1)} m along with him`);
+  assert.ok(Math.abs(placeFor(16)) < 0.1);
+});
+
 // A through ball that rolls towards the goal, with an attacker so many metres behind it.
 function throughBall({ side, behind }) {
   const fixture = facingKeeper({ side, metres: 24 }), { api, simulation, carrier, keeper, forward } = fixture, team = simulation.teams.find(({ id }) => id === keeper.teamId);
@@ -85,6 +103,21 @@ for (const side of BOTH) test(`he throws himself at a ball that has got away fro
   const count = away => smotherings({ side, away }).filter(({ thrown }) => thrown).length, [open, closed] = [count(1), count(0.3)];
   assert.ok(open > closed * 2 && open > 8, `${open} and ${closed} of 30`);
   assert.ok(smotherings({ side, away: 1 }).every(({ thrown, isDown }) => !!thrown === isDown), 'he is on the ground then');
+});
+
+// A man runs so many metres beside him, at the goal or away from it.
+function runsPast({ side, aside, speed }) {
+  const fixture = leftAlone({ side, metres: 5.5, aside, out: 4, keeperY: 0 }), { api, simulation, carrier, forward } = fixture;
+  Object.assign(carrier, { velocity: { x: speed * forward, y: 0 } });
+  for (let step = 0; step < 12; step++) api.smotherAtFeet(simulation);
+  return simulation.events.find(({ type }) => type === 'keeperSmother')?.keeper.meeting;
+}
+
+for (const side of BOTH) test(`he throws himself as far as he can at a ball that is taken past him, but does not go down for one he cannot get (${name(side)})`, () => {
+  const far = runsPast({ side, aside: 2.4, speed: 5 });
+  assert.ok(far.lateral > 1.7, `${far.lateral.toFixed(1)} m to the side`);
+  assert.equal(runsPast({ side, aside: 4.5, speed: 5 }), undefined, 'too far away');
+  assert.equal(runsPast({ side, aside: 2.4, speed: -3 }), undefined, 'he does not come past');
 });
 
 test('who takes the ball past him in that moment has the goal open', () => {
