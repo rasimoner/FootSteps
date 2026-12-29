@@ -1,13 +1,14 @@
 /* The player defends from the moments of one first half, as JSON: the part of the player defence report that has a process of its own. */
 const path = require('node:path');
 const { loadGame } = require('../../tests/support/game.cjs');
+const { firstActions } = require('./after-the-win.cjs');
 const { duelsFrom } = require('./habits.cjs');
 const { theirMoments } = require('./moments.cjs');
 const { slidesAtFreeBalls } = require('./cut-passes.cjs');
 const { singleTackles } = require('./single-tackles.cjs');
 const { passesFrom } = require('./their-passes.cjs');
 
-const FROM_MOMENTS = { duels: duelsFrom, passes: passesFrom }, FROM_HALF = { tackles: singleTackles, slides: slidesAtFreeBalls };
+const FROM_MOMENTS = { duels: duelsFrom, passes: passesFrom }, FROM_HALF = { tackles: singleTackles, slides: slidesAtFreeBalls, wins: firstActions };
 
 function playHalf({ fixture, view, played, kinds }) {
   const { api } = loadGame({ quiet: true, root: path.join(view, 'src') }), moments = kinds.some(kind => FROM_MOMENTS[kind]) ? theirMoments({ fixture, view: played }) : [];

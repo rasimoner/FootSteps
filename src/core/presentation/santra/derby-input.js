@@ -67,14 +67,16 @@ function syncPanel(context) {
   if (context.career) endFinishedPress(context);
 }
 
-// A held button belongs to the layout where the finger landed, even if possession changes twice.
+/* A held button belongs to the layout where the finger landed, even if possession changes twice. Only what a player presses for the moment he
+   has the ball goes on into it. */
 function syncLayout(context) {
-  const next = layout(context.actions);
+  const next = layout(context.actions), won = context.career && context.layout === 'defense' && next === 'attack';
   if (context.layout === next) return;
   context.layout = next;
   context.pad.request = null;
   if (context.career) context.pad.burst = 0;
   for (const [id, press] of context.active) {
+    if (won && goesOnWithBall(context, id, press)) continue;
     if (retainsRun(context, id, press)) {
       press.cancelSwipe = true;
       const button = context.el(id);
@@ -86,6 +88,15 @@ function syncLayout(context) {
     clearButton(context.el(id), press);
     if (id === 'run') context.pad.run = false;
   }
+}
+
+// The thumb on the run button runs on with the ball, and a pass button pressed a moment too early is the pass, from now on.
+function goesOnWithBall(context, id, press) {
+  if (press.pointer == null) return false;
+  if (id === 'run') { Object.assign(press, { defenseCombo: false, cancelSwipe: true }); context.pad.run = true; return true; }
+  if (id !== 'pass' || hasCalledSecondMan(press, performance.now())) return false;
+  press.start = performance.now();
+  return true;
 }
 
 function retainsRun(context, id, press) {
@@ -162,7 +173,7 @@ function finishButtonRelease(context,id,rec) {
     if (context.actions.enabled() && derbyCanChallenge(context.actions.state())) context.pad.request = quickDefensePoke(rec,performance.now());
     return;
   }
-  submit(context,id,rec);
+  if (!rec.cancelSwipe && !(id === 'pass' && secondManCall(context, performance.now(), rec))) submit(context,id,rec);
 }
 
 function startBurst(pad,actions) {
@@ -172,8 +183,7 @@ function startBurst(pad,actions) {
   if (actions.element && !actions.state().defending) pad.request = {action:'dash',kind:'dash'};
 }
 
-function submit({ pad, actions, career, layout }, id, rec) {
-  if (rec.cancelSwipe || id === 'pass' && hasCalledSecondMan({ career, layout }, rec, performance.now())) return;
+function submit({ pad, actions }, id, rec) {
   if (rec.kind === 'dash') return startBurst(pad,actions);
   const action = actionFor(id, actions.state(), rec.kind);
   if (!action || !actions.enabled()) return;

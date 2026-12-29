@@ -25,10 +25,16 @@ function slideRows(slides) {
 const passRow = passes => ({ passes: passes.length, 'the best man in hand after 0.3 s %': share(passes, ({ isBest }) => isBest), 'was the best before %': share(passes, ({ wasBest }) => wasBest), 'another man in hand %': share(passes, ({ hasChanged }) => hasChanged), 'who runs away from it %': share(passes.filter(({ hasChanged }) => hasChanged), ({ goesWrong }) => goesWrong),
   'a team-mate 5 m nearer when it has come %': share(passes.filter(({ isFar }) => isFar != null), ({ isFar }) => isFar) });
 
+function winRow(wins) {
+  const seconds = wins.map(row => row.seconds ?? Infinity).toSorted((left, right) => left - right), at = share => seconds[Math.floor((seconds.length - 1) * share)];
+  return { wins: wins.length, 'median s': at(0.5), 'slowest tenth s': at(0.9), 'not at all %': share(wins, row => row.seconds == null) };
+}
+
 const SUMMARIES = {
   duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
   tackles: tackles => Object.fromEntries(Object.entries(groupBy(tackles, 'button')).map(([button, rows]) => [`one press: ${button}`, tackleRows(rows)])),
   slides: slides => ({ 'a ball that comes by': slideRows(slides) }),
+  wins: wins => ({ 'the ball won, and the button pressed at once': Object.fromEntries(Object.entries(groupBy(wins, 'action')).map(([action, rows]) => [action, winRow(rows)])) }),
   passes: passes => ({ 'after their pass, stick pushed': { all: passRow(passes) } }),
 };
 

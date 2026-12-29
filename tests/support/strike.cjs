@@ -1,9 +1,8 @@
 const { loadLab } = require('./lab.cjs');
 
 /* A career match in open play with one carrier and nobody near him, so a strike is decided by the strike alone.
-   `side` is the attacking team: 0 is the user's team, 1 the opponent. `beside` puts the ball that far to his right. */
-function strikeFixture({ side = 0, position = { x: 0, y: 0 }, heading = 0, speed = 0, beside = 0 } = {}) {
-  const { api } = loadLab();
+   `api` is the game it is played with, the laboratory's if none is given. `side` is the attacking team: 0 is the user's team, 1 the opponent. `beside` puts the ball that far to his right. */
+function strikeFixture({ side = 0, position = { x: 0, y: 0 }, heading = 0, speed = 0, beside = 0, api = loadLab().api } = {}) {
   const scenario = api.createLabScenario({ seed: 3 });
   scenario.teams[0].id = 'user';
   scenario.ball.teamId = 'user';

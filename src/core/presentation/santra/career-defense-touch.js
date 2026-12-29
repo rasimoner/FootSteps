@@ -20,9 +20,8 @@ export function quickDefensePoke(press, now) {
 
 /* A tap on the button gives the player another man; held, it sends a team-mate to the ball for as long as it is down, and coming up then changes
    nothing. */
-export const hasCalledSecondMan = ({ career, layout }, press, now) => career && layout === 'defense' && now - press.start >= callMilliseconds;
+export const hasCalledSecondMan = (press, now) => now - press.start >= callMilliseconds;
 
-export function secondManCall(context, now) {
-  const press = context.active.get('pass');
-  return press && hasCalledSecondMan(context, press, now) ? { help: true } : null;
+export function secondManCall({ career, layout, active }, now, press = active.get('pass')) {
+  return career && layout === 'defense' && press && hasCalledSecondMan(press, now) ? { help: true } : null;
 }

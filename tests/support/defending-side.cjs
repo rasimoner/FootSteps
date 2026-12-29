@@ -4,8 +4,8 @@ const HALF = require('../../src/data/match-sim.json').pitch.length / 2;
 
 /* A career match in open play in which one team defends its goal: `side` is the defending team, 0 the user's and 1 the opponent, and
    every place is given in metres from the goal it defends. Both teams stand where the ball wants them; nobody has a job yet. */
-function defendingSide({ side = 1, ball, tactics = {}, seconds = 0 }) {
-  const fixture = strikeFixture({ side: 1 - side }), { api, simulation, carrier } = fixture, team = simulation.teams[side], rivals = simulation.teams[1 - side];
+function defendingSide({ side = 1, ball, tactics = {}, seconds = 0, api: game }) {
+  const fixture = strikeFixture({ side: 1 - side, api: game }), { api, simulation, carrier } = fixture, team = simulation.teams[side], rivals = simulation.teams[1 - side];
   const at = (metres, y) => ({ x: (metres - HALF) * team.direction, y }), metresOf = ({ x }) => HALF + x * team.direction;
   const place = (player, spot, velocity = { x: 0, y: 0 }) => Object.assign(player, { position: { ...spot }, target: { ...spot }, velocity: { ...velocity } });
   Object.assign(team.tactics, tactics);

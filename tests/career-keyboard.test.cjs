@@ -9,7 +9,7 @@ const { api, ctx } = loadGame({page,first,quiet:true});
 function keyboard(compactDefense = false) {
   const game = api.controlDerby(api.createSantraPilot().simulation);
   const nodes = {}, listeners = {}, pointers = {};
-  const element = id => nodes[id] ??= { style:{}, firstChild:{style:{}}, lastChild:{},
+  const element = id => nodes[id] ??= { style:{}, dataset:{}, firstChild:{style:{}}, lastChild:{},
     classList:{add(){},remove(){}}, addEventListener(type,listener){pointers[id+':'+type]=listener;}, setPointerCapture(){} };
   let now = 0;
   ctx.performance = {now:()=>now};
@@ -295,6 +295,57 @@ test('compact defensive release is inert after cancel, a possession round trip, 
     pointer('run',interrupted==='cancel'?'pointercancel':'pointerup');
     assert.deepEqual([read().action,read().run],[null,false],interrupted);
   }
+});
+
+test('a tap on the change button changes the man, held it calls a team-mate until it is let go',()=>{
+  const {game,draw,pointer,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  pointer('pass','pointerdown');
+  assert.equal(read().help,undefined);
+  advance(120);pointer('pass','pointerup');
+  assert.equal(read().action,'switch');
+  pointer('pass','pointerdown');advance(260);
+  assert.deepEqual([read().help,read().action],[true,null]);
+  advance(900);
+  assert.equal(read().help,true);
+  pointer('pass','pointerup');
+  assert.deepEqual([read().help,read().action],[undefined,null]);
+});
+
+test('the key calls the second man, too',()=>{
+  const {game,draw,key,up,tap,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  key('KeyQ');advance(260);
+  assert.equal(read().help,true);
+  up('KeyQ');
+  assert.equal(read().action,null);
+  tap('KeyQ');
+  assert.equal(read().action,'switch');
+});
+
+test('with the ball won the thumb on the run button runs on, and a pass pressed a moment early is played',()=>{
+  const {game,pad,draw,pointer,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  Object.assign(pad,{x:1,y:0});
+  pointer('run','pointerdown');advance(400);
+  pointer('pass','pointerdown');advance(100);
+  game.defending=false;draw();
+  assert.deepEqual([read().run,read().action],[true,null]);
+  advance(100);pointer('pass','pointerup');
+  const pass=read();
+  assert.deepEqual([pass.action,pass.run],['pass',true]);
+  assert.ok(pass.power<.5,'the bar starts when the ball is his');
+  pointer('run','pointerup');
+  assert.deepEqual([read().run,read().action],[false,null]);
+});
+
+test('whoever has called a team-mate does not pass by letting go once the ball is won',()=>{
+  const {game,draw,pointer,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  pointer('pass','pointerdown');advance(600);
+  game.defending=false;draw();
+  advance(50);pointer('pass','pointerup');
+  assert.equal(read().action,null);
 });
 
 test('compact display keeps desktop pressure, D intervention, slide, switch and sprint',()=>{
