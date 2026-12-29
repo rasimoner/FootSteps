@@ -208,7 +208,7 @@ try {
     defending:surface.dataset.defense==='true',
     buttons:[...surface.querySelectorAll('[data-pad="touch"] button')].filter(button=>!button.hidden).map(button=>button.dataset.pad),
   }));
-  assert.deepEqual(layout.buttons,layout.defending ? ['pass','run','slide','mark'] : ['through','shoot','pass','run']);
+  assert.deepEqual(layout.buttons,layout.defending ? ['pass','run','slide','helper'] : ['through','shoot','pass','run']);
   assert.equal(await scene.locator('.sim-keys').isVisible(),false);
   await touchControls();
   await pause.tap();

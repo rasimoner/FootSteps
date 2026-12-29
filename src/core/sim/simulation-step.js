@@ -26,6 +26,7 @@ import { watchSimulationBall } from './ball-watching.js';
 import { aimsRoundBodies } from './body-paths.js';
 import { separateSimulationBodies } from './body-contact.js';
 import { followCall } from './second-man.js';
+import { noteLetGo } from './shadowing.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
 import { holdDefenceTogether } from './team-defence.js';
 import { beginSimTransition, updateSimPhase } from './simulation-phases.js';
@@ -68,6 +69,7 @@ export function stepSimulation(simulation, replayBall, control) {
 
 function updateTeamDecisions(simulation, control) {
   followCall(simulation, control);
+  noteLetGo(simulation, control);
   for (const team of simulation.teams) {
     updateSimPhase(simulation, team);
     updateOffBallDecisions(simulation, team, control?.playerId);

@@ -153,10 +153,10 @@ Oyuncu modunda elindeki adamla savunma. Temas, faul ve top kazanma kuralları bu
 - **`tackle`:** oyuncunun müdahaleleri arasındaki süre (`cooldownSeconds`); yanlış anda ayağın topu kaçırdığı açı (`blindError`, radyan: en az, en çok).
 - **`slide`:** sahipsiz topa kayma: en çok ne kadar sonrasını hedefler (`longestSeconds`), ne kadarla kaçıracağı kaymaya yine de girer (`missesByMetres`), kendini ne hızla iter (`pushSpeed`).
 - **`jockey`:** yan dönük eşlik: yerinden bu kadar uzaksa döner koşar (`runsFromMetres`), bu kadar uzaksa hızlanır (`hurriesFromMetres`), rakibin kaç saniye sonrasına göre durur, ne kadar yan döner, rakibin hangi hız ve dönüşünde taraf değiştirir.
-- **`closeMark`:** "Yakından Takip Et" uzaklıkları; `stickMetres` joystick iterken bir adımın boyu.
-- **`shadow`:** joystick boşken: rakibin kaç metre önünde durur, ikinci adam bastığında kaç metre arkasını tutar.
+- **`stance`:** topçunun yanında kendiliğinden yan duruş: `withinMetres` içinde başlar, joystick iterken bir adımın boyu `stepMetres`; adamın `leadSeconds` sonrasındaki yerine `keepsOffMetres`'ten çok sokulmaz, `runsAfterSpeed`'den hızlı uzaklaşanın peşinden döner koşar.
+- **`shadow`:** joystick boşken: rakibin kaç metre önünde durur (`standOffMetres`, ikinci adam açıkken `blocksAtMetres`), yeri ne kadar yakınsa topu gözler, top önünde kaç saniye açık kalınca ayağını uzatır (`footInAfterSeconds`), kaç metre yakınından geçen pası keser (`cutsWithinMetres`).
 - **`selection`:** rakip pasından sonra seçim: eldeki adam ancak `keepsSeconds` daha erken varacak biri varsa değişir; başparmak eski yönü en çok `handOverSeconds` sürdürürse yeni adam kendisi koşar, yön `turnedDegrees`'ten çok değişince ya da adamın koştuğu yöne `sameWayDegrees`'ten yakınsa hemen devreder; oyuncu `ownChoiceSeconds` içinde kendisi seçtiyse karışılmaz.
-- **`secondMan`:** çağrılan arkadaş ancak `keepsSeconds` daha erken varacak biri varsa değişir; bırakınca `takesOverSeconds` boyunca, `takesOverWithinMetres` içindeyse baskı eldeki adamındır.
+- **`secondMan`:** çağrılan arkadaş ancak `keepsSeconds` daha erken varacak biri varsa değişir; kapatınca `takesOverSeconds` boyunca, `takesOverWithinMetres` içindeyse baskı eldeki adamındır. Bir başkası `outletMetres` içindeki en yakın pasın yolunda, alıcıdan topa doğru `shutsShare` kadar ileride durur. Bedeli: çizgi `lineUpMetres` öne çıkar, ikisi `workload` kat çabuk yorulur.
 - **`wonInARow`:** üst üste temiz kazanılan toplar kaçtan sonra sayılarak söylenir.
 
 ## match-sim-team-defence.json (`DEFENCE_DATA`)

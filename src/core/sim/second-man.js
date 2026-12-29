@@ -19,6 +19,11 @@ export function followCall(simulation, control) {
 
 export const calledMan = ({ defending }) => defending.called?.playerId ?? null;
 
+export const hasCalledMan = ({ defending: { called } }, { players }) => !!called && players.some(({ id }) => id === called.playerId);
+
+// He and the one who shuts a pass for him run themselves out: whoever has them do it all the time has a tired team.
+export const calledMovementScale = ({ defending: { called } }, { id, coveringId }) => called && [id, coveringId].includes(called.playerId) ? settings.workload : 1;
+
 // He goes for the ball as the player himself would: once it lies free before him, and he has had the time to see it.
 export function calledManGoesForBall(simulation, player) {
   const { defending: { called }, tick } = simulation;

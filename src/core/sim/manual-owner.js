@@ -18,7 +18,7 @@ import { prepareSimulationCarrySkill, beginSimulationCarrySkill } from './ground
 import { beginRunningMove, isRunning } from './running-moves.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
 import { hasShielded, turnToShield } from './shielding.js';
-import { prepareCareerCloseMark } from './career-close-mark.js';
+import { standsUpToHim, stepUpToHim } from './defensive-stance.js';
 import { shadowBall } from './shadowing.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder, staysInShoulderRun, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
@@ -135,7 +135,7 @@ export function steerManualPlayer(simulation, control) {
 }
 
 function runWithoutBall(simulation, player, control) {
-  if (isLetGo(control)) shadowBall(simulation, player, { meets: control.meets, helped: control.helperId != null });
+  if (isLetGo(control)) shadowBall(simulation, player, control);
   else followStick(player, control);
 }
 
@@ -155,9 +155,7 @@ function canSteer(player) {
 function defendBall(simulation, player, request) {
   if (player.duel.state === 'grounded') return true;
   if (staysInShoulderRun(simulation, player, request)) { runShoulderToShoulder(player, request.victim); return true; }
-  if (request.action === 'mark') {
-    return prepareCareerCloseMark({ simulation, player, victim:request.victim, stick:request.stick });
-  }
+  if (standsUpToHim(player, request)) { stepUpToHim(player, request); return true; }
   if (request.action === 'press' || request.action === 'track') return trackBall(simulation, player, request);
   if (usesManualShoulder(player,request)) {
     prepareOwnedBallShoulder(simulation, player, request.victim);

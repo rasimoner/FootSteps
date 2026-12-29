@@ -65,11 +65,11 @@ function leadsAlready({ handOver, team, selectedId }, stick) {
 
 const isWithin = (degrees, left, right) => (left.x * right.x + left.y * right.y) / (Math.hypot(left.x, left.y) * Math.hypot(right.x, right.y) || 1) >= Math.cos(degrees * RADIANS);
 
-/* As long as the button is held a team-mate presses for the player: the one who gets there first of all the others. He is changed only for one
+/* As long as the player calls for help a team-mate presses for him: the one who gets there first of all the others. He is changed only for one
    who is clearly sooner, and only when the ball has gone to somebody else. */
-export function secondManOf(game, { help }) {
-  const { simulation, team, helperId, selectedId } = game, against = help ? rivalOnBall(simulation) : null;
-  if (!help) game.helperId = null;
+export function secondManOf(game) {
+  const { simulation, team, callsHelp, helperId, selectedId } = game, against = callsHelp ? rivalOnBall(simulation) : null;
+  if (!callsHelp) game.helperId = null;
   else if (!canGoOnHelping(game) || game.helpedAgainst !== against) {
     const others = outfield(team).filter(({ id }) => id !== selectedId);
     Object.assign(game, { helpedAgainst: against, helperId: bestDefender(simulation, team, { candidates: others, keeps: helperId, seconds: secondMan.keepsSeconds })?.id ?? null });

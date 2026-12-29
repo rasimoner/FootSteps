@@ -400,9 +400,9 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 - Eldeki adamın savunması. Kararı mod verir, temas ve faul kuralları iki modda da aynıdır:
   - `core/sim/tackle-moment.js` o an ayağını uzatsa ne bulacağını söyler (açık, bacak arada, arkadan, uzak); `core/presentation/sim/tackle-cue.js` açık anı topun çevresindeki küçük halkayla ve tuşun ışığıyla gösterir. `tackle-start.js` ayağın topa varacağı anda topun ve adamın nerede olacağını hesaplar.
   - `core/sim/manual-tackle.js` basılan müdahaleyi, `slide-at-ball.js` sahipsiz topun yoluna kaymayı yürütür.
-  - `core/match/defender-selection.js` rakip pas atınca kimin ele geleceğini, eski joystick yönünün ne kadar bekleyeceğini ve Değiştir basılıyken kimin çağrılacağını seçer. `core/sim/second-man.js` çağrılan arkadaşı oynatır.
-  - `core/sim/shadowing.js` joystick boşken topla kale arasını tutar, `jockeying.js` Yakından Takip Et'in yan duruşunu ve küçük adımlarını yapar.
-  - Ölçüm: `npm run sim:player-defence-report` (`tools/player-defence-report/`); testler `player-tackle`, `player-selection`, `second-man`, `shadowing`, `tackle-cue`, `player-defence-goals`.
+  - `core/match/defender-selection.js` rakip pas atınca kimin ele geleceğini, eski joystick yönünün ne kadar bekleyeceğini ve İkinci Adam açıkken kimin çağrılacağını seçer. Açık mı, oturumdaki `callsHelp` bilir (`team-control.js`). `core/sim/second-man.js` çağrılan arkadaşı oynatır ve yorgunluğunu söyler; pas yolunu kapatanı `team-defence.js`, öne çıkan çizgiyi `back-line.js` verir.
+  - `core/sim/shadowing.js` joystick boşken topla kale arasını tutar, önünde açık kalan topa ayağını uzatır ve yanından geçen pası keser. `defensive-stance.js` topçunun yanında joystick'in yönünü yan duruşa çevirir, `jockeying.js` ikisinin yan duruşunu ve küçük adımlarını yapar.
+  - Ölçüm: `npm run sim:player-defence-report` (`tools/player-defence-report/`); testler `player-tackle`, `player-selection`, `second-man`, `shadowing`, `defensive-stance`, `tackle-cue`, `player-defence-goals`.
 - `core/match/won-balls.js` eldeki adamın temiz kazandığı topları bulur, `core/presentation/sim/won-ball-call.js` yazısını çizer. Değer `data/player-defence.json` (`wonInARow`).
 - `core/match/pass-streak.js` üst üste pasları, `beaten-men.js` aynı atakta geçilen adamları sayar; `core/presentation/sim/pass-streak-call.js` ve `beaten-men-call.js` yazılarını, `scene-atmosphere.js` tribünün cevabını verir.
 - Oyuncunun topla hareketi: `core/sim/sharp-turn.js` ani dönüşün fren ve itişini, `open-run.js` depardaki açık koşuyu, `first-touch-error.js` ilk dokunuşun yönünü ve hatasını, `running-moves.js` koşarken yapılan çalımların dokunuşlarını, `feints.js` rakibin çalıma ne zaman kandığını, `defender-footwork.js` ona çıkan savunmacının frenini tutar. Çizimi `core/presentation/sim/scene-running-moves.js`. Testler: `sharp-turn`, `open-run`, `first-touch`, `moves-on-the-run`, `drawn-moves`, `beaten-men`; ölçüm: `npm run sim:dribble-report` (`tools/dribble-report/`: `moments.cjs` kariyer maçından anlar, `hand.cjs` oyuncunun eli, `turns.cjs`, `first-touches.cjs`, `moves.cjs` üç ölçü, `summary.cjs` tablolar).
@@ -426,9 +426,8 @@ Kariyer 3D maçının başında `match-intro-player.js` tünelden çıkışı, i
 
 İmza töreninin kısa sesleri `transfer-signing-audio.js` tarafından kullanıcı dokunuşuyla çalınır. Karedeki değişiklikler sesleri yeniden başlatmaz.
 
-Kariyer 3D mobil savunmada Yakından Takip Et ayrı, basılı tutulan bir tuştur.
-Yakındaki top taşıyıcısına dönük kontrollü adımlar atılır; nötr kolda kale
-tarafındaki hat tutulur. Depar ve Baskı, müdahale ve klavye düzeni değişmez.
+Kariyer 3D mobil savunmada İkinci Adam ayrı bir tuştur (`data-pad="helper"`, klavyede W): basış kumandaya bir kez `togglesHelp` olarak gider,
+`aria-pressed` tuşu yanık tutar. Depar ve Baskı ile müdahale düzeni değişmez.
 
 ### Futbol Story açılış animasyonu
 

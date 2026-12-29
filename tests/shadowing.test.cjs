@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { handInDefence, strew } = require('./support/hand-in-defence.cjs');
+const { handInDefence, strew, rivalPasses } = require('./support/hand-in-defence.cjs');
 
 const metres = (left, right) => Math.hypot(left.x - right.x, left.y - right.y);
 
@@ -35,16 +35,47 @@ test('with the thumb off he goes between the ball and his goal, stands up to the
   assert.ok(!simulation.events.some(({ type, fromId }) => ['tackle', 'foul'].includes(type) && fromId === man.id));
 });
 
-test('close marking: half turned, in short steps, and round with the man when that one turns', () => {
-  const scene = oneOnOne({ from: [29.5, 5], runs: step => [0, step < 25 ? 2.2 : -2.2] }), { man, carrier } = scene, sides = [], paces = [];
-  scene.watch({ action: 'mark' }, 50, () => {
-    const at = Math.atan2(carrier.position.y - man.position.y, carrier.position.x - man.position.x) - man.heading;
-    sides.push(Math.sign(Math.sin(at))); paces.push(Math.hypot(man.velocity.x, man.velocity.y));
-    assert.ok(looksAt(man, carrier.position) < 75, 'he never turns his back on him');
-  });
-  assert.notEqual(sides[20], sides[48], 'he turns with him');
-  assert.ok(Math.max(...paces.slice(10)) < 4.5, `${Math.max(...paces.slice(10))} m/s`);
-  assert.ok(metres(man.position, carrier.position) < 3);
+test('once the ball lies open before him he puts his foot in, a moment later than the player could', () => {
+  const pressedAfter = degrees => {
+    const scene = oneOnOne(), { man, carrier, api, simulation, place } = scene, { heading, position: { x, y } } = carrier, angle = heading + degrees * Math.PI / 180;
+    const spot = { x: x + Math.cos(angle) * 1.5, y: y + Math.sin(angle) * 1.5 };
+    for (let step = 1; step <= 14; step++) {
+      place(man, spot); carrier.heading = heading;
+      api.placeSimulationBall(simulation, { teamId: carrier.teamId, ownerId: carrier.id, position: { x: x + Math.cos(heading) * 0.6, y: y + Math.sin(heading) * 0.6 } });
+      scene.watch({}, 1);
+      if (man.duel.tackle) return { seconds: step * 0.1, kind: man.duel.tackle.kind };
+    }
+    return null;
+  };
+  const { seconds, kind } = pressedAfter(0);
+  assert.equal(kind, 'standing');
+  assert.ok(seconds >= 0.7 && seconds <= 1.1, `after ${seconds} s`);
+  assert.equal(pressedAfter(180), null, 'never from behind');
+});
+
+test('a pass that comes by he steps into, one far from him he leaves to the player', () => {
+  const touches = aside => {
+    const scene = handInDefence({ ball: [38, -12], slot: 'LCM' }), { man, place, at, hold, simulation } = scene;
+    strew(scene, ['LCM']);
+    place(man, at(38 - aside, 0));
+    rivalPasses(scene, { to: 'RCM', spot: [38, 14] });
+    hold({}, 25);
+    return simulation.events.some(({ type, toId, fromId, success }) => ['interception', 'firstTouch'].includes(type) && [toId, fromId].includes(man.id) && success !== false);
+  };
+  assert.equal(touches(1.6), true);
+  assert.equal(touches(9), false);
+});
+
+test('the others do not wait for a man nobody steers: one of them goes to the ball', () => {
+  const presserIs = input => {
+    const scene = handInDefence({ ball: [38, 4], slot: 'LCM' }), { by, place, at, hold, man, team } = scene;
+    strew(scene, ['LCM', 'RCM', 'LCB', 'RCB']);
+    place(man, at(35.5, 4)); place(by('RCM'), at(37, 12)); place(by('LCB'), at(16, -5)); place(by('RCB'), at(16, 7));
+    hold(input, 6);
+    return team.players.filter(({ role }) => role === 'press').map(({ slot }) => slot).join();
+  };
+  assert.equal(presserIs({}), 'RCM');
+  assert.equal(presserIs({ x: 0, y: 0.3 }), 'LCM');
 });
 
 test('a ball that is nobody\'s he goes and gets by himself', () => {

@@ -13,13 +13,14 @@ const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
     manual: true, waiting: null, othersMove: false, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0,
-    choseAt: -Infinity, followed: null, handOver: null, helperId: null, helpedAgainst: null };
+    choseAt: -Infinity, followed: null, handOver: null, callsHelp: false, helperId: null, helpedAgainst: null };
 }
 
 export function toggleDerbyMode(game) {
   game.manual = !game.manual;
   game.runner = null;
   game.pending = game.waiting = null;
+  game.callsHelp = false;
   game.switchAt = 0;
 }
 
@@ -57,24 +58,29 @@ function updateSelection(game, input) {
   const defend = selectPossessor(game);
   chooseDefenderWhenNeeded(game, input, defend);
   game.defending = defend;
-  if (!defend) Object.assign(game, { helperId: null, handOver: null });
+  if (!defend) game.handOver = null;
+  if (!defend || isStopped(game.simulation)) endCall(game);
   if (defend || !keepPending(game,previous)) game.pending = null;
-  if (defend || game.simulation.ball.restart || game.simulation.match.phase !== 'playing') game.runner = null;
-  if (game.runner && (game.simulation.time >= game.runner.until || game.simulation.ball.ownerId === game.runner.id)) game.runner = null;
+  if (defend || isStopped(game.simulation) || hasRunEnough(game)) game.runner = null;
 }
+
+const hasRunEnough = ({ runner, simulation: { time, ball } }) => !!runner && (time >= runner.until || ball.ownerId === runner.id);
+
+const isStopped = ({ ball, match }) => !!ball.restart || match.phase !== 'playing';
+const endCall = game => Object.assign(game, { callsHelp: false, helperId: null });
 
 function chooseDefenderWhenNeeded(game, input, defend) {
   if (!defend) return;
   const change = input.action === 'switch';
   const steering = game.separateTackles && santraDirection(input).strength > 0;
-  if (change || (!steering && input.action !== 'mark' && !input.help)) chooseDefender(game, change);
+  if (change || (!steering && !game.callsHelp)) chooseDefender(game, change);
   if (game.separateTackles) followTheirPass(game, input);
 }
 
 // A save or a deflection need not be a change of possession.
 function trackRebound(game) {
-  const { ball, match, tick } = game.simulation;
-  if (ball.restart || match.phase !== 'playing') {
+  const { ball, tick } = game.simulation;
+  if (isStopped(game.simulation)) {
     game.liveShot = null;
     game.slideAfter = 0;
     return;
@@ -207,8 +213,8 @@ function command(game, input) {
   const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, burst: input.burst, derby: true, career: game.separateTackles, runner: game.runner };
   const phase = derbyInputPhase(game);
   if (phase) return { ...base, ...restartCommand(game, input, phase) };
-  if (game.defending) return defenseCommand(game,{ ...base, ...stickOfDefender(game, input), helperId: secondManOf(game, input) },input);
-  if (isManualChallenge(input.action) || input.action === 'mark') return base;
+  if (game.defending) return defenseCommand(game,{ ...base, ...stickOfDefender(game, input), helperId: secondManOf(game) },input);
+  if (isManualChallenge(input.action)) return base;
   const request = queueAction(game, input);
   if (request) return strikeCommand(game,base,request);
   const preparing = preparedStrike(game, input);
@@ -234,7 +240,6 @@ const isManualChallenge = action => action === 'slide' || action === 'tackle';
 function defenseCommand(game, base, { action, touchSteering, footOnly }) {
   if (isManualChallenge(action) && !derbyCanChallenge(game)) return base;
   if (game.separateTackles && action === 'press') action = 'track';
-  if (!game.separateTackles && action === 'mark') action = null;
   return { ...base, defend: true, action, touchSteering, footOnly };
 }
 
@@ -250,6 +255,7 @@ export function stepDerby(game, input = {}) {
   const sim = game.simulation;
   if (sim.match.phase === 'ended') return;
   game.meantPass = null;
+  if (input.togglesHelp) game.callsHelp = game.defending && !game.callsHelp;
   const control = game.manual ? command(game, input) : { derby:true };
   stepSimulation(sim, undefined, control);
   game.waiting = control.waiting ?? null;

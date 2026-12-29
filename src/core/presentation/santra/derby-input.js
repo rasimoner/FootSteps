@@ -2,14 +2,14 @@ import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick, isStrike, stickForStrike } from './controls.js';
-import { combinedDefenseTouch, combinedDefenseHold, hasCalledSecondMan, quickDefensePoke, secondManCall } from './career-defense-touch.js';
+import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
 const byId = id => document.getElementById(id);
 const kinds = {
   through: [],
   slide: [],
-  mark: [],
+  helper: [],
   shoot: ['chip','hard','placed','fake'],
   pass: ['loft','through','inside','oneTwo'],
   run: ['sombrero','dash','stepover','roulette'],
@@ -48,7 +48,7 @@ function power(start) {
   return Math.min(1,settings.minimumCharge + (performance.now() - start)/settings.chargeMs);
 }
 function actionFor(id, state, kind) {
-  if (id === 'mark') return null;
+  if (id === 'helper') return null;
   if (id === 'run') return kind ? 'skill' : null;
   if (state.defending) return { pass:'switch' }[id];
   if (derbyInputPhase(state)) return id === 'shoot' ? 'shot' : 'pass';
@@ -94,7 +94,7 @@ function syncLayout(context) {
 function goesOnWithBall(context, id, press) {
   if (press.pointer == null) return false;
   if (id === 'run') { Object.assign(press, { defenseCombo: false, cancelSwipe: true }); context.pad.run = true; return true; }
-  if (id !== 'pass' || hasCalledSecondMan(press, performance.now())) return false;
+  if (id !== 'pass') return false;
   press.start = performance.now();
   return true;
 }
@@ -145,6 +145,7 @@ function unavailableButton(context, id, event) {
 }
 
 function requestDefense({ pad, career, actions }, id) {
+  if (id === 'helper') pad.togglesHelp = true;
   if (id === 'through' && !career) pad.request = { action:'press' };
   const action = id === 'slide' ? 'slide' : id === 'shoot' ? (career ? 'tackle' : 'slide') : null;
   if (action && derbyCanChallenge(actions.state())) pad.request = { action };
@@ -185,7 +186,7 @@ function finishButtonRelease(context,id,rec) {
     if (context.actions.enabled() && derbyCanChallenge(context.actions.state())) context.pad.request = quickDefensePoke(rec,performance.now());
     return;
   }
-  if (!rec.cancelSwipe && !(id === 'pass' && secondManCall(context, performance.now(), rec))) submit(context,id,rec);
+  if (!rec.cancelSwipe) submit(context,id,rec);
 }
 
 function startBurst(pad,actions) {
@@ -311,7 +312,7 @@ export function bindDerbyControls(actions) {
     reset(); held.clear();
     for (const [id, rec] of active) clearButton(context.el(id), rec);
     active.clear();
-    Object.assign(pad,{ request:null, run:false, burst:0 });
+    Object.assign(pad,{ request:null, togglesHelp:false, run:false, burst:0 });
     context.layout = null;
     context.el('meter').hidden = true;
   }
@@ -319,12 +320,12 @@ export function bindDerbyControls(actions) {
     syncPanel(context);
     const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
     const now = performance.now();
-    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...secondManCall(context,now), ...combinedDefenseHold(context,now), ...pad.request };
-    if (active.has('mark') && !input.action && !input.run) input.action = 'mark';
+    const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
+    if (pad.togglesHelp) input.togglesHelp = true;
     if (context.career && now < pad.burst) input.burst = true;
     const preparing = context.career ? heldStrike(context) : null;
     if (preparing) input.preparing = preparing;
-    pad.request = null;
+    Object.assign(pad,{ request:null, togglesHelp:false });
     return input;
   }
   addEventListener('blur',clear);

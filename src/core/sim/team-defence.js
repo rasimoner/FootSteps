@@ -1,5 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import DEFENCE_DATA from '../../data/match-sim-team-defence.json';
+import PLAYER_DEFENCE from '../../data/player-defence.json';
 import { backLineMetres, gaitInLine, gaitToMan } from './back-line.js';
 import { careerIndividualPressRanking } from './career-individual-decisions.js';
 import { markingPlace, shareOutMen } from './defensive-marking.js';
@@ -10,11 +11,12 @@ import { goalLineCover } from './goal-line-cover.js';
 import { goalSideOf, metresFromOwnGoal, placeFromOwnGoal } from './own-goal.js';
 import { huntsAfterLoss } from './loss-reaction.js';
 import { calledMan, takesOver } from './second-man.js';
+import { isLetGo } from './shadowing.js';
 import { canPressNow, pressesOnHisOwn, pressingOrder, pressingTarget, threatOf } from './press-choice.js';
 import { planPressureLanes } from './press-support.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
-const { press, cover, cross, lanes } = DEFENCE_DATA;
+const { press, cover, cross, lanes } = DEFENCE_DATA, { secondMan } = PLAYER_DEFENCE;
 
 /* What a team does without the ball in a career match: one goes to the man on the ball, one stays behind him, the men near the goal
    are shared out, and the others stand where a pass would go. */
@@ -25,7 +27,8 @@ export function planTeamDefence(context) {
   const presser = isInKeepersHands(simulation) ? null : choosePresser(defence, context.available);
   if (presser) {
     planPressureLanes(defence, presser, give);
-    planCover(defence, presser);
+    if (presser.id === calledMan(simulation)) shutNearestPass(defence, presser);
+    else planCover(defence, presser);
   }
   const lastMan = goalLineCover(defence);
   if (lastMan) give(defence, lastMan.player, { role: 'goalLine', target: lastMan.target });
@@ -48,7 +51,7 @@ function choosePresser(defence, everybody) {
   const { simulation, team, manualId, threat, lineMetres } = defence;
   const steered = everybody.find(({ id }) => id === manualId), called = everybody.find(({ id }) => id === calledMan(simulation));
   if (called) { give(defence, called, { role: 'press', target: pressingTarget(called, { place: threat.position, threat }) }); return called; }
-  if (steered && (takesOver(simulation, steered) || pressesOnHisOwn(steered, threat))) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
+  if (steered && !isLetGo(simulation, steered) && (takesOver(simulation, steered) || pressesOnHisOwn(steered, threat))) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
   const told = careerIndividualPressRanking(simulation, team, { candidates: defence.available, manualId });
   const order = pressingOrder(simulation, team, { candidates: defence.available.filter(player => told?.includes(player) || goesForBall(player, defence)), lineMetres });
   const best = order.find(({ player }) => player === told?.[0]), pressing = order.find(({ player: { role } }) => role === 'press');
@@ -60,6 +63,16 @@ function choosePresser(defence, everybody) {
 // Far from its goal a team lets the ball be until it comes near, unless it has just lost it and hunts for it; before its own goal somebody always goes.
 function goesForBall({ position }, { team, threat }) {
   return metresFromOwnGoal(threat.position, team) <= press.everywhereWithinMetres || huntsAfterLoss(team) || pointDistance(position, threat.position) <= team.pressTriggerDistance;
+}
+
+/* The player has sent a man to the ball: whoever would stay behind him stands in the way of the nearest pass instead. Nobody is there then for the
+   one who gets past them. */
+function shutNearestPass(defence, presser) {
+  const { simulation: { teams, ball }, team, threat, available } = defence, rivals = teams.find(({ id }) => id !== team.id).players;
+  const outlet = nearestTo(threat.position, rivals.filter(({ id, slot, sentOff }) => slot !== 'GK' && !sentOff && id !== threat.id));
+  if (!outlet || pointDistance(outlet.position, threat.position) > secondMan.outletMetres) return;
+  const target = onTheWay(outlet.position, ball.position, secondMan.shutsShare);
+  give(defence, nearestTo(target, available), { role: 'pressLane', target, coveringId: presser.id, laneTargetId: outlet.id });
 }
 
 // Behind the one who presses: the midfield as long as there is room before the back line, and there the back line itself.
@@ -130,7 +143,8 @@ function offTheBall(place, ball) {
   return away >= lanes.keepsOffMetres ? place : { x: ball.x + (place.x - ball.x) * share, y: ball.y + (place.y - ball.y) * share };
 }
 
-const inTheLane = (man, ball) => ({ x: man.x + (ball.x - man.x) * lanes.shadowShare, y: man.y + (ball.y - man.y) * lanes.shadowShare });
+const onTheWay = (from, to, share) => ({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share });
+const inTheLane = (man, ball) => onTheWay(man, ball, lanes.shadowShare);
 
 function stepInto(place, lane) {
   const share = clampSimValue(lanes.shiftMetres / (pointDistance(place, lane) || 1), 0, 1);

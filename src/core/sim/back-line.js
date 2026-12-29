@@ -1,8 +1,10 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import DEFENCE_DATA from '../../data/match-sim-team-defence.json';
+import PLAYER_DEFENCE from '../../data/player-defence.json';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { clampSimValue, pointDistance, valueInTable } from './geometry.js';
 import { metresFromOwnGoal, ownGoal } from './own-goal.js';
+import { hasCalledMan } from './second-man.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { teamApproach } from './tactical-approach.js';
 
@@ -10,12 +12,12 @@ const settings = DEFENCE_DATA.backLine;
 
 /* How far from its goal a defending team keeps its back line: all four read it from the same ball, and so they go up and back
    together. They follow the ball, step up on a man who is pressed or turned away and has nobody to send through, and drop off
-   one who has time to look up. Near their goal it is the ball alone that counts, whatever the team was told. While the ball is far
+   one who has time to look up. Behind a second man whom the player has sent to the ball they move up as well, and leave the room behind them. Near their goal it is the ball alone that counts, whatever the team was told. While the ball is far
    enough they wait for the one of them who is still on his way back. */
 export function backLineMetres(simulation, team) {
   const ballMetres = metresFromOwnGoal(ballTheyRead(simulation), team), { tacticsFromMetres, tacticsFullMetres } = settings;
   const freely = clampSimValue((ballMetres - tacticsFromMetres) / (tacticsFullMetres - tacticsFromMetres), 0, 1);
-  const metres = valueInTable(settings.metresByBall, ballMetres) + freely * (toldMetres(team) + threatMetres(simulation, team));
+  const metres = valueInTable(settings.metresByBall, ballMetres) + freely * (toldMetres(team) + threatMetres(simulation, team) + (hasCalledMan(simulation, team) ? PLAYER_DEFENCE.secondMan.lineUpMetres : 0));
   return Math.max(metres, Math.min(lastManMetres(team) - settings.waitsFromMetres, ballMetres - settings.waitsWhileBallMetres));
 }
 

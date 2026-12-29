@@ -35,16 +35,19 @@ export function renderActionButtons(game,el,compactDefense = false) {
   const combined = compactDefense && defending && !waiting;
   el('run').hidden = !!waiting;
   el('through').hidden = !!waiting || combined;
-  const mark = el('mark');
-  if (mark) {
-    mark.hidden = !combined;
-    label(mark,'Yakından Takip Et');
-  }
+  renderHelpButton(game,el('helper'),combined);
   el('shoot').hidden = !derbyCanShoot(game) || combined;
   if (compactDefense) label(el('run'),combined?'Depar ve Baskı':'Depar');
   el('pass').hidden = waiting === 'penalty';
   renderActionLabels(el,{ waiting, defending });
   hint(game,el);
+}
+
+// It stays lit for as long as a team-mate presses for him.
+function renderHelpButton({ callsHelp },button,isShown) {
+  if (!button) return;
+  button.hidden = !isShown;
+  button.setAttribute('aria-pressed',String(callsHelp));
 }
 
 function renderActionLabels(el,{ waiting, defending }) {

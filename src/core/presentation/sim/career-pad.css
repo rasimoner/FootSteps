@@ -17,12 +17,12 @@
 .sim-pad [data-pad=touch]{position:absolute;right:max(calc(8px + env(safe-area-inset-right)),6.7vw);bottom:var(--base);width:calc(2.48 * var(--size));height:calc(2.38 * var(--size));--tilt-travel:calc(var(--size) * .24)}
 .sim-pad [data-pad=touch] button{position:absolute;border-radius:50%;padding:0;min-height:0;width:var(--size);height:var(--size);margin:0;transform:none;border:2px solid var(--palette-mint-12-3);color:var(--palette-neutral-100-8);pointer-events:auto;font:600 clamp(11px,calc(var(--size)*.19),20px) Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 3px var(--palette-mint-7-5);background:linear-gradient(165deg,var(--palette-green-59-2),var(--palette-green-27-2) 70%,var(--palette-mint-17-5));box-shadow:0 0 0 4px var(--palette-cyan-7-2),0 3px 9px var(--palette-sky-8),inset 0 0 0 6px var(--palette-mint-14-4),inset 0 2px 2px var(--palette-neutral-100-19)}
 /* Keep the four primary actions under the same thumb positions across possession changes. */
-.sim-pad :is([data-pad=through],[data-pad=mark]){left:calc(.24 * var(--size));bottom:calc(1.12 * var(--size))}
+.sim-pad :is([data-pad=through],[data-pad=helper]){left:calc(.24 * var(--size));bottom:calc(1.12 * var(--size))}
 .sim-pad [data-pad=touch] :is([data-pad=shoot],[data-pad=slide]){right:0;top:0}
 .sim-pad [data-pad=pass]{left:0;bottom:0}
 .sim-pad [data-pad=touch] [data-pad=run]{right:0;bottom:0;width:calc(1.17 * var(--size));height:calc(1.17 * var(--size))}
-.sim-scene[data-defense=true] .sim-pad :is([data-pad=run],[data-pad=mark]){white-space:normal;line-height:1.1;padding:0 .6em}
-.sim-pad [data-pad=touch] button.down{background:var(--palette-amber-66);color:var(--palette-mint-10-5);text-shadow:none;box-shadow:0 0 20px var(--palette-amber-64)}
+.sim-scene[data-defense=true] .sim-pad :is([data-pad=run],[data-pad=helper]){white-space:normal;line-height:1.1;padding:0 .6em}
+.sim-pad [data-pad=touch] button:is(.down,[aria-pressed=true]){background:var(--palette-amber-66);color:var(--palette-mint-10-5);text-shadow:none;box-shadow:0 0 20px var(--palette-amber-64)}
 .sim-pad [data-pad=marker]{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:bold;white-space:nowrap}
 .sim-pad [data-pad=marker]::after{content:'';display:block;width:0;height:0;margin:2px auto;border:6px solid transparent;border-top:9px solid var(--palette-cyan-66-3)}
 .sim-pad :is([data-pad=hint],[data-pad=feedback],[data-pad=meter]){position:absolute;left:50%;transform:translateX(-50%);top:24%;padding:5px 10px;background:var(--palette-cyan-6);border-radius:8px;font-size:13px}
