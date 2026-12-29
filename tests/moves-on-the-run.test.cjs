@@ -9,7 +9,7 @@ const { running, ground, minimumAttackX } = require('../src/data/match-sim-skill
 
 /* The moves of the player's man at a defender, done with the swipes of the real buttons. He does them on the run. In time the other one
    puts his weight on the wrong foot and cannot follow; too late he has the ball, too soon he sees through it. */
-const VIEW = path.join(__dirname, '..'), UNSEEN_FIXTURES = [414, 415, 416, 417], distance = (from, to) => Math.hypot(to.x - from.x, to.y - from.y);
+const VIEW = path.join(__dirname, '..'), UNSEEN_FIXTURES = [414, 415, 416, 417, 418, 419], distance = (from, to) => Math.hypot(to.x - from.x, to.y - from.y);
 
 const moveOf = ({ simulation }) => simulation.ball.carry?.skill;
 const isWrongFooted = ({ duel }) => duel.unsteady?.kind === 'wrongFooted';

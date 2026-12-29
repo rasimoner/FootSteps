@@ -3,8 +3,18 @@
     "penalty": { "finishing": 0.6, "composure": 0.4 },
     "freeKick": { "finishing": 0.5, "technique": 0.5 }
   },
+  "begin": {
+    "kick": { "metres": 0.35, "speed": 1.5 }, "runup": { "metres": 0.8, "speed": 4 }, "takerTurnDegrees": 50, "runnerMetres": 4, "headStartSeconds": 0.8,
+    "hurriesFromMetres": 1, "retreatsFartherMetres": 1, "goesOnSeconds": 0.9
+  },
+  "throwIn": {
+    "pickUpMetres": 1.3, "pickUpSpeed": 4.5, "farthestMetres": 22, "fromLineMetres": 1.5,
+    "askers": [{ "least": 5, "most": 8 }, { "least": 7, "most": 11 }], "apartDegrees": 35,
+    "takenHeight": 0.6, "flatMetres": 9, "metresPerPower": 11, "fastest": 16, "leadShare": 0.7, "outlook": { "closedMetres": 1.5, "tightMetres": 3 }
+  },
   "runup": {
     "distance": 2,
+    "goalKickDistance": 1.3,
     "minimumSeconds": 0.5,
     "contactDistance": 0.65
   },
@@ -154,6 +164,7 @@
         "maximum": 65
       }
     },
+    "flight": { "overGroundSpeed": 13, "throughAirSeconds": 1.8 },
     "minimumForwardRatio": 0.4,
     "touchlineMargin": 2
   }

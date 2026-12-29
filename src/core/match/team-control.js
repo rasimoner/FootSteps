@@ -7,11 +7,12 @@ import { simulationRuntime } from '../sim/simulation-runtime.js';
 import { chooseDefender, followTheirPass, secondManOf, stickOfDefender } from './defender-selection.js';
 import { santraDirection } from './pass-aim.js';
 import { choosePass, outlookOf } from './pass-receiver.js';
+import { throwOutlook, throwReceiver } from './throw-receiver.js';
 
 const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
-    manual: true, waiting: null, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0,
+    manual: true, waiting: null, othersMove: false, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0,
     choseAt: -Infinity, followed: null, handOver: null, helperId: null, helpedAgainst: null };
 }
 
@@ -22,9 +23,10 @@ export function toggleDerbyMode(game) {
   game.switchAt = 0;
 }
 
+// In a career match his own dead ball is his to play from the moment it is given: what he presses early counts too.
 export function derbyInputPhase(game) {
-  const restart = game.simulation.ball.restart;
-  return restart?.kind === 'throwIn' && restart.teamId === game.team.id ? 'throwIn' : game.waiting;
+  const { restart } = game.simulation.ball;
+  return restart?.teamId === game.team.id && (game.separateTackles || restart.kind === 'throwIn') ? restart.kind : game.waiting;
 }
 
 export function derbyCanShoot(game) {
@@ -203,17 +205,28 @@ function preparedStrike(game, input) {
 
 function command(game, input) {
   const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, burst: input.burst, derby: true, career: game.separateTackles, runner: game.runner };
-  if (derbyInputPhase(game) === 'throwIn') {
-    const playerId = game.simulation.ball.restart.takerId;
-    return { ...base, playerId, restart: input.action === 'pass' ? input : null };
-  }
-  if (game.waiting) return { ...base, restart: { ...input, careerRestart: game.separateTackles } };
+  const phase = derbyInputPhase(game);
+  if (phase) return { ...base, ...restartCommand(game, input, phase) };
   if (game.defending) return defenseCommand(game,{ ...base, ...stickOfDefender(game, input), helperId: secondManOf(game, input) },input);
   if (isManualChallenge(input.action) || input.action === 'mark') return base;
   const request = queueAction(game, input);
   if (request) return strikeCommand(game,base,request);
   const preparing = preparedStrike(game, input);
   return preparing ? { ...base, preparing } : base;
+}
+
+function restartCommand(game, input, phase) {
+  const isPlayed = phase === 'throwIn' ? input.action === 'pass' : input.action === 'pass' || input.action === 'shot';
+  const restart = isPlayed ? { ...input, careerRestart: game.separateTackles } : null;
+  if (phase !== 'throwIn') return { restart };
+  return { restart, playerId: game.simulation.ball.restart.takerId, ...(game.separateTackles ? { throwsTo: aimThrow(game, input) } : {}) };
+}
+
+// The man he would throw to now is marked like the one a pass goes to.
+function aimThrow(game, input) {
+  const { simulation } = game, { restart } = simulation.ball, receiver = restart.stage === 'ready' ? simulationRuntime(simulation).byId.get(restart.receiverId) : throwReceiver(game, input);
+  game.meantPass = receiver && { receiverId: receiver.id, clearMetres: null, outlook: throwOutlook(simulation, receiver) };
+  return receiver?.id;
 }
 
 const isManualChallenge = action => action === 'slide' || action === 'tackle';
@@ -225,14 +238,22 @@ function defenseCommand(game, base, { action, touchSteering, footOnly }) {
   return { ...base, defend: true, action, touchSteering, footOnly };
 }
 
+// Once everybody stands the match waits for what the player does with a dead ball.
+function isAwaited(game, input) {
+  const { waiting, othersMove, simulation: { ball: { restart } } } = game;
+  if (!waiting || othersMove || input.action) return false;
+  return !(waiting === 'throwIn' && game.separateTackles && throwReceiver(game, input)?.id !== restart.receiverId);
+}
+
 export function stepDerby(game, input = {}) {
-  if (game.waiting && !input.action) return;
+  if (isAwaited(game, input)) return;
   const sim = game.simulation;
   if (sim.match.phase === 'ended') return;
   game.meantPass = null;
   const control = game.manual ? command(game, input) : { derby:true };
   stepSimulation(sim, undefined, control);
   game.waiting = control.waiting ?? null;
+  game.othersMove = !!control.othersMove;
   rememberRun(game, control);
   trackRebound(game);
   updateSelection(game, input);

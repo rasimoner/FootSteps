@@ -8,7 +8,7 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { freeKickAimMetres, freeKickBend } from './free-kick-path.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { throwBallIn } from './throw-in.js';
+import { throwBallIn, throwOver, thrownTo } from './throw-in.js';
 
 const settings = SANTRA_DATA.derby, pitch = MATCH_SIM_DATA.pitch;
 const side = pitch.width / 2;
@@ -89,19 +89,30 @@ function restartCameraAim(simulation, restart) {
   return { cameraAimMetres: SANTRA_DATA.careerFreeKick.wideAimMetres, freeKickAimControls:restart.input.freeKickControl };
 }
 
+// He throws to the man he has picked, as hard and as high as it takes to get there.
+function throwToMate(simulation, taker, { kind, position, receiverId }) {
+  const target = thrownTo(position, simulationRuntime(simulation).byId.get(receiverId));
+  releaseSimulationPass(simulation, taker, { toId: receiverId, target, lofted: false, restartKind: kind });
+  throwBallIn(simulation.ball, throwOver(pointDistance(position, target)));
+}
+
 export function releaseManualRestart(simulation, taker, restart) {
   const { input, kind } = restart;
-  if (kind === 'penalty' || (kind === 'freeKick' && !restart.indirect && input.action === 'shot')) {
-    const option = deadBallShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) });
-    if (kind === 'penalty') releaseSimulationPenalty(simulation, taker, option);
-    else {
-      releaseSimulationShot(simulation, taker, option);
-      simulation.ball.shot[kind] = true;
-      Object.assign(simulation.events.at(-1), { restartKind: kind, penalty: false });
-    }
-    return;
-  }
-  const pass = manualRestartPass(simulation,restart,input);
+  if (kind === 'penalty' || (kind === 'freeKick' && !restart.indirect && input.action === 'shot')) shootDeadBall(simulation, taker, restart);
+  else if (kind === 'throwIn' && input.careerRestart) throwToMate(simulation, taker, restart);
+  else passDeadBall(simulation, taker, restart);
+}
+
+function shootDeadBall(simulation, taker, restart) {
+  const { input, kind } = restart, option = deadBallShotOption(simulation, taker, { ...input, ...restartCameraAim(simulation, restart) });
+  if (kind === 'penalty') { releaseSimulationPenalty(simulation, taker, option); return; }
+  releaseSimulationShot(simulation, taker, option);
+  simulation.ball.shot[kind] = true;
+  Object.assign(simulation.events.at(-1), { restartKind: kind, penalty: false });
+}
+
+function passDeadBall(simulation, taker, restart) {
+  const { input, kind } = restart, pass = manualRestartPass(simulation,restart,input);
   // The selected range already includes charge; changing both speeds shifts the landing point.
   if (kind === 'freeKick' && input.careerRestart && pass.lofted) delete pass.powerFactor;
   releaseSimulationPass(simulation, taker, pass);

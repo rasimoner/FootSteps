@@ -4,7 +4,7 @@ import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
 import { isShownByThumb } from '../santra/controls.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
-import { renderActionButtons } from '../santra/action-labels.js';
+import { hasHint, renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
 import { careerScreenDirection } from './career-screen-direction.js';
 import { createShotAim } from './shot-aim.js';
@@ -109,7 +109,7 @@ export function createCareerPad(surface,enter) {
     steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
     for (const pointer of pointers) pointer.draw({ frame, selected, camera }, session, controls);
-    element('hint').hidden = !session.waiting;
+    element('hint').hidden = !hasHint(session);
     pointToPlayer(element('marker'),frame,camera);
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };

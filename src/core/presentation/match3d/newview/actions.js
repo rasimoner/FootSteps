@@ -159,11 +159,11 @@ ACTIONS.shoulderRecoil = {
 };
 // throw-in: ball taken behind the head with both hands, released over it
 ACTIONS.throwIn = {
-  dur: 1.0, contact: 0.55, mask: 'upper',
+  dur: 0.75, contact: 0.4, mask: 'upper',
   keys: [
     { t: 0, p: { LeftArm: [-55, 0, -70], RightArm: [-55, 0, 70], LeftForeArm: [0, -95, 0], RightForeArm: [0, 95, 0] } },
-    { t: 0.35, p: { LeftArm: [20, 0, 132], RightArm: [20, 0, -132], LeftForeArm: [0, -95, 0], RightForeArm: [0, 95, 0], Spine: [-14, 0, 0], Head: [-10, 0, 0] } },
-    { t: 0.55, p: { LeftArm: [-35, 0, 118], RightArm: [-35, 0, -118], LeftForeArm: [0, -10, 0], RightForeArm: [0, 10, 0], Spine: [14, 0, 0] } },
+    { t: 0.23, p: { LeftArm: [20, 0, 132], RightArm: [20, 0, -132], LeftForeArm: [0, -95, 0], RightForeArm: [0, 95, 0], Spine: [-14, 0, 0], Head: [-10, 0, 0] } },
+    { t: 0.4, p: { LeftArm: [-35, 0, 118], RightArm: [-35, 0, -118], LeftForeArm: [0, -10, 0], RightForeArm: [0, 10, 0], Spine: [14, 0, 0] } },
     { t: 1, p: {} },
   ],
 };

@@ -26,7 +26,8 @@ function waitForManualKick({ api, sim, session }) {
 function kick(context, input) {
   const { api, sim, session } = context;
   api.stepDerby(session, input);
-  for (let step = 0; step < 100 && sim.ball.restart; step++) api.stepDerby(session);
+  // The keeper has the whole pitch to cross before he stands on his line.
+  for (let step = 0; step < 200 && sim.ball.restart; step++) api.stepDerby(session);
   assert.equal(sim.ball.restart, null);
 }
 

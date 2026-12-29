@@ -2,35 +2,49 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
+import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { arrangeSimulationCross } from './cross-layout.js';
+import { askForThrow } from './throw-in.js';
+
+const { begin } = RESTART_DATA, { pitch: { length, penaltyDepth }, deadBalls: { areaMargin } } = MATCH_SIM_DATA;
+// Those who have to leave the penalty area run on beyond its edge, so that they are out before they slow down.
+const outsideArea = length / 2 - penaltyDepth - areaMargin - begin.retreatsFartherMetres;
 
 export function simulationRestartLayout(simulation, restart) {
-  const targets = {}, clearTeammates = usesCareerGameplayRules(simulation) && restart.kind === 'freeKick';
+  const targets = {}, clearTeammates = usesCareerGameplayRules(simulation) && (restart.kind === 'freeKick' || restart.kind === 'goalKick');
   for (const team of simulation.teams) for (const player of team.players) {
     targets[player.id] = restartPlayerTarget({ simulation, restart, team, clearTeammates }, player);
   }
   if (restart.kind === 'goalKick' && restart.delivery?.receiverId) targets[restart.delivery.receiverId] = { ...restart.delivery.target };
   if (restart.kind === 'freeKick') placeFreeKickWall(simulation, restart, targets);
+  if (restart.kind === 'throwIn') askForThrow(simulation, restart, targets);
   arrangeSimulationCross(simulation, restart, targets);
   return targets;
 }
 
 function restartPlayerTarget({ simulation, restart, team, clearTeammates }, player) {
-  const pitch = MATCH_SIM_DATA.pitch, settings = MATCH_SIM_DATA.deadBalls;
+  const settings = MATCH_SIM_DATA.deadBalls;
   if (player.id === restart.takerId) return { ...restart.position };
   if (restart.kind === 'penalty') return penaltyPlayerTarget(player, team, restart);
-  if (restart.kind === 'goalKick' && team.id !== restart.teamId && simulationPenaltyAreaContains(simulation.teams.find(team => team.id === restart.teamId), player.position)) {
-    return { x: Math.sign(restart.position.x) * (pitch.length / 2 - pitch.penaltyDepth - settings.areaMargin), y: player.position.y };
-  }
-  if (team.id !== restart.teamId) return outsideRestartDistance(player.position, restart);
-  if (player.id === restart.receiverId && ['throwIn', 'corner'].includes(restart.kind)) {
+  if (restart.kind === 'goalKick' && team.id !== restart.teamId && isGoingInside(simulation, restart, player)) return { x: Math.sign(restart.position.x) * outsideArea, y: player.position.y };
+  if (team.id !== restart.teamId) return outsideRestartDistance(goingOn(player), restart);
+  if (player.id === restart.receiverId && restart.kind === 'corner') {
     return simulationShortRestartTarget(restart.position, player.position, settings.receiverDistance);
   }
-  if (clearTeammates) return freeKickTeammateTarget(player, restart);
+  if (clearTeammates) return clearOfBall(player, restart);
   return { ...player.position };
 }
 
-function freeKickTeammateTarget(player, restart) {
+// One who is running through there leaves on the far side rather than turning round before the ball.
+const goingOn = ({ position, velocity }) => ({ x: position.x + velocity.x * begin.goesOnSeconds, y: position.y + velocity.y * begin.goesOnSeconds });
+
+function isGoingInside(simulation, restart, player) {
+  const team = simulation.teams.find(({ id }) => id === restart.teamId);
+  return simulationPenaltyAreaContains(team, player.position) || simulationPenaltyAreaContains(team, goingOn(player));
+}
+
+// He does not stand in the way of the ball.
+function clearOfBall(player, restart) {
   const distance = MATCH_SIM_DATA.deadBalls.freeKickTeammateClearance;
   if (pointDistance(player.position, restart.position) >= distance) return { ...player.position };
   return legalRestartRetreat(restart.position, { position: player.position, distance });
@@ -41,7 +55,7 @@ function penaltyPlayerTarget(player, team, restart) {
   if (player.slot === 'GK' && team.id !== restart.teamId) return { x: sign * pitch.length / 2, y: 0 };
   if (player.slot === 'GK') return { x: -sign * (pitch.length / 2 - MATCH_SIM_DATA.goalkeeper.threatDepth), y: 0 };
   const behind = Math.min(player.position.x * sign, Math.abs(restart.position.x) - settings.penaltyBehindMargin);
-  const position = { x: sign * Math.min(behind, pitch.length / 2 - pitch.penaltyDepth - settings.areaMargin), y: player.position.y };
+  const position = { x: sign * Math.min(behind, outsideArea), y: player.position.y };
   return outsideRestartDistance(position, restart);
 }
 
@@ -51,9 +65,10 @@ function outsideRestartDistance(position, restart) {
   return legalRestartRetreat(restart.position, { position, distance });
 }
 
+// He runs on beyond the distance he has to keep, so that he is past it before he slows down.
 function legalRestartRetreat(spot, { position, distance }) {
   const settings = MATCH_SIM_DATA.refereeing, pitch = MATCH_SIM_DATA.pitch;
-  const preferred = Math.atan2(position.y - spot.y, position.x - spot.x), radius = distance + settings.restartClearance;
+  const preferred = Math.atan2(position.y - spot.y, position.x - spot.x), radius = distance + settings.restartClearance + begin.retreatsFartherMetres;
   for (let step = 0; step < settings.restartDirectionCount; step++) {
     const offset = Math.ceil(step / 2) * (step % 2 ? 1 : -1) * Math.PI * 2 / settings.restartDirectionCount;
     const target = { x: spot.x + Math.cos(preferred + offset) * radius, y: spot.y + Math.sin(preferred + offset) * radius };

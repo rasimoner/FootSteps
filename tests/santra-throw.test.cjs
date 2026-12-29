@@ -47,7 +47,7 @@ test('early throw waits for legal distance and plays once with the first directi
   rival.position={x:8,y:33.5};
   step(game,{action:'pass',power:.8,x:1,y:-1});
   assert.ok(restart.input);
-  assert.equal(sim.ball.heldBy,null);
+  assert.notEqual(restart.stage,'ready');
   step(game,{action:'pass',power:.2,x:-1,y:-1});
   assert.equal(restart.input.power,.8);
   waitForThrow(game);
@@ -68,8 +68,7 @@ test('an early throw cannot start with a displaced ball or a nearby opponent',()
   rival.position={x:8,y:33.5};
   rival.velocity={x:0,y:0};
   step(game);
-  assert.equal(restart.stage,'positioning');
-  assert.equal(sim.ball.heldBy,null);
+  assert.notEqual(restart.stage,'ready','he may have it in his hands already, but does not throw it');
   waitForThrow(game);
 });
 

@@ -5,11 +5,11 @@ import { releaseSimulationPass } from './pass-execution.js';
 import { releaseSimulationPenalty, releaseSimulationShot } from './shot-execution.js';
 import { evaluateSimulationPenalty } from './penalty-decision.js';
 import { simulationRuntime } from './simulation-runtime.js';
-import { pointDistance } from './geometry.js';
+import { pointDistance, pointTowards } from './geometry.js';
 import { simulationShortRestartTarget } from './restart-layout.js';
 import { simulationFreeKickShot } from './restart-decision.js';
 import { reactSimulationWall } from './wall-reaction.js';
-import { throwBallIn } from './throw-in.js';
+import { throwBallIn, thrownTo } from './throw-in.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 import { releaseManualRestart } from './manual-strike.js';
@@ -39,8 +39,8 @@ function releaseFreeKick(simulation, taker) {
 
 function releaseRestartPass(simulation, { taker, receiver, restart }) {
   if (restart.kind === 'goalKick' && restart.delivery?.receiverId) {
-    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: restart.delivery.kind === 'long',
-      restartKind: restart.kind, target: { ...restart.delivery.target } });
+    const lofted = restart.delivery.kind === 'long';
+    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted, restartKind: restart.kind, target: metOnHisWay(receiver, { restart, lofted }) });
     return;
   }
   if (restart.delivery?.kind === 'cross') {
@@ -51,10 +51,16 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
   }
   const distance = restart.kind === 'goalKick' ? MATCH_SIM_DATA.deadBalls.goalKickDistance : MATCH_SIM_DATA.refereeing.restartPassDistance;
   releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: false, restartKind: restart.kind,
-    target: simulationShortRestartTarget(restart.position, receiver.position, distance) });
+    target: simulationShortRestartTarget(restart.position, restart.kind === 'throwIn' ? thrownTo(restart.position, receiver) : receiver.position, distance) });
   Object.assign(simulation.events.at(-1), { restartKind: restart.kind, temporaryRestart: false });
   if (restart.kind !== 'throwIn') return;
   throwBallIn(simulation.ball, { pace: MATCH_SIM_DATA.deadBalls.throwSpeed });
+}
+
+// He may still be running to where he was going to take it: then it comes to him on the way there.
+function metOnHisWay({ position, limits }, { restart: { position: spot, delivery: { target } }, lofted }) {
+  const { overGroundSpeed, throughAirSeconds } = RESTART_DATA.goalKick.flight, seconds = lofted ? throughAirSeconds : pointDistance(spot, target) / overGroundSpeed;
+  return pointTowards(position, target, limits.maxSpeed * seconds);
 }
 
 function releasePenalty(simulation, taker) {

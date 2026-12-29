@@ -51,7 +51,7 @@ function actionFor(id, state, kind) {
   if (id === 'mark') return null;
   if (id === 'run') return kind ? 'skill' : null;
   if (state.defending) return { pass:'switch' }[id];
-  if (state.waiting) return id === 'shoot' ? 'shot' : 'pass';
+  if (derbyInputPhase(state)) return id === 'shoot' ? 'shot' : 'pass';
   if (id === 'pass' || id === 'through') return 'pass';
   if (kind === 'fake') return 'skill';
   return 'shot';
@@ -124,7 +124,19 @@ function press(context, id, event) {
   press.defenseCombo = combinedDefenseTouch(context,id,event);
   active.set(id,press);
   if (id === 'run' && !press.defenseCombo) pad.run = true;
+  answerAtOnce(context,id,press);
+}
+
+// What does not wait for the button to come up again.
+function answerAtOnce(context, id, press) {
   if (context.layout === 'defense') requestDefense(context,id);
+  if (context.career && context.layout === 'throwIn') throwAtOnce(context,id,press);
+}
+
+// How far it goes follows from whom it goes to: there is no force to wait for.
+function throwAtOnce(context, id, press) {
+  context.active.delete(id);
+  submit(context,id,press);
 }
 
 function unavailableButton(context, id, event) {

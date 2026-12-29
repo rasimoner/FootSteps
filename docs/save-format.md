@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **24** (`SAVE_SCHEMA`).
+Şu anki biçim: **25** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -359,6 +359,17 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
 - `player.motionMode` artık `sharpTurn` da olabilir: topla dönmek için ayağını basmış oyuncu. Her adımda yeniden kurulur.
 
 Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu değişmeden devam eder.
+
+### Şema 24 → 25: oyuncunun savunması ve beklemeyen duran toplar
+
+V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
+
+- `defending.called` (`playerId`): oyuncunun topa çağırdığı ikinci adam. `defending.sentBackTick`: geri gönderildiği an; baskı bir süre eldeki adama geçer.
+- `player.duel.tackle.manual`: ayağı oyuncu uzattı. `pastAim`: ayağın hedeflediği topun kaç metre ötesinde durduğu; yokluğu eski davranıştır.
+- `ball.restart.stage` artık `held` da olabilir: atıcı topu eline aldı, henüz atmıyor.
+- `ball.restart.askers`: taçta yaklaşıp pas isteyen arkadaşlar. `isQuick`: oyuncu hızlı kullandı. `isAsked`: hazır olduğu oyuncuya söylendi.
+
+Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu değişmeden devam eder. Duran topta kaydedilmiş maç, kaldığı yerden yeni kurallarla oynanır.
 
 ### Oyuncunun pası (biçim değişmez)
 

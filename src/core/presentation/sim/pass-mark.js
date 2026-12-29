@@ -19,7 +19,7 @@ export function createPassMark(container) {
   return {
     draw({ frame, camera }, session) {
       meant = passShown(session, meant);
-      const receiver = frame.phase === 'playing' && !session.waiting && meant ? frame.players.find(({ id }) => id === meant.receiverId) : null;
+      const receiver = frame.phase === 'playing' && isMarkedNow(session) && meant ? frame.players.find(({ id }) => id === meant.receiverId) : null;
       if (!receiver) { clear(); return; }
       const shown = isInPicture(receiver.position, camera) ? bow : arrow;
       show(shown);
@@ -30,6 +30,9 @@ export function createPassMark(container) {
     clear,
   };
 }
+
+// A throw is aimed at a man too, also while the match waits for it.
+const isMarkedNow = ({ waiting }) => !waiting || waiting === 'throwIn';
 
 function drawBow(lines, bow) {
   const points = bow.map(({ x, y }) => `${x.toFixed(4)},${(-y).toFixed(4)}`).join(' ');

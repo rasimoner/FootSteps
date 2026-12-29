@@ -1,32 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { loadGame, sourceDefining } = require('./support/game.cjs');
-
-const page = 'derbi.html';
-const first = ['bindDerbyControls','renderActionButtons'].map(name=>sourceDefining(name,{page}).file);
-const { api, ctx } = loadGame({page,first,quiet:true});
-
-function keyboard(compactDefense = false) {
-  const game = api.controlDerby(api.createSantraPilot().simulation);
-  const nodes = {}, listeners = {}, pointers = {};
-  const element = id => nodes[id] ??= { style:{}, dataset:{}, firstChild:{style:{}}, lastChild:{},
-    classList:{add(){},remove(){}}, addEventListener(type,listener){pointers[id+':'+type]=listener;}, setPointerCapture(){} };
-  let now = 0;
-  ctx.performance = {now:()=>now};
-  ctx.addEventListener = (type,listener)=>{listeners[type]=listener;};
-  const controls = api.bindDerbyControls({element,compactDefense,state:()=>game,enabled:()=>game.manual,signal(){}});
-  const draw = ()=>{api.renderActionButtons(game,element,compactDefense);controls.draw();};
-  function key(code,type='keydown',repeat=false) {
-    let blocked=false;
-    listeners[type]?.({type,code,repeat,preventDefault(){blocked=true;}});
-    return blocked;
-  }
-  const up = code=>key(code,'keyup');
-  const tap = code=>{key(code);up(code);};
-  const pointer = (id,type) => pointers[id+':'+type]?.({type,pointerId:1,clientX:0,clientY:0,preventDefault(){}});
-  draw();
-  return {...controls,game,draw,key,up,tap,pointer,element,advance:ms=>{now+=ms;},blur:()=>listeners.blur()};
-}
+const { api, keyboard } = require('./support/keyboard.cjs');
 
 test('only arrows steer, diagonals normalize and scrolling belongs to active control',()=>{
   const {game,key,up,tap,read,advance,blur}=keyboard();
