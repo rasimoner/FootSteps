@@ -10,7 +10,7 @@ import { isKeeperDown, throwToGround } from './keeper-fall.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { claimSimulationKeeperBall } from './keeper-possession.js';
 import { loseTheBall } from './lost-ball.js';
-import { metresFromOwnGoal } from './own-goal.js';
+import { metresFromOwnGoal, placeFromOwnGoal } from './own-goal.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
 import { activeStrike } from './strike-process.js';
 
@@ -64,7 +64,8 @@ function throwAtBall(simulation, keeper, { team, carrier, aim }) {
   const point = misjudged(simulation, keeper, aim.place), offset = point.y - keeper.position.y, side = Math.sign(offset) || 1, { time } = simulation;
   const meeting = { keeperId: keeper.id, technique: 'low', time: time + aim.seconds, startsAt: time, side, forward: team.direction, reached: true, from: { ...keeper.position }, point, lateral: Math.abs(offset), height: 0 };
   emitSimulationEvent(simulation, { type: 'keeperSmother', fromId: keeper.id, toId: carrier.id, fromPos: { ...keeper.position }, toPos: { ...point }, keeper: { meeting, contact: false } });
-  throwToGround(simulation, keeper, { meeting, mood: 'beaten', landing: { x: point.x - team.direction * settings.behindMetres, y: point.y - side * settings.besideMetres } });
+  const fromLine = Math.max(0, metresFromOwnGoal(point, team) - settings.behindMetres);
+  throwToGround(simulation, keeper, { meeting, mood: 'beaten', landing: placeFromOwnGoal(fromLine, point.y - side * settings.besideMetres, team) });
 }
 
 function misjudged(simulation, keeper, { x, y }) {

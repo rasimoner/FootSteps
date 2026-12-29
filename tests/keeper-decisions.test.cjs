@@ -120,6 +120,15 @@ for (const side of BOTH) test(`he throws himself as far as he can at a ball that
   assert.equal(runsPast({ side, aside: 2.4, speed: -3 }), undefined, 'he does not come past');
 });
 
+for (const side of BOTH) test(`on his line he lands on it, not behind it (${name(side)})`, () => {
+  const { api, simulation, carrier, keeper, forward } = leftAlone({ side, metres: 1.6, out: 0.4, keeperY: 0 });
+  Object.assign(simulation.ball, { position: { x: forward * (GOAL_LINE - 0.1), y: 0.6 } });
+  Object.assign(carrier, { velocity: { x: 0, y: 0 } });
+  for (let step = 0; step < 60 && !api.isKeeperDown(keeper); step++) api.smotherAtFeet(simulation);
+  const { landing } = simulation.events.find(({ type }) => type === 'keeperSmother').keeper.meeting;
+  assert.ok(Math.abs(landing.x) <= GOAL_LINE, `${(Math.abs(landing.x) - GOAL_LINE).toFixed(2)} m behind the line`);
+});
+
 test('who takes the ball past him in that moment has the goal open', () => {
   const fixture = leftAlone({ metres: 6, out: 3.6 }), { api, simulation, carrier, keeper, forward } = fixture;
   Object.assign(carrier, { position: { x: forward * (GOAL_LINE - 6.6), y: 0 }, velocity: { x: 0, y: 0 } });
