@@ -15,8 +15,8 @@ const settings = DEFENCE_DATA.press;
    Whoever has been run past is nearer to the ball than the man in front of it and still not the one to go. A man of the back line
    leaves it for a ball that has come up to it, not for one far ahead. A ball that comes past within reach of somebody's foot is his. */
 export function pressingOrder(simulation, team, { candidates = outfieldOf(team), lineMetres }) {
-  const threat = threatOf(simulation);
-  return candidates.filter(simulationPlayerAvailable).map(player => ({ player, ...(isAtBall(simulation, player) ? { place: threat.position, seconds: 0 } : meetingWith(player, threat, team)) }))
+  const threat = threatOf(simulation), looks = looksAhead(threat, team);
+  return candidates.filter(simulationPlayerAvailable).map(player => ({ player, ...(isAtBall(simulation, player) ? { place: threat.position, seconds: 0 } : meetingWith(player, looks)) }))
     .map(option => ({ ...option, cost: option.seconds + reluctance(option, { team, lineMetres }) })).toSorted((left, right) => left.cost - right.cost);
 }
 
@@ -54,17 +54,24 @@ export function threatOf(simulation) {
   return { position: ball.flight?.target ?? ball.position, velocity: { x: 0, y: 0 } };
 }
 
+// Where somebody stands in the way of that man, moment after moment: the same for whoever asks.
+function looksAhead({ position, velocity }, team) {
+  const looks = [];
+  for (let seconds = 0; seconds <= settings.looksAheadSeconds; seconds += settings.looksEverySeconds) {
+    looks.push({ seconds, place: goalSideOf({ x: position.x + velocity.x * seconds, y: position.y + velocity.y * seconds }, settings.goalSideMetres, team) });
+  }
+  return looks;
+}
+
 /* The first moment at which he can be in the way of the man before that one gets there. Whoever runs after him and is no faster never is, and counts
    as later than anybody in front of him. */
-function meetingWith(player, { position, velocity }, team) {
-  const placeAfter = seconds => goalSideOf({ x: position.x + velocity.x * seconds, y: position.y + velocity.y * seconds }, settings.goalSideMetres, team);
-  let place, arrival;
-  for (let seconds = 0; seconds <= settings.looksAheadSeconds; seconds += settings.looksEverySeconds) {
-    place = placeAfter(seconds);
+function meetingWith(player, looks) {
+  let arrival;
+  for (const { seconds, place } of looks) {
     arrival = simulationOpponentArrival(player, place);
     if (arrival <= seconds) return { place, seconds };
   }
-  return { place, seconds: arrival + settings.neverMeetsSeconds };
+  return { place: looks.at(-1).place, seconds: arrival + settings.neverMeetsSeconds };
 }
 
 // He would rather stay in the line, but not when only somebody who has been run past could go instead of him.
