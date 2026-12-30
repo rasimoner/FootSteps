@@ -2,7 +2,9 @@
 
 Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç motoruyla açılır. Diğer lig karşılaşmalarını mevcut lig simülasyonu hesaplar. Kayıtlı bir maç başladığı motorla tamamlanır.
 
-3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği tam ekranda joystick ve top durumuna göre değişen tuşları açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. Menajere geçmek, tam ekrandan çıkmak veya 2D seçmek el kumandasını bırakır. Skor, saat ve konumlar aynı kalır.
+3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği joystick ve top durumuna göre değişen tuşları açar. Maç tam ekran açılır. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. El kumandasını yalnız Menajer tuşu bırakır. Maç ekranı küçülünce tuşlar karta sığacak kadar küçülür. Başka bir sekmeye ya da 2D görünüme bakarken oyuncunu bilgisayar oynatır; 3D sahaya dönünce kumanda yine sendedir. Skor, saat ve konumlar aynı kalır.
+
+Oyun durunca (duraklatma, gol tekrarı, devre arası) ekrandaki parmağını kaldırman gerekmez: maç devam edince yön, parmağın o anki yerinden sürer. Yön dairesinin hemen dışına basmak da geçerlidir.
 
 Maç içi Taktik ve kadro panelinde 4-2-3-1 veya 4-4-2 seçilerek mevcut takım düzeni değiştirilebilir. Oyuncular koşarak yeni hedeflere yerleşir; maçın durumu, kariyer ilk 11 planı ve bireysel talimatlar korunur. Devre arasında da uygulanabilir. Menajer, Oyuncu ve 2D ortak motoru kullanır.
 

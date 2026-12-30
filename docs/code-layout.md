@@ -368,7 +368,7 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 
 ## Santra tek hücum denemesi
 
-`src/santra.html` ayrı giriş ekranıdır. `core/presentation/santra/pilot.js` sabit senaryoyu kurar, girdiyi komuta çevirir ve kumandayı gerçek top sahibine aktarır. `main.js` zamanı ve arayüzü yönetir. `controls.js` dokunma ve klavyeyi okur. `broadcast.js`, `pitch.js`, `footballer.js` ve `rig.json` yalnızca görüntüyü üretir. [Çalıştırma ve ölçüm](santra-pilot.md).
+`src/santra.html` ayrı giriş ekranıdır. `core/presentation/santra/pilot.js` sabit senaryoyu kurar, girdiyi komuta çevirir ve kumandayı gerçek top sahibine aktarır. `main.js` zamanı ve arayüzü yönetir. `controls.js` dokunma ve klavyeyi okur; yön dairesindeki parmağı oyun dururken de izler (`rest` / `goOn`), sayfa parmağı gözden kaybederse unutur (`forget`). `broadcast.js`, `pitch.js`, `footballer.js` ve `rig.json` yalnızca görüntüyü üretir. [Çalıştırma ve ölçüm](santra-pilot.md).
 
 ## Santra 26 derbisi
 

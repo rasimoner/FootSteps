@@ -6,35 +6,51 @@ export function steer(pad, x, y) {
   pad.knob.style.transform = 'translate(' + pad.x * 71 + '%,' + pad.y * 71 + '%)';
 }
 
+/* The stick and the finger on it. The match may `rest` while the finger stays where it is: from then on `goOn` steers again by where it has got to in
+   the meantime. `forget` is for when nobody can tell any more whether it is still there; it is taken up again as soon as it moves. */
 export function bindStick(pad, start, element = id => document.getElementById(id)) {
   const stick = element('stick');
   pad.knob = element('knob');
-  let pointer = null;
-  function move(event) {
-    if (pointer !== event.pointerId) return;
+  let finger = null;
+  function steerByFinger() {
     const box = stick.getBoundingClientRect(), gain = SANTRA_DATA.stick.gain;
     pad.touchSteering = true;
-    steer(pad, gain * ((event.clientX - box.left) / box.width - .5), gain * ((event.clientY - box.top) / box.height - .5));
+    steer(pad, gain * ((finger.x - box.left) / box.width - .5), gain * ((finger.y - box.top) / box.height - .5));
     if (Math.hypot(pad.x, pad.y) > SANTRA_DATA.stick.deadZone) start();
   }
-  function reset() { pointer = null; pad.touchSteering = false; steer(pad, 0, 0); }
-  stick.addEventListener('pointerdown', event => {
-    if (pointer !== null) return;
-    event.preventDefault();
-    pointer = event.pointerId;
-    pad.lifted = null;
-    stick.setPointerCapture(pointer); move(event);
-  });
-  stick.addEventListener('pointermove', move);
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    stick.addEventListener(type, event => {
-      if (event.pointerId !== pointer) return;
-      if (type === 'pointerup') pad.lifted = { x: pad.x, y: pad.y, at: performance.now() };
-      reset();
-    });
+  function follow(event) {
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    steerByFinger();
   }
-  return () => { reset(); pad.lifted = null; };
+  function centre() { pad.touchSteering = false; steer(pad, 0, 0); }
+  function rest() { centre(); pad.lifted = null; }
+  stick.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    pad.lifted = null;
+    stick.setPointerCapture(event.pointerId);
+    follow(event);
+  });
+  followPastTheStick({
+    moved(event) { if (finger ? finger.id === event.pointerId : startedOn(stick, event)) follow(event); },
+    gone(event) {
+      if (event.pointerId !== finger?.id) return;
+      if (event.type === 'pointerup') pad.lifted = { x: pad.x, y: pad.y, at: performance.now() };
+      finger = null;
+      centre();
+    },
+  });
+  return { rest, forget() { finger = null; rest(); }, goOn() { if (finger && !pad.touchSteering) steerByFinger(); } };
 }
+
+/* The stick loses hold of a finger when it is hidden or moved to another place on the page, while the finger has not gone anywhere. So it is the page
+   that listens, and before anybody on it. */
+function followPastTheStick({ moved, gone }) {
+  addEventListener('pointermove', moved, true);
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, gone, true);
+}
+
+// A touch belongs to what it has started on, so one that is felt here has; a mouse is only passing by unless it was pressed here.
+const startedOn = (stick, { target, pointerId, pointerType }) => stick.contains(target) && (pointerType === 'touch' || stick.hasPointerCapture(pointerId));
 
 const justLifted = ({ lifted }) => !!lifted && performance.now() - lifted.at < SANTRA_DATA.derby.liftTogetherMs;
 
@@ -66,8 +82,15 @@ function bindKeys(pad, actions) {
   return () => held.clear();
 }
 
+// Whatever happens to a finger while the page is away, or turns round, nobody tells.
+export function onLostFinger(forget) {
+  addEventListener('blur', forget);
+  addEventListener('orientationchange', forget);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) forget(); });
+}
+
 export function attachControls(pad, actions) {
-  const resetStick = bindStick(pad, actions.start);
+  const stick = bindStick(pad, actions.start);
   const resetKeys = bindKeys(pad, actions);
   const pass = document.getElementById('pass');
   pass.addEventListener('pointerdown', event => {
@@ -76,9 +99,7 @@ export function attachControls(pad, actions) {
   });
   pass.addEventListener('click', event => { if (event.detail === 0) actions.pass(); });
   for (const id of ['again', 'retry']) document.getElementById(id).addEventListener('click', actions.restart);
-  const clear = () => { resetStick(); resetKeys(); pad.tap = null; };
-  addEventListener('blur', clear);
-  addEventListener('orientationchange', clear);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+  const clear = () => { stick.rest(); resetKeys(); pad.tap = null; };
+  onLostFinger(() => { stick.forget(); clear(); });
   return clear;
 }

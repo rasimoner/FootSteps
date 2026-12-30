@@ -11,28 +11,32 @@ function careerGame(device) {
   programs ??= { career: loadGame({ quiet: true }), pad: loadGame({ page: 'derbi.html', quiet: true, first: [controlsModule] }) };
   const { api, run } = programs.career, { api: buttons, ctx } = programs.pad;
   run("M=null;S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d')");
-  const match = api.M, surface = padSurface(), listeners = {}, inputs = [];
+  const match = api.M, listeners = {}, surface = padSurface(listeners), inputs = [];
   let now = 0;
   ctx.performance = { now: () => now };
-  ctx.addEventListener = (type, listener) => { listeners[type] = listener; };
+  ctx.addEventListener = ctx.document.addEventListener = (type, listener) => { listeners[type] = listener; };
   const controls = buttons.bindDerbyControls({ element: surface.element, compactDefense: true, state: () => api.careerControl(match), enabled: () => true, signal() {} });
   const read = () => inputs[inputs.push(controls.read()) - 1];
   api.setCareerControl(match, true, read);
-  return { api, simulation: match.simulation, session: api.careerControl(match), read, inputs, draw: controls.draw, element: surface.element,
+  return { api, simulation: match.simulation, session: api.careerControl(match), read, inputs, draw: controls.draw, clear: controls.clear, pageLosesFocus: () => listeners.blur({ type: 'blur' }), element: surface.element,
     ...hands(device, { touch: surface.touch, key: (code, type) => listeners[type]({ type, code, repeat: false, preventDefault() {} }) }),
     step(count = 1) { for (let index = 0; index < count; index++) { now += STEP_MILLISECONDS; api.careerDriver(match)(); } } };
 }
 
-function padSurface() {
+// What happens to a node the page hears as well, and before it.
+function padSurface(page) {
   const nodes = {}, pointers = {};
   const element = id => nodes[id] ??= padElement((type, listener) => { pointers[`${id}:${type}`] = listener; });
-  const touch = (id, type, at = {}) => pointers[`${id}:${type}`]({ type, pointerId: at.pointer ?? 1, clientX: at.x ?? 0, clientY: at.y ?? 0, preventDefault() {} });
+  function touch(id, type, at = {}) {
+    const event = { type, target: element(id), pointerId: at.pointer ?? 1, pointerType: at.pointerType ?? 'touch', clientX: at.x ?? 0, clientY: at.y ?? 0, preventDefault() {} };
+    for (const listener of [page[type], pointers[`${id}:${type}`]]) listener?.(event);
+  }
   return { element, touch };
 }
 
 function padElement(addEventListener) {
   const classes = new Set();
-  return { style: { setProperty() {}, removeProperty() {} }, firstChild: { style: {} }, lastChild: {}, dataset: domDataset(), hidden: false, addEventListener, setPointerCapture() {},
+  return { contains(node) { return node === this; }, style: { setProperty() {}, removeProperty() {} }, firstChild: { style: {} }, lastChild: {}, dataset: domDataset(), hidden: false, addEventListener, setPointerCapture() {}, hasPointerCapture: () => false,
     getBoundingClientRect: () => STICK_BOX,
     classList: { add: (...names) => names.forEach(name => classes.add(name)), remove: (...names) => names.forEach(name => classes.delete(name)), contains: name => classes.has(name) } };
 }
