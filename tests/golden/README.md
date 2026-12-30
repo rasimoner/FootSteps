@@ -73,3 +73,5 @@ Yenilemeler:
 - Oyuncunun savunması ve beklemeyen duran toplar (kayıt formatı 25): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 24 → 25. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.
 
 - Çimin altına inen bot: `beats/` içinde `gkfoot`, `gkrush`, `gkrushgoal`, `gkcatch`, `gkmove` yenilendi. Kalça sınırı bacağı aşağı çevirdiğinde diz artık bükülüyor ve ayak istenen yükseklikte kalıyor. Kontrol: kareler tek tek karşılaştırıldı; her sahnede yalnızca bir karede bir oyuncunun tek bacağı değişti, oyuncu yerleri, yönleri, top ve kare sayısı birebir aynı.
+
+- Titreşim ayarı: yalnız `screens/settings.html` yenilendi. Maç kartına "Pil dostu"nun altına "Titreşim" düğmesi ve açıklaması eklendi; sezon, kariyer ve diğer ekran kayıtları değişmedi.
