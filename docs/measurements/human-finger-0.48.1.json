@@ -1,0 +1,254 @@
+{
+ "first": 732,
+ "fixtures": 64,
+ "eight seconds against the man with the ball": {
+  "runs at the ball and tackles": {
+   "moments": 1592,
+   "won %": 48.2,
+   "of these by a team-mate %": 4,
+   "foul %": 42.9,
+   "they keep it %": 3,
+   "presses": 2171,
+   "in time %": 21
+  },
+  "follows closely and tackles": {
+   "moments": 1592,
+   "won %": 48.4,
+   "of these by a team-mate %": 6.7,
+   "foul %": 27.7,
+   "they keep it %": 13.8,
+   "presses": 2034,
+   "in time %": 17.2
+  },
+  "runs at the ball and slides": {
+   "moments": 1592,
+   "won %": 25,
+   "of these by a team-mate %": 22.1,
+   "foul %": 43.4,
+   "they keep it %": 18.3,
+   "presses": 2600,
+   "in time %": 10.7
+  },
+  "holds the press button": {
+   "moments": 1592,
+   "won %": 38.9,
+   "of these by a team-mate %": 10.3,
+   "foul %": 18.2,
+   "they keep it %": 33.6,
+   "presses": 0,
+   "in time %": null
+  },
+  "calls the second man": {
+   "moments": 1592,
+   "won %": 47,
+   "of these by a team-mate %": 39.1,
+   "foul %": 5.2,
+   "they keep it %": 33.2,
+   "presses": 0,
+   "in time %": null
+  },
+  "heads for the ball and waits for the opening": {
+   "moments": 1592,
+   "won %": 60.7,
+   "of these by a team-mate %": 7.9,
+   "foul %": 3.5,
+   "they keep it %": 27,
+   "presses": 866,
+   "in time %": 100
+  },
+  "the same with the second man": {
+   "moments": 1592,
+   "won %": 73.7,
+   "of these by a team-mate %": 15.8,
+   "foul %": 5.3,
+   "they keep it %": 9.8,
+   "presses": 941,
+   "in time %": 100
+  },
+  "stands before him and waits for the opening": {
+   "moments": 1592,
+   "won %": 47.8,
+   "of these by a team-mate %": 13.7,
+   "foul %": 6.5,
+   "they keep it %": 35.2,
+   "presses": 780,
+   "in time %": 100
+  },
+  "only steers at the ball": {
+   "moments": 1592,
+   "won %": 33.5,
+   "of these by a team-mate %": 13,
+   "foul %": 2.4,
+   "they keep it %": 53.6,
+   "presses": 0,
+   "in time %": null
+  },
+  "does nothing": {
+   "moments": 1592,
+   "won %": 27,
+   "of these by a team-mate %": 16.6,
+   "foul %": 3.4,
+   "they keep it %": 57.9,
+   "presses": 0,
+   "in time %": null
+  }
+ },
+ "eight seconds by what the ring says": {
+  "presses in the very moment": {
+   "moments": 1592,
+   "won %": 64.2,
+   "foul %": 4.1
+  },
+  "presses 0.35 s after the ring, the stick a little off": {
+   "moments": 1592,
+   "won %": 56,
+   "foul %": 5.2
+  },
+  "the same, and taps twice": {
+   "moments": 1592,
+   "won %": 56.2,
+   "foul %": 5.2
+  },
+  "hammers the button every 0.2 s": {
+   "moments": 1592,
+   "won %": 50.8,
+   "foul %": 32.9
+  },
+  "hammers the button every 0.3 s": {
+   "moments": 1592,
+   "won %": 51.2,
+   "foul %": 32
+  },
+  "taps the button every 0.7 s": {
+   "moments": 1592,
+   "won %": 50.8,
+   "foul %": 32.2
+  },
+  "only steers at the ball": {
+   "moments": 1592,
+   "won %": 33.5,
+   "foul %": 2.4
+  },
+  "does nothing": {
+   "moments": 1592,
+   "won %": 27,
+   "foul %": 3.4
+  }
+ },
+ "the openings": {
+  "only steers at the ball": {
+   "openings": 1283,
+   "median s": 0.8,
+   "0.4 s or longer %": 71,
+   "the ring is there before it %": 0,
+   "at least 0.2 s before %": 0
+  },
+  "does nothing": {
+   "openings": 1297,
+   "median s": 0.3,
+   "0.4 s or longer %": 49.6,
+   "the ring is there before it %": 0,
+   "at least 0.2 s before %": 0
+  }
+ },
+ "the ring": {
+  "only steers at the ball": {
+   "lights up": 1105,
+   "nothing comes of it %": 0
+  },
+  "does nothing": {
+   "lights up": 985,
+   "nothing comes of it %": 0
+  },
+  "presses 0.35 s after the ring, the stick a little off": {
+   "lights up": 867,
+   "nothing comes of it %": 0
+  }
+ },
+ "one press: slide": {
+  "in time": {
+   "tackles": 1571,
+   "won cleanly %": 36.6,
+   "foul %": 7.4,
+   "missed %": 56
+  },
+  "at the wrong time": {
+   "tackles": 11274,
+   "won cleanly %": 11.2,
+   "foul %": 31.2,
+   "missed %": 57.6
+  },
+  "at the wrong time, and nothing opens within 0.3 s": {
+   "tackles": 9805,
+   "won cleanly %": 8.7,
+   "foul %": 32.8,
+   "missed %": 58.5
+  },
+  "  from behind": {
+   "tackles": 6414,
+   "won cleanly %": 10.9,
+   "foul %": 32.2,
+   "missed %": 56.9
+  },
+  "  too far": {
+   "tackles": 3110,
+   "won cleanly %": 10.8,
+   "foul %": 22.6,
+   "missed %": 66.7
+  },
+  "  covered": {
+   "tackles": 1750,
+   "won cleanly %": 13,
+   "foul %": 43,
+   "missed %": 44.1
+  }
+ },
+ "one press: tackle": {
+  "in time": {
+   "tackles": 1571,
+   "won cleanly %": 76.3,
+   "foul %": 3.1,
+   "missed %": 20.6
+  },
+  "at the wrong time": {
+   "tackles": 6912,
+   "won cleanly %": 23.6,
+   "foul %": 34,
+   "missed %": 42.4
+  },
+  "at the wrong time, and nothing opens within 0.3 s": {
+   "tackles": 5729,
+   "won cleanly %": 16.6,
+   "foul %": 37.9,
+   "missed %": 45.5
+  },
+  "  from behind": {
+   "tackles": 4093,
+   "won cleanly %": 22.3,
+   "foul %": 35.8,
+   "missed %": 41.9
+  },
+  "  covered": {
+   "tackles": 1750,
+   "won cleanly %": 27.6,
+   "foul %": 36.3,
+   "missed %": 36.1
+  },
+  "  too far": {
+   "tackles": 1069,
+   "won cleanly %": 22,
+   "foul %": 23.5,
+   "missed %": 54.5
+  }
+ },
+ "after their pass, stick pushed": {
+  "all": {
+   "passes": 578,
+   "the best man in hand after 0.3 s %": 91.5,
+   "was the best before %": 38.9,
+   "another man in hand %": 58.1,
+   "who runs away from it %": 26.2,
+   "a team-mate 5 m nearer when it has come %": 4
+  }
+ }
+}
