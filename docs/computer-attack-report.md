@@ -105,6 +105,7 @@ _Ölçüm sürüyor: KORUNAN_
   | Kazanılan müdahale / kesilen pas | 13,6 / 2,7 | 3,2 / 5,3 |
 
 - **Gol beklentisi golün gerisinde kalıyor** (2,47 gole karşı 1,41). 0.48.2'de de öyleydi. Karşı karşıya kalınca yaklaşıp köşeye vuran oyuncuyu hesap henüz bilmiyor. Gol olasılığına dokunma dediğin için bıraktım.
+- **Senin takımın daha çok gol atıyor** (1.200 maçta 1,39'a karşı 1,07; 0.48.2'de 0,80'e karşı 0,76). Kural iki takımda aynı: rakibe senin oyuncularını verince 120 maçta fark kayboluyor (şut 5,3'e 5,0, gol 1,4'e 1,5). Kadron ortalamada daha zayıf ama önde daha hızlı; canlanan hücum bunu gole daha çok çeviriyor.
 - **İkinci Adam tek başına daha az işe yarıyor** (%45 → %41), çünkü rakip topu daha erken veriyor. Kendin de halkada basarsan fark küçük: %76 → %74.
 - **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %65. Sınırı geç basan el için koymuştun, o %67,5'ten %65,8'e indi.
 - **Topla dönüş çizimi.** 25 saniyelik yaklaşık 15 parçanın birinde top, ayak değmeden dönüyor; 0.48.2'de 44 parçada hiç görmemiştim. Yeni animasyon istemediğin için bıraktım.
