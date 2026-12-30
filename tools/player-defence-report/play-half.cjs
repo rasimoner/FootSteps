@@ -11,8 +11,9 @@ const { slidesAtFreeBalls } = require('./cut-passes.cjs');
 const { singleTackles } = require('./single-tackles.cjs');
 const { passesFrom } = require('./their-passes.cjs');
 const { wholeHalves } = require('./whole-halves.cjs');
+const { wholeMatches } = require('./whole-matches.cjs');
 
-const FROM_MOMENTS = { duels: duelsFrom, fingers: fingersFrom, 'hands-off': handsOffFrom, passes: passesFrom }, FROM_HALF = { 'loose-balls': chasesOf, tackles: singleTackles, slides: slidesAtFreeBalls, wins: firstActions, halves: (_, { fixture, own }) => wholeHalves({ fixture, view: own }) };
+const FROM_MOMENTS = { duels: duelsFrom, fingers: fingersFrom, 'hands-off': handsOffFrom, passes: passesFrom }, FROM_HALF = { 'loose-balls': chasesOf, tackles: singleTackles, slides: slidesAtFreeBalls, wins: firstActions, halves: (_, { fixture, own }) => wholeHalves({ fixture, view: own }), matches: (_, { fixture, own }) => wholeMatches({ fixture, view: own }) };
 
 function playHalf({ fixture, view, played, kinds }) {
   const { api } = loadGame({ quiet: true, root: path.join(view, 'src') }), moments = kinds.some(kind => FROM_MOMENTS[kind]) ? theirMoments({ fixture, view: played }) : [];

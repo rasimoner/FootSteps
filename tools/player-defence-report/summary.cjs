@@ -66,6 +66,8 @@ function halfRow(halves) {
     'fitness left': mean(halves, 'fitness'), 'fitness of the most tired': mean(halves, 'mostTired') };
 }
 
+const matchRow = matches => ({ matches: matches.length, conceded: mean(matches, 'conceded'), scored: mean(matches, 'scored'), 'their shots': mean(matches, 'theirShots'), 'our fouls': mean(matches, 'fouls') });
+
 const SUMMARIES = {
   duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
   fingers: fingerSummary,
@@ -75,6 +77,7 @@ const SUMMARIES = {
   slides: slides => ({ 'a ball that comes by': slideRows(slides) }),
   wins: wins => ({ 'the ball won, and the button pressed at once': Object.fromEntries(Object.entries(groupBy(wins, 'action')).map(([action, rows]) => [action, winRow(rows)])) }),
   halves: halves => ({ 'whole first halves, the second man called': Object.fromEntries(Object.entries(groupBy(halves, 'use')).map(([use, rows]) => [use, halfRow(rows)])) }),
+  matches: matches => ({ 'whole matches, by who defends for the user': Object.fromEntries(Object.entries(groupBy(matches, 'hand')).map(([hand, rows]) => [hand, matchRow(rows)])) }),
   passes: passes => ({ 'after their pass, stick pushed': { all: passRow(passes) } }),
 };
 

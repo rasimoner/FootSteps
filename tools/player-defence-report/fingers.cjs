@@ -55,4 +55,4 @@ function playOut({ api }, { checkpoint, plays, seed }) {
   return { end: end ?? 'they keep it', openings: ring.openings, rings: ring.rings };
 }
 
-module.exports = { fingersFrom };
+module.exports = { fingersFrom, trembling, hasReacted };

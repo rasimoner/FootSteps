@@ -41,3 +41,9 @@ test('the player defence report counts the loose balls he runs past, and those t
   assert.deepEqual(rows.runs, { balls: 4, 'he has it %': 50, 'they have it %': 25, 'runs past it %': 25 });
   assert.deepEqual(rows['runs, a ball of 3 to 5 m/s'], { balls: 2, 'he has it %': 0, 'they have it %': 50, 'runs past it %': 50 });
 });
+
+test('the player defence report counts what a match costs whoever defends', () => {
+  const match = (hand, conceded) => ({ hand, conceded, scored: 1, theirShots: 4, fouls: 2 });
+  const { 'whole matches, by who defends for the user': rows } = summarizePlayerDefence({ matches: [match('the computer', 1), match('the computer', 2), match('lets go of the stick', 3)] });
+  assert.deepEqual(rows, { 'the computer': { matches: 2, conceded: 1.5, scored: 1, 'their shots': 4, 'our fouls': 2 }, 'lets go of the stick': { matches: 1, conceded: 3, scored: 1, 'their shots': 4, 'our fouls': 2 } });
+});
