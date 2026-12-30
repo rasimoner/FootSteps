@@ -177,7 +177,7 @@ function winsBallBack(api, { presses, isHasty = false, afterSeconds = 0, seconds
   return { isWon: ball.teamId === team.id, isCovered };
 }
 
-// Which way the thumb pushes the stick at the opponent with the ball, seen from the man in his hand, and that many degrees beside him.
+// Which way the thumb pushes the stick at the opponent with the ball, or at the ball that nobody has, seen from the man in his hand, and that many degrees beside him.
 function towardsOpponent({ simulation: { ball }, team, selectedId }, offDegrees) {
   const { position } = team.players.find(({ id }) => id === selectedId), way = Math.atan2(ball.position.y - position.y, ball.position.x - position.x) + offDegrees * Math.PI / 180;
   return { x: Math.cos(way), y: Math.sin(way) };
@@ -266,4 +266,36 @@ function hammersButton(api, { everySeconds, seconds }) {
   return { isWon: isTheirs() };
 }
 
-module.exports = { tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+/* The user only watches: both teams play by themselves for so long. Gives what has happened, and how near to the goal his team has had the ball
+   without losing it. */
+function watchesHisTeam(api, seconds) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), from = simulation.events.length, goalX = team.direction * pitch.length / 2;
+  const toGoal = () => Math.hypot(goalX - ball.position.x, ball.position.y), begins = toGoal();
+  let nearest = begins, isLost = false;
+  api.resumeLive();
+  for (let step = 0; step < Math.round(seconds / clock.stepSeconds); step++) {
+    api.stepSimulation(simulation);
+    isLost ||= ball.teamId !== team.id;
+    if (!isLost) nearest = Math.min(nearest, toGoal());
+  }
+  return { events: simulation.events.slice(from), gainedMetres: begins - nearest, isLost };
+}
+
+// He lets go of the stick and presses nothing: whether his man wins the ball by himself, and with what.
+function letsGo(api, seconds) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation);
+  const events = playOn(api, { seconds, until: () => ball.teamId === team.id && ball.ownerId != null }), { selectedId } = api.careerControl(api.M);
+  const isWon = ball.teamId === team.id && ball.ownerId != null, tackle = events.findLast(({ type, success, fromId }) => type === 'tackle' && success && team.players.some(({ id }) => id === fromId));
+  return { isWon, isFoul: events.some(({ type }) => type === 'foul'), isByHisMan: isWon && tackle?.fromId === selectedId };
+}
+
+// The stick points at a ball that nobody has, that many degrees off, wherever it rolls: whether the man in his hand gets it.
+function runsForBall(api, { offDegrees, seconds, run = false }) {
+  const { simulation } = api.M, { ball } = simulation;
+  api.setCareerControl(api.M, true);
+  const { selectedId } = api.careerControl(api.M);
+  playOn(api, { seconds, until: () => ball.ownerId != null, input: () => ({ ...towardsOpponent(api.careerControl(api.M), offDegrees), run }) });
+  return ball.ownerId === selectedId;
+}
+
+module.exports = { watchesHisTeam, letsGo, runsForBall, tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

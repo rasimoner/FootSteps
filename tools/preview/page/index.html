@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% savunma yapmak ve duran toplar</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try defending as one player and quick dead balls on a phone: the player wins the ball cleanly by tackling when a small green ring shows, turns a second presser on and off with one button, and takes a throw-in without a wait. A launcher opens thirty scenes in the page with the frame rate above them: first those three, then breaking a flat back line, winning the ball back and going round the keeper, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares defending in three versions. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% bilgisayarın hücumu ve otomatik savunma</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try the computer's attack and two helps for the player on a phone: midfielders who pass out of pressure, a calm finish alone before the keeper, a shot from far out, a defender who wins the ball while the player touches nothing, and a loose ball that is met where it rolls to. A launcher opens thirty-five scenes in the page with the frame rate above them: first those five, then winning the ball with a tackle, a second presser and a quick throw-in, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares this version with the one before. Dark green pitch look with in-game pictures; version and commit are shown.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -43,8 +43,8 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Halkayı görünce bas, biraz geç kalsan da olur</h1>
-<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.46.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
+<h1>Bilgisayar artık paslaşarak çıkıyor, sen dokunmasan da savunuyor</h1>
+<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.48.2). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
@@ -72,6 +72,11 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'out-of-pressure',name:'Orta sahadan çıkış',text:'İzle: iki takımı da bilgisayar oynuyor, sarı işaretli takım senin. Topçunun üstüne adam geliyor: bir arkadaşı ayağına gelir, biri ileri koşar. Topçu beklemeden kısa oynar, top üç pasta rakip sahaya geçer. Baştan’a bas ve bu kez topa değil, topçunun çevresinde açı veren arkadaşlarına bak',hint:'Ekrana dokun ve izle: topçu sıkışmadan arkadaşına oynayacak.',watch:true,startsAnywhere:true},
+  {id:'calm-before-the-keeper',name:'Karşı karşıya',text:'İzle: senin takımından biri kaleciyle baş başa kalıyor. Uzaktan acele vurmuyor, yaklaşıyor ve topu kalecinin yanından köşeye plase vuruyor. Soğukkanlı oyuncu direğe daha yakın ve daha isabetli vurur',hint:'Ekrana dokun ve izle: kaleciyle baş başa kalıyor.',watch:true,startsAnywhere:true},
+  {id:'has-a-go-from-far',name:'Bilgisayar uzaktan vuruyor',text:'İzle: topçunun önü açık, kaleye 20 metreden fazla var ve vuruşu iyi. Eskiden buradan neredeyse hiç vurmazdı; şimdi iyi vuran oyuncu ara sıra dener, zayıf vuran pas arar',hint:'Ekrana dokun ve izle: uzaktan deneyecek.',watch:true,startsAnywhere:true},
+  {id:'defends-by-himself',name:'Otomatik savunma',text:'Oyuncu modu. Top rakipte. Ekrana bir kez dokun, sonra hiçbir şeye basma: adamın topla kale arasına girer, yan durur, top açılınca ayağını uzatır. Sonra Baştan’a bas ve joysticki kendin tut: o zaman müdahale yine senin tuşunda. Halkayı bekleyip kendin basarsan topu çok daha sık alırsın',hint:'Ekrana bir kez dokun, sonra hiçbir şeye basma: adamın kendiliğinden savunur.',startsAnywhere:true},
+  {id:'loose-ball',name:'Boştaki top',text:'Oyuncu modu. Top kimsede değil ve yuvarlanıyor: joysticki topa doğru it ve tut. Oyuncun topun şimdi olduğu yere değil, gideceği yere koşar ve son adımda yavaşlayıp alır. Biraz şaşman sorun değil. Baştan’a bas, bu kez joysticki başka yöne it: karışmaz, senin gösterdiğin yere gider',hint:'Joysticki topa doğru it ve tut: oyuncun topun önünü keser. Dokununca oyun başlar.'},
   {id:'win-it-clean',name:'Topu temiz al',text:'Oyuncu modu. Top rakipte. Joysticki rakibe doğru it ve tut: yaklaşınca oyuncun kendiliğinden yan döner, dizlerini kırar ve küçük adımlarla karşısında durur, onu itmez. Topun altında ince yeşil halka belirince (Android telefon hafifçe de titrer) Depar ve Baskı’ya bir kez kısa bas: ayağını uzatıp topu temiz alır. Biraz erken ya da geç kalman sorun değil. Baştan’a bas, bu kez tuşa durmadan bas: halka yanmaz, ayağı gitmez, oyuncun sendeler',hint:'Joysticki rakibe doğru it. Topun altında yeşil halka çıkınca Depar ve Baskı’ya bir kez kısa bas. Dokununca oyun başlar.'},
   {id:'second-man',name:'İkinci adam',text:'Oyuncu modu. Top rakipte. İkinci Adam’a bir kez bas: tuş yanık kalır, en uygun arkadaşın topa basar, bir başkası en yakın pasın yolunu kapatır. Sen önünü kes ya da halka çıkınca kendin bas. Rakip paslaşsa da açık kalır; tekrar basınca, top size geçince ya da oyun durunca kapanır. Hep açık tutma: arkalarında boşluk kalır ve basanlar çabuk yorulur',hint:'İkinci Adam’a bir kez bas: arkadaşın topa basar. Sen önünü kes. Dokununca oyun başlar.'},
   {id:'quick-throw',name:'Hızlı taç',text:'Oyuncu modu. Taç senin: adamın topa koşuyor, iki arkadaşın yaklaşıp istiyor. At’a hemen bas: topu eline alır almaz atar. Baştan’a bas, bu kez joystickle sol aşağı ya da sağ aşağı göster: yay kime gideceğini gösterir, At deyince yarım saniyede oyunda',hint:'Taç senin. Hemen At’a bas ya da önce joystickle adamını seç. Dokununca oyun başlar.'},
@@ -145,11 +150,11 @@ function whenReady(page,ready,then){
   },150);
 }
 const logoGone=page=>page.defaultView.getComputedStyle(page.querySelector('.brand-opening')).visibility==='hidden';
-function setUp(page,{id,camera,hint:advice,startsAnywhere}){
+function setUp(page,{id,camera,hint:advice,startsAnywhere,watch}){
   const press=selector=>page.querySelector(selector)?.click();
   if(id==='career'){whenReady(page,()=>logoGone(page)&&page.querySelector('[data-action=newCareer]'),()=>press('[data-action=newCareer]'));return;}
   whenReady(page,()=>page.querySelector('[data-scene-loading]')?.hidden,()=>{
-    press(advice?'[data-pad=player]':'[data-scene-full]');
+    if(advice&&!watch)press('[data-pad=player]');
     if(camera)press(`[data-scene-camera=${camera}]`);
     if(advice){startOnTouch(page,{advice,startsAnywhere});return;}
     press('[data-scene-pause]');
