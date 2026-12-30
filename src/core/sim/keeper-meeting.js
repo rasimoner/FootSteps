@@ -28,6 +28,9 @@ export function foreseeKeeperMeeting(simulation, keeper, now = simulation.time -
   if (arrival) noteKeeperMeeting(simulation, keeper, arrival);
 }
 
+// He goes for a shot once: after that he is on his way to the grass, with the ball behind him.
+export const hasThrownHimself = ({ events, ball: { shot } }) => events[shot.eventIndex].keeper?.meeting?.landing != null;
+
 function ballAtHands(simulation, keeper, now) {
   const { ball } = simulation, plane = handsPlane(simulation, keeper, keeper.position.x);
   if ((plane - ball.position.x) * ball.velocity.x <= 0) return null;

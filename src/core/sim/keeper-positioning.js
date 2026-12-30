@@ -9,7 +9,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { prepareScorpionKeeper } from './keeper-scorpion.js';
 import { simulationInterceptPlan } from './ball-chasing.js';
 import { fallAfterSave, isKeeperDown } from './keeper-fall.js';
-import { foreseeKeeperMeeting } from './keeper-meeting.js';
+import { foreseeKeeperMeeting, hasThrownHimself } from './keeper-meeting.js';
 import { prepareKeeperStance } from './keeper-stance.js';
 import { highBallToTake } from './keeper-high-ball.js';
 import { ballToGoFor, placeBeforeLoneAttacker, placeOfLoneAttacker } from './keeper-coming-out.js';
@@ -104,7 +104,7 @@ function goesForFreeBall(simulation, team, keeper) {
 const isBusyWithBall = (simulation, keeper) => holdKeeperDeliveryStance(simulation, keeper) || keeperUnavailableForPositioning(simulation, keeper);
 
 function faceShotFromGround(simulation, keeper) {
-  if (isFacingShot(simulation, keeper)) foreseeKeeperMeeting(simulation, keeper);
+  if (isFacingShot(simulation, keeper) && !hasThrownHimself(simulation)) foreseeKeeperMeeting(simulation, keeper);
 }
 
 /* A shot that somebody else has stopped, or the whistle: a keeper who was already on his way comes down all the same, and one who was not
