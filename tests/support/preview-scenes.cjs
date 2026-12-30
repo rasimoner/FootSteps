@@ -258,4 +258,12 @@ const endOf = events => events.find(({ type }) => ['goal', 'save', 'wide', 'bloc
 // How many of the opponents but their keeper are still nearer to their goal than this spot.
 const defendersBehind = (simulation, { x }) => theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && position.x * usersTeam(simulation).direction > x * usersTeam(simulation).direction).length;
 
-module.exports = { tacklesOnce, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+/* He pushes the stick at the opponent and presses the button that often, all the time: whether his team has the ball by the end. */
+function hammersButton(api, { everySeconds, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), every = Math.round(everySeconds / clock.stepSeconds), isTheirs = () => ball.teamId === team.id && ball.ownerId != null;
+  api.setCareerControl(api.M, true);
+  playOn(api, { seconds, until: isTheirs, input: step => ({ ...towardsOpponent(api.careerControl(api.M), 0), ...(step % every ? {} : { action: 'tackle', footOnly: true }) }) });
+  return { isWon: isTheirs() };
+}
+
+module.exports = { tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong, winsBallBack, goesRoundKeeper, tacklesOnce, callsSecondMan, throwsIn } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong, winsBallBack, goesRoundKeeper, tacklesOnce, hammersButton, callsSecondMan, throwsIn } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
 const { pitch, match: { fullSeconds } } = require('../src/data/match-sim.json');
 
@@ -79,10 +79,12 @@ test('in the two scenes of body contact an opponent is at him within a second an
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
 });
 
-test('a foot put in once the ring round the ball is lit wins it cleanly, by a thumb that is a little off and a finger that is a little late too; one put in before it lights does not', () => {
+test('a foot put in once the ring round the ball is lit wins it cleanly, by a thumb that is a little off and a finger that is a little late or early too; one put in long before it, or a button hammered all the time, does not', () => {
   const preview = buildPreview(), tackles = plan => tacklesOnce(opened(preview, 'win-it-clean'), { seconds: 4, ...plan });
   for (const offDegrees of [-15, 0, 15]) for (const stepsLate of [0, 3, 6]) assert.deepEqual(tackles({ stepsLate, offDegrees }), { isWon: true, isFoul: false }, `${stepsLate} steps after it has lit up, ${offDegrees} degrees off`);
+  for (const afterSeconds of [0.4, 0.5, 0.6]) assert.deepEqual(tackles({ afterSeconds }), { isWon: true, isFoul: false }, `after ${afterSeconds} s, before it has lit up`);
   for (const afterSeconds of [0, 0.2, 0.3]) assert.equal(tackles({ afterSeconds }).isWon, false, `after ${afterSeconds} s`);
+  for (const everySeconds of [0.1, 0.2, 0.3]) assert.equal(hammersButton(opened(preview, 'win-it-clean'), { everySeconds, seconds: 4 }).isWon, false, `a press every ${everySeconds} s`);
 });
 
 test('one press of the second man button brings a team-mate to the ball, who wins it; nobody is called by himself', () => {

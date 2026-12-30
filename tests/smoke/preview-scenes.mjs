@@ -18,6 +18,7 @@ const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844
 const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, BOUNCE_MILLISECONDS = 3200, LONG_BALL_MILLISECONDS = 4000, SLIDE_PIXELS = 40, RUN_ON_MILLISECONDS = 1000, BACK_AGAIN_MILLISECONDS = 3000, AT_HIS_MAN_MILLISECONDS = 1200, PAST_HIM_MILLISECONDS = 1300, PASS_AND_RUN_MILLISECONDS = 2200, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const PRESS_MILLISECONDS = 1000, BETWEEN_PRESSES_MILLISECONDS = 150, TACKLE_MILLISECONDS = 800, AT_THE_KEEPER_MILLISECONDS = 1600, ASIDE_MILLISECONDS = 800;
 const GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 80, HELP_MILLISECONDS = 2500, THROW_MILLISECONDS = 1700;
+const RING_PIXELS = { least: 16, most: 22 };
 const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, AT_THE_BALL_METRES = 3, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
 
 const server = await pagesServer(folder, { port: 0 });
@@ -28,6 +29,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 async function openPage(viewport) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, isMobile: true, hasTouch: true });
   context.setDefaultTimeout(45000);
+  await context.addInitScript(() => { window.trembles = []; navigator.vibrate = milliseconds => window.trembles.push(milliseconds) > 0; });
   const page = await context.newPage();
   await page.clock.install();
   page.errors = [];
@@ -249,6 +251,7 @@ async function winsTheBallCleanly(page) {
   await holdClock(page);
   await touch('touchStart', thumb);
   for (let glance = 0; glance < LONGEST_GLANCES && !await isOpen(); glance++) await page.clock.runFor(GLANCE_MILLISECONDS);
+  await assertRingIsSeen(page);
   await swipes(page, touch, { thumb, button: 'run', slide: AT_REST });
   await page.clock.runFor(TACKLE_MILLISECONDS);
   await touch('touchEnd');
@@ -256,6 +259,12 @@ async function winsTheBallCleanly(page) {
   const { ball, events } = await savedMatch(page);
   assert.equal(ball.teamId, 'user', 'he has won it');
   assert.ok(!events.some(event => event.time > time && event.type === 'foul'), 'and cleanly');
+}
+
+async function assertRingIsSeen(page) {
+  const width = await surface(page).locator('.sim-tackle-cue polygon').evaluate(ring => ring.getBoundingClientRect().width);
+  assert.ok(width >= RING_PIXELS.least && width <= RING_PIXELS.most, `the ring is ${width.toFixed(1)} pixels wide`);
+  assert.equal(await surface(page).evaluate(() => window.trembles.length), 1, 'the phone has trembled once');
 }
 
 // One short press: the button stays lit, and a team-mate goes to the ball.
