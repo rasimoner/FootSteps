@@ -1,6 +1,6 @@
 const { clock } = require('../../src/data/match-sim.json');
 
-const PERCENT = 100, LONG_SECONDS = 0.4, WELL_BEFORE_SECONDS = 0.2;
+const PERCENT = 100, MIDDLE_SPEEDS = [3, 5], LONG_SECONDS = 0.4, WELL_BEFORE_SECONDS = 0.2;
 const WITHOUT_A_PRESS = ['only steers at the ball', 'does nothing'], A_PERSON = 'presses 0.35 s after the ring, the stick a little off';
 const share = (rows, holds) => rows.length ? Number((rows.filter(holds).length / rows.length * PERCENT).toFixed(1)) : null;
 const groupBy = (rows, key) => Object.groupBy(rows, row => row[key]);
@@ -35,6 +35,15 @@ function tackleRows(tackles) {
   return { 'in time': tackleRow(timely), 'at the wrong time': tackleRow(wrong), 'at the wrong time, and nothing opens within 0.3 s': tackleRow(wrong.filter(({ opensSoon }) => !opensSoon)), ...Object.fromEntries(Object.entries(others).map(([timing, rows]) => [`  ${timing}`, tackleRow(rows)])) };
 }
 
+const handsOffRow = runs => ({ moments: runs.length, 'won %': share(runs, isWon), 'foul %': share(runs, ({ end }) => end === 'foul'), 'tackles in eight seconds': mean(runs, 'tackles') });
+
+const chaseRow = chases => ({ balls: chases.length, 'he has it %': share(chases, ({ end }) => end === 'he has it'), 'they have it %': share(chases, ({ end }) => end === 'they have it'), 'runs past it %': share(chases, ({ end }) => end === 'runs past it') });
+
+function chaseRows(chases) {
+  const [slowest, fastest] = MIDDLE_SPEEDS, isMiddling = ({ speed }) => speed >= slowest && speed < fastest;
+  return Object.fromEntries(Object.entries(groupBy(chases, 'hand')).flatMap(([hand, rows]) => [[hand, chaseRow(rows)], [`${hand}, a ball of ${slowest} to ${fastest} m/s`, chaseRow(rows.filter(isMiddling))]]));
+}
+
 const slideRow = slides => ({ balls: slides.length, 'slides %': share(slides, ({ hasSlid }) => hasSlid), 'gets a leg to it %': share(slides, ({ hasBall }) => hasBall), 'foul %': share(slides, ({ isFoul }) => isFoul), 'they have it after all %': share(slides, ({ theyKeepIt }) => theyKeepIt) });
 
 function slideRows(slides) {
@@ -60,6 +69,8 @@ function halfRow(halves) {
 const SUMMARIES = {
   duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
   fingers: fingerSummary,
+  'hands-off': runs => ({ 'eight seconds in which the player does nothing about it': Object.fromEntries(Object.entries(groupBy(runs, 'hand')).map(([hand, rows]) => [hand, handsOffRow(rows)])) }),
+  'loose-balls': chases => ({ 'a ball that nobody has': chaseRows(chases) }),
   tackles: tackles => Object.fromEntries(Object.entries(groupBy(tackles, 'button')).map(([button, rows]) => [`one press: ${button}`, tackleRows(rows)])),
   slides: slides => ({ 'a ball that comes by': slideRows(slides) }),
   wins: wins => ({ 'the ball won, and the button pressed at once': Object.fromEntries(Object.entries(groupBy(wins, 'action')).map(([action, rows]) => [action, winRow(rows)])) }),
