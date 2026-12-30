@@ -55,7 +55,17 @@ _Ölçüm sürüyor: B_
 - **Mod.** Yalnız sen değiştirirsin. Başka sekmede ve 2D'de adamını bilgisayar oynatır, 3D sahaya dönünce kumanda yine sende. **Tuşlar küçük ekrana sığsın diye** kartın boyuna göre küçülür; kart çok alçaksa (150 pikselden az) tek sıraya dizilir. Alternatifi tuşları gizlemekti; o zaman ekranı küçültünce adamını yönetemezdin.
 - **Tam ekran.** Maç tam ekran açılır. İkinci yarı, sakatlık değişikliği ve duraklatma menüsü nasıl bıraktıysan öyle döner. Kayıttan açılan maç da tam ekran gelir.
 
-_Ölçüm sürüyor: CDENEME_
+Üçünü de derlenmiş oyunda, gerçek dokunuş olaylarıyla, telefon boyunda dik (390×844) ve yatay (844×390) denedim:
+
+| | Dik | Yatay |
+|---|---|---|
+| Parmak basılı, oyun durup devam etti: tuş kaldığı yerden sürüyor | evet | evet |
+| Dururken parmak başka yöne kaydı: devam edince yeni yön geçerli | evet | evet |
+| Dairenin hemen dışına basınca çalışıyor | evet | evet |
+| Ekranı küçültüp büyütünce, başka sekmeye ya da 2D'ye bakıp dönünce mod | Oyuncu kalıyor | Oyuncu kalıyor |
+| Maç tam ekran açılıyor; ikinci yarı tam → tam, küçük → küçük | evet | evet |
+
+Dar ekranlarda da (568×320 ve 667×331) dokunma alanı hiçbir tuşa binmiyor.
 
 ## Kendi fikirlerim
 
