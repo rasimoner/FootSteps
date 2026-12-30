@@ -11,7 +11,7 @@ const usersTeam = ({ teams }) => teams.find(team => team.id === 'user');
 
 // The user's outfield player with the ball at his feet in open play, if that is where the match stands.
 function usersCarrier({ ball, match, teams }) {
-  const carrier = usersTeam({ teams }).players.find(player => player.id === ball.ownerId);
+  const carrier = usersTeam({ teams }).players.find(player => player.id === (ball.ownerId ?? ball.carry?.playerId));
   const openPlay = match.phase === 'playing' && !ball.restart && !ball.strike;
   return openPlay && carrier?.slot !== 'GK' ? carrier : undefined;
 }
