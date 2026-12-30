@@ -118,6 +118,7 @@ Ayaklarda tek küçük iz: 8 maçta (10 dakika) bir ayağın bir karede sınırd
 
 ## Tam karşılanmayan ya da bilmen gereken
 
+- Halkada kendin basmak kusursuz elde açık farkla en iyi tek yol (%59), ama kusurlu elde (%39) joystick'i bırakıp ikinci adamı açmanın (%45) gerisinde kalıyor. Hiçbir şeye basmamaktan (%25) her durumda iyi; en iyisi ikisi birlikte.
 - Senin 0.48.0'da ölçtüğün %7'yi (hiçbir şeye basmayınca) üretemedim; bende aynı sürüm %17-18.
 - İkinci adam açık ve sen de basarken faul %5 (kusursuz elde), %10 (kusurlu elde): iki kişi basınca ikisi de faul yapabiliyor.
 - Topu kazandıktan sonra durursan rakip geri basıyor: "Topu geri kazan" sahnesinde 0,7 saniyede, baskı altında duran oyuncuda ortanca 4,7 saniyede top gidiyor (bu süre 0.48.0 ile aynı). Joystick'le uzaklaşmak gerekiyor.
