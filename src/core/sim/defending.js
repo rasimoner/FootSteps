@@ -18,6 +18,7 @@ import { goForBall, isPushedAhead, takerOf } from './ball-taking.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder } from './owned-ball-shoulder.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { calledManGoesForBall } from './second-man.js';
+import { isLetGo, shadowBall } from './shadowing.js';
 import { closeInOnStanding, pressersOfStanding, reachesBesideStanding } from './standing-pressure.js';
 
 export function prepareSimulationDefenders(simulation, control) {
@@ -38,6 +39,7 @@ function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (answersRunningMove(simulation, player, victim)) return;
   if (isInShoulderRun(simulation, player)) { runShoulderToShoulder(player, victim); return; }
   if (calledManGoesForBall(simulation, player)) { beginSimulationTackle(simulation, player, { victim, kind: 'standing' }); return; }
+  if (isLetGo(simulation, player) && isWithinJockeyRange(player, victim)) { shadowBall(simulation, player, {}); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);
   else if (standsUpTo(simulation, player)) planDefenderMovement(simulation, player, { victim, direct });
@@ -89,10 +91,11 @@ function pressStandingCarrier(simulation, presser, victim) {
 // One foot at a time: two would only get in each other's way.
 const isBeingTackled = (simulation, { id }) => simulationRuntime(simulation).players.some(({ duel }) => duel.tackle?.victimId === id);
 
+const isWithinJockeyRange = (defender, victim) => planningDistance(defender.position, victim.position) <= MATCH_SIM_DATA.duels.jockeyRange;
+
 // A fast runner can cross the entire standing reach between two tactical plans.
 function planDefenderMovement(simulation, defender, { victim, direct }) {
-  const distance = planningDistance(defender.position, victim.position);
-  if (distance > MATCH_SIM_DATA.duels.jockeyRange) { defender.duel.state = 'idle'; return; }
+  if (!isWithinJockeyRange(defender, victim)) { defender.duel.state = 'idle'; return; }
   const chasing = direct && needsPursuit(defender, victim);
   defender.motionMode = chasing ? null : 'jockey';
   defender.facingTarget = victim.position;

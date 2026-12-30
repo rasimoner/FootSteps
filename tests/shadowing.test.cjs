@@ -44,22 +44,37 @@ test('from behind the man he runs round him to get goal-side, and does not push 
   assert.ok(!simulation.events.some(({ type }) => type === 'foul'));
 });
 
+/* The ball lies `degrees` from the way he shows to the man on it and stays there: after how many seconds he puts his foot in, if ever. `led` is
+   the man in the player's hand, `thumb` what the player does with him. */
+function putsFootInAfter({ degrees, led = 'RCB', thumb = {} }) {
+  const scene = handInDefence({ ball: [32, 6], slot: led });
+  strew(scene, ['RCB']);
+  const { carrier, api, simulation, place, by } = scene, defender = by('RCB'), { heading, position: { x, y } } = carrier, angle = heading + degrees * Math.PI / 180;
+  const spot = { x: x + Math.cos(angle) * 1.5, y: y + Math.sin(angle) * 1.5 };
+  for (let step = 1; step <= 14; step++) {
+    place(defender, spot); Object.assign(place(carrier, { x, y }), { heading, target: { x, y } });
+    api.placeSimulationBall(simulation, { teamId: carrier.teamId, ownerId: carrier.id, position: { x: x + Math.cos(heading) * 0.6, y: y + Math.sin(heading) * 0.6 } });
+    scene.hold(thumb);
+    if (defender.duel.tackle) return { seconds: step * 0.1, kind: defender.duel.tackle.kind };
+  }
+  return null;
+}
+
 test('once the ball lies open before him he puts his foot in, a moment later than the player could', () => {
-  const pressedAfter = degrees => {
-    const scene = oneOnOne(), { man, carrier, api, simulation, place } = scene, { heading, position: { x, y } } = carrier, angle = heading + degrees * Math.PI / 180;
-    const spot = { x: x + Math.cos(angle) * 1.5, y: y + Math.sin(angle) * 1.5 };
-    for (let step = 1; step <= 14; step++) {
-      place(man, spot); carrier.heading = heading;
-      api.placeSimulationBall(simulation, { teamId: carrier.teamId, ownerId: carrier.id, position: { x: x + Math.cos(heading) * 0.6, y: y + Math.sin(heading) * 0.6 } });
-      scene.watch({}, 1);
-      if (man.duel.tackle) return { seconds: step * 0.1, kind: man.duel.tackle.kind };
-    }
-    return null;
-  };
-  const { seconds, kind } = pressedAfter(0);
+  const { seconds, kind } = putsFootInAfter({ degrees: 0 });
   assert.equal(kind, 'standing');
-  assert.ok(seconds >= 0.7 && seconds <= 1.1, `after ${seconds} s`);
-  assert.equal(pressedAfter(180), null, 'never from behind');
+  assert.ok(seconds >= 0.4 && seconds <= 0.8, `after ${seconds} s`);
+  assert.equal(putsFootInAfter({ degrees: 180 }), null, 'never from behind');
+});
+
+test('so does a team-mate at the ball while the player leads somebody else', () => {
+  const { seconds, kind } = putsFootInAfter({ degrees: 0, led: 'ST', thumb: { x: 1, y: 0 } });
+  assert.equal(kind, 'standing');
+  assert.ok(seconds >= 0.4 && seconds <= 0.8, `after ${seconds} s`);
+});
+
+test('the man whom the player steers never does it by himself', () => {
+  assert.equal(putsFootInAfter({ degrees: 0, thumb: { x: 0, y: 0.3 } }), null);
 });
 
 test('a pass that comes by he steps into, one far from him he leaves to the player', () => {
@@ -75,16 +90,19 @@ test('a pass that comes by he steps into, one far from him he leaves to the play
   assert.equal(touches(9), false);
 });
 
-test('the others do not wait for a man nobody steers: one of them goes to the ball', () => {
-  const presserIs = input => {
+test('the one who is nearest goes for the ball, whether the player steers his man or not', () => {
+  const presserIs = (input, spot = [35.5, 4]) => {
     const scene = handInDefence({ ball: [38, 4], slot: 'LCM' }), { by, place, at, hold, man, team } = scene;
     strew(scene, ['LCM', 'RCM', 'LCB', 'RCB']);
-    place(man, at(35.5, 4)); place(by('RCM'), at(37, 12)); place(by('LCB'), at(16, -5)); place(by('RCB'), at(16, 7));
+    place(man, at(...spot)); place(by('RCM'), at(37, 12)); place(by('LCB'), at(16, -5)); place(by('RCB'), at(16, 7));
     hold(input, 6);
     return team.players.filter(({ role }) => role === 'press').map(({ slot }) => slot).join();
   };
-  assert.equal(presserIs({}), 'RCM');
+  const FAR_OFF = [22, -20];
+  assert.equal(presserIs({}), 'LCM');
   assert.equal(presserIs({ x: 0, y: 0.3 }), 'LCM');
+  assert.equal(presserIs({}, FAR_OFF), 'RCM');
+  assert.equal(presserIs({ x: 0, y: 0.3 }, FAR_OFF), 'RCM');
 });
 
 test('a ball that is nobody\'s he goes and gets by himself', () => {

@@ -51,7 +51,7 @@ function choosePresser(defence, everybody) {
   const { simulation, team, manualId, threat, lineMetres } = defence;
   const steered = everybody.find(({ id }) => id === manualId), called = everybody.find(({ id }) => id === calledMan(simulation));
   if (called) { give(defence, called, { role: 'press', target: pressingTarget(called, { place: threat.position, threat }) }); return called; }
-  if (steered && !isLetGo(simulation, steered) && (takesOver(simulation, steered) || pressesOnHisOwn(steered, threat))) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
+  if (steered && isHisToPress(defence, steered)) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
   const told = careerIndividualPressRanking(simulation, team, { candidates: defence.available, manualId });
   const order = pressingOrder(simulation, team, { candidates: defence.available.filter(player => told?.includes(player) || goesForBall(player, defence)), lineMetres });
   const best = order.find(({ player }) => player === told?.[0]), pressing = order.find(({ player: { role } }) => role === 'press');
@@ -59,6 +59,15 @@ function choosePresser(defence, everybody) {
   if (player) give(defence, player, { role: 'press', target: pressingTarget(player, { place, threat }) });
   return player;
 }
+
+// The man in the player's hand goes for it himself when he is left alone or runs there; but the one who is nearer goes as if nobody were led.
+function isHisToPress(defence, steered) {
+  const { simulation, threat } = defence;
+  if (takesOver(simulation, steered)) return true;
+  return (isLetGo(simulation, steered) || pressesOnHisOwn(steered, threat)) && !isSomebodyNearer(defence, steered);
+}
+
+const isSomebodyNearer = ({ available, threat }, steered) => available.some(({ position }) => pointDistance(position, threat.position) + press.nearerByMetres < pointDistance(steered.position, threat.position));
 
 // Far from its goal a team lets the ball be until it comes near, unless it has just lost it and hunts for it; before its own goal somebody always goes.
 function goesForBall({ position }, { team, threat }) {

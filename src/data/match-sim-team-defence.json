@@ -29,7 +29,8 @@
     "seesAtOnceMetres": 3,
     "comesAtHimSpeed": 1,
     "steeredWithinMetres": 4,
-    "steeredClosingSpeed": 1
+    "steeredClosingSpeed": 1,
+    "nearerByMetres": 1
   },
   "afterLoss": { "huntingPress": "Yüksek", "waitingPress": "Düşük", "waitingApproach": "Kontra", "sprintsFromMetres": 3 },
   "cover": { "behindMetres": 8, "onLineWithinMetres": 3 },
