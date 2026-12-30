@@ -2,6 +2,7 @@
 const path = require('node:path');
 const { loadGame } = require('../../tests/support/game.cjs');
 const { firstActions } = require('./after-the-win.cjs');
+const { fingersFrom } = require('./fingers.cjs');
 const { duelsFrom } = require('./habits.cjs');
 const { theirMoments } = require('./moments.cjs');
 const { slidesAtFreeBalls } = require('./cut-passes.cjs');
@@ -9,7 +10,7 @@ const { singleTackles } = require('./single-tackles.cjs');
 const { passesFrom } = require('./their-passes.cjs');
 const { wholeHalves } = require('./whole-halves.cjs');
 
-const FROM_MOMENTS = { duels: duelsFrom, passes: passesFrom }, FROM_HALF = { tackles: singleTackles, slides: slidesAtFreeBalls, wins: firstActions, halves: (_, { fixture, own }) => wholeHalves({ fixture, view: own }) };
+const FROM_MOMENTS = { duels: duelsFrom, fingers: fingersFrom, passes: passesFrom }, FROM_HALF = { tackles: singleTackles, slides: slidesAtFreeBalls, wins: firstActions, halves: (_, { fixture, own }) => wholeHalves({ fixture, view: own }) };
 
 function playHalf({ fixture, view, played, kinds }) {
   const { api } = loadGame({ quiet: true, root: path.join(view, 'src') }), moments = kinds.some(kind => FROM_MOMENTS[kind]) ? theirMoments({ fixture, view: played }) : [];

@@ -73,4 +73,4 @@ function follow(hand) {
   return { ...isNear ? {} : towardsBall(hand), ...hasSwitch(hand) ? {} : { action: 'mark' } };
 }
 
-module.exports = { duelsFrom, selectedOf, towardsBall, HABITS };
+module.exports = { duelsFrom, endOf, selectedOf, towardsBall, HABITS };

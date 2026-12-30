@@ -1,4 +1,7 @@
-const PERCENT = 100;
+const { clock } = require('../../src/data/match-sim.json');
+
+const PERCENT = 100, LONG_SECONDS = 0.4, WELL_BEFORE_SECONDS = 0.2;
+const WITHOUT_A_PRESS = ['only steers at the ball', 'does nothing'], A_PERSON = 'presses 0.35 s after the ring, the stick a little off';
 const share = (rows, holds) => rows.length ? Number((rows.filter(holds).length / rows.length * PERCENT).toFixed(1)) : null;
 const groupBy = (rows, key) => Object.groupBy(rows, row => row[key]);
 const isWon = ({ end }) => end.startsWith('won');
@@ -7,6 +10,22 @@ function duelRow(duels) {
   const pressed = duels.flatMap(({ timings }) => timings);
   return { moments: duels.length, 'won %': share(duels, isWon), 'of these by a team-mate %': share(duels, ({ end }) => end === 'won by a team-mate'), 'foul %': share(duels, ({ end }) => end === 'foul'),
     'they keep it %': share(duels, ({ end }) => end === 'they keep it'), presses: pressed.length, 'in time %': share(pressed, timing => timing === 'in time') };
+}
+
+const fingerRow = runs => ({ moments: runs.length, 'won %': share(runs, isWon), 'foul %': share(runs, ({ end }) => end === 'foul') });
+
+function openingRow(runs) {
+  const openings = runs.flatMap(row => row.openings), seconds = openings.map(({ steps }) => steps * clock.stepSeconds).toSorted((left, right) => left - right);
+  return { openings: openings.length, 'median s': Number(seconds[Math.floor(seconds.length / 2)]?.toFixed(1)), '0.4 s or longer %': share(seconds, long => long >= LONG_SECONDS), 'the ring is there before it %': share(openings, ({ toldSteps }) => toldSteps > 0),
+    'at least 0.2 s before %': share(openings, ({ toldSteps }) => toldSteps * clock.stepSeconds >= WELL_BEFORE_SECONDS) };
+}
+
+const ringRow = runs => { const rings = runs.flatMap(row => row.rings); return { 'lights up': rings.length, 'nothing comes of it %': share(rings, isTrue => !isTrue) }; };
+
+// How long an opening lasts can only be seen where nobody puts his foot in.
+function fingerSummary(fingers) {
+  const byFinger = groupBy(fingers, 'finger'), rows = (names, summarize) => Object.fromEntries(names.filter(name => byFinger[name]).map(name => [name, summarize(byFinger[name])]));
+  return { 'eight seconds by what the ring says': rows(Object.keys(byFinger), fingerRow), 'the openings': rows(WITHOUT_A_PRESS, openingRow), 'the ring': rows([...WITHOUT_A_PRESS, A_PERSON], ringRow) };
 }
 
 const tackleRow = tackles => ({ tackles: tackles.length, 'won cleanly %': share(tackles, isWon), 'foul %': share(tackles, ({ end }) => end === 'foul'), 'missed %': share(tackles, ({ end }) => end === 'missed') });
@@ -40,6 +59,7 @@ function halfRow(halves) {
 
 const SUMMARIES = {
   duels: duels => ({ 'eight seconds against the man with the ball': Object.fromEntries(Object.entries(groupBy(duels, 'habit')).map(([habit, rows]) => [habit, duelRow(rows)])) }),
+  fingers: fingerSummary,
   tackles: tackles => Object.fromEntries(Object.entries(groupBy(tackles, 'button')).map(([button, rows]) => [`one press: ${button}`, tackleRows(rows)])),
   slides: slides => ({ 'a ball that comes by': slideRows(slides) }),
   wins: wins => ({ 'the ball won, and the button pressed at once': Object.fromEntries(Object.entries(groupBy(wins, 'action')).map(([action, rows]) => [action, winRow(rows)])) }),
