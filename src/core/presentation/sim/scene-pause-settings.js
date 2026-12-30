@@ -1,11 +1,17 @@
-import { batterySaver } from '../../state.js';
-import { rememberBatterySaver } from '../../device-settings.js';
+import { batterySaver, vibration } from '../../state.js';
+import { rememberBatterySaver, rememberVibration } from '../../device-settings.js';
 
 const cameras = [['auto', 'Otomatik'], ['tv', 'Yayın'], ['close', 'Yakın'], ['stand', 'Tribün']];
 const speeds = [[0.5, '0,5×'], [1, '1×'], [2, '2×']];
 
+// What this phone is set to, whatever match is on it. The field has no buttons for it, so they are this panel's own.
+const PHONE_SETTINGS = {
+  battery: { label: 'Pil dostu', isOn: () => batterySaver, remember: rememberBatterySaver },
+  vibration: { label: 'Titreşim', isOn: () => vibration, remember: rememberVibration },
+};
+
 // These press the field's own buttons.
-const FIELD_CONTROLS = '[aria-pressed]:not([data-pause-battery])';
+const FIELD_CONTROLS = '[aria-pressed]:not([data-pause-phone])';
 
 function choices(type, options) {
   return options.map(([key, label]) =>
@@ -17,7 +23,7 @@ export function pauseSettingsMarkup() {
     <h2 tabindex="-1">Maç ayarları</h2>
     <span>Kamera</span><div class="sim-pause-choices" role="group" aria-label="Kamera">${choices('camera', cameras)}</div>
     <span>Maç hızı</span><div class="sim-pause-choices" role="group" aria-label="Maç hızı">${choices('speed', speeds)}</div>
-    <div class="sim-pause-choices"><button type="button" data-size="sm" data-pause-audio aria-pressed="false">Ses kapalı</button><button type="button" data-size="sm" data-pause-battery>Pil dostu</button></div>
+    <div class="sim-pause-choices"><button type="button" data-size="sm" data-pause-audio aria-pressed="false">Ses kapalı</button>${Object.entries(PHONE_SETTINGS).map(([key, { label }]) => `<button type="button" data-size="sm" data-pause-phone="${key}">${label}</button>`).join('')}</div>
     <button type="button" data-size="sm" data-pause-back>Geri</button>
   </div>`;
 }
@@ -36,23 +42,22 @@ function synchronizeSettings(panel, surface) {
   }
 }
 
-// 30 pictures a second instead of 60, for this phone. The field has no such button, so it is this panel's own.
-function bindBatterySaver(button) {
-  const paint = () => {
-    button.setAttribute('aria-pressed', String(batterySaver));
-    button.textContent = `Pil dostu: ${batterySaver ? 'açık' : 'kapalı'}`;
+function bindPhoneSetting(button) {
+  const { label, isOn, remember } = PHONE_SETTINGS[button.dataset.pausePhone], paint = () => {
+    button.setAttribute('aria-pressed', String(isOn()));
+    button.textContent = `${label}: ${isOn() ? 'açık' : 'kapalı'}`;
   };
-  button.addEventListener('click', () => { rememberBatterySaver(!batterySaver); paint(); });
+  button.addEventListener('click', () => { remember(!isOn()); paint(); });
   return paint;
 }
 
 export function bindPauseSettings(dialog, surface, reopen) {
   const main = dialog.querySelector('[data-pause-main]');
-  const panel = dialog.querySelector('[data-pause-settings-page]'), paintBatterySaver = bindBatterySaver(panel.querySelector('[data-pause-battery]'));
+  const panel = dialog.querySelector('[data-pause-settings-page]'), phoneSettings = Array.from(panel.querySelectorAll('[data-pause-phone]'), bindPhoneSetting);
   function open(visible) {
     main.hidden = visible;
     panel.hidden = !visible;
-    if (visible) { synchronizeSettings(panel, surface); paintBatterySaver(); }
+    if (visible) { synchronizeSettings(panel, surface); phoneSettings.forEach(paint => paint()); }
     if (dialog.open) (visible ? panel : main).querySelector('h2').focus({ preventScroll: true });
   }
   dialog.querySelector('[data-pause-settings]').addEventListener('click', () => open(true));
