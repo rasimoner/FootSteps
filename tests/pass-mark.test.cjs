@@ -39,7 +39,7 @@ async function pictureOf(phone, { manAt = { x: 6, y: 3 }, ballAt = { x: 0, y: 0 
   man.position = manAt;
   const frame = view.sampleSimulationScene({ frame: { ...view.captureSimulationFrame(simulation), phase: 'playing' }, accumulatorSeconds: 0 }, { immediate: true }), camera = new PerspectiveCamera(46, PHONES[phone], 0.1, 400);
   view.followBall(camera, { x: ballAt.x, z: ballAt.y, time: Infinity, full: true }, frame);
-  const { mark, arrow, points, isShown } = drawnMark(view), draw = (meantPass, ball = simulation.ball) => mark.draw({ frame, camera }, { simulation: { ball }, meantPass, waiting: null });
+  const { mark, arrow, points, isShown } = drawnMark(view), draw = (meantPass, ball = simulation.ball, waiting = null) => mark.draw({ frame, camera }, { simulation: { ball }, meantPass, waiting });
   const feet = new Vector3(man.position.x, 0, man.position.y).project(camera), beside = new Vector3(man.position.x + radiusMetres, 0, man.position.y).project(camera);
   return { man, draw, arrow, points, isShown, feet, farthest: Math.hypot(beside.x - feet.x, beside.y - feet.y) };
 }
@@ -92,5 +92,13 @@ test('the bow stays while the ball is on its way to him, and goes when he has it
   draw(null, onItsWay);
   assert.ok(isShown());
   draw(null, { ownerId: man.id });
+  assert.ok(!isShown());
+});
+
+test('the man he would throw to is marked while the match waits for the throw, and nobody at any other dead ball', async () => {
+  const { man, draw, isShown } = await pictureOf(Object.keys(PHONES)[0]), pass = { receiverId: man.id, outlook: 'open' };
+  draw(pass, undefined, 'throwIn');
+  assert.ok(isShown());
+  draw(pass, undefined, 'corner');
   assert.ok(!isShown());
 });

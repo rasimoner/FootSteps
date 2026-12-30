@@ -14,13 +14,22 @@ export const bearing = (from, to) => atan2(to.y - from.y, to.x - from.x);
 export const standsShielding = ({ motionMode, velocity }) => motionMode === 'shield' && hypot(velocity.x, velocity.y) <= settings.standsBelowSpeed;
 
 /* Whoever shields the ball stands side-on: his back to the opponents, the ball at the foot farther from them. When they go
-   round him he goes round with them in small steps. */
-export function turnToShield(simulation, owner) {
+   round him he goes round with them in small steps. Of the two ways to stand like that he takes the one that has the team-mate he looks for,
+   the outlet, before him: from the other one he could only play him with his heel. */
+export function turnToShield(simulation, owner, outlet) {
   owner.motionMode = 'shield';
   if (!standsShielding(owner)) return;
-  const ballBearing = bearing(owner.position, simulation.ball.position), side = sign(angleBetween(owner.heading, ballBearing)) || 1;
+  const ballBearing = bearing(owner.position, simulation.ball.position), side = outlet ? openSide(owner, ballBearing, outlet) : ballSide(owner, ballBearing);
   const turn = angleBetween(owner.heading, ballBearing - side * settings.sideOnRadians), most = settings.bodyRadiansPerSecond * STEP;
   owner.heading = angleBetween(0, owner.heading + clampSimValue(turn, -most, most));
+}
+
+const ballSide = ({ heading }, ballBearing) => sign(angleBetween(heading, ballBearing)) || 1;
+
+// He changes feet only for a team-mate who is behind him as he stands.
+function openSide(owner, ballBearing, outlet) {
+  const side = ballSide(owner, ballBearing), away = stands => abs(angleBetween(ballBearing - stands * settings.sideOnRadians, bearing(owner.position, outlet)));
+  return away(side) > settings.behindHimRadians && away(-side) < away(side) ? -side : side;
 }
 
 // Whoever has been shielding it is on his toes: he turns out of it twice as quickly as a man who runs with the ball.

@@ -11,7 +11,7 @@ function challenge(api, side, { angle = 'behind', inBox = true, manual = null } 
   const team = sim.teams[side], opposition = sim.teams[1-side];
   const defender = team.players[6], victim = opposition.players[8], direction = opposition.direction;
   const x = (inBox ? 42 : 20) * direction;
-  Object.assign(victim, {position:{x,y:0},heading: direction > 0 ? 0 : Math.PI});
+  Object.assign(victim, {position:{x,y:0},heading: direction > 0 ? 0 : Math.PI,target:{x,y:0}});
   const offsets = { behind: [-.9,0], front: [.9,0], side: [0,.9], 'rear-side': [-.2,1.2] };
   const [dx,dy]=offsets[angle];
   Object.assign(defender, {position:{x:x+dx*direction,y:dy},role:'press'});

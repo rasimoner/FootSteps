@@ -17,6 +17,8 @@ export function evaluateSimulationFoul(simulation, defender, incident) {
   return { severity, behind, noBallChance, dogso, redCandidate: severity >= settings.redThreshold || (behind && dogso) };
 }
 
+export const isBookable = ({ redCandidate, severity, persistentCaution }) => redCandidate || severity >= MATCH_SIM_DATA.refereeing.yellowThreshold || !!persistentCaution;
+
 function hasClearGoalChance(simulation, { defender, victim, team }) {
   const settings = MATCH_SIM_DATA.refereeing;
   if (simulation.ball.ownerId !== victim.id && simulation.ball.carry?.playerId !== victim.id) return false;

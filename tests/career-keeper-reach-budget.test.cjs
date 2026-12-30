@@ -16,7 +16,7 @@ function fixture({direction=1,distance=25,reference=false,restartKind}={}) {
 
 for(const direction of [1,-1])test(`long-shot reach accounts for movement already made (${direction})`,()=>{
   const {api,sim,keeper}=fixture({direction}),time=keeper.keeper.reactionAt+.3;
-  const old=api.simulationKeeperReach(keeper,time);
+  const old=api.simulationKeeperReach(sim,keeper,time);
   keeper.position.y=1.4;
   const reach=api.simulationShotKeeperReach(sim,keeper,{time,position:keeper.position});
   assert.ok(reach.horizontal<old.horizontal);
@@ -27,7 +27,7 @@ for(const direction of [1,-1])test(`long-shot reach accounts for movement alread
 for(const options of [{distance:12},{reference:true},{restartKind:'penalty'},{restartKind:'freeKick'}])test('protected reach remains unchanged '+JSON.stringify(options),()=>{
   const {api,sim,keeper}=fixture(options),time=keeper.keeper.reactionAt+1;
   keeper.position.y=1.4;
-  assert.deepEqual(api.simulationShotKeeperReach(sim,keeper,{time,position:keeper.position}),api.simulationKeeperReach(keeper,time));
+  assert.deepEqual(api.simulationShotKeeperReach(sim,keeper,{time,position:keeper.position}),api.simulationKeeperReach(sim,keeper,time));
 });
 
 function playActualShot({seed,direction,distance,offset}) {

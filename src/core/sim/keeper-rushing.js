@@ -4,8 +4,11 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
 import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { claimSimulationKeeperBall } from './keeper-possession.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { smotherAtFeet } from './keeper-smother.js';
 
 export function finishSimulationKeeperRush(simulation) {
+  if (usesCareerGameplayRules(simulation)) { smotherAtFeet(simulation); return; }
   const ball = simulation.ball;
   if (ball.ownerId == null || ball.heldBy != null || ball.shot || simulation.referee.stoppage) return;
   const owner = simulationRuntime(simulation).byId.get(ball.ownerId);

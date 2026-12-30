@@ -3,6 +3,11 @@ const assert = require('node:assert/strict');
 const { loadLab, plain } = require('./support/lab.cjs');
 const { bearingOf } = require('./support/strike.cjs');
 const { pass: { plannedWindupSeconds } } = require('../src/data/match-sim-strikes.json');
+const { quickThrow: { mostSeconds } } = require('../src/data/match-sim-keeper-decisions.json');
+const { clock: { stepSeconds } } = require('../src/data/match-sim.json');
+
+// Whoever stands in the way, by then he plays it.
+const CALMED_DOWN_TICKS = mostSeconds / stepSeconds;
 
 function career(seed = 5) {
   const { api } = loadLab(), scenario = api.createLabScenario({ seed });
@@ -51,6 +56,6 @@ function heldBall(manual) {
   keeper.instruction = 'shortGK';
   receiver.position = { x: -32 * team.direction, y: 4 };
   api.claimSimulationKeeperBall(simulation, keeper);
-  if (!manual) simulation.ball.heldSinceTick = simulation.tick - 40;
+  if (!manual) simulation.ball.heldSinceTick = simulation.tick - CALMED_DOWN_TICKS;
   return { api, simulation, keeper, receiver };
 }

@@ -9,8 +9,8 @@ const { promisify } = require('node:util');
 const { summarizeAim } = require('../tools/aim-report/summary.cjs');
 const measured = require('../docs/measurements/shot-aim-after.json');
 
-// None of these matches was used to tune the shot. Twenty of them still leave much to chance, hence the wide band; the narrow one is asked of the long measurement below.
-const FIRST_FIXTURE = 200, FIXTURES = 20, FEW_SHOTS_BAND = [60, 150], BAND = [80, 120];
+// None of these matches was used to tune the shot. Three dozen of them still leave much to chance, hence the wide band; the narrow one is asked of the long measurement below.
+const FIRST_FIXTURE = 200, FIXTURES = 36, FEW_SHOTS_BAND = [60, 150], BAND = [80, 120];
 const PLAY_HALF = path.join(__dirname, '../tools/aim-report/play-half.cjs'), LARGEST_OUTPUT = 1e8, MODULES = ['--experimental-vm-modules', '--disable-warning=ExperimentalWarning'];
 const within = (value, [least, most]) => value >= least && value <= most;
 

@@ -46,7 +46,7 @@ function stageReceivingDuel(player, defender, direction) {
   player.position={ x:30*direction,y:0 }; player.heading=direction<0?0:Math.PI; player.velocity={ x:0,y:1.8 };
   defender.position={ x:31.7*direction,y:direction>0?.8:.65 };
   defender.target={ ...defender.position }; defender.heading=player.heading;
-  defender.velocity={ x:(direction>0?-1.2:-.8)*direction,y:0 }; defender.duel.nextTackleTick=0;
+  defender.velocity={ x:-2*direction,y:0 }; defender.duel.nextTackleTick=0;
 }
 
 function sendIncomingPass({ api, simulation, attack }, { player, direction }) {

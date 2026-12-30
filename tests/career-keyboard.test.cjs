@@ -1,32 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { loadGame, sourceDefining } = require('./support/game.cjs');
-
-const page = 'derbi.html';
-const first = ['bindDerbyControls','renderActionButtons'].map(name=>sourceDefining(name,{page}).file);
-const { api, ctx } = loadGame({page,first,quiet:true});
-
-function keyboard(compactDefense = false) {
-  const game = api.controlDerby(api.createSantraPilot().simulation);
-  const nodes = {}, listeners = {}, pointers = {};
-  const element = id => nodes[id] ??= { style:{}, firstChild:{style:{}}, lastChild:{},
-    classList:{add(){},remove(){}}, addEventListener(type,listener){pointers[id+':'+type]=listener;}, setPointerCapture(){} };
-  let now = 0;
-  ctx.performance = {now:()=>now};
-  ctx.addEventListener = (type,listener)=>{listeners[type]=listener;};
-  const controls = api.bindDerbyControls({element,compactDefense,state:()=>game,enabled:()=>game.manual,signal(){}});
-  const draw = ()=>{api.renderActionButtons(game,element,compactDefense);controls.draw();};
-  function key(code,type='keydown',repeat=false) {
-    let blocked=false;
-    listeners[type]?.({type,code,repeat,preventDefault(){blocked=true;}});
-    return blocked;
-  }
-  const up = code=>key(code,'keyup');
-  const tap = code=>{key(code);up(code);};
-  const pointer = (id,type) => pointers[id+':'+type]?.({type,pointerId:1,clientX:0,clientY:0,preventDefault(){}});
-  draw();
-  return {...controls,game,draw,key,up,tap,pointer,element,advance:ms=>{now+=ms;},blur:()=>listeners.blur()};
-}
+const { api, keyboard } = require('./support/keyboard.cjs');
 
 test('only arrows steer, diagonals normalize and scrolling belongs to active control',()=>{
   const {game,key,up,tap,read,advance,blur}=keyboard();
@@ -297,6 +271,58 @@ test('compact defensive release is inert after cancel, a possession round trip, 
   }
 });
 
+test('the change button only changes the man, however long it is held',()=>{
+  const {game,draw,pointer,key,up,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  for (const held of [40,1200]) {
+    pointer('pass','pointerdown');advance(held);
+    assert.deepEqual([read().action,read().togglesHelp],[null,undefined]);
+    pointer('pass','pointerup');
+    assert.equal(read().action,'switch');
+    key('KeyQ');advance(held);up('KeyQ');
+    assert.equal(read().action,'switch');
+  }
+});
+
+for (const [by,press] of [['button',({pointer})=>{pointer('helper','pointerdown');pointer('helper','pointerup');}],['key',({tap})=>tap('KeyW')]]) {
+  test('one press of the second man '+by+' asks for him once, whatever else is pressed',()=>{
+    const hand=keyboard(true),{game,pad,draw,pointer,read}=hand;
+    game.defending=true;draw();
+    Object.assign(pad,{x:.6,y:.8});
+    pointer('run','pointerdown');press(hand);pointer('run','pointerup');
+    const input=read();
+    assert.deepEqual([input.togglesHelp,input.action,input.y],[true,'tackle',.8]);
+    assert.deepEqual([read().togglesHelp,read().action],[undefined,null]);
+  });
+}
+
+test('the second man button is there only in defence, and lit for as long as he is called',()=>{
+  const {game,draw,element}=keyboard(true),lit=()=>element('helper').getAttribute('aria-pressed');
+  assert.equal(element('helper').hidden,true);
+  Object.assign(game,{defending:true,callsHelp:false});draw();
+  assert.deepEqual([element('helper').hidden,lit()],[false,'false']);
+  game.callsHelp=true;draw();
+  assert.equal(lit(),'true');
+  game.waiting='throwIn';game.simulation.ball.restart={kind:'throwIn',teamId:game.team.id};draw();
+  assert.equal(element('helper').hidden,true);
+});
+
+test('with the ball won the thumb on the run button runs on, and a pass pressed a moment early is played',()=>{
+  const {game,pad,draw,pointer,advance,read}=keyboard(true);
+  game.defending=true;draw();
+  Object.assign(pad,{x:1,y:0});
+  pointer('run','pointerdown');advance(400);
+  pointer('pass','pointerdown');advance(100);
+  game.defending=false;draw();
+  assert.deepEqual([read().run,read().action],[true,null]);
+  advance(100);pointer('pass','pointerup');
+  const pass=read();
+  assert.deepEqual([pass.action,pass.run],['pass',true]);
+  assert.ok(pass.power<.5,'the bar starts when the ball is his');
+  pointer('run','pointerup');
+  assert.deepEqual([read().run,read().action],[false,null]);
+});
+
 test('compact display keeps desktop pressure, D intervention, slide, switch and sprint',()=>{
   const {game,draw,key,up,tap,read}=keyboard(true);
   game.defending=true;draw();
@@ -309,38 +335,4 @@ test('compact display keeps desktop pressure, D intervention, slide, switch and 
   assert.equal(read().run,false);
   game.defending=false;draw();
   tap('KeyD');assert.equal(read().action,'shot');
-});
-
-test('the separate close-marking button holds only in mobile live defense',()=>{
-  const {game,draw,pointer,element,pad,read}=keyboard(true);
-  assert.equal(element('mark').hidden,true);
-  game.defending=true;draw();
-  assert.equal(element('mark').hidden,false);
-  assert.equal(element('mark').textContent,'Yakından Takip Et');
-  Object.assign(pad,{x:.6,y:.8});
-  pointer('mark','pointerdown');
-  assert.deepEqual([read().action,read().run,read().y],['mark',false,.8]);
-  pointer('mark','pointerup');
-  assert.equal(read().action,null);
-});
-
-for(const end of ['pointercancel','lostpointercapture']) test('close marking clears after '+end,()=>{
-  const {game,draw,pointer,read}=keyboard(true);
-  game.defending=true;draw();
-  pointer('mark','pointerdown');pointer('mark',end);
-  assert.equal(read().action,null);
-});
-
-test('close marking does not survive a possession change or restart',()=>{
-  const {game,draw,pointer,element,read}=keyboard(true);
-  game.defending=true;draw();
-  pointer('mark','pointerdown');
-  game.defending=false;draw();
-  game.defending=true;draw();
-  assert.equal(read().action,null);
-  pointer('mark','pointerdown');
-  game.waiting='throwIn';
-  game.simulation.ball.restart={kind:'throwIn',teamId:game.team.id};draw();
-  assert.equal(element('mark').hidden,true);
-  assert.notEqual(read().action,'mark');
 });

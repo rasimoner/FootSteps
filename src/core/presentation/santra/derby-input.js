@@ -9,7 +9,7 @@ const byId = id => document.getElementById(id);
 const kinds = {
   through: [],
   slide: [],
-  mark: [],
+  helper: [],
   shoot: ['chip','hard','placed','fake'],
   pass: ['loft','through','inside','oneTwo'],
   run: ['sombrero','dash','stepover','roulette'],
@@ -48,10 +48,10 @@ function power(start) {
   return Math.min(1,settings.minimumCharge + (performance.now() - start)/settings.chargeMs);
 }
 function actionFor(id, state, kind) {
-  if (id === 'mark') return null;
+  if (id === 'helper') return null;
   if (id === 'run') return kind ? 'skill' : null;
   if (state.defending) return { pass:'switch' }[id];
-  if (state.waiting) return id === 'shoot' ? 'shot' : 'pass';
+  if (derbyInputPhase(state)) return id === 'shoot' ? 'shot' : 'pass';
   if (id === 'pass' || id === 'through') return 'pass';
   if (kind === 'fake') return 'skill';
   return 'shot';
@@ -67,14 +67,16 @@ function syncPanel(context) {
   if (context.career) endFinishedPress(context);
 }
 
-// A held button belongs to the layout where the finger landed, even if possession changes twice.
+/* A held button belongs to the layout where the finger landed, even if possession changes twice. Only what a player presses for the moment he
+   has the ball goes on into it. */
 function syncLayout(context) {
-  const next = layout(context.actions);
+  const next = layout(context.actions), won = context.career && context.layout === 'defense' && next === 'attack';
   if (context.layout === next) return;
   context.layout = next;
   context.pad.request = null;
   if (context.career) context.pad.burst = 0;
   for (const [id, press] of context.active) {
+    if (won && goesOnWithBall(context, id, press)) continue;
     if (retainsRun(context, id, press)) {
       press.cancelSwipe = true;
       const button = context.el(id);
@@ -86,6 +88,15 @@ function syncLayout(context) {
     clearButton(context.el(id), press);
     if (id === 'run') context.pad.run = false;
   }
+}
+
+// The thumb on the run button runs on with the ball, and a pass button pressed a moment too early is the pass, from now on.
+function goesOnWithBall(context, id, press) {
+  if (press.pointer == null) return false;
+  if (id === 'run') { Object.assign(press, { defenseCombo: false, cancelSwipe: true }); context.pad.run = true; return true; }
+  if (id !== 'pass') return false;
+  press.start = performance.now();
+  return true;
 }
 
 function retainsRun(context, id, press) {
@@ -113,7 +124,19 @@ function press(context, id, event) {
   press.defenseCombo = combinedDefenseTouch(context,id,event);
   active.set(id,press);
   if (id === 'run' && !press.defenseCombo) pad.run = true;
+  answerAtOnce(context,id,press);
+}
+
+// What does not wait for the button to come up again.
+function answerAtOnce(context, id, press) {
   if (context.layout === 'defense') requestDefense(context,id);
+  if (context.career && context.layout === 'throwIn') throwAtOnce(context,id,press);
+}
+
+// How far it goes follows from whom it goes to: there is no force to wait for.
+function throwAtOnce(context, id, press) {
+  context.active.delete(id);
+  submit(context,id,press);
 }
 
 function unavailableButton(context, id, event) {
@@ -122,6 +145,7 @@ function unavailableButton(context, id, event) {
 }
 
 function requestDefense({ pad, career, actions }, id) {
+  if (id === 'helper') pad.togglesHelp = true;
   if (id === 'through' && !career) pad.request = { action:'press' };
   const action = id === 'slide' ? 'slide' : id === 'shoot' ? (career ? 'tackle' : 'slide') : null;
   if (action && derbyCanChallenge(actions.state())) pad.request = { action };
@@ -162,7 +186,7 @@ function finishButtonRelease(context,id,rec) {
     if (context.actions.enabled() && derbyCanChallenge(context.actions.state())) context.pad.request = quickDefensePoke(rec,performance.now());
     return;
   }
-  submit(context,id,rec);
+  if (!rec.cancelSwipe) submit(context,id,rec);
 }
 
 function startBurst(pad,actions) {
@@ -173,7 +197,6 @@ function startBurst(pad,actions) {
 }
 
 function submit({ pad, actions }, id, rec) {
-  if (rec.cancelSwipe) return;
   if (rec.kind === 'dash') return startBurst(pad,actions);
   const action = actionFor(id, actions.state(), rec.kind);
   if (!action || !actions.enabled()) return;
@@ -289,7 +312,7 @@ export function bindDerbyControls(actions) {
     reset(); held.clear();
     for (const [id, rec] of active) clearButton(context.el(id), rec);
     active.clear();
-    Object.assign(pad,{ request:null, run:false, burst:0 });
+    Object.assign(pad,{ request:null, togglesHelp:false, run:false, burst:0 });
     context.layout = null;
     context.el('meter').hidden = true;
   }
@@ -298,11 +321,11 @@ export function bindDerbyControls(actions) {
     const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
     const now = performance.now();
     const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
-    if (active.has('mark') && !input.action && !input.run) input.action = 'mark';
+    if (pad.togglesHelp) input.togglesHelp = true;
     if (context.career && now < pad.burst) input.burst = true;
     const preparing = context.career ? heldStrike(context) : null;
     if (preparing) input.preparing = preparing;
-    pad.request = null;
+    Object.assign(pad,{ request:null, togglesHelp:false });
     return input;
   }
   addEventListener('blur',clear);

@@ -14,7 +14,7 @@
   "jump": { "landsAt": 0.8 },
   "recoverSeconds": 0.42,
   "throw": { "oneHandedSeconds": 0.12, "lastsSeconds": 0.85 },
-  "gather": { "leadSeconds": 0.1, "handsSeconds": 0.1 },
+  "gather": { "leadSeconds": 0.1, "handsSeconds": 0.1, "jumpSeconds": 0.55, "landSeconds": 0.6, "jumpHeights": [1.7, 2.6], "sameCrossSeconds": 0.3 },
   "gloves": {
     "alongMetres": 0.085, "palmMetres": 0.031, "marginMetres": 0.02, "groundMetres": 0.05,
     "catch": { "behind": 0.7, "beside": 0.75 }, "single": { "behind": 0.9, "inside": 0.4 }, "hold": { "front": 0.5, "beside": 0.9 },

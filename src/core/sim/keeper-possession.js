@@ -9,16 +9,18 @@ import { noSpin, rollingSpin } from './ball-spin.js';
 import { strikeContactOn } from './strike-contact.js';
 import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
-import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
+import { simulationDurationTicks } from './duel-state.js';
 import { isKeeperDown } from './keeper-fall.js';
+import KEEPER_DECISIONS from '../../data/match-sim-keeper-decisions.json';
 import SAVES from '../../data/match-sim-keeper-saves.json';
+import { openOutlet, outletForFastAttack, safestOutlet } from './keeper-outlet.js';
 import { beginKeeperPunt, stepKeeperPunt } from './keeper-punt.js';
 import { beginKeeperThrow, stepKeeperThrow } from './keeper-throw.js';
 
-const settings = MATCH_SIM_DATA.goalkeeper;
+const settings = MATCH_SIM_DATA.goalkeeper, { quickThrow } = KEEPER_DECISIONS;
 
 export function keeperCanHandleSimulationBall(simulation, keeper, touching) {
-  const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
+  const team = teamOf(simulation, keeper);
   return keeper.slot === 'GK' && simulation.ball.backpassTeamId !== team.id && simulationPenaltyAreaContains(team, touching.position)
     && Math.hypot(touching.velocity.x, touching.velocity.y, touching.verticalVelocity) <= MATCH_SIM_DATA.goalkeeper.claimSpeed;
 }
@@ -46,11 +48,26 @@ export function advanceSimulationKeeperPossession(simulation, control) {
   if (isKeeperDown(keeper)) { rememberRequest(keeper, control); return; }
   if (continueKeeperDelivery(simulation, keeper)) return;
   if (keeper.keeper.asked) { serveRequest(simulation, keeper); return; }
-  const waiting = (simulation.tick - ball.heldSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
-  if (control?.derby && control.playerId === keeper.id && control.receiver) {
-    return distributeKeeperBall(simulation, keeper, control);
-  }
-  if (waiting >= MATCH_SIM_DATA.goalkeeper.holdSeconds) distributeKeeperBall(simulation, keeper);
+  const isPlayed = !!control?.derby && control.playerId === keeper.id;
+  if (isPlayed && control.receiver) distributeKeeperBall(simulation, keeper, control);
+  else distributeInTime(simulation, keeper, isPlayed);
+}
+
+function distributeInTime(simulation, keeper, isPlayed) {
+  const waiting = (simulation.tick - simulation.ball.heldSinceTick) * MATCH_SIM_DATA.clock.stepSeconds;
+  if (!usesCareerGameplayRules(simulation)) { if (waiting >= settings.holdSeconds) distributeKeeperBall(simulation, keeper); return; }
+  if (!isPlayed && waiting <= quickThrow.withinSeconds && startsFastAttack(simulation, keeper)) return;
+  if (waiting >= quickThrow.mostSeconds || waiting >= quickThrow.calmSeconds && openOutlet(simulation, teamOf(simulation, keeper), keeper)) distributeKeeperBall(simulation, keeper);
+}
+
+const teamOf = ({ teams }, { teamId }) => teams.find(({ id }) => id === teamId);
+
+/* With a man free in front of him he throws at once, before the other team is back; otherwise he keeps the ball for a while, so that his own men
+   get their breath and their places back. Whoever plays the keeper himself decides that himself. */
+function startsFastAttack(simulation, keeper) {
+  const receiver = outletForFastAttack(simulation, teamOf(simulation, keeper), keeper);
+  if (receiver) beginKeeperThrow(simulation, keeper, { toId: receiver.id, target: { ...receiver.position }, kind: 'throw', leadSeconds: quickThrow.leadSeconds });
+  return !!receiver;
 }
 
 // A pass that is asked for while he still lies on the ball is played as soon as he stands.
@@ -93,8 +110,7 @@ function outletKind(keeper, distance, control) {
 }
 
 function distributeKeeperBall(simulation, keeper, control) {
-  const team = simulation.teams.find(candidate => candidate.id === keeper.teamId);
-  const receiver = control?.receiver ?? keeperOutlet(simulation, team, keeper);
+  const receiver = control?.receiver ?? safestOutlet(simulation, teamOf(simulation, keeper), keeper);
   if (!receiver) return;
   const distance = pointDistance(keeper.position, receiver.position);
   const kind = outletKind(keeper, distance, control);
@@ -125,23 +141,4 @@ function puntedBall(from, target) {
 function thrownBall({ position, height }, target) {
   const share = settings.throwSpeed / pointDistance(position, target), velocity = { x: (target.x - position.x) * share, y: (target.y - position.y) * share };
   return { position: { ...position }, velocity, height, verticalVelocity: 0, spin: rollingSpin(velocity) };
-}
-
-function keeperOutlet(simulation, team, keeper) {
-  const preferred = MATCH_SIM_DATA.instructions[keeper.instruction]?.distributionDistance ?? settings.distributionDistance;
-  const career = usesCareerGameplayRules(simulation);
-  const rivals = career ? simulation.teams.find(candidate => candidate.id !== team.id).players.filter(simulationPlayerAvailable) : [];
-  const candidates = team.players.filter(player => player.slot !== 'GK' && !player.sentOff && (!career || simulationPlayerAvailable(player)));
-  const options = candidates.map(player => ({ player, distance: pointDistance(keeper.position, player.position) }))
-    .filter(option => !career || option.distance >= MATCH_SIM_DATA.passing.minimumDistance);
-  return options.reduce((best, option) => {
-    const score = Math.abs(option.distance - preferred) + outletMarkingCost(option.player, rivals);
-    return !best || score < best.score ? { player: option.player, score } : best;
-  }, null)?.player;
-}
-
-function outletMarkingCost(player, rivals) {
-  const { freeDistance, distanceCost } = MATCH_SIM_DATA.goalkeeper.outletMarking;
-  const space = rivals.reduce((closest, rival) => Math.min(closest, pointDistance(player.position, rival.position)), freeDistance);
-  return (freeDistance - space) * distanceCost;
 }

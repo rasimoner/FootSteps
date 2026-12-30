@@ -33,10 +33,12 @@ function diving({ from, struckAt, ...attempt }) {
   return { ...attempt, stood: from, begins, time: meets, ends: upAt ?? meets + KEEPER_VIEW.recoverSeconds };
 }
 
-// A ball he can simply take: he bends or reaches for it as he does for a shot, only nobody has seen it coming.
-function gathering({ from, ...attempt }, direction) {
+// A ball he can simply take: he bends or reaches for it as he does for a shot, only nobody has seen it coming. For a cross he jumps, the higher the sooner, and takes as long to come down.
+function gathering({ from, foreseen, ...attempt }, direction) {
   const { time, height, point } = attempt, technique = chooseSaveTechnique({ lateral: 0, height, difficulty: 0, seconds: Infinity });
-  return { ...attempt, stood: from, technique, lateral: Math.abs(point.y - from.y), side: Math.sign(point.y - from.y) || 1, forward: direction, reached: true, begins: time - gather.leadSeconds, ends: time + KEEPER_VIEW.recoverSeconds };
+  const jumps = foreseen ? THREE.MathUtils.smoothstep(height, ...gather.jumpHeights) : 0, begins = time - lerp(gather.leadSeconds, gather.jumpSeconds, jumps);
+  return { ...attempt, stood: from, technique, lateral: Math.abs(point.y - from.y), side: Math.sign(point.y - from.y) || 1, forward: direction, reached: true,
+    begins, ends: time + lerp(KEEPER_VIEW.recoverSeconds, gather.landSeconds, jumps) };
 }
 
 /* How far along he is with it: he `goes` from 0 to 1 until he is at the ball, faster and faster at first and then as he flies, `falls`

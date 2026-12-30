@@ -1,4 +1,5 @@
 import { careerPressMovementProfile, careerPressMovementScale } from './career-press-workload.js';
+import { calledMovementScale } from './second-man.js';
 import { careerTempoProfile } from './career-tempo.js';
 import { careerAgeFatigueFactor } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
@@ -13,8 +14,7 @@ export function consumeSimulationFitness(simulation) {
   for (const team of simulation.teams) {
     const tempo = careerTempoProfile(simulation, team);
     const press = careerPressMovementProfile(simulation, team);
-    if (press) for (const player of team.players) consumePlayerFitness(player, exposureRate, tempo.movement * careerPressMovementScale(press, player));
-    else for (const player of team.players) consumePlayerFitness(player, exposureRate, tempo.movement);
+    for (const player of team.players) consumePlayerFitness(player, exposureRate, tempo.movement * careerPressMovementScale(press, player) * calledMovementScale(simulation, player));
   }
   consumeSimulationContacts(simulation);
   checkSimulationFatigueInjuries(simulation);

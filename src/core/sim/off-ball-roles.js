@@ -10,14 +10,18 @@ import { planCareerOffBallPositioning } from './career-offball-positioning.js';
 import { motivatedReactionTicks } from './coach-response.js';
 import { instructedOffBallTarget } from './individual-tactics.js';
 import { tacticalDepthBonus } from './tactical-approach.js';
-import { planPressureLanes } from './press-support.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { sprintsBack } from './loss-reaction.js';
+import { canPressNow, hasToReact } from './press-choice.js';
+import { planTeamDefence } from './team-defence.js';
 import { patientOutletDepth, quickOutletDepth } from './team-orders.js';
+import { standsOffside } from './offside-line.js';
 import { movementGait } from './player-movement.js';
 import { fitTeamTarget, simAnchorPosition, simKeeperTarget, simTeamShape, teamOwnsSimBall } from './team-shape.js';
 import { dangerousSimReceiver, simCoverTarget, simMarkTarget, simSupportTarget } from './off-ball-targets.js';
 
 const { assign } = Object;
-const exclusiveRoles = new Set(['press', 'pressLane', 'cover', 'mark', 'support', 'depth', 'rebound']);
+const exclusiveRoles = new Set(['press', 'pressLane', 'cover', 'mark', 'zone', 'support', 'depth', 'rebound', 'goalLine']);
 const planningStates = new WeakMap();
 function teamPlanningState(team) {
   if (!planningStates.has(team)) {
@@ -39,7 +43,8 @@ function nearestPlayer(players, point) {
 }
 
 export function updateOffBallDecisions(simulation, team, manualId) {
-  if (!team.players.some(player => player.nextDecisionTick <= simulation.tick)) return;
+  const isUrgent = usesCareerGameplayRules(simulation) && simulation.ball.teamId !== team.id && hasToReact(simulation, team);
+  if (!isUrgent && !team.players.some(player => player.nextDecisionTick <= simulation.tick)) return;
   const plan = createOffBallPlan(simulation, team, manualId);
   for (const player of team.players) applyPlayerDecision({ simulation, team, plan }, player);
 }
@@ -65,7 +70,7 @@ function applyIndividualTargets(context, attacking) {
   const { simulation, team, shape, plan } = context;
   for (const player of teamPlanningState(team).instructed) {
     const instruction = plan.get(player.id);
-    if (!instruction || ['press', 'pressLane', 'cover', 'mark'].includes(instruction.role)) continue;
+    if (!instruction || ['press', 'pressLane', 'cover', 'mark', 'goalLine'].includes(instruction.role)) continue;
     instruction.target = instructedOffBallTarget({ player, team, shape, ball: simulation.ball.position }, instruction.target, attacking);
   }
 }
@@ -102,6 +107,7 @@ function addMentalitySupportDepth(target, { team, shape }) {
 
 function planDefensiveRoles(context) {
   const { simulation, team } = context;
+  if (usesCareerGameplayRules(simulation)) { planTeamDefence(context); return; }
   if (simulation.ball.flight?.cross && planSimulationBoxDefence(context, assignSimRole)) return;
   const pressers = selectSimPressers(simulation, team, context.manualId);
   for (const presser of pressers) assignSimRole(context, presser, { role: 'press', target: simPressTarget(simulation, presser) });
@@ -112,7 +118,6 @@ function planDefensiveRoles(context) {
     const target = simMarkTarget(receiver, team);
     for (let index = 0; index < MATCH_SIM_DATA.roles.markCount; index++) assignSimRole(context, nearestPlayer(context.available, target), { role: 'mark', target, laneTargetId: receiver.id });
   }
-  if (pressers.length) planPressureLanes(context, pressers[0], assignSimRole);
 }
 
 function simPressTarget(simulation, player) {
@@ -158,23 +163,40 @@ function planSimCover(context, presser, receiver) {
   }
 }
 
+// Whoever is sent to the man on the ball because he can go at once does not wait for his next decision.
+const goesAtOnce = (simulation, player, { role }) => role === 'press' && usesCareerGameplayRules(simulation) && canPressNow(simulation, player);
+
 function applyPlayerDecision(context, player) {
   const { simulation, team, plan } = context;
   if (!simulationPlayerAvailable(player) || receivingTurnReadPending(simulation, player)) return;
   const instruction = plan.instructions.get(player.id);
-  const cancelled = exclusiveRoles.has(player.role) && player.role !== instruction.role;
-  if (player.nextDecisionTick > simulation.tick && !cancelled) return;
-  if (player.nextDecisionTick > simulation.tick) {
-    // Exclusive jobs are handed over atomically; cancelling one must not create a second presser.
-    player.role = 'block';
-    player.target = simAnchorPosition(team, player, plan.shape);
-    player.gait = movementGait(player.role, pointDistance(player.position, player.target));
-    player.coveringId = null;
-    player.laneTargetId = null;
+  if (player.nextDecisionTick > simulation.tick && !goesAtOnce(simulation, player, instruction)) {
+    if (exclusiveRoles.has(player.role) && player.role !== instruction.role) handOverJob(player, simAnchorPosition(team, player, plan.shape));
     return;
   }
   assign(player, instruction);
-  player.gait = movementGait(player.role, pointDistance(player.position, player.target));
+  player.gait = gaitForJob(context, player);
   player.nextDecisionTick = simulation.tick + (player.coachResponse ? motivatedReactionTicks(simulation, player) : player.limits.reactionTicks);
   if (player.role === 'press' && team.pressReactionSeconds === null) team.pressReactionSeconds = (simulation.tick - team.ownershipChangedTick) * MATCH_SIM_DATA.clock.stepSeconds;
+}
+
+// Behind the other team's back line he is of no use to anybody until he has come back, and neither is he ahead of the ball when his team waits deep.
+function gaitForJob({ simulation, team }, player) {
+  const metres = pointDistance(player.position, player.target);
+  if (usesCareerGameplayRules(simulation)) {
+    if (returnsOnside({ simulation, team }, player) || sprintsBack(team, metres)) return 'sprint';
+  }
+  return movementGait(player.role, metres);
+}
+
+// Whom a pass is on its way to goes and gets it.
+function returnsOnside({ simulation, team }, player) {
+  const { ball } = simulation, isHelping = ball.teamId === team.id && ball.flight?.toId !== player.id;
+  return isHelping && (player.target.x - player.position.x) * team.direction < 0 && standsOffside(simulation, player);
+}
+
+// Exclusive jobs are handed over atomically; cancelling one must not create a second presser.
+function handOverJob(player, target) {
+  assign(player, { role: 'block', target, coveringId: null, laneTargetId: null });
+  player.gait = movementGait(player.role, pointDistance(player.position, target));
 }

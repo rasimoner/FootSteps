@@ -1,0 +1,5 @@
+.sim-tackle-cue{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition-property:opacity;transition-timing-function:ease-out}
+.sim-tackle-cue[data-moment=open]{opacity:.7}
+.sim-tackle-cue polygon{fill:none;stroke:var(--palette-mint-71);stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sim-pad [data-pad=touch] button[data-moment]{transition:border-color .2s ease-out,box-shadow .2s ease-out}
+.sim-pad [data-pad=touch] button[data-moment=open]:not(.down){border-color:var(--palette-mint-71);box-shadow:0 0 0 1px var(--palette-mint-71),0 3px 9px var(--palette-sky-8),inset 0 0 0 6px var(--palette-mint-14-4)}

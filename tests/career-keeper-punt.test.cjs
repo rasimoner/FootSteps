@@ -30,7 +30,7 @@ for (const manual of [false, true]) for (const direction of [-1, 1]) {
 
 test('an active drop survives a simulation checkpoint without repeating the launch', () => {
   const { api, sim } = fixture({ manual: true });
-  while (sim.ball.heldBy != null && sim.ball.verticalVelocity >= 0 && sim.tick < 50) advance(api, sim);
+  while (sim.ball.heldBy != null && sim.ball.verticalVelocity >= 0 && sim.tick < 62) advance(api, sim);
   assert.ok(sim.ball.verticalVelocity < 0);
   const restored = api.restoreSimulation(api.snapshotSimulation(sim));
   for (let i = 0; i < 10; i++) { advance(api, sim); advance(api, restored); }
@@ -97,7 +97,7 @@ for (const direction of [-1, 1]) for (const manual of [false, true]) {
     const flight = Math.atan2(sim.ball.velocity.y, sim.ball.velocity.x);
     assert.ok(Math.abs(angleDifference(keeper.heading, flight)) < 1e-7, 'body and launch heading agree');
     const drop = sim.events.find(event => event.type === 'keeperPuntDrop');
-    assert.ok(drop.tick > 42, 'the ball stays in hand until the turn has finished');
+    assert.ok(drop.tick > 53, 'the ball stays in hand until the turn has finished');
   });
 }
 

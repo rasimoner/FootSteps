@@ -162,7 +162,7 @@ test('a wait for the throw button holds one steady 3D pose and one pass restarts
   let input = {};
   const session=api.careerControl(api.M);
   api.setCareerControl(api.M,true,()=>{const next=input;input={};return next;});
-  for(let i=0;i<300&&!session.waiting;i++) api.advanceExperimentalPlayback(.1,{maxSteps:1});
+  for(let i=0;i<300&&!(session.waiting&&!session.othersMove);i++) api.advanceExperimentalPlayback(.1,{maxSteps:1});
   assert.equal(session.waiting,'throwIn');
   const tick=sim.tick, time=sim.matchTime;
   api.advanceExperimentalPlayback(.1,{maxSteps:1});

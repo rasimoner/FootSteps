@@ -45,3 +45,14 @@ test('the stick leads him out of it in any direction no later than a man nobody 
     assert.ok(shielding.seconds <= alone.seconds + 0.11, `${shielding.seconds.toFixed(1)} s instead of ${alone.seconds.toFixed(1)} s to turn ${shielding.turns.toFixed(1)} radians`);
   }
 });
+
+test('he stands with the team-mate he looks for before him, not behind his back', () => {
+  const duel = standingDuel(), { api, simulation, carrier } = duel;
+  playOut(duel, 2.6);
+  const ballBearing = Math.atan2(simulation.ball.position.y - carrier.position.y, simulation.ball.position.x - carrier.position.x);
+  for (const side of [1, -1]) {
+    const seen = ballBearing + side * 1.2, outlet = { x: carrier.position.x + 12 * Math.cos(seen), y: carrier.position.y + 12 * Math.sin(seen) };
+    for (let step = 0; step < 12; step++) api.turnToShield(simulation, carrier, outlet);
+    assert.ok(Math.abs(turnBetween(carrier.heading, seen)) < 1.4, `${side}: ${turnBetween(carrier.heading, seen).toFixed(1)} radians off his chest`);
+  }
+});

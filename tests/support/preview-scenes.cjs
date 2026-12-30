@@ -107,7 +107,7 @@ function shootsAt(api, { metresToTheRight, afterSeconds, power, kind }) {
 function takesBallInTheAir(api, { shotAfterSeconds, seconds }) {
   const shotStep = Math.round(shotAfterSeconds / clock.stepSeconds), events = playOn(api, { input: step => step === shotStep ? { action: 'shot', power: 0.45 } : {}, seconds });
   const of = type => events.find(event => event.type === type);
-  return { touch: of('firstTouch'), shot: of('shot'), goal: of('goal') };
+  return { touch: of('firstTouch'), shot: of('shot'), goal: of('goal'), save: of('save') };
 }
 
 /* What becomes of one press of a pass button, `kind` being the button's own ('through'): the thumb is on that team-mate until the ball has
@@ -161,7 +161,109 @@ function takesPassAlong(api, stick) {
   return { speed: speedOf(receiver, stick), isHis: holds(simulation, receiver) };
 }
 
+/* The opponent has the ball: the user holds the button of the pressing man and taps it as the ring round the ball lights up, puts his foot in as
+   soon as he is anywhere near, or does nothing. Whether the ball is his team's by the end, and whether a team-mate was behind him on the way. */
+function winsBallBack(api, { presses, isHasty = false, afterSeconds = 0, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), taps = isHasty ? ['open', 'covered', 'behind', 'far'] : ['open'];
+  api.setCareerControl(api.M, true);
+  const presser = () => team.players.find(({ id }) => id === api.careerControl(api.M).selectedId);
+  let isCovered = false;
+  const press = step => {
+    if (step * clock.stepSeconds < afterSeconds) return {};
+    isCovered ||= team.players.some(({ role }) => role === 'cover');
+    return taps.includes(api.tackleMoment(simulation, presser())) ? { action: 'tackle', footOnly: true } : { action: 'press' };
+  };
+  playOn(api, { input: presses ? press : undefined, seconds, until: () => ball.ownerId != null && ball.teamId === team.id });
+  return { isWon: ball.teamId === team.id, isCovered };
+}
+
+// Which way the thumb pushes the stick at the opponent with the ball, seen from the man in his hand, and that many degrees beside him.
+function towardsOpponent({ simulation: { ball }, team, selectedId }, offDegrees) {
+  const { position } = team.players.find(({ id }) => id === selectedId), way = Math.atan2(ball.position.y - position.y, ball.position.x - position.x) + offDegrees * Math.PI / 180;
+  return { x: Math.cos(way), y: Math.sin(way) };
+}
+
+/* The user pushes the stick at the opponent, corrects it now and then, off by some degrees to one side and the other, and puts a foot in once:
+   some steps after the ring round the ball has lit up, or that many seconds from the start, whether it is lit or not. */
+const STEPS_BETWEEN_CORRECTIONS = 5;
+
+function tacklesOnce(api, { stepsLate = 0, afterSeconds, offDegrees = 0, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), presser = () => team.players.find(({ id }) => id === api.careerControl(api.M).selectedId);
+  let litFor = -1, hasTackled = false, stick;
+  api.setCareerControl(api.M, true);
+  const events = playOn(api, { seconds, until: () => ball.teamId === team.id && ball.ownerId != null, input: step => {
+    const corrections = step / STEPS_BETWEEN_CORRECTIONS;
+    if (Number.isInteger(corrections)) stick = towardsOpponent(api.careerControl(api.M), corrections % 2 ? -offDegrees : offDegrees);
+    if (litFor >= 0 || api.tackleMoment(simulation, presser()) === 'open') litFor++;
+    if (hasTackled || (afterSeconds == null ? litFor < stepsLate : step * clock.stepSeconds < afterSeconds)) return stick;
+    hasTackled = true;
+    return { ...stick, action: 'tackle', footOnly: true };
+  } });
+  return { isWon: ball.teamId === team.id && ball.ownerId != null, isFoul: events.some(({ type }) => type === 'foul') };
+}
+
+// The button for the second man is pressed once then, or never: who has come to help, and whether the ball is won.
+function callsSecondMan(api, { afterSeconds = Infinity, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, helpers = new Set();
+  api.setCareerControl(api.M, true);
+  const control = api.careerControl(api.M), own = control.selectedId;
+  let isCalled = false;
+  playOn(api, { seconds, until: () => ball.teamId === usersTeam(simulation).id && ball.ownerId != null, input: step => {
+    if (control.helperId != null) helpers.add(control.helperId);
+    if (isCalled || step * clock.stepSeconds < afterSeconds) return {};
+    isCalled = true;
+    return { togglesHelp: true };
+  } });
+  return { isWon: ball.teamId === usersTeam(simulation).id && ball.ownerId != null, helpers: [...helpers].filter(id => id !== own) };
+}
+
+/* A throw-in the user has just been given: `Throw` is pressed after so many seconds, or that long after he has been asked. After how long the
+   ball is in play, and who gets it. */
+function throwsIn(api, { stick = { x: 0, y: 0 }, afterSeconds, onceAsked = false }) {
+  const { simulation } = api.M, { ball } = simulation, begins = simulation.time;
+  api.setCareerControl(api.M, true);
+  const control = api.careerControl(api.M);
+  let waits = 0, inPlay = null, isPressed = false;
+  const events = playOn(api, { seconds: LONGEST_PASS_SECONDS, until: () => { if (!ball.restart) inPlay ??= simulation.time; return inPlay != null; }, input: () => {
+    if (!onceAsked || control.waiting) waits++;
+    if (isPressed || (waits - 1) * clock.stepSeconds < afterSeconds) return stick;
+    isPressed = true;
+    return { ...stick, action: 'pass', power: 0.2 };
+  } });
+  return { seconds: inPlay - begins, toId: events.find(({ restartKind, type }) => type === 'pass' && restartKind === 'throwIn')?.toId };
+}
+
+const CORNER_METRES = 3, OPEN_METRES = 1.7, ASIDE = { ahead: 0.45, across: 0.9 };
+
+/* He runs at the goal, steps aside once the keeper is so near (1 is to his right) and shoots at the corner that opens; straight on without
+   any `metres`. What becomes of it. */
+function goesRoundKeeper(api, { metres, side }) {
+  const { simulation } = api.M, { ball } = simulation, keeper = itsKeeper(simulation), goalX = usersTeam(simulation).direction * pitch.length / 2;
+  const metresTo = ({ x, y }) => Math.hypot(x - keeper.position.x, y - keeper.position.y), thumbTo = ({ x, y }) => { const away = Math.hypot(x - ball.position.x, y - ball.position.y); return { x: (x - ball.position.x) / away, y: (y - ball.position.y) / away }; };
+  const corners = [-CORNER_METRES, CORNER_METRES].map(y => ({ x: goalX, y })), isOpen = corner => metresTo(api.projectOntoSegment(keeper.position, ball.position, corner)) > OPEN_METRES;
+  let isAside = false, corner;
+  const events = playOn(api, { seconds: LONGEST_SHOT_SECONDS, until: since => !!endOf(since), input: () => {
+    isAside ||= metresTo(ball.position) < metres;
+    if (corner) return thumbTo(corner);
+    corner = isAside ? corners.find(isOpen) : undefined;
+    if (corner) return { ...thumbTo(corner), action: 'shot', power: 0.35 };
+    const { x, y } = thumbTo({ x: goalX, y: 0 });
+    return isAside ? { x: x * ASIDE.ahead - y * side * ASIDE.across, y: y * ASIDE.ahead + x * side * ASIDE.across } : { x, y };
+  } });
+  return endOf(events)?.type;
+}
+
+const endOf = events => events.find(({ type }) => ['goal', 'save', 'wide', 'block', 'post', 'keeperClaim', 'ballOut'].includes(type));
+
 // How many of the opponents but their keeper are still nearer to their goal than this spot.
 const defendersBehind = (simulation, { x }) => theOthers(simulation).filter(({ slot, sentOff, position }) => slot !== 'GK' && !sentOff && position.x * usersTeam(simulation).direction > x * usersTeam(simulation).direction).length;
 
-module.exports = { turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+/* He pushes the stick at the opponent and presses the button that often, all the time: whether his team has the ball by the end. */
+function hammersButton(api, { everySeconds, seconds }) {
+  const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation), every = Math.round(everySeconds / clock.stepSeconds), isTheirs = () => ball.teamId === team.id && ball.ownerId != null;
+  api.setCareerControl(api.M, true);
+  playOn(api, { seconds, until: isTheirs, input: step => ({ ...towardsOpponent(api.careerControl(api.M), 0), ...(step % every ? {} : { action: 'tackle', footOnly: true }) }) });
+  return { isWon: isTheirs() };
+}
+
+module.exports = { tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

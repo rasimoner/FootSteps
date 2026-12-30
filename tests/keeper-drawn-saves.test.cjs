@@ -12,8 +12,7 @@ const view = openWatcherView(VIEW);
 async function drawnSave({ to, penalty = false, ...place }) {
   const fixture = facingKeeper(place), { api, simulation, keeper } = fixture, frames = [];
   await keepFrame(fixture, frames);
-  const shot = shootTo(fixture, to);
-  if (penalty) simulation.ball.shot.penalty = shot.penalty = true;
+  const shot = shootTo(fixture, { ...to, penalty });
   for (let step = 0; step < STEPS_AFTER; step++) {
     api.stepSimulation(simulation);
     await keepFrame(fixture, frames);

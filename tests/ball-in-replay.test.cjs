@@ -15,7 +15,7 @@ const SAVE = path.join(__dirname, '../tools/preview/page/saves/curled-shot.json'
 function framesOfTheGoal() {
   const { api } = loadGame({ quiet: true, storage: new Map([['msv4', fs.readFileSync(SAVE, 'utf8')]]) }), frames = [plain(api.captureSimulationFrame(api.M.simulation))];
   const watched = { ...api, stepDerby: (...input) => { api.stepDerby(...input); frames.push(plain(api.captureSimulationFrame(api.M.simulation))); } };
-  assert.equal(shootsAt(watched, { metresToTheRight: -3, afterSeconds: 1.2, power: 0.3, kind: 'placed' }), 'goal');
+  assert.equal(shootsAt(watched, { metresToTheRight: -3, afterSeconds: 1.5, power: 0.3, kind: 'placed' }), 'goal');
   return { api, frames };
 }
 

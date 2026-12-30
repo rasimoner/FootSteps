@@ -10,6 +10,12 @@ import { pointDistance } from './geometry.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { planSimulationRestart, simulationRestartStrikePosition } from './restart-decision.js';
 import { simulationPenaltyKeeperTarget } from './penalty-decision.js';
+import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
+import { restartFacingTarget } from './restart-facing.js';
+import { everybodyIsSettled, opponentsKeepAway, restartMayBegin, takerIsReady, takesRunup } from './restart-readiness.js';
+import { pickUpForThrow } from './throw-in.js';
+import { turnPowers } from './sharp-turn.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 
 export function preparePositionedSimulationRestart(simulation, control) {
   const restart = simulation.ball.restart;
@@ -17,23 +23,43 @@ export function preparePositionedSimulationRestart(simulation, control) {
   prepareRestartParticipants(simulation, restart);
   if (restart.takerId == null) return true;
   prepareRestartDelivery(simulation, restart, control);
-  acceptRestartInput(restart, control);
   restart.targets ??= simulationRestartLayout(simulation, restart);
-  positionRestartPlayers(simulation, restart, control);
-  if (restart.stage === 'runup') advanceRestartRunup(simulation, restart);
-  else if (restart.stage === 'ready') advanceRestartWindup(simulation, restart);
-  else if (restartPlayersReady(simulation, restart, control)) stageRestart(simulation, restart, control);
+  acceptRestartInput(simulation, restart, control);
+  positionRestartPlayers(simulation, restart);
+  advanceRestart(simulation, restart, control);
   return true;
 }
 
+// Once they all stand and it still may not begin, somebody has got to where he must not be: they are sent away again.
+function advanceRestart(simulation, restart, control) {
+  if (restart.stage === 'runup') { advanceRestartRunup(simulation, restart); return; }
+  if (restart.stage === 'ready') { advanceRestartWindup(simulation, restart); return; }
+  if (restart.kind === 'throwIn' && restart.stage === 'positioning') pickUpForThrow(simulation, restart);
+  if (isTakenByPlayer(restart, control) && !restart.input) askPlayer(simulation, restart, control);
+  else if (restartMayBegin(simulation, restart)) beginRestartWindup(simulation, restart);
+  else if (everybodyIsSettled(simulation, restart)) restart.targets = null;
+}
+
+const isTakenByPlayer = ({ takerId }, control) => !!control?.derby && control.playerId === takerId;
+
+/* The ball is the player's to play as soon as his man is there. The others go on to their places meanwhile, if he wants to wait for them; once
+   they all stand there the match waits for him. */
+function askPlayer(simulation, restart, control) {
+  if (!takerIsReady(simulation, restart)) return;
+  restart.isAsked = true;
+  control.waiting = restart.kind;
+  control.othersMove = !everybodyIsSettled(simulation, restart);
+}
+
 function prepareRestartDelivery(simulation, restart, control) {
+  if (restart.isQuick) return;
   if (isManualGoalKick(restart, control)) {
     prepareManualGoalKick(simulation, restart);
     return;
   }
   const id = restart.delivery?.receiverId, player = simulationRuntime(simulation).byId.get(id);
   if (id && (!player || player.sentOff)) { restart.delivery = null; restart.targets = null; restart.stage = 'positioning'; }
-  restart.delivery ??= planSimulationRestart(simulation, restart, control?.derby && control.playerId === restart.takerId);
+  restart.delivery ??= planSimulationRestart(simulation, restart, isTakenByPlayer(restart, control));
   if (restart.delivery.receiverId) restart.receiverId = restart.delivery.receiverId;
 }
 
@@ -91,26 +117,25 @@ function replaceMissingTaker(simulation, team, restart) {
   }
 }
 
-function positionRestartPlayers(simulation, restart, control) {
-  const quickThrow = control?.derby && restart.kind === 'throwIn';
-  for (const team of simulation.teams) for (const player of team.players) {
-    player.gait = quickThrow && player.id === restart.takerId ? 'sprint' : 'run';
-    moveRestartPlayer(simulation, player, restart);
-  }
+function positionRestartPlayers(simulation, restart) {
+  for (const team of simulation.teams) for (const player of team.players) moveRestartPlayer(simulation, player, restart);
   separateSimulationBodies(simulation);
 }
 
 function moveRestartPlayer(simulation, player, restart) {
   player.motionMode = null;
   if (findsHisPlaceTaken(simulation, player, restart)) restart.targets[player.id] = { ...player.position };
-  player.target = player.id === restart.takerId && restart.delivery?.target ? simulationRestartStrikePosition(restart)
+  player.target = player.id === restart.takerId && takesRunup(restart) ? simulationRestartStrikePosition(restart)
     : restart.targets[player.id] ?? { ...player.position };
   const anticipating = simulationPenaltyKeeperTarget(simulation, restart, player);
   if (anticipating) { player.target = anticipating; player.motionMode = 'jockey'; player.facingTarget = restart.position; }
   player.role = 'restart';
+  // Nobody strolls to where the restart wants him.
+  player.gait = pointDistance(player.position, player.target) > RESTART_DATA.begin.hurriesFromMetres ? 'sprint' : 'run';
   recoverSimulationDefender(simulation, player);
   const settled = pointDistance(player.position, player.target) <= MATCH_SIM_DATA.movement.arrivalRadius;
-  integrateSimPlayer(player);
+  // In a career match he stops as hard as he can, or he would run on past the ball and have to come back for it.
+  integrateSimPlayer(player, undefined, { brake: usesCareerGameplayRules(simulation) ? turnPowers(player).brake : undefined });
   if (!settled) return;
   faceSimulationPlayer(player, restartFacingTarget(simulation, player, restart));
 }
@@ -123,79 +148,43 @@ function findsHisPlaceTaken(simulation, player, restart) {
     && pointDistance(player.position, restart.position) >= pointDistance(place, restart.position) - restartClearance;
 }
 
-function restartFacingTarget(simulation, player, restart) {
-  const receiver = simulationRuntime(simulation).byId.get(restart.receiverId);
-  const goal = { x: -simulation.teams.find(team => team.id !== restart.teamId).direction * MATCH_SIM_DATA.pitch.length / 2, y: 0 };
-  return player.id === restart.takerId ? restart.delivery?.target ?? (restart.kind === 'penalty' ? goal : receiver.position) : restart.position;
+/* What the player has pressed counts from the first moment on, and is played as soon as it may be. A throw is asked for once; a kick he can
+   still think over until his man begins it. */
+function acceptRestartInput(simulation, restart, control) {
+  if (!isTakenByPlayer(restart, control)) return;
+  if (restart.stage !== 'ready') restart.receiverId = control.throwsTo ?? restart.receiverId;
+  const input = isStillOpen(restart) ? control.restart : null;
+  if (!input || !restart.isAsked && isLinedUpFirst(simulation, restart, input)) return;
+  restart.input = input;
+  if (isPlayedQuickly(restart)) playQuickly(restart);
 }
 
-function opponentsClear(simulation, restart) {
-  const opponents = simulation.teams.find(team => team.id !== restart.teamId);
-  return opponents.players.every(player => player.sentOff ||
-    pointDistance(player.position, restart.position) >= MATCH_SIM_DATA.deadBalls.throwOpponentDistance);
-}
+const isStillOpen = ({ kind, stage, input }) => stage !== 'runup' && stage !== 'ready' && !(kind === 'throwIn' && input);
 
-function throwReady(simulation, restart) {
-  const ball = simulation.ball, taker = simulationRuntime(simulation).byId.get(restart.takerId);
-  return pointDistance(ball.position, restart.position) <= MATCH_SIM_DATA.clock.epsilon
-    && !ball.height && !ball.verticalVelocity && !Math.hypot(ball.velocity.x, ball.velocity.y)
-    && pointDistance(taker.position, restart.position) <= MATCH_SIM_DATA.movement.arrivalRadius
-    && throwerSet(taker) && opponentsClear(simulation, restart);
-}
+// A shot at goal is aimed from behind the ball.
+const isLinedUpFirst = ({ teams }, restart, { action, careerRestart }) => !!careerRestart && action === 'shot' && hasDirectFreeKickView(restart, teams.find(({ id }) => id === restart.teamId).direction);
 
-// The receiver can still be moving. Turn toward the target during the overhead windup.
-function throwerSet(taker) {
-  return taker.duel.state !== 'grounded' && Math.hypot(taker.velocity.x, taker.velocity.y) <= MATCH_SIM_DATA.match.kickoffReadySpeed;
-}
+const isPlayedQuickly = ({ kind, isAsked, input }) => !isAsked && input.action === 'pass' && (kind === 'freeKick' || kind === 'goalKick');
 
-function restartPlayersReady(simulation, restart, control) {
-  if (control?.derby && restart.kind === 'throwIn') return throwReady(simulation, restart);
-  if ((simulation.tick - restart.sinceTick) * MATCH_SIM_DATA.clock.stepSeconds < MATCH_SIM_DATA.refereeing.restartMinimumSeconds) return false;
-  return simulation.teams.every(team => team.players.every(player => player.sentOff || restartPlayerReady(simulation, player, restart)));
-}
-
-function restartPlayerReady(simulation, player, restart) {
-  return player.duel.state !== 'grounded' && pointDistance(player.position, player.target) <= MATCH_SIM_DATA.refereeing.restartPositionTolerance
-    && Math.hypot(player.velocity.x, player.velocity.y) <= MATCH_SIM_DATA.match.kickoffReadySpeed && facingRestartTarget(simulation, player, restart);
-}
-
-function facingRestartTarget(simulation, player, restart) {
-  const target = restartFacingTarget(simulation, player, restart);
-  const angle = Math.atan2(target.y - player.position.y, target.x - player.position.x) - player.heading;
-  return Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) <= MATCH_SIM_DATA.passing.angleTolerance;
-}
-
-function acceptRestartInput(restart, control) {
-  if (restart.kind === 'throwIn' && (restart.input || restart.stage === 'ready')) return;
-  if (control?.restart && restart.takerId === control.playerId) restart.input = control.restart;
-}
-
-function stageRestart(simulation, restart, control) {
-  if (control?.derby && control.playerId === restart.takerId && !restart.input) {
-    control.waiting = restart.kind;
-    return;
-  }
-  beginRestartWindup(simulation, restart);
-}
+// Asked for before he has got there: he runs straight up to the ball and passes it, without taking a run at it first.
+function playQuickly(restart) { Object.assign(restart, { isQuick: true, delivery: { kind: 'short' } }); }
 
 function beginRestartWindup(simulation, restart) {
   restart.stage = 'ready';
   restart.readyTime = simulation.time;
-  if (restart.delivery?.target) { restart.stage = 'runup'; return; }
-  if (restart.kind !== 'throwIn') { releasePositionedSimulationRestart(simulation); return; }
-  simulation.ball.heldBy = restart.takerId;
-  simulation.ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight;
+  if (takesRunup(restart)) { restart.stage = 'runup'; return; }
+  if (restart.kind !== 'throwIn') releasePositionedSimulationRestart(simulation);
 }
 
 function advanceRestartRunup(simulation, restart) {
   const taker = simulationRuntime(simulation).byId.get(restart.takerId);
   const ready = simulation.time - restart.readyTime >= RESTART_DATA.runup.minimumSeconds;
-  if (ready && pointDistance(taker.position, restart.position) <= RESTART_DATA.runup.contactDistance) releasePositionedSimulationRestart(simulation);
+  if (ready && pointDistance(taker.position, restart.position) <= RESTART_DATA.runup.contactDistance && opponentsKeepAway(simulation, restart)) releasePositionedSimulationRestart(simulation);
 }
 
 function advanceRestartWindup(simulation, restart) {
   const settings = MATCH_SIM_DATA.deadBalls;
   const progress = Math.min(1, (simulation.time - restart.readyTime) / settings.throwWindupSeconds);
   simulation.ball.height = MATCH_SIM_DATA.goalkeeper.carryHeight + (settings.throwHeight - MATCH_SIM_DATA.goalkeeper.carryHeight) * progress;
-  if (progress >= 1 && opponentsClear(simulation, restart)) releasePositionedSimulationRestart(simulation);
+  if (progress >= 1 && opponentsKeepAway(simulation, restart)) releasePositionedSimulationRestart(simulation);
 }

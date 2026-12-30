@@ -75,7 +75,7 @@ function prepareAutonomousOwner(simulation, owner) {
 }
 
 function shieldAsPlanned(simulation, owner) {
-  if (usesCareerGameplayRules(simulation)) return turnToShield(simulation, owner);
+  if (usesCareerGameplayRules(simulation)) return turnToShield(simulation, owner, simulation.ownerDecision.pass?.option?.target);
   Object.assign(owner, { target: simulationShieldTarget(simulation, owner), motionMode: 'shield' });
 }
 

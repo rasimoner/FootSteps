@@ -11,7 +11,7 @@ const { careerGame, giveBall } = require('./support/career-buttons.cjs');
    first. How often the ball gets away from him depends on how hard it comes, on who is at him and on what he can do. */
 const { api } = loadGame({ quiet: true }), VIEW = path.join(__dirname, '..');
 // The report's own measure on matches the numbers were not tuned with.
-const UNSEEN_FIXTURES = [410, 411, 412, 413], SOON_SECONDS = 0.7, SLOWEST_TENTH_SECONDS = 1.2, OFF_DEGREES = 35;
+const UNSEEN_FIXTURES = [410, 411, 412, 413, 414], SOON_SECONDS = 0.7, SLOWEST_TENTH_SECONDS = 1.2, OFF_DEGREES = 35;
 
 const pass = ({ speed = 6, way = 0 } = {}) => ({ position: { x: 0, y: 0 }, velocity: { x: Math.cos(way) * speed, y: Math.sin(way) * speed }, height: 0, verticalVelocity: 0 });
 

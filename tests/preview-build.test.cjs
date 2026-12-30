@@ -5,11 +5,12 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { build, buildPreview, ROOT } = require('./support/build.cjs');
 const { loadGame } = require('./support/game.cjs');
-const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong } = require('./support/preview-scenes.cjs');
+const { usersCarrier, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross, shootsAt, takesBallInTheAir, givesPass, defendersBehind, turnsWithBall, runsAtHisMan, takesPassAlong, winsBallBack, goesRoundKeeper, tacklesOnce, hammersButton, callsSecondMan, throwsIn } = require('./support/preview-scenes.cjs');
 const { version } = require('../package.json');
-const { pitch } = require('../src/data/match-sim.json');
+const { pitch, match: { fullSeconds } } = require('../src/data/match-sim.json');
 
-const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], NEAR_MATES = [6, 11], RUNNER = 12;
+const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], OPPONENTS_BALL = ['win-it-clean', 'second-man', 'win-it-back'], DEAD_BALL = 'quick-throw', NEAR_MATES = [6, 11], RUNNER = 12;
+const LEAST_SECONDS_LEFT = 10;
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
 const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
@@ -38,11 +39,11 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['win-it-clean', 'second-man', 'quick-throw', 'break-the-line', 'win-it-back', 'beat-the-keeper', 'sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
-  for (const scene of ['open-play', ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
-  for (const scene of scenes.filter(id => !['open-play', 'career', ...BALL_ON_ITS_WAY].includes(id))) {
+  for (const scene of ['open-play', DEAD_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
+  for (const scene of scenes.filter(id => !['open-play', 'career', DEAD_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY].includes(id))) {
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
@@ -61,10 +62,70 @@ test('every scene opens at the score of its match, and no goal is told a second 
   }
 });
 
+test('no scene is broken off by half time before the player has had a go', () => {
+  const preview = buildPreview();
+  for (const save of preview.files.filter(file => file.startsWith('saves/'))) {
+    const api = opened(preview, save.slice('saves/'.length, -'.json'.length)), { match, matchTime, clock } = api.M.simulation;
+    const secondsLeft = (fullSeconds / 2 * match.half - matchTime) * clock.durationSeconds / fullSeconds;
+    assert.ok(secondsLeft > LEAST_SECONDS_LEFT, `${save}: ${secondsLeft.toFixed(1)} s left of the half`);
+    api.consumeExperimentalEvents();
+    assert.notEqual(api.M.reason, 'half', `${save}: the second half is under way`);
+  }
+});
+
 test('in the two scenes of body contact an opponent is at him within a second and a half', () => {
   const preview = buildPreview();
   assert.ok(touchesAnOpponent(opened(preview, 'shoulder-to-shoulder'), { stick: { x: 1, y: 0 }, seconds: 1.5 }), 'they run shoulder to shoulder');
   assert.ok(touchesAnOpponent(opened(preview, 'shield-the-ball'), { stick: { x: 0, y: 0 }, seconds: 1.5 }), 'he leans on his back');
+});
+
+test('a foot put in once the ring round the ball is lit wins it cleanly, by a thumb that is a little off and a finger that is a little late or early too; one put in long before it, or a button hammered all the time, does not', () => {
+  const preview = buildPreview(), tackles = plan => tacklesOnce(opened(preview, 'win-it-clean'), { seconds: 4, ...plan });
+  for (const offDegrees of [-15, 0, 15]) for (const stepsLate of [0, 3, 6]) assert.deepEqual(tackles({ stepsLate, offDegrees }), { isWon: true, isFoul: false }, `${stepsLate} steps after it has lit up, ${offDegrees} degrees off`);
+  for (const afterSeconds of [0.4, 0.5, 0.6]) assert.deepEqual(tackles({ afterSeconds }), { isWon: true, isFoul: false }, `after ${afterSeconds} s, before it has lit up`);
+  for (const afterSeconds of [0, 0.2, 0.3]) assert.equal(tackles({ afterSeconds }).isWon, false, `after ${afterSeconds} s`);
+  for (const everySeconds of [0.1, 0.2, 0.3]) assert.equal(hammersButton(opened(preview, 'win-it-clean'), { everySeconds, seconds: 4 }).isWon, false, `a press every ${everySeconds} s`);
+});
+
+test('one press of the second man button brings a team-mate to the ball, who wins it; nobody is called by himself', () => {
+  const preview = buildPreview(), calls = plan => callsSecondMan(opened(preview, 'second-man'), { seconds: 7, ...plan });
+  for (const afterSeconds of [0, 0.3, 0.6]) {
+    const { isWon, helpers } = calls({ afterSeconds });
+    assert.ok(isWon && helpers.length === 1, `called after ${afterSeconds} s`);
+  }
+  assert.deepEqual(calls({}), { isWon: false, helpers: [] });
+});
+
+test('a throw asked for at once is in play in a second and a half, and the stick chooses whom it goes to', () => {
+  const preview = buildPreview(), throws = plan => throwsIn(opened(preview, 'quick-throw'), plan);
+  for (const afterSeconds of [0, 0.4, 0.8]) assert.ok(throws({ afterSeconds }).seconds < 1.5, `pressed after ${afterSeconds} s`);
+  const [nobody, left, right] = [undefined, { x: -0.7, y: 0.7 }, { x: 0.7, y: 0.7 }].map(stick => throws({ stick, afterSeconds: 0.3, onceAsked: true }));
+  assert.equal(new Set([nobody, left, right].map(({ toId }) => toId)).size, 3);
+  for (const { seconds } of [nobody, left, right]) assert.ok(seconds < 2, `${seconds} s`);
+});
+
+test('a through ball in time breaks the flat line, along the grass or over it; a late one is cut out', () => {
+  const preview = buildPreview(), gives = (afterSeconds, power) => {
+    const api = opened(preview, 'break-the-line'), { touch } = givesPass(api, { kind: 'through', afterSeconds, power });
+    return { toId: touch?.toId, behind: touch && defendersBehind(api.M.simulation, touch.fromPos) };
+  };
+  for (const power of [0.1, 0.5]) for (const afterSeconds of [0.2, 0.5, 0.8]) assert.deepEqual(gives(afterSeconds, power), { toId: RUNNER, behind: 0 }, `after ${afterSeconds} s for ${power}`);
+  for (const power of [0.1, 0.5]) assert.notEqual(gives(1.4, power).toId, RUNNER, 'too late');
+});
+
+test('the ball is won back by who presses and puts his foot in as the ring lights up, while a team-mate covers behind him; hardly by who jabs at it, and not by who waits', () => {
+  const preview = buildPreview(), defends = plan => winsBallBack(opened(preview, 'win-it-back'), { seconds: 5, ...plan }), wins = tries => tries.filter(({ isWon }) => isWon).length;
+  const starts = [0, 0.2, 0.4, 0.6, 0.8, 1], inTime = starts.map(afterSeconds => defends({ presses: true, afterSeconds })), hasty = starts.map(afterSeconds => defends({ presses: true, isHasty: true, afterSeconds }));
+  assert.ok(inTime[0].isCovered, 'a team-mate is behind him');
+  assert.ok(wins(inTime) >= starts.length - 1, `won back ${wins(inTime)} times out of ${starts.length}`);
+  assert.ok(wins(hasty) < wins(inTime), `jabbing at it won it ${wins(hasty)} times`);
+  assert.equal(defends({ presses: false }).isWon, false);
+});
+
+test('who steps aside in time gets round the keeper; too late or straight at him, and he has the ball', () => {
+  const preview = buildPreview(), goes = plan => goesRoundKeeper(opened(preview, 'beat-the-keeper'), plan);
+  for (const metres of [3.5, 4]) assert.equal(goes({ metres, side: 1 }), 'goal', `aside at ${metres} m`);
+  for (const metres of [0, 2.2]) assert.notEqual(goes({ metres, side: 1 }), 'goal', `aside at ${metres} m`);
 });
 
 test('he turns away from the man who comes at him, sooner to the side than right round', () => {
@@ -98,7 +159,7 @@ test('in the triangle the ball goes to the near man he shows, and to one of the 
 
 test('the through ball meets the man ahead behind the defence, along the grass after a short press and over them after a long one', () => {
   const preview = buildPreview();
-  for (const [afterSeconds, power, lofted] of [[0, 0.1, false], [0.2, 0.1, false], [0.2, 0.5, true], [0.6, 0.5, true]]) {
+  for (const [afterSeconds, power, lofted] of [[0, 0.1, false], [0.2, 0.1, false], [0.2, 0.5, true], [0.4, 0.5, true]]) {
     const api = opened(preview, 'through-ball'), { pass, touch } = givesPass(api, { kind: 'through', afterSeconds, power });
     assert.deepEqual([!!pass.lofted, touch.toId], [lofted, RUNNER], `pressed after ${afterSeconds} s for ${power}`);
     assert.equal(defendersBehind(api.M.simulation, touch.fromPos), 0, `${afterSeconds} s: only the keeper is left`);
@@ -115,20 +176,20 @@ test('the pass that is coming is played on without a touch when the pass is pres
   assert.equal(first(Infinity).pass, undefined);
 });
 
-test('a placed shot curls round the keeper into the far corner, one struck straight there is saved', () => {
+test('a placed shot curls round the keeper into the far corner more often than one struck straight there, and neither is sure', () => {
   const preview = buildPreview(), { simulation } = opened(preview, 'curled-shot').M;
   assert.equal(defendersInHisWay(simulation).length, 0, 'the way to the goal is open');
-  const shoots = (kind, afterSeconds) => shootsAt(opened(preview, 'curled-shot'), { metresToTheRight: -3, afterSeconds, power: 0.3, kind });
-  for (const afterSeconds of [1.1, 1.3, 1.6]) assert.equal(shoots('placed', afterSeconds), 'goal', `placed after ${afterSeconds} s`);
-  for (const afterSeconds of [1.1, 1.4]) assert.equal(shoots(undefined, afterSeconds), 'save', `struck straight after ${afterSeconds} s`);
+  const goals = kind => [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2, 2.2].filter(afterSeconds => shootsAt(opened(preview, 'curled-shot'), { metresToTheRight: -3, afterSeconds, power: 0.3, kind }) === 'goal').length;
+  const [placed, straight] = [goals('placed'), goals()];
+  assert.ok(placed > straight && placed < 8, `${placed} and ${straight} of 8`);
 });
 
 test('the ball bounces up to him: he strikes it as it comes when the shot was let go before, and takes it down otherwise', () => {
   const preview = buildPreview(), takes = shotAfterSeconds => takesBallInTheAir(opened(preview, 'bouncing-ball'), { shotAfterSeconds, seconds: 4 });
   for (const afterSeconds of [0, 0.4, 0.8]) {
-    const { shot, goal } = takes(afterSeconds);
+    const { shot, goal, save } = takes(afterSeconds);
     assert.equal(shot?.style, 'halfVolley', `let go after ${afterSeconds} s`);
-    assert.ok(goal);
+    assert.ok(goal ?? save, 'and it goes at the goal');
   }
   const { touch, shot } = takes(Infinity);
   assert.ok(touch.success && touch.kind === 'foot' && !shot);

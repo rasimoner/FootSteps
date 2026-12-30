@@ -9,7 +9,7 @@ const { summarizeDrawnLooks, summarizeDrawnShots, summarizeLooks, summarizeSaves
 
 /* The keepers and defenders of two career matches that nobody steers, in the engine and as a phone draws them: they watch the ball, a
    keeper has it in front of him when it is struck, and what he saves it with is at the ball. `npm run sim:watch-report` measures more. */
-const VIEW = path.join(__dirname, '..'), FIXTURES = [44, 50], STRETCH = { from: 30, to: 70 };
+const VIEW = path.join(__dirname, '..'), FIXTURES = [43, 46], STRETCH = { from: 30, to: 70 };
 const TURNED_AWAY_PERCENT = 3, STANDING_AWAY_PERCENT = 3, LARGEST_NECK_DEGREES = 80;
 
 const watched = (async () => {

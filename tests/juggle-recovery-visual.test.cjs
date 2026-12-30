@@ -12,7 +12,7 @@ const { ball: { radius } } = require('../src/data/match-sim.json');
 const MOST_METRES = 0.045, THIGH_TOP = 0.85;
 
 for (const direction of [-1, 1]) test(`juggle running recovery has a leg at the real ball, ${direction}`, async () => {
-  const f = airSkillCareer({ kind: 'juggle', direction });
+  const f = airSkillCareer({ kind: 'juggle', direction, distance: 2.5 });
   const { api, owner, simulation } = f;
   const scene = await sceneFixture();
   api.resumeLive();

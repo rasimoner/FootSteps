@@ -14,7 +14,7 @@ export function careerPressMovementProfile(simulation, team) {
 }
 
 export function careerPressMovementScale(profile, player) {
-  if (player.slot === 'GK') return 1;
+  if (!profile || player.slot === 'GK') return 1;
   if (player.role === 'press' || player.role === 'pressLane') return profile.direct;
   if (player.role === 'cover' || player.role === 'mark') return profile.support;
   return 1;

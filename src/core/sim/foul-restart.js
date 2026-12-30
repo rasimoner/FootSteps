@@ -1,5 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { planningDistance } from './geometry.js';
+import { isBookable } from './foul-severity.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationPlayerAvailable, simulationDurationTicks } from './duel-state.js';
 import { acquireSimulationBall } from './ball-possession.js';
@@ -44,9 +45,11 @@ export function stopSimulationForFoul(simulation, foul) {
 
 function beginPositionedFoulRestart(simulation, foul) {
   beginSimulationRestart(simulation, { teamId: foul.teamId, position: foul.restartPosition, kind: foul.penaltyPending ? 'penalty' : 'freeKick' });
-  const restart = simulation.ball.restart;
+  const restart = simulation.ball.restart, { restartMinimumSeconds, whistleSeconds } = MATCH_SIM_DATA.refereeing;
+  // A card is shown before the ball is played again, and a penalty is not hurried.
+  const seconds = foul.penaltyPending || isBookable(foul) ? restartMinimumSeconds : whistleSeconds;
   simulation.referee.stoppage = { position: { ...restart.position }, foulPosition: { ...foul.toPos }, teamId: foul.teamId,
-    takerId: restart.takerId, readyTick: simulation.tick + simulationDurationTicks(MATCH_SIM_DATA.refereeing.restartMinimumSeconds), penaltyPending: foul.penaltyPending };
+    takerId: restart.takerId, readyTick: simulation.tick + simulationDurationTicks(seconds), penaltyPending: foul.penaltyPending };
 }
 
 function nearestAvailablePlayer(players, point) {

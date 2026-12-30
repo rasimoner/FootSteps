@@ -32,6 +32,7 @@ import { prepareSimulationPassFeet } from './scene-pass-feet.js';
 import { simulationBicycleCue, poseSimulationBicycle } from './scene-bicycle.js';
 import { followRunningMove, poseRunningMove, turnedAbout } from './scene-running-moves.js';
 import { settleFall } from './scene-falls.js';
+import { followPickUp } from './scene-pick-up.js';
 import { ballOnGrass, finishOffBall, stopAtBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
 import { turnedTowards } from './scene-body-heading.js';
@@ -78,7 +79,7 @@ const hasGivenWay = ({ position: before }, { position }) => before.x !== positio
 
 // What the last picture showed is no longer where the next one starts from.
 export function forgetActorPose(actor) {
-  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null, sceneTakeOff: null, sceneMove: null, sceneTurned: 0 });
+  Object.assign(actor, { sceneSampled: false, sceneRested: 0, sceneReach: {}, sceneGaitPose: {}, sceneSwings: null, sceneStrikeEntry: null, sceneStride: null, sceneShortSteps: 0, sceneBalance: null, sceneJostle: null, pace: null, sceneGaitShare: 0, sceneHipHeight: null, sceneActing: null, scenePoke: null, sceneFall: null, sceneGaze: null, sceneSaves: null, sceneTakeOff: null, sceneMove: null, sceneTurned: 0, scenePickUp: null });
   forgetFooting(actor);
 }
 
@@ -193,7 +194,7 @@ function prepareActorFeet(runtime, actor, context) {
 }
 
 function finishActorPose(actor, { sample, frame, seconds }) {
-  actor.model.position.y += simulationWallLift(sample, frame.physicsTime);
+  actor.model.position.y += actor.sceneWallLift;
   // The rig may lift a foot or lean, but its root never chases a contact marker.
   actor.model.position.x = sample.position.x;
   actor.model.position.z = sample.position.z;
@@ -240,15 +241,19 @@ function prepareActorPose(actor, sample, { frame, seconds }) {
   actor.sceneHeading = sample.heading;
   turnTo(actor, { sample, frame }, seconds);
   actor.sceneBicycle = simulationBicycleCue(sample, frame);
+  actor.sceneWallLift = simulationWallLift(sample, frame.physicsTime);
   const animation = simulationContactAnimation(sample, frame, actor);
   const act = celebrationAction(sample.celebration) ?? bicycleAction(actor.sceneBicycle) ?? animation.act ?? keeperGesture(sample, frame) ?? defaultCelebration(sample, frame);
   Object.assign(actor, easeIntoAction(actor, { act, motion: sample.celebration ? null : recordedMotion(actor, animation.motion) }, { time: frame.physicsTime, firstSample }));
-  actor.loopsWant.jockey = Number(sample.motionMode === 'jockey');
-  actor.loopsWant.shield = Number(sample.motionMode === 'shield');
-  const { ready, spread } = keeperStance(sample, frame);
-  Object.assign(actor.loopsWant, { keeperReady: ready, keeperSpread: spread });
-  actor.loopsWant.throwHold = Number(frame.ball.heldBy === sample.id);
+  takeStance(actor, { sample, frame, seconds });
   if (firstSample) Object.assign(actor.loops, actor.loopsWant);
+}
+
+function takeStance(actor, { sample, frame, seconds }) {
+  const { ready, spread } = keeperStance(sample, frame);
+  Object.assign(actor.loopsWant, { jockey: Number(sample.motionMode === 'jockey'), shield: Number(sample.motionMode === 'shield'),
+    keeperReady: ready, keeperSpread: spread, throwHold: Number(frame.ball.heldBy === sample.id) });
+  followPickUp(actor, { sample, frame, seconds });
 }
 
 function recordedMotion(actor, motion) {

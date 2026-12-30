@@ -1,6 +1,6 @@
 import SANTRA_DATA from '../../../data/santra.json';
 
-const holdMilliseconds = SANTRA_DATA.careerDefenseTouch.holdMilliseconds;
+const { holdMilliseconds } = SANTRA_DATA.careerDefenseTouch;
 
 export function combinedDefenseTouch(context, id, event) {
   return context.actions.compactDefense && context.layout === 'defense' && id === 'run' && event?.pointerId != null;

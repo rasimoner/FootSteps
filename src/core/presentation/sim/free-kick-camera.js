@@ -8,7 +8,7 @@ const settings = SIM_VIEW_DATA.freeKickCamera;
 
 export function manualFreeKickCameraShot(frame, { teamId, aspect, waiting, aim = 0 }) {
   const restart = frame.ball.restart;
-  if (restart?.teamId !== teamId || (!waiting && !restart.input)) return null;
+  if (restart?.teamId !== teamId || (!waiting && (!restart.input || restart.isQuick))) return null;
   const taker = frame.players.find(player => player.id === restart.takerId);
   if (!taker || !hasDirectFreeKickView(restart, taker.direction)) return null;
   const spot = new Vector3(restart.position.x, 0, restart.position.y);

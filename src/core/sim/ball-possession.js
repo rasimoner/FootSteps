@@ -1,6 +1,6 @@
 import { simulationReceivingTurnIntent, releaseSimulationReceivingTurn } from './receiving-turn.js';
 import { prepareTemporaryCornerPass } from './goal-line-restart.js';
-import { punchSimulationCross } from './keeper-cross.js';
+import { catchSimulationCross, punchSimulationCross } from './keeper-cross.js';
 import { keeperCanHandleSimulationBall, claimSimulationKeeperBall } from './keeper-possession.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { clampSimValue } from './geometry.js';
@@ -35,6 +35,7 @@ export function controlSimulationBall(simulation, contact, motion) {
   if (penalizeSimulationOffsideTouch(simulation, contact.player, { position: contact.player.position, time })) return null;
   if (simulationDeliberateOpponentPlay(simulation, contact.player, { touching, time })) simulation.offside = null;
   if (redirectSimulationContact(simulation, contact, { touching, time })) return null;
+  if (catchSimulationCross(simulation, contact, { touching, time })) return null;
   const remaining = (1 - contact.fraction) * seconds;
   const punch = punchSimulationCross(simulation, contact, { touching, time, remaining });
   if (punch) return punch;

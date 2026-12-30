@@ -1,0 +1,30 @@
+{
+ "first": 500,
+ "fixtures": 64,
+ "whole first halves, the second man called": {
+  "never": {
+   "halves": 64,
+   "our shots": 1.61,
+   "their shots": 0.92,
+   "their shots for a minute with the ball": 0.45,
+   "fitness left": 91.38,
+   "fitness of the most tired": 89.7
+  },
+  "always": {
+   "halves": 64,
+   "our shots": 2.27,
+   "their shots": 1.55,
+   "their shots for a minute with the ball": 1.22,
+   "fitness left": 86.43,
+   "fitness of the most tired": 77.81
+  },
+  "when the ball is near": {
+   "halves": 64,
+   "our shots": 2.3,
+   "their shots": 1.11,
+   "their shots for a minute with the ball": 0.73,
+   "fitness left": 88.5,
+   "fitness of the most tired": 84.1
+  }
+ }
+}

@@ -38,11 +38,14 @@ export function simulationRestartStrikePosition(restart) {
   const target = restart.delivery?.target;
   if (!target) return { ...restart.position };
   const distance = pointDistance(restart.position, target);
-  const offset = restart.stage === 'runup' ? MATCH_SIM_DATA.ball.footOffset : RESTART_DATA.runup.distance;
+  const offset = restart.stage === 'runup' ? MATCH_SIM_DATA.ball.footOffset : runupOf(restart);
   const pitch = MATCH_SIM_DATA.pitch;
   return { x: Math.max(-pitch.length / 2, Math.min(pitch.length / 2, restart.position.x - (target.x - restart.position.x) / distance * offset)),
     y: Math.max(-pitch.width / 2, Math.min(pitch.width / 2, restart.position.y - (target.y - restart.position.y) / distance * offset)) };
 }
+
+// Nobody wants to watch a long run-up to a ball that only opens the game again.
+const runupOf = ({ kind }) => kind === 'goalKick' ? RESTART_DATA.runup.goalKickDistance : RESTART_DATA.runup.distance;
 
 export function simulationFreeKickShot(simulation, taker) {
   const option = evaluateSimulationShot(simulation, taker), settings = RESTART_DATA.freeKick;

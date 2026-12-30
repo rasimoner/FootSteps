@@ -21,7 +21,9 @@ export function stepKeeperThrow(simulation, keeper) {
   faceSimulationPlayer(keeper, receiver.position);
   if (tick < releaseTick) return null;
   delete ball.keeperThrow;
-  return { ...outlet, target: { ...receiver.position } };
+  return { ...outlet, target: intoHisRun(receiver, outlet.leadSeconds ?? 0) };
 }
+
+const intoHisRun = ({ position, velocity }, seconds) => ({ x: position.x + velocity.x * seconds, y: position.y + velocity.y * seconds });
 
 export const keeperThrowAt = keeperThrow => keeperThrow.releaseTick * stepSeconds;

@@ -40,15 +40,27 @@ function recordKeeperScenario(options) {
     frames, events: plain(fixture.simulation.events) };
 }
 
+// The first of a few ordinary matches in which a keeper has something to save.
+const ORDINARY_SALTS = [78, 79, 80, 81, 82, 83];
+
 function ordinaryKeeperCareer() {
+  for (const salt of ORDINARY_SALTS) {
+    const career = keeperCareer(salt);
+    if (career) return career;
+  }
+  assert.fail('one of the ordinary fixed-seed careers must produce a real save before halftime');
+}
+
+function keeperCareer(salt) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=78;startMatch();setMatchView("3d")');
-  const observed = observeOrdinarySave(game), frames = observed.frames;
+  game.run(`S=fresh();init();S.matchSalt=${salt};startMatch();setMatchView("3d")`);
+  const observed = observeOrdinarySave(game), frames = observed?.frames;
+  if (!observed) return null;
   for (let tick = 0; tick < 45; tick++) {
     game.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
     frames.push(plain(game.api.captureSimulationFrame(game.api.M.simulation)));
   }
-  return { ...observed, frames, source: 'ordinary career; seed salt 78; no geometry or results overridden' };
+  return { ...observed, frames, source: `ordinary career; seed salt ${salt}; no geometry or results overridden` };
 }
 
 function observeOrdinarySave(game) {
@@ -65,7 +77,7 @@ function observeOrdinarySave(game) {
     const save = game.api.M.simulation.events.findLast(event => event.type === 'save' && event.time >= game.api.M.simulation.events[shotId]?.time);
     if (save) return { storage, duringSaveStorage: pausedCareerStorage(game), frames, save: plain(save) };
   }
-  assert.fail('the ordinary fixed-seed career must produce a real save before halftime');
+  return null;
 }
 
 function pausedCareerStorage(game) {

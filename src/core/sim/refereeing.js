@@ -1,6 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { emitSimulationEvent, settleSimulationPass } from './ball-events.js';
-import { evaluateSimulationFoul } from './foul-severity.js';
+import { evaluateSimulationFoul, isBookable } from './foul-severity.js';
 import { simulationFoulRestartPosition, stopSimulationForFoul } from './foul-restart.js';
 import { simulationDurationTicks, simulationPlayerAvailable } from './duel-state.js';
 import { simulationRuntime } from './simulation-runtime.js';
@@ -25,10 +25,9 @@ export function recordSimulationFoul(simulation, defender, incident) {
 }
 
 function applySimulationCard(simulation, defender, foul) {
-  const settings = MATCH_SIM_DATA.refereeing;
   const stats = simulation.statistics.teams[defender.teamId];
   if (foul.redCandidate) { sendOffSimulationPlayer(simulation, defender, foul); return; }
-  if (foul.severity < settings.yellowThreshold && !foul.persistentCaution) return;
+  if (!isBookable(foul)) return;
   defender.yellowCards++;
   stats.yellow++;
   emitSimulationEvent(simulation, { ...foul, type: 'yellow', secondYellow: defender.yellowCards === 2 });

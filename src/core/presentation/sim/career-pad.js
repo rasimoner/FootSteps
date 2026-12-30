@@ -4,13 +4,15 @@ import { M } from '../../state.js';
 import { careerControl, setCareerControl } from '../../match/team-control.js';
 import { isShownByThumb } from '../santra/controls.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
-import { renderActionButtons } from '../santra/action-labels.js';
+import { hasHint, renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
 import { careerScreenDirection } from './career-screen-direction.js';
 import { createShotAim } from './shot-aim.js';
 import { createPassPointer } from './pass-pointer.js';
 import { createBeatenMenCall } from './beaten-men-call.js';
 import { createPassMark } from './pass-mark.js';
+import { createTackleCue } from './tackle-cue.js';
+import { createWonBallCall } from './won-ball-call.js';
 import { createPassStreakCall } from './pass-streak-call.js';
 import './career-pad.css';
 
@@ -22,7 +24,7 @@ function addPad(surface) {
       <div class="sim-keys">
         <span><b>↑ ↓ ← →</b> Yön <span class="run-key">· <b>E</b> <span class="attack-keys">Koşu</span><span class="defense-keys">Depar</span></span></span>
         <span class="attack-keys"><b>W</b> Ara pası · <b>A</b> Orta · <b>S</b> Pas · <b>D</b> Şut</span>
-        <span class="defense-keys"><b>S</b> Baskı · <b>D</b> Müdahale (koşuda omuz) · <b>A</b> Topa Kay · <b>Q</b> Değiştir</span>
+        <span class="defense-keys"><b>S</b> Baskı · <b>D</b> Müdahale (koşuda omuz) · <b>A</b> Topa Kay · <b>Q</b> Değiştir · <b>W</b> İkinci adam</span>
         <span class="swipe-keys">S / D / E + <b>X ↑</b> · <b>Space →</b> · <b>C ↓</b> · <b>Sol Shift ←</b></span>
         <span class="restart-keys"><span class="pass-key"><b>S</b> Pas / At</span> <span class="shot-key"><b>D</b> Şut</span></span>
       </div>
@@ -33,7 +35,7 @@ function addPad(surface) {
         <button type="button" data-pad="through">Ara Pası</button><button type="button" data-pad="shoot">Şut</button>
         <button type="button" data-pad="pass">Pas</button><button type="button" data-pad="run">Depar</button>
         <button type="button" data-pad="slide" hidden>Topa Kay</button>
-        <button type="button" data-pad="mark" hidden>Yakından Takip Et</button>
+        <button type="button" data-pad="helper" aria-pressed="false" hidden>İkinci Adam</button>
       </div>
       <div data-pad="meter" hidden><i></i></div>
     </div>`);
@@ -85,7 +87,7 @@ function readCameraInput(controls, views) {
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
   const aim = createFreeKickAim(element('game')), feedback = element('feedback'), signal = signalIn(feedback);
-  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal), createBeatenMenCall(signal)], [shotAim, passAim] = pointers;
+  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal), createBeatenMenCall(signal), createTackleCue(element('game'), element('run')), createWonBallCall(signal)], [shotAim, passAim] = pointers;
   let previous = null, steeringView, freeKickPassView;
   const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
   const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView }));
@@ -95,7 +97,7 @@ export function createCareerPad(surface,enter) {
     feedback.hidden = true;
     if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,readInput);
   }
-  function draw(frame,camera,freeKickView) {
+  function draw(frame,{ camera, ball },freeKickView) {
     const session = state();
     freeKickPassView = freeKickView ? { position: new Vector3(frame.ball.position.x, 0, frame.ball.position.z), camera } : null;
     if (previous !== session || !enabled()) clear();
@@ -107,8 +109,8 @@ export function createCareerPad(surface,enter) {
     const selected = frame.players.find(player => player.id === session.selectedId);
     steeringView = selected && frame.phase === 'playing' ? { position: selected.position, camera } : null;
     controls.draw();
-    for (const pointer of pointers) pointer.draw({ frame, selected, camera }, session, controls);
-    element('hint').hidden = !session.waiting;
+    for (const pointer of pointers) pointer.draw({ frame, selected, camera, shownBall: ball.position }, session, controls);
+    element('hint').hidden = !hasHint(session);
     pointToPlayer(element('marker'),frame,camera);
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };

@@ -1,0 +1,109 @@
+{
+ "first": 400,
+ "fixtures": 80,
+ "back line": {
+  "all": {
+   "moments": 15217,
+   "spread median m": 7.02,
+   "spread worst tenth m": 20.18
+  },
+  "ball in the box depth": {
+   "moments": 3418,
+   "spread median m": 6.47,
+   "spread worst tenth m": 12.36
+  },
+  "ball before the box": {
+   "moments": 3722,
+   "spread median m": 11.16,
+   "spread worst tenth m": 19.86
+  },
+  "ball farther": {
+   "moments": 8077,
+   "spread median m": 4.53,
+   "spread worst tenth m": 23.18
+  }
+ },
+ "back line in order": {
+  "once the ball is theirs": {
+   "moments": 12487,
+   "spread median m": 7.09,
+   "spread worst tenth m": 19.96
+  },
+  "and without the man at the ball": {
+   "moments": 12487,
+   "spread median m": 6.52,
+   "spread worst tenth m": 17.31
+  }
+ },
+ "box and ball": {
+  "all": {
+   "attackers in the box": 11815,
+   "free in the box %": 42.8,
+   "nobody at the carrier %": 17.7,
+   "three or more at the carrier %": 12,
+   "nobody behind the presser %": 30.2
+  },
+  "ball in the box depth": {
+   "attackers in the box": 6259,
+   "free in the box %": 38.7,
+   "nobody at the carrier %": 9.3,
+   "three or more at the carrier %": 27.4,
+   "nobody behind the presser %": 23.7
+  },
+  "ball before the box": {
+   "attackers in the box": 3438,
+   "free in the box %": 49.6,
+   "nobody at the carrier %": 20.2,
+   "three or more at the carrier %": 8.4,
+   "nobody behind the presser %": 29.2
+  },
+  "ball farther": {
+   "attackers in the box": 2118,
+   "free in the box %": 43.7,
+   "nobody at the carrier %": 20.4,
+   "three or more at the carrier %": 6.6,
+   "nobody behind the presser %": 33.6
+  }
+ },
+ "ball where a cross comes from": {
+  "all": {
+   "moments": 1486,
+   "near post %": 35.7,
+   "penalty spot %": 23.1,
+   "far post %": 42.8,
+   "all three %": 0.7
+  }
+ },
+ "after losing the ball": {
+  "all": {
+   "losses": 769,
+   "somebody at him within two seconds %": 99.2,
+   "won back %": 12.7,
+   "men behind the ball after four seconds": 7.4
+  },
+  "presses high": {
+   "losses": 82,
+   "somebody at him within two seconds %": 98.8,
+   "won back %": 17.1,
+   "men behind the ball after four seconds": 7.1
+  },
+  "presses as usual": {
+   "losses": 618,
+   "somebody at him within two seconds %": 99.4,
+   "won back %": 12,
+   "men behind the ball after four seconds": 7.4
+  },
+  "waits deep": {
+   "losses": 69,
+   "somebody at him within two seconds %": 98.6,
+   "won back %": 14.5,
+   "men behind the ball after four seconds": 7.5
+  },
+  "plays on the counter": {
+   "losses": 0,
+   "somebody at him within two seconds %": null,
+   "won back %": null,
+   "men behind the ball after four seconds": null
+  }
+ }
+}

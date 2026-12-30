@@ -3,6 +3,7 @@ import SAVES from '../../data/match-sim-keeper-saves.json';
 import { predictSimulationBall, simulationBallSecondsToLine } from './ball-physics.js';
 import { clampSimValue } from './geometry.js';
 import { keeperReachDifficulty } from './keeper-reach.js';
+import { isWrongFooted, wrongSide } from './keeper-early-dive.js';
 import { chooseSaveTechnique } from './keeper-save-technique.js';
 import { simulationShotGoalProjection } from './shot-trajectory.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
@@ -57,13 +58,22 @@ function keeperThen({ position, target, velocity, limits, keeper }, now, seconds
 
 /* What is known about the meeting: before the ball is there as it is foreseen, from then on as it was. A keeper who has begun to dive
    does not change his mind in the air. */
-export function noteKeeperMeeting(simulation, keeper, { touching, time, position }) {
-  const { shotIndex, reactionAt } = keeper.keeper, record = simulation.events[shotIndex].keeper, { difficulty } = keeperReachDifficulty(simulation, keeper, { touching, time, position });
+export function noteKeeperMeeting(simulation, keeper, arrival) {
+  const { touching, time, position } = arrival, { shotIndex, reactionAt } = keeper.keeper, record = simulation.events[shotIndex].keeper, { difficulty } = keeperReachDifficulty(simulation, keeper, arrival);
   const offset = touching.position.y - position.y, ball = { touching, lateral: abs(offset), difficulty, seconds: time - reactionAt };
-  const before = time - simulation.time < settings.keepsWithinSeconds ? record.meeting?.technique : null, technique = techniqueFor(simulation, ball, before);
-  record.meeting = { keeperId: keeper.id, technique, time, startsAt: reactionAt, side: sign(offset) || 1, forward: fieldSideOf(simulation, keeper), reached: difficulty <= 1,
-    from: { ...position }, ...(isCaughtOut(ball) ? flinchedPoint(ball, position) : reachedPoint(ball, position)) };
+  const known = { keeperId: keeper.id, time, startsAt: reactionAt, forward: fieldSideOf(simulation, keeper), reached: difficulty <= 1, from: { ...position } };
+  if (difficulty > 1 && isWrongFooted(simulation, keeper)) record.meeting = { ...known, ...otherWay(arrival) };
+  else {
+    const before = time - simulation.time < settings.keepsWithinSeconds ? record.meeting?.technique : null;
+    record.meeting = { ...known, technique: techniqueFor(simulation, ball, before), side: sign(offset) || 1, ...(isCaughtOut(ball) ? flinchedPoint(ball, position) : reachedPoint(ball, position)) };
+  }
   return record.meeting;
+}
+
+// He throws himself at the corner the ball does not go to.
+function otherWay({ touching, position }) {
+  const point = wrongSide({ position }, touching.position), lateral = abs(point.y - position.y);
+  return { technique: 'dive', side: sign(point.y - position.y), point: { x: touching.position.x, y: point.y }, lateral, height: min(touching.height, settings.chestHeight) };
 }
 
 // The ball is past him before he has begun.

@@ -15,7 +15,7 @@ async function runForTheLine(way, { run = false, steps = 40 } = {}) {
   api.placeSimulationBall(simulation, { teamId: us.id, ownerId: man.id, position: { x: man.position.x + 0.4 * Math.cos(way), y: man.position.y + 0.4 * Math.sin(way) } });
   return Array.from({ length: steps }, () => {
     api.stepSimulation(simulation, undefined, { playerId: man.id, stick: { x: Math.cos(way), y: Math.sin(way), strength: 1 }, run, derby: true, career: true, runner: null });
-    return { heading: man.heading, travel: Math.atan2(man.velocity.y, man.velocity.x), speed: Math.hypot(man.velocity.x, man.velocity.y), outward: man.position.y, mode: man.motionMode };
+    return { heading: man.heading, travel: Math.atan2(man.velocity.y, man.velocity.x), speed: Math.hypot(man.velocity.x, man.velocity.y), outward: man.position.y, mode: man.motionMode, isDead: !!simulation.ball.restart };
   });
 }
 
@@ -31,8 +31,8 @@ test('the bend of the line is no sharp turn', async () => {
   assert.ok((await runForTheLine(55 * degrees)).every(({ mode }) => mode === 'dribble'));
 });
 
-test('straight at the line he stops and still looks out over it', async () => {
-  const last = (await runForTheLine(90 * degrees)).at(-1);
-  assert.ok(last.speed < 0.6 && last.outward <= HALF_WIDTH, `${last.speed.toFixed(1)} m/s, ${last.outward.toFixed(1)} m out`);
+test('straight at the line he brakes and still looks out over it', async () => {
+  const last = (await runForTheLine(90 * degrees)).findLast(({ isDead }) => !isDead);
+  assert.ok(last.speed < 2 && last.outward <= HALF_WIDTH, `${last.speed.toFixed(1)} m/s, ${last.outward.toFixed(1)} m out`);
   assert.ok(Math.abs(wrap(last.heading - 90 * degrees)) < 0.05);
 });

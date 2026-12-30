@@ -14,9 +14,16 @@ export function nearestSimulationRestartPlayer(players, position) {
   return players.filter(simulationPlayerAvailable).reduce((best, player) => !best || pointDistance(player.position, position) < pointDistance(best.position, position) ? player : best, null);
 }
 
+// Whoever runs that way already is there before one who has to turn round first.
+function firstAtRestart(players, position) {
+  const { headStartSeconds } = RESTART_DATA.begin;
+  const metresLeft = ({ position: { x, y }, velocity }) => pointDistance({ x: x + velocity.x * headStartSeconds, y: y + velocity.y * headStartSeconds }, position);
+  return players.filter(simulationPlayerAvailable).toSorted((left, right) => metresLeft(left) - metresLeft(right))[0] ?? null;
+}
+
 export function nearestSimulationThrower(team, position) {
   const outfield = team.players.filter(player => player.slot !== 'GK' && !player.sentOff);
-  return nearestSimulationRestartPlayer(outfield, position) ?? outfield[0];
+  return firstAtRestart(outfield, position) ?? outfield[0];
 }
 
 export function usesSimulationRestartSpecialist(simulation, team, restart) {
@@ -30,7 +37,7 @@ function specialistScore(player, weights) {
 export function selectSimulationRestartTaker(simulation, team, input) {
   if (input.kind === 'throwIn' && (!input.taker || input.taker.slot === 'GK')) return nearestSimulationThrower(team, input.position);
   const outfield = team.players.filter(player => player.slot !== 'GK');
-  if (!usesSimulationRestartSpecialist(simulation, team, input)) return input.taker ?? nearestSimulationRestartPlayer(outfield, input.position);
+  if (!usesSimulationRestartSpecialist(simulation, team, input)) return input.taker ?? firstAtRestart(outfield, input.position);
   if (outfield.includes(input.taker) && simulationPlayerAvailable(input.taker)) return input.taker;
   const weights = RESTART_DATA.specialists[input.kind];
   return outfield.filter(simulationPlayerAvailable).reduce((best, player) =>

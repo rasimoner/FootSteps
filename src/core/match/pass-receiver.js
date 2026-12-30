@@ -42,7 +42,8 @@ function asCross(simulation, passer, { request, options, isShown }) {
   return { request: { ...request, kind: 'cross' }, options: inTheBox.length ? inTheBox : options };
 }
 
-function whomHeShows(mates, from, thumb) {
+// The men who stand where the thumb points, and whether it points at anybody at all.
+export function whomHeShows(mates, from, thumb) {
   const outfield = mates.filter(({ slot }) => slot !== 'GK');
   if (!thumb.strength) return { options: outfield, isShown: false };
   const beside = mates.map(mate => degreesBeside(subtractPoints(mate.position, from), thumb) + handicap(mate, from)), nearest = Math.min(...beside);

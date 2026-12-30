@@ -1,5 +1,6 @@
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import BODY_DATA from '../../data/match-sim-bodies.json';
+import PLAYER_DEFENCE from '../../data/player-defence.json';
 import { simulationRuntime } from './simulation-runtime.js';
 import { planningDistance, subtractPoints } from './geometry.js';
 import { simulationTackleContact } from './tackle-contact.js';
@@ -63,8 +64,10 @@ function recordTackleStatistics(simulation, defender, result) {
 
 function finishTackleRecovery(simulation, defender, kind) {
   const settings = MATCH_SIM_DATA.duels;
+  // The player decides for himself when it is time to try again, and pays for a bad moment with his balance.
+  const { cooldownSeconds } = defender.duel.tackle?.manual ? PLAYER_DEFENCE.tackle : settings;
   defender.duel.tackle = null;
-  defender.duel.nextTackleTick = simulation.tick + simulationDurationTicks(settings.cooldownSeconds);
+  defender.duel.nextTackleTick = simulation.tick + simulationDurationTicks(cooldownSeconds);
   if (kind !== 'sliding') { defender.duel.state = 'jockey'; return; }
   defender.duel.state = 'grounded';
   defender.duel.untilTick = simulation.tick + simulationDurationTicks(settings.recoveryMinimumSeconds + (1 - agilityOf(defender)) * settings.recoverySkillSeconds);

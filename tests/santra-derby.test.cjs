@@ -12,7 +12,7 @@ const shot = { action: 'shot', power: .8 };
 // A derby thrown with the dice of a match that has goals in it, one of them after half-time.
 function derbyWithGoals() {
   const game = api.createDerby();
-  game.simulation.rngState += 7919;
+  game.simulation.rngState += 7933;
   return game;
 }
 function until(game, check, limit = 400) {
@@ -99,7 +99,7 @@ const restarts = [['throwIn',5,-34,pass],['corner',52.5,34,pass],['goalKick',-47
 function setupRestart(kind,x,y) {
   const g = attack();
   api.beginSimulationRestart(g.simulation,{kind,teamId:'home',position:{x,y}});
-  until(g,()=>g.waiting===kind);
+  until(g,()=>g.waiting===kind && !g.othersMove);
   return g;
 }
 for(const [kind,x,y,input] of restarts) test('aim and charge '+kind+' at '+x,()=>{

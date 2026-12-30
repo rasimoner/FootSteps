@@ -10,7 +10,7 @@ export function createPassPointer() {
   return {
     onScreen: input => view ? aimOnScreen(input, view) : input,
     draw({ frame, selected, camera }, session) {
-      const canPass = selected && frame.phase === 'playing' && !session.defending && !session.waiting;
+      const canPass = selected && frame.phase === 'playing' && !session.defending && (!session.waiting || session.waiting === 'throwIn');
       view = canPass ? { position: (comingMan(frame, session) ?? selected).position, camera } : null;
     },
     clear() { view = null; },

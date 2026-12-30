@@ -34,7 +34,7 @@
     "4-4-2": {"4-2-3-1":{"LM":"LW","LST":"CAM","RM":"RW","RST":"ST"}}
   },
   "lab": {"defaultSeed":731,"defaultFormation":"4-2-3-1","defaultPress":"Normal","defaultLine":"Normal","defaultBall":{"x":0,"y":0},"teams":[{"id":"home","direction":1,"label":"Sarı","color":"#ffd45c"},{"id":"away","direction":-1,"label":"Mavi","color":"#65beff"}],"attributeBase":55,"attributeRange":35,"fitness":100,"ballSpeed":13,"holdMinimumSeconds":1.5,"holdRangeSeconds":1.8,"turnoverProbability":0.22,"speeds":[0.25,0.5,1,2],"keyboardBallStep":2,"vectorSeconds":0.8,"roleLabels":{"press":"B","cover":"Ö","mark":"M","block":"H","support":"D","depth":"K","keeper":"KL","holder":"T","receive":"A","intercept":"P","recover":"S","restart":"Ç","grounded":"Y","sentOff":"KIR","rebound":"DT"},"pathSeconds":3,"pathStepSeconds":0.2,"ballHeightScale":0.1,"matchSeconds":5400,"passLabelPadding":19,"longPressMilliseconds":550,"recentEventCount":10,"incidentSeconds":2.2,"duelLabels":{"idle":"","jockey":"Jokey","ready":"Hazır","tackling":"Müdahale","grounded":"Yerde","sentOff":"Kırmızı"},"longPressMovePixels":12,"doubleTapMilliseconds":350,"shotMap":{"minimumRadius":0.45,"xgAreaScale":6,"colors":{"goal":"#82ef91","save":"#6cc8ff","block":"#ffa94f","wide":"#bdc7ca","pending":"#f4e3a0"}}},
-  "deadBalls": {"throwOpponentDistance":2,"freeKickTeammateClearance":6,"throwHeight":1.8,"throwVerticalSpeed":3,"throwSpeed":10,"throwWindupSeconds":0.55,"receiverDistance":8,"goalKickDistance":22,"areaMargin":0.5,"penaltyDistance":11,"penaltyBehindMargin":0.5,"wallPlayers":3,"wallSpacing":0.8,"wallGoalDistance":32},
+  "deadBalls": {"throwOpponentDistance":2,"freeKickTeammateClearance":6,"throwHeight":1.8,"throwVerticalSpeed":3,"throwSpeed":10,"throwWindupSeconds":0.3,"receiverDistance":8,"goalKickDistance":22,"areaMargin":0.5,"penaltyDistance":11,"penaltyBehindMargin":0.5,"wallPlayers":3,"wallSpacing":0.8,"wallGoalDistance":32},
   "ball": {
     "radius": 0.11,
     "controlRadius": 1.2,
@@ -210,6 +210,7 @@
     },
     "shieldSupportSeconds": 1.5,
     "shieldWaitCost": 10,
+    "shieldNearGoal": {"metres": 30, "cost": 40},
     "passScanReactions": 5
   },
   "duels": {
@@ -276,7 +277,7 @@
     "dogsoGoalDistance": 30,
     "dogsoGoalWidth": 22,
     "dogsoMinimumSpeed": 1,
-    "restartMinimumSeconds": 2,
+    "restartMinimumSeconds": 2, "whistleSeconds": 0.6,
     "restartDistance": 9.15,
     "restartClearance": 0.3,
     "restartPassDistance": 12,
@@ -374,7 +375,7 @@
     "holdSeconds": 3.5,
     "carryHeight": 1.1,
     "claimSpeed": 12,
-    "crossPunch": { "minimumHeight": 1.25, "maximumHeight": 2, "reach": 0.55, "speedFactor": 0.72, "minimumSpeed": 7, "maximumSpeed": 14, "sideFactor": 0.35, "liftSpeed": 2.8 },
+    "crossPunch": { "minimumHeight": 1.25, "maximumHeight": 2.6, "reach": 0.55, "speedFactor": 0.72, "minimumSpeed": 7, "maximumSpeed": 14, "sideFactor": 0.35, "liftSpeed": 2.8 },
     "outletMarking": { "freeDistance": 4, "distanceCost": 2.5 },
     "catchBase": 0.4,
     "handlingWeight": 0.55,
@@ -506,7 +507,8 @@
   },
   "workload": {"minimumFitness": 20, "perSecond": 0.0006, "perMetre": 0.0008, "sprintPerMetre": 0.00035, "perContact": 0.0175, "staminaBase": 0.7, "staminaRange": 0.8, "keeperPerSecond": 0.0032},
   "injuries": {"checkSeconds": 60, "perPlayerSecond": 1.2e-06, "fatigueMultiplier": 3, "hardContactSpeed": 6, "hardContactRisk": 0.002, "careerWeeks": 1},
-  "careerPositioning": {"poorTimingAllowance":1.2,"offsideBuffer":0.65,"laneOffset":4,"laneDeviationCost":0.3,"laneImprovement":0.5,"spaceCap":12},
+  "careerPositioning": {"poorTimingAllowance":1.2,"offsideBuffer":0.65,"laneOffset":4,"laneDeviationCost":0.3,"laneImprovement":0.5,"spaceCap":12,
+    "timedRun":{"roomMetres":20,"everySeconds":2.5,"startsSeconds":0.4,"endsSeconds":1.8,"looksForwardCosine":0.2,"dropsOffMetres":4,"behindLineMetres":14,"towardsGoalShare":0.8}},
   "coachResponse": {"durationMatchSeconds":600,"maximumReactionTicks":2,"pointsPerTick":2},
   "instructions": {
     "balanced":{"effective":true}, "runBehind":{"effective":true,"attackForward":8}, "holdUp":{"effective":true,"shieldBonus":6},

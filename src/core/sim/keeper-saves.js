@@ -11,6 +11,7 @@ import { predictSimulationBall } from './ball-physics.js';
 import { knocked } from './ball-impact.js';
 import { canHold, deflectedSave } from './keeper-save-technique.js';
 import { fallAfterSave } from './keeper-fall.js';
+import { keeperDiveSpeed } from './keeper-reach.js';
 import { hasPassedKeeper } from './keeper-meeting.js';
 
 export function saveSimulationShot(simulation, contact, remaining) {
@@ -37,7 +38,7 @@ function countSave(simulation, contact, meeting) {
   shot.saved = true;
   Object.assign(shotRecord(simulation).keeper, { contact: true, saved: onTarget });
   shot.assistId = null;
-  const timing = keeperSaveTiming(contact), recordedDifficulty = Math.max(difficulty, timing.lastMoment ? MATCH_SIM_DATA.goalkeeper.lastMomentDifficulty : 0);
+  const timing = keeperSaveTiming(simulation, contact), recordedDifficulty = Math.max(difficulty, timing.lastMoment ? MATCH_SIM_DATA.goalkeeper.lastMomentDifficulty : 0);
   player.keeper.lastSave = { kind, difficulty: recordedDifficulty, time };
   shot.saveEventIndex = emitSimulationEvent(simulation, { type: 'save', time, fromId: player.id, toId: shot.fromId,
     fromPos: { ...contact.keeperPosition }, toPos: { ...touching.position }, kind, difficulty: recordedDifficulty, reachDifficulty: difficulty, ...timing, success: true, onTarget,
@@ -79,11 +80,9 @@ function turnedAside(simulation, { touching, difficulty, keeperPosition }, { kin
   return { velocity: { x: touching.velocity.x * settings.tipSpeedFactor * difficulty, y: touching.velocity.y + side * speed * settings.tipSideWeight }, verticalVelocity: touching.verticalVelocity };
 }
 
-function keeperSaveTiming({ player, touching, keeperPosition, time, movementSpent = 0 }) {
+function keeperSaveTiming(simulation, { player, touching, keeperPosition, time, movementSpent = 0 }) {
   const settings = MATCH_SIM_DATA.goalkeeper;
-  const skillSpeed = settings.diveSpeed + effectiveCareerKeeperSkill(player, 'reflexes') / MATCH_SIM_DATA.attributes.maximum * settings.reflexDiveSpeed
-    + player.attributes.acceleration / MATCH_SIM_DATA.attributes.maximum * settings.accelerationDiveSpeed;
   const extension = Math.max(0, Math.abs(touching.position.y - keeperPosition.y) - settings.bodyReach);
-  const reactionMarginSeconds = time - player.keeper.reactionAt - (extension + movementSpent) / skillSpeed;
+  const reactionMarginSeconds = time - player.keeper.reactionAt - (extension + movementSpent) / keeperDiveSpeed(simulation, player);
   return { reactionMarginSeconds, lastMoment: extension > 0 && reactionMarginSeconds <= settings.lastMomentSeconds };
 }

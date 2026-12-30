@@ -1,7 +1,12 @@
 import BALL_DATA from '../../data/ball-physics.json';
+import KEEPER_DECISIONS from '../../data/match-sim-keeper-decisions.json';
 import { predictSimulationBall } from './ball-physics.js';
 import { thrownBack } from './ball-impact.js';
 import { emitSimulationEvent } from './ball-events.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
+import { vectorLength } from './geometry.js';
+import { seeDeflection } from './keeper-reaction.js';
+import { simulationShotProjectsInsideGoal } from './shot-trajectory.js';
 
 export function blockSimulationShot(simulation, contact, motion) {
   const ball = simulation.ball, shot = ball.shot, player = contact.player;
@@ -15,11 +20,15 @@ export function blockSimulationShot(simulation, contact, motion) {
   emitSimulationEvent(simulation, { type: 'block', time, fromId: player.id, toId: shot.fromId, fromPos: position, toPos: { ...touching.position }, height: touching.height, success: true });
   simulation.statistics.teams[player.teamId].blocks++;
   shot.assistId = null;
-  shot.rebound = true;
   Object.assign(ball, predictSimulationBall(reflected, remaining), { ownerId: null, lastTouchId: player.id, lastTouchTeamId: player.teamId,
     excludedId: player.id, controlAfterTick: simulation.tick + player.limits.reactionTicks, assist: null, backpassTeamId: null });
+  // One that only changes its way is still a shot, and the keeper has to deal with it.
+  if (isStillAShot(simulation, reflected)) seeDeflection(simulation, motion.startTime + motion.seconds);
+  else shot.rebound = true;
   return { before: reflected, startTime: time, seconds: remaining };
 }
+
+const isStillAShot = (simulation, ball) => usesCareerGameplayRules(simulation) && vectorLength(ball.velocity) >= KEEPER_DECISIONS.deflected.leastSpeed && simulationShotProjectsInsideGoal(simulation, ball);
 
 // A body gives way more than a post does, and goes itself; legs that brace against a shot lean back a little, so the ball comes off them upwards.
 function bodySurface({ velocity }, { x, y }) {

@@ -36,7 +36,7 @@ function strikeAim(simulation, owner, strike) {
   }
   const { request, pass } = strike;
   if (pass) return { target: pass.target, lofted: !!pass.lofted };
-  if (!request) { const { target, lofted } = simulation.passing.selected; return { target, lofted }; }
+  if (!request) { const { target, lofted } = simulation.passing.selected; return { target, lofted, choosesMoment: true }; }
   const { target, lofted } = playerPass(simulation, owner, strike);
   return { target, lofted };
 }
