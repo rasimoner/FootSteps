@@ -1,0 +1,181 @@
+{
+ "first": 3000,
+ "matches": 128,
+ "tactics": {},
+ "how far the attacks get": {
+  "nearer than 25 m": {
+   "a match": 12.78,
+   "shot": 6.64,
+   "tackle": 1.77,
+   "pass cut out": 0.59,
+   "foul": 0.88,
+   "out": 0.46,
+   "loose ball": 2.38,
+   "offside": 0.05,
+   "without a pass %": 45,
+   "passes": 1.38
+  },
+  "25-35 m": {
+   "a match": 3.41,
+   "shot": 0,
+   "tackle": 1.59,
+   "pass cut out": 0.49,
+   "foul": 0.48,
+   "out": 0.17,
+   "loose ball": 0.66,
+   "offside": 0.01,
+   "without a pass %": 43.3,
+   "passes": 1.37
+  },
+  "35-70 m": {
+   "a match": 14.03,
+   "shot": 0.02,
+   "tackle": 5.2,
+   "pass cut out": 1.98,
+   "foul": 2.13,
+   "out": 1.2,
+   "loose ball": 2.87,
+   "offside": 0.63,
+   "without a pass %": 50.5,
+   "passes": 1
+  },
+  "70 m and farther": {
+   "a match": 7.2,
+   "shot": 0,
+   "tackle": 3.37,
+   "pass cut out": 1.34,
+   "foul": 1.02,
+   "out": 0.26,
+   "loose ball": 1.21,
+   "offside": 0,
+   "without a pass %": 67.1,
+   "passes": 0.54
+  },
+  "all": {
+   "a match": 37.41,
+   "shot": 6.66,
+   "tackle": 11.94,
+   "pass cut out": 4.41,
+   "foul": 4.51,
+   "out": 2.09,
+   "loose ball": 7.12,
+   "offside": 0.69,
+   "without a pass %": 51.2,
+   "passes": 1.08
+  }
+ },
+ "the shots of open play": {
+  "0-12 m": {
+   "a match": 4.3,
+   "goal %": 19.8,
+   "goals a match": 0.85,
+   "xG a match": 0.87,
+   "metres": 8.45,
+   "saved %": 29.6,
+   "blocked %": 40,
+   "skill": 73.3
+  },
+  "12-18 m": {
+   "a match": 3.45,
+   "goal %": 5.9,
+   "goals a match": 0.2,
+   "xG a match": 0.27,
+   "metres": 14.8,
+   "saved %": 60.4,
+   "blocked %": 30.8,
+   "skill": 72.5
+  },
+  "18 m and farther": {
+   "a match": 0.56,
+   "goal %": 5.6,
+   "goals a match": 0.03,
+   "xG a match": 0.03,
+   "metres": 19.1,
+   "saved %": 70.8,
+   "blocked %": 20.8,
+   "skill": 73.26
+  },
+  "all": {
+   "a match": 8.31,
+   "goal %": 13.1,
+   "goals a match": 1.09,
+   "xG a match": 1.17,
+   "metres": 11.81,
+   "saved %": 45.2,
+   "blocked %": 34.9,
+   "skill": 72.96
+  },
+  "nobody but the keeper before him": {
+   "a match": 3.92,
+   "goal %": 15.5,
+   "goals a match": 0.61,
+   "xG a match": 0.63,
+   "metres": 12.53,
+   "saved %": 62.9,
+   "blocked %": 14.5,
+   "skill": 73.46
+  },
+  "one against one": {
+   "a match": 0.86,
+   "goal %": 30.9,
+   "goals a match": 0.27,
+   "xG a match": 0.2,
+   "metres": 8.81,
+   "saved %": 39.1,
+   "blocked %": 14.5,
+   "skill": 70.9
+  }
+ },
+ "whoever has somebody on him": {
+  "every half second": {
+   "a match": 324.56,
+   "men he can play it to": 0.61,
+   "none %": 66.1,
+   "two or more %": 18.5,
+   "one ahead of him %": 7,
+   "somebody runs forward %": 42.5
+  }
+ },
+ "a match, both teams": {
+  "passes": 57.69,
+  "completedPasses": 46.6,
+  "resolvedPasses": 57.69,
+  "passDistance": 923.81,
+  "dribbles": 50.72,
+  "dribbleDistance": 354.54,
+  "beats": 7.85,
+  "tackles": 27,
+  "tacklesWon": 11.72,
+  "tacklesLoose": 2.17,
+  "tacklesMissed": 13.11,
+  "duels": 45.47,
+  "fouls": 5.45,
+  "yellow": 0.39,
+  "red": 0.04,
+  "advantages": 1.23,
+  "ballWins": 24.7,
+  "shots": 9.74,
+  "shotsOnTarget": 4.55,
+  "goals": 1.62,
+  "xg": 1.71,
+  "blocks": 2.94,
+  "saves": 2.94,
+  "posts": 0.22,
+  "interceptions": 4.26,
+  "possessions": 31.18,
+  "possessionSeconds": 361.2,
+  "controlSeconds": 200.26,
+  "controls": 91.03,
+  "offsides": 1.12,
+  "crosses": 2.12,
+  "corners": 1.45,
+  "headers": 0.6,
+  "looseBalls": 4.74,
+  "wide": 1.82,
+  "keeperClaims": 1.09,
+  "penalties": 0.88,
+  "heelPasses": 3.62,
+  "userGoals": 0.73,
+  "opponentGoals": 0.88
+ }
+}
