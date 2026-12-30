@@ -1,6 +1,7 @@
 {
   "moment": { "seenMetres": 3, "openMetres": 1.4, "legsMetres": 0.3, "behindCosine": -0.2, "pastBallMetres": 0.1, "lateMetres": 1.6 },
   "thumb": { "offDegrees": 12, "withinMetres": 12, "leadSeconds": 0.2 },
+  "looseBall": { "offDegrees": 20, "asideMetres": 1.2, "withinMetres": 20, "raceSeconds": 0.3, "horizonSeconds": 4 },
   "timing": { "earlySeconds": 0.3, "lateSeconds": 0.25, "promisedSeconds": 0.5, "foresees": [{ "seconds": 0.1 }, { "seconds": 0.2, "legsMetres": 0.4 }], "againAfterSeconds": 0.4, "hammersFrom": 3, "hammersWithinSeconds": 1 },
   "cue": { "widthPixels": 18, "corners": 24, "steadySeconds": 0.1, "fadeSeconds": 0.2, "buzzMilliseconds": 12, "buzzAgainSeconds": 0.6 },
   "tackle": { "cooldownSeconds": 1.2, "blindError": { "least": 0.25, "most": 0.8 } },
