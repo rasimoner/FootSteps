@@ -375,9 +375,13 @@ Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu deği�
 
 `ball.flight.called`: pası oyuncu verdi, alıcı topu bekliyor ve vuruşla birlikte harekete geçer. `feet`: topu karşılamaya koşar. `run`: ara pası; koşusuna devam eder, rakip de yetişecekse topa döner. İsteğe bağlıdır; yokluğu takımın kendi pası demektir, bu yüzden göç yoktur.
 
-### Pil dostu ayarı (kayda girmez)
+### Parmağın payı (biçim değişmez)
 
-"Pil dostu" kariyere değil telefona aittir: tarayıcıda ayrı bir `footsteps-battery-saver` anahtarında durur, yedeğe ve içe aktarmaya girmez. Anahtar yoksa ayar kapalıdır.
+`defending.finger`: Oyuncu modunda elindeki adam (`playerId`) için halkanın hesabı: topun en son açık olduğu adım (`openTick`), oyuncuya en son söylendiği adım (`toldTick`), bekleyen ayağın en geç adımı (`waitsUntilTick`), son basışlar (`presses`) ve tuşa art arda basmanın sayıldığı son adım (`hammersUntilTick`). İsteğe bağlıdır; yokluğu "henüz bakılmadı" demektir, bu yüzden göç yoktur. Bilgisayarın maçlarında hiç oluşmaz.
+
+### Pil dostu ve Titreşim ayarları (kayda girmez)
+
+"Pil dostu" ve "Titreşim" kariyere değil telefona aittir: tarayıcıda ayrı `footsteps-battery-saver` ve `footsteps-vibration` anahtarlarında durur, yedeğe ve içe aktarmaya girmez. Anahtar yoksa Pil dostu kapalı, Titreşim açıktır.
 
 ### Oyuncu düzenleyicinin yazdıkları (biçim değişmez)
 
