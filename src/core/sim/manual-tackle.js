@@ -9,19 +9,20 @@ import { beginSimulationTackle, tickAfter } from './tackle-start.js';
 const { duels } = MATCH_SIM_DATA, KINDS = { slide: { kind: 'sliding', reach: duels.slidingReach }, tackle: { kind: 'standing', reach: duels.standingReach } };
 
 /* The player presses the button, whether it is a good moment or not. Whatever his man meets then he meets by the same rules as any other. */
-export function tryManualTackle(simulation, player, { victim, action, career }) {
+export function tryManualTackle(simulation, player, request) {
+  const { victim, action, career } = request;
   if (player.duel.nextTackleTick > simulation.tick || career && action === 'slide' && slideAtFreeBall(simulation, player)) return;
   if (!victim || victim.teamId === player.teamId) return;
   const { kind, reach } = KINDS[action] ?? KINDS.tackle;
   if (pointDistance(player.position, simulation.ball.position) > reach) return;
-  const isOpen = tackleMoment(simulation, player) === 'open';
   beginSimulationTackle(simulation, player, { victim, kind, manual: true });
-  if (career) useMoment(simulation, player.duel.tackle, isOpen);
+  if (career) useMoment(simulation, player, request);
 }
 
-function useMoment(simulation, tackle, isOpen) {
+function useMoment(simulation, player, { isInTime = tackleMoment(simulation, player) === 'open' }) {
+  const { tackle } = player.duel;
   tackle.manual = true;
-  if (!isOpen) swingAtIt(simulation, tackle);
+  if (!isInTime) swingAtIt(simulation, tackle);
   else if (tackle.kind === 'standing') footToBall(simulation, tackle);
   else tackle.pastAim = PLAYER_DEFENCE.slide.pastBallMetres;
 }

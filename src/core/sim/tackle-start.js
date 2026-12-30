@@ -43,7 +43,7 @@ export function foreseeCarrier(simulation, victim, seconds) {
   const shields = usesCareerGameplayRules(simulation) && rollsBallRoundHim(simulation, victim), motion = { ...victim, motionMode: isFree ? victim.motionMode : ownerDecision.selected };
   if (!isFree && (shields || ['pass', 'shot'].includes(motion.motionMode))) { motion.target = victim.position; motion.gait = 'walk'; }
   const { position: legs, heading } = predictSimulationPlayerPosition(motion, seconds), offset = MATCH_SIM_DATA.ball.footOffset;
-  if (isFree) return { legs, ball: predictSimulationBall(ball, seconds).position };
-  if (shields) return { legs, ball: { x: ball.position.x + legs.x - victim.position.x, y: ball.position.y + legs.y - victim.position.y } };
-  return { legs, ball: { x: legs.x + Math.cos(heading) * offset, y: legs.y + Math.sin(heading) * offset } };
+  if (isFree) return { legs, heading, ball: predictSimulationBall(ball, seconds).position };
+  if (shields) return { legs, heading, ball: { x: ball.position.x + legs.x - victim.position.x, y: ball.position.y + legs.y - victim.position.y } };
+  return { legs, heading, ball: { x: legs.x + Math.cos(heading) * offset, y: legs.y + Math.sin(heading) * offset } };
 }

@@ -19,7 +19,9 @@ import { beginRunningMove, isRunning } from './running-moves.js';
 import { endSimulationCarry, kickSimulationDribble, pushSimulationBallAhead } from './dribbling.js';
 import { hasShielded, turnToShield } from './shielding.js';
 import { standsUpToHim, stepUpToHim } from './defensive-stance.js';
+import { timeFoot } from './foot-timing.js';
 import { shadowBall } from './shadowing.js';
+import { steadyAtBall } from './steady-stick.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder, staysInShoulderRun, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
 // Commands only select a target and gait. Acceleration, touches and challenges stay in the normal step.
@@ -130,8 +132,13 @@ export function steerManualPlayer(simulation, control) {
   if (keepsAtTackle(player) || continueRun(players, control) || !canSteer(player)) return;
   const { ownerId, carry, heldBy } = simulation.ball, carrier = ownerId ?? carry?.playerId;
   if (player.id === carrier || heldBy) return;
-  if (control.defend && defendBall(simulation, player, { ...control, victim: players.get(carrier) })) return;
-  runWithoutBall(simulation, player, control);
+  if (control.defend) runAtTheirBall(simulation, player, { ...control, victim: players.get(carrier) });
+  else runWithoutBall(simulation, player, control);
+}
+
+function runAtTheirBall(simulation, player, asked) {
+  const control = asked.career && asked.victim ? steadyAtBall(simulation, player, asked) : asked;
+  if (!defendBall(simulation, player, control)) runWithoutBall(simulation, player, control);
 }
 
 function runWithoutBall(simulation, player, control) {
@@ -152,8 +159,9 @@ function canSteer(player) {
   return player && player.slot !== 'GK' && !player.duel.tackle && !player.sentOff;
 }
 
-function defendBall(simulation, player, request) {
+function defendBall(simulation, player, asked) {
   if (player.duel.state === 'grounded') return true;
+  const request = timedByFinger(simulation, player, asked);
   if (staysInShoulderRun(simulation, player, request)) { runShoulderToShoulder(player, request.victim); return true; }
   if (standsUpToHim(player, request)) { stepUpToHim(player, request); return true; }
   if (request.action === 'press' || request.action === 'track') return trackBall(simulation, player, request);
@@ -164,6 +172,8 @@ function defendBall(simulation, player, request) {
   if (request.action === 'slide' || request.action === 'tackle') tryManualTackle(simulation, player, request);
   return !!player.duel.tackle;
 }
+
+const timedByFinger = (simulation, player, asked) => asked.career && !usesManualShoulder(player, asked) ? timeFoot(simulation, player, asked) : asked;
 
 function trackBall(simulation, player, request) {
   player.target = { ...simulation.ball.position };

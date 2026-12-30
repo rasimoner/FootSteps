@@ -3,6 +3,7 @@ import PASS_DATA from '../../data/player-passes.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
+import { watchOpening } from '../sim/foot-timing.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
 import { chooseDefender, followTheirPass, secondManOf, stickOfDefender } from './defender-selection.js';
 import { santraDirection } from './pass-aim.js';
@@ -264,6 +265,11 @@ export function stepDerby(game, input = {}) {
   trackRebound(game);
   updateSelection(game, input);
   if (sim.ball.restart || sim.match.phase !== 'playing') game.pending = null;
+  watchForThePlayer(game);
+}
+
+function watchForThePlayer({ simulation, separateTackles, manual, defending, waiting, selectedId }) {
+  if (separateTackles && manual && defending && !waiting) watchOpening(simulation, selectedId);
 }
 
 // One controller per live simulation. Pointer state is transient and never part of a save.
