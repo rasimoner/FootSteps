@@ -49,4 +49,4 @@ function noteKeeper(duel, { shot }) {
   if (shot) duel.shotAt = { metres: metres(shot.fromPos, placeAt(0, 0, team)), out: depthOf(position, team) };
 }
 
-module.exports = { duelWatcher };
+module.exports = { duelWatcher, isAlone };
