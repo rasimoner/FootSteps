@@ -18,7 +18,7 @@ const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844
 const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, BOUNCE_MILLISECONDS = 3200, LONG_BALL_MILLISECONDS = 4000, SLIDE_PIXELS = 40, RUN_ON_MILLISECONDS = 1000, BACK_AGAIN_MILLISECONDS = 3000, AT_HIS_MAN_MILLISECONDS = 1200, PAST_HIM_MILLISECONDS = 1300, PASS_AND_RUN_MILLISECONDS = 2200, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const PRESS_MILLISECONDS = 1000, BETWEEN_PRESSES_MILLISECONDS = 150, TACKLE_MILLISECONDS = 800, AT_THE_KEEPER_MILLISECONDS = 1600, ASIDE_MILLISECONDS = 800;
 const GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 80, HELP_MILLISECONDS = 2500, THROW_MILLISECONDS = 1700;
-const RING_PIXELS = { least: 16, most: 22 };
+const REACTION_MILLISECONDS = 350, RING_PIXELS = { least: 16, most: 22 };
 const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, AT_THE_BALL_METRES = 3, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
 
 const server = await pagesServer(folder, { port: 0 });
@@ -241,7 +241,7 @@ async function takesThePassAlong(page) {
   assert.ok(holds(simulation, start), 'with the ball');
 }
 
-// The thumb pushes at the opponent until the ring round the ball is there, and then the other one presses the button once.
+// The thumb pushes at the opponent until the ring round the ball is there, and the other one presses the button once, as late after it as people do.
 async function winsTheBallCleanly(page) {
   await openPlayerScene(page, 'win-it-clean', DEFENDING);
   await picture(page, `win-it-clean-${page.position}`);
@@ -252,6 +252,7 @@ async function winsTheBallCleanly(page) {
   await touch('touchStart', thumb);
   for (let glance = 0; glance < LONGEST_GLANCES && !await isOpen(); glance++) await page.clock.runFor(GLANCE_MILLISECONDS);
   await assertRingIsSeen(page);
+  await page.clock.runFor(REACTION_MILLISECONDS);
   await swipes(page, touch, { thumb, button: 'run', slide: AT_REST });
   await page.clock.runFor(TACKLE_MILLISECONDS);
   await touch('touchEnd');

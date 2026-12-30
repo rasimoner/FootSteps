@@ -31,8 +31,8 @@ function fingerSummary(fingers) {
 const tackleRow = tackles => ({ tackles: tackles.length, 'won cleanly %': share(tackles, isWon), 'foul %': share(tackles, ({ end }) => end === 'foul'), 'missed %': share(tackles, ({ end }) => end === 'missed') });
 
 function tackleRows(tackles) {
-  const { 'in time': timely = [], ...others } = groupBy(tackles, 'timing');
-  return { 'in time': tackleRow(timely), 'at the wrong time': tackleRow(Object.values(others).flat()), ...Object.fromEntries(Object.entries(others).map(([timing, rows]) => [`  ${timing}`, tackleRow(rows)])) };
+  const { 'in time': timely = [], ...others } = groupBy(tackles, 'timing'), wrong = Object.values(others).flat();
+  return { 'in time': tackleRow(timely), 'at the wrong time': tackleRow(wrong), 'at the wrong time, and nothing opens within 0.3 s': tackleRow(wrong.filter(({ opensSoon }) => !opensSoon)), ...Object.fromEntries(Object.entries(others).map(([timing, rows]) => [`  ${timing}`, tackleRow(rows)])) };
 }
 
 const slideRow = slides => ({ balls: slides.length, 'slides %': share(slides, ({ hasSlid }) => hasSlid), 'gets a leg to it %': share(slides, ({ hasBall }) => hasBall), 'foul %': share(slides, ({ isFoul }) => isFoul), 'they have it after all %': share(slides, ({ theyKeepIt }) => theyKeepIt) });
