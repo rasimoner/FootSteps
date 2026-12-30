@@ -6,7 +6,7 @@ import { subtractPoints } from './geometry.js';
 
 const { asin, min, max, abs, sign, hypot, cos, sin } = Math;
 const settings = BODY_DATA.path;
-const straight = new Map();
+const farthestClearance = max(settings.teamMateClearanceMetres, settings.clearanceMetres), straight = new Map();
 
 /* Where each man has to run at to get to his target without running into somebody on the way. An opponent is passed close
    by, on the side of the ball if he has it; a team-mate gets more room, and gives it to the one with the ball. The stick,
@@ -14,9 +14,10 @@ const straight = new Map();
 export function aimsRoundBodies(simulation, control) {
   if (!usesCareerGameplayRules(simulation)) return straight;
   const { players, byId } = simulationRuntime(simulation), { ball } = simulation, carrier = byId.get(ball.ownerId ?? ball.carry?.playerId);
-  const onPitch = players.filter(player => !player.sentOff), free = onPitch.filter(player => player.id !== control?.playerId && choosesHisWay(player, ball)), aims = new Map();
-  for (const player of free) {
-    const others = whoIsInHisWay(simulation, player, { onPitch, carrier }), turn = turnRoundOthers(player, { others, carrier, ball });
+  const onPitch = players.filter(player => !player.sentOff), bodies = onPitch.map(bodyOf), aims = new Map();
+  for (const player of onPitch) {
+    if (player.id === control?.playerId || !choosesHisWay(player, ball)) continue;
+    const turn = turnRoundOthers(player, { bodies, goesRound: whomHeGoesRound(simulation, player, carrier), carrier, ball });
     if (turn) aims.set(player, turned(player, turn));
   }
   return aims;
@@ -24,22 +25,30 @@ export function aimsRoundBodies(simulation, control) {
 
 /* The one with the ball leaves it to his team-mates to give way. Who presses a man who stands on the ball goes round him
    closer than that already, and two who run shoulder to shoulder look for each other. */
-function whoIsInHisWay({ defending }, player, { onPitch, carrier }) {
-  if (player === carrier) return onPitch.filter(({ id, teamId }) => teamId !== player.teamId && id !== defending.shoulderRun?.defenderId);
-  if (player.id === defending.shoulderRun?.defenderId) return onPitch.filter(other => other !== carrier);
+function whomHeGoesRound({ defending }, player, carrier) {
+  if (player === carrier) return ({ id, teamId }) => teamId !== player.teamId && id !== defending.shoulderRun?.defenderId;
   const presses = player.motionMode === 'jockey' && carrier && player.teamId !== carrier.teamId && defending.standing?.pressedSinceTick != null;
-  return presses ? onPitch.filter(other => other !== carrier) : onPitch;
+  return presses || player.id === defending.shoulderRun?.defenderId ? other => other !== carrier : () => true;
+}
+
+// Where everybody is and how far he can run while anybody looks ahead: the same for all who look, and they are many.
+function bodyOf(player) {
+  const { position: { x, y }, velocity } = player;
+  return { player, x, y, runs: (abs(velocity.x) + abs(velocity.y)) * settings.lookSeconds };
 }
 
 const choosesHisWay = ({ id, duel, motionMode }, { ownerId, carry }) => duel.state !== 'grounded' && !duel.tackle && motionMode !== 'strike' && !(carry?.skill && id === (ownerId ?? carry.playerId));
 
-function turnRoundOthers(player, { others, carrier, ball }) {
+function turnRoundOthers(player, { bodies, goesRound, carrier, ball }) {
   const way = subtractPoints(player.target, player.position), distance = hypot(way.x, way.y);
   if (distance <= MATCH_SIM_DATA.movement.arrivalRadius) return 0;
   const speed = max(settings.setOffSpeed, hypot(player.velocity.x, player.velocity.y)), going = { x: way.x / distance * speed, y: way.y / distance * speed };
+  const { x, y } = player.position, farthest = farthestClearance + (abs(going.x) + abs(going.y)) * settings.lookSeconds + settings.lookMetres;
   let nearest = null;
-  for (const other of others) {
-    const meeting = other === player ? null : meetingWith(player, other, { going, seconds: distance / speed });
+  // Most of them are nowhere near, which shows without a single root.
+  for (const body of bodies) {
+    if (max(abs(body.x - x), abs(body.y - y)) > farthest + body.runs || body.player === player || !goesRound(body.player)) continue;
+    const meeting = meetingWith(player, body.player, { going, seconds: distance / speed });
     if (meeting && (!nearest || meeting.seconds < nearest.seconds)) nearest = meeting;
   }
   return nearest ? turnAside(player, nearest, { carrier, ball, speed }) : 0;

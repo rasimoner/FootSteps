@@ -7,11 +7,21 @@ export function simulationRuntime(simulation) {
   let runtime = runtimes.get(simulation);
   if (!runtime) {
     const players = simulation.teams.flatMap(team => team.players);
+    giveSameFields(players);
     runtime = { random: R(simulation.rngState), players, byId: new Map(players.map(player => [player.id, player])),
       previousPositions: new Float64Array(players.length * 2), chaseTicks: new Map() };
     runtimes.set(simulation, runtime);
   }
   return runtime;
+}
+
+/* These come to some players and not to others in the course of a match, and a JavaScript engine is much slower with objects that differ in their
+   fields. Undefined ones are not saved. */
+function giveSameFields(players) {
+  for (const player of players) {
+    player.instruction ??= undefined;
+    player.push ??= undefined;
+  }
 }
 
 export function invalidateSimulationRuntime(simulation) {
