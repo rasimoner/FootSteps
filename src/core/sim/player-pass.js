@@ -11,7 +11,7 @@ import { lobSeconds } from './known-lobs.js';
 import { crossPlaces, crossWorth } from './player-cross.js';
 import { missedThroughCost, throughPlaces, throughWorth } from './through-ball.js';
 
-const { lead, arrival, openness: { enoughMetres, unreachableCost }, cross, usualPower } = PASS_DATA, { minPass, passGain } = SANTRA_DATA.derby, { pitch } = MATCH_SIM_DATA, MOST_OPENNESS = 1;
+const { lead, arrival, openness: { enoughMetres, unreachableCost }, cross, usualPower, meantPlace } = PASS_DATA, { minPass, passGain } = SANTRA_DATA.derby, { pitch } = MATCH_SIM_DATA, MOST_OPENNESS = 1;
 
 const asPromised = (scene, plan, { promise }) => promise, none = () => 0;
 
@@ -33,8 +33,8 @@ export const planPlayerPass = (simulation, passer, { receiver, ...asked }) => pl
 
 /* The best of the places in which any of them can have it. The way of the ball takes long to find out, and how much room it has even longer:
    nothing is asked about a place that cannot be better than the best so far. `usefulness` is what else counts, told by who is there when. */
-export function planPassToOneOf(simulation, passer, { receivers, request, from, usefulness = () => 0 }) {
-  const kind = KINDS[request?.kind] ?? KINDS.usual, scenes = receivers.map(receiver => sceneOf(simulation, passer, { receiver, request, from, kind }));
+export function planPassToOneOf(simulation, passer, { receivers, request, from, meant, usefulness = () => 0 }) {
+  const kind = KINDS[request?.kind] ?? KINDS.usual, scenes = receivers.map(receiver => sceneOf(simulation, passer, { receiver, request, from, kind, meant }));
   const places = scenes.flatMap(scene => kind.places(scene).map(place => promisedIn(scene, place, usefulness))).toSorted((left, right) => right.promise - left.promise);
   let best = null;
   for (const place of places) {
@@ -59,15 +59,18 @@ function betterPass({ scene, ...place }, { kind, toBeat }) {
 
 function promisedIn(scene, place, usefulness) {
   const race = place.race ?? scene.raceTo(place.target);
-  return { ...place, scene, race, promise: place.promise + usefulness(race) };
+  return { ...place, scene, race, promise: place.promise + usefulness(race) + (isMeant(scene, place) ? meantPlace.worth : 0) };
 }
 
-function sceneOf(simulation, passer, { receiver, request, from, kind }) {
+// Where his body has already turned to: he plays it somewhere else only for something that is clearly better.
+const isMeant = ({ meant }, { target }) => !!meant && pointDistance(meant, target) <= meantPlace.withinMetres;
+
+function sceneOf(simulation, passer, { receiver, request, from, kind, meant }) {
   const power = clampSimValue(request?.power ?? usualPower, 0, 1);
   const pass = { fromId: passer.id, toId: receiver.id, called: 'feet', charge: power, powerFactor: minPass + passGain * power, ...(from ? { strikeFrom: { ...from } } : {}), ...kind.struck(power) };
   const opponents = simulation.teams.find(({ id }) => id !== passer.teamId).players.filter(simulationPlayerAvailable);
   const raceTo = target => preparePassEvaluation(simulation, { ...pass, target });
-  return { simulation, passer, receiver, request, pass, opponents, raceTo, start: from ?? simulation.ball.position };
+  return { simulation, passer, receiver, request, meant, pass, opponents, raceTo, start: from ?? simulation.ball.position };
 }
 
 function playedTo({ simulation, passer, pass }, { target, struck, race }) {

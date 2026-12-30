@@ -45,10 +45,10 @@ function shotOption(simulation, owner, { request, target }) {
   return request ? manualShotOption(simulation, owner, { ...request, settledLateral:target?.y }) : evaluateSimulationShot(simulation, owner);
 }
 
-// With his leg on its way he can no longer chip a ball that he meant to roll, nor the other way round.
-function playerPass(simulation, owner, { receiverId, request, technique, committedAt, lofted }) {
+// With his leg on its way he can no longer chip a ball that he meant to roll, nor the other way round, and he does not waver between two places.
+function playerPass(simulation, owner, { receiverId, request, technique, committedAt, lofted, target }) {
   const receiver = simulationRuntime(simulation).byId.get(receiverId), isDecided = technique != null && committedAt != null;
-  return planPlayerPass(simulation, owner, { receiver, request: isDecided ? { ...request, lofted: !!lofted } : request });
+  return planPlayerPass(simulation, owner, { receiver, ...isDecided ? { request: { ...request, lofted: !!lofted }, meant: target } : { request } });
 }
 
 function releaseStrike(simulation, owner, { strike, cue }) {
