@@ -1,0 +1,90 @@
+# Bilgisayarın hücumu, kendi kendine savunma ve boştaki top (0.48.2 → 0.49.0)
+
+_Ölçüm sürüyor: ÖZET_
+
+Aşağıdaki hücum sayıları **ayarda hiç kullanmadığım 128 maçtan** (3000-3127), iki takımı da bilgisayar oynarken, iki takımın toplamıdır. Ayar 0-239 arasındaki 240 maçta yapıldı. Oyuncu modu sayıları yine kullanılmamış maçlardan gelir.
+
+## Senin ölçümün, benim ölçümüm
+
+64 maç, iki takım toplamı, senin tanımına en yakın saydığım biçimde:
+
+| | Senin, 0.46.0 → 0.48.2 | Benim, 0.46.0 → 0.48.2 |
+|---|---|---|
+| 25 m'den yakına ulaşan atak | 15,9 → 9,5 | 12,8 → 8,9 |
+| En ileri 35-70 m'de biten | 11,5 → 17,6 | 14,6 → 17,6 |
+| Bunlardan müdahaleyle biten | 4,2 → 9,9 | 5,9 → 9,7 |
+| Şut | 9,7 → 7,1 | 9,4 → 7,1 |
+| 18 m'den uzak şut | → 0,3 | → 0,4 |
+| Karşı karşıya gol oranı | %34 → %25 | %33 → %19 |
+
+**0.48.2 sayıların doğru.** Fark 0.46.0'da: sende yakına ulaşan atak 15,9, bende 12,8. Ben top kapılınca, taç, korner ya da serbest vuruş olunca yeni bir atak başlatıyorum; sen aynı sürüşü iki atak sayıyor olabilirsin. Yönü ve nedeni aynı. Benim sayımımla **0.46.0 düzeyi 12,8**; "en az 13" hedefi bu sayımla 0.46.0'ın biraz üstüdür.
+
+## Hedefler
+
+_Ölçüm sürüyor: HEDEFLER_
+
+## Tutmayanlar ve sınırda kalanlar
+
+- **25 metreye ulaşan atak: 12,6 (hedef 13).** Atakların ulaşan payı %27'den %41'e çıktı ve 0.46.0'ı (%34) geçti. Sayı yine de 13'ün altında, çünkü topu daha uzun tutan takımlar maçta daha az atak yapıyor (34,6 → 30,8). Yolda kalanları artık müdahale değil, kesilen pas (3,1 → 5,3) ve ofsayt (1,3 → 1,9) durduruyor.
+- **Gol: 2,5 (hedef en çok 2,3).** Fazlası karşı karşıyadan: hem daha sık geliyor (1,4 → 2,0) hem senin istediğin oranda giriyor (%41). Düşürmenin yolu şut puanına, gol olasılığına ya da kaleciye dokunmaktı; ona dokunmadım. Kafa vuruşundan sonraki ayara bıraktım.
+- **En az iki pas seçeneği: kısmen.** Topçuya ilk adam geldiği anda kesilmeyecek en az iki pası olan anlar %51'den %60'a çıktı, hiç pası olmayan anlar %19'dan %12'ye indi. Önünde boş arkadaşı olan anlar %5'ten %12'ye çıktı. Her an iki seçenek demek değil: savunma da yolları kapatıyor.
+- **Kazanılan müdahale fazla düştü.** Bütün sahada maç başına 12,9'dan 3,3'e. Hedefin (35-70 m'de en çok 6,5) çok altında: 2,2. Savunma yine aynı sıklıkta geliyor (28,8 → 22,9 deneme), ama top çoğu zaman o gelmeden çıkıyor.
+
+## A. Bilgisayarın hücumu
+
+- **Orta saha.** Topçu her pasın gerçekten ne kadar açık olduğunu görür: topun yolu ile rakip ayakların yetişeceği yer arasındaki metre. Üstüne 2,5 metreden yakına biri gelince kısa pas, duvar pası, boş kanada çevirme ve geriye çıkış arasından seçer. Önü açıksa sürer.
+- **Yardım.** Topçuya her an üç arkadaşı farklı açılardan gelir; en az biri de ileri koşar.
+- **Son 25 metre.** Top kapılınca, topun arkasında en çok yedi rakip varken 8 saniye boyunca üç hücumcu hemen koşar, topçu ileri oynar. Yerleşik savunmaya karşı kanattan orta, ara pası ve ceza sahası önüne dönüş arasında seçer.
+- **Kale önü.** Arkadaşının gol beklentisi kendisininkinin 1,7 katından fazlaysa ona verir. Önü açıksa ve basan yoksa yaklaşır.
+- **Uzaktan şut.** 18-28 metreden, önü açıksa ve bitiriciliği, tekniği ve soğukkanlılığı iyiyse (100 üzerinden 66 ve üstü) bazen dener.
+- **Karşı karşıya.** 15 metreye kadar yaklaşır ve köşeye plase vurur. Kaleci çıkıp gelirse yanından geçer ya da üstünden aşırır. Soğukkanlı oyuncu direğe daha yakın ve daha az şaşarak vurur.
+- **Dönüş ve topuk.** Pas vermeden önce adamına döner; topuk yalnız tam arkasındaki adam içindir.
+
+_Ölçüm sürüyor: TAKTIK_
+
+## B. Oyuncu modu
+
+- **Kendi kendine savunma.** Joystick boşken elindeki adam, sen başkasını yönetirken topa en yakın arkadaşın: topla kale arasına girer, yan döner, iki metre önünde durur ve top 0,4 saniye açıkta kalınca ayağını uzatır. Joystick ya da tuş çalışıyorsa müdahale senin tuşunda.
+- **Boştaki top.** Joystick topa doğruysa (20 dereceye kadar şaşman sayılmaz) oyuncun topla buluşacağı yere koşar, son adımda yavaşlar ve alır. Açıkça başka yöne bakıyorsa karışmaz. Rakip topu önce alacaksa yine alır.
+
+_Ölçüm sürüyor: B_
+
+## C. Küçük hatalar
+
+- **Yön tuşu.** Oyun durup devam edince parmağının o anki yerinden sürer. Görünmeyen dokunma alanı dörtte bir büyüdü ve hiçbir tuşa binmiyor.
+- **Mod.** Yalnız sen değiştirirsin. Başka sekmede ve 2D'de adamını bilgisayar oynatır, 3D sahaya dönünce kumanda yine sende. **Tuşlar küçük ekrana sığsın diye** kartın boyuna göre küçülür; kart çok alçaksa (150 pikselden az) tek sıraya dizilir. Alternatifi tuşları gizlemekti; o zaman ekranı küçültünce adamını yönetemezdin.
+- **Tam ekran.** Maç tam ekran açılır. İkinci yarı, sakatlık değişikliği ve duraklatma menüsü nasıl bıraktıysan öyle döner. Kayıttan açılan maç da tam ekran gelir.
+
+_Ölçüm sürüyor: CDENEME_
+
+## Kendi fikirlerim
+
+Üçünü ayrı ayrı 240'ar maçta açıp kapattım:
+
+| Fikir | Açık / kapalı | Sonuç |
+|---|---|---|
+| **Kötü şutu bırakmak.** Beklentisi 0,07'nin altındaysa ve pası varsa vurmaz | 18 metreden yakın kötü şut 1,42 / 1,77; gol 2,42 / 2,24 (tek başına şanstan ayrılmaz) | **kaldı** |
+| Ver-kaç: pası veren ileri koşar | 25 m'ye ulaşan 12,79 / 12,85; maçta 8 pas eksik | çıkarıldı |
+| Bekin bindirmesi: kanatta topçunun dışından koşar | orta 3,60 / 3,65; 25 m'ye ulaşan 12,79 / 12,91 | çıkarıldı |
+
+Son ikisi hiçbir sayıyı oynatmadı: yardıma gelen üç kişi ve ileri koşan adam bu işi zaten yapıyor. Kodları da silindi.
+
+## Korunanlar
+
+_Ölçüm sürüyor: KORUNAN_
+
+## Seçimlerim
+
+- **Karşında sen varken topçu topu 0.48.2'deki kadar korur.** Yeni hücum topu çok erken oynadığı için geç basan parmağın kazanması %71'den %61'e düşmüştü. Topçu artık yalnız senin yönettiğin adam 4 metre içindeyken topu eskisi gibi saklıyor; bilgisayar bilgisayara karşı oynarken bu kural hiç çalışmaz.
+- **Hızlı çıkış** top kapıldıktan sonraki 8 saniyeyi kapsar; savunma ondan önce yerleşirse biter.
+- **Uzaktan vuran** oyuncuyu bitiricilik, teknik ve soğukkanlılığın ortalamasıyla seçtim; ayrı bir "uzaktan şut" özelliği yok.
+
+## Bilmen gereken
+
+- **Maçın havası değişti.** Pas 57'den 89'a çıktı, uzun ve havadan top azaldı, faul 5,1'den 6,6'ya, korner 1,3'ten 2,1'e çıktı.
+- **İkinci Adam tek başına daha az işe yarıyor** (%45 → %41), çünkü rakip topu daha erken veriyor. Kendin de halkada basarsan fark küçük: %76 → %74.
+- **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %65. Sınırı geç basan el için koymuştun, o %67,5'ten %65,8'e indi.
+- **Topla dönüş çizimi.** 25 saniyelik yaklaşık 15 parçanın birinde top, ayak değmeden dönüyor; 0.48.2'de 44 parçada hiç görmemiştim. Yeni animasyon istemediğin için bıraktım.
+- **Çökme düzeltildi.** Yere yatmış kaleci, gol sonrası santrada maçı çökertebiliyordu. 0.48.2'de de vardı.
+- **"Maçı sonuna geç"** tam ekranda görünmüyor; önce ekranı küçültmen gerekir.
+- **Eski iki tarayıcı denemesi bozuk.** `career-keyboard` ve `career-goal-celebrations` 0.48.2'de de geçmiyordu ve otomatik kontrolde yok. Bu işte ellemedim.
