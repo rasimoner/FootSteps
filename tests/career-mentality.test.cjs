@@ -58,7 +58,7 @@ test('a real safe autonomous outlet changes with mentality while a requested rec
     sim.match.phase='playing';sim.liveBall=true;
     for(const p of team.players){p.sentOff=![a,b,c].includes(p);p.velocity={x:0,y:0};}
     for(const p of sim.teams.find(t=>t!==team).players){p.position={x:-44,y:30};p.velocity={x:0,y:0};}
-    a.position={x:0,y:0};a.heading=0;b.position={x:3,y:22};c.position={x:0,y:-18};
+    a.position={x:0,y:0};a.heading=0;b.position={x:3,y:30};c.position={x:0,y:-16};
     placeSimulationBall(sim,{ownerId:a.id,teamId:team.id,position:{x:0,y:0}});
     function select(mentality){team.tactics.mentality=mentality;invalidateSimulationRuntime(sim);return evaluateSimulationOwnerOptions(sim,a).pass.option;}
   `);

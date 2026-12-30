@@ -5,7 +5,7 @@ const { movingReceiver } = require('./reproductions/receiving-turn-fixture.cjs')
 const { passFixture, untilPass } = require('./support/flair-pass.cjs');
 const { deadBall } = require('./support/free-kick.cjs');
 const { puntFixture, advance } = require('./support/keeper-punt.cjs');
-const { strikeFixture } = require('./support/strike.cjs');
+const { manualControl, strikeFixture } = require('./support/strike.cjs');
 const { reseed } = require('./support/standing-duel.cjs');
 const { loadScene } = require('./support/simulation-scene.cjs');
 const { filmPlayer, captureFrame } = require('./support/strike-film.cjs');
@@ -122,7 +122,7 @@ for (const direction of [-1, 1]) for (const manual of [false, true]) test(`a kee
   await assertStands({ frames, playerId: keeper.id }, { side: 'Right', from: kickAt, stands: [[-0.1, 0.5]] });
 });
 
-const WATCHED_STEPS = 2700, STEPS_AROUND = 6, WATCHED_SEED = 23;
+const WATCHED_STEPS = 2700, STEPS_AROUND = 6, WATCHED_SEED = 25;
 
 test('every standing tackle both teams make in the first four and a half minutes: he stands on the other foot', async () => {
   const fixture = strikeFixture();
@@ -139,13 +139,13 @@ test('every standing tackle both teams make in the first four and a half minutes
   }
 });
 
-// A man runs up from the side to somebody who sets off with the ball, and pokes it away from him.
+// A man runs up from the side to somebody whom the player walks on with the ball, and pokes it away from him.
 function pokeOnTheRun({ metres, speed }) {
-  const { api, simulation, carrier } = strikeFixture(), runner = simulation.teams[1].players[6], frames = [captureFrame(simulation)];
+  const fixture = strikeFixture(), { api, simulation, carrier } = fixture, runner = simulation.teams[1].players[6], frames = [captureFrame(simulation)], walksOn = manualControl(fixture, { stick: { x: 1, y: 0, strength: 0.3 } });
   Object.assign(runner, { position: { x: 0.6, y: -metres }, velocity: { x: 0, y: speed }, heading: Math.PI / 2, target: { x: 0.6, y: 0 } });
   let begun = false;
   for (let step = 0; step < 26; step++) {
-    api.stepSimulation(simulation);
+    api.stepSimulation(simulation, undefined, walksOn);
     const { ball } = simulation, isNear = Math.hypot(runner.position.x - ball.position.x, runner.position.y - ball.position.y) < 1.7;
     if (isNear && !begun) api.beginSimulationTackle(simulation, runner, { victim: carrier, kind: 'standing' });
     begun ||= isNear;

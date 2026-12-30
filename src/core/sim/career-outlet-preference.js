@@ -1,13 +1,13 @@
 import { careerMentalityPassPreference } from './career-mentality.js';
 import { careerCrossPassPreference } from './career-cross-choice.js';
+import { breakPassPreference } from './fast-break.js';
+import { pressedOutletPreference } from './pressed-outlet.js';
+import { characterPassPreference } from './team-character.js';
 import { careerTeamOrderPassPreference } from './team-orders.js';
 
 export function careerOutletPreference(simulation, team, owner) {
-  const mentality = careerMentalityPassPreference(simulation, team);
-  const cross = careerCrossPassPreference(simulation, team, owner);
-  const order = careerTeamOrderPassPreference(simulation, team);
-  if (!order) return combinePreferences(mentality, cross);
-  return combinePreferences(combinePreferences(mentality, cross), order);
+  return [careerMentalityPassPreference(simulation, team), careerCrossPassPreference(simulation, team, owner), careerTeamOrderPassPreference(simulation, team),
+    pressedOutletPreference(simulation, team, owner), breakPassPreference(simulation, team), characterPassPreference(simulation, team)].reduce(combinePreferences, null);
 }
 
 function combinePreferences(left, right) {

@@ -74,7 +74,7 @@ test('real pass evaluation changes the outlet but a requested pass keeps its rec
   g.run(`[a,b,c]=team.players.slice(-3);
     Object.assign(sim.ball,{ownerId:a.id,teamId:team.id,position:{x:12,y:0},ownerSinceTick:52,restart:null,carry:null});
     for(const p of team.players){p.sentOff=![a,b,c].includes(p);p.velocity={x:0,y:0};}
-    [a.position,b.position,c.position]=[{x:12,y:0},{x:6,y:16},{x:13,y:-10}];
+    [a.position,b.position,c.position]=[{x:12,y:0},{x:6,y:16},{x:13,y:-8}];
     sim.teams.find(t=>t!==team).players.forEach(p=>p.position={x:-44,y:30});
     invalidateSimulationRuntime(sim);`);
   assert.equal(g.run('evaluateSimulationOwnerOptions(sim,a).pass.option.toId'),g.run('b.id'));

@@ -15,6 +15,8 @@ import { sprintsBack } from './loss-reaction.js';
 import { canPressNow, hasToReact } from './press-choice.js';
 import { planTeamDefence } from './team-defence.js';
 import { patientOutletDepth, quickOutletDepth } from './team-orders.js';
+import { careerHelpers } from './career-helpers.js';
+import { hurriesToHelp } from './support-spots.js';
 import { standsOffside } from './offside-line.js';
 import { movementGait } from './player-movement.js';
 import { fitTeamTarget, simAnchorPosition, simKeeperTarget, simTeamShape, teamOwnsSimBall } from './team-shape.js';
@@ -91,6 +93,12 @@ function planAttackingRoles(context) {
     target.x += team.direction * (MATCH_SIM_DATA.roles.depthRunDistance + (team.tactics.approach === 'Kontra' ? tacticalDepthBonus(team) : 0));
     assignSimRole(context, runner, { role: 'depth', target });
   }
+  if (usesCareerGameplayRules(simulation)) for (const { player, ...job } of careerHelpers(context)) assignSimRole(context, player, job);
+  else planFixedSupport(context, flow);
+}
+
+function planFixedSupport(context, flow) {
+  const { simulation, team } = context;
   for (let index = 0; index < MATCH_SIM_DATA.roles.supportCount; index++) {
     const side = index % 2 ? 1 : -1;
     const target = simSupportTarget(simulation.ball.position, team.direction, side);
@@ -184,7 +192,7 @@ function applyPlayerDecision(context, player) {
 function gaitForJob({ simulation, team }, player) {
   const metres = pointDistance(player.position, player.target);
   if (usesCareerGameplayRules(simulation)) {
-    if (returnsOnside({ simulation, team }, player) || sprintsBack(team, metres)) return 'sprint';
+    if (returnsOnside({ simulation, team }, player) || sprintsBack(team, metres) || hurriesToHelp(player, metres)) return 'sprint';
   }
   return movementGait(player.role, metres);
 }

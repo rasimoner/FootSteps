@@ -20,9 +20,12 @@ const isOpenPlay = ({ type, penalty, restartKind }) => type === 'shot' && !penal
 
 // The teams change ends at half-time, so where the goal is has to be asked at once.
 function whenStruck({ teams }, { fromPos, xg, style, teamId, fromId }, last) {
-  const shooters = teams.find(({ id }) => id === teamId), rival = teams.find(({ id }) => id !== teamId), { finishing, technique, composure } = shooters.players.find(({ id }) => id === fromId).attributes, isKnown = last?.id === fromId;
-  return { metres: metres(fromPos, placeAt(0, 0, rival)), xg, style, isAlone: isKnown && last.isAlone, isThrough: isThrough(rival, fromPos), keeperOut: isKnown ? last.keeperOut : null, skill: (finishing + technique + composure) / 3 };
+  const shooters = teams.find(({ id }) => id === teamId), rival = teams.find(({ id }) => id !== teamId), isKnown = last?.id === fromId;
+  return { metres: metres(fromPos, placeAt(0, 0, rival)), xg, style, isAlone: isKnown && last.isAlone, isThrough: isThrough(rival, fromPos), keeperOut: isKnown ? last.keeperOut : null, skill: skillOf(shooters.players.find(({ id }) => id === fromId)) };
 }
+
+// Null for one who has been taken off in the very moment he struck it.
+const skillOf = shooter => (shooter ? (shooter.attributes.finishing + shooter.attributes.technique + shooter.attributes.composure) / 3 : null);
 
 // One against one: every defender is farther from the goal line than the ball.
 function isThrough(rival, ball) {

@@ -64,12 +64,12 @@ test('real available outlet changes while the explicit recipient stays under use
     a.position={x:0,y:0};a.heading=0;placeSimulationBall(sim,{ownerId:a.id,teamId:team.id,position:{x:0,y:0}});
     function rank(order){setSimulationTeamOrders(team,order?[order]:[]);invalidateSimulationRuntime(sim);return evaluateSimulationOwnerOptions(sim,a).pass.option;}
   `);
-  g.run('team.phase="winning";team.tactics.tempo="Yüksek";team.tactics.passingStyle="Direkt";b.position={x:5,y:23};c.position={x:2,y:-10}');
+  g.run('team.phase="winning";team.tactics.tempo="Yüksek";team.tactics.passingStyle="Direkt";b.position={x:8,y:21};c.position={x:6,y:-10}');
   const normal = g.json('rank(null)'), quick = g.json('rank("quick")');
   assert.ok(normal.safe && quick.safe);
   assert.notEqual(normal.toId, quick.toId);
   assert.ok(quick.target.x>normal.target.x);
-  g.run('team.phase="possession";team.tactics.tempo="Düşük";team.tactics.passingStyle="Kısa";b.position={x:4,y:18};c.position={x:3,y:-10}');
+  g.run('team.phase="possession";team.tactics.tempo="Düşük";team.tactics.passingStyle="Kısa";b.position={x:2,y:21};c.position={x:0,y:-12}');
   const direct = g.json('rank(null)'), patient = g.json('rank("patience")');
   assert.ok(direct.safe && patient.safe);
   assert.notEqual(direct.toId,patient.toId);

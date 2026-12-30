@@ -44,13 +44,13 @@ test('both teams raise the leg for a ball they strike, not to put it down again'
   assert.deepEqual(wasted.filter(({ decision }) => ['pass', 'shot'].includes(decision)), []);
 });
 
-/* He has looked up long enough and wants to pass eight metres ahead. An opponent stands ten metres beside that lane, or
+/* He has looked up long enough and wants to pass eight metres ahead. An opponent stands five metres beside that lane, or
    runs into it at `closing` metres a second. Points are given the way his team attacks. */
 function plannedPass({ side, closing = 0 }) {
   const fixture = strikeFixture({ side, heading: side ? Math.PI : 0 }), { api, simulation, team: { direction } } = fixture;
   const point = (x, y) => ({ x: x * direction, y: y * direction }), opponent = simulation.teams[1 - side].players[6];
-  const receiver = placeReceiver(fixture, { bearing: 0, distance: 8 }), spare = placeReceiver(fixture, { bearing: -1.2, distance: 9, index: 6 });
-  Object.assign(opponent, { position: point(5, 10), velocity: point(0, -closing), target: point(5, 10), heading: -direction * Math.PI / 2 });
+  const receiver = placeReceiver(fixture, { bearing: 0, distance: 8 }), spare = placeReceiver(fixture, { bearing: -1.2, distance: 12, index: 6 });
+  Object.assign(opponent, { position: point(5, 5), velocity: point(0, -closing), target: point(5, 5), heading: -direction * Math.PI / 2 });
   simulation.ball.ownerSinceTick = simulation.tick - 20;
   simulation.ownerDecision.selected = 'pass';
   const selected = plain(api.evaluateSimulationPass(simulation, { toId: receiver.id, target: { ...receiver.position } }));

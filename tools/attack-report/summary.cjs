@@ -20,12 +20,18 @@ function shotRow(shots, matches) {
     'saved %': share(shots, ({ outcome }) => outcome === 'save'), 'blocked %': share(shots, ({ outcome }) => outcome === 'block'), 'skill': mean(shots.map(({ skill }) => skill).filter(Number.isFinite)) };
 }
 
+function helperRow(moments, matches) {
+  return { 'a match': rounded(moments.length / matches), 'men he can play it to': mean(moments.map(({ open }) => open)), 'none %': share(moments, ({ open }) => !open), 'two or more %': share(moments, ({ open }) => open >= 2),
+    'one ahead of him %': share(moments, ({ isOneAhead }) => isOneAhead), 'somebody runs forward %': share(moments, ({ isOneRunning }) => isOneRunning) };
+}
+
 function summarizeAttacks(matches) {
   const attacks = matches.flatMap(match => match.attacks), shots = matches.flatMap(match => match.shots), alone = shots.filter(({ isAlone }) => isAlone), through = shots.filter(({ isThrough }) => isThrough);
   const reaches = Object.entries(REACHES).map(([name, range]) => [name, reachRow(attacks.filter(({ nearest }) => isWithin(nearest, range)), matches.length)]);
   const distances = Object.entries(DISTANCES).map(([name, range]) => [name, shotRow(shots.filter(({ metres }) => isWithin(metres, range)), matches.length)]);
   return { 'how far the attacks get': Object.fromEntries([...reaches, ['all', reachRow(attacks, matches.length)]]),
     'the shots of open play': Object.fromEntries([...distances, ['all', shotRow(shots, matches.length)], ['nobody but the keeper before him', shotRow(alone, matches.length)], ['one against one', shotRow(through, matches.length)]]),
+    'whoever has somebody on him': { 'every half second': helperRow(matches.flatMap(({ pressed }) => pressed), matches.length) },
     'a match, both teams': Object.fromEntries(Object.keys(matches[0].counts).map(name => [name, mean(matches.map(({ counts }) => counts[name]))])) };
 }
 

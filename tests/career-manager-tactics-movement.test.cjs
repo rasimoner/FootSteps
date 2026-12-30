@@ -15,7 +15,7 @@ function sample({ manual, approach, fixture }) {
     player.nextDecisionTick = 0;
   }
   owner.position = { x: -8 * direction, y: 0 };
-  wing.position = { x: -10 * direction, y: 18 };
+  wing.position = { x: 12 * direction, y: 26 };
   placeSimulationBall(simulation, { position: { ...owner.position }, teamId: user.id, ownerId: owner.id });
   forceSimulationDribble(simulation, owner.id);
   Object.assign(control, { manual, selectedId: owner.id });

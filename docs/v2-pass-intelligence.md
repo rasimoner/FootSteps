@@ -7,6 +7,8 @@ Bu değişiklik yalnızca kariyer V2 otomatik kararında çalışır. Oyuncunun 
 - Alternatif pas görünür, erişilebilir ve güvenli olmalı; alıcının etrafında boşluk yoksa ya da topa baskı yüksekse mevcut seçimi koru. Pası yasaklama veya şut ya da pas zorunluluğu getirme.
 - Pas geçmişi motorun kayıtta zaten bulunan olayları ve son başarılı pas bilgisinden okunur. Yeni kayıt alanı, rastgele seçim veya denge referansı değişikliği yok.
 
+0.49.0'dan beri baskı altındaki çıkışlar, pas yolunun açıklığı ve kale önündeki seçimler `data/match-sim-attack.json` sayılarıyla verilir; [oyun kuralları](game-rules.md) ve [kod yerleşimi](code-layout.md) anlatır. Yukarıdaki kurallar onların üstüne çalışır.
+
 ## Doğrulama
 
 57e3188 ana dalıyla iki ayrı başlangıç grubunda (161 ve 1029) 34'er fikstür, toplam 68 eşleştirilmiş tam yedi dakikalık kariyer maçı. İlk, yalnız ileri pas seçeneği olan taslakta ölçülen davranışlar birebir aynı kaldı. Karar incelemesinde derin geri pas tercihleri çoğunlukla yakın baskı altındaydı veya güvenli ilerleyen pas bulunmuyordu. İkinci taslak bu yüzden daha kısa ve güvenli bir pası da değerlendirdi; öndeki kapalı rotayı kullanmaya zorlamadı.

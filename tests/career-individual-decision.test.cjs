@@ -112,12 +112,12 @@ test('reference mode keeps prior decisions, and manual steering is not converted
 
 test('the instructions switch real borderline autonomous choices without changing travel targets', () => {
   const c = career(0, 'user');
-  for (const [slot, order, dy, before, after] of [['RW','wide',5,'pass','dribble'], ['RB','stay',10,'dribble','pass']]) {
+  for (const [slot, order, dy, before, after] of [['RW','wide',3,'pass','dribble'], ['RB','stay',5,'dribble','pass']]) {
     const owner = arrangeOwner(c, slot, 'balanced');
     for (const [index, player] of c.team.players.entries()) player.position = { x: -30, y: (index - 5) * 5 };
     for (const [index, player] of c.rival.players.entries()) player.position = { x: 35, y: (index - 5) * 4 };
     owner.position = { x: -25, y: 12 };
-    c.team.players.find(player => player.slot === 'LCM').position = { x: -10, y: 12 + dy };
+    c.team.players.find(player => player.slot === 'LCM').position = { x: -6, y: 12 + dy };
     c.api.placeSimulationBall(c.sim, { position: { ...owner.position }, teamId: c.team.id, ownerId: owner.id });
     assert.equal(c.api.evaluateSimulationOwnerOptions(c.sim, owner).selected, before);
     c.api.commandSimulationInstruction(c.sim, { teamId: c.team.id, playerId: owner.id, key: order });
