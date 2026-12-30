@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { recordedScrubReplayCareer } = require('../support/scene-careers.cjs');
@@ -16,7 +17,7 @@ async function openMatch(context) {
   page.on('pageerror', error => problems.push(error.message));
   await page.goto(server.url);
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   await page.locator('[data-scene-pause]').click();
   return page;
 }

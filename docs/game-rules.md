@@ -2,7 +2,7 @@
 
 Yeni kariyer maçları maç günü veya ilk 11 ekranından doğrudan ortak maç motoruyla açılır. Diğer lig karşılaşmalarını mevcut lig simülasyonu hesaplar. Kayıtlı bir maç başladığı motorla tamamlanır.
 
-3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği joystick ve top durumuna göre değişen tuşları açar. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. El kumandasını yalnız Menajer tuşu bırakır. Maç ekranı küçülünce tuşlar karta sığacak kadar küçülür. Başka bir sekmeye ya da 2D görünüme bakarken oyuncunu bilgisayar oynatır; 3D sahaya dönünce kumanda yine sendedir. Skor, saat ve konumlar aynı kalır.
+3D sahada Menajer takımı taktiklerle yönetir. Oyuncu seçeneği joystick ve top durumuna göre değişen tuşları açar. Maç tam ekran açılır. Başarılı pasta kumanda alıcı topu kontrol ettiğinde geçer. Top kaybında kendi takımından bir savunmacı seçilir. Rakip ve diğer futbolcular kendi taktiklerini izler. El kumandasını yalnız Menajer tuşu bırakır. Maç ekranı küçülünce tuşlar karta sığacak kadar küçülür. Başka bir sekmeye ya da 2D görünüme bakarken oyuncunu bilgisayar oynatır; 3D sahaya dönünce kumanda yine sendedir. Skor, saat ve konumlar aynı kalır.
 
 Oyun durunca (duraklatma, gol tekrarı, devre arası) ekrandaki parmağını kaldırman gerekmez: maç devam edince yön, parmağın o anki yerinden sürer. Yön dairesinin hemen dışına basmak da geçerlidir.
 
@@ -224,9 +224,9 @@ Kaleci, takım arkadaşının sürdüğü topu iki dokunuş arasında almaz. Top
 - **Halka:** Şut basılıyken, ayak topa değene kadar kalede topun gideceği yeri gösterir. Büyüklüğü topun ne kadar sapabileceğidir; top üst direği aşabilecekse kızarır.
 - Penaltı ve serbest vuruş kendi nişanlarını kullanır, değişmedi.
 
-### 3D Oyuncu modunda devre arası
+### Devre arası ve ekran boyu
 
-Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. Aynı maçta ikinci yarı başlarken, Oyuncu modunda olan kullanıcı bu moda ve tam ekrana geri döner. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez.
+Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/klavye komutlarını temizler. İki modda da ikinci yarı, ilk yarı nasıl bittiyse öyle başlar: tam ekransa tam, küçükse küçük. Sakatlık değişikliğinden ve duraklatma menüsündeki panellerden dönerken de böyledir. Menajer moduna kendiliğinden geçilmez; 2D seçimi ve yeni maçın başlangıç modu değişmez. Bu tercih yalnızca açık maç oturumuna aittir ve kariyer kayıt biçimini değiştirmez; kayıttan açılan maç da tam ekran gelir.
 
 ### Kariyer duran top uzmanları
 

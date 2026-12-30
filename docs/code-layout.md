@@ -306,7 +306,7 @@ Doğal süreli maçın hücum alanı değeri: `core/sim/attacking-space.js` hüc
 
 ### Yeni motorun kariyer 3D bağlantısı (V7.18.0)
 
-- `presentation/sim/career-scene.js`, `career-scene.css`: sahne yaşam döngüsü, gerçek saat/skor, temel gol bildirimi, tam ekran ve 2D geri dönüşü. `scene-pause.js` ile `scene-pause.css`, 3D maçta duraklatma menüsünü sunar. Maç Günü’ndeki Maçı başlat düğmesi mevcut açılış akışını çalıştırır. Sahaya bakmak ve tekrar izlemek maçı başlatmaz; Maça dön aynı maçı sürdürür.
+- `presentation/sim/career-scene.js`, `career-scene.css`: sahne yaşam döngüsü, gerçek saat/skor, temel gol bildirimi, tam ekran ve 2D geri dönüşü. `fullscreen-return.js` maçın tam ekran mı küçük mü geri geleceğini aklında tutar. `scene-pause.js` ile `scene-pause.css`, 3D maçta duraklatma menüsünü sunar. Maç Günü’ndeki Maçı başlat düğmesi mevcut açılış akışını çalıştırır. Sahaya bakmak ve tekrar izlemek maçı başlatmaz; Maça dön aynı maçı sürdürür.
 - `scene-frame.js`: metre/yükseklik/heading dönüşümü ve gözlenmiş fizik kareleri arasında salt çizim örneği (ara değerler `scene-interpolation.js`).
 - `keeper-foresight.js`: kalecinin topla nerede buluşacağının en son bilinen hâli; ortaya sıçrarken iki adımın tahmini arasını yumuşatır. Buluşmayı `core/sim/keeper-cross.js` öngörür, `keeper-save-timing.js` sıçrayışı ondan başlatır.
 - `scene-stage.js`, `scene-kits.js`: mevcut stadyum/rig/formalar; `scene-actors.js`: gerçek kökler ve mevcut animasyonlar, yerel fizik yok.

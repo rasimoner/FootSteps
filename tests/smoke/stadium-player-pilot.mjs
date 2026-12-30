@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const fixture = require('../support/stadium-player-career.cjs').pausedStadiumGoal();
@@ -20,7 +21,7 @@ const args = process.env.STADIUM_PILOT_CHROMIUM_ARGS
 async function stageStill(page, { angle, model }) {
   await page.goto(origin + '/FootSteps/?stadium-angle=' + angle + '&stadium-model=' + model);
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   const peek = page.locator('[data-pause-look]');
   if (await peek.isVisible()) await peek.click();
   await page.waitForFunction(() => document.querySelector('[data-sim-scene]')?.dataset.simGoalCelebration === 'fist-pump');

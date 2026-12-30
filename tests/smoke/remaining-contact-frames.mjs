@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url), { remainingParityCareer } = require('../support/remaining-parity-careers.cjs');
 const directory = 'test-results/remaining-contact-frames'; mkdirSync(directory, { recursive: true });
@@ -19,7 +20,7 @@ async function captureContact(kind, viewport) {
   const page = await context.newPage(); page.on('pageerror', error => problems.push(error.message));
   try {
     await page.goto(server.url); await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-    await page.locator('[data-scene-full]').click();
+    await showPitch(page, 'full');
     await page.waitForFunction(() => document.querySelector('[data-sim-scene]')?.dataset.simCameraSettling !== 'true');
     const tick = await page.locator('[data-sim-scene]').getAttribute('data-sim-tick');
     assert.equal(Number(tick), fixture.startTick, 'the paused real career loads the exact core contact checkpoint');

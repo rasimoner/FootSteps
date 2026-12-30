@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { loadGame } = require('../support/game.cjs');
@@ -34,6 +35,8 @@ async function prepareCareer(beforeMatch) {
   await beforeMatch?.();
   await enterMatchThroughCareer();
   await page.waitForSelector('[data-sim-scene]');
+  assert.equal(await page.locator('.sim-scene-full').count(), 1, 'a new match opens over the whole screen');
+  await showPitch(page, 'small');
   assert.equal(await page.locator('[data-action="setMatchView"][data-view="3d"]').getAttribute('aria-pressed'), 'true', 'a new match opens in 3D');
   // The rest of this script exercises the flat 2D view, so choose it explicitly.
   await page.locator('[data-action="setMatchView"][data-view="2d"]').click();

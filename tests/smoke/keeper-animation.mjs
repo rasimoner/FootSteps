@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { KEEPER_SCENARIOS, recordKeeperScenario, ordinaryKeeperCareer } = require('../support/keeper-recordings.cjs');
@@ -90,7 +91,7 @@ async function ordinaryCareerVideo(career, viewport) {
   page.on('pageerror', error => problems.push(error.message));
   await page.goto(server.url);
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  if (viewport.width > viewport.height) await page.locator('[data-scene-full]').click();
+  await showPitch(page, viewport.width > viewport.height ? 'full' : 'small');
   await page.locator(viewport.width > viewport.height ? '[data-scene-pause]' : '[data-action="resumeLive"]').click();
   await waitForCareerWindow(page, career.frames.at(-1).physicsTime);
   await page.locator(viewport.width > viewport.height ? '[data-scene-pause]' : '[data-action="pauseLive"]').click();

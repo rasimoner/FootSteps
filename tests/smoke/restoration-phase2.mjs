@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { loadGame } = require('../support/game.cjs');
@@ -49,6 +50,7 @@ async function verifyCaption(page, label, expected) {
 }
 
 async function verifyDescent(page, before) {
+  await showPitch(page, 'small');
   await page.locator('[data-action="resumeLive"]').click();
   await page.waitForFunction(tick => {
     if (Number(document.querySelector('[data-sim-scene]')?.dataset.simTick) < tick + 2) return false;

@@ -23,6 +23,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const version = JSON.parse(readFileSync(ROOT + 'package.json', 'utf8')).version;
@@ -155,6 +156,7 @@ async function threeD(page) {
   const before = await clock();
   const tick = Number(await page.locator('[data-sim-scene]').getAttribute('data-sim-tick'));
   check(before === '30:00', `the match opens where it was saved (${before})`);
+  await showPitch(page, 'small');
   if (await page.$('[data-action="resumeLive"]')) await page.click('[data-action="resumeLive"]');
   await page.waitForFunction(b => (/(\d+):(\d\d)/.exec(document.querySelector('#app').textContent) || [])[0] !== b, before, { timeout: 60000 });
   await page.waitForFunction(start => Number(document.querySelector('[data-sim-scene]')?.dataset.simTick) > start, tick);

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { pausedStadiumPossession } = require('../support/stadium-player-career.cjs');
@@ -26,7 +27,7 @@ try {
   assert.equal(Number(await root.getAttribute('data-sim-players')),22);
   for(const model of ['footballer-body','footballer-heads','skin','brow','hair-']) assert.ok(server.requests.some(url=>url.includes(model)),model);
   assert.ok(!server.requests.some(url=>url.includes('fictional-roster-bank')),'the previous faces are not shipped');
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   const peek=page.locator('[data-pause-look]');
   if(await peek.isVisible()) await peek.click();
   await page.locator('[data-pad=player]').click();

@@ -3,6 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {chromium} from 'playwright';
 import {pagesServer} from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require=createRequire(import.meta.url),{parityCareer}=require('../support/feature-parity-careers.cjs');
 const directory='test-results/feature-parity';mkdirSync(directory,{recursive:true});
@@ -16,7 +17,7 @@ async function film(kind,viewport,direction) {
   storageState:{cookies:[],origins:[{origin:new URL(server.url).origin,localStorage:[{name:'msv4',value:parityCareer(kind,direction)}]}]}});
  const page=await context.newPage();page.on('pageerror',e=>problems.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto(server.url);await page.waitForFunction(()=>document.querySelector('[data-scene-loading]')?.hidden);
- await page.locator('[data-scene-full]').click();
+ await showPitch(page, 'full');
  await verifyControlSeparation(page);
  await page.screenshot({path:`${directory}/${name}-setup.png`,fullPage:true});
  const start=await page.locator('[data-sim-scene]').getAttribute('data-simTick');

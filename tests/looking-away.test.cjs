@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { careerGame, giveBall } = require('./support/career-buttons.cjs');
+const { bundleModules } = require('./support/simulation-scene.cjs');
 
 const AWAY = { 'another tab': { activeTab: 'stats' }, 'the flat pitch': { fieldView: '2d' } }, ON_THE_PITCH = { activeTab: 'pitch', fieldView: '3d' };
 
@@ -30,4 +31,19 @@ test('a dead ball he was to take is not waited for once the computer has taken i
   const { tick } = simulation;
   step();
   assert.equal(simulation.tick, tick + 1);
+});
+
+test('a match comes up over the whole screen, and after a break as it was left', async () => {
+  const { returnToFullscreen, takeFullscreenReturn } = await bundleModules(['fullscreen-return.js']);
+  const match = {};
+  assert.ok(takeFullscreenReturn(match), 'it opens so');
+  assert.ok(!takeFullscreenReturn(match), 'made small it stays small');
+  returnToFullscreen(match);
+  match.requiredSubstitution = true;
+  assert.ok(!takeFullscreenReturn(match), 'first somebody has to come on');
+  match.requiredSubstitution = false;
+  assert.ok(takeFullscreenReturn(match));
+  returnToFullscreen(match);
+  match.finished = true;
+  assert.ok(!takeFullscreenReturn(match), 'a match that is over is not shown any more');
 });
