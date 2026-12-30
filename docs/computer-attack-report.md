@@ -91,7 +91,20 @@ _Ölçüm sürüyor: KORUNAN_
 
 ## Bilmen gereken
 
-- **Maçın havası değişti.** Pas 57'den 89'a çıktı, uzun ve havadan top azaldı, faul 5,1'den 6,6'ya, korner 1,3'ten 2,1'e çıktı.
+- **Maçın havası değişti** (1.200'er maç, iki takım toplamı):
+
+  | | 0.48.2 | 0.49.0 |
+  |---|---|---|
+  | Pas / isabet | 56 / %82 | 86 / %83 |
+  | Şut / isabetli | 7,4 / 4,2 | 10,0 / 5,9 |
+  | Gol / gol beklentisi | 1,55 / 1,03 | 2,47 / 1,41 |
+  | Orta / kafa vuruşu | 1,6 / 0,5 | 3,6 / 0,9 |
+  | Korner / ofsayt | 1,3 / 1,5 | 2,1 / 2,0 |
+  | Faul / penaltı | 5,0 / 0,42 | 6,6 / 0,48 |
+  | Sarı / kırmızı kart | 0,20 / 0,03 | 0,41 / 0,09 |
+  | Kazanılan müdahale / kesilen pas | 13,6 / 2,7 | 3,2 / 5,3 |
+
+- **Gol beklentisi golün gerisinde kalıyor** (2,47 gole karşı 1,41). 0.48.2'de de öyleydi. Karşı karşıya kalınca yaklaşıp köşeye vuran oyuncuyu hesap henüz bilmiyor. Gol olasılığına dokunma dediğin için bıraktım.
 - **İkinci Adam tek başına daha az işe yarıyor** (%45 → %41), çünkü rakip topu daha erken veriyor. Kendin de halkada basarsan fark küçük: %76 → %74.
 - **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %65. Sınırı geç basan el için koymuştun, o %67,5'ten %65,8'e indi.
 - **Topla dönüş çizimi.** 25 saniyelik yaklaşık 15 parçanın birinde top, ayak değmeden dönüyor; 0.48.2'de 44 parçada hiç görmemiştim. Yeni animasyon istemediğin için bıraktım.
