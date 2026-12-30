@@ -1,5 +1,4 @@
 import { playTransferSigning } from '../../core/presentation/scenes/transfer-signing-audio.js';
-import { setCareerControl } from '../../core/match/team-control.js';
 
 // the squad a new career starts with (data/squad.json)
 import { announceNewMoves } from './highlight-recorder.js';
@@ -598,7 +597,6 @@ export function halfTimeUI(){
 export function setMatchView(view){
  if(!M||!["2d","3d"].includes(view))return;
  if(M.experimental&&view==='3d'&&simulationViewFailure()){fallbackSimulationView(simulationViewFailure());return;}
- if(M.experimental && view==='2d')setCareerControl(M,false);
  M.fieldView=view;render();
 }
 export function matchViewOptions(){

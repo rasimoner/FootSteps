@@ -28,7 +28,7 @@ LG ve XL ortak sözleşmede hazırdır; mevcut onaylı arayüzde yeni bir görse
 
 - Tek kaynak: `src/ui/responsive-breakpoints.json`. Vite ve bağımsız Santra HTML üretimi PostCSS üzerinden takma adları normal CSS sorgularına çevirir. Tarayıcı özel medya sorgusu desteğine ihtiyaç duymaz.
 - Butonların `data-size="sm|md|lg|xl"` sistemi **ayrıdır**: ekran SM değerindeyken butonların SM olması zorunlu değildir.
-- Yatay/dikey yön, kullanılabilir yükseklik ve bileşenin kendi genişliği ayrı koşullardır. Örneğin `@container career-header (--career-header-compact)` takvim başlığının gerçek alanını ölçer.
+- Yatay/dikey yön, kullanılabilir yükseklik ve bileşenin kendi genişliği ayrı koşullardır. Örneğin `@container career-header (--career-header-compact)` takvim başlığının gerçek alanını ölçer. Küçük maç kartındaki saha tuşları da kartın kendi boyuna göre küçülür (`career-pad.css`, `sim-pad` kabı); kart `--low-pad` kadar alçaksa tek sıraya dizilir.
 - Mevcut özel HUD, duraklatma, giriş, laboratuvar ve eski Santra eşikleri isimlendirilerek kendi amaçlarıyla ayrı tutuldu; sırf standartlaştırmak için 360/370/520/650 gibi görsel sınırlar değiştirilmedi. `--bp-below-md` önceki 739px üst sınırını MD değerinden türetir. Yeni genel ekranlar önce SM/MD/LG/XL kullanmalıdır.
 - `dvh`, yüzdeler, esnek grid ve güvenli alanlar gerektiğinde kullanılmaya devam eder. Maç motoru ve oyun kuralları bu sistemin dışında kalır.
 

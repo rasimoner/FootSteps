@@ -91,7 +91,7 @@ function restorePlayerFullscreen(host) {
 
 function openPausePanel(tab) {
   const wasFullscreen = fullscreen;
-  if (fullscreen) setFullscreen(false, { keepPlayer: true });
+  if (fullscreen) setFullscreen(false);
   pausePanels.set(M, wasFullscreen);
   M.activeTab = tab;
   changed();
@@ -99,7 +99,7 @@ function openPausePanel(tab) {
 
 function leaveForScheduledPlan() {
   if (!fullscreen) return;
-  setFullscreen(false, { keepPlayer: true });
+  setFullscreen(false);
   pausePanels.set(M, true);
   M.activeTab = 'details';
 }
@@ -263,7 +263,7 @@ function paintSceneActors(frame, show) {
 function closeFullscreenAtBreak() {
   if (M.reason === 'half' && fullscreen && careerControl(M).manual) {
     playerHalfBreaks.add(M);
-    setFullscreen(false, { keepPlayer: true });
+    setFullscreen(false);
   } else if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
 }
 
@@ -359,9 +359,8 @@ function paintSceneLabels(frame) {
   pauseMenu.paint();
 }
 
-function setFullscreen(value, { keepPlayer = false } = {}) {
-  if (!value && keepPlayer) pad.clear();
-  else if (!value) pad.release();
+function setFullscreen(value) {
+  if (!value) pad.clear();
   fullscreen = value;
   surface.classList.toggle('sim-scene-full', value);
   document.documentElement.classList.toggle('sim-scene-lock', value);
