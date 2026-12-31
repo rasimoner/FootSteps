@@ -40,9 +40,11 @@ export function settleFall(actor, time) {
   const progress = (time - act.t0) / ACTIONS[act.name].dur, weight = phaseWeight(progress, falls.restWeight);
   layDown(actor, { tilt, weight, tilted: phaseWeight(progress, falls.tiltTiming) });
   model.updateMatrixWorld(true);
-  const lowest = Math.min(footClearance(bones), ...Object.entries(RESTS_ON).map(([name, thick]) => bones[name].getWorldPosition(place).y - thick));
+  const lowest = lowestOf(bones);
   model.position.y += Math.max((falls.groundClearance - lowest) * weight, -lowest);
 }
+
+export const lowestOf = bones => Math.min(footClearance(bones), ...Object.entries(RESTS_ON).map(([name, thick]) => bones[name].getWorldPosition(place).y - thick));
 
 function layDown({ heading, model, sceneFallen }, { tilt: [forward, side], weight, tilted }) {
   model.rotation.reorder('YXZ');

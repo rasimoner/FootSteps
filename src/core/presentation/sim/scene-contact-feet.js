@@ -15,7 +15,7 @@ const KICKS = ['shot', 'pass'];
 
 export function poseSimulationContactFoot(runtime, actor, context) {
   freeBoots(actor);
-  if (actor.sceneBicycle) { actor.scenePlants = {}; return; }
+  if (actor.sceneBicycle || actor.sceneAcrobatics) { actor.scenePlants = {}; return; }
   const contact = restartKick(actor, context);
   if (contact) return poseRestartKick(runtime, actor, { contact, time: context.frame.physicsTime });
   if (actor.keeper) return;

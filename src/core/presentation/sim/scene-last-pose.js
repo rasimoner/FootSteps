@@ -18,7 +18,7 @@ export function rememberPose(actor) {
 /* A slide or a fall begins from the way he stood or ran, and takes a moment to throw him down. A dive and an overhead
    kick time their own bodies; only his legs go over to those. */
 export function leaveLastPose(actor, seconds) {
-  const legsOnly = !!(actor.sceneDiving || actor.sceneBicycle);
+  const legsOnly = !!(actor.sceneDiving || actor.sceneBicycle || actor.sceneAcrobatics);
   if (!actor.sceneLeaving) { actor.sceneLeaving = { age: 0, from: actor.sceneLastPose }; actor.sceneLastPose = null; }
   const { from } = actor.sceneLeaving, age = actor.sceneLeaving.age += seconds, left = 1 - smoothstep(age, 0, legsOnly ? settings.leaveSeconds : settings.fallSeconds);
   if (!from || left <= 0) return;

@@ -1,0 +1,18 @@
+{
+  "moments": { "readyBefore": 0.2, "lowestBefore": 0.08, "leastRise": 0.1, "bentBefore": 0.08, "throughAfter": 0.1, "leastFall": 0.06, "takenUpAfter": 0.1, "onAfter": 0.34 },
+  "longestSeconds": 1.5,
+  "enterSeconds": 0.1,
+  "leaveSeconds": 0.2,
+  "mannerSeconds": 0.07,
+  "withinSeconds": 0.16,
+  "leastRiseMetres": 0.03,
+  "leastShareAtBall": 0.4,
+  "forehead": { "upMetres": 0.15, "aheadMetres": 0.115, "tiltDegrees": 18 },
+  "looksUpDegrees": { "goal": 4, "down": -18, "glance": 4, "flickOn": 20, "lay": -12, "clear": 26 },
+  "neck": { "yawDegrees": 66, "upDegrees": 42, "downDegrees": 45 },
+  "twistDegrees": 28,
+  "leanDegrees": 27,
+  "shiftMetres": 0.2,
+  "tries": 4,
+  "meets": { "beforeSeconds": 0.14, "afterSeconds": 0.18, "sharePerSecond": 14 }
+}
