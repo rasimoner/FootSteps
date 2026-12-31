@@ -21,7 +21,22 @@ Aşağıdaki hücum sayıları **ayarda hiç kullanmadığım 128 maçtan** (300
 
 ## Hedefler
 
-_Ölçüm sürüyor: HEDEFLER_
+| Maç başına, iki takım | 0.46.0 | 0.48.2 | 0.49.0 | Hedef | |
+|---|---|---|---|---|---|
+| 25 m'den yakına ulaşan atak | 12,8 | 9,3 | **12,9** | en az 13 | **tutmadı** |
+| 35-70 m'de müdahaleyle biten | 5,2 | 9,4 | **2,0** | en çok 6,5 | **tuttu** |
+| Şut | 9,7 | 7,7 | **9,7** | 9-11 | **tuttu** |
+| 18 m'den uzak şut | 0,6 | 0,3 | **1,5** | 1-2 | **tuttu** |
+| Karşı karşıya gol oranı | %31 | %19 | **%39** | %35-45 | **tuttu** |
+| Gol | 1,62 | 1,61 | **2,31** | 1,6-2,3 | **tutmadı** |
+| Penaltı | 0,88 | 0,41 | **0,44** | en çok 0,6 | **tuttu** |
+
+| Oyuncu modu | 0.48.2 | 0.49.0 | Hedef | |
+|---|---|---|---|---|
+| Joystick boşken 8 sn'de topu geri alma | %24 | **%28** | %24-30 | **tuttu** |
+| Aynısında faul | %3 | **%3** | en çok %6 | **tuttu** |
+| Boş topun yanından geçme, hepsi (en kötü hız) | %3,1 | **%0,6** | en çok %2 | **tuttu** |
+| Aynısı, 3-5 m/sn yuvarlanan top | %3,0 | **%0,0** | en çok %3 | **tuttu** |
 
 ## Tutmayanlar ve sınırda kalanlar
 
@@ -47,7 +62,23 @@ _Ölçüm sürüyor: TAKTIK_
 - **Kendi kendine savunma.** Joystick boşken elindeki adam, sen başkasını yönetirken topa en yakın arkadaşın: topla kale arasına girer, yan döner, iki metre önünde durur ve top 0,4 saniye açıkta kalınca ayağını uzatır. Joystick ya da tuş çalışıyorsa müdahale senin tuşunda.
 - **Boştaki top.** Joystick topa doğruysa (20 dereceye kadar şaşman sayılmaz) oyuncun topla buluşacağı yere koşar, son adımda yavaşlar ve alır. Açıkça başka yöne bakıyorsa karışmaz. Rakip topu önce alacaksa yine alır.
 
-_Ölçüm sürüyor: B_
+Kullanılmamış 80 maçtan 1.906 an ve 522 boş top (149'u 3-5 m/sn). Ortadaki sütun yalnız A'yı, sağdaki A ile B'yi gösterir; B'nin etkisi ikisinin farkıdır.
+
+| Rakibin topu var, 8 saniye | 0.48.2 | Yalnız A | A + B |
+|---|---|---|---|
+| Joystick boş: topu geri alma / faul | %24 / %3 | %19 / %6 | %28 / %3 |
+| Başkasını yönetiyorsun: topu geri alma / faul | %27 / %8 | %18 / %9 | %24 / %5 |
+| Bilgisayar kendi oynuyor: topu geri alma / faul | %30 / %8 | %23 / %11 | %23 / %11 |
+| Joystick boş: müdahale | 0,30 | 0,23 | 0,31 |
+| Başkasını yönetiyorsun: müdahale | 0,40 | 0,30 | 0,33 |
+
+| Boş topun yanından geçme | 0.48.2 | Yalnız A | A + B |
+|---|---|---|---|
+| Yürürken: hepsi / 3-5 m/sn | %1,3 / %1,1 | %1,7 / %2,0 | %0,6 / %0,0 |
+| Koşarken: hepsi / 3-5 m/sn | %1,8 / %1,1 | %1,7 / %2,7 | %0,6 / %0,0 |
+| Deparda: hepsi / 3-5 m/sn | %3,1 / %3,0 | %2,7 / %2,7 | %0,6 / %0,0 |
+
+Boş topta 0.48.2'nin sayısı maçtan maça çok oynuyor: başka 64 maçta (800-863) 3-5 m/sn'de yürürken, koşarken ve deparda %4, %5 ve %9 çıkmıştı, sen %13 ölçtün. 0.49.0 orada da hiçbir topun yanından geçmedi.
 
 ## C. Küçük hatalar
 
@@ -111,8 +142,8 @@ Tek değişen, kanattan orta gelebilecekken direklerin tutulması (48 yarı): ya
 
 - **Gol beklentisi golün gerisinde kalıyor** (2,47 gole karşı 1,41). 0.48.2'de de öyleydi. Karşı karşıya kalınca yaklaşıp köşeye vuran oyuncuyu hesap henüz bilmiyor. Gol olasılığına dokunma dediğin için bıraktım.
 - **Senin takımın daha çok gol atıyor** (1.200 maçta 1,39'a karşı 1,07; 0.48.2'de 0,80'e karşı 0,76). Kural iki takımda aynı: rakibe senin oyuncularını verince 120 maçta fark kayboluyor (şut 5,3'e 5,0, gol 1,4'e 1,5). Kadron ortalamada daha zayıf ama hücumcuların daha hızlı (85'e 77); canlanan hücum bunu gole daha çok çeviriyor.
-- **İkinci Adam tek başına daha az işe yarıyor** (%45 → %41), çünkü rakip topu daha erken veriyor. Kendin de halkada basarsan fark küçük: %76 → %74.
-- **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %65. Sınırı geç basan el için koymuştun, o %67,5'ten %65,8'e indi.
+- **İkinci Adam tek başına daha az işe yarıyor** (%45 → %39), çünkü rakip topu daha erken veriyor. Kendin de halkada basarsan fark küçük: %76 → %75.
+- **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %64. Sınırı geç basan el için koymuştun, o %67,5'ten %66,2'ye indi.
 - **Topla dönüş çizimi.** 25 saniyelik yaklaşık 15 parçanın birinde top, ayak değmeden dönüyor; 0.48.2'de 44 parçada hiç görmemiştim. Yeni animasyon istemediğin için bıraktım.
 - **Çökme düzeltildi.** Yere yatmış kaleci, gol sonrası santrada maçı çökertebiliyordu. 0.48.2'de de vardı.
 - **"Maçı sonuna geç"** tam ekranda görünmüyor; önce ekranı küçültmen gerekir.
