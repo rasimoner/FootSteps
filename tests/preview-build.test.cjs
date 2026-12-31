@@ -80,11 +80,11 @@ test('in the two scenes of body contact an opponent is at him within a second an
 });
 
 test('the computer goes to the man a pass is meant for, waits before him and wins the ball with the first foot it puts in', () => {
-  const { presser, passSeconds, isShut, tackles, isFoul } = pressesPass(opened(buildPreview(), 'presses-the-pass'), 6);
+  const { presser, passSeconds, isShut, tackles, isFoul, hasStarMove } = pressesPass(opened(buildPreview(), 'presses-the-pass'), 6);
   assert.ok(presser.metresLater < presser.metres - 1, `${presser.metres.toFixed(1)} m from him as the pass is struck, ${presser.metresLater.toFixed(1)} m ${passSeconds.toFixed(1)} s later`);
   assert.ok(isShut, 'somebody else is in the way of a short pass');
   assert.deepEqual(tackles, [{ kind: 'standing', result: 'won' }]);
-  assert.ok(!isFoul);
+  assert.ok(!isFoul && !hasStarMove, 'no whistle and no replay comes in between');
 });
 
 test('the computer plays out of midfield: whoever is pressed gives it to a team-mate, and three passes later the ball is far up the pitch', () => {

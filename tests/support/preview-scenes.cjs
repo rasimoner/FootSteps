@@ -282,7 +282,7 @@ function watchesHisTeam(api, seconds) {
 }
 
 /* The user's team defends by itself against a pass: how far the nearest man is from the one it is meant for as it is struck and as it comes to him, whether
-   somebody stands in the way of another pass meanwhile, and what becomes of the feet put in. */
+   somebody stands in the way of another pass meanwhile, what becomes of the feet put in, and whether a star's move would break in with its replay. */
 function pressesPass(api, seconds) {
   const { simulation } = api.M, { events } = simulation, { players } = usersTeam(simulation), from = events.length, isOurs = ({ fromId }) => players.some(({ id }) => id === fromId);
   const since = type => events.slice(from).filter(event => event.type === type);
@@ -295,7 +295,7 @@ function pressesPass(api, seconds) {
     if (receiver && !met && since('firstTouch').some(({ toId, time }) => toId === receiver.id && time > pass.time)) met = { metres: nearestMetres(players, receiver), time: simulation.time };
     isShut ||= players.some(({ role }) => role === 'pressLane');
   }
-  return { presser: { metres: struck.metres, metresLater: met.metres }, passSeconds: met.time - struck.time, isShut, isFoul: since('foul').some(isOurs),
+  return { presser: { metres: struck.metres, metresLater: met.metres }, passSeconds: met.time - struck.time, isShut, isFoul: since('foul').some(isOurs), hasStarMove: events.slice(from).some(event => api.starRecordingMove(event)),
     tackles: since('tackle').filter(isOurs).map(({ kind, result }) => ({ kind, result })) };
 }
 
