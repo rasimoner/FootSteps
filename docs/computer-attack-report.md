@@ -169,5 +169,7 @@ Tek değişen, kanattan orta gelebilecekken direklerin tutulması (48 yarı): ya
 - **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %64. Sınırı geç basan el için koymuştun, o %67,5'ten %66,2'ye indi.
 - **Topla dönüş çizimi.** 25 saniyelik yaklaşık 15 parçanın birinde top, ayak değmeden dönüyor; 0.48.2'de 44 parçada hiç görmemiştim. Yeni animasyon istemediğin için bıraktım.
 - **Çökme düzeltildi.** Yere yatmış kaleci, gol sonrası santrada maçı çökertebiliyordu. 0.48.2'de de vardı.
+- **Kendine asist düzeltildi.** Golcünün pası sekip kendine dönünce, golün asisti de ona yazılıyordu; maç puanı ve maç istatistiği bunu sayıyordu. 0.48.2'de de vardı. Maçın gidişini değiştirmiyor.
 - **"Maçı sonuna geç"** tam ekranda görünmüyor; önce ekranı küçültmen gerekir.
+- **GitHub'daki `simulation-balance` kontrolü düşecek.** Karşılaştırdığı kayıt eski: 90 dakikalık referans maçlar 0.48.2 ile bu dalda birebir aynı, kayıtlı dosya ikisine de uymuyor. Kaydı yenilemek istersen ayrı ve küçük bir iş.
 - **Eski iki tarayıcı denemesi bozuk.** `career-keyboard` ve `career-goal-celebrations` 0.48.2'de de geçmiyordu ve otomatik kontrolde yok. Bu işte ellemedim.
