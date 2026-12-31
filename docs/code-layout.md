@@ -415,7 +415,7 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 - `data/santra.json` ortak oynanış ve görüntü ayarlarını tutar. `data/santra-demo.json` yalnız bağımsız örneklerin kadro ve senaryosudur.
 - `tests/career-control.test.cjs` kayıtlı deplasman maçı, kontrol devri ve sonuç işlemesini denetler. Derlemeden sonra `npm run smoke:career-control` yatay dokunmatik Chromium ile normal maç günü girişini sınar.
 - `santra/match-keyboard.js` derbi ve kariyer tuşlarını ortak kumandaya iletir. `derby-input.js` basışları, güç ölçerini ve kaydırma yönünü işler. `core/sim/cross-delivery.js` orta hedefini, `dribbling.js` ileri dokunuşu hesaplar.
-- `tests/career-keyboard.test.cjs` tuş eşlemelerini ve duran topları sınar. Derlemeden sonra `node --experimental-vm-modules tests/smoke/career-keyboard.mjs` masaüstü Chromium’da kaydedilmiş bir kariyer maçını açıp hareketleri ve maç olaylarını denetler.
+- `tests/career-keyboard.test.cjs` tuş eşlemelerini ve duran topları sınar. Derlemeden sonra `node --experimental-vm-modules tests/smoke/career-keyboard.mjs` masaüstü Chromium’da kaydedilmiş bir kariyer maçını açıp hareketleri ve maç olaylarını denetler; `career-goal-celebrations.mjs` üç gol sevincini. İkisi de otomatik kontrolde koşar.
 
 ### Kariyer 3D gol tekrarı
 

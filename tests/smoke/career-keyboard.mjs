@@ -13,6 +13,10 @@ const errors = [];
 
 // A team mate running past would take a ball that a skill sets loose.
 const PASSING_RUNNER_METRES = 5;
+// From here his foot gets to a ball that lies free before him.
+const FOOT_METRES = 1.2;
+// So close together that no ball rolls between them.
+const WALL = [-4.5,-3,-1.5,0,1.5,3,4.5].map(y=>({x:4,y}));
 function hasRoom(team, player) {
   return team.players.every(mate=>mate===player || Math.hypot(mate.position.x-player.position.x,mate.position.y-player.position.y)>PASSING_RUNNER_METRES);
 }
@@ -76,17 +80,16 @@ async function crossing(page) {
   assert.equal(sim.events[sim.ball.flight.crossEventIndex].type,'cross');
 }
 
+// The shot he has asked for on top of his pass is off as soon as the other team has the ball, and does not become a tackle.
 async function interceptedPass(page) {
   await page.keyboard.press('w');
   await page.keyboard.down('d');
   await page.keyboard.press('c');
-  await page.clock.fastForward(110);
-  assert.ok(await page.locator('[data-pad="shoot"].down').count());
-  await page.clock.fastForward(110);
-  assert.equal(await page.locator('[data-sim-scene]').getAttribute('data-defense'),'true');
-  assert.equal(await page.locator('[data-pad="shoot"].down').count(),0);
+  assert.equal(await pressed(page,'shoot'),1);
+  await reachPossession(page,true);
+  assert.equal(await pressed(page,'shoot'),0);
   await page.keyboard.up('d');
-  await page.clock.fastForward(110);
+  await step(page);
   const sim = await checkpoint(page);
   const pass = sim.events.findLast(event=>event.type==='pass' && event.teamId==='user');
   assert.equal(pass.lofted,false);
@@ -149,6 +152,17 @@ async function heldOnLoss(page, key) {
   assert.ok(passes.at(-1).leadDistance>3);
   assert.ok(!sim.events.some(event=>event.type==='cross' && event.teamId==='user'));
   assert.ok(!sim.teams[0].players.some(p=>p.duel.tackle?.interactive));
+}
+
+// An opponent stands in the way of every pass the man with the ball can play forward.
+function savedInterception() {
+  const fixture = loadGame({quiet:true});
+  savedPossession(fixture);
+  const { api } = fixture, { teams:[team,rivals], ball } = api.M.simulation, passer = team.players.find(({id})=>id===ball.ownerId);
+  for (const [index,rival] of rivals.players.filter(({slot})=>slot!=='GK').slice(-WALL.length).entries())
+    movePlayer(rival,{x:passer.position.x+WALL[index].x*team.direction,y:passer.position.y+WALL[index].y},team.direction>0?Math.PI:0);
+  api.save();
+  return fixture.storage.get('msv4');
 }
 
 // Stand two real career players near the ball in a saved open-play match.
@@ -224,8 +238,9 @@ async function standingTackle(page, touch=false) {
   const id = await selectedId(page);
   if(touch) {
     assert.deepEqual(await page.locator('[data-pad="touch"] button:visible').allTextContents(),
-      ['Baskı','Müdahale','Değiştir','Depar','Topa Kay']);
-    const pad = page.locator('[data-pad="shoot"]');
+      ['Değiştir','Depar ve Baskı','Topa Kay','İkinci Adam']);
+    // On a phone a short tap of the sprint button puts his foot in.
+    const pad = page.locator('[data-pad="run"]');
     const box = await pad.boundingBox();
     await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
   } else {
@@ -288,16 +303,17 @@ async function verify(saved,scenario,mobile=false) {
 
 try {
   const saved = savedPossession();
-  for(const scenario of [rainbow,diagonal,crossing,interceptedPass,placedShot]) await verify(saved,scenario);
-  await verify(saved,function crossOnLoss(page){return heldOnLoss(page,'a');});
-  await verify(saved,function passOnLoss(page){return heldOnLoss(page,'s');});
+  for(const scenario of [rainbow,diagonal,crossing,placedShot]) await verify(saved,scenario);
+  await verify(savedInterception(),interceptedPass);
+  await verify(savedInterception(),function crossOnLoss(page){return heldOnLoss(page,'a');});
+  await verify(savedInterception(),function passOnLoss(page){return heldOnLoss(page,'s');});
   await verify(savedDefense(2.2),switchAndSprint);
   await verify(savedDefense(2.2),slideOnce);
   await verify(savedDefense(1.5),pressureApproachesWithoutTackling);
-  await verify(savedDefense(1.5),standingTackle);
+  await verify(savedDefense(FOOT_METRES),standingTackle);
   await verify(savedDefense(2.2),standingOutOfRange);
   await verify(saved,touchGestureFeedback,true);
-  await verify(savedDefense(1.5),function touchStandingTackle(page){return standingTackle(page,true);},true);
+  await verify(savedDefense(FOOT_METRES),function touchStandingTackle(page){return standingTackle(page,true);},true);
 } finally {
   await browser.close();
   await server.close();
