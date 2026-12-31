@@ -83,17 +83,29 @@ function keeperOffHisLine(api, { stick, seconds }) {
 }
 
 // A person reads the hint and looks up before he shoots.
-const LONGEST_SHOT_SECONDS = 5, LOOKS_UP_STEPS = 6;
+const LONGEST_SHOT_SECONDS = 5, LOOKS_UP_STEPS = 6, STEPS_BETWEEN_TAPS = 2;
 const shotAndSave = events => ({ shot: events.find(({ type }) => type === 'shot'), save: events.find(({ type }) => type === 'save') });
 
 const afterShot = (api, { stick, power }) => shotAndSave(playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'shot', power } : stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
 
-// Şut is tapped once, so many seconds after the scene has begun, and the thumb shows the corner from then on: before that it would lead him away.
+/* A button is tapped so many seconds after the scene has begun, twice in a row for a `count` of 2, and the thumb shows the way from then on: before that it
+   would lead him away. */
+function tapsForHighBall(api, { stick = {}, tapAt, count = 1, action = 'shot', seconds = LONGEST_SHOT_SECONDS, until }) {
+  const tapSteps = Array.from({ length: count }, (_, index) => Math.round(tapAt / clock.stepSeconds) + index * STEPS_BETWEEN_TAPS);
+  const tapped = step => tapSteps.includes(step) ? { tapped: { action, count: tapSteps.indexOf(step) + 1, secondsAgo: 0 } } : {};
+  return playOn(api, { input: step => step < tapSteps[0] ? {} : { ...stick, ...tapped(step) }, seconds, until });
+}
+
 const afterCross = (api, { stick, tapAt }) => {
-  const tapStep = Math.round(tapAt / clock.stepSeconds), input = step => step < tapStep ? {} : { ...stick, ...(step === tapStep && { tapped: { action: 'shot', count: 1, secondsAgo: 0 } }) };
-  const events = playOn(api, { input, seconds: LONGEST_SHOT_SECONDS, until: seen => seen.some(({ type }) => ['save', 'goal', 'wide'].includes(type)) });
+  const events = tapsForHighBall(api, { stick, tapAt, until: seen => seen.some(({ type }) => ['save', 'goal', 'wide'].includes(type)) });
   return { ...shotAndSave(events), goal: events.find(({ type }) => type === 'goal') };
 };
+
+// The corner goes where the thumb is when Pas is pressed; gives what is said of the ball once it is on its way.
+function servesCorner(api, stick) {
+  playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'pass', power: 0.5 } : stick, seconds: LONGEST_SHOT_SECONDS, until: () => !!api.M.simulation.ball.flight });
+  return api.M.simulation.ball.flight;
+}
 
 /* What becomes of his shot when the thumb stays on one spot of the goal, given to the shooter's right of its middle. `kind` is the way
    the thumb slides off the button: `placed` is down. */
@@ -323,4 +335,4 @@ function runsForBall(api, { offDegrees, seconds, run = false }) {
   return ball.ownerId === selectedId;
 }
 
-module.exports = { watchesHisTeam, pressesPass, letsGo, runsForBall, tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+module.exports = { tapsForHighBall, servesCorner, watchesHisTeam, pressesPass, letsGo, runsForBall, tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
