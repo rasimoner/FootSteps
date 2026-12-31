@@ -10,17 +10,19 @@ Ayarda hiç kullanılmayan 1.200 maç, maç başına iki takım:
 
 | | 0.49.1 | 0.50.0 | Hedef | |
 |---|---|---|---|---|
-| Kafa vuruşu | 0,86 | 4,01 | 4-7 | tuttu, tam alt sınırda |
+| Kafa vuruşu | 0,86 | 3,99 | 4-7 | tuttu, tam alt sınırda (yuvarlayınca 4,0) |
 | Kafa şutu | 0,06 | 0,99 | 0,8-1,5 | tuttu |
 | Kafa golü | 0,03 | 0,15 | 0,15-0,35 | tuttu, tam alt sınırda |
 | Vole ve yarım vole | 0,08 | 0,41 | 0,2-0,5 | tuttu |
-| Röveşata | 120 maçta 0 | 92 maçta bir | 20-40 maçta bir | **tutmadı** |
+| Röveşata | 120 maçta 0 | 71 maçta bir | 20-40 maçta bir | **tutmadı** |
 | Kornerde uylukla ilk dokunuş | %37 | %0,1 | en çok %10 | tuttu |
-| Kimse dokunmadan düşen orta | %26 | %9,9 | en çok %15 | tuttu |
-| Kalecinin aldığı orta ve korner | %0,7 | %6,9 | %8-15 | **tutmadı** |
-| Ceza sahasında savunmanın kazandığı | %47 | %59,1 | %60-70 | **tutmadı**, 0,9 puanla |
-| Bütün goller | 2,08 | 2,23 | 1,9-2,6 | tuttu |
-| Oyuncu modu, zamanında tek dokunuş → kafa ya da vole | %0 | %84,9 | en az %85 | **tutmadı**, 0,1 puanla |
+| Kimse dokunmadan düşen orta | %26 | %9,5 | en çok %15 | tuttu |
+| Kalecinin aldığı orta ve korner | %0,7 | %7,1 | %8-15 | **tutmadı** |
+| Ceza sahasında savunmanın kazandığı | %47 | %59,2 | %60-70 | **tutmadı**, 0,8 puanla |
+| Bütün goller | 2,08 | 2,22 | 1,9-2,6 | tuttu |
+| Oyuncu modu, zamanında tek dokunuş → kafa ya da vole | %0 | %84,7 | en az %85 | **tutmadı**, 0,3 puanla |
+
+1.200 maç iki kez oynandı. İlk koşudan sonra bir hata buldum: temas anı iki adımın tam sınırına düşünce vuruş sayılmıyordu. Düzeltip baştan ölçtüm; tablo ikinci koşu, sayılar ilkine çok yakın çıktı.
 
 0.49.1 sütunu 120 maçtan, gol satırı kayıtlı 1.200 maçtan. İlk satırdaki "%0" senin 28 ortalık ölçümün.
 
@@ -28,9 +30,9 @@ Oyuncu modunun öteki iki hedefi de tuttu. Uygun duruşta ve teknik oyuncuyla ç
 
 ### Tutmayanlar
 
-- **Röveşata.** Uygun top gelen her 10 oyuncudan yaklaşık 7'sinin tekniği yetmiyor. Kalanların yarısında ya rakip çok yakın ya da topa önce başkası kafa vuruyor. Koşulları genişlettim (yükseklik 1,3-2,25 m, 1,6 m adım, rakip 0,9 m'ye kadar); teknik şartını sen istediğin için gevşetmedim. Oyuncu modunda çift dokunuşla kendin deneyebilirsin.
-- **Kaleci.** Kornerde %8,2 ile hedefte, oyun içi ortada %6,1. Kaleci yalnız ilk yetişenlerden biri olacağı topa çıkıyor; daha çok çıkması için bu payı düşürmek gerekirdi, onu zorlamadım.
-- **Savunmanın kazanması.** 120 maçta %68 görünüyordu, 1.200 maçta %59,1 çıktı: küçük ölçüm yanıltmış. Sonradan ayar yapmadım, çünkü bu maçlar yalnız bir kez ölçmek içindi.
+- **Röveşata.** Uygun top gelen her 10 oyuncudan yaklaşık 7'sinin tekniği yetmiyor; bu şartı sen istedin, gevşetmedim. Deneyenlerin de çoğu ıskalıyor: 1.200 maçta 22 akrobatik vuruşa karşı 60 ıska var. Ayrı 120 maçta tek tek baktığım 5 ıskanın 3'ünde, oyuncu kalkarken başka biri de aynı topa çıkıp ondan az önce kafasını koyuyor; öteki ikisi senin istediğin ıska payı. Sayıyı artırmanın en kolay yolu bu ikinci adamı topa çıkarmamak; ölçümden sonra ayar yapmamak için bıraktım.
+- **Kaleci.** Kornerde %8,5 ile hedefte, oyun içi ortada %6,1. Kaleci yalnız ilk yetişenlerden biri olacağı topa çıkıyor; daha çok çıkması için bu payı düşürmek gerekirdi, onu zorlamadım.
+- **Savunmanın kazanması.** 120 maçta %68 görünüyordu, 1.200 maçta %59,2 çıktı: küçük ölçüm yanıltmış. Sonradan ayar yapmadım, çünkü bu maçlar yalnız bir kez ölçmek içindi.
 - **Tek dokunuşun kalan %15'inin** çoğu kaybedilen hava mücadelesi: rakip daha uzun ya da daha iyi yerde. Düdük ve kalecinin aldığı toplar sayılmadı.
 
 ## Senin gördüğün nedenler
@@ -51,7 +53,7 @@ Hepsi doğru çıktı: kafa yalnız ortada açıktı, saha oyuncusu zıplamıyor
 
 - En iyi an topa 0,35 sn kala. Çift dokunuşu biraz daha önce, topa 0,9-0,45 sn kala yap.
 - Top gelirken joystick'i bırak: adamın topun altına kendi gider. Köşeyi basarken göster; daha önce itersen "başka yere gidiyorum" demek olur.
-- Zamanında basılan kafa ve volelerin %27'si gol oldu (62 vuruş); bilgisayarın kafa şutlarında bu %15.
+- Zamanında basılan kafa ve volelerin %26'sı gol oldu (61 vuruş); bilgisayarın kafa şutlarında bu %15.
 
 ## Eklediğim fikirler
 
@@ -69,6 +71,6 @@ Yerinde kafa, koşarak tek ayakla sıçrama, yana sıyırma, savunma uzaklaştı
 
 ## Bilmen gerekenler
 
-- Orta sayısı %20 arttı (3,4 → 4,0), bloklanan şut %37 azaldı: kafa şutu ayakla şut kadar bloklanmıyor. Pas, müdahale, faul ve şut sayısı değişmedi.
+- Orta sayısı %20 arttı (3,4 → 4,0), bloklanan şut %38 azaldı: kafa şutu ayakla şut kadar bloklanmıyor. Pas, müdahale, faul ve şut sayısı değişmedi.
 - Kayıt biçimi 26 oldu. Eski kayıtlar açılır; bilgisayarın kararları değiştiği için aynı tohum 0.49.1'dekinden başka bir maç verir.
 - Göğsünden düşen topla dönen oyuncunun baldırı çok seyrek topa sürtünüyor: yaklaşık 15.000 resimde bir resim.
