@@ -1,6 +1,6 @@
 # Bilgisayarın hücumu, kendi kendine savunma ve boştaki top (0.48.2 → 0.49.0)
 
-_Ölçüm sürüyor: ÖZET_
+**Kısaca:** Bilgisayar yeni savunmaya karşı paslaşarak çıkıyor. Orta sahada müdahaleyle biten atak 9,4'ten 2,0'a indi, şut 7,7'den 9,7'ye çıktı, karşı karşıya gol oranı %19'dan %39'a. Oyuncu modunda takımın sen dokunmasan da savunuyor ve boş topun yanından geçilmiyor. 11 hedeften 9'u tuttu; ikisi (25 metreye ulaşan atak 12,9, gol 2,31) hedefin hemen dışında.
 
 Aşağıdaki hücum sayıları **ayarda hiç kullanmadığım 128 maçtan** (3000-3127), iki takımı da bilgisayar oynarken, iki takımın toplamıdır. Ayar 0-239 arasındaki 240 maçta yapıldı. Oyuncu modu sayıları yine kullanılmamış maçlardan gelir.
 
@@ -43,6 +43,7 @@ Aşağıdaki hücum sayıları **ayarda hiç kullanmadığım 128 maçtan** (300
 - **25 metreye ulaşan atak: 12,9 (hedef 13).** Atakların ulaşan payı %27'den %41'e çıktı ve 0.46.0'ı (%34) geçti. Sayı yine de 13'ün hemen altında, çünkü topu daha uzun tutan takımlar maçta daha az atak yapıyor (34,6 → 31,3). Yolda kalanları artık müdahale değil, kesilen pas (3,1 → 5,1) ve ofsayt (1,3 → 1,7) durduruyor.
 - **Gol: 2,31 (hedef en çok 2,3).** Sınırda. Fazlası karşı karşıyadan: hem daha sık geliyor (1,4 → 1,8) hem senin istediğin oranda giriyor (%39). Kafa vuruşundan sonraki ayara bıraktım; şut puanına, gol olasılığına ve kaleciye dokunmadım.
 - **En az iki pas seçeneği: kısmen.** Topçuya ilk adam geldiği anda kesilmeyecek en az iki pası olan anlar %50'den %61'e çıktı, hiç pası olmayan anlar %20'den %13'e indi. Önünde boş arkadaşı olan anlar %5'ten %12'ye çıktı. Her an iki seçenek demek değil: savunma da yolları kapatıyor.
+- **Tempo zor fark ediliyor.** Düşük ile Yüksek arasında topu ayakta tutma farkı 0,1 saniyenin altında. Rakiplerin bir kısmı da bu ayarla oynadığı için şimdi değiştirmek bütün ölçümleri baştan aldırırdı; bıraktım.
 - **Kazanılan müdahale fazla düştü.** Bütün sahada maç başına 12,9'dan 3,2'ye. Hedefin (35-70 m'de en çok 6,5) çok altında: 2,0. Savunma daha az deniyor (28,8 → 22,1), denediğinde de top çoğu zaman çoktan çıkmış oluyor (boşa giden 13,7 → 16,4).
 
 ## A. Bilgisayarın hücumu
@@ -55,7 +56,15 @@ Aşağıdaki hücum sayıları **ayarda hiç kullanmadığım 128 maçtan** (300
 - **Karşı karşıya.** 15 metreye kadar yaklaşır ve köşeye plase vurur. Kaleci çıkıp gelirse yanından geçer ya da üstünden aşırır. Soğukkanlı oyuncu direğe daha yakın ve daha az şaşarak vurur.
 - **Dönüş ve topuk.** Pas vermeden önce adamına döner; topuk yalnız tam arkasındaki adam içindir.
 
-_Ölçüm sürüyor: TAKTIK_
+Taktiklerin ve özelliklerin sahadaki farkı (senin takımın, maç başına; her seçenek 80, özellikler 160 maç):
+
+| | | |
+|---|---|---|
+| Zihniyet | Temkinli: topu ayağında 2,2 sn tutuyor, pas isabeti %85 | Cesur: 1,7 sn, %78, 4 metre daha önde |
+| Pas stili | Kısa: ortalama 9 m, 25 metreden uzun 2,2 pas | Direkt: 15 m, 6,1 uzun pas |
+| Tempo | Düşük: 1,9 sn, top maçta 85 sn sende | Yüksek: 1,8 sn, 77 sn |
+| Pas yeteneği 20 puan düşük / yüksek | 4,8 şut, 1,21 gol | 5,5 şut, 1,40 gol |
+| Bitiricilik ve soğukkanlılık 20 puan düşük / yüksek | uzaktan 0,3 deneme, 1,21 gol | 1,7 deneme, 1,36 gol |
 
 ## B. Oyuncu modu
 
@@ -112,7 +121,19 @@ Son ikisi hiçbir sayıyı oynatmadı: yardıma gelen üç kişi ve ileri koşan
 
 ## Korunanlar
 
-_Ölçüm sürüyor: KORUNAN_
+Rakip artık topu daha erken oynadığı için hepsi yeni hücuma karşı yeniden ölçüldü (64 maç, aynı anlar):
+
+| 8 saniyede topu alma | 0.48.2 | Yalnız A | A + B |
+|---|---|---|---|
+| **Halkadan 0,35 sn sonra basan el** (sınır: en çok 4 puan) | %67,5 | %63,7 | %66,2 |
+| Tam anında basan | %69,1 | %61,8 | %64,2 |
+| Halka + ikinci adam | %76,2 | %74,3 | %75,2 |
+| Yalnız ikinci adam | %45,3 | %31,7 | %39,3 |
+| Tuşa art arda basan | %30,2 | %20,5 | %30,3 |
+
+**Zorluk.** 160 tam maçta normal savunan bir el maç başına yediği gol: 0.48.2'de 0,44, yalnız A ile 0,32, 0.49.0'da **0,23** (sınır: en çok yarım gol fazlası). Hiç dokunmayan: 0,30 → 0,58.
+
+**Süre ve tohum.** Boş makinede yan yana 28 maçta tam maç hesabı %1,8 uzadı (sınır %5). Altı maçı aynı tohumla ikişer kez oynattım: olaylar ve bütün oyuncuların yeri birebir aynı.
 
 **Savunma hattı ve ceza sahası.** 0.47.0'ın savunma planına ve kalecinin kararlarına dokunmadım. Aynı 24 yarıda (3200-3223), 0.48.2 → 0.49.0: hattın derinlik farkı 4,2 → 4,2 m, ceza sahasında boş kalan rakip %28 → %25, topçunun yanında kimsenin olmadığı an %8 → %9, topu kaybedince iki saniyede baskıya giden %99 → %98.
 
@@ -121,7 +142,7 @@ Tek değişen, kanattan orta gelebilecekken direklerin tutulması (48 yarı): ya
 ## Seçimlerim
 
 - **Karşında sen varken topçu topu 0.48.2'deki kadar korur.** Yeni hücum topu çok erken oynadığı için geç basan parmağın kazanması %71'den %61'e düşmüştü. Topçu artık yalnız senin yönettiğin adam 4 metre içindeyken topu eskisi gibi saklıyor; bilgisayar bilgisayara karşı oynarken bu kural hiç çalışmaz.
-- **Topçu bir pasın açık olup olmadığını sıradan bir pasçı gibi tartar, kendi pas yeteneğiyle değil.** Kendi ayağını bildiğinde kötü pasçılar riskli pası hiç vermiyor, topu sürüp daha çok şut atıyordu; iyi pasçılar yeteneğini daha dar yollarda harcıyordu. Pas yeteneğini 20 puan düşürünce takım 6,2, 20 puan artırınca 5,0 şut atıyordu. Şimdi 240 yeni maçta 4,9'a 5,6 (beklenti 0,64'e 0,83): iyi pasçı takımına yarıyor.
+- **Topçu bir pasın açık olup olmadığını sıradan bir pasçı gibi tartar, kendi pas yeteneğiyle değil.** Kendi ayağını bildiğinde kötü pasçılar riskli pası hiç vermiyor, topu sürüp daha çok şut atıyordu; iyi pasçılar yeteneğini daha dar yollarda harcıyordu. Pas yeteneğini 20 puan düşürünce takım 6,2, 20 puan artırınca 5,0 şut atıyordu. Şimdi 240 yeni maçta 4,9'a 5,6, başka 320 maçta 4,8'e 5,5: iyi pasçı takımına yarıyor. (Daha küçük 160 maçlık bir örnekte tersi çıktı; hepsinin toplamında fark 0,4 şut.)
 - **Hızlı çıkış** top kapıldıktan sonraki 8 saniyeyi kapsar; savunma ondan önce yerleşirse biter.
 - **Uzaktan vuran** oyuncuyu bitiricilik, teknik ve gücün ortalamasıyla seçtim; ayrı bir "uzaktan şut" özelliği yok.
 
@@ -131,17 +152,19 @@ Tek değişen, kanattan orta gelebilecekken direklerin tutulması (48 yarı): ya
 
   | | 0.48.2 | 0.49.0 |
   |---|---|---|
-  | Pas / isabet | 56 / %82 | 86 / %83 |
-  | Şut / isabetli | 7,4 / 4,2 | 10,0 / 5,9 |
-  | Gol / gol beklentisi | 1,55 / 1,03 | 2,47 / 1,41 |
+  | Pas / isabet | 56 / %82 | 87 / %83 |
+  | Şut / isabetli | 7,4 / 4,2 | 9,8 / 5,8 |
+  | Gol / gol beklentisi | 1,55 / 1,03 | 2,35 / 1,39 |
   | Orta / kafa vuruşu | 1,6 / 0,5 | 3,6 / 0,9 |
-  | Korner / ofsayt | 1,3 / 1,5 | 2,1 / 2,0 |
-  | Faul / penaltı | 5,0 / 0,42 | 6,6 / 0,48 |
-  | Sarı / kırmızı kart | 0,20 / 0,03 | 0,41 / 0,09 |
-  | Kazanılan müdahale / kesilen pas | 13,6 / 2,7 | 3,2 / 5,3 |
+  | Korner / ofsayt | 1,3 / 1,5 | 2,1 / 1,9 |
+  | Faul / penaltı | 5,0 / 0,42 | 6,5 / 0,49 |
+  | Sarı / kırmızı kart | 0,20 / 0,03 | 0,39 / 0,09 |
+  | Kazanılan müdahale / kesilen pas | 13,6 / 2,7 | 3,3 / 5,1 |
 
-- **Gol beklentisi golün gerisinde kalıyor** (2,47 gole karşı 1,41). 0.48.2'de de öyleydi. Karşı karşıya kalınca yaklaşıp köşeye vuran oyuncuyu hesap henüz bilmiyor. Gol olasılığına dokunma dediğin için bıraktım.
-- **Senin takımın daha çok gol atıyor** (1.200 maçta 1,39'a karşı 1,07; 0.48.2'de 0,80'e karşı 0,76). Kural iki takımda aynı: rakibe senin oyuncularını verince 120 maçta fark kayboluyor (şut 5,3'e 5,0, gol 1,4'e 1,5). Kadron ortalamada daha zayıf ama hücumcuların daha hızlı (85'e 77); canlanan hücum bunu gole daha çok çeviriyor.
+- **Gol beklentisi golün gerisinde kalıyor** (2,35 gole karşı 1,39). 0.48.2'de de öyleydi. Karşı karşıya kalınca yaklaşıp köşeye vuran oyuncuyu hesap henüz bilmiyor. Gol olasılığına dokunma dediğin için bıraktım.
+- **Senin takımın daha çok gol atıyor** (1.200 maçta 1,32'ye karşı 1,03; 0.48.2'de 0,80'e karşı 0,76). Kural iki takımda aynı: rakibe senin oyuncularını verince 120 maçta fark kayboluyor (şut 5,3'e 5,0, gol 1,4'e 1,5). Kadron ortalamada daha zayıf ama hücumcuların daha hızlı (85'e 77); canlanan hücum bunu gole daha çok çeviriyor.
+- **Oyuncu modu, topu iyi kazanan için kolaylaştı.** Normal savunan el artık daha az gol yiyor (0,44 → 0,23), takımı da daha çok atıyor (1,38 → 2,66), çünkü kazandığı topu bilgisayar daha iyi değerlendiriyor. Hiç dokunmayan ise daha çok yiyor (0,30 → 0,58). Hücumu sen oynarsan ikinci sayı senin elinde olur; zorluğu yükseltmek istersen buradan başlarım.
+- **İyi bitiricinin takımına faydası zor görülüyor.** Bütün takımın bitiriciliğini ve soğukkanlılığını 20 puan düşürüp artırınca gol 1,21 ve 1,36 (160 maç), ama 80 maçlık başka bir örnekte tersi çıktı: fark şansın içinde. 0.48.2'de de yoktu (0,86 ve 0,86). İyi vuran uzaktan daha sık deniyor ve oradan az gol geliyor; gerisi şut hesabında, ona dokunma dediğin için bıraktım.
 - **İkinci Adam tek başına daha az işe yarıyor** (%45 → %39), çünkü rakip topu daha erken veriyor. Kendin de halkada basarsan fark küçük: %76 → %75.
 - **Tam anında basan** 0.48.2'de %69 kazanıyordu, şimdi %64. Sınırı geç basan el için koymuştun, o %67,5'ten %66,2'ye indi.
 - **Topla dönüş çizimi.** 25 saniyelik yaklaşık 15 parçanın birinde top, ayak değmeden dönüyor; 0.48.2'de 44 parçada hiç görmemiştim. Yeni animasyon istemediğin için bıraktım.
