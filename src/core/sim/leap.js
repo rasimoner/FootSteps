@@ -1,6 +1,6 @@
 import AERIAL from '../../data/aerial-play.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
-import { pointDistance } from './geometry.js';
+import { clampSimValue, pointDistance } from './geometry.js';
 import { foreheadHeight, secondsUpTo } from './leap-body.js';
 import { predictSimulationBall } from './ball-physics.js';
 
@@ -57,10 +57,13 @@ function noFaster({ x, y }, most) {
   return { x: x * share, y: y * share };
 }
 
+// The clock adds up tenths, so a moment on the edge between two steps can lie a hair outside both of them.
+const HAIR = 1e-6;
+
 /* The share of this step after which his forehead is at the ball, null when it is not in this step or the ball is not where he has gone up for it. */
 export function leapContactFraction(player, previous, { before, startTime, seconds = stepSeconds }) {
-  const { leap } = player.duel, fraction = (leap.contactAt - startTime) / seconds;
-  if (leap.isLost || fraction < 0 || fraction > 1) return null;
+  const { leap } = player.duel, share = (leap.contactAt - startTime) / seconds, fraction = clampSimValue(share, 0, 1);
+  if (leap.isLost || Math.abs(share - fraction) > HAIR) return null;
   const { position, height } = predictSimulationBall(before, fraction * seconds), head = leap.kind ? leap.height : headHeightAt(player, leap.contactAt);
   const place = { x: previous.x + (player.position.x - previous.x) * fraction, y: previous.y + (player.position.y - previous.y) * fraction };
   const isAtHisHead = isWithinReach(player, place, position) && height <= head + settings.overHeadMetres && height >= head - settings.underHeadMetres;

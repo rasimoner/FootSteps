@@ -71,6 +71,19 @@ test('his boot next to the head of a rival is dangerous play', () => {
   assert.ok(strikes >= 1);
 });
 
+// The clock is a sum of tenths: the last of them may be a hair's breadth before or after the moment he meets the ball.
+for (const kind of KINDS) test(`a ${kind} that nothing goes wrong with meets the ball, whenever in the match it is`, () => {
+  for (let tenth = 0; tenth < 40; tenth++) {
+    const match = chanceFor(kind), { simulation, striker } = match, chance = untilChance(match, striker, [kind]);
+    simulation.time += tenth * .1;
+    simulation.tick += tenth;
+    begin(match, chance);
+    striker.duel.leap.isLost = false;
+    const met = playUntil(match, ({ events }) => events.find(({ type }) => type === 'aerialContact' || type === 'aerialMiss'));
+    assert.equal(met?.type, 'aerialContact', `at ${simulation.time.toFixed(1)} s`);
+  }
+});
+
 test('a match saved while he lies in the air goes on just as it would have', () => {
   const match = tried('scissorVolley', () => true), { api, simulation } = match;
   api.stepSimulation(simulation);
