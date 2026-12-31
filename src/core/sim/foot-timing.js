@@ -7,7 +7,7 @@ import { loseBalance } from './unsteady.js';
 
 const { stepSeconds } = MATCH_SIM_DATA.clock, settings = PLAYER_DEFENCE.timing, inTicks = seconds => Math.round(seconds / stepSeconds);
 const EARLY_TICKS = inTicks(settings.earlySeconds), LATE_TICKS = inTicks(settings.lateSeconds), PROMISED_TICKS = inTicks(settings.promisedSeconds);
-const AGAIN_TICKS = inTicks(settings.againAfterSeconds), HAMMER_TICKS = inTicks(settings.hammersWithinSeconds), COOLDOWN_TICKS = inTicks(PLAYER_DEFENCE.tackle.cooldownSeconds);
+const AGAIN_TICKS = inTicks(settings.againAfterSeconds), HAMMER_TICKS = inTicks(settings.hammersWithinSeconds), LETS_BE_TICKS = inTicks(settings.letsBeSeconds), COOLDOWN_TICKS = inTicks(PLAYER_DEFENCE.tackle.cooldownSeconds);
 const EARLY_STEPS = Array.from({ length: EARLY_TICKS }, (_, index) => ({ seconds: (index + 1) * stepSeconds }));
 
 /* Somebody who plays on a screen sees the ball lie free, and has his finger down a third of a second later: by then it may be over. So the match says it a
@@ -73,10 +73,12 @@ function drawBack({ tick }, { duel }) {
   duel.nextTackleTick = tick + COOLDOWN_TICKS;
 }
 
-// Whoever keeps hammering the button has his man kick at nothing, and stumble as after any other miss.
+// Whoever keeps hammering the button has his man kick at nothing, and stumble as after any other miss: anew with every press.
 function swingAtAir(simulation, player) {
-  if (!isOnHisFeet(player) || player.duel.tackle || !tackleMoment(simulation, player)) return;
+  const { duel } = player, stumbles = duel.unsteady?.kind === 'lunge';
+  if (!stumbles && !isOnHisFeet(player) || duel.tackle || !tackleMoment(simulation, player)) return;
   drawBack(simulation, player);
+  if (stumbles) delete duel.unsteady;
   loseBalance(simulation, player, { kind: 'lunge', thrown: { ...player.velocity } });
 }
 
@@ -86,7 +88,7 @@ function fingerOn({ defending }, { id }) {
   return defending.finger;
 }
 
-// Nobody means two feet a few tenths of a second apart: the second press is a finger that bounces, and neither helps nor harms.
+// Nobody means two feet half a second apart: the second press is a finger that bounces, and neither helps nor harms.
 function withoutRepeats(finger, request, tick) {
   if (request.action !== 'tackle') return request;
   const isRepeat = tick - finger.presses.at(-1) < AGAIN_TICKS;
@@ -94,11 +96,12 @@ function withoutRepeats(finger, request, tick) {
   return isRepeat && !isHammering(finger, tick) ? { ...request, action: null } : request;
 }
 
-// With so many presses in a second he hammers the button, until he has let it be for a second.
+// With so many presses in so short a time he hammers the button, until he has let it be for a while.
 function notePress(finger, tick) {
-  finger.presses = [...finger.presses, tick].slice(-settings.hammersFrom);
+  const before = tick - finger.presses.at(-1) < LETS_BE_TICKS ? finger.presses : [];
+  finger.presses = [...before, tick].slice(-settings.hammersFrom);
   const isSeries = finger.presses.length === settings.hammersFrom && tick - finger.presses[0] <= HAMMER_TICKS;
-  if (isSeries || isHammering(finger, tick)) finger.hammersUntilTick = tick + HAMMER_TICKS;
+  if (isSeries || isHammering(finger, tick)) finger.hammersUntilTick = tick + LETS_BE_TICKS;
 }
 
 const isHammering = ({ hammersUntilTick }, tick) => tick < hammersUntilTick;

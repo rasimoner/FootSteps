@@ -102,6 +102,13 @@ test('a second press right after the first neither helps nor harms', () => {
   assert.ok(isAFootInTime(hand.press()), 'but he may well try again');
 });
 
+test('half a second is still the same go: two presses so close together are no second try', () => {
+  const hand = handOn('far');
+  hand.press();
+  hand.wait(5, 'open');
+  assert.equal(hand.press().action, null);
+});
+
 test('whoever hammers the button gets no foot in, sees no ring, and has his man stumble', () => {
   const hand = handOn('nowhere');
   for (let press = 0; press < timing.hammersFrom; press++) { hand.press(); hand.nextStep(); hand.nextStep(); }
@@ -111,10 +118,22 @@ test('whoever hammers the button gets no foot in, sees no ring, and has his man 
   assert.equal(hand.man.duel.unsteady.kind, 'lunge');
 });
 
+for (const steps of [2, 4, 6]) test(`a press every ${steps / STEPS_A_SECOND} s is hammering too, and he stumbles for as long as it goes on`, () => {
+  const hand = handOn('nowhere'), { man, simulation } = hand;
+  for (let press = 0; press < timing.hammersFrom; press++) { hand.press(); hand.wait(steps); }
+  hand.goTo('open');
+  hand.press();
+  const { untilTick } = man.duel.unsteady;
+  hand.wait(steps);
+  hand.press();
+  assert.equal(man.duel.unsteady.untilTick, untilTick + steps, 'it begins anew with every press');
+  assert.ok(man.duel.nextTackleTick > simulation.tick);
+});
+
 test('until he has let it be for a while', () => {
   const hand = handOn('nowhere');
   for (let press = 0; press < timing.hammersFrom; press++) { hand.press(); hand.nextStep(); hand.nextStep(); }
-  hand.wait(timing.hammersWithinSeconds * STEPS_A_SECOND);
+  hand.wait(timing.letsBeSeconds * STEPS_A_SECOND);
   hand.goTo('open');
   assert.equal(hand.shows(), true);
   assert.ok(isAFootInTime(hand.press()));
