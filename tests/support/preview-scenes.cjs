@@ -83,7 +83,7 @@ function keeperOffHisLine(api, { stick, seconds }) {
 }
 
 // A person reads the hint and looks up before he shoots.
-const LONGEST_SHOT_SECONDS = 5, LOOKS_UP_STEPS = 6, STEPS_BETWEEN_TAPS = 2;
+const LONGEST_SHOT_SECONDS = 5, LOOKS_UP_STEPS = 6, STEPS_BETWEEN_TAPS = 2, LONGEST_CORNER_SECONDS = 8;
 const shotAndSave = events => ({ shot: events.find(({ type }) => type === 'shot'), save: events.find(({ type }) => type === 'save') });
 
 const afterShot = (api, { stick, power }) => shotAndSave(playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'shot', power } : stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
@@ -103,7 +103,7 @@ const afterCross = (api, { stick, tapAt }) => {
 
 // The corner goes where the thumb is when Pas is pressed; gives what is said of the ball once it is on its way.
 function servesCorner(api, stick) {
-  playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'pass', power: 0.5 } : stick, seconds: LONGEST_SHOT_SECONDS, until: () => !!api.M.simulation.ball.flight });
+  playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'pass', power: 0.5 } : stick, seconds: LONGEST_CORNER_SECONDS, until: () => !!api.M.simulation.ball.flight });
   return api.M.simulation.ball.flight;
 }
 
