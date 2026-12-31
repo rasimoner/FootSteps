@@ -73,4 +73,5 @@ Yerinde kafa, koşarak tek ayakla sıçrama, yana sıyırma, savunma uzaklaştı
 
 - Orta sayısı %20 arttı (3,4 → 4,0), bloklanan şut %38 azaldı: kafa şutu ayakla şut kadar bloklanmıyor. Pas, müdahale, faul ve şut sayısı değişmedi.
 - Kayıt biçimi 26 oldu. Eski kayıtlar açılır; bilgisayarın kararları değiştiği için aynı tohum 0.49.1'dekinden başka bir maç verir.
+- Mücadeleyi kazanan oyuncu seyrek de olsa topa 0,3 m kısa kalıyor ve ona kimse değmiyor (kornerlerin %3'ünde top kimse dokunmadan düşüyor). Örneği önizlemedeki kornerde var: arka direğe orta sertlikte kes.
 - Göğsünden düşen topla dönen oyuncunun baldırı çok seyrek topa sürtünüyor: yaklaşık 15.000 resimde bir resim.

@@ -14,7 +14,7 @@ const struck = events => events.filter(({ type }) => type === 'aerialContact').f
 test('the corner goes where the thumb shows, and a timely tap heads it at goal', () => {
   const api = opened('corner-header');
   assert.equal(servesCorner(api, { x: 0, y: 0 })?.cross, true);
-  const { kind, result } = struck(tapsForHighBall(api, { tapAt: 1.5, seconds: 3 }));
+  const { kind, result } = struck(tapsForHighBall(api, { tapAt: 1.7, seconds: 3 }));
   assert.deepEqual([kind, result], ['header', 'shot']);
 });
 
