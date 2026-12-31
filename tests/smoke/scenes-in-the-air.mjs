@@ -17,7 +17,7 @@ const SCENES = [
 export const playsTheBallInTheAir = preview => async page => { for (const wanted of SCENES) await strikesInTheAir(preview, page, wanted); };
 
 async function strikesInTheAir(preview, page, { scene, starts, button = 'shoot', milliseconds, taps = 1, kind, result, controls = ATTACKING }) {
-  const { openPlayerScene, picture, holdClock, savedMatch, sceneMatch } = preview;
+  const { openPlayerScene, picture, holdClock, savedMatch, sceneMatch } = preview, { time } = sceneMatch(scene);
   await openPlayerScene(page, scene, controls);
   await picture(page, `${scene}-${page.position}`);
   await holdClock(page);
@@ -28,7 +28,7 @@ async function strikesInTheAir(preview, page, { scene, starts, button = 'shoot',
   await page.clock.runFor(STRUCK_MILLISECONDS);
   await picture(page, `${scene}-struck-${page.position}`);
   await page.clock.resume();
-  const { events } = await savedMatch(page), struck = events.find(event => event.time > sceneMatch(scene).time && event.type === 'aerialContact' && event.teamId === 'user');
+  const { events } = await savedMatch(page), struck = events.find(event => event.time > time && event.type === 'aerialContact' && event.teamId === 'user');
   assert.deepEqual([struck?.kind, struck?.result], [kind, result], `${scene}, ${page.position}`);
 }
 
