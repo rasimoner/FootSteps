@@ -48,11 +48,11 @@ export function updateOffBallDecisions(simulation, team, manualId) {
   const isLed = team.players.some(({ id }) => id === manualId), threat = isLed ? threatOf(simulation) : foreseenThreat(simulation);
   const isUrgent = usesCareerGameplayRules(simulation) && simulation.ball.teamId !== team.id && hasToReact(simulation, team, threat);
   if (!isUrgent && !team.players.some(player => player.nextDecisionTick <= simulation.tick)) return;
-  const plan = createOffBallPlan(simulation, team, { manualId, threat });
+  const plan = createOffBallPlan(simulation, team, { manualId, isLed, threat });
   for (const player of team.players) applyPlayerDecision({ simulation, team, plan, threat }, player);
 }
 
-function createOffBallPlan(simulation, team, { manualId, threat }) {
+function createOffBallPlan(simulation, team, { manualId, isLed, threat }) {
   const shape = simTeamShape(simulation, team);
   const plan = teamPlanningState(team).plan;
   for (const player of team.players) plan.set(player.id, {
@@ -60,7 +60,7 @@ function createOffBallPlan(simulation, team, { manualId, threat }) {
     target: player.slot === 'GK' ? simKeeperTarget(simulation, team) : simAnchorPosition(team, player, shape),
     coveringId: null, laneTargetId: null,
   });
-  const context = { simulation, team, shape, plan, manualId, threat, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
+  const context = { simulation, team, shape, plan, manualId, isLed, threat, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
   const attacking = teamOwnsSimBall(simulation, team);
   if (attacking) planAttackingRoles(context);
   else planDefensiveRoles(context);

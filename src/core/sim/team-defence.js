@@ -10,6 +10,7 @@ import { clampSimValue, pointDistance } from './geometry.js';
 import { goalLineCover } from './goal-line-cover.js';
 import { goalSideOf, metresFromOwnGoal, placeFromOwnGoal } from './own-goal.js';
 import { huntsAfterLoss } from './loss-reaction.js';
+import { whoShutsPass } from './lane-shutting.js';
 import { calledMan, takesOver } from './second-man.js';
 import { isLetGo } from './shadowing.js';
 import { canPressNow, pressesOnHisOwn, pressingOrder, pressingTarget } from './press-choice.js';
@@ -21,13 +22,14 @@ const { press, cover, cross, lanes } = DEFENCE_DATA, { secondMan } = PLAYER_DEFE
 /* What a team does without the ball in a career match: one goes to the man on the ball, one stays behind him, the men near the goal
    are shared out, and the others stand where a pass would go. */
 export function planTeamDefence(context) {
-  const { simulation, team, manualId } = context, defence = { ...context, lineMetres: backLineMetres(simulation, team) };
+  const { simulation, team, manualId, isLed } = context, defence = { ...context, lineMetres: backLineMetres(simulation, team) };
   defence.available = defence.available.filter(({ id }) => id !== manualId);
   const presser = isInKeepersHands(simulation) ? null : choosePresser(defence, context.available);
   if (presser) {
     planPressureLanes(defence, presser, give);
     if (presser.id === calledMan(simulation)) shutNearestPass(defence, presser);
     else planCover(defence, presser);
+    if (!isLed) shutWorstPass(defence, presser);
   }
   const lastMan = goalLineCover(defence);
   if (lastMan) give(defence, lastMan.player, { role: 'goalLine', target: lastMan.target });
@@ -81,6 +83,13 @@ function shutNearestPass(defence, presser) {
   if (!outlet || pointDistance(outlet.position, threat.position) > secondMan.outletMetres) return;
   const target = onTheWay(outlet.position, ball.position, secondMan.shutsShare);
   give(defence, nearestTo(target, available), { role: 'pressLane', target, coveringId: presser.id, laneTargetId: outlet.id });
+}
+
+/* While one goes to the man on the ball another one stands in the way of the short pass that would hurt them the most. In a team that the player leads the
+   second man is his to call. */
+function shutWorstPass(defence, presser) {
+  const { player, place, outlet } = whoShutsPass(defence, presser) ?? {};
+  if (player) give(defence, player, { role: 'pressLane', target: place, coveringId: presser.id, laneTargetId: outlet.id });
 }
 
 // Behind the one who presses: the midfield as long as there is room before the back line, and there the back line itself.
