@@ -17,7 +17,7 @@ export function highBallToTake(simulation, team, keeper) {
   if (!ball.flight?.cross || ball.flight.teamId === team.id || ball.shot) return null;
   const meeting = firstAt(ball, keeper, settings.handsMetres);
   if (!meeting || !isBeforeGoal(meeting.position, team)) return null;
-  const ahead = keeper.keeper.mode === 'rush' ? 0 : settings.aheadSeconds + (1 - effectiveCareerSkill(keeper, 'positioning') / maximum) * settings.unsureSeconds;
+  const isUnsure = keeper.keeper.mode !== 'rush', ahead = settings.aheadSeconds + (isUnsure ? (1 - effectiveCareerSkill(keeper, 'positioning') / maximum) * settings.unsureSeconds : 0);
   return rivalsOf(simulation, team).some(rival => rival.id !== ball.flight.fromId && (headMeeting(rival, ball)?.seconds ?? Infinity) < meeting.seconds + ahead) ? null : meeting.position;
 }
 
@@ -26,7 +26,7 @@ function firstAt(ball, player, highest) {
   const landing = simulationBallLandingSeconds(ball);
   for (let seconds = 0; seconds <= landing; seconds += settings.lookSeconds) {
     const { position, height } = predictSimulationBall(ball, seconds);
-    if (height <= highest && simulationPlayerArrival(player, position) <= seconds) return { position, seconds };
+    if (height <= highest && simulationPlayerArrival(player, position, settings.armsMetres) <= seconds) return { position, seconds };
   }
   return null;
 }
