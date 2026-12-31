@@ -16,6 +16,7 @@ import { canPressNow, foreseenThreat, hasToReact, threatOf } from './press-choic
 import { planTeamDefence } from './team-defence.js';
 import { patientOutletDepth, quickOutletDepth } from './team-orders.js';
 import { careerHelpers } from './career-helpers.js';
+import { crossRuns } from './cross-runs.js';
 import { hurriesToHelp } from './support-spots.js';
 import { standsOffside } from './offside-line.js';
 import { movementGait } from './player-movement.js';
@@ -84,8 +85,17 @@ function assignSimRole(context, player, instruction) {
   context.available = context.available.filter(candidate => candidate.id !== player.id);
 }
 
+// What he has to do in the box he does wherever his team stands.
+function runInForCross(context) {
+  for (const { player, target } of crossRuns(context)) {
+    context.plan.set(player.id, { coveringId: null, laneTargetId: null, role: 'depth', target });
+    context.available = context.available.filter(({ id }) => id !== player.id);
+  }
+}
+
 function planAttackingRoles(context) {
   const { simulation, team } = context;
+  if (usesCareerGameplayRules(simulation)) runInForCross(context);
   const flow = usesNaturalMatchClock(simulation) ? BALANCE.shortMatchFlow : null;
   if (flow) context.available = context.available.filter(player => player.id !== (simulation.ball.ownerId ?? simulation.ball.carry?.playerId));
   const runner = [...context.available].filter(player => player.line === 'attack').sort((left, right) => right.anchor.x - left.anchor.x)[0];

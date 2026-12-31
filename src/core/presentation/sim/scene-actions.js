@@ -2,6 +2,7 @@ import { technicalTurnAnimation } from './scene-turn-animation.js';
 import { ACTIONS } from '../match3d/newview/actions.js';
 import { MOTIONS } from '../match3d/newview/runtime.js';
 import KEEPER_VIEW from '../../../data/match-sim-keeper-view.json';
+import LEAP_VIEW from '../../../data/match-sim-leap-view.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { simulationCarrySkillData, standingSkill } from '../../sim/carry-skill-data.js';
@@ -39,8 +40,11 @@ const footedName = (name, { time, toPos }, actor) => name === 'standingPoke' ? p
 // What came before his own strike is over: a fall he got up from to strike does not go on afterwards.
 function lastAnimatedContact(sample, frame) {
   const last = frame.contacts.findLast(event => event.time <= frame.physicsTime && (event.strike ? event.fromId === sample.id : animationName(event, sample)));
-  return last && isOfOwnStrike(last, sample, frame) ? null : last;
+  return last && (isOfOwnStrike(last, sample, frame) || isOfOwnLeap(last, sample, frame)) ? null : last;
 }
+
+// He has done that one in the air (scene-leap.js).
+const isOfOwnLeap = ({ kind, style, time }, { id }, { contacts }) => [kind, style].includes('header') && contacts.some(event => event.type === 'leap' && event.fromId === id && event.time <= time && time - event.time < LEAP_VIEW.longestSeconds);
 
 // The shot that a volley becomes is told at the same moment as the volley.
 const isOfOwnStrike = ({ time }, { id }, { contacts }) => contacts.some(event => event.strike && event.fromId === id && event.time === time);

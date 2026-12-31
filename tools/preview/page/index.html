@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FootSteps %APP_VERSION% bilgisayarın savunması</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try the computer's defence and attack and two helps for the player on a phone: a defender who runs to the man a pass is meant for and waits for the ball to open, midfielders who pass out of pressure, a calm finish alone before the keeper, a shot from far out, a defender who wins the ball while the player touches nothing, and a loose ball that is met where it rolls to. A launcher opens thirty-six scenes in the page with the frame rate above them: first those six, then winning the ball with a tackle, a second presser and a quick throw-in, then turns and moves, passes, shots, a cross, duels, open play watched as the manager, and a new career. A table compares this version with the one before. Dark green pitch look with in-game pictures; version and commit are shown.">
+<title>FootSteps %APP_VERSION% hava topu</title>
+<meta name="claude:search" content="A playable test build of a mobile football game, made to try the ball in the air on a phone: headers from a corner and a cross, a bicycle kick with two quick taps, a volley, a clearance in defence and a duel with a defender. A launcher opens forty-one scenes in the page with the frame rate above them: first those six, then defending and attacking by the computer, tackles, turns and moves, passes, shots, duels, open play and the career. A table compares the new version with the one before.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -43,26 +43,27 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Bilgisayar artık boşa uzanmadan savunuyor</h1>
-<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.48.2). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
+<h1>Hava topu artık senin elinde</h1>
+<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.49.1). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
 <h2>Ne değişti</h2>
-<p>Ayar yaparken kullanılmayan maçlarda. İlk yedi satır bir maçta iki takımın toplamı.</p>
+<p>Ayar yaparken kullanılmayan maçlarda. Sayılar bir maçta iki takımın toplamı.</p>
 <table>
-<thead><tr><th>Ölçü</th><th>0.48.2</th><th>0.49.0</th><th>Şimdi</th></tr></thead>
+<thead><tr><th>Ölçü</th><th>0.49.1</th><th>Şimdi</th></tr></thead>
 <tbody>
-<tr><td>Topu kazandıran müdahale</td><td>%45</td><td>%14</td><td>%46</td></tr>
-<tr><td>Kayarak boşa giden müdahale</td><td>1,5</td><td>4,6</td><td>0,25</td></tr>
-<tr><td>Bilgisayar topu 8 saniyede geri aldı</td><td>%36</td><td>%24</td><td>%35</td></tr>
-<tr><td>Faul</td><td>5,1</td><td>6,7</td><td>3,5</td></tr>
-<tr><td>Kaleye 25 metreden yakına ulaşan atak</td><td>9,3</td><td>12,9</td><td>12,0</td></tr>
-<tr><td>Şut</td><td>7,7</td><td>9,7</td><td>9,1</td></tr>
-<tr><td>Gol</td><td>1,61</td><td>2,31</td><td>2,22</td></tr>
-<tr><td>Oyuncu modu: halkadan 0,35 sn sonra bastın, topu aldın</td><td>%68</td><td>%66</td><td>%66</td></tr>
-<tr><td>Tuşa her yarım saniyede bastın, topu aldın</td><td>–</td><td>%39</td><td>%31</td></tr>
-<tr><td>Senin pasın takımında kaldı</td><td>–</td><td>%81</td><td>%80</td></tr>
+<tr><td>Kafa vuruşu</td><td>0,86</td><td>3,99</td></tr>
+<tr><td>Kafa şutu</td><td>0,06</td><td>0,99</td></tr>
+<tr><td>Kafa golü</td><td>0,03</td><td>0,15</td></tr>
+<tr><td>Vole ve yarım vole</td><td>0,08</td><td>0,41</td></tr>
+<tr><td>Röveşata</td><td>120 maçta 0</td><td>71 maçta bir</td></tr>
+<tr><td>Kornerde uylukla ilk dokunuş</td><td>%37</td><td>%0,1</td></tr>
+<tr><td>Kimse dokunmadan düşen orta</td><td>%26</td><td>%9,5</td></tr>
+<tr><td>Kalecinin aldığı orta ve korner</td><td>%0,7</td><td>%7,1</td></tr>
+<tr><td>Gol</td><td>2,08</td><td>2,22</td></tr>
+<tr><td>Oyuncu modu: zamanında tek dokunuş, kafa ya da vole</td><td>–</td><td>%85</td></tr>
+<tr><td>Oyuncu modu: uygun topta çift dokunuş, röveşata</td><td>–</td><td>%97</td></tr>
 </tbody>
 </table>
 </section>
@@ -76,6 +77,12 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'corner-header',name:'Kornerden kafa',text:'Oyuncu modu. Korner senin: joystick ile yeri göster, Pas’a bas, sonra ikisini de bırak. Joystick boştayken orta, kale çizgisi yönünde ön direk, senden uzağa arka direk, kendine doğru kısa korner. Top gelirken Şut’a bir kez bas: ortada rakibi geçmek için Şut’a top varmadan hemen önce basmalısın, erken basarsan topu o alır',hint:'Pas’a bas: top ortaya gider. Top adamına varmadan hemen önce Şut’a bir kez bas. Dokununca oyun başlar.'},
+  {id:'cross-and-header',name:'Orta ve kafa',text:'Oyuncu modu, yakın kamera. Orta havada, adamın altına kendi koşuyor. Top gelmeden az önce Şut’a bir kez bas, basarken joystick ile köşeyi göster. Tam zamanında basan daha iyi vurur',hint:'Orta geliyor: top gelirken Şut’a bir kez bas, köşeyi joystick ile göster. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
+  {id:'bicycle-kick',name:'Röveşata',text:'Oyuncu modu, yakın kamera. Orta sana geliyor, sırtın kaleye dönük: top gelmeden Şut’a hızlıca iki kez bas. Tek basarsan kafa vurur. Bu an elle kuruldu: vuran teknik bir oyuncu, rakipler uzakta',hint:'Orta geliyor, sırtın kaleye dönük: Şut’a hızlıca iki kez bas. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
+  {id:'first-time-volley',name:'Vole',text:'Oyuncu modu, yakın kamera. Orta bel hizasına iniyor: ekrana dokun, top yaklaşınca Şut’a bir kez bas, yere düşmeden vurursun. Bu an elle kuruldu',hint:'Orta bel hizasına geliyor: top yaklaşınca Şut’a bir kez bas. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
+  {id:'clears-the-cross',name:'Savunmada uzaklaştırma',text:'Oyuncu modu. Rakip ortaladı, top senin ceza sahana geliyor: Uzaklaştır’a bas, joystick ile nereye gideceğini göster. Hiç basmasan da adamın çıkar ve uzaklaştırır',hint:'Rakibin ortası geliyor: Uzaklaştır’a bas, yönü joystick ile göster. Dokununca oyun başlar.',startsAnywhere:true},
+  {id:'duel-in-the-air',name:'Hava topu mücadelesi',text:'Oyuncu modu, yakın kamera. Adamın ve savunmacı aynı topa çıkıyor. Şut’a top gelmeden az önce bir kez bas: zamanlaman tutarsa uzun rakibi de geçersin, hiç basmazsan topu o kazanır',hint:'İkiniz aynı topa çıkıyorsunuz: top gelmeden az önce Şut’a bas. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
   {id:'presses-the-pass',name:'Bilgisayarın savunması',text:'İzle: iki takımı da bilgisayar oynuyor, sarı işaretli takım senin ve savunuyor. Topçu pası vurunca adamın daha top yoldayken alıcıya koşar, ayağını savurmadan karşısında durur ve top açılınca alır. Bir başkası kısa pasın yoluna girer. Baştan’a bas ve bu kez ona bak',hint:'Ekrana dokun ve izle: takımın pası bekleyip topu alacak.',watch:true,startsAnywhere:true},
   {id:'out-of-pressure',name:'Orta sahadan çıkış',text:'İzle: iki takımı da bilgisayar oynuyor, sarı işaretli takım senin. Topçunun üstüne adam geliyor: bir arkadaşı ayağına gelir, biri ileri koşar. Topçu beklemeden kısa oynar, topu duvar pasıyla geri alır ve boş alana sürer. Baştan’a bas ve bu kez topa değil, topçunun çevresinde açı veren arkadaşlarına bak',hint:'Ekrana dokun ve izle: topçu sıkışmadan arkadaşına oynayacak.',watch:true,startsAnywhere:true},
   {id:'calm-before-the-keeper',name:'Karşı karşıya',text:'İzle: senin takımından biri kaleciyle baş başa kalıyor. Uzaktan acele vurmuyor, yaklaşıyor ve topu kalecinin yanından köşeye plase vuruyor. Soğukkanlı oyuncu direğe daha yakın ve daha isabetli vurur',hint:'Ekrana dokun ve izle: kaleciyle baş başa kalıyor.',watch:true,startsAnywhere:true},
@@ -95,12 +102,11 @@ const scenes=[
   {id:'through-ball',name:'Ara pası',text:'Oyuncu modu, yakın kamera. Önündeki arkadaşın savunmanın arkasına koşuyor: joysticke dokunma ya da sağa it, hemen Ara Pası’na bas. Kısa basınca top yerden, koşu yoluna gider; uzun basınca savunmanın üstünden aşar. Arkadaşın durmadan, koşarak alır. Sonra kaleye koş, önünde yalnız kaleci var',hint:'Arkadaşın koşuyor: hemen Ara Pası’na bas, sonra kaleye koş. Dokununca oyun başlar.',camera:'close'},
   {id:'one-touch-pass',name:'Tek pas',text:'Oyuncu modu, yakın kamera. Pas sana geliyor: top gelmeden Pas’a bas. Oyuncu topu durdurmadan arkadaşına çevirir. Sonra Baştan’a bas, bu kez joystickle başka birini göster; vücudunun arkasında kalan arkadaşa önce topu alır, sonra atar',hint:'Pas sana geliyor. Top gelmeden Pas’a bas: durdurmadan çevirir. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
   {id:'curled-shot',name:'Falsolu plase',text:'Oyuncu modu, yakın kamera. Önünde yalnız kaleci var ve yolunu kapatıyor. Joysticki uzak köşeye (sol direk) doğru it ve koş; ceza sahasına girince Şut’a bas, parmağını aşağı kaydırıp bırak: Plase. Top kalecinin etrafından dolanıp uzak köşeye girer. Noktalar topun kıvrılan yolunu gösterir. Sonra Baştan’a bas, aynı yere düz vur: çoğunlukla kaleci tutar',hint:'Joysticki sol direğe doğru it ve koş. Ceza sahasında Şut’a basıp aşağı kaydır: Plase.',camera:'close'},
-  {id:'bouncing-ball',name:'Seken top',text:'Oyuncu modu, yakın kamera. Top havadan geliyor ve önünde sekecek: joysticke dokunma, top gelmeden Şut’a basıp bırak. Oyuncu seken topa gelişine vurur. Sonra Baştan’a bas ve hiçbir şeye basma: topu ayağıyla yere indirir',hint:'Top sana sekerek geliyor. Joysticke dokunma, hemen Şut’a basıp bırak: gelişine vurur.',camera:'close',startsAnywhere:true},
+  {id:'bouncing-ball',name:'Seken top',text:'Oyuncu modu, yakın kamera. Top havadan geliyor ve önünde sekecek: joysticke dokunma, top gelmeden Şut’a basıp bırak. Hemen basarsan topu yere düşmeden vurur, biraz beklersen sekince. Sonra Baştan’a bas ve hiçbir şeye basma: topu ayağıyla yere indirir',hint:'Top sana sekerek geliyor. Joysticke dokunma, hemen Şut’a basıp bırak: gelişine vurur.',camera:'close',startsAnywhere:true},
   {id:'long-ball',name:'Uzun top',text:'Oyuncu modu, yakın kamera. 51 metrelik uzun top havada: ekrana dokun ve izle. Top yükseldiğinden daha dik iner, oyuncu göğsüyle alır, top önüne düşer. Sonra kaleye koş; Baştan’a basıp bu kez topu bekleme, joystickle koş ve sekişini izle',hint:'Ekrana bir kez dokun ve izle: uzun top geliyor, oyuncun göğsüyle alacak.',camera:'close',startsAnywhere:true},
   {id:'choose-your-corner',name:'Köşeni seç',text:'Oyuncu modu, yakın kamera. Ceza sahasının yanındasın, önünde yalnız kaleci: joysticki kalenin bir köşesine doğru it, Şut’a bas. Kaledeki halka topun gideceği yeri gösterir, kızarırsa top üstten gidebilir. Kaleci yakın direkte, uzak köşe açık; yaklaştıkça yakın köşe de açılır. Ortaya vurursan tutar',hint:'Joysticki kalenin bir köşesine doğru it, Şut’a basılı tut: halka nereye vuracağını gösterir. Dokununca oyun başlar.',camera:'close'},
   {id:'one-on-one',name:'Kaleciyle bire bir',text:'Oyuncu modu, yakın kamera. Önünde yalnız kaleci var: joysticki sağ yukarı, kaleye doğru it ve koş; yaklaştıkça öne çıkıp açıyı kapatır. Uzaktan vurursan yerini alır ve çoğunlukla tutar; gol için ceza sahasına gir, Şut’a basıp parmağını aşağı kaydır ve uzak köşeye plase vur. İyi vuruşların üçte biri kadarı girer. Kalecinin ellerine, ayaklarına ve yerden kalkışına bak',hint:'Joysticki kaleye doğru (sağ yukarı) it ve koş, sonra Şut’a bas. Dokununca oyun başlar.',camera:'close'},
   {id:'long-shot',name:'Uzaktan şut',text:'Oyuncu modu, yakın kamera. Kaleye 24 metre, önün açık: joysticki kaleye doğru it, Şut’a bas ve basılı tut. Kaleci hazır bekliyor; uzanışına, topu tutuşuna ya da çelişine bak',hint:'Joysticki kaleye doğru (sağ yukarı) it, Şut’a basılı tut. Dokununca oyun başlar.',camera:'close'},
-  {id:'cross-and-header',name:'Orta ve kafa',text:'Oyuncu modu, yakın kamera. Orta havada: ekrana dokun ve izle. Kaleci topun ineceği yere kayar, kafa üst direğin altına gider, kaleci tek elle uzanır. Sonra oyun sende',hint:'Ekrana bir kez dokun ve izle: orta geliyor, arkadaşın kafayı vuracak.',camera:'close',startsAnywhere:true},
   {id:'stop-and-turn-away',name:'Dur ve ters yöne çık',text:'Oyuncu modu, yakın kamera. Topla duruyorsun, çevren boş: joysticki sola, topun tersine it. Oyuncu topu ayağının altıyla çekip dönmeli. Sonra Baştan’a bas, yukarı, aşağı ve depar basılıyken dene',hint:'Topla duruyorsun. Joysticki sola it: top seninle dönsün. Dokununca oyun başlar.',camera:'close'},
   {id:'under-pressure',name:'Baskı altında',text:'Oyuncu modu, yakın kamera. Topla duruyorsun, iki rakip üstüne geliyor: hiçbir şeye basmadan bekle ve gör. Sonra Baştan’a bas ve bu kez aralarından çıkmayı dene',hint:'Ekrana bir kez dokun, sonra hiçbir şeye basma: iki rakip üstüne geliyor.',camera:'close',startsAnywhere:true},
   {id:'shoulder-to-shoulder',name:'Omuz omuza',text:'Oyuncu modu, yakın kamera. Rakip yanında koşuyor: joysticki kaleye it, birkaç adım omuz omuza koşarsınız. Kim öne geçiyor, kim sendeliyor, ona bak',hint:'Joysticki sağa it ve koş, rakip omuz verecek. Dokununca oyun başlar.',camera:'close'},

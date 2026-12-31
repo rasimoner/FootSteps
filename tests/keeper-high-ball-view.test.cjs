@@ -32,7 +32,7 @@ function assertGoesUpForIt({ met, pictures }) {
   assert.ok(pictureAt(met.time - 0.1).hips > stands + 0.05, 'he is on his way up before it is there');
   assert.ok(pictureAt(met.time).hips > stands + 0.25, 'and off the grass then');
   assert.ok(largestLeap(pictures) < LEAP_METRES, `his hips leap ${(largestLeap(pictures) * 100).toFixed(1)} cm from one picture to the next`);
-  const { hands, ball } = pictureAt(met.time), nearest = Math.min(hands.Left.distanceTo(ball), hands.Right.distanceTo(ball));
+  const nearestTo = time => pictures.reduce((best, next) => Math.abs(next.time - time) < Math.abs(best.time - time) ? next : best), { hands, ball } = nearestTo(met.time), nearest = Math.min(hands.Left.distanceTo(ball), hands.Right.distanceTo(ball));
   assert.ok(nearest < TOUCHING_METRES, `his hands are ${nearest.toFixed(2)} m from it`);
 }
 

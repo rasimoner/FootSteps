@@ -28,6 +28,7 @@ import { separateSimulationBodies } from './body-contact.js';
 import { followCall } from './second-man.js';
 import { noteLedMan } from './led-man.js';
 import { noteLetGo } from './shadowing.js';
+import { noteSteeredMan } from './steered-man.js';
 import { updateOffBallDecisions } from './off-ball-roles.js';
 import { holdDefenceTogether } from './team-defence.js';
 import { beginSimTransition, updateSimPhase } from './simulation-phases.js';
@@ -37,6 +38,8 @@ import { prepareSimulationOwner, finishSimulationOwnerStep } from './owner-decis
 import { advanceSimulationFreeBall, recordSimulationPossessionTime } from './ball-step.js';
 import { simulationOffsideInterference } from './offside.js';
 import { clearSimulationShotLane } from './shot-spacing.js';
+import { prepareAcrobatics } from './acrobatics.js';
+import { prepareAerialChallenges } from './aerial-challenge.js';
 import { prepareSimulationBicycle } from './bicycle.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { strikeDue } from './strike-process.js';
@@ -72,6 +75,7 @@ function updateTeamDecisions(simulation, control) {
   followCall(simulation, control);
   noteLetGo(simulation, control);
   noteLedMan(simulation, control);
+  noteSteeredMan(simulation, control);
   for (const team of simulation.teams) {
     updateSimPhase(simulation, team);
     updateOffBallDecisions(simulation, team, control?.playerId);
@@ -91,6 +95,8 @@ function prepareBallMovement(simulation, owned, control) {
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   prepareSimulationBicycle(simulation, control);
+  prepareAcrobatics(simulation);
+  prepareAerialChallenges(simulation, control);
   return prepareBallFlight(simulation, owned, control);
 }
 

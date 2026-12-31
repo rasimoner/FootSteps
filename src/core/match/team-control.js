@@ -1,11 +1,17 @@
 import SANTRA_DATA from '../../data/santra.json';
+import AERIAL from '../../data/aerial-play.json';
 import PASS_DATA from '../../data/player-passes.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { stepSimulation } from '../sim/simulation-step.js';
 import { canStrikeBall, runsAfterOwnTouch } from '../sim/manual-held-strike.js';
 import { watchOpening } from '../sim/foot-timing.js';
+import { comesInTheAir } from '../sim/coming-in-the-air.js';
+import { pointDistance } from '../sim/geometry.js';
+import { cornerPlace, cornerReceiver, shownCorner } from '../sim/served-corner.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
-import { chooseDefender, followTheirPass, secondManOf, stickOfDefender } from './defender-selection.js';
+import { followAirRequest } from './air-request.js';
+import { chooseDefender, followTheirPass, handOverTo, secondManOf, stickOfHisMan } from './defender-selection.js';
+import { manUnderOwnBall } from './high-ball-man.js';
 import { santraDirection } from './pass-aim.js';
 import { choosePass, outlookOf } from './pass-receiver.js';
 import { throwOutlook, throwReceiver } from './throw-receiver.js';
@@ -14,7 +20,7 @@ const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
     manual: true, waiting: null, othersMove: false, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0,
-    choseAt: -Infinity, followed: null, handOver: null, callsHelp: false, helperId: null, helpedAgainst: null, looksAway: false };
+    choseAt: -Infinity, followed: null, followedHigh: null, handOver: null, airRequest: null, spentPress: false, shootsFromFoot: false, cornerFor: null, clearsNext: false, callsHelp: false, helperId: null, helpedAgainst: null, looksAway: false };
 }
 
 export function toggleDerbyMode(game) {
@@ -24,7 +30,7 @@ export function toggleDerbyMode(game) {
 
 function forgetCommands(game) {
   game.runner = null;
-  game.pending = game.waiting = null;
+  game.pending = game.waiting = game.airRequest = null;
   game.callsHelp = false;
   game.switchAt = 0;
 }
@@ -63,10 +69,16 @@ function updateSelection(game, input) {
   const defend = selectPossessor(game);
   chooseDefenderWhenNeeded(game, input, defend);
   game.defending = defend;
-  if (!defend) game.handOver = null;
+  if (!defend) followOwnHighBall(game, input);
   if (!defend || isStopped(game.simulation)) endCall(game);
   if (defend || !keepPending(game,previous)) game.pending = null;
   if (defend || isStopped(game.simulation) || hasRunEnough(game)) game.runner = null;
+}
+
+function followOwnHighBall(game, input) {
+  if (currentCarrier(game.simulation.ball) != null) game.handOver = null;
+  const man = game.separateTackles && !isStopped(game.simulation) ? manUnderOwnBall(game) : null;
+  if (man) handOverTo(game, man, santraDirection(input));
 }
 
 const hasRunEnough = ({ runner, simulation: { time, ball } }) => !!runner && (time >= runner.until || ball.ownerId === runner.id);
@@ -164,7 +176,8 @@ export const derbyRunsAfterTouch = game => runsAfterOwnTouch(game.simulation, se
 
 function queueAction(game, input) {
   const sim = game.simulation;
-  if (input.action) game.pending = bufferAction(game,input);
+  if (input.action && !game.spentPress) game.pending = bufferAction(game,input);
+  if (input.action) game.spentPress = false;
   if (!game.pending || game.pending.expires < sim.time) { game.pending = null; return null; }
   trackThumb(game.pending, input);
   if (!derbyCanStrike(game)) return null;
@@ -209,16 +222,33 @@ function strikeCommand(game,base,request) {
 
 // What the leg is being drawn back for: a release that waits for the ball, or else the button still held.
 function preparedStrike(game, input) {
-  const request = ['pass','shot'].includes(game.pending?.action) ? game.pending : input.preparing;
+  if (game.airRequest) return strikeInTheAir(game);
+  const request = ['pass','shot'].includes(game.pending?.action) ? game.pending : game.spentPress ? null : input.preparing;
   if (!request) return null;
   return { ...strikeCommand(game,{},request), strikerId: strikerOf(game,request).id, letGo: !!game.pending };
 }
 
+// One that is asked for with the ball in the air does not wait for the button to come up.
+function strikeInTheAir(game) {
+  const { playerId, action, kind, power, x, y } = game.airRequest;
+  if (action === 'clear') return null;
+  return { ...strikeCommand(game, {}, { action: action === 'shot' ? 'shot' : 'pass', kind: action === 'through' ? 'through' : kind, power, x, y }), strikerId: playerId, letGo: true };
+}
+
+// What his man is asked to do with a ball in the air, and whom he is to head it to: nobody heads it over half the pitch.
+function requestInTheAir(game, input) {
+  const asked = game.separateTackles ? followAirRequest(game, input) : null;
+  if (!['pass', 'through'].includes(asked?.action)) return asked;
+  const passer = selectedPlayer(game), mates = game.team.players.filter(({ position }) => pointDistance(position, passer.position) <= AERIAL.asked.pass.farthestMetres);
+  const { receiver } = choosePass(game.simulation, { passer, mates, from: passer.position }, { kind: asked.action === 'through' ? 'through' : null, x: asked.x, y: asked.y, picture: input.passAim?.picture });
+  return { ...asked, receiverId: receiver?.id ?? null };
+}
+
 function command(game, input) {
-  const base = { playerId: game.selectedId, stick: santraDirection(input), run: input.run, burst: input.burst, derby: true, career: game.separateTackles, runner: game.runner };
-  const phase = derbyInputPhase(game);
+  const phase = derbyInputPhase(game), airRequest = phase ? null : requestInTheAir(game, input);
+  const base = { airRequest, playerId: game.selectedId, ...(phase ? { stick: santraDirection(input) } : stickOfHisMan(game, input)), run: input.run, burst: input.burst, derby: true, career: game.separateTackles, runner: game.runner };
   if (phase) return { ...base, ...restartCommand(game, input, phase) };
-  if (game.defending) return defenseCommand(game,{ ...base, ...stickOfDefender(game, input), helperId: secondManOf(game) },input);
+  if (game.defending) return defenseCommand(game,{ ...base, helperId: secondManOf(game) },input);
   if (isManualChallenge(input.action)) return base;
   const request = queueAction(game, input);
   if (request) return strikeCommand(game,base,request);
@@ -229,6 +259,7 @@ function command(game, input) {
 function restartCommand(game, input, phase) {
   const isPlayed = phase === 'throwIn' ? input.action === 'pass' : input.action === 'pass' || input.action === 'shot';
   const restart = isPlayed ? { ...input, careerRestart: game.separateTackles } : null;
+  if (phase === 'corner' && game.separateTackles) return { restart, servesTo: aimCorner(game, input) };
   if (phase !== 'throwIn') return { restart };
   return { restart, playerId: game.simulation.ball.restart.takerId, ...(game.separateTackles ? { throwsTo: aimThrow(game, input) } : {}) };
 }
@@ -240,10 +271,19 @@ function aimThrow(game, input) {
   return receiver?.id;
 }
 
+// The place that his thumb shows, and the man who is going to run there.
+function aimCorner(game, input) {
+  const { simulation: { ball: { restart } }, team } = game, isSet = restart.stage === 'runup';
+  game.cornerFor = isSet ? game.cornerFor : shownCorner(restart, team, santraDirection(input));
+  const receiverId = cornerReceiver(restart, game.cornerFor);
+  game.meantPass = receiverId && { receiverId, place: cornerPlace(game.cornerFor, { direction: team.direction, side: restart.delivery.side }), clearMetres: null, outlook: 'open' };
+  return game.cornerFor;
+}
+
 const isManualChallenge = action => action === 'slide' || action === 'tackle';
 
 function defenseCommand(game, base, { action, touchSteering, footOnly }) {
-  if (isManualChallenge(action) && !derbyCanChallenge(game)) return base;
+  if (isManualChallenge(action) && (base.airRequest || !derbyCanChallenge(game))) return { ...base, defend: true };
   if (game.separateTackles && action === 'press') action = 'track';
   return { ...base, defend: true, action, touchSteering, footOnly };
 }
@@ -255,8 +295,13 @@ function isAwaited(game, input) {
   return !(waiting === 'throwIn' && game.separateTackles && throwReceiver(game, input)?.id !== restart.receiverId);
 }
 
+// The match stands still, but his thumb does not.
+function showAim(game, input) {
+  if (game.waiting === 'corner' && game.separateTackles) aimCorner(game, input);
+}
+
 export function stepDerby(game, input = {}) {
-  if (isAwaited(game, input)) return;
+  if (isAwaited(game, input)) { showAim(game, input); return; }
   const sim = game.simulation;
   if (sim.match.phase === 'ended') return;
   game.meantPass = null;
@@ -270,11 +315,15 @@ export function stepDerby(game, input = {}) {
   updateSelection(game, input);
   if (sim.ball.restart || sim.match.phase !== 'playing') game.pending = null;
   watchForThePlayer(game);
+  game.clearsNext = isToClearNext(game);
 }
 
 function watchForThePlayer({ simulation, separateTackles, manual, defending, waiting, selectedId }) {
   if (separateTackles && manual && defending && !waiting) watchOpening(simulation, selectedId);
 }
+
+// His tackle button is for heading the ball away as long as one comes to his man through the air.
+const isToClearNext = game => game.separateTackles && game.defending && !derbyInputPhase(game) && comesInTheAir(game.simulation, selectedPlayer(game));
 
 // One controller per live simulation. Pointer state is transient and never part of a save.
 const sessions = new WeakMap();
@@ -298,6 +347,8 @@ export function setCareerControl(match, manual, read) {
   clearUncommittedCornerPlan(session);
   session.read = manual ? read : null;
   if (manual) {
+    // What he knew when he last played says nothing about a ball that is on its way now.
+    session.defending = session.simulation.ball.teamId !== session.team.id;
     trackRebound(session);
     updateSelection(session,{});
   }

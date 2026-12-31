@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import ACROBATICS_VIEW from '../../../data/match-sim-acrobatics-view.json';
 import RESTART_DATA from '../../../data/match-sim-restarts.json';
 import { poseBicycleLeg } from './scene-bicycle-legs.js';
+import { ACROBATIC_TILTS, OVERHEAD_FALL_MOMENTS } from '../match3d/newview/acrobatic-actions.js';
 import { extraRise, sizeOf } from '../match3d/newview/rig.js';
+import { lowestOf } from './scene-falls.js';
+import { layOver } from './scene-lay-over.js';
 
 const tune = SIM_VIEW_DATA.bicycle, motion = RESTART_DATA.aerial.bicycle;
 const ease = (value, start, end) => THREE.MathUtils.smoothstep(value, start, end);
@@ -20,21 +24,37 @@ export function simulationBicycleCue(sample, frame) {
   const hit = frame.contacts.findLast(event => event.type === 'aerialContact' && event.kind === 'bicycle'
     && event.fromId === sample.id && event.time >= prep.time && event.time <= frame.physicsTime + MATCH_SIM_DATA.clock.epsilon);
   const contactTime = hit?.time ?? prep.technique.contactTime;
-  return frame.physicsTime <= contactTime + motion.recoverySeconds ? { prep, hit, contactTime } : null;
+  return frame.physicsTime <= contactTime + motion.recoverySeconds ? { prep, hit, contactTime, isMissed: !hit && isMissing(sample, prep, frame.physicsTime) } : null;
 }
+
+// The motor knows with the take-off that he is going to miss it, and once he should have had it everybody does.
+const isMissing = ({ leap }, { technique: { contactTime } }, now) => leap?.contactAt === contactTime ? leap.isLost : now > contactTime;
 
 export function poseSimulationBicycle(runtime, actor, frame) {
   const cue = actor.sceneBicycle;
   if (!cue) return;
-  const elapsed = frame.physicsTime - cue.contactTime;
-  const progress = 1 + elapsed / (cue.contactTime - cue.prep.time);
-  const jumpLift = Math.max(0, tune.jumpLift + extraRise(actor, strikeHeight(cue)));
-  poseBicycleBody(actor, elapsed <= 0 ? takeoffProfile(progress, jumpLift) : recoveryProfile(elapsed, jumpLift));
+  const elapsed = frame.physicsTime - cue.contactTime, down = ease(elapsed, tune.releaseSeconds, tune.landingSeconds);
+  if (down < 1) poseOverhead(runtime, actor, { cue, elapsed });
+  if (elapsed > 0) fallFromOverhead(actor, { elapsed, down });
+  actor.scenePlants = {};
+}
+
+function poseOverhead(runtime, actor, { cue, elapsed }) {
+  const progress = 1 + elapsed / (cue.contactTime - cue.prep.time), jumpLift = Math.max(0, tune.jumpLift + extraRise(actor, strikeHeight(cue)));
+  poseBicycleBody(actor, takeoffProfile(Math.min(1, progress), jumpLift));
   const context = { cue, elapsed, progress, limbs: limbLengths(actor), forward: new THREE.Vector3(Math.sin(actor.heading), 0, Math.cos(actor.heading)) };
   poseBicycleBoots(actor, context);
   poseBicycleArms(runtime, actor, context);
-  if (elapsed > 0) keepBicycleBodyAboveGround(actor);
-  actor.scenePlants = {};
+}
+
+/* He comes down as a stone does, on his hands and his back, and gets up over one knee. */
+function fallFromOverhead(actor, { elapsed, down }) {
+  const { model, bones } = actor, moment = Math.min(1, elapsed / motion.recoverySeconds), hung = model.position.y, stands = ease(elapsed, tune.standsSeconds, motion.recoverySeconds);
+  layOver(bones, { action: 'overheadFall', tilts: ACROBATIC_TILTS.overheadFall, moments: OVERHEAD_FALL_MOMENTS, moment, weight: down * (1 - stands) });
+  model.updateMatrixWorld(true);
+  const ground = hung - lowestOf(bones), fallen = Math.min(1, (elapsed / tune.landingSeconds) ** 2);
+  model.position.y = Math.max(ground, lerp(hung, ground, fallen));
+  model.updateMatrixWorld(true);
 }
 
 function takeoffProfile(progress, jumpLift) {
@@ -45,19 +65,6 @@ function takeoffProfile(progress, jumpLift) {
   return { pitch: -.12 * gather * (1 - rotate) + tune.maximumPitch * rotate,
     lift: -tune.gatherDrop * gather * (1 - push) + jumpLift * push,
     forward: tune.anatomy.flightHipForward * push };
-}
-
-function recoveryProfile(elapsed, jumpLift) {
-  if (elapsed < tune.landingSeconds) {
-    const fall = ease(elapsed, 0, tune.landingSeconds);
-    return { pitch: lerp(tune.maximumPitch, tune.landingPitch, fall),
-      lift: lerp(jumpLift, -tune.landingHipDrop, fall), forward: tune.anatomy.flightHipForward * (1 - fall) };
-  }
-  const seat = ease(elapsed, tune.groundSeconds, tune.seatSeconds);
-  const stand = ease(elapsed, tune.seatSeconds, tune.riseSeconds);
-  // First curl the trunk over folded knees, then push up off the planted feet.
-  return { pitch: lerp(lerp(tune.landingPitch, tune.seatPitch, seat), 0, stand),
-    lift: lerp(lerp(-tune.landingHipDrop, -tune.seatDrop, seat), 0, stand), forward: 0 };
 }
 
 function poseBicycleBody(actor, profile) {
@@ -90,7 +97,7 @@ function poseKickTakeoff(actor, context) {
   const takeoff = ease(progress, 0, tune.gather);
   const anchor = plantPoint(actor, context, { side: 'Right', distance: limbs.strikerForward });
   const hip = actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3());
-  const strike = swingBicycleToe(hip, { anchor, contact: strikePoint(cue, forward), forward, progress: swing, direction: 1, tuck: limbs.swingTuck });
+  const strike = swingBicycleToe(hip, { anchor, contact: strikePoint(cue, forward), forward, progress: swing, tuck: limbs.swingTuck });
   // Support first, then accelerate the striking boot. The other knee drives up first.
   poseBicycleLeg(actor, 'Right', { target: strike, weight: takeoff, flatten: 1 - swing, pitch: tune.bootPitch * swing });
   const drive = ease(progress, tune.gather, tune.drive);
@@ -101,13 +108,13 @@ function poseKickTakeoff(actor, context) {
   poseBicycleLeg(actor, 'Left', { target, weight: takeoff, flatten: 1 - drive, pitch: tune.bootPitch });
 }
 
-function swingBicycleToe(hip, { anchor, contact, forward, progress, direction, tuck = 0 }) {
+function swingBicycleToe(hip, { anchor, contact, forward, progress, tuck }) {
   const start = anchor.clone().sub(hip), end = contact.clone().sub(hip);
   const side = new THREE.Vector3(forward.z, 0, -forward.x);
   const a = Math.atan2(start.y, start.dot(forward)), b = Math.atan2(end.y, end.dot(forward));
   // Sweep the sagittal arc around the pelvis, never through it. The knee tucks
   // while the leg accelerates, then extends into the actual ball contact.
-  const turn = direction * (((b - a) * direction + Math.PI * 2) % (Math.PI * 2));
+  const turn = (b - a + Math.PI * 2) % (Math.PI * 2);
   const angle = a + turn * progress;
   const radius = lerp(Math.hypot(start.y, start.dot(forward)), Math.hypot(end.y, end.dot(forward)), progress)
     - tuck * Math.sin(Math.PI * progress);
@@ -116,7 +123,7 @@ function swingBicycleToe(hip, { anchor, contact, forward, progress, direction, t
   return toe;
 }
 
-const strikeHeight = cue => (cue.hit ?? cue.prep).height + MATCH_SIM_DATA.ball.radius;
+const strikeHeight = cue => (cue.hit ?? cue.prep).height + MATCH_SIM_DATA.ball.radius - (cue.isMissed ? ACROBATICS_VIEW.missesByMetres : 0);
 
 function strikePoint(cue, forward) {
   const { fromPos } = cue.hit ?? cue.prep;
@@ -124,45 +131,22 @@ function strikePoint(cue, forward) {
     .addScaledVector(forward, MATCH_SIM_DATA.ball.radius);
 }
 
-function poseKickRecovery(actor, context) {
-  const { cue, elapsed, forward, limbs } = context;
-  const follow = ease(elapsed, 0, tune.releaseSeconds);
-  const land = ease(elapsed, tune.releaseSeconds, tune.landingSeconds);
-  const release = 1 - ease(elapsed, tune.riseSeconds, motion.recoverySeconds);
-  const right = actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3()).addScaledVector(forward, -limbs.followBehind);
+// The leg that has struck goes on over his head, the other stays under him.
+function poseKickRecovery(actor, { cue, elapsed, forward, limbs }) {
+  const follow = ease(elapsed, 0, tune.releaseSeconds), right = actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3()).addScaledVector(forward, -limbs.followBehind);
   right.y += limbs.followAboveHip;
-  const hip = actor.bones.RightUpLeg.getWorldPosition(new THREE.Vector3());
-  const rightTarget = swingBicycleToe(hip, { anchor: strikePoint(cue, forward).lerp(right, follow),
-    contact: plantPoint(actor, context, { side: 'Right', distance: limbs.plantForward }), forward, progress: land, direction: -1 });
-  poseBicycleLeg(actor, 'Right', { target: rightTarget, weight: release, flatten: land, pitch: tune.bootPitch * (1 - follow) });
+  poseBicycleLeg(actor, 'Right', { target: strikePoint(cue, forward).lerp(right, follow), weight: 1, flatten: 0, pitch: tune.bootPitch * (1 - follow) });
   const left = actor.bones.LeftUpLeg.getWorldPosition(new THREE.Vector3()).addScaledVector(forward, limbs.scissorForward);
   left.y -= limbs.scissorBelowHip;
-  left.lerp(plantPoint(actor, context, { side: 'Left', distance: limbs.plantForward }), land);
-  poseBicycleLeg(actor, 'Left', { target: left, weight: release, flatten: land, pitch: tune.bootPitch * (1 - land) });
+  poseBicycleLeg(actor, 'Left', { target: left, weight: 1, flatten: 0, pitch: tune.bootPitch });
 }
 
-function poseBicycleArms(runtime, actor, { elapsed, progress, forward, limbs }) {
-  const landing = ease(elapsed, tune.releaseSeconds, tune.landingSeconds);
-  const release = 1 - ease(elapsed, tune.seatSeconds, tune.riseSeconds);
-  const weight = elapsed <= 0 ? ease(progress, 0, tune.push) : release;
+function poseBicycleArms(runtime, actor, { progress, forward, limbs }) {
+  const weight = ease(progress, 0, tune.push);
   if (!weight) return;
   for (const side of ['Left', 'Right']) {
-    const shoulder = actor.bones[side + 'Arm'].getWorldPosition(new THREE.Vector3());
-    const across = new THREE.Vector3(-forward.z, 0, forward.x).multiplyScalar(side === 'Left' ? -1 : 1);
-    const target = shoulder.clone().addScaledVector(across, limbs.armSpread);
+    const target = actor.bones[side + 'Arm'].getWorldPosition(new THREE.Vector3()).addScaledVector(new THREE.Vector3(-forward.z, 0, forward.x), side === 'Left' ? -limbs.armSpread : limbs.armSpread);
     target.y -= limbs.armDrop;
-    const handPlant = shoulder.clone().addScaledVector(across, limbs.plantSpread).addScaledVector(forward, -limbs.armDrop);
-    handPlant.y = tune.handPlantHeight;
-    target.lerp(handPlant, landing);
     runtime.handIK(actor, side, target, weight);
   }
-}
-
-// How much room each part of him needs above the grass: a boot may stand on it.
-const { plantHeight, standingHeight } = SIM_VIEW_DATA.pose;
-const ROOM = { LeftToeBase: standingHeight, RightToeBase: standingHeight, Head: plantHeight, Hips: plantHeight, LeftHand: plantHeight, RightHand: plantHeight, LeftLeg: plantHeight, RightLeg: plantHeight };
-
-function keepBicycleBodyAboveGround(actor) {
-  const sunk = Math.max(...Object.entries(ROOM).map(([name, room]) => room - actor.bones[name].getWorldPosition(new THREE.Vector3()).y));
-  if (sunk > 0) actor.bones.Hips.position.y += sunk / sizeOf(actor);
 }

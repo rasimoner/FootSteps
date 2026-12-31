@@ -1,6 +1,6 @@
 {
   "name": "footsteps",
-  "version": "0.49.1",
+  "version": "0.50.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -36,6 +36,7 @@
     "sim:player-defence-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/player-defence-report.cjs",
     "sim:restart-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/restart-report.cjs",
     "sim:attack-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/attack-report.cjs",
+    "sim:aerial-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/aerial-report.cjs",
     "sim:balance-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/balance-report.cjs",
     "sim:strike-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/strike-report.cjs",
     "sim:duration-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/match-sim-duration-report.cjs",

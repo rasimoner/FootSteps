@@ -13,6 +13,7 @@ import { throwBallIn, thrownTo } from './throw-in.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 
 import { releaseManualRestart } from './manual-strike.js';
+import { cornerPowerOf } from './served-corner.js';
 
 export function releasePositionedSimulationRestart(simulation) {
   const restart = simulation.ball.restart, players = simulationRuntime(simulation).byId;
@@ -23,7 +24,7 @@ export function releasePositionedSimulationRestart(simulation) {
   Object.assign(simulation.ball, { position: { ...restart.position }, heldBy: null, height: 0, verticalVelocity: 0 });
   emitSimulationEvent(simulation, { type: restart.kind, kind: restart.delivery?.kind, fromId: taker.id, toId: receiver.id, teamId: restart.teamId,
     fromPos: { ...restart.position }, toPos: { ...receiver.position }, success: true, temporaryRestart: false, nearestOpponentDistance });
-  if (restart.input) releaseManualRestart(simulation, taker, restart);
+  if (restart.input && !restart.delivery?.served) releaseManualRestart(simulation, taker, restart);
   else if (restart.kind === 'penalty') releasePenalty(simulation, taker);
   else if (restart.kind === 'freeKick' && restart.delivery.kind === 'direct') releaseFreeKick(simulation, taker);
   else releaseRestartPass(simulation, { taker, receiver, restart });
@@ -44,9 +45,7 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
     return;
   }
   if (restart.delivery?.kind === 'cross') {
-    const lead = RESTART_DATA.delivery.leadSeconds;
-    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: true, cross: true, restartKind: restart.kind,
-      target: { x: receiver.position.x + receiver.velocity.x * lead, y: receiver.position.y + receiver.velocity.y * lead } });
+    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: true, cross: true, restartKind: restart.kind, ...servedTo(receiver, restart) });
     return;
   }
   const distance = restart.kind === 'goalKick' ? MATCH_SIM_DATA.deadBalls.goalKickDistance : MATCH_SIM_DATA.refereeing.restartPassDistance;
@@ -55,6 +54,12 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
   Object.assign(simulation.events.at(-1), { restartKind: restart.kind, temporaryRestart: false });
   if (restart.kind !== 'throwIn') return;
   throwBallIn(simulation.ball, { pace: MATCH_SIM_DATA.deadBalls.throwSpeed });
+}
+
+// A corner is hit hard at the place that the runs are for, any other cross to where its man is going to be.
+function servedTo({ position, velocity }, restart) {
+  const { leadSeconds } = RESTART_DATA.delivery, { runs, target } = restart.delivery;
+  return runs ? { target: { ...target }, powerFactor: cornerPowerOf(restart) } : { target: { x: position.x + velocity.x * leadSeconds, y: position.y + velocity.y * leadSeconds } };
 }
 
 // He may still be running to where he was going to take it: then it comes to him on the way there.

@@ -9,8 +9,8 @@ const { watchesHisTeam, pressesPass, letsGo, runsForBall, usersCarrier, roomArou
 const { version } = require('../package.json');
 const { pitch, match: { fullSeconds } } = require('../src/data/match-sim.json');
 
-const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bouncing-ball', 'long-ball'], OPPONENTS_BALL = ['presses-the-pass', 'defends-by-himself', 'win-it-clean', 'second-man', 'win-it-back'], NOBODYS_BALL = 'loose-ball', DEAD_BALL = 'quick-throw', NEAR_MATES = [6, 11], RUNNER = 12;
-const LEAST_SECONDS_LEFT = 10;
+const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bicycle-kick', 'first-time-volley', 'duel-in-the-air', 'bouncing-ball', 'long-ball'], OPPONENTS_BALL = ['clears-the-cross', 'presses-the-pass', 'defends-by-himself', 'win-it-clean', 'second-man', 'win-it-back'], NOBODYS_BALL = 'loose-ball', DEAD_BALLS = ['quick-throw', 'corner-header'], NEAR_MATES = [6, 11], RUNNER = 12;
+const LEAST_SECONDS_LEFT = 10, TIMELY_FOR_THE_CROSS = 1.4, NEVER = Infinity;
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
 const scripts = built => built.files.filter(file => /\.m?js$/.test(file)).map(file => built.read(file)).join('\n');
@@ -39,11 +39,11 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['presses-the-pass', 'out-of-pressure', 'calm-before-the-keeper', 'has-a-go-from-far', 'defends-by-himself', 'loose-ball', 'win-it-clean', 'second-man', 'quick-throw', 'break-the-line', 'win-it-back', 'beat-the-keeper', 'sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'cross-and-header', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['corner-header', 'cross-and-header', 'bicycle-kick', 'first-time-volley', 'clears-the-cross', 'duel-in-the-air', 'presses-the-pass', 'out-of-pressure', 'calm-before-the-keeper', 'has-a-go-from-far', 'defends-by-himself', 'loose-ball', 'win-it-clean', 'second-man', 'quick-throw', 'break-the-line', 'win-it-back', 'beat-the-keeper', 'sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'turn-with-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
   assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
-  for (const scene of ['open-play', DEAD_BALL, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
-  for (const scene of scenes.filter(id => !['open-play', 'career', DEAD_BALL, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY].includes(id))) {
+  for (const scene of ['open-play', ...DEAD_BALLS, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
+  for (const scene of scenes.filter(id => !['open-play', 'career', ...DEAD_BALLS, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY].includes(id))) {
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
@@ -220,7 +220,7 @@ test('the ball bounces up to him: he strikes it as it comes when the shot was le
   const preview = buildPreview(), takes = shotAfterSeconds => takesBallInTheAir(opened(preview, 'bouncing-ball'), { shotAfterSeconds, seconds: 4 });
   for (const afterSeconds of [0, 0.4, 0.8]) {
     const { shot, goal, save } = takes(afterSeconds);
-    assert.equal(shot?.style, 'halfVolley', `let go after ${afterSeconds} s`);
+    assert.match(shot?.style ?? 'none', /^(?:halfVolley|volley)$/, `let go after ${afterSeconds} s`);
     assert.ok(goal ?? save, 'and it goes at the goal');
   }
   const { touch, shot } = takes(Infinity);
@@ -255,12 +255,12 @@ test('a shot from far out is saved by a keeper who stands ready', () => {
   assert.equal(save?.type, 'save');
 });
 
-test('the cross in the air is headed at goal and saved at full stretch, whatever the stick does', () => {
-  for (const stick of [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: -1, y: 1 }]) {
-    const { shot, save } = afterCross(opened(buildPreview(), 'cross-and-header'), stick);
-    assert.equal(shot?.style, 'header');
-    assert.equal(save?.technique, 'stretch');
-  }
+test('one tap for the cross in the air heads it at the corner that the stick shows, and without a tap he does not shoot', () => {
+  const headed = (y, tapAt = TIMELY_FOR_THE_CROSS) => afterCross(opened(buildPreview(), 'cross-and-header'), { stick: { x: 0, y }, tapAt }), corners = [-1, 1].map(y => headed(y).shot);
+  assert.deepEqual(corners.map(shot => [shot?.style, Math.sign(shot?.toPos.y)]), [['header', -1], ['header', 1]]);
+  assert.ok(headed(-1).goal, 'it goes in on the near side');
+  assert.equal(headed(-1, 0).shot?.style, 'header');
+  assert.notEqual(headed(-1, NEVER).shot?.style, 'header');
 });
 
 test('in the scene of pressure two opponents close in on him, and who does nothing soon loses the ball', () => {

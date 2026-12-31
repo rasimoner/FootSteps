@@ -11,7 +11,7 @@
   },
   "fall": { "landRoll": 1.5, "groundClearance": 0.008 },
   "rise": { "fromSeconds": 0.5, "sitsAt": 0.32, "standsAt": 0.88, "feetFrom": 0.8 },
-  "jump": { "landsAt": 0.8 },
+  "jump": { "landsAt": 0.75, "dipMetres": 0.12 },
   "recoverSeconds": 0.42,
   "throw": { "oneHandedSeconds": 0.12, "lastsSeconds": 0.85 },
   "gather": { "leadSeconds": 0.1, "handsSeconds": 0.1, "jumpSeconds": 0.55, "landSeconds": 0.6, "jumpHeights": [1.7, 2.6], "sameCrossSeconds": 0.3 },

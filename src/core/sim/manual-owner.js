@@ -22,6 +22,7 @@ import { standsUpToHim, stepUpToHim } from './defensive-stance.js';
 import { timeFoot } from './foot-timing.js';
 import { shadowBall } from './shadowing.js';
 import { runAtLooseBall } from './loose-ball-run.js';
+import { runUnderBall } from './under-the-ball.js';
 import { steadyAtBall } from './steady-stick.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder, staysInShoulderRun, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
@@ -143,6 +144,7 @@ function runAtTheirBall(simulation, player, asked) {
 }
 
 function runWithoutBall(simulation, player, control) {
+  if (runUnderBall(simulation, player, control)) return;
   if (isLetGo(control)) shadowBall(simulation, player, control);
   else if (!runAtLooseBall(simulation, player, control)) followStick(player, control);
 }

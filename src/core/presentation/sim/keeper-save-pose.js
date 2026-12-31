@@ -93,9 +93,15 @@ function goingFor(before, met, goes) {
 function backOnHisFeet(met, standing, rises) {
   const body = between(met, standing, eased(rises)), falls = Math.min(1, rises / jump.landsAt);
   if (!met.isOffFeet) return body;
-  body.hips.y = lerp(met.hips.y, standing.hips.y, falls * falls);
+  body.hips.y = lerp(met.hips.y, standing.hips.y, falls * falls) - landingDip(rises);
   body.isOffFeet = body.liesOnGrass = falls < 1;
   return body;
+}
+
+// His knees give as he lands, instead of stopping him dead.
+function landingDip(rises) {
+  const lands = Math.max(0, rises - jump.landsAt) / (1 - jump.landsAt);
+  return jump.dipMetres * 4 * lands * (1 - lands);
 }
 
 function comingDown(met, lying, falls) {

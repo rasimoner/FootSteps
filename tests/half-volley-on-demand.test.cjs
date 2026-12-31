@@ -45,8 +45,12 @@ test('with the button still down, or without it, he takes the ball down', () => 
     assert.deepEqual(kindsOf(play({ asked })).map(([type]) => type), ['firstTouch']);
 });
 
-test('a ball that rolls or still falls, and one behind his back, he takes down first', () => {
-  for (const ball of [{ height: 0, verticalVelocity: 0 }, { height: 0.35, verticalVelocity: -1 }, { heading: Math.PI }])
+test('one that still falls he volleys before it is down', () => {
+  assert.deepEqual(kindsOf(play({ height: 0.35, verticalVelocity: -1 })), [['aerialContact', 'volley'], ['shot', 'volley']]);
+});
+
+test('a ball that rolls, and one behind his back, he takes down first', () => {
+  for (const ball of [{ height: 0, verticalVelocity: 0 }, { heading: Math.PI }])
     assert.equal(kindsOf(play(ball))[0][0], 'firstTouch');
 });
 

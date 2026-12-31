@@ -20,7 +20,7 @@ V2 maç içi diziliş, mevcut maçın checkpoint takım dizilişi, oyuncu yuvas�
 | `schemaVersion` | Kaydın **biçimi**. Taşıma zinciri buna bakar. | Biçim değişince (yeni taşıma adımıyla). V7.9.13 öncesi kayıtlarda yok = biçim 0. |
 | `version` | Kaydı en son yazan **oyun sürümü** (ör. `"7.9.13"`). | Her yüklemede güncel sürüme yazılır. Yedek anahtarları buna göre. |
 
-Şu anki biçim: **25** (`SAVE_SCHEMA`).
+Şu anki biçim: **26** (`SAVE_SCHEMA`).
 
 ## Taşıma kuralları
 - Tüm taşımalar tek yerde: `SAVE_MIGRATIONS` (`src/core/save.js`). Her adım `{from, to, about, run(state)}`; sadece bir biçimden bir sonrakine geçirir ve sadece kendi işine dokunur.
@@ -370,6 +370,22 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
 - `ball.restart.askers`: taçta yaklaşıp pas isteyen arkadaşlar. `isQuick`: oyuncu hızlı kullandı. `isAsked`: hazır olduğu oyuncuya söylendi.
 
 Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu değişmeden devam eder. Duran topta kaydedilmiş maç, kaldığı yerden yeni kurallarla oynanır.
+
+### Şema 25 → 26: hava topu
+
+V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
+
+- `player.height`: oyuncunun boyu (cm), bedeninden gelir; alnının yüksekliğini belirler. Alan yoksa `aerial-play.json` `body.usualCentimetres` kullanılır.
+- `player.duel.leap`: topa yükselen oyuncu. Yerden kesildiği, en yükseğe çıktığı, topa dokunmak istediği ve yere indiği an (`takeoffAt`, `apexAt`, `contactAt`, `landsAt`), ne kadar yükseldiği (`lift`), topu nerede ve hangi yükseklikte beklediği (`place`, `height`), baktığı yer (`face`), koşarak mı çıktığı (`runs`), mücadeleyi kaybedip kaybetmediği (`isLost`), temastan hemen önce belli olan kazananda yendiği rakip (`beats`). Akrobatik vuruşta ayrıca türü (`kind`: `bicycle`, `scissorVolley`, `divingHeader`), topa uzaklığı (`standsOffMetres`) ve vurup vurmadığı (`isStruck`). İnince silinir.
+- `player.motionMode` artık `leap` da olabilir: sıçrayan oyuncu. Her adımda yeniden kurulur.
+- `player.role` artık `aerial` da olabilir: havadaki topa giden oyuncu.
+- `ball.restart.delivery.runs` ve `side`: kornerde ön direğe, ortaya ve arka direğe koşan oyuncular ve kornerin kullanıldığı yan.
+- `ball.restart.delivery.shortId`: kısa korner için yaklaşan oyuncu. `delivery.served`: oyuncu korneri nereye kullandı (`nearPost`, `centre`, `farPost`, `short`).
+- Olaylar: `aerialDuel`, `leap`, `aerialMiss`, `acrobaticPreparation`; `aerialContact` olayında `manner`, `quality` ve oyuncu bastıysa zamanlaması `timing` (0-1); `foul` olayında `inTheAir`.
+
+Oyuncunun hava topu isteği (`airRequest`) kaydedilmez: basış, dokunma ekranının anlık durumudur.
+
+Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu değişmeden devam eder.
 
 ### Oyuncunun pası (biçim değişmez)
 

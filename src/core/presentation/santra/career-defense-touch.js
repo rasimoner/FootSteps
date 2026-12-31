@@ -15,5 +15,5 @@ export function combinedDefenseHold(context, now) {
 }
 
 export function quickDefensePoke(press, now) {
-  return now - press.start < holdMilliseconds ? { action:'tackle', footOnly:true } : null;
+  return now - press.start < holdMilliseconds ? { action:'tackle', footOnly:true, secondsAgo:(now - press.start) / 1000 } : null;
 }

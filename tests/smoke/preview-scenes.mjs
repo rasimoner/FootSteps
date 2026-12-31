@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { playsTheBallInTheAir } from './scenes-in-the-air.mjs';
 import { scenesWithoutButtons } from './scenes-without-buttons.mjs';
 import { AT_REST, AT_HIM, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
@@ -16,7 +17,7 @@ const { pitch } = require('../../src/data/match-sim.json');
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
-const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, BOUNCE_MILLISECONDS = 3200, LONG_BALL_MILLISECONDS = 4000, SLIDE_PIXELS = 40, RUN_ON_MILLISECONDS = 1000, BACK_AGAIN_MILLISECONDS = 3000, AT_HIS_MAN_MILLISECONDS = 1200, PAST_HIM_MILLISECONDS = 1300, PASS_AND_RUN_MILLISECONDS = 2200, SLOWEST_ANSWER_MILLISECONDS = 2000;
+const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, BOUNCE_MILLISECONDS = 3200, LONG_BALL_MILLISECONDS = 4000, SLIDE_PIXELS = 40, RUN_ON_MILLISECONDS = 1000, BACK_AGAIN_MILLISECONDS = 3000, AT_HIS_MAN_MILLISECONDS = 1200, PAST_HIM_MILLISECONDS = 1300, PASS_AND_RUN_MILLISECONDS = 2200, SLOWEST_ANSWER_MILLISECONDS = 2000;
 const PRESS_MILLISECONDS = 1000, BETWEEN_PRESSES_MILLISECONDS = 150, TACKLE_MILLISECONDS = 800, AT_THE_KEEPER_MILLISECONDS = 1600, ASIDE_MILLISECONDS = 800, GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 80, HELP_MILLISECONDS = 2500, THROW_MILLISECONDS = 1700, REACTION_MILLISECONDS = 350, RING_PIXELS = { least: 16, most: 22 };
 const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
 
@@ -349,36 +350,26 @@ async function shieldsTheBall(page) {
   assert.ok(holds(simulation, start), 'he still has the ball');
 }
 
+// One touch of the pitch, where there is no control, and the match goes on for so long.
+async function startsOnThePitch(page, milliseconds) {
+  await holdClock(page);
+  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
+  await page.clock.runFor(milliseconds);
+}
+
 // One touch of the pitch starts it, and nothing else is touched.
 async function losesTheBallStandingStill(page) {
   await openPlayerScene(page, 'under-pressure');
   await picture(page, `under-pressure-${page.position}`);
   const scene = sceneMatch('under-pressure'), start = { id: usersCarrier(scene).id, time: scene.time };
-  await holdClock(page);
-  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
-  await page.clock.runFor(PRESSED_MILLISECONDS);
+  await startsOnThePitch(page, PRESSED_MILLISECONDS);
   await page.clock.resume();
   assert.equal(await page.locator('#hint').isVisible(), false);
   const { events } = await savedMatch(page), taken = events.some(({ type, time, toId, result }) => time > start.time && toId === start.id && (type === 'foul' || type === 'tackle' && result !== 'missed'));
   assert.ok(taken, 'somebody takes the ball off him or fouls him');
 }
 
-// One touch, as in the scene of pressure: the cross is in the air already.
-async function headsTheCross(page) {
-  await openPlayerScene(page, 'cross-and-header');
-  await picture(page, `cross-and-header-${page.position}`);
-  const { time } = sceneMatch('cross-and-header');
-  await holdClock(page);
-  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
-  await page.clock.runFor(CROSS_MILLISECONDS);
-  await picture(page, `cross-and-header-save-${page.position}`);
-  await page.clock.resume();
-  const { events } = await savedMatch(page), since = events.filter(event => event.time > time);
-  assert.ok(since.some(({ type, style }) => type === 'shot' && style === 'header'), 'the cross is headed at goal');
-  assert.ok(since.some(({ type }) => type === 'save'), 'and the keeper gets to it');
-}
-
-// The shot is let go while the ball is still on its way, and nothing else is touched: he meets it as it bounces up.
+// The shot is let go as soon as the scene begins, and nothing else is touched: he does not wait for the ball to bounce.
 async function strikesTheBouncingBall(page) {
   await openPlayerScene(page, 'bouncing-ball');
   const { time } = sceneMatch('bouncing-ball'), { x, y } = await centreOf(page, 'shoot');
@@ -388,7 +379,7 @@ async function strikesTheBouncingBall(page) {
   await picture(page, `bouncing-ball-${page.position}`);
   await page.clock.resume();
   const { events } = await savedMatch(page);
-  assert.ok(events.some(event => event.time > time && event.type === 'shot' && event.style === 'halfVolley'), 'he strikes it on the half volley');
+  assert.ok(events.some(event => event.time > time && event.type === 'shot' && event.style === 'volley'), 'he strikes it before it is down');
 }
 
 // The pass is let go while the ball is still on its way to him: it goes on without a touch.
@@ -407,9 +398,7 @@ async function playsItOnFirstTime(page) {
 async function takesTheLongBall(page) {
   await openPlayerScene(page, 'long-ball');
   const { time } = sceneMatch('long-ball');
-  await holdClock(page);
-  await surface(page).locator('canvas.career3d-scene').tap({ position: { x: 40, y: 60 } });
-  await page.clock.runFor(LONG_BALL_MILLISECONDS);
+  await startsOnThePitch(page, LONG_BALL_MILLISECONDS);
   await picture(page, `long-ball-${page.position}`);
   await page.clock.resume();
   const { events } = await savedMatch(page);
@@ -439,16 +428,16 @@ async function playsTheBallOnItsWay(page) {
   await playsItOnFirstTime(page);
   await strikesTheBouncingBall(page);
   await takesTheLongBall(page);
-  await headsTheCross(page);
 }
 
+const playsInTheAir = playsTheBallInTheAir({ surface, picture, centreOf, holdClock, openPlayerScene, savedMatch, sceneMatch });
 const playsWithoutTheButtons = scenesWithoutButtons({ game, surface, cardOf, picture, centreOf, holdClock, openPlayerScene, savedMatch, sceneMatch, waitsForTheFirstTouch });
 
 async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
-  await playsWithoutTheButtons(page);
+  for (const plays of [playsInTheAir, playsWithoutTheButtons]) await plays(page);
   await winsHisDuels(page);
   await dribbles(page);
   await playsTheBallOnItsWay(page);
@@ -464,7 +453,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: out of pressure · one on one by the computer · from far out · defends by himself · loose ball · clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: ball in the air · out of pressure · one on one by the computer · from far out · defends by himself · loose ball · clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {

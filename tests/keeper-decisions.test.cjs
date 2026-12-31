@@ -243,6 +243,15 @@ for (const side of BOTH) test(`he comes for a cross that he has his hands on fir
   assert.equal(api.highBallToTake(contested.simulation, contested.team, contested.keeper), null);
 });
 
+test('once he has set off for a cross he keeps going as long as he is no later than he took himself to be', () => {
+  for (const rivalMetres of [3, 4, 5, 6]) {
+    const { api, simulation, team, keeper } = crossBefore({ side: 0, rivals: [rivalMetres] });
+    if (!api.highBallToTake(simulation, team, keeper)) continue;
+    keeper.keeper.mode = 'rush';
+    assert.ok(api.highBallToTake(simulation, team, keeper), `an attacker ${rivalMetres} m from it`);
+  }
+});
+
 test('with room around him he takes it in both hands, in a crowd he hits it away', () => {
   const { api, simulation, keeper, others } = crossBefore({ side: 0 }), ball = { position: { ...keeper.position }, velocity: { x: 9, y: 9 } };
   assert.equal(api.takesInBothHands(simulation, keeper, ball), true);

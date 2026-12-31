@@ -9,6 +9,8 @@ import { releasePositionedSimulationRestart } from './restart-release.js';
 import { pointDistance } from './geometry.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import { planSimulationRestart, simulationRestartStrikePosition } from './restart-decision.js';
+import { cornerPlaces } from './corner-plan.js';
+import { serveCorner } from './served-corner.js';
 import { simulationPenaltyKeeperTarget } from './penalty-decision.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { restartFacingTarget } from './restart-facing.js';
@@ -156,13 +158,16 @@ function acceptRestartInput(simulation, restart, control) {
   const input = isStillOpen(restart) ? control.restart : null;
   if (!input || !restart.isAsked && isLinedUpFirst(simulation, restart, input)) return;
   restart.input = input;
+  if (control.servesTo) serveCorner(restart, { name: control.servesTo, direction: directionOf(simulation, restart) });
   if (isPlayedQuickly(restart)) playQuickly(restart);
 }
+
+const directionOf = ({ teams }, { teamId }) => teams.find(({ id }) => id === teamId).direction;
 
 const isStillOpen = ({ kind, stage, input }) => stage !== 'runup' && stage !== 'ready' && !(kind === 'throwIn' && input);
 
 // A shot at goal is aimed from behind the ball.
-const isLinedUpFirst = ({ teams }, restart, { action, careerRestart }) => !!careerRestart && action === 'shot' && hasDirectFreeKickView(restart, teams.find(({ id }) => id === restart.teamId).direction);
+const isLinedUpFirst = (simulation, restart, { action, careerRestart }) => !!careerRestart && action === 'shot' && hasDirectFreeKickView(restart, directionOf(simulation, restart));
 
 const isPlayedQuickly = ({ kind, isAsked, input }) => !isAsked && input.action === 'pass' && (kind === 'freeKick' || kind === 'goalKick');
 
@@ -172,8 +177,14 @@ function playQuickly(restart) { Object.assign(restart, { isQuick: true, delivery
 function beginRestartWindup(simulation, restart) {
   restart.stage = 'ready';
   restart.readyTime = simulation.time;
-  if (takesRunup(restart)) { restart.stage = 'runup'; return; }
+  if (takesRunup(restart)) { takeRunup(simulation, restart); return; }
   if (restart.kind !== 'throwIn') releasePositionedSimulationRestart(simulation);
+}
+
+// They all set off with him.
+function takeRunup(simulation, restart) {
+  restart.stage = 'runup';
+  if (restart.delivery.runs) Object.assign(restart.targets, cornerPlaces(simulation, restart, { isUnderWay: true }));
 }
 
 function advanceRestartRunup(simulation, restart) {

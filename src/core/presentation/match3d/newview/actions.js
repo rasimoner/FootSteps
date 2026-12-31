@@ -10,6 +10,8 @@ import { KEEPER_ACTIONS } from './keeper-actions.js';
 import TECHNICAL_TURN_ACTIONS from '../../../../assets/models/technical-turn-poses.json' with { type: 'json' };
 import CELEBRATION_ACTIONS from '../../../../assets/models/goal-celebration-poses.json' with { type: 'json' };
 import { FALL_ACTIONS } from './fall-actions.js';
+import { LEAP_ACTIONS } from './leap-actions.js';
+import { ACROBATIC_ACTIONS } from './acrobatic-actions.js';
 
 const D2R = Math.PI / 180;
 const BASE = {
@@ -23,6 +25,8 @@ export const ACTIONS = {
   ...CELEBRATION_ACTIONS,
   ...TECHNICAL_TURN_ACTIONS,
   ...FALL_ACTIONS,
+  ...LEAP_ACTIONS,
+  ...ACROBATIC_ACTIONS,
   pass: {
     dur: 0.62, contact: 0.36, mask: 'all',
     keys: [
@@ -329,6 +333,9 @@ ACTIONS.cutLeft = mirror(ACTIONS.cut);
 ACTIONS.feintLeft = mirror(ACTIONS.feint);
 ACTIONS.flairHeelPivotLeft = mirror(ACTIONS.flairHeelPivot);
 ACTIONS.receivingPivotLeft = mirror(ACTIONS.receivingPivot);
+ACTIONS.headerRunningRight = mirror(ACTIONS.headerRunning);
+ACTIONS.headerGlanceRight = mirror(ACTIONS.headerGlance);
+ACTIONS.scissorVolleyLeft = mirror(ACTIONS.scissorVolley);
 
 // the keeper's hands in his set position (the legs come from the recorded crouch): up in front, palms out
 ACTIONS.keeperHands = { loop: true, mask: 'arms', keys: [{ t: 0, p: { LeftArm: [-62, 0, -60], RightArm: [-62, 0, 60], LeftForeArm: [0, -62, 0], RightForeArm: [0, 62, 0], Head: [-14, 0, 0] } }] };

@@ -1,5 +1,6 @@
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { usesNaturalMatchClock } from './simulation-clock.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { simulationPlayerAvailable } from './duel-state.js';
@@ -15,7 +16,7 @@ const step = MATCH_SIM_DATA.clock.stepSeconds;
 // Preparation is an ordinary timestamped event, so restoring a checkpoint also
 // restores the committed movement. It never claims or repositions the ball.
 export function prepareSimulationBicycle(simulation, control) {
-  if (!usesNaturalMatchClock(simulation) || simulation.match.phase !== 'playing' || simulation.referee.stoppage) return;
+  if (usesCareerGameplayRules(simulation) || !usesNaturalMatchClock(simulation) || simulation.match.phase !== 'playing' || simulation.referee.stoppage) return;
   const previous = activeBicyclePreparation(simulation);
   if (previous) { maintainBicyclePreparation(simulation, previous); return; }
   if (simulation.ball.ownerId != null) return;

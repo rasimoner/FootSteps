@@ -58,7 +58,7 @@ function contactAnchor(event, { ball }) {
   return position && height != null ? { time: event.time, position, height } : null;
 }
 
-const MET_AT_ITS_END = ['goal', 'keeperPunch', 'save', 'post', 'block'], MET_AT_ITS_START = ['firstTouch', 'aerialContact', 'shot', 'keeperPuntDrop', 'keeperDistribution'];
+const MET_AT_ITS_END = ['goal', 'keeperPunch', 'save', 'post', 'block'], MET_AT_ITS_START = ['firstTouch', 'aerialContact', 'shot', 'keeperPuntDrop', 'keeperDistribution', 'keeperClaim'];
 
 function ballContactPosition(event) {
   // The fromPos of a save or a block is the man's root; toPos is where the ball was met, also when it goes in all the same.

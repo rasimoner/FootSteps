@@ -6,7 +6,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 import { pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
-import { planSimulationCross } from './cross-delivery.js';
+import { planCareerCorner, planSimulationCross } from './cross-delivery.js';
 import { planSimulationGoalKick } from './goal-kick-delivery.js';
 
 export function planSimulationRestart(simulation, restart, manual = false) {
@@ -18,7 +18,7 @@ export function planSimulationRestart(simulation, restart, manual = false) {
     ? { ...taker, position: restart.position } : taker;
   const shot = evaluateSimulationShot(simulation, shooter);
   if (restart.kind === 'penalty') return { kind: 'direct', target: shot.target };
-  if (restart.kind === 'corner') return planSimulationCross(simulation, taker, !manual && usesCareerGameplayRules(simulation));
+  if (restart.kind === 'corner') return usesCareerGameplayRules(simulation) ? planCareerCorner(simulation, taker, { spot: restart.position, isPlayers: manual }) : planSimulationCross(simulation, taker);
   if (restart.kind !== 'freeKick') return { kind: 'short' };
   return freeKickDelivery(simulation, taker, { restart, shot });
 }

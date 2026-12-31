@@ -30,6 +30,8 @@ function wayToBall({ bones }, { position }) {
 
 // How much of it he does: all, but nothing with the ball at his feet, in a recorded move or with a goal to cheer.
 function attention(actor, { sample, frame, yaw }) {
+  if (actor.sceneAcrobatics) return 0;
+  if (actor.sceneLeap) return actor.sceneLeap.share > 0 ? 0 : 1;
   return hasTheBall(sample, frame) || isActing(actor, { sample, frame }) || isLookingAhead(actor, { yaw, time: frame.physicsTime }) ? 0 : 1;
 }
 
@@ -62,7 +64,7 @@ function withinNeck({ yaw, pitch }) {
 }
 
 // The neck takes its part of the turn and the head the rest.
-function turnHead({ bones: { Neck, Head } }, { yaw, pitch, weight }) {
+export function turnHead({ bones: { Neck, Head } }, { yaw, pitch, weight }) {
   asPosed.copy(Neck.quaternion).multiply(Head.quaternion).slerp(wanted.setFromEuler(looks.set(pitch, yaw, 0, 'YXZ')), weight);
   Neck.quaternion.slerp(asPosed, GAZE.neck.share);
   Head.quaternion.copy(Neck.quaternion).invert().multiply(asPosed);

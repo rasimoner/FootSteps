@@ -1,0 +1,13 @@
+{
+  "readyBefore": 0.2,
+  "lowestBefore": 0.08,
+  "liesAfter": 0.18,
+  "pushesShare": 0.6,
+  "kneelsShare": 0.82,
+  "enterSeconds": 0.1,
+  "afterSeconds": 0.12,
+  "withinSeconds": 0.12,
+  "headSeconds": 0.16,
+  "bootBeforeInstep": 0.06,
+  "missesByMetres": 0.3
+}

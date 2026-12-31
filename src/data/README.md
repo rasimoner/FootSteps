@@ -133,6 +133,28 @@ Raporun `milliseconds` alanı performans ölçümüdür, deterministik sonuç de
 
 Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/destek kemik pozları ve zemin payları. Kayıtlı kalkış klibinin çömelme zamanı; gözlenmiş önceki kurtarış için kısa çizim ufku. Fiziksel erişimi, topu, gol dengesini veya maç süresini değiştirmez. `pose.readyPerSecond`: hazır duruşa inip kalkmanın hızı.
 
+## aerial-play.json (`AERIAL`)
+
+Kariyer maçında hava topu. Uzunluklar metre, süreler saniye.
+
+- **`body`, `skill`, `leap`:** alnın yüksekliği boyun `foreheadShare` kadarı. Kafa yeteneği dört özelliğin ağırlıklı toplamı. Sıçrama yerinde `standingMetres`, güçle en çok `strengthMetres`, `fullRunSpeed` hızda koşuyla en çok `runningMetres` daha. `crouchSeconds` çömelme, `landingSeconds` iniş; `mistimesSeconds` (yetenekli oyuncuda `mistimesSkillSeconds` kadar az) zamanlama hatası. `headReachMetres`: alnın öne, yana, arkaya yetiştiği yer.
+- **`meeting`, `contest`:** topla buluşmanın en alçak yeri ve ne kadar ileriye bakıldığı; rakiplerin aynı topa çıkmış sayıldığı süre ve uzaklık. Rakip `pressedWithinMetres` içindeyse ya da kendi yarısında (`ownHalfMetres`) `headsWithinMetres` içindeyse oyuncu topun inmesini beklemez, sıçrar.
+- **`flight`, `quality`:** topun alından çıkışı (boynun verdiği hız, gelen toptan kalan) ve vuruşun temizliği: erken ya da geç kalmanın, yana kaçmanın ve omuz omuza olmanın bedeli.
+- **`shot`, `pass`, `clear`:** kafa şutunun menzili, köşesi ve sapması; `down` yere çakma. İndirme ve aktarmanın menzili; uzaklaştırmanın yönleri.
+- **`duel`:** kimin kazandığını belirleyen ağırlıklar, sonucun temastan ne kadar önce belli olduğu (`knownSeconds`) ve itme faulünün olasılığı. `timedWeight`: oyuncunun doğru anda basmasının payı.
+- **`cross`:** ortanın varış yüksekliği, ön direk, orta ve arka direkte buluşma yerleri (`spots`), koşuların başladığı yerler (`starts`), kornerin hangisine kullanıldığı (`servedShares`), direkleri tutanlar ve dışarıda bekleyenler.
+- **`cross.short`, `shownDegrees`, `pressed`:** oyuncunun korneri. Kısa kornerde arkadaşın beklediği yer; joystickin hangi açılarda ön direği, arka direği ve ortayı gösterdiği (0°: kale çizgisine doğru; kalanı kısa korner); basma süresinin ortanın hızına katkısı.
+- **`asked`:** oyuncunun hava topu. `timing`: en iyi basış temastan `leadSeconds` önce, `perfectSeconds` içinde kusursuz, `earlySeconds` erken ve `lateSeconds` geç basış affedilir; `gain` ve `cost` vuruşun temizliğine etkisi. `coming`: topun hangi yükseklikten ve kaç saniye önceden oyuncuya geliyor sayıldığı; topa `nearlySeconds` kadar geç kalacak oyuncunun basışı da sayılır. `shot`: sert ve aşırtma kafanın gücü ve sapması. `volley`, `pass`, `clear`: istenen vole, indirme/aktarma ve uzaklaştırma. `acrobatic`: çift dokunuşta izin verilen adım, röveşata için dönebileceği açı ve kalkıştan sonra fikir değiştirme süresi. `help`: koşu yardımı; joystick `offDegrees` içindeyse ya da oyuncu `nearMetres` ve `nearSeconds` kadar yakındaysa sürer, `shuffleSpeed` altında yan adımla gider, `backTurnedDegrees` kadar sırtı kaleye dönükse öyle kalır, takım arkadaşlarından `firstBySeconds` önceliği vardır; `waits`: top bu yükseklikte ve bu kadar yakınına iniyorsa yerinde bekler.
+- **`volley`, `acrobatics`:** ortadan olmayan topa volenin koşulları; röveşata, uçarak kafa ve yan makas volenin yüksekliği, hazırlık süresi, topa uzaklığı, deneme payı (`dares`), ıskalama payı (`misses`), sapması ve tehlikeli ayak (`danger`).
+
+## match-sim-leap-view.json (`LEAP_VIEW`)
+
+Sıçramanın çizimi. `moments`: çömelme, kalkış, gerilme, vuruş ve inişin temas anına göre yeri (saniye). `forehead`: alnın baş kemiğine göre yeri. `looksUpDegrees`: her vuruş türünde alnın ne kadar yukarı baktığı. `neck`, `twistDegrees`, `leanDegrees`, `shiftMetres`: boynun, göğsün ve kalçanın topa yetişmek için gidebileceği sınır. `meets`: başın topa döndüğü süre.
+
+## match-sim-acrobatics-view.json (`ACROBATICS_VIEW`)
+
+Uçarak kafa ve yan makas volenin çizimi: hazırlanma, kalkış, yerde yatma, diz çökme anları; ıskalayan oyuncunun topun ne kadar uzağından geçtiği (`missesByMetres`).
+
 ## match-sim-watching.json (`WATCHING`)
 
 Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; topu taşıyan, ona müdahale eden ve senin yönettiğin oyuncu bunun dışındadır. Kaleci seçiliyken de kurala uyar, çünkü çubuk onu yürütmez.
@@ -202,7 +224,7 @@ Kaleci neye karar verir. Yalnız kariyer kurallarıyla oynanan maçlarda geçerl
 - **`reading`:** şutu görmek. Tepkisi her seferinde en çok `variesSeconds` oynar; top düz gidişinden ne kadar saparsa metresi `secondsPerBentMetre` (en çok `mostBentSeconds`), önünde `hidesWithinMetres` içinde duran her adam için `secondsPerManInTheWay` (en çok `mostHiddenSeconds`), `farFromMetres`'ten uzaktan gelen topta her metre için `secondsPerFarMetre` (en çok `mostFarSeconds`) gecikir. Penaltıda kullanılmaz.
 - **`early`:** top ona `withinSeconds`'tan kısa sürede gelecekse bazen görmeden atlar: soğukkanlı `calmShare`, heyecanlı `nervousShare` olasılıkla. Doğru köşe `rightShare` + `rightSkillShare` × bire bir becerisi. Doğruysa `soonerSeconds` erken, yanlışsa `wrongWayMetres` öteki yanda yatar; geride kalan bacakları yalnız `leftBehindMetres` yakınına değer.
 - **`deflected`:** birine çarpıp yine kaleye giden top. En az `leastSpeed` ile gidiyorsa hâlâ şuttur; kaleci daha kıpırdamadıysa `laterSeconds` geç yeniden görür, atladıysa dönemez.
-- **`highBall`:** orta. Ellerinin yetiştiği yükseklik `handsMetres`; kaleden en çok `outMetres`, yanda `besideMetres` öteye çıkar. Topun yoluna `lookSeconds` arayla bakar ve rakipten `aheadSeconds` (+ en çok `unsureSeconds`) önce yetişeceğine gider. Tutmak mı yumruklamak mı: `softSpeed` üstündeki her m/sn `hardPerSpeed`, `crowdMetres` içindeki her rakip `hardPerRival` zorluk ekler; top elleri en çok `daresAtLeast` + `daresWithSkill` × el becerisi kadar zora girer. Çizim sıçramayı zamanında başlatsın diye temas anı `foreseenSeconds` öncesinden, `foreseesEverySeconds` arayla aranıp `foreseesToSeconds` hassasiyetle bulunur; oyunda bir şeyi değiştirmez.
+- **`highBall`:** orta. Ellerinin yetiştiği yükseklik `handsMetres`, uzandığı mesafe `armsMetres`; kaleden en çok `outMetres`, yanda `besideMetres` öteye çıkar. Topun yoluna `lookSeconds` arayla bakar ve rakipten `aheadSeconds` (eksiyse: en çok o kadar geç; kararsız kalecide en çok `unsureSeconds` daha önce) yetişeceğine gider. Yola çıkınca kararsızlık payı kalkar. Tutmak mı yumruklamak mı: `softSpeed` üstündeki her m/sn `hardPerSpeed`, `crowdMetres` içindeki her rakip `hardPerRival` zorluk ekler; top elleri en çok `daresAtLeast` + `daresWithSkill` × el becerisi kadar zora girer. Çizim sıçramayı zamanında başlatsın diye temas anı `foreseenSeconds` öncesinden, `foreseesEverySeconds` arayla aranıp `foreseesToSeconds` hassasiyetle bulunur; oyunda bir şeyi değiştirmez.
 - **`quickThrow`:** tutunca. İlk `withinSeconds` içinde hızlı hücum arar: `nearestMetres`–`farthestMetres` arasında, çevresi ve `roomAheadMetres` önü `freeMetres` boş, en az `rivalsCaughtUpfield` rakibi geride bırakan arkadaş; koşusunun `leadSeconds` önüne atar. Yoksa `calmSeconds` bekler, yolunda (`laneMetres`) kimse durmayan birine verir; öyle biri yoksa en çok `mostSeconds` bekler.
 
 ## match-sim-keeper-saves.json (`SAVES`)
@@ -373,7 +395,7 @@ Physical ground-skill eligibility, timing, individual contact directions and dis
 
 ## santra.json (`SANTRA_DATA`)
 
-Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. `derby.liftTogetherMs`: iki başparmak birlikte kalkarken, joystick’i bırakan parmağın gösterdiği arkadaş bu süre boyunca pas için geçerli kalır. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
+Ortak yayın kamerası, yön çubuğu, pas hedefleme, şut ve savunma ayarları. `derby.minimumCharge`/`chargeMs` güç çubuğunun başladığı pay ve dolma hızı, `almostFullCharge` renginin değiştiği pay. `derby.doubleTapMs`: çift dokunuş sayılan iki basış arasındaki en uzun süre. `derby.liftTogetherMs`: iki başparmak birlikte kalkarken, joystick’i bırakan parmağın gösterdiği arkadaş bu süre boyunca pas için geçerli kalır. Fizik adımı ve topun hareket kuralları ortak maç motorunda kalır.
 
 `playerShot`: oyuncunun açık oyundaki şutu. `press` basışın verdiği yükseklik (`lowestMetres`-`highestMetres`, `rise` ne kadar geç yükseldiği) ve kısa/dolu basışta sapmanın katı (`angleErrors`, `heightErrors`; 1 yapay zekânın sapması). `clearanceAidDegrees` kaleden menzil dışındayken yardımın kapsadığı açı, `minimumDepth` nişanın hesaplandığı en az mesafe. `placed` plase: direğe ne kadar yakın nişan alınabildiği (`caution`, sert şutun payına göre), ayağın içiyle vurmanın sapmadan bıraktığı pay (`errorShare`) ve halkadaki kıvrılan yolun nokta sayısı (`wayPoints`). `halfVolley` sekip kalkan topa durdurmadan vuruş: sapmanın katı (`errorShare`) ve vücudun kaleden en fazla dönüklüğü (`mostTurn`, 1 yarım tur). `ring` kaledeki halka: en küçük yarıçap, çokgenin köşe sayısı, kale ekranda yokken durduğu kenar payı.
 

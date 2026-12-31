@@ -2,7 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import PASS_DATA from '../../data/player-passes.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import SANTRA_DATA from '../../data/santra.json';
-import { aerialStrikeKind, strikeOnTheRise } from './aerial-choice.js';
+import { aerialStrikeKind, isPlayedAsItComes, strikeAsAsked, volleyRules } from './aerial-choice.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { pointDistance } from './geometry.js';
@@ -66,42 +66,48 @@ function nextStrike(simulation) {
   const { ball } = simulation;
   if (ball.ownerId != null || ball.heldBy != null) return null;
   if (ball.flight?.cross) return nextOffCross(simulation);
-  return nextAskedFor(simulation) ?? nextPassOn(simulation);
+  return nextAskedFor(simulation) ?? nextPassOn(simulation) ?? (isAirborne(ball) ? nextOffCross(simulation) : null);
 }
+
+const isAirborne = ({ height, verticalVelocity }) => height > 0 || verticalVelocity > 0;
 
 // Everybody may meet a cross, each with the goal ahead of him: the first one whom it comes near.
 function nextOffCross(simulation) {
-  const strikers = simulationRuntime(simulation).players.filter(player => mayMeet(simulation, player));
+  const strikers = simulationRuntime(simulation).players.filter(player => mayMeet(simulation, player) && isPlayedAsItComes(simulation, player));
   const isMet = ({ coming, seconds }) => strikers.find(player => pointDistance(placeAfter(player, seconds), coming.position) <= horizontalReach);
   const moment = strikers.length ? comingMoments(simulation.ball).find(isMet) : null, player = moment && isMet(moment);
-  return player ? strikeOf(simulation, player, { ...moment, kind: aerialStrikeKind(player, moment.coming), target: goalAhead(simulation, player), turn: maximumTurn }) : null;
+  return player ? strikeOf(simulation, player, { ...moment, kind: aerialStrikeKind(player, moment.coming, volleyRules(simulation)), target: goalAhead(simulation, player), turn: maximumTurn }) : null;
 }
 
 // The player has let go of the shot button before the ball has come to him: he strikes it where he hits it best, at the corner he shows.
 function nextAskedFor(simulation) {
   const runtime = simulationRuntime(simulation), asked = shotLetGo(simulation, runtime), player = asked && runtime.byId.get(runtime.heldButton.playerId);
   if (!player || !mayMeet(simulation, player)) return null;
-  const target = aimOf(simulation, player, asked), moment = bestMoment(simulation.ball, player, target);
-  return moment ? strikeOf(simulation, player, { ...moment, kind: strikeOnTheRise(moment.coming), target, turn: mostTurn, asked: true }) : null;
+  const target = aimOf(simulation, player, asked), kindOf = ({ coming }) => strikeAsAsked(coming, volleyRules(simulation)), reached = momentsInReach(simulation.ball, player, target);
+  const moment = nearestToBoot(reached.filter(kindOf)) ?? nearestToBoot(reached);
+  return moment ? strikeOf(simulation, player, { ...moment, kind: kindOf(moment), target, turn: mostTurn, asked: true }) : null;
 }
 
 // Whom the ball is coming to with the pass button let go: he plays it on where he hits it best, to the man the thumb shows.
 function nextPassOn(simulation) {
   const { heldButton, byId } = simulationRuntime(simulation), player = byId.get(heldButton?.playerId), asked = player && passLetGo(simulation, player);
   if (!asked || !mayMeet(simulation, player)) return null;
-  const moment = bestMoment(simulation.ball, player, asked.receiver.position);
+  const moment = nearestToBoot(momentsInReach(simulation.ball, player, asked.receiver.position));
   if (!moment || moment.coming.height > oneTouch.highestMetres) return null;
   const { position } = moment.coming, plan = planPlayerPass(simulation, player, { ...asked, from: position });
   return bootReaches(player, { ...plan, from: position }) ? { ...strikeAt(simulation, player, { ...moment, target: plan.target, lofted: !!plan.lofted, action: 'pass' }), asked: true } : null;
 }
 
-function bestMoment(ball, player, target) {
-  const { aheadMetres, reachMetres } = foreseen, reached = comingMoments(ball).map(moment => {
+// `off` is how far the ball is then from where he hits it best.
+function momentsInReach(ball, player, target) {
+  const { aheadMetres, reachMetres } = foreseen;
+  return comingMoments(ball).map(moment => {
     const place = placeAfter(player, moment.seconds), way = pointDistance(target, place), ahead = { x: place.x + (target.x - place.x) / way * aheadMetres, y: place.y + (target.y - place.y) / way * aheadMetres };
     return { ...moment, off: pointDistance(moment.coming.position, ahead), away: pointDistance(moment.coming.position, place) };
   }).filter(({ away }) => away <= reachMetres);
-  return reached.reduce((best, next) => !best || next.off < best.off ? next : best, null);
 }
+
+const nearestToBoot = moments => moments.reduce((best, next) => !best || next.off < best.off ? next : best, null);
 
 function comingMoments(ball) {
   const moments = [{ coming: ball, seconds: 0 }];

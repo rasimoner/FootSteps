@@ -3,7 +3,7 @@ const { ball: { firstTouch }, clock: { stepSeconds: STEP_SECONDS } } = require('
 
 /* Moments of a kind, looked for in the matches of a few seeds: a test that needs one does not depend on what happens at a
    given second of a given match. */
-const SEEDS = Array.from({ length: 20 }, (_, index) => index + 1), SEARCH_SECONDS = 110, STEPS_BEFORE = 5, STEPS_KEPT = 10, STEPS_AFTER = 40, FEET_METRES = 0.95, FEET_HEIGHT = 0.3, STEPS_AROUND = 25, CROWD = 3;
+const SEEDS = Array.from({ length: 45 }, (_, index) => index + 1), SEARCH_SECONDS = 110, STEPS_BEFORE = 5, STEPS_KEPT = 10, STEPS_AFTER = 40, FEET_METRES = 0.95, FEET_HEIGHT = 0.3, STEPS_AROUND = 25, CROWD = 3;
 const HEIGHTS = { chest: [firstTouch.chestHeight, firstTouch.headHeight], thigh: [firstTouch.thighHeight, firstTouch.chestHeight] };
 
 // An outfield player takes a high ball down with his chest or his thigh and keeps it for a moment: he plays it on soon.

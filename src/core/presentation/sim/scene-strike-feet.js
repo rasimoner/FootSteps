@@ -25,7 +25,7 @@ export function poseStrike(runtime, actor, { sample, frame }) {
   if (current) poseSwing(runtime, actor, { swing: current, seen, path });
 }
 
-const drawnStrike = (actor, { celebration, strike }) => celebration || actor.sceneBicycle || !strike?.target ? null : strike;
+const drawnStrike = (actor, { celebration, strike }) => celebration || actor.sceneBicycle || actor.sceneAcrobatics || !strike?.target ? null : strike;
 
 function lastSwing(actor, { beganAt }) {
   const last = actor.sceneSwings?.current;

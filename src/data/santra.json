@@ -33,6 +33,7 @@
     "shortLead": 0.12,
     "chargeMs": 760,
     "liftTogetherMs": 150,
+    "doubleTapMs": 350,
     "keyboardRunDelayMs": 140,
     "dashDistance": 2.5,
     "swipe": 21,

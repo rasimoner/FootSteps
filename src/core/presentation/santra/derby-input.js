@@ -2,6 +2,7 @@ import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick, isStrike, onLostFinger, stickForStrike } from './controls.js';
+import { countTap, takeTap } from './tap-count.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
@@ -130,6 +131,7 @@ function press(context, id, event) {
 // What does not wait for the button to come up again.
 function answerAtOnce(context, id, press) {
   if (context.layout === 'defense') requestDefense(context,id);
+  if (context.career && context.layout === 'attack') countTap(context.pad,id,press.start);
   if (context.career && context.layout === 'throwIn') throwAtOnce(context,id,press);
 }
 
@@ -312,7 +314,7 @@ export function bindDerbyControls(actions) {
     stick.rest(); held.clear();
     for (const [id, rec] of active) clearButton(context.el(id), rec);
     active.clear();
-    Object.assign(pad,{ request:null, togglesHelp:false, run:false, burst:0 });
+    Object.assign(pad,{ request:null, strikeTap:null, togglesHelp:false, run:false, burst:0 });
     context.layout = null;
     context.el('meter').hidden = true;
   }
@@ -324,7 +326,8 @@ export function bindDerbyControls(actions) {
     const input = { action, x:pad.x, y:pad.y, run:running(context,now), ...combinedDefenseHold(context,now), ...pad.request };
     if (pad.togglesHelp) input.togglesHelp = true;
     if (context.career && now < pad.burst) input.burst = true;
-    const preparing = context.career ? heldStrike(context) : null;
+    const tapped = takeTap(pad,now), preparing = context.career ? heldStrike(context) : null;
+    if (tapped) input.tapped = tapped;
     if (preparing) input.preparing = preparing;
     Object.assign(pad,{ request:null, togglesHelp:false });
     return input;

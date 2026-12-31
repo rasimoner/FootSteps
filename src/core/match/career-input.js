@@ -66,7 +66,8 @@ export function careerSimulationPlayer(player) {
   attributes.careerTraits = careerTraitProfile(player);
   const gk = Object.fromEntries(['reflexes', 'handling', 'oneOnOne'].map(name => [name, readCareerAttribute(player.gk ?? {}, [name])]));
   const positionProfile = createPositionProfile(player.pos ?? player.position, attributes, gk);
-  return { id: player.id, number: player.number ?? 1, weight: bodyOf(player).weight, attributes, gk, ...(positionProfile ? { positionProfile } : {}) };
+  const { height, weight } = bodyOf(player);
+  return { id: player.id, number: player.number ?? 1, height, weight, attributes, gk, ...(positionProfile ? { positionProfile } : {}) };
 }
 
 function readCareerAttribute(player, fields) {
