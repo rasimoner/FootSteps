@@ -4,6 +4,9 @@ const { plain } = require('./support/lab.cjs');
 const { sceneFixture } = require('./support/simulation-scene.cjs');
 const { planned, scorpionFixture } = require('./support/scorpion-fixture.cjs');
 
+// Soon after that the striker throws himself at what comes off the keeper, and the replay would be of his goal.
+const STEPS_BEFORE_THE_REBOUND = 6;
+
 for (const direction of [-1, 1]) test(`actual keeper-plane scorpion redirects a looping shot without moving the root (${direction})`, async t => {
   const { api, sim, keeperId } = planned(direction);
   const scene = await sceneFixture(), before = [];
@@ -38,7 +41,7 @@ function checkPhysicalSave({ save, sim, direction, keeperId }) {
 function recordReplay({ api, scene, sim, frames }) {
   const ballObject = new scene.THREE.Object3D(), camera = new scene.THREE.PerspectiveCamera();
   const replay = scene.api.createSimulationReplay(scene.runtime, ballObject, camera);
-  for (let step = 0; step < 15; step++) { api.stepSimulation(sim); frames.push(plain(api.captureSimulationFrame(sim))); }
+  for (let step = 0; step < STEPS_BEFORE_THE_REBOUND; step++) { api.stepSimulation(sim); frames.push(plain(api.captureSimulationFrame(sim))); }
   for (let time = 0; time <= frames.at(-1).physicsTime; time += 1/30) {
     const index = frames.findIndex(item => item.physicsTime >= time);
     const previousFrame = frames[Math.max(0,index-1)];
