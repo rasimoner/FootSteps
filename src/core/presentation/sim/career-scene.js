@@ -24,6 +24,7 @@ import { paintSimulationRadar } from './scene-radar.js';
 import { careerSceneClubs, buildCareerSceneCrowd, describeCareerActor } from './career-scene-teams.js';
 import { sampleSimulationScene, careerScenePicture } from './scene-frame.js';
 import { fallbackSimulationView } from './view-status.js';
+import { returnToFullscreen, takeFullscreenReturn } from './fullscreen-return.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { simulationSceneStatus } from './scene-status.js';
 import { paintSimulationHud, paintSceneLiveCaption } from './scene-hud.js';
@@ -50,8 +51,7 @@ let ballView;
 let playMarks;
 let replayPanel, celebration, opening;
 const matchesWithOpening = new WeakSet();
-const playerHalfBreaks = new WeakSet();
-const pausePanels = new WeakMap();
+const pausePanels = new WeakSet();
 let openingLoadTime;
 let crowd = [], cameraMode = 'tv';
 const stadiumAudio = createStadiumAudio(surface.querySelector('[data-scene-audio]'));
@@ -74,33 +74,35 @@ function mount() {
   if (!M?.experimental || M.fieldView !== '3d') { leaveFullscreen(); return; }
   if (failed) { fallbackSimulationView(new Error('3D rendering unavailable')); return; }
   const host = document.querySelector('#sim-3d-host');
-  if (!host && !fullscreen) { sceneWasSkipped = true; return; }
-  if (!fullscreen) host.replaceChildren(surface);
-  if (!stage) { loadCareerStage(); return; }
-  if (!restorePlayerFullscreen(host)) paintCurrentFrame();
+  if (host || fullscreen) mountOn(host);
+  else sceneWasSkipped = true;
 }
 
-function restorePlayerFullscreen(host) {
-  if (!host) return false;
-  const afterHalf = playerHalfBreaks.delete(M), previousFullscreen = pausePanels.get(M);
-  pausePanels.delete(M);
-  if (!(previousFullscreen || (afterHalf && careerControl(M).manual)) || M.finished || M.requiredSubstitution) return false;
-  setFullscreen(true);
-  return true;
+function mountOn(host) {
+  if (!fullscreen) host.replaceChildren(surface);
+  if (!stage) loadCareerStage();
+  if (host) pausePanels.delete(M);
+  if (host && takeFullscreenReturn(M)) setFullscreen(true);
+  else if (stage) paintCurrentFrame();
+}
+
+function leaveFullscreenForNow() {
+  if (!fullscreen) return;
+  setFullscreen(false);
+  returnToFullscreen(M);
 }
 
 function openPausePanel(tab) {
-  const wasFullscreen = fullscreen;
-  if (fullscreen) setFullscreen(false, { keepPlayer: true });
-  pausePanels.set(M, wasFullscreen);
+  leaveFullscreenForNow();
+  pausePanels.add(M);
   M.activeTab = tab;
   changed();
 }
 
 function leaveForScheduledPlan() {
   if (!fullscreen) return;
-  setFullscreen(false, { keepPlayer: true });
-  pausePanels.set(M, true);
+  leaveFullscreenForNow();
+  pausePanels.add(M);
   M.activeTab = 'details';
 }
 
@@ -261,10 +263,8 @@ function paintSceneActors(frame, show) {
 }
 
 function closeFullscreenAtBreak() {
-  if (M.reason === 'half' && fullscreen && careerControl(M).manual) {
-    playerHalfBreaks.add(M);
-    setFullscreen(false, { keepPlayer: true });
-  } else if (M.reason === 'half' || M.finished || M.requiredSubstitution) leaveFullscreen();
+  if (M.finished) leaveFullscreen();
+  else if (M.reason === 'half' || M.requiredSubstitution) leaveFullscreenForNow();
 }
 
 function recordSceneReplay(frame) {
@@ -359,9 +359,8 @@ function paintSceneLabels(frame) {
   pauseMenu.paint();
 }
 
-function setFullscreen(value, { keepPlayer = false } = {}) {
-  if (!value && keepPlayer) pad.clear();
-  else if (!value) pad.release();
+function setFullscreen(value) {
+  if (!value) pad.clear();
   fullscreen = value;
   surface.classList.toggle('sim-scene-full', value);
   document.documentElement.classList.toggle('sim-scene-lock', value);

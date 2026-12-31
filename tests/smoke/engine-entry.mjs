@@ -60,7 +60,7 @@ async function verifyMatch(legacy,view = '3d') {
     if (legacy) {
       await verifyHistoricalSave(page, saved);
     } else {
-      const host = view === '2d' ? '.livepitch' : '#sim-3d-host .career3d-scene';
+      const host = view === '2d' ? '.livepitch' : '.sim-scene-full .career3d-scene';
       await page.locator(host).waitFor({ state: 'visible' });
     }
     assert.equal(loads.length, 0, 'the retired renderer is never loaded');

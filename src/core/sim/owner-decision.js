@@ -18,6 +18,7 @@ import { evaluateSimulationOwnerOptions } from './owner-options.js';
 import { followSimulationBallOwner } from './ball-possession.js';
 import { releaseSimulationPass } from './pass-execution.js';
 import { faceSimulationPlayer, plantForTurn } from './player-movement.js';
+import { extraHoldSeconds } from './holder-choice.js';
 import { simulationShieldTarget } from './dribble-evaluation.js';
 import { runOnUnderShoulder } from './owned-ball-shoulder.js';
 import { turnToShield } from './shielding.js';
@@ -141,7 +142,7 @@ function releaseCurrentOwnerPass(simulation, owner, option) {
 function passHoldSeconds(simulation, owner) {
   const settings = MATCH_SIM_DATA.passing;
   const skill = (owner.attributes.reactions + effectiveCareerSkill(owner, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
-  return max(owner.limits.reactionSeconds, settings.holdMinimumSeconds + (1 - skill) * settings.holdSkillSeconds - simulationOwnerPressure(simulation, owner) * settings.pressureHoldReduction);
+  return max(owner.limits.reactionSeconds, settings.holdMinimumSeconds + (1 - skill) * settings.holdSkillSeconds - simulationOwnerPressure(simulation, owner) * settings.pressureHoldReduction + extraHoldSeconds(simulation, owner));
 }
 
 // Career passes leave through a strike; only a flair technique and the reference fixtures still release here.

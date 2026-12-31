@@ -21,6 +21,7 @@ import { hasShielded, turnToShield } from './shielding.js';
 import { standsUpToHim, stepUpToHim } from './defensive-stance.js';
 import { timeFoot } from './foot-timing.js';
 import { shadowBall } from './shadowing.js';
+import { runAtLooseBall } from './loose-ball-run.js';
 import { steadyAtBall } from './steady-stick.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder, staysInShoulderRun, runningAtChallengeSpeed } from './owned-ball-shoulder.js';
 
@@ -143,7 +144,7 @@ function runAtTheirBall(simulation, player, asked) {
 
 function runWithoutBall(simulation, player, control) {
   if (isLetGo(control)) shadowBall(simulation, player, control);
-  else followStick(player, control);
+  else if (!runAtLooseBall(simulation, player, control)) followStick(player, control);
 }
 
 const isLetGo = ({ defend, career, stick }) => defend && career && !stick.strength;

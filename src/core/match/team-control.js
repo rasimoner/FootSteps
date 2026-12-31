@@ -14,11 +14,15 @@ const settings = SANTRA_DATA.derby;
 export function controlDerby(simulation, team = simulation.teams[0]) {
   return { simulation, team, selectedId: simulation.ball.ownerId ?? team.players.at(-1).id,
     manual: true, waiting: null, othersMove: false, pending: null, runner: null, plan: 'balanced', meantPass: null, defending: false, switchAt: 0, liveShot: null, slideAfter: 0,
-    choseAt: -Infinity, followed: null, handOver: null, callsHelp: false, helperId: null, helpedAgainst: null };
+    choseAt: -Infinity, followed: null, handOver: null, callsHelp: false, helperId: null, helpedAgainst: null, looksAway: false };
 }
 
 export function toggleDerbyMode(game) {
   game.manual = !game.manual;
+  forgetCommands(game);
+}
+
+function forgetCommands(game) {
   game.runner = null;
   game.pending = game.waiting = null;
   game.callsHelp = false;
@@ -306,16 +310,25 @@ function clearUncommittedCornerPlan(session) {
   restart.targets = null;
 }
 
+const looksOn = match => !match.skipExperimental && match.fieldView === '3d' && match.activeTab === 'pitch';
+
+/* Behind another tab and in the flat view the computer plays on for him. The mode is only his to change, so he has his man back as soon as he looks
+   on again. */
 export function careerDriver(match) {
   const session = sessions.get(match.simulation);
   if (!session?.manual) return;
-  if (match.skipExperimental || match.fieldView !== '3d' || match.activeTab !== 'pitch') {
-    setCareerControl(match,false);
-    return;
-  }
+  if (!looksOn(match)) { lookAway(session); return; }
+  session.looksAway = false;
   return () => {
     const input = session.read();
     updateSelection(session, { ...input, action: input.action === 'switch' ? null : input.action });
     stepDerby(session,input);
   };
+}
+
+function lookAway(session) {
+  if (session.looksAway) return;
+  session.looksAway = true;
+  forgetCommands(session);
+  clearUncommittedCornerPlan(session);
 }

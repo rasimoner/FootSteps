@@ -12,9 +12,11 @@ import { instructedOffBallTarget } from './individual-tactics.js';
 import { tacticalDepthBonus } from './tactical-approach.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { sprintsBack } from './loss-reaction.js';
-import { canPressNow, hasToReact } from './press-choice.js';
+import { canPressNow, foreseenThreat, hasToReact, threatOf } from './press-choice.js';
 import { planTeamDefence } from './team-defence.js';
 import { patientOutletDepth, quickOutletDepth } from './team-orders.js';
+import { careerHelpers } from './career-helpers.js';
+import { hurriesToHelp } from './support-spots.js';
 import { standsOffside } from './offside-line.js';
 import { movementGait } from './player-movement.js';
 import { fitTeamTarget, simAnchorPosition, simKeeperTarget, simTeamShape, teamOwnsSimBall } from './team-shape.js';
@@ -43,13 +45,14 @@ function nearestPlayer(players, point) {
 }
 
 export function updateOffBallDecisions(simulation, team, manualId) {
-  const isUrgent = usesCareerGameplayRules(simulation) && simulation.ball.teamId !== team.id && hasToReact(simulation, team);
+  const isLed = team.players.some(({ id }) => id === manualId), threat = isLed ? threatOf(simulation) : foreseenThreat(simulation);
+  const isUrgent = usesCareerGameplayRules(simulation) && simulation.ball.teamId !== team.id && hasToReact(simulation, team, threat);
   if (!isUrgent && !team.players.some(player => player.nextDecisionTick <= simulation.tick)) return;
-  const plan = createOffBallPlan(simulation, team, manualId);
-  for (const player of team.players) applyPlayerDecision({ simulation, team, plan }, player);
+  const plan = createOffBallPlan(simulation, team, { manualId, isLed, threat });
+  for (const player of team.players) applyPlayerDecision({ simulation, team, plan, threat }, player);
 }
 
-function createOffBallPlan(simulation, team, manualId) {
+function createOffBallPlan(simulation, team, { manualId, isLed, threat }) {
   const shape = simTeamShape(simulation, team);
   const plan = teamPlanningState(team).plan;
   for (const player of team.players) plan.set(player.id, {
@@ -57,7 +60,7 @@ function createOffBallPlan(simulation, team, manualId) {
     target: player.slot === 'GK' ? simKeeperTarget(simulation, team) : simAnchorPosition(team, player, shape),
     coveringId: null, laneTargetId: null,
   });
-  const context = { simulation, team, shape, plan, manualId, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
+  const context = { simulation, team, shape, plan, manualId, isLed, threat, available: outfieldPlayers(team).filter(simulationPlayerAvailable) };
   const attacking = teamOwnsSimBall(simulation, team);
   if (attacking) planAttackingRoles(context);
   else planDefensiveRoles(context);
@@ -91,6 +94,12 @@ function planAttackingRoles(context) {
     target.x += team.direction * (MATCH_SIM_DATA.roles.depthRunDistance + (team.tactics.approach === 'Kontra' ? tacticalDepthBonus(team) : 0));
     assignSimRole(context, runner, { role: 'depth', target });
   }
+  if (usesCareerGameplayRules(simulation)) for (const { player, ...job } of careerHelpers(context)) assignSimRole(context, player, job);
+  else planFixedSupport(context, flow);
+}
+
+function planFixedSupport(context, flow) {
+  const { simulation, team } = context;
   for (let index = 0; index < MATCH_SIM_DATA.roles.supportCount; index++) {
     const side = index % 2 ? 1 : -1;
     const target = simSupportTarget(simulation.ball.position, team.direction, side);
@@ -164,13 +173,13 @@ function planSimCover(context, presser, receiver) {
 }
 
 // Whoever is sent to the man on the ball because he can go at once does not wait for his next decision.
-const goesAtOnce = (simulation, player, { role }) => role === 'press' && usesCareerGameplayRules(simulation) && canPressNow(simulation, player);
+const goesAtOnce = ({ simulation, threat }, player, { role }) => role === 'press' && usesCareerGameplayRules(simulation) && canPressNow(simulation, player, threat);
 
 function applyPlayerDecision(context, player) {
   const { simulation, team, plan } = context;
   if (!simulationPlayerAvailable(player) || receivingTurnReadPending(simulation, player)) return;
   const instruction = plan.instructions.get(player.id);
-  if (player.nextDecisionTick > simulation.tick && !goesAtOnce(simulation, player, instruction)) {
+  if (player.nextDecisionTick > simulation.tick && !goesAtOnce(context, player, instruction)) {
     if (exclusiveRoles.has(player.role) && player.role !== instruction.role) handOverJob(player, simAnchorPosition(team, player, plan.shape));
     return;
   }
@@ -184,7 +193,7 @@ function applyPlayerDecision(context, player) {
 function gaitForJob({ simulation, team }, player) {
   const metres = pointDistance(player.position, player.target);
   if (usesCareerGameplayRules(simulation)) {
-    if (returnsOnside({ simulation, team }, player) || sprintsBack(team, metres)) return 'sprint';
+    if (returnsOnside({ simulation, team }, player) || sprintsBack(team, metres) || hurriesToHelp(player, metres)) return 'sprint';
   }
   return movementGait(player.role, metres);
 }

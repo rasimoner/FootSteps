@@ -196,6 +196,14 @@ test('the last successful pass assists a goal, while a post or rebound removes t
   assert.equal(rebound.simulation.ball.shot.assistId, null);
 });
 
+test('a scorer whose own pass came back to him has nobody to thank for the goal', () => {
+  const fixture = shootingScene({ x: 48, keeperY: -3 });
+  fixture.simulation.ball.assist = { fromId: fixture.shooter.id, toId: fixture.shooter.id, teamId: 'home' };
+  fire(fixture, { y: 3, speed: 32 });
+  run(fixture);
+  assert.equal(events(fixture, 'goal')[0].assistId, null);
+});
+
 test('full-ball crossing and height are both required; a partly crossed ball is not a goal', () => {
   const fixture = shootingScene({ x: 48, keeperY: -3 });
   fire(fixture, { y: 2, speed: 25 });

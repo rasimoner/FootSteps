@@ -9,6 +9,7 @@ function createScriptedKeyboard(api, match, page = globalThis) {
   };
   Object.defineProperty(page, 'performance', { configurable: true, value: { now: () => now } });
   page.addEventListener = (type, listener) => { listeners[type] = listener; };
+  page.document = { ...page.document, addEventListener() {} };
   const controls = api.bindDerbyControls({ element, compactDefense: true, state: () => api.careerControl(match), enabled: () => true, signal() {} });
   const send = type => code => listeners[type]({ type, code, repeat: false, preventDefault() {} });
   return { read: controls.read, press: send('keydown'), release: send('keyup'), steer: ({ x, y }) => Object.assign(controls.pad, { x, y }), advance(seconds) { now += seconds * 1000; } };

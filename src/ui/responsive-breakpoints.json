@@ -28,6 +28,7 @@
     "--career-short-height": "(max-height: 700px)"
   },
   "container": {
-    "--career-header-compact": "(max-width: 690px)"
+    "--career-header-compact": "(max-width: 690px)",
+    "--low-pad": "(max-height: 150px)"
   }
 }

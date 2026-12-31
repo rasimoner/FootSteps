@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { plain } = require('./support/lab.cjs');
 const { careerGame, giveBall } = require('./support/career-buttons.cjs');
+const { meantPlace } = require('../src/data/player-passes.json');
 
 /* Pas let go while a pass is still on its way: the man it comes to plays it on as it comes, to whom the thumb shows. */
 const STEP = 0.1;
@@ -67,4 +68,14 @@ test('without the button he takes the ball down', () => {
 test('one that comes high he takes down first, and then passes', () => {
   const fixture = triangle(), played = play(fixture, { kind: 'loft' }), second = played.filter(({ type }) => type === 'pass')[1];
   assert.deepEqual([second.fromId, second.toId, played.some(({ type }) => type === 'firstTouch')], [fixture.man.id, fixture.last.id, true]);
+});
+
+test('with his leg on its way he plays it where he meant to, unless that place is lost', () => {
+  const { api, simulation, passer, last } = triangle(), metres = (from, to) => Math.hypot(from.x - to.x, from.y - to.y);
+  last.velocity = { x: 7, y: 0 };
+  const plan = meant => api.planPlayerPass(simulation, passer, { receiver: last, request: { power: 0.5 }, meant }).target, best = plan();
+  const shorter = { x: (last.position.x + best.x) / 2 - meantPlace.withinMetres / 2, y: last.position.y };
+  assert.ok(metres(plan(best), best) < 1e-6);
+  assert.ok(metres(best, shorter) > meantPlace.withinMetres && metres(plan(shorter), shorter) <= meantPlace.withinMetres, 'the place he has turned to counts for more than one that is a little better');
+  assert.ok(metres(plan({ x: best.x, y: best.y - 40 }), best) < 1e-6, 'nobody can be there');
 });

@@ -24,20 +24,24 @@ function wholeHalves(match) {
 }
 
 function playHalf(match, isWanted) {
-  const { api } = openCareerMatch(match);
-  const spell = { isOn: false, since: -Infinity };
+  const { api } = openCareerMatch(match), spell = { isOn: false, since: -Infinity };
+  defendWith(api, { read: () => pressOf(api, isWanted, spell), isOver: () => api.M.reason === 'half' });
+  return resultOf(api.M.simulation);
+}
+
+// Plays on until it is over; whenever the other team has the ball the player has a man in his hand, whom `read` steers. Without `read` the computer plays.
+function defendWith(api, { read, isOver = () => false }) {
   let isTheirs = null, stuck = 0;
-  while (api.M.reason !== 'half' && !api.M.finished) {
+  while (!api.M.finished && !isOver()) {
     if (stuck > STUCK_STEPS) throw new Error(`the match stands still: ${api.M.reason}`);
     resumeCareer(api);
     Object.assign(api.M, { fieldView: '3d', activeTab: 'pitch' });
     const before = isTheirs;
     isTheirs = hasTheirTurn(api.M.simulation);
-    if (isTheirs !== before) api.setCareerControl(api.M, isTheirs, () => pressOf(api, isWanted, spell));
+    if (isTheirs !== before) api.setCareerControl(api.M, isTheirs && !!read, read);
     const drive = api.careerDriver(api.M);
     if (drive) drive(); else if (!api.advanceExperimentalSeconds(clock.stepSeconds)) stuck++;
   }
-  return resultOf(api.M.simulation);
 }
 
 const hasTheirTurn = ({ ball, match, referee }) => ball.teamId !== 'user' && !ball.restart && match.phase === 'playing' && ball.heldBy == null && !referee.stoppage;
@@ -54,4 +58,4 @@ function resultOf(simulation) {
     fitness: fitness.reduce((sum, value) => sum + value, 0) / fitness.length, mostTired: Math.min(...fitness) };
 }
 
-module.exports = { wholeHalves };
+module.exports = { wholeHalves, defendWith };

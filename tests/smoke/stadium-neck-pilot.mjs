@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { pausedStadiumPossession, pausedStadiumGoal } = require('../support/stadium-player-career.cjs');
@@ -22,7 +23,7 @@ async function capture(page, { fixture, model, angle }) {
   const selector = angle === 'portrait' ? '&stadium-angle=portrait' : '';
   await page.goto(origin + '/FootSteps/?stadium-model=' + model + selector);
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   const peek = page.locator('[data-pause-look]');
   if (await peek.isVisible()) await peek.click();
   if (angle === 'close') {

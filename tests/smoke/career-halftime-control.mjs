@@ -27,7 +27,6 @@ try {
     await page.goto(server.url);
     await page.waitForFunction(()=>document.querySelector('[data-scene-loading]')?.hidden);
     if (mode === 'player') await page.locator('[data-pad=player]').tap();
-    else await page.locator('[data-scene-full]').tap();
     await page.locator('[data-scene-pause]').tap();
     await page.locator('[data-action=startSecondHalf]').tap({ timeout:60000 });
     const scene = page.locator('[data-sim-scene]');

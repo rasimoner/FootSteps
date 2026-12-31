@@ -77,7 +77,7 @@ test('a manual kickoff and live pass hand over only at reception and mode change
   assert.equal(session.team.tactics.tempo,'Yüksek');
   game.run('setMatchView("2d")');
   step();
-  assert.equal(session.manual,false);
+  assert.equal(session.manual,true,'only the player changes the mode');
 });
 
 test('week 18 resumes from a saved career, survives both halves and commits the result once',()=>{

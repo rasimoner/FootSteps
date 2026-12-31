@@ -7,10 +7,12 @@ import { placeAlong, secondsAlong, wayOfBall } from './ball-physics.js';
 import { deliveryContact, knownLob, simulationDeliveryFlight, simulationCrossCandidate } from './cross-delivery.js';
 import { knownWay, lineBetween } from './known-lobs.js';
 import { simulationPlayerArrival, simulationOpponentArrival } from './player-arrival.js';
+import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { instructedPassBonus } from './individual-tactics.js';
 import { tacticalPassBonus } from './tactical-approach.js';
 import { groundPassRun } from './pass-pace.js';
+import { judgesByRoom, passesThoughtOf, routeByRoom } from './pass-room.js';
 
 const { min, max, abs } = Math, STEP = MATCH_SIM_DATA.passing.evaluationStepSeconds, CLOSE_LOOK = 0.5, LOW_STEPS = 2;
 
@@ -19,9 +21,9 @@ export function evaluateSimulationPass(simulation, request, prepared) {
   const { passer, receiver, fromPos, target, distance, receiverSeconds, opponentSeconds, space } = context;
   const way = context.way ?? passWay(simulation, passer, { ...request, target, distance }), { ballSeconds } = way;
   const reachable = isInTime(request, { ballSeconds, receiverSeconds });
-  const route = reachable ? evaluatePassRoute(way, context) : { interceptingId: null, interceptionSeconds: null, minimumMargin: -Infinity };
+  const route = reachable ? context.judge(way, context) : { interceptingId: null, interceptionSeconds: null, minimumMargin: -Infinity };
   const option = { fromId: passer.id, toId: receiver.id, fromPos, target, lofted: !!request.lofted, distance, ballSeconds, receiverSeconds,
-    opponentSeconds, space, reachable, safe: reachable && route.interceptingId === null, ...route };
+    opponentSeconds, space, reachable, safe: reachable && route.interceptingId === null && !route.isShut, ...route };
   option.score = scoreSimulationPass(context, option);
   return option;
 }
@@ -51,7 +53,7 @@ export function preparePassEvaluation(simulation, request, scope) {
   const receiver = scope?.receiver ?? simulationRuntime(simulation).byId.get(request.toId);
   validatePassParticipants(passer, receiver);
   const target = { ...(request.target ?? receiver.position) };
-  return { passer, receiver, team, opponents, target, fromPos, distance: planningDistance(fromPos, target),
+  return { passer, receiver, team, opponents, judge: judgesByRoom(simulation, request) ? routeByRoom : evaluatePassRoute, target, fromPos, isUnderway: !!request.isUnderway, distance: planningDistance(fromPos, target),
     receiverSeconds: receiverArrival(receiver, target, request), launchChecked: scope?.launchChecked ?? false, ...evaluateTargetCompetition(opponents, target) };
 }
 
@@ -84,13 +86,13 @@ function evaluateTargetCompetition(opponents, target) {
 /* How long the ball is on its way, and where it is after a while. A lob is over everybody's head from one moment until another. */
 export function passWay(simulation, passer, option) {
   const line = lineBetween(option.strikeFrom ?? simulation.ball.position, option.target), lob = knownLob(simulation, passer, option);
-  if (lob) return knownWay(line, lob);
+  if (lob) return { ...knownWay(line, lob), isCross: lob.arrivalHeight > 0 };
   if (option.lofted) return wayThroughAir(simulationDeliveryFlight(simulation, passer, option), option.distance);
   return wayAlongGround(line, groundPassRun(simulation, option, { distance: line.distance, contact: deliveryContact(simulation, passer, option) }));
 }
 
 function wayAlongGround({ start, distance, cosine, sine }, run) {
-  return { ballSeconds: run.secondsTo(distance), placeAfter(seconds) {
+  return { isStraight: true, ballSeconds: run.secondsTo(distance), placeAfter(seconds) {
     const metres = run.metresAfter(seconds);
     return { x: start.x + cosine * metres, y: start.y + sine * metres, height: 0 };
   } };
@@ -154,7 +156,7 @@ export function evaluateSimulationPassOptions(simulation) {
   if (!owner) return [];
   const team = simulation.teams.find(candidate => candidate.id === owner.teamId);
   const opponents = simulation.teams.find(candidate => candidate.id !== team.id).players.filter(simulationPlayerAvailable);
-  if (isPassLaunchBlocked(simulation, opponents)) return [];
+  if (!usesCareerGameplayRules(simulation) && isPassLaunchBlocked(simulation, opponents)) return [];
   const options = [];
   const context = { simulation, owner, options, team, opponents, fromPos: { ...simulation.ball.position }, launchChecked: true };
   for (const receiver of team.players) {
@@ -169,12 +171,12 @@ function appendReceiverOptions(context, receiver, direction) {
   const moving = simulationMovingReceiverTarget(receiver);
   for (const target of [moving, lead]) {
     const request = { fromId: context.owner.id, toId: receiver.id, target };
-    const prepared = preparePassEvaluation(context.simulation, request, context);
-    const ground = evaluateSimulationPass(context.simulation, request, prepared);
-    if (ground.distance < MATCH_SIM_DATA.passing.minimumDistance) continue;
-    context.options.push(ground);
+    const prepared = preparePassEvaluation(context.simulation, request, context), thinksOf = passesThoughtOf(context.simulation, prepared);
+    if (prepared.distance < MATCH_SIM_DATA.passing.minimumDistance) continue;
+    const ground = thinksOf.ground ? evaluateSimulationPass(context.simulation, request, prepared) : null;
+    if (ground) context.options.push(ground);
     // A lob is an alternative to a blocked route, rather than a bonus for every clear short pass.
-    if (!ground.safe || simulationCrossCandidate(context.simulation, context.owner, { ...request, lofted: true })) {
+    if (thinksOf.lob && !ground?.safe || simulationCrossCandidate(context.simulation, context.owner, { ...request, lofted: true })) {
       context.options.push(evaluateSimulationPass(context.simulation, { ...request, lofted: true }, prepared));
     }
   }

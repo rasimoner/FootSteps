@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { loadGame } = require('../support/game.cjs');
@@ -44,6 +45,7 @@ async function loadScene(label) {
   await page.screenshot({ path: `${evidence}/${label}.png`, fullPage: true });
   captures.push({ label, tick: Number(await root.getAttribute('data-sim-tick')), physicsTime: Number(await root.getAttribute('data-sim-physics-time')) });
   console.log(`ok   simulation 3D scene: ${label}, tick ${expected.tick}`);
+  await showPitch(page, 'small');
 }
 
 async function savedMatch() {
@@ -64,8 +66,7 @@ async function verifySwitchAndControls() {
 }
 
 async function verifyFullscreenSpeeds() {
-  await page.locator('[data-scene-full]').click();
-  assert.equal(await page.locator('.sim-scene-full').count(), 1);
+  await showPitch(page, 'full');
   await page.setViewportSize({ width: 844, height: 390 });
   const full = await page.locator('.sim-scene-full').boundingBox();
   assert.deepEqual(full, { x: 0, y: 0, width: 844, height: 390 }, 'fullscreen must cover the actual viewport');
@@ -74,7 +75,7 @@ async function verifyFullscreenSpeeds() {
   assert.equal((await savedMatch()).speed, .5);
   await page.locator('[data-scene-speed="2"]').click();
   assert.equal((await savedMatch()).speed, 2);
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'small');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('[data-action="setMatchSpeed"][data-value="1"]').click();
 }
@@ -102,11 +103,22 @@ async function capturePausedPitch(name, options = {}) {
     'looking at the pitch keeps the match paused');
 }
 
+// Nothing but the pitch is on the screen there: the way to the end of the match is in its pause menu.
+async function skipFromFullscreen() {
+  await showPitch(page, 'full');
+  await page.locator('[data-scene-pause]').click();
+  const menu = page.locator('[data-scene-pause-menu][open]');
+  await menu.waitFor({ state: 'visible' });
+  await page.screenshot({ path: `${evidence}/pause-menu.png` });
+  await menu.locator('[data-pause-skip]').click();
+}
+
 async function verifyHalfAndEnd() {
   await installFixture('halftime');
   await page.screenshot({ path: `${evidence}/half-time.png`, fullPage: true });
   await page.locator('[data-action="startSecondHalf"]').click();
   await page.waitForSelector('[data-sim-scene]');
+  await showPitch(page, 'small');
   await page.locator('[data-action="pauseLive"]').click();
   assert.equal(await page.locator('[data-scene-clock]').textContent(), '45:00');
   assert.equal(await page.locator('.sim-scene.sim-preparing').count(), 0, 'relocated teams need no preparation mask');
@@ -118,7 +130,7 @@ async function verifyHalfAndEnd() {
     await page.screenshot({ path: `${evidence}/second-half.png`, fullPage: true });
   }
   await page.locator('[data-action="resumeLive"]').click();
-  await page.locator('[data-action="skipExperimentalMatch"]').click();
+  await skipFromFullscreen();
   await page.waitForSelector('[data-action="finishMatch"]', { timeout: 30000 });
   const final = await savedMatch();
   assert.equal(final.matchElapsedSeconds, 5400);
@@ -174,7 +186,7 @@ async function verifyLiveBicycle() {
   fixtures.bicycle = fixture.save;
   await loadScene('bicycle');
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   await page.locator('[data-scene-camera=close]').click();
   await page.locator('[data-scene-speed="0.5"]').click();
   await page.locator('[data-scene-pause]').click();

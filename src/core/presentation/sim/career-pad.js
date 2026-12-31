@@ -117,7 +117,7 @@ export function createCareerPad(surface,enter) {
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
   function clear() { controls.clear(); aim.clear(); for (const pointer of pointers) pointer.clear(); }
   document.addEventListener('visibilitychange',clear);
-  return { draw, clear, release:()=>switchMode(false), freeKickAim:()=>aim.aim };
+  return { draw, clear, freeKickAim:()=>aim.aim };
 }
 
 const FEEDBACK_MILLISECONDS = 1000;

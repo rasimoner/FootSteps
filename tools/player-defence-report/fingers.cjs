@@ -16,6 +16,7 @@ const FINGERS = {
   'the same, and taps twice': (hand, seen) => press(trembling(hand), hasReacted(hand, seen) || hand.count === hand.pressedAt + SECOND_TAP),
   'hammers the button every 0.2 s': every(0.2),
   'hammers the button every 0.3 s': every(0.3),
+  'hammers the button every 0.5 s': every(0.5),
   'taps the button every 0.7 s': every(0.7),
   'only steers at the ball': towardsBall,
   'does nothing': () => ({}),
@@ -55,4 +56,4 @@ function playOut({ api }, { checkpoint, plays, seed }) {
   return { end: end ?? 'they keep it', openings: ring.openings, rings: ring.rings };
 }
 
-module.exports = { fingersFrom };
+module.exports = { fingersFrom, trembling, hasReacted };

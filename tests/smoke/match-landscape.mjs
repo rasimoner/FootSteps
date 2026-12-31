@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 import breakpoints from '../../src/ui/responsive-breakpoints.json' with { type: 'json' };
+import { showPitch } from './match-screen.mjs';
 
 const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
 const game = loadGame({ quiet:true });
@@ -41,6 +42,7 @@ async function checkTabs() {
 async function checkEmbedded3d() {
   await page.locator('[data-action=setMatchView][data-view="3d"]').tap();
   await page.waitForFunction(()=>document.querySelector('[data-scene-loading]')?.hidden);
+  await showPitch(page,'small');
   const scene=page.locator('.sim-scene'),canvas=await rect('.career3d-scene');
   const body=await rect('.matchbody'),viewport=page.viewportSize();
   assert.ok(canvas.width>=viewport.width-30,'embedded 3D uses the available width');
@@ -52,10 +54,10 @@ async function checkEmbedded3d() {
   });
   if(layout.visible) assert.ok(layout.score.right<=layout.bar.left+1,'score never overlaps the scene controls');
   if(process.env.MATCH_LAYOUT_SHOT)await page.screenshot({path:process.env.MATCH_LAYOUT_SHOT+'-pitch-'+viewport.width+'.png'});
-  await scene.locator('[data-scene-full]').tap();
+  await showPitch(page,'full');
   await checkWidth('.sim-scene-full','actual fullscreen');
   assert.ok(Math.abs((await rect('.sim-scene-full')).height-viewport.height)<2);
-  await scene.locator('[data-scene-full]').tap();
+  await showPitch(page,'small');
   await page.locator('[data-action=setMatchView][data-view="2d"]').tap();
 }
 

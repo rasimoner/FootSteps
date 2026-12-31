@@ -1,0 +1,27 @@
+{
+ "first": 800,
+ "fixtures": 160,
+ "whole matches, by who defends for the user": {
+  "a person who presses 0.35 s after the ring": {
+   "matches": 160,
+   "conceded": 0.23,
+   "scored": 2.66,
+   "their shots": 1.66,
+   "our fouls": 0.57
+  },
+  "lets go of the stick": {
+   "matches": 160,
+   "conceded": 0.58,
+   "scored": 1.56,
+   "their shots": 2.19,
+   "our fouls": 0.66
+  },
+  "the computer": {
+   "matches": 160,
+   "conceded": 1.11,
+   "scored": 1.41,
+   "their shots": 4.49,
+   "our fouls": 3.07
+  }
+ }
+}

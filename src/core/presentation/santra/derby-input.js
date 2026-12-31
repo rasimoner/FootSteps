@@ -1,7 +1,7 @@
 import SANTRA_DATA from '../../../data/santra.json';
 import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch } from '../../match/team-control.js';
 import { bindMatchKeyboard } from './match-keyboard.js';
-import { bindStick, isStrike, stickForStrike } from './controls.js';
+import { bindStick, isStrike, onLostFinger, stickForStrike } from './controls.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
@@ -305,11 +305,11 @@ export function bindDerbyControls(actions) {
   const held = new Set(), active = new Map(), pad = {};
   const el = actions.element ?? byId;
   const context = { pad, active, actions, el, held, career:!!actions.element };
-  const reset = bindStick(pad, () => {}, el);
+  const stick = bindStick(pad, () => {}, el);
   for (const id of Object.keys(kinds)) if (el(id)) bindButton(context,id);
   bindMatchKeyboard(context,keyboardButtons(context));
   function clear() {
-    reset(); held.clear();
+    stick.rest(); held.clear();
     for (const [id, rec] of active) clearButton(context.el(id), rec);
     active.clear();
     Object.assign(pad,{ request:null, togglesHelp:false, run:false, burst:0 });
@@ -317,6 +317,7 @@ export function bindDerbyControls(actions) {
     context.el('meter').hidden = true;
   }
   function read() {
+    stick.goOn();
     syncPanel(context);
     const action = context.layout === 'defense' && active.has('through') ? 'press' : null;
     const now = performance.now();
@@ -328,8 +329,7 @@ export function bindDerbyControls(actions) {
     Object.assign(pad,{ request:null, togglesHelp:false });
     return input;
   }
-  addEventListener('blur',clear);
-  addEventListener('orientationchange',clear);
+  onLostFinger(() => { stick.forget(); clear(); });
   el('game').addEventListener('contextmenu',event=>event.preventDefault());
   clear();
   return { clear, read, pad, draw: () => meter(context), held: () => heldStrike(context) };

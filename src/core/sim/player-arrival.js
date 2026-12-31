@@ -4,10 +4,11 @@ import { clampSimValue } from './geometry.js';
 
 const { max, sqrt, atan2, sin, cos, abs } = Math;
 
-export function simulationPlayerArrival(player, point) {
+// `reach` is how near to the point is near enough.
+export function simulationPlayerArrival(player, point, reach = MATCH_SIM_DATA.ball.controlRadius) {
   const offsetX = point.x - player.position.x, offsetY = point.y - player.position.y;
   const distance = sqrt(offsetX * offsetX + offsetY * offsetY);
-  const travel = max(0, distance - MATCH_SIM_DATA.ball.controlRadius);
+  const travel = max(0, distance - reach);
   if (!travel) return 0;
   const projected = max(0, (player.velocity.x * offsetX + player.velocity.y * offsetY) / distance);
   const initial = clampSimValue(projected, 0, player.limits.maxSpeed);

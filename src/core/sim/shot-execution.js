@@ -34,7 +34,7 @@ export function releaseSimulationShot(simulation, owner, option) {
   const ball = simulation.ball, fromPos = { ...ball.position };
   const flight = createShotFlight(simulation, owner, option);
   if (ball.control) ball.control = null;
-  const assistId = ball.assist?.teamId === owner.teamId && ball.assist.toId === owner.id ? ball.assist.fromId : null;
+  const assistId = assistantOf(ball.assist, owner);
   const eventIndex = emitSimulationEvent(simulation, { type: 'shot', fromId: owner.id, fromPos, toPos: { ...option.target },
     ...strikeContactFields({ contactTime: option.contactTime, strike: option.strike }, ball),
     ...(usesCareerGameplayRules(simulation) ? { assistId } : {}),
@@ -49,6 +49,12 @@ export function releaseSimulationShot(simulation, owner, option) {
   simulation.passing.selected = null;
   simulation.passing.requested = null;
   armSimulationKeepers(simulation);
+}
+
+// A pass that bounces back to the man who gave it is nobody's assist.
+function assistantOf(assist, shooter) {
+  const wasFed = assist?.teamId === shooter.teamId && assist.toId === shooter.id && assist.fromId !== shooter.id;
+  return wasFed ? assist.fromId : null;
 }
 
 // The keeper has to know that it is a penalty before he sees it coming. Its pre-shot reporting probability is not the open-play decision score.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { recordedMatchIntroCareer } = require('../support/scene-careers.cjs');
@@ -18,7 +19,7 @@ async function openIntro(kind, viewport) {
   page.on('pageerror', error => failures.push(error.message));
   await page.goto(server.url);
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   await recordBeats(page);
   await page.locator('[data-scene-pause]').click();
   await page.waitForSelector('[data-sim-intro=true]');

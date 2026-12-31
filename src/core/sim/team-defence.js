@@ -10,9 +10,10 @@ import { clampSimValue, pointDistance } from './geometry.js';
 import { goalLineCover } from './goal-line-cover.js';
 import { goalSideOf, metresFromOwnGoal, placeFromOwnGoal } from './own-goal.js';
 import { huntsAfterLoss } from './loss-reaction.js';
+import { whoShutsPass } from './lane-shutting.js';
 import { calledMan, takesOver } from './second-man.js';
 import { isLetGo } from './shadowing.js';
-import { canPressNow, pressesOnHisOwn, pressingOrder, pressingTarget, threatOf } from './press-choice.js';
+import { canPressNow, pressesOnHisOwn, pressingOrder, pressingTarget } from './press-choice.js';
 import { planPressureLanes } from './press-support.js';
 import { simulationRuntime } from './simulation-runtime.js';
 
@@ -21,18 +22,18 @@ const { press, cover, cross, lanes } = DEFENCE_DATA, { secondMan } = PLAYER_DEFE
 /* What a team does without the ball in a career match: one goes to the man on the ball, one stays behind him, the men near the goal
    are shared out, and the others stand where a pass would go. */
 export function planTeamDefence(context) {
-  const { simulation, team, manualId } = context, threat = threatOf(simulation);
-  const defence = { ...context, threat, lineMetres: backLineMetres(simulation, team) };
+  const { simulation, team, manualId, isLed } = context, defence = { ...context, lineMetres: backLineMetres(simulation, team) };
   defence.available = defence.available.filter(({ id }) => id !== manualId);
   const presser = isInKeepersHands(simulation) ? null : choosePresser(defence, context.available);
   if (presser) {
     planPressureLanes(defence, presser, give);
     if (presser.id === calledMan(simulation)) shutNearestPass(defence, presser);
     else planCover(defence, presser);
+    if (!isLed) shutWorstPass(defence, presser);
   }
   const lastMan = goalLineCover(defence);
   if (lastMan) give(defence, lastMan.player, { role: 'goalLine', target: lastMan.target });
-  for (const { man, player } of shareOutMen(defence, threat.id)) give(defence, player, { role: 'mark', target: markingPlace(simulation, player, { ...defence, man }), laneTargetId: man.id });
+  for (const { man, player } of shareOutMen(defence, defence.threat.id)) give(defence, player, { role: 'mark', target: markingPlace(simulation, player, { ...defence, man }), laneTargetId: man.id });
   manCrossingSpots(defence);
   planRebound(defence);
   standInPassingLanes(defence);
@@ -51,14 +52,23 @@ function choosePresser(defence, everybody) {
   const { simulation, team, manualId, threat, lineMetres } = defence;
   const steered = everybody.find(({ id }) => id === manualId), called = everybody.find(({ id }) => id === calledMan(simulation));
   if (called) { give(defence, called, { role: 'press', target: pressingTarget(called, { place: threat.position, threat }) }); return called; }
-  if (steered && !isLetGo(simulation, steered) && (takesOver(simulation, steered) || pressesOnHisOwn(steered, threat))) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
+  if (steered && isHisToPress(defence, steered)) { give(defence, steered, { role: 'press', target: { ...threat.position } }); return steered; }
   const told = careerIndividualPressRanking(simulation, team, { candidates: defence.available, manualId });
-  const order = pressingOrder(simulation, team, { candidates: defence.available.filter(player => told?.includes(player) || goesForBall(player, defence)), lineMetres });
+  const order = pressingOrder(simulation, team, { candidates: defence.available.filter(player => told?.includes(player) || goesForBall(player, defence)), lineMetres, threat });
   const best = order.find(({ player }) => player === told?.[0]), pressing = order.find(({ player: { role } }) => role === 'press');
-  const { player, place } = [best ?? order[0], pressing, ...order].find(option => option && canPressNow(simulation, option.player)) ?? {};
+  const { player, place } = [best ?? order[0], pressing, ...order].find(option => option && canPressNow(simulation, option.player, threat)) ?? {};
   if (player) give(defence, player, { role: 'press', target: pressingTarget(player, { place, threat }) });
   return player;
 }
+
+// The man in the player's hand goes for it himself when he is left alone or runs there; but the one who is nearer goes as if nobody were led.
+function isHisToPress(defence, steered) {
+  const { simulation, threat } = defence;
+  if (takesOver(simulation, steered)) return true;
+  return (isLetGo(simulation, steered) || pressesOnHisOwn(steered, threat)) && !isSomebodyNearer(defence, steered);
+}
+
+const isSomebodyNearer = ({ available, threat }, steered) => available.some(({ position }) => pointDistance(position, threat.position) + press.nearerByMetres < pointDistance(steered.position, threat.position));
 
 // Far from its goal a team lets the ball be until it comes near, unless it has just lost it and hunts for it; before its own goal somebody always goes.
 function goesForBall({ position }, { team, threat }) {
@@ -73,6 +83,13 @@ function shutNearestPass(defence, presser) {
   if (!outlet || pointDistance(outlet.position, threat.position) > secondMan.outletMetres) return;
   const target = onTheWay(outlet.position, ball.position, secondMan.shutsShare);
   give(defence, nearestTo(target, available), { role: 'pressLane', target, coveringId: presser.id, laneTargetId: outlet.id });
+}
+
+/* While one goes to the man on the ball another one stands in the way of the short pass that would hurt them the most. In a team that the player leads the
+   second man is his to call. */
+function shutWorstPass(defence, presser) {
+  const { player, place, outlet } = whoShutsPass(defence, presser) ?? {};
+  if (player) give(defence, player, { role: 'pressLane', target: place, coveringId: presser.id, laneTargetId: outlet.id });
 }
 
 // Behind the one who presses: the midfield as long as there is room before the back line, and there the back line itself.

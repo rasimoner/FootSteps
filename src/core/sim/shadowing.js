@@ -6,37 +6,44 @@ import { roundHisBody } from './defensive-stance.js';
 import { goalSidePlace, jockey } from './jockeying.js';
 import { tryManualTackle } from './manual-tackle.js';
 import { movementGait } from './player-movement.js';
+import { calledMan } from './second-man.js';
 import { simulationRuntime } from './simulation-runtime.js';
 import { tackleMoment } from './tackle-moment.js';
 
 const settings = PLAYER_DEFENCE.shadow, { stepSeconds } = MATCH_SIM_DATA.clock;
 
-// Whom the player has in his hand without steering him: the others then do not count on that one to press.
-export function noteLetGo({ defending }, control) {
-  const id = control?.career && control.defend && !control.stick.strength && !control.action ? control.playerId : null;
+/* Whom the player leaves to himself: the man in his hand while he does not steer him, on whom the others then do not count to press, or, while he
+   leads somebody else, the team-mate who goes for the ball. */
+export function noteLetGo(simulation, control) {
+  const { defending } = simulation, id = control?.career && control.defend ? leftToHimself(simulation, control) : null;
   if (id == null) delete defending.letGo;
   else if (defending.letGo?.playerId !== id) defending.letGo = { playerId: id };
 }
 
+function leftToHimself(simulation, { playerId, stick, action }) {
+  if (!stick.strength) return action ? null : playerId;
+  const { teamId } = simulationRuntime(simulation).byId.get(playerId), called = calledMan(simulation);
+  return simulation.teams.find(({ id }) => id === teamId).players.find(({ id, role }) => role === 'press' && id !== playerId && id !== called)?.id;
+}
+
 export const isLetGo = ({ defending: { letGo } }, { id }) => letGo?.playerId === id;
 
-/* What the man in the player's hand does while the stick is let go: he stays between the ball and his goal and stands up to whoever has it. He puts
+/* What a man does whom the player leaves to himself: he stays between the ball and his goal and stands up to whoever has it. He puts
    his foot in only when the ball lies open before him, and cuts a pass that comes by; more than that is the player's to do. `meets` says that he
-   has just been given the man for a pass that is on its way: then he goes for it from farther off. With a team-mate at the ball he shuts the way
-   more tightly. */
-export function shadowBall(simulation, player, { meets, helperId }) {
+   has just been given the man for a pass that is on its way: then he goes for it from farther off. */
+export function shadowBall(simulation, player, { meets }) {
   const { ball } = simulation, rival = whoGetsIt(simulation);
   if (isHisToFetch(simulation, player, { rival, meets })) return runTo(player, simulationInterceptPlan(player, ball).target);
   if (!rival || rival.teamId === player.teamId || rival.slot === 'GK') return keepPlace(player, ball);
   if (hasSeenOpening(simulation, player)) tryManualTackle(simulation, player, { victim: rival, action: 'tackle', career: true });
-  if (!player.duel.tackle) standBefore(simulation, player, { rival, metres: helperId == null ? settings.standOffMetres : settings.blocksAtMetres });
+  if (!player.duel.tackle) standBefore(simulation, player, rival);
 }
 
 const whoGetsIt = simulation => simulationRuntime(simulation).byId.get(simulation.ball.ownerId ?? simulation.ball.carry?.playerId ?? simulation.ball.flight?.toId);
 
 // From behind he runs round the man to get there, not into his back.
-function standBefore({ teams }, player, { rival, metres }) {
-  const place = goalSidePlace(rival, metres, teams.find(({ id }) => id === player.teamId));
+function standBefore({ teams }, player, rival) {
+  const place = goalSidePlace(rival, settings.standOffMetres, teams.find(({ id }) => id === player.teamId));
   jockey(player, rival, roundHisBody(player, place, { victim: rival, keepsOffMetres: settings.keepsOffMetres }));
 }
 

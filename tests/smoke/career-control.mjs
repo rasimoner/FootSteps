@@ -7,7 +7,8 @@ import { pagesServer } from './pages-server.mjs';
 const { loadGame } = createRequire(import.meta.url)('../support/game.cjs');
 const data = readFileSync(new URL('../fixtures/saves/generated/mid-season.json',import.meta.url),'utf8');
 const game = loadGame({quiet:true,storage:new Map([['msv4',data]])});
-game.run('S.matchSalt=73;for(let i=0;i<5 && S.event.kind!=="matchday";i++)choose(S.event.choices[0][1]);save()');
+// A match in which nothing happens for the first minute: a goal and its replay would take the pitch away from the checks.
+game.run('S.matchSalt=75;for(let i=0;i<5 && S.event.kind!=="matchday";i++)choose(S.event.choices[0][1]);save()');
 const server = await pagesServer(process.argv[2] || 'dist',{port:0});
 const browser = await chromium.launch({executablePath:process.env.SMOKE_CHROMIUM || undefined,
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -150,7 +151,7 @@ try {
   assert.equal(await read('sim-camera-mode'),'tv');
   assert.equal(await scene.locator('[data-scene-home]').getAttribute('title'),'Ormanşehir');
   assert.equal(await scene.locator('[data-scene-away]').getAttribute('title'),'Anadolu Hisarı');
-  await scene.locator('[data-scene-full]').tap();
+  assert.equal(await page.locator('.sim-scene-full').count(),1,'the match opens over the whole screen');
   const pause=scene.locator('[data-scene-pause]');
   if(await pause.innerText()==='Duraklat') {
     await pause.tap();

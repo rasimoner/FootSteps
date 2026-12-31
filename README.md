@@ -1,9 +1,13 @@
-# FootSteps V0.48.2
+# FootSteps V0.49.1
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.49.1](docs/v0.49.1-release.md): Bilgisayar boşa uzanmadan savunur: pası alana basar, pas yolunu kapatır, top açılınca alır.
+
+- [0.49.0](docs/v0.49.0-release.md): Bilgisayar paslaşarak çıkar, karşı karşıyada acele etmez; Oyuncu modunda takım sen dokunmasan da savunur, maç tam ekran açılır.
+
 - [0.48.2](docs/v0.48.2-release.md): Halkaya insan parmağı yetişir: erken ve geç basış affedilir, halka biraz önceden ve daha geniş yanar, telefon hafifçe titrer.
 
 - [0.48.1](docs/v0.48.1-release.md): Savunmada sade halka, kendiliğinden duruş, tek basışla açılan İkinci Adam; takım yeniden topa basıyor.

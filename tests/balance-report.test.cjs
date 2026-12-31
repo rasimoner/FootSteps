@@ -13,3 +13,10 @@ test('the balance report sets two versions side by side and marks what moved by 
   assert.deepEqual([table.goals['change %'], table.goals.moved], [25, 'yes']);
   assert.deepEqual([table.shots.moved, table.fouls.moved], ['', '']);
 });
+
+test('the balance report says what share of the tackles win the ball, of an earlier version too', () => {
+  const tackling = (tackles, tacklesWon) => ({ tackles: { mean: tackles, error: 0.2 }, tacklesWon: { mean: tacklesWon, error: 0.1 } });
+  assert.equal(summarizeBalance([{ tackles: 30, tacklesWon: 9 }, { tackles: 10, tacklesWon: 7 }])['tacklesWon %'].mean, 40);
+  const row = compareBalance(tackling(20, 3), tackling(20, 9))['tacklesWon %'];
+  assert.deepEqual([row.before, row.after, row.moved], [15, 45, 'yes']);
+});

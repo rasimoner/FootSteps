@@ -219,6 +219,14 @@ test('a keeper who already lies on the grass when the ball comes off somebody st
   assert.equal(keeper.keeper.down, undefined);
 });
 
+test('who has thrown himself at a shot and lies there does not go for it again, though the ball is still before him, and gets up for the kick-off', () => {
+  const { api, simulation, keeper, shot } = deflected({ moved: false, isDown: true }), { upAt } = shot.keeper.meeting;
+  api.prepareSimulationKeepers(simulation);
+  assert.equal(shot.keeper.meeting.upAt, upAt);
+  api.relocateTeamsToKickoff(simulation);
+  assert.equal(keeper.keeper.down, undefined);
+});
+
 // A cross that comes down before the goal, with attackers so far from there.
 function crossBefore({ side, metres = 4, rivals = [] }) {
   const fixture = facingKeeper({ side, metres: 10, aside: 26, out: 1.5, keeperY: 0.5 }), { api, simulation, carrier, keeper, forward } = fixture, team = simulation.teams.find(({ id }) => id === keeper.teamId);

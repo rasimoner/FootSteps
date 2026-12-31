@@ -79,7 +79,7 @@ function touchPad(game) {
     style:{},dataset:{},firstChild:{style:{}},classList:{add(){},remove(){}},
     setPointerCapture(){},addEventListener(type,listener){this[type]=listener;},
   };
-  ui.ctx.addEventListener=()=>{};
+  ui.ctx.addEventListener=ui.ctx.document.addEventListener=()=>{};
   ui.ctx.performance=performance;
   const pad=ui.api.bindDerbyControls({state:()=>game,enabled:()=>true,signal(){}});
   const touch=(type,pointerId)=>nodes.shoot[type]({type,pointerId,clientX:688,clientY:221,preventDefault(){}});

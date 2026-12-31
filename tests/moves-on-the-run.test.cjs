@@ -9,7 +9,7 @@ const { running, ground, minimumAttackX } = require('../src/data/match-sim-skill
 
 /* The moves of the player's man at a defender, done with the swipes of the real buttons. He does them on the run. In time the other one
    puts his weight on the wrong foot and cannot follow; too late he has the ball, too soon he sees through it. */
-const VIEW = path.join(__dirname, '..'), UNSEEN_FIXTURES = [414, 415, 416, 417, 418, 419], distance = (from, to) => Math.hypot(to.x - from.x, to.y - from.y);
+const VIEW = path.join(__dirname, '..'), UNSEEN_FIXTURES = Array.from({ length: 12 }, (_, index) => 420 + index), distance = (from, to) => Math.hypot(to.x - from.x, to.y - from.y);
 
 const moveOf = ({ simulation }) => simulation.ball.carry?.skill;
 const isWrongFooted = ({ duel }) => duel.unsteady?.kind === 'wrongFooted';
@@ -125,10 +125,10 @@ test('a match saved in the middle of a move goes on as it would have', () => {
   assert.deepEqual(saved.ball.position, game.simulation.ball.position);
 });
 
-// The report's own measure, on matches the numbers were not tuned with.
+// The report's own measure, on matches the numbers were not tuned with. Every second moment of twelve matches says more than all of six: moments of one match are alike.
 test('in matches a move in time gets him past the man, one at the wrong moment loses the ball', () => {
   const { api } = loadGame({ quiet: true }), share = (moves, is) => moves.filter(is).length / moves.length;
-  const moves = UNSEEN_FIXTURES.flatMap(fixture => momentsOf({ fixture, view: VIEW }).holding.flatMap(moment => moveFrom({ api }, moment)));
+  const moves = UNSEEN_FIXTURES.flatMap(fixture => momentsOf({ fixture, view: VIEW }).holding.filter((_, index) => index % 2 === 0).flatMap(moment => moveFrom({ api }, moment)));
   for (const kind of Object.keys(running.moves)) {
     const done = moves.filter(move => move.kind === kind), [good, bad] = [done.filter(({ timing }) => timing === 'in time'), done.filter(({ timing }) => timing !== 'in time')];
     assert.ok(good.length >= 20 && bad.length >= 20, `${kind}: ${good.length} in time, ${bad.length} not`);

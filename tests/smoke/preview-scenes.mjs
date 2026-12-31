@@ -8,7 +8,8 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
-import { AT_REST, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
+import { scenesWithoutButtons } from './scenes-without-buttons.mjs';
+import { AT_REST, AT_HIM, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
 const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier } = require('../support/preview-scenes.cjs');
 const { pitch } = require('../../src/data/match-sim.json');
@@ -16,10 +17,8 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 const folder = process.argv[2] ?? 'dist-preview', shots = process.env.PREVIEW_SHOTS;
 const POSITIONS = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 const TAP_MILLISECONDS = 100, BY_ITSELF_SECONDS = 1, RUN_MILLISECONDS = 1200, STOP_MILLISECONDS = 1400, TURN_MILLISECONDS = 1000, TURN_ROUND_MILLISECONDS = 1600, SHOULDER_MILLISECONDS = 1600, SHIELD_MILLISECONDS = 100, PRESSED_MILLISECONDS = 6000, CROSS_MILLISECONDS = 3300, BOUNCE_MILLISECONDS = 3200, LONG_BALL_MILLISECONDS = 4000, SLIDE_PIXELS = 40, RUN_ON_MILLISECONDS = 1000, BACK_AGAIN_MILLISECONDS = 3000, AT_HIS_MAN_MILLISECONDS = 1200, PAST_HIM_MILLISECONDS = 1300, PASS_AND_RUN_MILLISECONDS = 2200, SLOWEST_ANSWER_MILLISECONDS = 2000;
-const PRESS_MILLISECONDS = 1000, BETWEEN_PRESSES_MILLISECONDS = 150, TACKLE_MILLISECONDS = 800, AT_THE_KEEPER_MILLISECONDS = 1600, ASIDE_MILLISECONDS = 800;
-const GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 80, HELP_MILLISECONDS = 2500, THROW_MILLISECONDS = 1700;
-const REACTION_MILLISECONDS = 350, RING_PIXELS = { least: 16, most: 22 };
-const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, AT_THE_BALL_METRES = 3, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
+const PRESS_MILLISECONDS = 1000, BETWEEN_PRESSES_MILLISECONDS = 150, TACKLE_MILLISECONDS = 800, AT_THE_KEEPER_MILLISECONDS = 1600, ASIDE_MILLISECONDS = 800, GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 80, HELP_MILLISECONDS = 2500, THROW_MILLISECONDS = 1700, REACTION_MILLISECONDS = 350, RING_PIXELS = { least: 16, most: 22 };
+const BODIES_APART_METRES = 0.35, NEAR_A_POST_METRES = 2, OFF_HIS_LINE_METRES = 3, ASIDE_METRES = 1.5;
 
 const server = await pagesServer(folder, { port: 0 });
 const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined,
@@ -246,7 +245,7 @@ async function winsTheBallCleanly(page) {
   await openPlayerScene(page, 'win-it-clean', DEFENDING);
   await picture(page, `win-it-clean-${page.position}`);
   const { time } = sceneMatch('win-it-clean'), client = await page.context().newCDPSession(page);
-  const thumb = { id: 1, ...await centreOf(page, 'stick', RIGHT) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const thumb = { id: 1, ...await centreOf(page, 'stick', AT_HIM) }, touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
   const isOpen = async () => await surface(page).locator('.sim-tackle-cue[data-moment=open]').count() > 0;
   await holdClock(page);
   await touch('touchStart', thumb);
@@ -268,7 +267,7 @@ async function assertRingIsSeen(page) {
   assert.equal(await surface(page).evaluate(() => window.trembles.length), 1, 'the phone has trembled once');
 }
 
-// One short press: the button stays lit, and a team-mate goes to the ball.
+// One short press: the button stays lit, and a team-mate goes to the ball and puts his foot in. Where the ball is a moment later is not asked: it may have sprung away.
 async function callsTheSecondMan(page) {
   await openPlayerScene(page, 'second-man', DEFENDING);
   await picture(page, `second-man-${page.position}`);
@@ -277,8 +276,8 @@ async function callsTheSecondMan(page) {
   assert.equal(await surface(page).locator('[data-pad=helper]').getAttribute('aria-pressed'), 'true', 'the button is lit');
   await page.clock.runFor(HELP_MILLISECONDS);
   await page.clock.resume();
-  const { ball: { position: { x, y } }, teams } = await savedMatch(page);
-  assert.ok(teams.find(({ id }) => id === 'user').players.some(({ position }) => Math.hypot(position.x - x, position.y - y) < AT_THE_BALL_METRES), 'a team-mate is at the ball');
+  const { time } = sceneMatch('second-man'), { teams, events } = await savedMatch(page), { players } = teams.find(({ id }) => id === 'user');
+  assert.ok(events.some(event => event.time > time && event.type === 'tackle' && players.some(({ id }) => id === event.fromId)), 'a team-mate has put his foot in');
 }
 
 // The button is pressed while his man is still running to the ball.
@@ -443,10 +442,13 @@ async function playsTheBallOnItsWay(page) {
   await headsTheCross(page);
 }
 
+const playsWithoutTheButtons = scenesWithoutButtons({ game, surface, cardOf, picture, centreOf, holdClock, openPlayerScene, savedMatch, sceneMatch, waitsForTheFirstTouch });
+
 async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
+  await playsWithoutTheButtons(page);
   await winsHisDuels(page);
   await dribbles(page);
   await playsTheBallOnItsWay(page);
@@ -462,7 +464,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: out of pressure · one on one by the computer · from far out · defends by himself · loose ball · clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {

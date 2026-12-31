@@ -1,20 +1,35 @@
-const FIRST_WORD = 65537, RESET = 65536, DICTIONARY_LIMIT = 131072;
+const FIRST_WORD = 65537, RESET = 65536, DICTIONARY_LIMIT = 131072, TEXT_PIECE = 4096;
 const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 export const SIMULATION_ARCHIVE_ENCODING = 'lzw-varint-utf16';
 
+/* Every phrase hangs under the one that it makes longer by a letter, beside the others that do: a phrase is found by looking through those few, much
+   sooner than by its text. No phrase has the number 0, so that stands for none. */
 export function compressSimulationArchive(input) {
-  const dictionary = new Map(), bytes = [];
-  let phrase = '', nextWord = FIRST_WORD;
-  for (let index = 0; index < input.length; index++) {
-    const character = input[index], candidate = phrase + character;
-    if (!phrase || dictionary.has(candidate)) { phrase = candidate; continue; }
-    writeArchiveInteger(bytes, phrase.length === 1 ? phrase.charCodeAt(0) : dictionary.get(phrase));
-    dictionary.set(candidate, nextWord++);
-    phrase = character;
-    if (nextWord === DICTIONARY_LIMIT) { writeArchiveInteger(bytes, RESET); dictionary.clear(); nextWord = FIRST_WORD; }
+  const longerBy = phraseTree(), bytes = [];
+  let word = input.length ? input.charCodeAt(0) : null, nextWord = FIRST_WORD;
+  for (let index = 1; index < input.length; index++) {
+    const letter = input.charCodeAt(index), known = longerBy.find(word, letter);
+    if (known) { word = known; continue; }
+    writeArchiveInteger(bytes, word);
+    longerBy.add(word, letter, nextWord++);
+    word = letter;
+    if (nextWord === DICTIONARY_LIMIT) { writeArchiveInteger(bytes, RESET); longerBy.clear(); nextWord = FIRST_WORD; }
   }
-  if (phrase) writeArchiveInteger(bytes, phrase.length === 1 ? phrase.charCodeAt(0) : dictionary.get(phrase));
+  if (word !== null) writeArchiveInteger(bytes, word);
   return archiveUTF16(bytes);
+}
+
+function phraseTree() {
+  const first = new Int32Array(DICTIONARY_LIMIT), beside = new Int32Array(DICTIONARY_LIMIT), letters = new Uint16Array(DICTIONARY_LIMIT);
+  return {
+    find(word, letter) {
+      let longer = first[word];
+      while (longer && letters[longer] !== letter) longer = beside[longer];
+      return longer;
+    },
+    add(word, letter, longer) { beside[longer] = first[word]; letters[longer] = letter; first[word] = longer; },
+    clear() { first.fill(0); },
+  };
 }
 
 export function decompressSimulationArchive(input, encoding = SIMULATION_ARCHIVE_ENCODING, maximumCharacters = Infinity) {
@@ -53,15 +68,24 @@ function* readArchiveIntegers(bytes) {
 }
 
 function archiveUTF16(bytes) {
-  const output = [String.fromCharCode(256 + (bytes.length & 32767)), String.fromCharCode(256 + (bytes.length >>> 15))];
-  let value = 0, bits = 0;
+  const units = new Uint16Array(2 + Math.ceil(bytes.length * 8 / 15));
+  units[0] = 256 + (bytes.length & 32767);
+  units[1] = 256 + (bytes.length >>> 15);
+  let value = 0, bits = 0, length = 2;
   for (const byte of bytes) {
     value = (value << 8) | byte;
     bits += 8;
-    if (bits >= 15) { bits -= 15; output.push(String.fromCharCode(256 + ((value >>> bits) & 32767))); }
+    if (bits >= 15) { bits -= 15; units[length++] = 256 + ((value >>> bits) & 32767); }
   }
-  if (bits) output.push(String.fromCharCode(256 + ((value << (15 - bits)) & 32767)));
-  return output.join('');
+  if (bits) units[length] = 256 + ((value << (15 - bits)) & 32767);
+  return textOf(units);
+}
+
+// In pieces: a call takes only so many arguments.
+function textOf(units) {
+  let text = '';
+  for (let from = 0; from < units.length; from += TEXT_PIECE) text += String.fromCharCode(...units.subarray(from, from + TEXT_PIECE));
+  return text;
 }
 
 function readArchiveBytes(input, encoding) {

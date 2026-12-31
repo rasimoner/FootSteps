@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url), { remainingParityCareer } = require('../support/remaining-parity-careers.cjs');
 const directory = 'test-results/remaining-parity'; mkdirSync(directory, { recursive: true });
@@ -49,7 +50,7 @@ async function closeRemainingVideo({ page, context, name }) {
 
 async function openRemainingScene(page, name) {
   await page.goto(server.url); await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  await page.locator('[data-scene-full]').click(); await verifyRemainingLayout(page);
+  await showPitch(page, 'full'); await verifyRemainingLayout(page);
   await page.screenshot({ path: `${directory}/${name}-setup.png`, fullPage: true });
   const value = await page.locator('[data-sim-scene]').getAttribute('data-sim-tick');
   assert.ok(value !== null, 'the actual live tick attribute exists');

@@ -69,7 +69,7 @@ test('only an autonomous pressured pass takes tempo-induced execution error', ()
   assert.deepEqual(pass('Düşük',true,false),pass('Yüksek',true,false));
 });
 
-test('the existing pass release timing is protected at all tempos', () => {
+test('a pass that is asked for leaves at the same moment at all tempos, one of the team\'s own sooner at a high one', () => {
   function ticks(tempo, requested) {
     const g=setup();
     return g.run(`(()=>{const t=sim.teams.find(t=>t.id==='user'),p=t.players.find(p=>p.slot==='ST'),receiver=t.players.find(p=>p.slot==='LCM');
@@ -86,7 +86,7 @@ test('the existing pass release timing is protected at all tempos', () => {
     })()`);
   }
   assert.ok(Number.isFinite(ticks('Yüksek',false)));
-  assert.equal(ticks('Yüksek',false),ticks('Düşük',false));
+  assert.ok(ticks('Yüksek',false)<ticks('Düşük',false));
   assert.equal(ticks('Yüksek',true),ticks('Düşük',true));
 });
 

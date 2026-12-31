@@ -1,0 +1,74 @@
+{
+ "first": 900,
+ "fixtures": 80,
+ "eight seconds in which the player does nothing about it": {
+  "lets go of the stick": {
+   "moments": 1906,
+   "won %": 27.4,
+   "foul %": 1.8,
+   "tackles in eight seconds": 0.28
+  },
+  "leads another man": {
+   "moments": 1906,
+   "won %": 23.8,
+   "foul %": 1,
+   "tackles in eight seconds": 0.25
+  },
+  "the computer plays": {
+   "moments": 1906,
+   "won %": 31,
+   "foul %": 5.2,
+   "tackles in eight seconds": 0.3
+  }
+ },
+ "a ball that nobody has": {
+  "walks": {
+   "balls": 522,
+   "he has it %": 42.1,
+   "they have it %": 32.2,
+   "runs past it %": 0.6
+  },
+  "walks, a ball of 3 to 5 m/s": {
+   "balls": 149,
+   "he has it %": 32.9,
+   "they have it %": 40.9,
+   "runs past it %": 0
+  },
+  "runs": {
+   "balls": 522,
+   "he has it %": 45.6,
+   "they have it %": 30.3,
+   "runs past it %": 0.6
+  },
+  "runs, a ball of 3 to 5 m/s": {
+   "balls": 149,
+   "he has it %": 38.9,
+   "they have it %": 37.6,
+   "runs past it %": 0
+  },
+  "sprints": {
+   "balls": 522,
+   "he has it %": 62.6,
+   "they have it %": 21.5,
+   "runs past it %": 0.6
+  },
+  "sprints, a ball of 3 to 5 m/s": {
+   "balls": 149,
+   "he has it %": 63.1,
+   "they have it %": 23.5,
+   "runs past it %": 0
+  },
+  "the computer runs": {
+   "balls": 522,
+   "he has it %": 31.4,
+   "they have it %": 39.3,
+   "runs past it %": 1.7
+  },
+  "the computer runs, a ball of 3 to 5 m/s": {
+   "balls": 149,
+   "he has it %": 28.9,
+   "they have it %": 44.3,
+   "runs past it %": 0.7
+  }
+ }
+}

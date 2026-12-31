@@ -44,7 +44,7 @@ function swingOn(simulation, owner) {
 
 // A pass off a dead ball and one the player asked for are played as they were asked for.
 function keepsItsLane(simulation, { action, pass, request, contactAt }) {
-  return !!pass || !!request || laneOpenAt(simulation, action, { contactAt });
+  return !!pass || !!request || laneOpenAt(simulation, action, { contactAt, isUnderway: true });
 }
 
 /* The lane has closed under the raised leg. He thinks again and swings at what he chooses now. While that is still a
@@ -62,11 +62,11 @@ function changesTarget(simulation, strike, thinkAgain) {
   return true;
 }
 
-function laneOpenAt(simulation, action, { contactAt, spareSeconds = 0 }) {
+function laneOpenAt(simulation, action, { contactAt, spareSeconds = 0, isUnderway = false }) {
   const { requested, selected } = simulation.passing;
   if (action === 'shot') return true;
   if (!selected || requested) return !!selected;
-  const { reachable, safe, minimumMargin } = evaluateSimulationPassAhead(simulation, selected, contactAt - strikeStepStart(simulation));
+  const { reachable, safe, minimumMargin } = evaluateSimulationPassAhead(simulation, { ...selected, isUnderway }, contactAt - strikeStepStart(simulation));
   return reachable && safe && minimumMargin >= spareSeconds;
 }
 

@@ -29,9 +29,23 @@
     "seesAtOnceMetres": 3,
     "comesAtHimSpeed": 1,
     "steeredWithinMetres": 4,
-    "steeredClosingSpeed": 1
+    "steeredClosingSpeed": 1,
+    "nearerByMetres": 1,
+    "readsStrikeSeconds": 0.3,
+    "receiverStandOffMetres": 1
+  },
+  "challenge": {
+    "seesAfterSeconds": 0.25,
+    "seesClumsySeconds": 0.45,
+    "spareMetres": 0.06,
+    "costlyMetres": 0.12,
+    "misjudgesLegsMetres": 0.5,
+    "nearerMetres": 0.27,
+    "misjudgesReachMetres": 0.6,
+    "slide": { "fromMetres": 1.4, "seconds": [0.2, 0.3], "facingCosine": 0.95, "legsMetres": 0.8, "dangerLegsMetres": 0.5, "dangerMetres": 25 }
   },
   "afterLoss": { "huntingPress": "Yüksek", "waitingPress": "Düşük", "waitingApproach": "Kontra", "sprintsFromMetres": 3 },
+  "shutsPass": { "leastMetres": 5, "mostMetres": 22, "freeMetres": 8, "stepsOutMetres": 6, "leastShare": 0.3, "mostShare": 0.75, "shutMetres": 1.5, "besideMetres": 1.5 },
   "cover": { "behindMetres": 8, "onLineWithinMetres": 3 },
   "marking": {
     "aheadOfLineMetres": 11,

@@ -23,6 +23,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const version = JSON.parse(readFileSync(ROOT + 'package.json', 'utf8')).version;
@@ -149,12 +150,14 @@ await step('the season end: the summary, then the next step', async () => {
 /* The match saved at 30:00 opens, the 3D view loads (its "3D saha hazırlanıyor…" cover goes) and the match plays
    on: the V2 live clock and simulation tick move. */
 async function threeD(page) {
-  await page.waitForSelector('#sim-3d-host canvas.career3d-scene', { timeout: 30000 });
+  // The match comes up over the whole screen: the pitch is not in its place on the page then.
+  await page.waitForSelector('canvas.career3d-scene', { timeout: 30000 });
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden, undefined, { timeout: 60000 });
   const clock = () => page.evaluate(() => (/(\d+):(\d\d)/.exec(document.querySelector('#app').textContent) || [])[0]);
   const before = await clock();
   const tick = Number(await page.locator('[data-sim-scene]').getAttribute('data-sim-tick'));
   check(before === '30:00', `the match opens where it was saved (${before})`);
+  await showPitch(page, 'small');
   if (await page.$('[data-action="resumeLive"]')) await page.click('[data-action="resumeLive"]');
   await page.waitForFunction(b => (/(\d+):(\d\d)/.exec(document.querySelector('#app').textContent) || [])[0] !== b, before, { timeout: 60000 });
   await page.waitForFunction(start => Number(document.querySelector('[data-sim-scene]')?.dataset.simTick) > start, tick);

@@ -126,3 +126,53 @@ test('while the player keeps away a team-mate presses for him', () => {
   assert.equal(roles('press').length, 1);
   assert.notEqual(roles('press')[0].id, steered.id);
 });
+
+/* A pass that is being struck to somebody 14 m away: his leg is drawn back, and the ball leaves in a moment. */
+function passBeingStruck(side) {
+  const scene = defendingSide({ side, ball: [50, 0] }), { simulation, carrier, rival, at, by } = scene, receiver = scene.place(rival('LCM') === carrier ? rival('RCM') : rival('LCM'), at(44, 13));
+  scene.place(by('CAM') ?? by('LST'), at(47.5, 0));
+  scene.place(by('LCM'), at(37, 12));
+  simulation.ball.strike = { playerId: carrier.id, action: 'pass', contactAt: simulation.time + 0.2, target: { ...receiver.position } };
+  return { ...scene, receiver };
+}
+
+for (const side of BOTH) test(`somebody sets off for the man a pass is meant for while the leg still swings (${name(side)})`, () => {
+  const scene = passBeingStruck(side), { receiver, roles } = scene;
+  scene.decide();
+  const [presser] = roles('press');
+  assert.ok(distance(presser.position, receiver.position) < 9, 'the one who is near him');
+  assert.ok(distance(presser.target, receiver.position) < 2.5, `${distance(presser.target, receiver.position).toFixed(1)} m from him`);
+});
+
+test('a team with a man in the player\'s hand waits for the ball to leave, as it always has', () => {
+  const scene = passBeingStruck(0), { carrier, by, at, roles } = scene, steered = scene.place(by('LB'), at(20, -20));
+  scene.decide(steered.id);
+  assert.ok(distance(roles('press')[0].position, carrier.position) < 4);
+});
+
+/* The man on the ball could play it on to somebody who stands free nearer to the goal; a midfielder is not far from the way there. */
+function shortPassOpen(side) {
+  const scene = defendingSide({ side, ball: [55, 0] }), { rivals, rival, carrier, at, by } = scene, free = rivals.players.find(player => player.slot === 'RCM' && player !== carrier) ?? rival('LCM');
+  scene.place(free, at(42, 9));
+  scene.place(by('CAM') ?? by('LST'), at(53, 0));
+  return { ...scene, free };
+}
+
+const metresOff = (place, { from, to }) => Math.abs((to.x - from.x) * (from.y - place.y) - (from.x - place.x) * (to.y - from.y)) / distance(from, to);
+
+for (const side of BOTH) test(`while one goes to the man on the ball a second one stands in the way of the short pass that would hurt the most (${name(side)})`, () => {
+  const scene = shortPassOpen(side), { carrier, free, roles, simulation } = scene;
+  scene.decide();
+  const [second] = roles('pressLane');
+  assert.equal(second?.laneTargetId, free.id);
+  assert.ok(metresOff(second.target, { from: simulation.ball.position, to: free.position }) < 0.1, 'in the way of it');
+  assert.ok(distance(second.target, carrier.position) > 2 && distance(second.target, free.position) > 2, 'at the feet of neither');
+  assert.equal(roles('press').length + roles('cover').length, 2, 'and one stays behind them');
+});
+
+test('in a team that the player leads the second man is his to call', () => {
+  const scene = shortPassOpen(0), { by, at, roles } = scene, steered = scene.place(by('LB'), at(20, -20));
+  scene.decide(steered.id);
+  assert.equal(roles('pressLane').length, 0);
+  assert.equal(roles('cover').length, 1);
+});

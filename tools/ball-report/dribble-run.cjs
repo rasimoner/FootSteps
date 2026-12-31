@@ -14,6 +14,20 @@ function recordDribble(api, { seconds, stick }) {
   return frames;
 }
 
+/* A loose ball that rolls past him, `aside` metres from where he is after `meets` seconds: he runs at `run`, along the pitch, and takes it. */
+function recordCrossingBall(api, { run, pace, angle, aside, meets = 0.4, seconds = 1.2 }) {
+  const simulation = lonelyCarrier(api), taker = simulation.teams[0].players.at(-1), frames = [], stick = { x: Math.sign(run), y: 0, strength: 1 };
+  const way = { x: Math.cos(angle), y: Math.sin(angle) }, meeting = { x: taker.position.x + run * meets - way.y * aside, y: taker.position.y + way.x * aside };
+  Object.assign(taker, { heading: run < 0 ? Math.PI : 0, velocity: { x: run, y: 0 } });
+  api.placeSimulationBall(simulation, { teamId: 'user', ownerId: null, position: { x: meeting.x - way.x * pace * meets, y: meeting.y - way.y * pace * meets } });
+  Object.assign(simulation.ball, { velocity: { x: way.x * pace, y: way.y * pace }, lastTouchId: null });
+  for (let step = 0; step <= Math.round(seconds / STEP_SECONDS); step++) {
+    frames.push(structuredClone(api.captureSimulationFrame(simulation)));
+    api.stepSimulation(simulation, undefined, { playerId: taker.id, stick, run: false, derby: true, career: true, runner: null });
+  }
+  return frames;
+}
+
 function lonelyCarrier(api) {
   const scenario = api.createLabScenario({ seed: 3 });
   scenario.teams[0].id = 'user';
@@ -66,4 +80,4 @@ function plannedStick(legs) {
   return time => { const { x = 0, y = 0, run } = plan.findLast(({ from }) => time >= from - Number.EPSILON); return { x, y, run }; };
 }
 
-module.exports = { recordDribble, turningStick, straightStick, stoppingStick, plannedStick };
+module.exports = { recordDribble, recordCrossingBall, turningStick, straightStick, stoppingStick, plannedStick };

@@ -8,7 +8,7 @@ import { predictSimulationBall } from './ball-physics.js';
 import { activeScorpionPlan, evaluateScorpionContact, planSimulationScorpion } from './keeper-scorpion.js';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
-import { comesIntoArms, fieldSideOf, foreseeKeeperMeeting, handsPlane, isInsideHisArms, noteKeeperMeeting } from './keeper-meeting.js';
+import { comesIntoArms, fieldSideOf, foreseeKeeperMeeting, handsPlane, hasThrownHimself, isInsideHisArms, noteKeeperMeeting } from './keeper-meeting.js';
 import { isKeeperDown } from './keeper-fall.js';
 import { cornerOf, expectationSeconds } from './keeper-memory.js';
 import { divesEarly, wrongSide } from './keeper-early-dive.js';
@@ -76,7 +76,7 @@ function caughtMovingSeconds({ position, velocity }, arrival) {
 
 export function keeperShotContact(simulation, motion) {
   const shot = simulation.ball.shot;
-  if (!shot || shot.saved || hasThrownHimself(simulation, shot)) return null;
+  if (!shot || shot.saved || hasThrownHimself(simulation)) return null;
   const team = simulation.teams.find(candidate => candidate.id !== shot.teamId);
   const keeper = team.players.find(player => player.slot === 'GK' && !player.sentOff);
   if (!keeper || keeper.keeper.shotIndex !== shot.eventIndex) return null;
@@ -87,9 +87,6 @@ export function keeperShotContact(simulation, motion) {
   if (meetsShots(simulation)) noteKeeperMeeting(simulation, keeper, !contact && comesIntoArms(simulation, keeper, next) ? next : crossing);
   return contact;
 }
-
-// He goes for a shot once: after that he is on his way to the grass, with the ball behind him.
-const hasThrownHimself = ({ events }, { eventIndex }) => events[eventIndex].keeper?.meeting?.landing != null;
 
 // The part of this stretch of its way after which the ball is where he meets it.
 function crossingAtKeeper(simulation, keeper, motion) {

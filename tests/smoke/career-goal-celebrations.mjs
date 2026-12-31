@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
+import { showPitch } from './match-screen.mjs';
 
 const require = createRequire(import.meta.url);
 const { recordedGoalReplayCareer } = require('../support/scene-careers.cjs');
@@ -21,7 +22,7 @@ async function openScenario(kind) {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(server.url);
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
-  await page.locator('[data-scene-full]').click();
+  await showPitch(page, 'full');
   await page.locator('[data-scene-pause]').click();
   return { page, context };
 }

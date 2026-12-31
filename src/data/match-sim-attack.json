@@ -1,0 +1,51 @@
+{
+  "lane": {
+    "groundMetres": {"most": 40},
+    "lobMetres": {"least": 10, "most": 48, "moreRoom": 2, "moreRoomAcross": 0.8, "crossIsShared": 2},
+    "clearMetres": {"ownGoal": 1, "theirGoal": 0.6},
+    "underwayMetres": 0.1,
+    "strayMetresPerMetre": 0.0336,
+    "spareMetres": 0.8,
+    "metresPerSecond": 4
+  },
+  "holder": {"pressedMetres": 2.5, "shieldPressureWeight": 26.5, "dribblePressureWeight": 29.5, "openRoadSeconds": 0.4, "openRoadPressureShare": 0.6, "pressedHoldSeconds": 0.3, "facedByPlayer": {"withinMetres": 4, "shieldPressureWeight": 40}},
+  "waysOut": {
+    "short": {"metres": 14, "value": 1.5},
+    "back": {"metres": 12, "metreValue": 0.2},
+    "wall": {"metres": 13, "leastProgress": -3, "value": 3},
+    "switch": {"acrossMetres": 22, "spaceMetres": 9, "value": 9}
+  },
+  "support": {
+    "helpers": 3,
+    "farthestMetres": 32,
+    "hurriesFromMetres": 1.5,
+    "bearings": [{"degrees": 15, "metres": 9, "worth": 2}, {"degrees": 15, "metres": 14, "worth": 2.5}, {"degrees": 50, "metres": 8, "worth": 1.5}, {"degrees": 50, "metres": 13, "worth": 2}, {"degrees": 90, "metres": 8, "worth": 0.5}, {"degrees": 135, "metres": 7, "worth": 0}],
+    "enoughMetres": 3.5, "roomWorth": 3, "ballSpeed": 12, "runCost": 0.6, "apartDegrees": 60
+  },
+  "fastBreak": {"seconds": 8, "mostBehindBall": 7, "runners": 3, "passProgressValue": 0.25, "carryProgressValue": 0.5},
+  "keeperDuel": {
+    "shootsWithinMetres": 15, "caughtMetres": 1.5, "caughtWithinMetres": 18,
+    "metByKeeperMetres": 8,
+    "calm": {"from": 0.4, "to": 0.8}, "errorShares": [1.4, 0.45], "caution": [1.2, 0.5]
+  },
+  "chance": {
+    "betterPlaced": {"withinMetres": 34, "timesBetter": 1.7, "betterBy": 0.05},
+    "patience": {"poorXg": 0.07, "nearestMetres": 12, "enoughXg": 0.25, "openRoadSeconds": 0.5, "freeMetres": 3},
+    "fromFar": {"nearestMetres": 18, "farthestMetres": 28, "mostBlocked": 0.5, "freeMetres": 2, "leastSkill": 0.66, "share": 0.15, "shareForSkill": 2.5}
+  },
+  "character": {
+    "shortBelowMetres": 16,
+    "mentality": {
+      "Temkinli": {"roomMetres": 0.3, "forwardMetreValue": -0.35, "carryValue": -3, "holdSeconds": 0.1},
+      "Cesur": {"roomMetres": -0.15, "forwardMetreValue": 0.25, "carryValue": 2}
+    },
+    "tempo": {
+      "Düşük": {"holdSeconds": 0.3, "carryValue": -1},
+      "Yüksek": {"holdSeconds": -0.2, "forwardMetreValue": 0.1}
+    },
+    "passingStyle": {
+      "Kısa": {"lobRoomMetres": 1, "roomMetres": 0.1},
+      "Direkt": {"lobRoomMetres": -1.2, "forwardMetreValue": 0.4, "shortMetreCost": 0.7, "carryValue": 3}
+    }
+  }
+}

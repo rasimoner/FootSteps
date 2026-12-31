@@ -1,9 +1,11 @@
 const assert = require('node:assert/strict');
 const { loadGame } = require('./game.cjs');
 
-function startSceneCareer(kind = 'league') {
+const USUAL_SALT = 73;
+
+function startSceneCareer(kind = 'league', matchSalt = USUAL_SALT) {
   const game = loadGame({ quiet: true });
-  game.run('S=fresh();init();S.matchSalt=73');
+  game.run(`S=fresh();init();S.matchSalt=${matchSalt}`);
   if (kind === 'derby') game.run(`S.fixture = S.leagueSchedule.findIndex(round => round.some(game =>
     [game.home, game.away].includes('Anadolu Hisarı') && [game.home, game.away].includes('Boğaz Yıldızı')))`);
   game.run('startMatch();setMatchView("3d")');
@@ -63,26 +65,49 @@ function syntheticGoalCareer() {
   return sceneCareerSnapshot(game);
 }
 
-// A late clock changes what the players decide, so it is set only once the ball is on its way into the goal.
-const BUILD_UP_TICKS = { 'knee-slide': 3, other: 33 }, LATE_GOAL_SHARE = .955;
+// The replay of a goal needs the best part of a second from before it.
+const BUILD_UP_TICKS = { 'knee-slide': 10, other: 33 }, LATE_GOAL_SHARE = .955;
 
-// Every change of the engine moves the goals of the fixed seed, so the first one is looked for.
-function firstGoalTick() {
-  const game = startSceneCareer(), { simulation } = game.api.M;
-  while (simulation.tick < FIRST_HALF_TICKS) {
-    game.api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
-    if (game.api.M.hg + game.api.M.ag > 0) return simulation.tick;
-  }
-  throw new Error('the fixture match has no goal in the first half');
+/* Every change of the engine moves the goals: the first match is looked for that the away team opens the score of before the break, late enough for a
+   fixture clock that ends soon after it to leave the celebration its time. A late clock also changes what the players decide, so the goal has to come
+   in the fixture too. */
+const TRIED_SALTS = Array.from({ length: 40 }, (_, index) => USUAL_SALT + index), EARLIEST_GOAL_TICKS = 1200;
+const goals = new Map();
+
+function awayGoalOf(matchSalt) {
+  if (!goals.has(matchSalt)) goals.set(matchSalt, playUntilGoal(matchSalt));
+  return goals.get(matchSalt);
+}
+
+function playUntilGoal(matchSalt) {
+  const { api } = startSceneCareer('league', matchSalt), { M } = api;
+  while (M.simulation.tick < FIRST_HALF_TICKS && M.hg + M.ag === 0) api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  return M.ag > 0 && M.simulation.tick >= EARLIEST_GOAL_TICKS ? { matchSalt, tick: M.simulation.tick } : null;
 }
 
 function recordedGoalReplayCareer(kind = 'fist-pump', { pausedOnCelebration = false, stillTicks = 40 } = {}) {
-  const goalTick = firstGoalTick(), game = startSceneCareer();
+  for (const matchSalt of TRIED_SALTS) {
+    const goal = awayGoalOf(matchSalt), game = goal && careerBefore(goal, kind);
+    if (!game || !stillScores(sceneCareerSnapshot(game))) continue;
+    if (pausedOnCelebration) game.run(`for(let tick=0;tick<${stillTicks};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
+    return sceneCareerSnapshot(game);
+  }
+  throw new Error(`none of the ${TRIED_SALTS.length} fixture matches opens with a late away goal in the first half`);
+}
+
+function careerBefore({ matchSalt, tick: goalTick }, kind) {
+  const game = startSceneCareer('league', matchSalt);
   game.run(`for(let tick=0;tick<${goalTick - (BUILD_UP_TICKS[kind] ?? BUILD_UP_TICKS.other)};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
   assert.equal(game.api.M.hg + game.api.M.ag, 0, 'the fixture starts before the goal');
   configureCelebrationScore(game, kind, goalTick);
-  if (pausedOnCelebration) game.run(`for(let tick=0;tick<${stillTicks};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
-  return sceneCareerSnapshot(game);
+  return game;
+}
+
+function stillScores(save) {
+  const { api } = loadGame({ quiet: true, storage: new Map([['msv4', save]]) });
+  api.resumeLive();
+  for (let tick = 0; tick <= BUILD_UP_TICKS.other && api.M.ag === 0; tick++) api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  return api.M.ag > 0;
 }
 
 function recordedScrubReplayCareer() {

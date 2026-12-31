@@ -9,7 +9,7 @@ import { resolveUnfillableSubstitution } from '../match/career-substitution.js';
 import { save } from '../save.js';
 import { changed } from '../hooks.js';
 import { userSquad } from './user-team.js';
-import { advanceExperimentalFrame, advanceExperimentalSimulation, projectExperimentalPlayback, pauseExperimentalMatch, resumeExperimentalMatch } from './experimental-match.js';
+import { advanceExperimentalFrame, advanceExperimentalSimulation, projectExperimentalPlayback, pauseExperimentalMatch, resumeExperimentalMatch, skipExperimentalMatch } from './experimental-match.js';
 import { isSimulationStepDue } from '../match/continuous-playback.js';
 import { prepareExperimentalFrame, recordExperimentalFrame } from '../presentation/sim/frame-clock.js';
 export let liveFrame = null, liveLastFrame = null;
@@ -76,6 +76,13 @@ export function resumeLive() {
   resumeExperimentalMatch();
   M.lifecycle=M.secondHalf?'RUNNING_SECOND_HALF':'RUNNING';
   liveLastFrame = null;save(); changed();
+}
+// To the end of the match at once, whether it runs or stands still; out of the break it goes on by itself.
+export function skipToFullTime() {
+  if (!skipExperimentalMatch()) return;
+  if (M.pause && M.reason !== 'half') resumeLive();
+  save();
+  changed();
 }
 function substitutionAllowsResume() {
   if (M.requiredSubstitution) resolveUnfillableSubstitution();
