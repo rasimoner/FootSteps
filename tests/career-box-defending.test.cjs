@@ -2,6 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadLab } = require('./support/lab.cjs');
 
+// By then even a poor defender has made sure that the ball lies free.
+const SEES_IT_WITHIN_STEPS = 10;
+function letHimJudge(api, sim, defender) {
+  for (let step = 0; step < SEES_IT_WITHIN_STEPS && !defender.duel.tackle; step++, sim.tick++) api.prepareSimulationDefenders(sim);
+}
+
 function challenge(api, side, { angle = 'behind', inBox = true, manual = null } = {}) {
   const sim = api.createCareerLabSimulation({ seed: 731, minutes: 7 });
   sim.match.phase = 'playing'; sim.match.restart = null; sim.ball.restart = null;
@@ -19,7 +25,7 @@ function challenge(api, side, { angle = 'behind', inBox = true, manual = null } 
   const ball = angle === 'rear-side' ? {x:x+.1*direction,y:.7} : {x:x+.7*direction,y:0};
   api.placeSimulationBall(sim,{teamId:victim.teamId,ownerId:victim.id,position:ball});
   if (manual) api.steerManualPlayer(sim,{playerId:defender.id,defend:true,career:true,footOnly:true,action:manual,stick:{x:0,y:0,strength:0}});
-  else api.prepareSimulationDefenders(sim);
+  else letHimJudge(api,sim,defender);
   return {sim,defender,victim};
 }
 const { api }=loadLab();
@@ -33,8 +39,10 @@ for (const side of [0,1]) {
   for (const angle of ['front','side','rear-side']) test(`own penalty area: legitimate ${angle} standing challenge remains, side ${side}`,()=>{
     assert.equal(challenge(api,side,{angle}).defender.duel.tackle?.kind,'standing');
   });
-  test(`outside box ordinary decisions stay unchanged, side ${side}`,()=>{
-    assert.equal(challenge(api,side,{inBox:false}).defender.duel.tackle?.kind,'standing');
+  test(`outside the box he does not go through the man from behind either, side ${side}`,()=>{
+    const { defender }=challenge(api,side,{inBox:false});
+    assert.equal(defender.duel.tackle,null);
+    assert.equal(defender.motionMode,'jockey');
   });
   test(`manual player-first contact remains a penalty candidate, side ${side}`,()=>{
     const { sim, defender, victim }=challenge(api,side,{manual:'tackle'});

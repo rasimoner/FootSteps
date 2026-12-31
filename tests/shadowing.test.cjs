@@ -70,7 +70,8 @@ test('once the ball lies open before him he puts his foot in, a moment later tha
 test('so does a team-mate at the ball while the player leads somebody else', () => {
   const { seconds, kind } = putsFootInAfter({ degrees: 0, led: 'ST', thumb: { x: 1, y: 0 } });
   assert.equal(kind, 'standing');
-  assert.ok(seconds >= 0.4 && seconds <= 0.8, `after ${seconds} s`);
+  // How long he needs to be sure of it is a matter of how good a defender he is.
+  assert.ok(seconds >= 0.4 && seconds <= 1.1, `after ${seconds} s`);
 });
 
 test('the man whom the player steers never does it by himself', () => {

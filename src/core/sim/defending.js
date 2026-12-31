@@ -1,4 +1,3 @@
-import { effectiveCareerSkill } from './career-attributes.js';
 import { multiAirBallFree } from './multi-air-contact.js';
 import { receivingTurnBallFree } from './receiving-turn.js';
 import SANTRA_DATA from '../../data/santra.json';
@@ -15,8 +14,8 @@ import { followsFeint, readsMove } from './feints.js';
 import { simulationSkillDefenderTarget } from './ground-skills.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { goForBall, isPushedAhead, takerOf } from './ball-taking.js';
+import { challengeSkill, chosenChallenge } from './challenge-judgement.js';
 import { prepareOwnedBallShoulder, runShoulderToShoulder } from './owned-ball-shoulder.js';
-import { simulationPenaltyAreaContains } from './keeper-positioning.js';
 import { calledManGoesForBall } from './second-man.js';
 import { isLetGo, shadowBall } from './shadowing.js';
 import { closeInOnStanding, pressersOfStanding, reachesBesideStanding } from './standing-pressure.js';
@@ -42,12 +41,27 @@ function prepareDefender(simulation, player, { victim, direct, pressers }) {
   if (isLetGo(simulation, player) && isWithinJockeyRange(player, victim)) { shadowBall(simulation, player, {}); return; }
   const presser = pressers.find(candidate => candidate.player === player);
   if (presser) pressStandingCarrier(simulation, presser, victim);
-  else if (standsUpTo(simulation, player)) planDefenderMovement(simulation, player, { victim, direct });
+  else if (standsUpTo(simulation, player)) standUpTo(simulation, player, { victim, direct });
   else player.duel.state = 'idle';
 }
 
 // In a career match the man behind the one who presses stays there, for the moment in which that one is beaten.
 const standsUpTo = (simulation, { role }) => role === 'press' || role === 'cover' && !usesCareerGameplayRules(simulation);
+
+function standUpTo(simulation, player, { victim, direct }) {
+  planDefenderMovement(simulation, player, { victim, direct });
+  if (usesCareerGameplayRules(simulation)) challengeInTime(simulation, player, { victim, direct });
+}
+
+// He has his eye on the ball all the time, not only when he plans his next step.
+function challengeInTime(simulation, player, { victim, direct }) {
+  const { duel } = player;
+  if (duel.tackle || simulation.tick < duel.nextTackleTick || isInShoulderRun(simulation, player)) return;
+  const kind = chosenChallenge(simulation, player, victim);
+  if (!kind) return;
+  beginSimulationTackle(simulation, player, { victim, kind });
+  if (direct) duel.tackle.interactive = true;
+}
 
 // Sent the wrong way he goes on that way for a moment; a move he has read he cuts off, and pushes himself off for it as hard as the runner does.
 function answersRunningMove(simulation, player, victim) {
@@ -109,9 +123,11 @@ function planDefenderMovement(simulation, defender, { victim, direct }) {
 
 function checkChallenge(simulation, defender, { victim, chasing, direct }) {
   if (simulation.tick < defender.duel.nextTackleTick) return;
-  if (usesCareerGameplayRules(simulation) && prepareOwnedBallShoulder(simulation, defender, victim)) return;
+  if (usesCareerGameplayRules(simulation)) {
+    if (!prepareOwnedBallShoulder(simulation, defender, victim) && isPushedAhead(simulation, victim)) stepToLooseBall(simulation, defender, victim);
+    return;
+  }
   if (chasing && !canReachUnshieldedBall(simulation, defender, victim)) return;
-  if (usesCareerGameplayRules(simulation) && isPushedAhead(simulation, victim)) { stepToLooseBall(simulation, defender, victim); return; }
   considerDefenderTackle(simulation, defender, victim);
   if (direct && defender.duel.tackle) defender.duel.tackle.interactive = true;
 }
@@ -134,28 +150,18 @@ function stepToLooseBall(simulation, defender, victim) {
 }
 
 function considerDefenderTackle(simulation, defender, victim) {
-  const settings = MATCH_SIM_DATA.duels, scale = MATCH_SIM_DATA.attributes.maximum;
+  const settings = MATCH_SIM_DATA.duels;
   const team = simulation.teams.find(candidate => candidate.id === defender.teamId);
   const aggression = settings.pressAggression[team.tactics.press];
-  const skill = (effectiveCareerSkill(defender, 'tackling') + effectiveCareerSkill(defender, 'positioning') + effectiveCareerSkill(defender, 'composure')) / (3 * scale);
+  const skill = challengeSkill(defender);
   const exposed = planningDistance(victim.position, simulation.ball.position);
   const threshold = settings.opportunityDistance - skill * settings.opportunitySkillReduction - aggression * settings.opportunityPressureReduction
     + Number(defender.yellowCards > 0) * settings.bookedOpportunityAddition;
   if (exposed < threshold && !canReachUnshieldedBall(simulation, defender, victim)) return;
-  if (blocksRiskyBoxChallenge(simulation, defender, { victim, team })) return;
   const distance = planningDistance(defender.position, simulation.ball.position);
   defender.duel.state = 'ready';
   if (distance <= settings.standingReach) beginSimulationTackle(simulation, defender, { victim, kind: 'standing' });
   else if (distance <= settings.slidingReach && exposed > threshold + settings.opportunitySkillReduction) beginSimulationTackle(simulation, defender, { victim, kind: 'sliding' });
-}
-
-// In the box, do not commit an autonomous rear challenge through the carrier's legs.
-// This is a decision guard, not a change to the physical tackle or referee.
-function blocksRiskyBoxChallenge(simulation, defender, { victim, team }) {
-  if (!usesCareerGameplayRules(simulation) || !simulationPenaltyAreaContains(team, victim.position)) return false;
-  const dx = defender.position.x - victim.position.x, dy = defender.position.y - victim.position.y;
-  if (dx * Math.cos(victim.heading) + dy * Math.sin(victim.heading) >= 0) return false;
-  return !canReachUnshieldedBall(simulation, defender, victim);
 }
 
 // The approach has already moved the defender. Only the extended boot can make contact now.
@@ -192,7 +198,7 @@ function canReachUnshieldedBall(simulation, defender, victim) {
   const bodyDistance = planningDistance(defender.position, victim.position);
   const ballDistance = planningDistance(defender.position, simulation.ball.position);
   const caution = defender.yellowCards > 0 ? settings.bookedOpportunityAddition : 0;
-  const skill = (effectiveCareerSkill(defender, 'tackling') + effectiveCareerSkill(defender, 'positioning') + effectiveCareerSkill(defender, 'composure')) / (3 * MATCH_SIM_DATA.attributes.maximum);
+  const skill = challengeSkill(defender);
   const margin = (1 - skill) * settings.controlledBodyMargin;
   return ballDistance + settings.legRadius + caution + margin < bodyDistance;
 }

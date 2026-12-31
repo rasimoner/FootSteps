@@ -1,18 +1,25 @@
-/* The scenes of the preview page in which no button is pressed: three in which the player only watches the computer attack, one in which his man defends
+/* The scenes of the preview page in which no button is pressed: one in which the player only watches the computer defend and three in which it attacks, one in which his man defends
    by himself, and one in which the thumb points at a ball that nobody has. `page` is what the page's own test knows how to do with it. */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url), { usersCarrier } = require('../support/preview-scenes.cjs');
-const PLAY_OUT_MILLISECONDS = 7500, SHOT_MILLISECONDS = 6000, BY_HIMSELF_MILLISECONDS = 5500, LOOSE_BALL_MILLISECONDS = 2500, FAR_OUT_METRES = 20, LEAST_PASSES = 3;
+const PLAY_OUT_MILLISECONDS = 7500, WINS_IT_MILLISECONDS = 5500, SHOT_MILLISECONDS = 6000, BY_HIMSELF_MILLISECONDS = 5500, LOOSE_BALL_MILLISECONDS = 2500, FAR_OUT_METRES = 20, LEAST_PASSES = 3;
 const EMPTY_CORNER = { x: 40, y: 60 };
 
 export function scenesWithoutButtons(preview) {
   return async page => {
+    await watchesTheComputerDefend(preview, page);
     await watchesTheComputerAttack(preview, page);
     await letsHisManDefend(preview, page);
     await runsForTheLooseBall(preview, page);
   };
+}
+
+async function watchesTheComputerDefend(preview, page) {
+  const { teams, events } = await watches(preview, page, { scene: 'presses-the-pass', milliseconds: WINS_IT_MILLISECONDS }), { players } = teams.find(({ id }) => id === 'user');
+  const tackles = events.filter(({ type, fromId }) => type === 'tackle' && players.some(({ id }) => id === fromId));
+  assert.deepEqual(tackles.map(({ result }) => result), ['won'], 'the first foot put in wins the ball');
 }
 
 async function watchesTheComputerAttack(preview, page) {

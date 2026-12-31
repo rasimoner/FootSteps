@@ -35,8 +35,8 @@ function verifyCareerCompletion({ api, simulation, controller, player, defender 
     if(simulation.events.some(event=>event.type==='skill'&&event.kind==='pirouette'&&!event.observed)){
       assert.ok(ballCrossed&&bodyCrossed); assert.equal(b.ownerId,player.id);
       const trailing=(player.position.x-defender.position.x)*direction;
-      // The two rub shoulders as one turns round the other, which takes some speed from both.
-      assert.ok(trailing>1.2 && trailing<4,'the beaten marker trails naturally by a few metres');
+      // The two rub shoulders as one turns round the other, which takes some speed from both. The marker has read the pass, and was close to its man.
+      assert.ok(trailing>.8 && trailing<4,'the beaten marker trails naturally by a few metres');
       assert.equal(defender.role,'recover');assert.ok(defender.workload.distanceMetres>0);
       t.diagnostic('True marker trailing: '+trailing.toFixed(2)+' m');
       return;

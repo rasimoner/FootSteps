@@ -281,6 +281,26 @@ function watchesHisTeam(api, seconds) {
   return { events: simulation.events.slice(from), gainedMetres: begins - nearest, isLost };
 }
 
+/* The user's team defends by itself against a pass: how far the nearest man is from the one it is meant for as it is struck and as it comes to him, whether
+   somebody stands in the way of another pass meanwhile, and what becomes of the feet put in. */
+function pressesPass(api, seconds) {
+  const { simulation } = api.M, { events } = simulation, { players } = usersTeam(simulation), from = events.length, isOurs = ({ fromId }) => players.some(({ id }) => id === fromId);
+  const since = type => events.slice(from).filter(event => event.type === type);
+  let struck, met, isShut = false;
+  api.resumeLive();
+  for (let step = 0; step < Math.round(seconds / clock.stepSeconds); step++) {
+    api.stepSimulation(simulation);
+    const [pass] = since('pass'), receiver = pass && theOthers(simulation).find(({ id }) => id === pass.toId);
+    if (receiver) struck ??= { metres: nearestMetres(players, receiver), time: simulation.time };
+    if (receiver && !met && since('firstTouch').some(({ toId, time }) => toId === receiver.id && time > pass.time)) met = { metres: nearestMetres(players, receiver), time: simulation.time };
+    isShut ||= players.some(({ role }) => role === 'pressLane');
+  }
+  return { presser: { metres: struck.metres, metresLater: met.metres }, passSeconds: met.time - struck.time, isShut, isFoul: since('foul').some(isOurs),
+    tackles: since('tackle').filter(isOurs).map(({ kind, result }) => ({ kind, result })) };
+}
+
+const nearestMetres = (players, { position }) => Math.min(...players.map(player => Math.hypot(player.position.x - position.x, player.position.y - position.y)));
+
 // He lets go of the stick and presses nothing: whether his man wins the ball by himself, and with what.
 function letsGo(api, seconds) {
   const { simulation } = api.M, { ball } = simulation, team = usersTeam(simulation);
@@ -298,4 +318,4 @@ function runsForBall(api, { offDegrees, seconds, run = false }) {
   return ball.ownerId === selectedId;
 }
 
-module.exports = { watchesHisTeam, letsGo, runsForBall, tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };
+module.exports = { watchesHisTeam, pressesPass, letsGo, runsForBall, tacklesOnce, hammersButton, callsSecondMan, throwsIn, winsBallBack, goesRoundKeeper, turnsWithBall, runsAtHisMan, takesPassAlong, givesPass, defendersBehind, takesBallInTheAir, shootsAt, usersCarrier, holds, roomAround, goalInView, touchesAnOpponent, standsStill, defendersInHisWay, keeperOffHisLine, afterShot, afterCross };

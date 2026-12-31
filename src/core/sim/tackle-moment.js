@@ -14,13 +14,13 @@ const { duels: { standingSeconds, footRadius } } = MATCH_SIM_DATA, settings = PL
 export const tackleMoment = (simulation, defender) => momentIn(simulation, defender, { seconds: 0 });
 
 /* The same for a foot that he puts in so many seconds from now, if both go on as they do. */
-export function momentIn(simulation, defender, { seconds, legsMetres = settings.legsMetres }) {
+export function momentIn(simulation, defender, { seconds, legsMetres = settings.legsMetres, openMetres = settings.openMetres }) {
   const victim = rivalOnBall(simulation, defender);
   if (!victim) return null;
   const start = standingIn(simulation, defender, { victim, seconds }), contact = standingIn(simulation, defender, { victim, seconds: seconds + standingSeconds }), metres = pointDistance(start.from, start.ball);
   if (metres > settings.seenMetres) return null;
   if (Math.cos(Math.atan2(contact.from.y - contact.legs.y, contact.from.x - contact.legs.x) - start.heading) < settings.behindCosine) return 'behind';
-  if (metres > settings.openMetres || simulation.ball.height > footRadius) return 'far';
+  if (metres > openMetres || simulation.ball.height > footRadius) return 'far';
   return clearOfLegs(contact, legsMetres) && clearOfLegs(start, legsMetres) ? 'open' : 'covered';
 }
 
