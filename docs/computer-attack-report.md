@@ -25,10 +25,10 @@ _Ölçüm sürüyor: HEDEFLER_
 
 ## Tutmayanlar ve sınırda kalanlar
 
-- **25 metreye ulaşan atak: 12,6 (hedef 13).** Atakların ulaşan payı %27'den %41'e çıktı ve 0.46.0'ı (%34) geçti. Sayı yine de 13'ün altında, çünkü topu daha uzun tutan takımlar maçta daha az atak yapıyor (34,6 → 30,8). Yolda kalanları artık müdahale değil, kesilen pas (3,1 → 5,3) ve ofsayt (1,3 → 1,9) durduruyor.
-- **Gol: 2,5 (hedef en çok 2,3).** Fazlası karşı karşıyadan: hem daha sık geliyor (1,4 → 2,0) hem senin istediğin oranda giriyor (%41). Düşürmenin yolu şut puanına, gol olasılığına ya da kaleciye dokunmaktı; ona dokunmadım. Kafa vuruşundan sonraki ayara bıraktım.
+- **25 metreye ulaşan atak: 12,9 (hedef 13).** Atakların ulaşan payı %27'den %41'e çıktı ve 0.46.0'ı (%34) geçti. Sayı yine de 13'ün hemen altında, çünkü topu daha uzun tutan takımlar maçta daha az atak yapıyor (34,6 → 31,3). Yolda kalanları artık müdahale değil, kesilen pas (3,1 → 5,1) ve ofsayt (1,3 → 1,7) durduruyor.
+- **Gol: 2,31 (hedef en çok 2,3).** Sınırda. Fazlası karşı karşıyadan: hem daha sık geliyor (1,4 → 1,8) hem senin istediğin oranda giriyor (%39). Kafa vuruşundan sonraki ayara bıraktım; şut puanına, gol olasılığına ve kaleciye dokunmadım.
 - **En az iki pas seçeneği: kısmen.** Topçuya ilk adam geldiği anda kesilmeyecek en az iki pası olan anlar %51'den %60'a çıktı, hiç pası olmayan anlar %19'dan %12'ye indi. Önünde boş arkadaşı olan anlar %5'ten %12'ye çıktı. Her an iki seçenek demek değil: savunma da yolları kapatıyor.
-- **Kazanılan müdahale fazla düştü.** Bütün sahada maç başına 12,9'dan 3,3'e. Hedefin (35-70 m'de en çok 6,5) çok altında: 2,2. Savunma daha az deniyor (28,8 → 22,9), denediğinde de top çoğu zaman çoktan çıkmış oluyor (boşa giden 13,7 → 16,9).
+- **Kazanılan müdahale fazla düştü.** Bütün sahada maç başına 12,9'dan 3,2'ye. Hedefin (35-70 m'de en çok 6,5) çok altında: 2,0. Savunma daha az deniyor (28,8 → 22,1), denediğinde de top çoğu zaman çoktan çıkmış oluyor (boşa giden 13,7 → 16,4).
 
 ## A. Bilgisayarın hücumu
 
@@ -86,6 +86,7 @@ _Ölçüm sürüyor: KORUNAN_
 ## Seçimlerim
 
 - **Karşında sen varken topçu topu 0.48.2'deki kadar korur.** Yeni hücum topu çok erken oynadığı için geç basan parmağın kazanması %71'den %61'e düşmüştü. Topçu artık yalnız senin yönettiğin adam 4 metre içindeyken topu eskisi gibi saklıyor; bilgisayar bilgisayara karşı oynarken bu kural hiç çalışmaz.
+- **Topçu bir pasın açık olup olmadığını sıradan bir pasçı gibi tartar, kendi pas yeteneğiyle değil.** Kendi ayağını bildiğinde kötü pasçılar riskli pası hiç vermiyor, topu sürüp daha çok şut atıyordu; iyi pasçılar yeteneğini daha dar yollarda harcıyordu. Pas yeteneğini 20 puan düşürünce takım 6,2, 20 puan artırınca 5,0 şut atıyordu. Şimdi 240 yeni maçta 4,9'a 5,6 (beklenti 0,64'e 0,83): iyi pasçı takımına yarıyor.
 - **Hızlı çıkış** top kapıldıktan sonraki 8 saniyeyi kapsar; savunma ondan önce yerleşirse biter.
 - **Uzaktan vuran** oyuncuyu bitiricilik, teknik ve gücün ortalamasıyla seçtim; ayrı bir "uzaktan şut" özelliği yok.
 
