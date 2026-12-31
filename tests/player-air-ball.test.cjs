@@ -122,6 +122,17 @@ test('whoever takes over while a cross of his own team is in the air has the man
   assert.deepEqual([controller.defending, controller.selectedId], [false, match.man.id]);
 });
 
+test('a tap for a ball he is only just too late for is not lost, and one for a ball far from him is', () => {
+  const askedFrom = metres => {
+    const match = crossTo({ stands: { x: 43 - metres, y: 1 } }), { api, simulation, controller, man } = match;
+    controller.selectedId = man.id;
+    return { isInTime: api.comesInTheAir(simulation, man), asked: !!api.followAirRequest(controller, { tapped: { action: 'shot', count: 1, secondsAgo: 0 } }) };
+  };
+  const tooLate = Array.from({ length: 60 }, (_, index) => index / 2).find(metres => !askedFrom(metres).isInTime);
+  assert.equal(askedFrom(tooLate).asked, true, `${tooLate} m from it`);
+  assert.equal(askedFrom(tooLate + 10).asked, false);
+});
+
 test('one that comes down to his waist where he stands he waits for and volleys, and does not run to meet it with his head', () => {
   const low = { height: 1, at: { x: 42.5, y: 1.4 }, heading: Math.PI / 2 }, waiting = crossTo(low), { x, y } = waiting.man.position;
   play(waiting, () => ({}), 1);

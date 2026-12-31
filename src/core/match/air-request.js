@@ -1,6 +1,6 @@
 import AERIAL from '../../data/aerial-play.json';
 import { isAnybodysBall } from '../sim/ball-in-the-air.js';
-import { comesInTheAir, firstToHead } from '../sim/coming-in-the-air.js';
+import { comesInTheAir, firstToHead, nearlyComesInTheAir } from '../sim/coming-in-the-air.js';
 import { isLeaping } from '../sim/leap.js';
 import { simulationRuntime } from '../sim/simulation-runtime.js';
 
@@ -49,8 +49,12 @@ function askInTheAir(game, tap) {
 
 const selectedMan = ({ simulation, selectedId }) => simulationRuntime(simulation).byId.get(selectedId);
 
-// Whoever of his is up for it already, or else his own man, or whoever can still have his head to it.
-const manForIt = game => upForIt(game) ?? [selectedMan(game), firstToHead(game.simulation, game.team)].find(man => man && comesInTheAir(game.simulation, man));
+// Whoever of his is up for it already, or else his own man, or whoever can still have his head to it, or his own man when he is only just too late.
+function manForIt(game) {
+  const { simulation, team } = game, own = selectedMan(game);
+  return upForIt(game) ?? [own, firstToHead(simulation, team)].find(man => man && comesInTheAir(simulation, man)) ?? (own && nearlyComesInTheAir(simulation, own) ? own : null);
+}
+
 const upForIt = ({ simulation, team }) => isAnybodysBall(simulation) ? team.players.find(player => isLeaping(player) && simulation.time <= player.duel.leap.contactAt) : null;
 
 // With the ball at his foot the first tap has said it all: another one right after it means nothing.
