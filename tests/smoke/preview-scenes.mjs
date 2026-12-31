@@ -369,7 +369,7 @@ async function losesTheBallStandingStill(page) {
   assert.ok(taken, 'somebody takes the ball off him or fouls him');
 }
 
-// The shot is let go while the ball is still on its way, and nothing else is touched: he meets it as it bounces up.
+// The shot is let go as soon as the scene begins, and nothing else is touched: he does not wait for the ball to bounce.
 async function strikesTheBouncingBall(page) {
   await openPlayerScene(page, 'bouncing-ball');
   const { time } = sceneMatch('bouncing-ball'), { x, y } = await centreOf(page, 'shoot');
@@ -379,7 +379,7 @@ async function strikesTheBouncingBall(page) {
   await picture(page, `bouncing-ball-${page.position}`);
   await page.clock.resume();
   const { events } = await savedMatch(page);
-  assert.ok(events.some(event => event.time > time && event.type === 'shot' && event.style === 'halfVolley'), 'he strikes it on the half volley');
+  assert.ok(events.some(event => event.time > time && event.type === 'shot' && event.style === 'volley'), 'he strikes it before it is down');
 }
 
 // The pass is let go while the ball is still on its way to him: it goes on without a touch.
