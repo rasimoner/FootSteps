@@ -9,27 +9,39 @@ import { simulationPlayerAvailable } from './duel-state.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { pointDistance, subtractPoints } from './geometry.js';
 import { beginLeap, followLeap } from './leap.js';
+import { airRequestOf, isSteeredMan } from './steered-man.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
 
 const { acrobatics } = AERIAL, { stepSeconds: STEP } = MATCH_SIM_DATA.clock, KINDS = Object.keys(acrobatics.kinds), HALF_LENGTH = MATCH_SIM_DATA.pitch.length / 2;
-const { leastTechnique, dares, misses, lookSeconds } = acrobatics;
+const { leastTechnique, dares, misses, lookSeconds } = acrobatics, { stepsMetres: askedSteps, bicycleTurnDegrees, turnsIntoRiseSeconds, changesMindSeconds } = AERIAL.asked.acrobatic;
 
 /* A bicycle kick with the goal at his back, a volley lying sideways in the air, a header with a dive: only who has the technique for it tries one, and
    seldom, unless he is right under the ball with nobody near him. */
-export function prepareAcrobatics(simulation, control) {
+export function prepareAcrobatics(simulation) {
   if (!usesCareerGameplayRules(simulation) || !isAnybodysBall(simulation)) return;
   for (const player of simulationRuntime(simulation).players) {
-    if (player.id === control?.playerId && isSteered(control) || !canTry(simulation, player)) continue;
+    if (isSteeredMan(simulation, player)) { doAsAsked(simulation, player); continue; }
+    if (!canTry(simulation, player)) continue;
     const chance = acrobaticChance(simulation, player);
     if (chance && daresIt(simulation, player, chance)) { beginAcrobatic(simulation, player, chance); return; }
   }
 }
 
-const isSteered = ({ stick, action }) => !!stick?.strength || !!action;
+/* The man whom the player plays does it when he is told to with two quick taps, as soon as the ball and the way he stands allow one, and not otherwise. A
+   third tap takes it back until he has left the ground. The second tap finds him going up for a header already: he may still make it something else. */
+function doAsAsked(simulation, player) {
+  const { leap } = player.duel, isAsked = airRequestOf(simulation, player)?.taps === 2;
+  if (leap?.kind) { if (!isAsked && simulation.time - STEP < leap.takeoffAt) delete player.duel.leap; return; }
+  const chance = isAsked && canTry(simulation, player, changesMindSeconds) ? acrobaticChance(simulation, player, { settingsOf: asAsked }) : null;
+  if (chance) beginAcrobatic(simulation, player, chance);
+}
+
+// Told to do it he makes do with less time, takes a longer step for it and need not have his back quite to the goal.
+const asAsked = settings => ({ ...settings, leadSeconds: { ...settings.leadSeconds, least: settings.riseSeconds }, stepsMetres: Math.max(settings.stepsMetres, askedSteps), mostTurn: bicycleTurnDegrees * Math.PI / 180, turnsIntoRiseSeconds });
 
 // Whoever has bent his knees for a header may still think better of it, but not once he has left the ground.
-export function canTry({ ball, tick, time }, player) {
-  return player.slot !== 'GK' && pointDistance(player.position, ball.position) <= acrobatics.nearMetres && simulationPlayerAvailable(player) && !isOffTheGround(player, time - STEP)
+export function canTry({ ball, tick, time }, player, changesMind = 0) {
+  return player.slot !== 'GK' && pointDistance(player.position, ball.position) <= acrobatics.nearMetres && simulationPlayerAvailable(player) && !isOffTheGround(player, time - STEP - changesMind)
     && !player.duel.unsteady && !player.duel.tackle && (ball.excludedId !== player.id || tick >= ball.controlAfterTick) && isSkilled(player);
 }
 
@@ -38,12 +50,12 @@ const isOffTheGround = ({ duel: { leap } }, now) => !!leap && (!!leap.kind || no
 const isSkilled = player => player.attributes.technique >= leastTechnique || movesFor(name => player.attributes[name] ?? 0, player.slot).moves.includes('bicycle');
 
 /* The first kind that the ball, the goal and the way he stands and runs allow, with the moment and the place he meets it; null when there is none. */
-export function acrobaticChance(simulation, player, kinds = KINDS) {
+export function acrobaticChance(simulation, player, { kinds = KINDS, settingsOf = settings => settings } = {}) {
   const goal = { x: simulation.teams.find(({ id }) => id === player.teamId).direction * HALF_LENGTH, y: 0 };
   for (const kind of kinds) {
-    const settings = acrobatics.kinds[kind];
+    const settings = settingsOf(acrobatics.kinds[kind]);
     if (pointDistance(player.position, goal) > settings.goalMetres) continue;
-    const met = meetingFor(simulation.ball, player, { kind, settings, goal });
+    const met = meetingFor(simulation.ball, player, { kind, goal, settings });
     if (met) return { kind, goal, ...met };
   }
   return null;
@@ -77,11 +89,13 @@ const looks = ({ heading }) => ({ x: Math.cos(heading), y: Math.sin(heading) });
 /* How he has to stand to the goal and to the ball for each of them, or how far he may still have to turn his back to the goal before he leaves the
    ground. */
 const SUITS = {
-  bicycle: (player, { goal, verticalVelocity, seconds, settings }) => verticalVelocity < 0 && Math.acos(-cosineBetween(looks(player), subtractPoints(goal, player.position))) <= settings.turnsPerSecond * (seconds - settings.riseSeconds),
+  bicycle: (player, { goal, verticalVelocity, seconds, settings }) => verticalVelocity < 0 && Math.acos(-cosineBetween(looks(player), subtractPoints(goal, player.position))) <= turnUntilThen(settings, seconds),
   scissorVolley: (player, { velocity, goal, place, settings }) => Math.hypot(player.velocity.x, player.velocity.y) <= settings.mostSpeed && Math.abs(cosineBetween(velocity, subtractPoints(goal, place))) <= settings.goalCosine && cosineBetween(looks(player), velocity) <= settings.ballCosine,
   divingHeader: (player, { goal, place, settings }) => cosineBetween(player.velocity, subtractPoints(goal, player.position)) >= settings.goalCosine && Math.hypot(player.velocity.x, player.velocity.y) >= settings.leastSpeed
     && cosineBetween(subtractPoints(place, player.position), player.velocity) >= settings.goalCosine,
 };
+
+const turnUntilThen = ({ mostTurn = Math.PI, turnsPerSecond, riseSeconds, turnsIntoRiseSeconds = 0 }, seconds) => Math.min(mostTurn, turnsPerSecond * (seconds - riseSeconds + turnsIntoRiseSeconds));
 
 // What he turns to for it: his back to the goal, his chest to where the ball comes from, or his face to the goal.
 const FACES = {

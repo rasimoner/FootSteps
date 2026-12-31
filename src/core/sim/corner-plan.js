@@ -1,7 +1,7 @@
 import AERIAL from '../../data/aerial-play.json';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import { placesOutsideArea } from './corner-second-ball.js';
-import { crossSpot, CROSS_SPOTS, goalSide, runBegins } from './cross-spots.js';
+import { crossSpot, CROSS_SPOTS, goalSide, runBegins, shortCornerPlace } from './cross-spots.js';
 import { pointDistance } from './geometry.js';
 import { placeFromOwnGoal } from './own-goal.js';
 import { drawSimulationRandom } from './simulation-runtime.js';
@@ -10,7 +10,7 @@ const { servedShares, posts } = AERIAL.cross, { pitch: { goalWidth } } = MATCH_S
 
 /* A corner is played to one of three places, and a man runs to each of them: nobody can tell from their runs whom it is meant for. The one whom it suits
    best, by `cost`, gets the place that it is served to. */
-export function planCornerRuns(simulation, team, { runners, cost, side, served = drawServedSpot(simulation) }) {
+export function planCornerRuns(simulation, team, { runners, cost, side, served = drawServedSpot(simulation), offersShort = false }) {
   const way = { direction: team.direction, side }, free = [...runners], chosen = {};
   for (const name of [served, ...CROSS_SPOTS.filter(spot => spot !== served)]) {
     const spot = crossSpot(name, way), runner = free.reduce((best, next) => !best || cost(next, spot) < cost(best, spot) ? next : best, null);
@@ -18,7 +18,9 @@ export function planCornerRuns(simulation, team, { runners, cost, side, served =
     chosen[name] = runner.id;
     free.splice(free.indexOf(runner), 1);
   }
-  return chosen[served] == null ? null : { kind: 'cross', target: crossSpot(served, way), receiverId: chosen[served], side, runs: chosen };
+  if (chosen[served] == null) return null;
+  const plan = { kind: 'cross', target: crossSpot(served, way), receiverId: chosen[served], side, runs: chosen };
+  return offersShort && free.length ? { ...plan, shortId: takeNearest(free, shortCornerPlace(way)).id } : plan;
 }
 
 function drawServedSpot(simulation) {
@@ -29,7 +31,7 @@ function drawServedSpot(simulation) {
 /* Where they all stand for it, and once the taker runs up, where they run to: every runner has a man at his side, on the side of the goal, two more
    keep the posts, and one of each team waits outside the area. */
 export function cornerPlaces(simulation, restart, { isUnderWay }) {
-  const { teamId, delivery: { runs, side } } = restart, attack = simulation.teams.find(({ id }) => id === teamId), defence = simulation.teams.find(({ id }) => id !== teamId);
+  const { teamId, delivery: { runs, side, shortId } } = restart, attack = simulation.teams.find(({ id }) => id === teamId), defence = simulation.teams.find(({ id }) => id !== teamId);
   const way = { direction: attack.direction, side }, defenders = freeMen(defence), places = {};
   for (const [name, id] of Object.entries(runs)) {
     const begins = runBegins(name, way), marker = takeNearest(defenders, begins);
@@ -37,6 +39,7 @@ export function cornerPlaces(simulation, restart, { isUnderWay }) {
     if (marker) places[marker.id] = goalSide(places[id], way);
   }
   if (isUnderWay) return places;
+  if (shortId) places[shortId] = shortCornerPlace(way);
   for (const place of postsOf(defence)) sendNearest(places, defenders, place);
   const outside = placesOutsideArea(way);
   sendNearest(places, defenders, outside.defender);

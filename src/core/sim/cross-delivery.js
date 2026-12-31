@@ -23,7 +23,7 @@ export function planSimulationCross(simulation, taker) {
    those there who are near, and the middle one is meant unless he says otherwise. */
 export function planCareerCorner(simulation, taker, { spot, isPlayers }) {
   const team = simulation.teams.find(({ id }) => id === taker.teamId), plan = { runners: runnersOf(team, taker), side: Math.sign(spot.y) || 1 };
-  if (isPlayers) return planCornerRuns(simulation, team, { ...plan, cost: deliveryDistance, served: 'centre' }) ?? { kind: 'short' };
+  if (isPlayers) return planCornerRuns(simulation, team, { ...plan, cost: deliveryDistance, served: 'centre', offersShort: true }) ?? { kind: 'short' };
   if (deliverySkill(taker) < RESTART_DATA.delivery.minimumSkill) return { kind: 'short' };
   return planCornerRuns(simulation, team, { ...plan, cost: cornerTargetCost }) ?? { kind: 'short' };
 }

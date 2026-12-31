@@ -16,8 +16,8 @@ const HISTORICAL_VOLLEY = { leastTechnique: volleyTechnique, lowestMetres: volle
    who is good enough to strike it, but for the one whom the player steers: he strikes when he is told to. */
 export function isPlayedAsItComes(simulation, player) {
   const { ball } = simulation;
-  if (player.slot === 'GK') return false;
-  return !!ball.flight?.cross || usesCareerGameplayRules(simulation) && !isSteeredMan(simulation, player) && isAnybodysBall(simulation) && isInVolleyRange(simulation, player);
+  if (player.slot === 'GK' || isSteeredMan(simulation, player)) return false;
+  return !!ball.flight?.cross || usesCareerGameplayRules(simulation) && isAnybodysBall(simulation) && isInVolleyRange(simulation, player);
 }
 
 const isInVolleyRange = ({ teams }, { teamId, position }) => pointDistance(position, { x: teams.find(({ id }) => id === teamId).direction * MATCH_SIM_DATA.pitch.length / 2, y: 0 }) <= VOLLEY.farthestMetres;
@@ -56,8 +56,9 @@ export function aerialStrikeKind(player, ball, volley = HISTORICAL_VOLLEY) {
   return ball.height >= volley.lowestMetres && ball.height <= volley.highestMetres ? 'volley' : null;
 }
 
-// A ball that has bounced is met on its way up: right off the grass on the half volley, a little higher on the volley.
-export const strikeOnTheRise = ball => comesOffTheGrass(ball) ? 'halfVolley' : rises(ball) && ball.height <= RESTART_DATA.aerial.volleyMaximumHeight ? 'volley' : null;
+/* He who is told to strike it meets a ball that has bounced on its way up, right off the grass on the half volley and a little higher on the volley, and in
+   a career match one that comes down as well. */
+export const strikeAsAsked = (ball, volley = HISTORICAL_VOLLEY) => comesOffTheGrass(ball) ? 'halfVolley' : (rises(ball) || volley === VOLLEY && ball.height >= volley.lowestMetres) && ball.height <= volley.highestMetres ? 'volley' : null;
 
 const rises = ({ verticalVelocity }) => verticalVelocity >= RESTART_DATA.aerial.halfVolley.leastRiseMetresPerSecond;
 const comesOffTheGrass = ball => rises(ball) && ball.height <= RESTART_DATA.aerial.halfVolley.highestMetres;

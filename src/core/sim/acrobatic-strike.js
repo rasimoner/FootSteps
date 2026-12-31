@@ -4,22 +4,24 @@ import { emitSimulationEvent } from './ball-events.js';
 import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { pointDistance, vectorLength } from './geometry.js';
-import { atGoalWithHead } from './header-choice.js';
+import { askedCorner } from './asked-header.js';
+import { headerAtCorner } from './header-choice.js';
 import { recordSimulationFoul } from './refereeing.js';
 import { evaluateSimulationShot } from './shot-evaluation.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
+import { airRequestOf } from './steered-man.js';
 
 const { acrobatics: { kinds, danger, stray }, shot: { lowest, highest } } = AERIAL, { attributes: { maximum }, clock: { stepSeconds } } = MATCH_SIM_DATA;
 
 /* Whoever is up for an acrobatic strike and has the ball there: he has a boot as high as a man's chest, so with a rival next to him it is a foul more often
    than not. Null when the referee has stopped him. */
 export function acrobaticStrike(simulation, player, touching) {
-  const { kind } = player.duel.leap, quality = effectiveCareerSkill(player, 'technique') / maximum;
+  const { kind } = player.duel.leap, quality = effectiveCareerSkill(player, 'technique') / maximum, corner = askedCorner(simulation, player, { place: touching.position, asked: airRequestOf(simulation, player) });
   fallsDown(player);
-  if (kind === 'divingHeader') return { ...atGoalWithHead(simulation, player, { place: touching.position, velocity: touching.velocity, quality }), kind, quality };
+  if (kind === 'divingHeader') return { ...headerAtCorner(simulation, player, { place: touching.position, velocity: touching.velocity, quality, corner }), kind, quality };
   if (punishHighBoot(simulation, player, touching)) return null;
   const seen = evaluateSimulationShot(simulation, player), height = lowest + drawSimulationRandom(simulation) * (highest - lowest), share = 1 + (1 - quality) * stray.withoutSkill;
-  return { kind, result: 'shot', quality, option: { ...seen, style: kind, power: seen.power * kinds[kind].power, target: { ...seen.target, height }, body: { ...seen.body, turn: 0 }, errorShares: { angle: stray.angle * share, height: stray.height * share } } };
+  return { kind, result: 'shot', quality, option: { ...seen, style: kind, power: seen.power * kinds[kind].power, target: { ...seen.target, ...corner, height }, body: { ...seen.body, turn: 0 }, errorShares: { angle: stray.angle * share, height: stray.height * share } } };
 }
 
 function punishHighBoot(simulation, player, { position }) {

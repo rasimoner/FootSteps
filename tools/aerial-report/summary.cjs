@@ -45,4 +45,15 @@ function summarizeAerials(matches) {
     'a match, both teams': Object.fromEntries(names(matches.map(({ counts }) => counts)).map(name => [name, mean(matches.map(({ counts }) => counts[name]))])) };
 }
 
-module.exports = { summarizeAerials };
+// A whistle, or the keeper's hands on it before, leaves the player nothing to strike.
+const TAKEN_AWAY = ['foul', 'offside', 'keeperClaim', 'keeperPunch', 'save'];
+
+function tapRow(crosses) {
+  const tapped = crosses.filter(({ tapped }) => tapped), possible = tapped.filter(({ by }) => !TAKEN_AWAY.includes(by)), his = possible.filter(({ by }) => by === 'him');
+  return { crosses: crosses.length, tapped: tapped.length, 'a whistle or the keeper': tapped.length - possible.length, 'he strikes it %': share(possible, ({ by }) => by === 'him'), 'at goal %': share(his, ({ result }) => result === 'shot'),
+    'goal %': share(his, ({ isGoal }) => isGoal), 'acrobatic %': share(tapped, ({ isAcrobatic }) => isAcrobatic) };
+}
+
+const summarizeTaps = crosses => ({ 'one tap on Shoot for a cross': { corners: tapRow(crosses.filter(({ isCorner }) => isCorner)), 'open play': tapRow(crosses.filter(({ isCorner }) => !isCorner)), all: tapRow(crosses) } });
+
+module.exports = { summarizeAerials, summarizeTaps };

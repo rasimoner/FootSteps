@@ -1,6 +1,7 @@
 import { derbyCanShoot, derbyInputPhase } from '../../match/team-control.js';
 
 const names = { kickoff:'Santra', goalKick:'Aut', corner:'Korner', throwIn:'Taç', penalty:'Penaltı', freeKick:'Serbest vuruş' };
+const CORNERS = { nearPost:'Ön direk', centre:'Orta', farPost:'Arka direk', short:'Kısa korner' };
 const label = (element,value) => { if (element.textContent !== value) element.textContent = value; };
 
 // He has pressed already, and nobody has begun yet.
@@ -25,10 +26,14 @@ function hint(game,el) {
 }
 
 function careerHint(game,kind) {
+  if (kind === 'corner') return cornerHint(game);
   if (isAskedEarly(game)) return 'Hazır olur olmaz oynanacak';
   if (kind === 'throwIn') return 'Yönle adamını seç · AT';
   return game.othersMove && kind !== 'penalty' ? 'Hemen oyna ya da takımını bekle' : null;
 }
+
+// Where his thumb shows it to go now.
+const cornerHint = game => `${CORNERS[game.cornerFor] ?? CORNERS.centre} · ${isAskedEarly(game) ? 'hazır olur olmaz' : 'PAS'}`;
 
 export function renderActionButtons(game,el,compactDefense = false) {
   const waiting = derbyInputPhase(game), defending = game.defending;
@@ -37,11 +42,13 @@ export function renderActionButtons(game,el,compactDefense = false) {
   el('through').hidden = !!waiting || combined;
   renderHelpButton(game,el('helper'),combined);
   el('shoot').hidden = !derbyCanShoot(game) || combined;
-  if (compactDefense) label(el('run'),combined?'Depar ve Baskı':'Depar');
+  if (compactDefense) label(el('run'),combined?defenceLabel(game):'Depar');
   el('pass').hidden = waiting === 'penalty';
   renderActionLabels(el,{ waiting, defending });
   hint(game,el);
 }
+
+const defenceLabel = ({ clearsNext }) => clearsNext ? 'Uzaklaştır' : 'Depar ve Baskı';
 
 // It stays lit for as long as a team-mate presses for him.
 function renderHelpButton({ callsHelp },button,isShown) {

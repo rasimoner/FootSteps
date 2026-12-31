@@ -72,6 +72,13 @@ test('who will have it is settled a moment before the ball is there, and nobody 
   assert.ok(settled >= 4, `${settled} of 6`);
 });
 
+test('a shoulder in the air costs him his balance and not his head: he still has the ball', () => {
+  const match = duel({ defender: { height: 150, skill: 30 } }), { attacker, simulation } = match;
+  send(match, { by: match.passer, from: match.passer.position, to: match.place });
+  const each = () => { if (attacker.duel.leap) attacker.duel.unsteady = { kind: 'outmuscled', x: 0, y: 0, sinceTick: simulation.tick, untilTick: simulation.tick + 3 }; };
+  assert.equal(playUntil(match, header, { each })?.fromId, attacker.id);
+});
+
 test('nobody leaps for a long pass that comes to him alone: he lets it come down and takes it', () => {
   const match = duel();
   put(match.defender, { x: -45, y: -30 });

@@ -4,8 +4,10 @@ import { predictSimulationBall } from './ball-physics.js';
 import { pointDistance, subtractPoints, vectorLength } from './geometry.js';
 import { aerialSkill } from './leap-body.js';
 import { headHeightAt, isLeaping } from './leap.js';
+import { pressTiming } from './press-timing.js';
 import { recordSimulationFoul } from './refereeing.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
+import { airRequestOf } from './steered-man.js';
 
 const { duel: settings, quality } = AERIAL;
 
@@ -13,7 +15,7 @@ const { duel: settings, quality } = AERIAL;
 export function foreseeAerialDuel(simulation, now) {
   const heads = simulationRuntime(simulation).players.filter(isUpForIt).filter(({ duel }) => !duel.leap.beats), first = heads.reduce((soonest, next) => !soonest || next.duel.leap.contactAt < soonest.duel.leap.contactAt ? next : soonest, null);
   if (!first || first.duel.leap.contactAt - now > settings.knownSeconds) return;
-  const seconds = Math.max(0, first.duel.leap.contactAt - now), contact = { touching: predictSimulationBall(simulation.ball, seconds), time: first.duel.leap.contactAt };
+  const seconds = Math.max(0, first.duel.leap.contactAt - now), contact = contactAt(simulation, { touching: predictSimulationBall(simulation.ball, seconds), time: first.duel.leap.contactAt });
   const there = heads.map(player => ({ ...player, position: { x: player.position.x + player.velocity.x * seconds, y: player.position.y + player.velocity.y * seconds } }));
   const duel = drawAerialDuel(simulation, there.find(({ id }) => id === first.id), { contact, heads: there });
   if (!duel.loser) return;
@@ -24,13 +26,19 @@ export function foreseeAerialDuel(simulation, now) {
 /* Whose head it is when men of both teams are up for the same ball. `first` is the one whom it comes to first; one who was seen to win it before has it.
    The others come down without it, and one who has come into the back of his man may have pushed him. */
 export function settleAerialDuel(simulation, first, { touching, time }) {
-  const { players } = simulationRuntime(simulation), contact = { touching, time }, beats = first.duel.leap?.beats;
+  const { players } = simulationRuntime(simulation), contact = contactAt(simulation, { touching, time }), beats = first.duel.leap?.beats;
   const duel = beats ? { winner: first, loser: players.find(({ id }) => id === beats.id), contested: beats.contested } : drawAerialDuel(simulation, first, { contact, heads: players.filter(isUpForIt) });
   const { winner, loser } = duel;
   if (!loser) return duel;
   emitSimulationEvent(simulation, { type: 'aerialDuel', time, fromId: winner.id, toId: loser.id, teamId: winner.teamId, fromPos: { ...touching.position }, height: touching.height, success: true });
   if (isLeaping(loser)) loser.duel.leap.isLost = true;
   return duel;
+}
+
+// The man whom the player plays goes up with more in his legs when the press has come at the right moment.
+function contactAt(simulation, { touching, time }) {
+  const helped = simulationRuntime(simulation).players.find(player => airRequestOf(simulation, player));
+  return { touching, time, timed: helped ? { id: helped.id, timing: pressTiming(airRequestOf(simulation, helped), time) } : null };
 }
 
 const isUpForIt = player => isLeaping(player) && !player.duel.leap.kind && !player.duel.leap.isLost;
@@ -50,10 +58,10 @@ const strongest = (players, contact) => players.reduce((best, next) => !best || 
 // How far from the height of his leap the ball is there. Whoever stands under it gets nothing into it from his legs.
 const mistimedSeconds = ({ duel: { leap } }) => leap ? Math.abs(leap.apexAt - leap.contactAt) : quality.standingSeconds;
 
-function strengthOf(player, { touching, time }) {
+function strengthOf(player, { touching, time, timed }) {
   const toFace = subtractPoints(touching.position, player.position), facesIt = Math.cos(Math.atan2(-touching.velocity.y, -touching.velocity.x) - player.heading);
   return aerialSkill(player) * settings.skillWeight + (headHeightAt(player, time) - touching.height) * settings.heightWeight - vectorLength(toFace) * settings.placeWeight
-    - mistimedSeconds(player) * settings.mistimedWeight + facesIt * settings.facingItWeight;
+    - mistimedSeconds(player) * settings.mistimedWeight + facesIt * settings.facingItWeight + (timed?.id === player.id ? timed.timing * settings.timedWeight : 0);
 }
 
 // The one who has lost it may have brought the other out of his leap. Says whether the referee has stopped the match for it.

@@ -95,7 +95,7 @@ function prepareBallMovement(simulation, owned, control) {
   if (control?.derby) steerManualPlayer(simulation, control);
   prepareSimulationFoulRestart(simulation);
   prepareSimulationBicycle(simulation, control);
-  prepareAcrobatics(simulation, control);
+  prepareAcrobatics(simulation);
   prepareAerialChallenges(simulation, control);
   return prepareBallFlight(simulation, owned, control);
 }

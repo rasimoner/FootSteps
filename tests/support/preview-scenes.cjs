@@ -88,7 +88,11 @@ const shotAndSave = events => ({ shot: events.find(({ type }) => type === 'shot'
 
 const afterShot = (api, { stick, power }) => shotAndSave(playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'shot', power } : stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
 
-const afterCross = (api, stick) => shotAndSave(playOn(api, { input: () => stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
+// Şut is tapped once, so many seconds after the scene has begun, with the thumb where it is all the while.
+const afterCross = (api, { stick, tapAt }) => {
+  const events = playOn(api, { input: step => step === Math.round(tapAt / clock.stepSeconds) ? { ...stick, tapped: { action: 'shot', count: 1, secondsAgo: 0 } } : stick, seconds: LONGEST_SHOT_SECONDS, until: seen => seen.some(({ type }) => ['save', 'goal', 'wide'].includes(type)) });
+  return { ...shotAndSave(events), goal: events.find(({ type }) => type === 'goal') };
+};
 
 /* What becomes of his shot when the thumb stays on one spot of the goal, given to the shooter's right of its middle. `kind` is the way
    the thumb slides off the button: `placed` is down. */

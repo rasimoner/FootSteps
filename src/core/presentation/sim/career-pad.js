@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { presentation } from '../registry.js';
 import { M } from '../../state.js';
-import { careerControl, setCareerControl } from '../../match/team-control.js';
+import { careerControl, derbyInputPhase, setCareerControl } from '../../match/team-control.js';
 import { isShownByThumb } from '../santra/controls.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
 import { hasHint, renderActionButtons } from '../santra/action-labels.js';
@@ -76,10 +76,12 @@ function describePad(element,session) {
   element('game').hidden = !manual || !available();
 }
 
+const viewOfBall = ({ ball: { position } }, camera) => ({ position: new Vector3(position.x, 0, position.z), camera });
+
 function readCameraInput(controls, views) {
   const input = controls.read();
   if (!isShownByThumb(controls.pad, input)) return input;
-  const view = (input.action === 'pass' && views.freeKick) || views.defense;
+  const view = views.corner ?? ((input.action === 'pass' && views.freeKick) || views.defense);
   if (view) return careerScreenDirection(input, view.position, view.camera);
   return views.pass.onScreen(views.shot.onScreen(input));
 }
@@ -88,9 +90,9 @@ export function createCareerPad(surface,enter) {
   const element = addPad(surface);
   const aim = createFreeKickAim(element('game')), feedback = element('feedback'), signal = signalIn(feedback);
   const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal), createBeatenMenCall(signal), createTackleCue(element('game'), element('run')), createWonBallCall(signal)], [shotAim, passAim] = pointers;
-  let previous = null, steeringView, freeKickPassView;
+  let previous = null, steeringView, freeKickPassView, cornerView;
   const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
-  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView }));
+  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView, corner:cornerView }));
   bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {
     clear();
@@ -99,7 +101,7 @@ export function createCareerPad(surface,enter) {
   }
   function draw(frame,{ camera, ball },freeKickView) {
     const session = state();
-    freeKickPassView = freeKickView ? { position: new Vector3(frame.ball.position.x, 0, frame.ball.position.z), camera } : null;
+    [freeKickPassView, cornerView] = [freeKickView, derbyInputPhase(session) === 'corner'].map(isOn => isOn ? viewOfBall(frame, camera) : null);
     if (previous !== session || !enabled()) clear();
     previous = session;
     describePad(element,session);

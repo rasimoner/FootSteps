@@ -15,15 +15,20 @@ import { launchToArriveIn } from './ball-launch.js';
 import { lobSeconds } from './known-lobs.js';
 import { punishAerialPush, qualityOfHeader, settleAerialDuel } from './aerial-duel.js';
 import { acrobaticStrike } from './acrobatic-strike.js';
+import { chooseAskedHeader } from './asked-header.js';
 import { chooseHeader } from './header-choice.js';
+import { pressTiming, timedQuality } from './press-timing.js';
+import { airRequestOf, isSteeredMan } from './steered-man.js';
 import { foreheadHeading } from './header-flight.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { isLeaping } from './leap.js';
+import { isStickHeld } from './manual-shot-aim.js';
 import { firstTimeBoot } from './first-time-strike.js';
 import { drawSimulationRandom } from './simulation-runtime.js';
 
 export function redirectSimulationAerial(simulation, player, { touching, time }) {
   if (isLeaping(player)) return player.duel.leap.kind ? strikeInTheAir(simulation, player, { touching, time }) : headBall(simulation, player, { touching, time });
+  if (isSteeredMan(simulation, player)) return meetAsAsked(simulation, player, { touching, time });
   if (!simulation.clock.pauseHalfPreparation || !isPlayedAsItComes(simulation, player)) return false;
   Object.assign(simulation.ball, touching);
   const choice = chooseSimulationAerial(simulation, player, { touching, time });
@@ -38,10 +43,34 @@ function headBall(simulation, first, { touching, time }) {
   Object.assign(simulation.ball, touching);
   const duel = settleAerialDuel(simulation, first, { touching, time }), { winner } = duel;
   if (punishAerialPush(simulation, duel)) return true;
-  const met = { place: touching.position, velocity: touching.velocity, height: touching.height, quality: qualityOfHeader(winner, { touching, contested: duel.contested }) };
-  const choice = chooseHeader(simulation, winner, met);
-  strikeFirstTime(simulation, winner, { choice: { ...choice, quality: met.quality, facing: foreheadHeading(met, choice.option.target) }, touching, time });
+  const timing = timingOf(simulation, winner, time), quality = qualityOfHeader(winner, { touching, contested: duel.contested });
+  const met = { place: touching.position, velocity: touching.velocity, height: touching.height, quality: timing == null ? quality : timedQuality(quality, timing) };
+  const choice = (isSteeredMan(simulation, winner) ? chooseAskedHeader : chooseHeader)(simulation, winner, met);
+  strikeFirstTime(simulation, winner, { choice: { ...choice, timing, quality: met.quality, facing: foreheadHeading(met, choice.option.target) }, touching, time });
   return true;
+}
+
+// How well the player has timed his press, null for everybody else and when he has not pressed.
+function timingOf(simulation, player, time) {
+  const asked = airRequestOf(simulation, player);
+  return asked ? pressTiming(asked, time) : null;
+}
+
+/* The man whom the player plays strikes a ball as it comes only when he is told to. One that comes to his head without a leap he heads, and one that is
+   to be got away he meets with whatever he has there. */
+function meetAsAsked(simulation, player, { touching, time }) {
+  const asked = airRequestOf(simulation, player), { height } = touching;
+  if (!asked) return false;
+  if (height >= RESTART_DATA.aerial.headHeight) return headBall(simulation, player, { touching, time });
+  if (asked.action !== 'clear' || height < AERIAL.asked.coming.lowestMetres) return false;
+  Object.assign(simulation.ball, touching);
+  strikeFirstTime(simulation, player, { choice: { kind: 'volley', result: 'clearance', timing: pressTiming(asked, time), option: kickedAway(simulation, player, asked) }, touching, time });
+  return true;
+}
+
+function kickedAway(simulation, { teamId, position }, asked) {
+  const { footSpeed: speed, footMetres } = AERIAL.asked.clear, { direction } = simulation.teams.find(({ id }) => id === teamId), way = isStickHeld(asked) ? Math.atan2(asked.y, asked.x) : Math.atan2(0, direction);
+  return { speed, target: insidePitch({ x: position.x + Math.cos(way) * footMetres, y: position.y + Math.sin(way) * footMetres }) };
 }
 
 // Lying in the air. When the referee has seen a foul in it, the ball is dead.
@@ -57,7 +86,7 @@ export function strikeFirstTime(simulation, player, { choice, touching, time }) 
   settleSimulationPass(simulation, { position: touching.position, controlled: true, playerId: player.id, teamId: player.teamId, time });
   const index = emitSimulationEvent(simulation, { type: 'aerialContact', time, kind: choice.kind, result: choice.result,
     fromId: player.id, teamId: player.teamId, fromPos: { ...touching.position }, toPos: { ...choice.option?.target ?? touching.position }, height: touching.height,
-    ...(choice.manner ? { manner: choice.manner, quality: choice.quality, facing: choice.facing } : {}), ...withBoot(simulation, player, { choice, time }) });
+    ...(choice.timing == null ? {} : { timing: choice.timing }), ...(choice.manner ? { manner: choice.manner, quality: choice.quality, facing: choice.facing } : {}), ...withBoot(simulation, player, { choice, time }) });
   if (choice.result === 'shot') releaseOpenPlayShot(simulation, player, { ...choice.option, contactTime: time });
   else if (choice.result === 'pass') releaseHeadPass(simulation, player, { ...choice.option, startHeight: touching.height, contactTime: time, style: choice.kind });
   else releaseAerialClearance(simulation, player, { choice, touching, time });
@@ -84,7 +113,7 @@ function releaseHeadPass(simulation, player, { speed, ...option }) {
 }
 
 function releaseAerialClearance(simulation, player, { choice, touching, time }) {
-  const { target, flight } = choice.option ? headedAway(simulation, { ...choice, touching }) : hitAway(simulation, player, touching);
+  const { target, flight } = choice.option ? headedAway(simulation, { quality: choice.timing, ...choice, touching }) : hitAway(simulation, player, touching);
   Object.assign(simulation.ball, flight, { ownerId: null, flight: null, shot: null, carry: null, control: null, assist: null,
     teamId: player.teamId, lastTouchId: player.id, lastTouchTeamId: player.teamId, excludedId: player.id,
     controlAfterTick: simulation.tick + player.limits.reactionTicks, backpassTeamId: null });

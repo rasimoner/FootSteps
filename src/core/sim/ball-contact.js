@@ -115,7 +115,8 @@ function recoveringFromContact(simulation, player) {
 // A man needs his balance, and a leg to spare, to play the ball: the one of a tackle is on its way to it already.
 const hasNoFootFree = (simulation, player) => isInShoulderRun(simulation, player) || !!player.duel.unsteady || !!player.duel.tackle && usesCareerGameplayRules(simulation);
 
-const cannotPlayYet = (simulation, player) => hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
+// Up in the air for it he needs his head alone, whatever a shoulder has done to him.
+const cannotPlayYet = (simulation, player) => !isLeaping(player) && hasNoFootFree(simulation, player) || recoveringFromContact(simulation, player);
 
 const leavesBallAlone = (simulation, player) => leavesToCarrier(simulation, player) || letsItRun(simulation, player);
 

@@ -21,18 +21,18 @@ export function createPassMark(container) {
       meant = passShown(session, meant);
       const receiver = frame.phase === 'playing' && isMarkedNow(session) && meant ? frame.players.find(({ id }) => id === meant.receiverId) : null;
       if (!receiver) { clear(); return; }
-      const shown = isInPicture(receiver.position, camera) ? bow : arrow;
+      const place = meant.place ? { x: meant.place.x, z: meant.place.y } : receiver.position, shown = isInPicture(place, camera) ? bow : arrow;
       show(shown);
       shown.dataset.outlook = meant.outlook;
-      if (shown === arrow) Object.assign(arrow.style, arrowAtEdge(frame.ball.position, receiver.position, camera));
-      else drawBow(lines, bowOnScreen(receiver.position, camera));
+      if (shown === arrow) Object.assign(arrow.style, arrowAtEdge(frame.ball.position, place, camera));
+      else drawBow(lines, bowOnScreen(place, camera));
     },
     clear,
   };
 }
 
-// A throw is aimed at a man too, also while the match waits for it.
-const isMarkedNow = ({ waiting }) => !waiting || waiting === 'throwIn';
+// A throw is aimed at a man too, and a corner at the place he runs to, also while the match waits for it.
+const isMarkedNow = ({ waiting }) => !waiting || waiting === 'throwIn' || waiting === 'corner';
 
 function drawBow(lines, bow) {
   const points = bow.map(({ x, y }) => `${x.toFixed(4)},${(-y).toFixed(4)}`).join(' ');

@@ -22,7 +22,7 @@ Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz
 | D | Aşırtma | Sert şut | Plase şut | Şut çalımı |
 | E | Gökkuşağı | Topu öne açıp depar | Makas (step-over) | Dönüş (roulette) |
 
-Top size gelirken D (Şut) daha önce bırakılırsa ve top yerden sekip kalkıyorsa oyuncu durdurmadan vurur: yarım vole veya vole, gösterdiğiniz köşeye. Tuş basılı tutulursa ya da top alçalıyorsa önce indirir. Durdurmadan vuruşun sapması biraz fazladır.
+Top havadan size gelirken tuşların anlamı topun yerinden gelir; bkz. [Oyuncunun hava topu](#oyuncunun-hava-topu).
 
 **Koşarken çalım.** Kariyer Oyuncu modunda dört çalım ve topu açıp depar koşarken de yapılır, oyuncu durmaz. Zamanı sen seçersin: rakip 1-2,5 metre önündeyken yaparsan ters ayakta kalır ve ekranda "Ters ayak!" yazar; üstüne geldikten sonra yaparsan topu alır; çok erken yaparsan çalımı okur. Joystick koşudan sapıyorsa rakibin o yanından geçersin, sapmıyorsa oyuncu boş yanı seçer. Aynı adama aynı çalımı tekrarlarsan daha yakınına gelmen gerekir. Rakip yoksa hareket boşa gitmez, koşuna devam edersin.
 
@@ -176,9 +176,9 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 ### Hava topu (kariyer)
 - Havadaki her topa (orta, korner, uzun pas, kaleci vuruşu, serbest vuruş, uzaklaştırma, taç) her takımdan topla ilk buluşabilecek oyuncu gider. Orta ise, rakip yakınsa ya da kendi kalesinin önündeyse sıçrar; yalnızsa topun inmesini bekleyip kontrol eder.
 - Alnın çıktığı yükseklik boy, güç ve koşudan gelir: 1,81 m'lik oyuncu yerinde yaklaşık 2,1 m'ye, koşarak 2,25 m'ye ulaşır. Havadayken yönünü değiştiremez.
-- İki rakip aynı topa çıkarsa kafa yeteneği, yer, zamanlama ve yükseklik kazananı belirler. Rakibinin sırtına çıkan iterse fauldür.
+- İki rakip aynı topa çıkarsa kafa yeteneği, yer, zamanlama ve yükseklik kazananı belirler. Rakibinin sırtına çıkan iterse fauldür. Havada yenen omuz oyuncunun kafayı vurmasını engellemez.
 - Kafa vuruşunun türü yere göre seçilir: kaleye, sıyırma, yere çakma, arkadaşına indirme, ileri aktarma, uzaklaştırma. Topun çıkış yönü ve hızı gelen topa, alnın yönüne ve vuruşun ne kadar temiz olduğuna bağlıdır.
-- Kornerde üç oyuncu ön direğe, penaltı noktasına ve arka direğe koşar; top bunlardan birine gider. Savunma koşanları kale tarafından tutar, iki oyuncu direklerde kalır. Her takımdan bir oyuncu, dışarı çıkan top için ceza sahasının dışında bekler. Kaleci yetişebildiği topa çıkar, kalabalıksa yumruklar.
+- Kornerde üç oyuncu ön direğe, penaltı noktasına ve arka direğe koşar; top bunlardan birine gider. Savunma koşanları kale tarafından tutar, iki oyuncu direklerde kalır. Her takımdan bir oyuncu, dışarı çıkan top için ceza sahasının dışında bekler. Kaleci yetişebildiği topa çıkar, kalabalıksa yumruklar. Çıkmaya karar verdikten sonra, rakip belirgin biçimde önce yetişmedikçe dönmez.
 - Röveşata, uçarak kafa ve yan makas voleyi yalnız tekniği 74 ve üstü (ya da röveşata yeteneği olan) oyuncu dener. Iskalayabilir, yere düşer ve 1,2-1,4 sn geç kalkar. Ayağı bir rakibin başına yakın gelirse faul olabilir.
 
 ### Oyuncunun pası
@@ -241,6 +241,22 @@ Devre arası ekranı geçici olarak tam ekranı kapatır ve basılı dokunma/kla
 ### Kariyer duran top uzmanları
 
 V2, iki takım için penaltılarda bitiricilik (%60) ve soğukkanlılığa (%40), şut mesafesindeki doğrudan frikiklerde bitiricilik ve tekniğe (eşit ağırlık) göre sahadaki uygun oyuncuyu seçer. Kırmızı kartlı, yerdeki ve kaleci rolündeki oyuncular uzman havuzuna girmez. Eşit puanlarda kadro sırası kullanılır; rastgele sayı tüketilmez. Uzak ve endirekt frikiklerde mevcut yakın oyuncu seçimi korunur. Vuruş sırasında oyuncu değişirse çıkan uzmanın yerine otomatik olarak yedek değil, kalan uygun uzman seçilir. 2D, 3D Menajer ve Oyuncu aynı kararı kullanır; manuel nişan ve vuruş komutları değişmez. Free-kick kararı oyuncunun düdük anındaki uzak konumundan değil, duran topun gerçek noktasından değerlendirilir.
+
+### Oyuncunun hava topu
+
+Yeni tuş yoktur. Top ayaktayken Şut, Pas ve Ara Pası her zamanki işini yapar, ikinci dokunuş hiçbir şey yapmaz. Top havada oyuncuya gelirken:
+
+- **Şut'a tek dokunuş:** yüksekliğe göre kafa ya da vole. Joystick köşeyi seçer. Parmağı yukarı kaydırmak kaleciyi aşan, sağa kaydırmak sert vuruş, aşağı kaydırmak yere çakmadır.
+- **Şut'a çift dokunuş** (arada en çok 0,35 sn): akrobatik vuruş. İlk dokunuş beklemeden kafayı hazırlar, ikincisi onu çevirir. Sırtı kaleye dönükse röveşata, top yandan bel hizasında geliyorsa yan makas vole, alçak ve önündeyse uçarak kafa. O duruşta ya da o oyuncuyla olmuyorsa en iyi normal vuruş yapılır. Üçüncü dokunuş, ayaklar yerden kesilmeden, akrobatik vuruşu geri alır. İkinci dokunuşun topun gelmesinden en az yarım saniye önce olması gerekir; ayaklar kesildikten 0,1 sn sonrasına kadar da kabul edilir.
+- **Pas:** gösterdiği arkadaşına indirir. **Ara Pası:** koşan arkadaşının önüne aktarır.
+- **Savunmada müdahale tuşu:** zıplayıp joystick yönüne uzaklaştırır. Top adamına havadan gelirken tuşta "Uzaklaştır" yazar.
+- **Hiçbir şeye basılmazsa** oyuncu yine topa çıkar: hücumda şut çekmez, arkadaşına indirir; savunmada uzaklaştırır. Kendi takımının yalnız ona gelen uzun pasını kafayla oynamaz, kontrol eder.
+- **Zamanlama** (`press-timing.js`): en iyi an, temastan 0,35 sn önce. 0,3 sn erken ve 0,25 sn geç basış affedilir. Doğru anda basan daha sert ve daha isabetli vurur, kafa mücadelesini de daha sık kazanır.
+- **Koşu yardımı** (`under-the-ball.js`): joystick boştaysa ya da kabaca topun ineceği yeri gösteriyorsa oyuncu oraya kendisi gider. Joystick açıkça başka yeri gösteriyorsa karışılmaz. Top zaten durduğu yere bel hizasında iniyorsa ve rakip daha önce yetişmiyorsa yerinde bekler.
+- **Seçili oyuncu:** ortada ya da rakibin de çıktığı topta, topa ilk yetişecek oyuncu kendiliğinden seçilir. Basış, topa sıçramış arkadaş varsa onun içindir.
+- **Korner:** joystick ön direği, ortayı, arka direği ya da kısa korneri seçer; seçilen yer sahada işaretlenir ve ipucunda yazar.
+
+Kurallar (yükseklik, mücadele, faul, ıskalama) iki modda ve rakipte aynıdır; oyuncunun farkı yalnız ne istediği, nereye nişan aldığı ve ne zaman bastığıdır.
 
 ### 3D kariyerde elle kullanılan duran toplar
 

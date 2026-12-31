@@ -380,7 +380,10 @@ V2 aktif maçının motor kontrol noktası isteğe bağlı değerler taşır:
 - `player.motionMode` artık `leap` da olabilir: sıçrayan oyuncu. Her adımda yeniden kurulur.
 - `player.role` artık `aerial` da olabilir: havadaki topa giden oyuncu.
 - `ball.restart.delivery.runs` ve `side`: kornerde ön direğe, ortaya ve arka direğe koşan oyuncular ve kornerin kullanıldığı yan.
-- Olaylar: `aerialDuel`, `leap`, `aerialMiss`, `acrobaticPreparation`; `aerialContact` olayında `manner` ve `quality`; `foul` olayında `inTheAir`.
+- `ball.restart.delivery.shortId`: kısa korner için yaklaşan oyuncu. `delivery.served`: oyuncu korneri nereye kullandı (`nearPost`, `centre`, `farPost`, `short`).
+- Olaylar: `aerialDuel`, `leap`, `aerialMiss`, `acrobaticPreparation`; `aerialContact` olayında `manner`, `quality` ve oyuncu bastıysa zamanlaması `timing` (0-1); `foul` olayında `inTheAir`.
+
+Oyuncunun hava topu isteği (`airRequest`) kaydedilmez: basış, dokunma ekranının anlık durumudur.
 
 Eski açık maçlarda bunların hiçbiri yoktur; skor, saat ve top konumu değişmeden devam eder.
 

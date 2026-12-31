@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { summarizeAerials } = require('../tools/aerial-report/summary.cjs');
+const { summarizeAerials, summarizeTaps } = require('../tools/aerial-report/summary.cjs');
+const { outcomeOf } = require('../tools/aerial-report/player-taps.cjs');
 const { highBallWatcher } = require('../tools/aerial-report/high-balls.cjs');
 const { aerialStrikes } = require('../tools/aerial-report/strikes.cjs');
 
@@ -26,6 +27,14 @@ test('the aerial report tells what became of the headers', () => {
   const { 'balls struck out of the air': { headers }, 'what a header is meant for': manners } = summarizeAerials([match({ strikes })]);
   assert.deepEqual([headers['a match'], headers.shots, headers.goals, headers.passes, headers['goal %']], [3, 2, 1, 1, 50]);
   assert.deepEqual(Object.keys(manners), ['down', 'goal']);
+});
+
+test('the report of the player counts what he strikes of the crosses that nobody has taken away from him', () => {
+  const contact = { type: 'aerialContact', kind: 'header', result: 'shot', fromId: 'h1', timing: 1 }, cross = events => ({ isCorner: true, tapped: true, ...outcomeOf(events, 'h1') });
+  const crosses = [cross([contact, { type: 'goal' }]), cross([{ ...contact, fromId: 'a1' }]), cross([{ type: 'offside' }]), cross([{ type: 'keeperClaim' }]), { isCorner: false, tapped: false, by: 'nobody' }];
+  const { corners, all } = summarizeTaps(crosses)['one tap on Shoot for a cross'];
+  assert.deepEqual([corners.tapped, corners['a whistle or the keeper'], corners['he strikes it %'], corners['goal %']], [4, 2, 50, 100]);
+  assert.deepEqual([all.crosses, all['acrobatic %']], [5, 0]);
 });
 
 function watchedMatch() {
