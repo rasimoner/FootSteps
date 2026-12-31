@@ -1,0 +1,255 @@
+{
+ "first": 1600,
+ "fixtures": 16,
+ "tremble": 0,
+ "all": {
+  "the player": {
+   "passes": 1998,
+   "to the one he shows %": 96.5,
+   "kept %": 79.9,
+   "to an opponent %": 16.9,
+   "whistle %": 2.5,
+   "offside %": 2.4,
+   "taken by him %": 63.4,
+   "speed m/s": 12.18,
+   "metres": 9.25,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.91
+  },
+  "the team itself": {
+   "passes": 341,
+   "to the one he shows %": 100,
+   "kept %": 79.8,
+   "to an opponent %": 12.9,
+   "whistle %": 7,
+   "offside %": 4.7,
+   "taken by him %": 63.3,
+   "speed m/s": 7.96,
+   "metres": 7.78,
+   "let go to contact s": null,
+   "speed at touch m/s": 5.78
+  }
+ },
+ "lane": {
+  "open, under 20 m": {
+   "passes": 479,
+   "to the one he shows %": 95.8,
+   "kept %": 92.5,
+   "to an opponent %": 6.1,
+   "whistle %": 0.4,
+   "offside %": 0.2,
+   "taken by him %": 74.3,
+   "speed m/s": 11.98,
+   "metres": 8,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.93
+  },
+  "open, 20 m +": {
+   "passes": 116,
+   "to the one he shows %": 99.1,
+   "kept %": 94.8,
+   "to an opponent %": 0,
+   "whistle %": 1.7,
+   "offside %": 1.7,
+   "taken by him %": 76.7,
+   "speed m/s": 14.16,
+   "metres": 26.02,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.93
+  },
+  "closed": {
+   "passes": 1403,
+   "to the one he shows %": 96.5,
+   "kept %": 74.4,
+   "to an opponent %": 22,
+   "whistle %": 3.2,
+   "offside %": 3.2,
+   "taken by him %": 58.5,
+   "speed m/s": 12.17,
+   "metres": 9.26,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.91
+  }
+ },
+ "the team, lane": {
+  "open, under 20 m": {
+   "passes": 134,
+   "to the one he shows %": 100,
+   "kept %": 70.9,
+   "to an opponent %": 15.7,
+   "whistle %": 13.4,
+   "offside %": 11.2,
+   "taken by him %": 56.7,
+   "speed m/s": 8.33,
+   "metres": 9.62,
+   "let go to contact s": null,
+   "speed at touch m/s": 5.75
+  },
+  "open, 20 m +": {
+   "passes": 17,
+   "to the one he shows %": 100,
+   "kept %": 82.4,
+   "to an opponent %": 5.9,
+   "whistle %": 11.8,
+   "offside %": 0,
+   "taken by him %": 64.7,
+   "speed m/s": 14.67,
+   "metres": 22.67,
+   "let go to contact s": null,
+   "speed at touch m/s": 6.7
+  },
+  "closed": {
+   "passes": 190,
+   "to the one he shows %": 100,
+   "kept %": 85.8,
+   "to an opponent %": 11.6,
+   "whistle %": 2.1,
+   "offside %": 0.5,
+   "taken by him %": 67.9,
+   "speed m/s": 7.81,
+   "metres": 6.98,
+   "let go to contact s": null,
+   "speed at touch m/s": 5.77
+  }
+ },
+ "distance": {
+  "5-12 m": {
+   "passes": 1219,
+   "to the one he shows %": 95.6,
+   "kept %": 82.9,
+   "to an opponent %": 15.8,
+   "whistle %": 0.7,
+   "offside %": 0.9,
+   "taken by him %": 67.3,
+   "speed m/s": 11.67,
+   "metres": 7.5,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.91
+  },
+  "12-20 m": {
+   "passes": 435,
+   "to the one he shows %": 98.2,
+   "kept %": 73.3,
+   "to an opponent %": 21.1,
+   "whistle %": 5.3,
+   "offside %": 4.6,
+   "taken by him %": 57.2,
+   "speed m/s": 12.41,
+   "metres": 13.27,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.85
+  },
+  "20-30 m": {
+   "passes": 344,
+   "to the one he shows %": 97.7,
+   "kept %": 77.6,
+   "to an opponent %": 15.4,
+   "whistle %": 4.9,
+   "offside %": 4.9,
+   "taken by him %": 57.3,
+   "speed m/s": 13.89,
+   "metres": 25.87,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 10.24
+  }
+ },
+ "press": {
+  "0.1 s": {
+   "passes": 1008,
+   "to the one he shows %": 96.9,
+   "kept %": 78,
+   "to an opponent %": 19.1,
+   "whistle %": 2.3,
+   "offside %": 2.3,
+   "taken by him %": 60.6,
+   "speed m/s": 10.99,
+   "metres": 9.43,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 8.55
+  },
+  "0.4 s": {
+   "passes": 990,
+   "to the one he shows %": 96.1,
+   "kept %": 81.9,
+   "to an opponent %": 14.5,
+   "whistle %": 2.6,
+   "offside %": 2.5,
+   "taken by him %": 66.2,
+   "speed m/s": 12.53,
+   "metres": 8.85,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 10.1
+  }
+ },
+ "pressure": {
+  "opponent under 2 m": {
+   "passes": 768,
+   "to the one he shows %": 96.4,
+   "kept %": 74.9,
+   "to an opponent %": 20.2,
+   "whistle %": 4.7,
+   "offside %": 4.9,
+   "taken by him %": 58.2,
+   "speed m/s": 12.14,
+   "metres": 8.67,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.94
+  },
+  "opponent farther": {
+   "passes": 1230,
+   "to the one he shows %": 96.6,
+   "kept %": 83.1,
+   "to an opponent %": 14.8,
+   "whistle %": 1.1,
+   "offside %": 0.8,
+   "taken by him %": 66.6,
+   "speed m/s": 12.2,
+   "metres": 9.62,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.9
+  }
+ },
+ "phone": {
+  "upright": {
+   "passes": 992,
+   "to the one he shows %": 97.1,
+   "kept %": 82.8,
+   "to an opponent %": 14.9,
+   "whistle %": 1.5,
+   "offside %": 1.5,
+   "taken by him %": 65.1,
+   "speed m/s": 12.13,
+   "metres": 8.92,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.91
+  },
+  "sideways": {
+   "passes": 1006,
+   "to the one he shows %": 95.9,
+   "kept %": 77.1,
+   "to an opponent %": 18.8,
+   "whistle %": 3.4,
+   "offside %": 3.3,
+   "taken by him %": 61.6,
+   "speed m/s": 12.23,
+   "metres": 9.37,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.91
+  }
+ },
+ "kind": {
+  "pass": {
+   "passes": 1998,
+   "to the one he shows %": 96.5,
+   "kept %": 79.9,
+   "to an opponent %": 16.9,
+   "whistle %": 2.5,
+   "offside %": 2.4,
+   "taken by him %": 63.4,
+   "speed m/s": 12.18,
+   "metres": 9.25,
+   "let go to contact s": 0.06,
+   "speed at touch m/s": 9.91
+  }
+ }
+}

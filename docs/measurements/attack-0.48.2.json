@@ -136,6 +136,73 @@
    "somebody runs forward %": 38.7
   }
  },
+ "the tackles of both teams": {
+  "all": {
+   "a match": 28.83,
+   "won": 12.93,
+   "loose": 2.16,
+   "missed": 13.74,
+   "won %": 44.9
+  },
+  "standing": {
+   "a match": 27.09,
+   "won": 12.93,
+   "loose": 1.87,
+   "missed": 12.3,
+   "won %": 47.7
+  },
+  "sliding": {
+   "a match": 1.73,
+   "won": 0,
+   "loose": 0.29,
+   "missed": 1.45,
+   "won %": 0
+  },
+  "a good tackler, 75 and more": {
+   "a match": 8.07,
+   "won": 3.36,
+   "loose": 0.85,
+   "missed": 3.86,
+   "won %": 41.6,
+   "a minute before the ball": 9.42,
+   "won a minute before the ball": 3.92
+  },
+  "one of 60 to 75": {
+   "a match": 9.64,
+   "won": 4.81,
+   "loose": 0.77,
+   "missed": 4.06,
+   "won %": 49.9,
+   "a minute before the ball": 7.31,
+   "won a minute before the ball": 3.65
+  },
+  "a poor one, below 60": {
+   "a match": 11.12,
+   "won": 4.76,
+   "loose": 0.54,
+   "missed": 5.82,
+   "won %": 42.8,
+   "a minute before the ball": 4.88,
+   "won a minute before the ball": 2.09
+  }
+ },
+ "eight seconds after the other team has it": {
+  "every second": {
+   "moments": 34716,
+   "won %": 35.6,
+   "foul %": 8.5,
+   "stopped %": 7.8,
+   "they keep it %": 46.7
+  }
+ },
+ "when a pass comes to its man": {
+  "the first touch": {
+   "passes": 5681,
+   "nearest opponent, m": 6.95,
+   "within 2.5 m %": 6.7,
+   "within 4 m %": 16.3
+  }
+ },
  "a match, both teams": {
   "passes": 56.55,
   "completedPasses": 46.27,

@@ -119,6 +119,11 @@
    "won %": 29.8,
    "foul %": 7.7
   },
+  "hammers the button every 0.5 s": {
+   "moments": 1529,
+   "won %": 39.2,
+   "foul %": 10.1
+  },
   "taps the button every 0.7 s": {
    "moments": 1529,
    "won %": 52.2,
