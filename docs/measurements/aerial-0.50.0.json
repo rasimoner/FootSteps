@@ -1,0 +1,483 @@
+{
+ "first": 10000,
+ "matches": 1200,
+ "tactics": {},
+ "what meets a ball in the air first": {
+  "corner": {
+   "a match": 1.72,
+   "head %": 81.9,
+   "chest %": 0.4,
+   "thigh %": 0.1,
+   "foot %": 1.5,
+   "hands %": 8.2,
+   "nobody, on the grass %": 2.9,
+   "out %": 0,
+   "over a head %": 90.9
+  },
+  "cross": {
+   "a match": 2.12,
+   "head %": 46.7,
+   "chest %": 4,
+   "thigh %": 1.3,
+   "foot %": 26.3,
+   "hands %": 6.1,
+   "nobody, on the grass %": 9.9,
+   "out %": 0.3,
+   "over a head %": 53.4
+  },
+  "freeKick": {
+   "a match": 0.19,
+   "head %": 81.9,
+   "chest %": 0.9,
+   "thigh %": 0,
+   "foot %": 1.3,
+   "hands %": 3.9,
+   "nobody, on the grass %": 3.4,
+   "out %": 0,
+   "over a head %": 83.2
+  },
+  "throwIn": {
+   "a match": 0,
+   "head %": null,
+   "chest %": null,
+   "thigh %": null,
+   "foot %": null,
+   "hands %": null,
+   "nobody, on the grass %": null,
+   "out %": null,
+   "over a head %": null
+  },
+  "long pass": {
+   "a match": 1.37,
+   "head %": 37.2,
+   "chest %": 13.1,
+   "thigh %": 3.5,
+   "foot %": 17.3,
+   "hands %": 0,
+   "nobody, on the grass %": 24.3,
+   "out %": 0.1,
+   "over a head %": 30.7
+  },
+  "short lob": {
+   "a match": 1.26,
+   "head %": 18.2,
+   "chest %": 8.6,
+   "thigh %": 2.9,
+   "foot %": 11.8,
+   "hands %": 0,
+   "nobody, on the grass %": 32.3,
+   "out %": 0,
+   "over a head %": 15.1
+  },
+  "headed pass": {
+   "a match": 2.1,
+   "head %": 2.7,
+   "chest %": 1.4,
+   "thigh %": 1.1,
+   "foot %": 21.4,
+   "hands %": 0,
+   "nobody, on the grass %": 73.4,
+   "out %": 0,
+   "over a head %": 6.2
+  },
+  "clearance": {
+   "a match": 1.03,
+   "head %": 1.1,
+   "chest %": 3.3,
+   "thigh %": 0.5,
+   "foot %": 1.1,
+   "hands %": 0,
+   "nobody, on the grass %": 92.7,
+   "out %": 1.1,
+   "over a head %": 2
+  },
+  "punch": {
+   "a match": 0.24,
+   "head %": 0,
+   "chest %": 0,
+   "thigh %": 0,
+   "foot %": 0,
+   "hands %": 0,
+   "nobody, on the grass %": 100,
+   "out %": 0,
+   "over a head %": 0
+  },
+  "goalKick": {
+   "a match": 0.3,
+   "head %": 47.1,
+   "chest %": 5.3,
+   "thigh %": 5.3,
+   "foot %": 20.2,
+   "hands %": 0,
+   "nobody, on the grass %": 17.9,
+   "out %": 0.8,
+   "over a head %": 39.2
+  },
+  "punt": {
+   "a match": 0.07,
+   "head %": 0,
+   "chest %": 0,
+   "thigh %": 0,
+   "foot %": 0,
+   "hands %": 0,
+   "nobody, on the grass %": 100,
+   "out %": 0,
+   "over a head %": 0
+  },
+  "all": {
+   "a match": 10.39,
+   "head %": 33.7,
+   "chest %": 4.4,
+   "thigh %": 1.5,
+   "foot %": 14.4,
+   "hands %": 2.7,
+   "nobody, on the grass %": 37.1,
+   "out %": 0.2,
+   "over a head %": 35.9
+  }
+ },
+ "balls struck out of the air": {
+  "headers": {
+   "a match": 4.007,
+   "shots": 0.993,
+   "goals": 0.151,
+   "passes": 2.112,
+   "clearances": 0.901,
+   "goal %": 15.2,
+   "on target %": 57.6
+  },
+  "volleys and half volleys": {
+   "a match": 0.413,
+   "shots": 0.284,
+   "goals": 0.056,
+   "passes": 0.003,
+   "clearances": 0.126,
+   "goal %": 19.6,
+   "on target %": 50.4
+  },
+  "bicycle kicks": {
+   "a match": 0.011,
+   "shots": 0.011,
+   "goals": 0.003,
+   "passes": 0,
+   "clearances": 0,
+   "goal %": 23.1,
+   "on target %": 69.2
+  },
+  "scissor volleys": {
+   "a match": 0.002,
+   "shots": 0.002,
+   "goals": 0,
+   "passes": 0,
+   "clearances": 0,
+   "goal %": 0,
+   "on target %": 50
+  },
+  "diving headers": {
+   "a match": 0.003,
+   "shots": 0.003,
+   "goals": 0.001,
+   "passes": 0,
+   "clearances": 0,
+   "goal %": 33.3,
+   "on target %": 66.7
+  }
+ },
+ "what a header is meant for": {
+  "clear": {
+   "a match": 0.901,
+   "shots": 0,
+   "goals": 0,
+   "passes": 0,
+   "clearances": 0.901,
+   "goal %": null,
+   "on target %": null
+  },
+  "down": {
+   "a match": 0.208,
+   "shots": 0.208,
+   "goals": 0.022,
+   "passes": 0,
+   "clearances": 0,
+   "goal %": 10.4,
+   "on target %": 60.8
+  },
+  "flickOn": {
+   "a match": 0.97,
+   "shots": 0,
+   "goals": 0,
+   "passes": 0.97,
+   "clearances": 0,
+   "goal %": null,
+   "on target %": null
+  },
+  "glance": {
+   "a match": 0.284,
+   "shots": 0.284,
+   "goals": 0.048,
+   "passes": 0,
+   "clearances": 0,
+   "goal %": 16.7,
+   "on target %": 66.6
+  },
+  "goal": {
+   "a match": 0.501,
+   "shots": 0.501,
+   "goals": 0.082,
+   "passes": 0,
+   "clearances": 0,
+   "goal %": 16.3,
+   "on target %": 51.1
+  },
+  "lay": {
+   "a match": 1.143,
+   "shots": 0,
+   "goals": 0,
+   "passes": 1.143,
+   "clearances": 0,
+   "goal %": null,
+   "on target %": null
+  }
+ },
+ "in the box": {
+  "who has it first": {
+   "a match": 2.65,
+   "the defence %": 59.1,
+   "the defence without its keeper %": 54.2
+  }
+ },
+ "the keeper before his goal": {
+  "corner": {
+   "a match": 1.72,
+   "has it first %": 8.2
+  },
+  "cross": {
+   "a match": 2.12,
+   "has it first %": 6.1
+  },
+  "freeKick": {
+   "a match": 0.19,
+   "has it first %": 3.9
+  },
+  "all": {
+   "a match": 4.03,
+   "has it first %": 6.9
+  }
+ },
+ "in the air, a match": {
+  "both teams": {
+   "duels": 2.375,
+   "leaps": 8.181,
+   "misses": 0.056,
+   "fouls": 0.116
+  }
+ },
+ "a match, both teams": {
+  "passes": 87.198,
+  "completedPasses": 70.33,
+  "resolvedPasses": 87.198,
+  "passDistance": 740.711,
+  "dribbles": 69.736,
+  "dribbleDistance": 534.492,
+  "beats": 20.063,
+  "tackles": 19.219,
+  "tacklesWon": 8.638,
+  "tacklesLoose": 5.09,
+  "tacklesMissed": 5.491,
+  "duels": 64.763,
+  "fouls": 3.373,
+  "yellow": 0.005,
+  "red": 0.004,
+  "advantages": 0.597,
+  "ballWins": 23.963,
+  "shots": 8.838,
+  "shotsOnTarget": 5.338,
+  "goals": 2.232,
+  "xg": 1.108,
+  "blocks": 1.133,
+  "saves": 3.106,
+  "posts": 0.563,
+  "interceptions": 6.026,
+  "possessions": 32.578,
+  "possessionSeconds": 384.945,
+  "controlSeconds": 188.113,
+  "controls": 114.578,
+  "offsides": 1.772,
+  "crosses": 4.027,
+  "corners": 1.887,
+  "headers": 4.433,
+  "looseBalls": 6.609,
+  "wide": 2.868,
+  "keeperClaims": 0.993,
+  "penalties": 0.109,
+  "heelPasses": 2.001,
+  "userGoals": 1.255,
+  "opponentGoals": 0.978
+ },
+ "summary": {
+  "passes": {
+   "mean": 87.19833333333334,
+   "error": 0.545649508951009
+  },
+  "completedPasses": {
+   "mean": 70.33,
+   "error": 0.5171047852323576
+  },
+  "resolvedPasses": {
+   "mean": 87.19833333333334,
+   "error": 0.545649508951009
+  },
+  "passDistance": {
+   "mean": 740.7110280151181,
+   "error": 2.521366026497798
+  },
+  "dribbles": {
+   "mean": 69.73583333333333,
+   "error": 0.2145870003951276
+  },
+  "dribbleDistance": {
+   "mean": 534.4920542121238,
+   "error": 2.7147386648741154
+  },
+  "beats": {
+   "mean": 20.063333333333333,
+   "error": 0.16082302108477214
+  },
+  "tackles": {
+   "mean": 19.219166666666666,
+   "error": 0.1510351621839123
+  },
+  "tacklesWon": {
+   "mean": 8.638333333333334,
+   "error": 0.10442342279333228
+  },
+  "tacklesLoose": {
+   "mean": 5.09,
+   "error": 0.06413536040057335
+  },
+  "tacklesMissed": {
+   "mean": 5.490833333333334,
+   "error": 0.06811686779127771
+  },
+  "duels": {
+   "mean": 64.76333333333334,
+   "error": 0.3706016142466923
+  },
+  "fouls": {
+   "mean": 3.3725,
+   "error": 0.05106927610523467
+  },
+  "yellow": {
+   "mean": 0.005,
+   "error": 0.002036980872737037
+  },
+  "red": {
+   "mean": 0.004166666666666667,
+   "error": 0.001860279144387243
+  },
+  "advantages": {
+   "mean": 0.5966666666666667,
+   "error": 0.02200643539881226
+  },
+  "ballWins": {
+   "mean": 23.963333333333335,
+   "error": 0.16566222209174752
+  },
+  "shots": {
+   "mean": 8.838333333333333,
+   "error": 0.09784527576262946
+  },
+  "shotsOnTarget": {
+   "mean": 5.338333333333333,
+   "error": 0.07021075478896607
+  },
+  "goals": {
+   "mean": 2.2325,
+   "error": 0.04661261589444075
+  },
+  "xg": {
+   "mean": 1.1080290954036665,
+   "error": 0.017638456910737937
+  },
+  "blocks": {
+   "mean": 1.1325,
+   "error": 0.03752427163733768
+  },
+  "saves": {
+   "mean": 3.1058333333333334,
+   "error": 0.051483140330601744
+  },
+  "posts": {
+   "mean": 0.5625,
+   "error": 0.02226587172440109
+  },
+  "interceptions": {
+   "mean": 6.025833333333333,
+   "error": 0.07317513564899998
+  },
+  "possessions": {
+   "mean": 32.57833333333333,
+   "error": 0.17625722325065357
+  },
+  "possessionSeconds": {
+   "mean": 384.94533333332123,
+   "error": 0.37963718346154957
+  },
+  "controlSeconds": {
+   "mean": 188.11349999999788,
+   "error": 0.49521626047050477
+  },
+  "controls": {
+   "mean": 114.57833333333333,
+   "error": 0.5304572834554531
+  },
+  "offsides": {
+   "mean": 1.7725,
+   "error": 0.03541811596570196
+  },
+  "crosses": {
+   "mean": 4.0275,
+   "error": 0.0619178054940392
+  },
+  "corners": {
+   "mean": 1.8875,
+   "error": 0.03950813533759563
+  },
+  "headers": {
+   "mean": 4.4325,
+   "error": 0.06950384402439438
+  },
+  "looseBalls": {
+   "mean": 6.609166666666667,
+   "error": 0.09907025097339096
+  },
+  "wide": {
+   "mean": 2.868333333333333,
+   "error": 0.05165590388944054
+  },
+  "keeperClaims": {
+   "mean": 0.9925,
+   "error": 0.028890767841991554
+  },
+  "penalties": {
+   "mean": 0.10916666666666666,
+   "error": 0.009457746142609566
+  },
+  "heelPasses": {
+   "mean": 2.0008333333333335,
+   "error": 0.04067985601936947
+  },
+  "userGoals": {
+   "mean": 1.255,
+   "error": 0.03271567729282694
+  },
+  "opponentGoals": {
+   "mean": 0.9775,
+   "error": 0.0267349413547332
+  },
+  "tacklesWon %": {
+   "mean": 44.94645102545203,
+   "error": 0.6480492051302518
+  }
+ }
+}
