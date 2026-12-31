@@ -36,14 +36,16 @@ test('a boot in the way shuts a pass, and one that comes too late does not', () 
   assert.ok(open.passTo(free).safe);
 });
 
-test('a pass needs more room before the own goal than before the other one, and more from a poor foot', () => {
-  const room = ({ metres, skill }) => {
-    const scene = withTheBall({ metres, skill }), mate = scene.mate(0, [metres - 15, 0]);
-    for (let y = 0; y < 12; y += 0.1) { scene.rival(0, [metres - 8, y]); if (scene.passTo(mate).safe) return y; }
+test('a pass needs more room before the own goal than before the other one, and the farther it goes; whoever plays it', () => {
+  const room = ({ metres, skill = 70, length = 15 }) => {
+    const scene = withTheBall({ metres }), mate = scene.mate(0, [metres - length, 0]);
+    scene.owner.attributes.passing = skill;
+    for (let y = 0; y < 12; y += 0.1) { scene.rival(0, [metres - length / 2, y]); if (scene.passTo(mate).safe) return y; }
     return Infinity;
   };
-  assert.ok(room({ metres: 95, skill: 70 }) > room({ metres: 30, skill: 70 }));
-  assert.ok(room({ metres: 50, skill: 30 }) > room({ metres: 50, skill: 90 }));
+  assert.ok(room({ metres: 95 }) > room({ metres: 30 }));
+  assert.ok(room({ metres: 50, length: 25 }) > room({ metres: 50, length: 10 }));
+  assert.equal(room({ metres: 50, skill: 30 }), room({ metres: 50, skill: 90 }), 'the better foot is to find his man more often, not to try more');
   assert.ok(lane.clearMetres.ownGoal > lane.clearMetres.theirGoal);
 });
 

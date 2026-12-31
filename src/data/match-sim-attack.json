@@ -4,7 +4,7 @@
     "lobMetres": {"least": 10, "most": 48, "moreRoom": 2, "moreRoomAcross": 0.8, "crossIsShared": 2},
     "clearMetres": {"ownGoal": 1, "theirGoal": 0.6},
     "underwayMetres": 0.1,
-    "strayWeight": 0.8,
+    "strayMetresPerMetre": 0.0336,
     "spareMetres": 0.8,
     "metresPerSecond": 4
   },
