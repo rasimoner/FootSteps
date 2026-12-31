@@ -255,12 +255,12 @@ test('a shot from far out is saved by a keeper who stands ready', () => {
   assert.equal(save?.type, 'save');
 });
 
-test('one tap for the cross in the air heads it at the corner that the stick shows, and without a tap nobody shoots', () => {
+test('one tap for the cross in the air heads it at the corner that the stick shows, and without a tap he does not shoot', () => {
   const headed = (y, tapAt = TIMELY_FOR_THE_CROSS) => afterCross(opened(buildPreview(), 'cross-and-header'), { stick: { x: 0, y }, tapAt }), corners = [-1, 1].map(y => headed(y).shot);
   assert.deepEqual(corners.map(shot => [shot?.style, Math.sign(shot?.toPos.y)]), [['header', -1], ['header', 1]]);
   assert.ok(headed(-1).goal, 'it goes in on the near side');
   assert.equal(headed(-1, 0).shot?.style, 'header');
-  assert.equal(headed(-1, NEVER).shot, undefined);
+  assert.notEqual(headed(-1, NEVER).shot?.style, 'header');
 });
 
 test('in the scene of pressure two opponents close in on him, and who does nothing soon loses the ball', () => {

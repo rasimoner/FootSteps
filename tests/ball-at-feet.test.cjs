@@ -20,7 +20,8 @@ const MOST_CURVES_TO_A_TAKER = 2;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
 // A ball that comes back to the goalkeeper is not drawn rolling at his feet, and may turn a hand's breadth from them: that is so in about one stretch in thirty, and in none of these.
-const UNDISTURBED = [3, 6, 7];
+// Nor does one that drops from his chest while he turns brush his calf in any of them, as it does for one picture of the stretch of seed 3.
+const UNDISTURBED = [6, 7, 8];
 const MATCHES = { manager: api => findPlayOfBoth(api, { mode: 'manager', seconds: 25 }).frames, player: api => findPlayOfBoth(api, { mode: 'player', seconds: 25, seeds: UNDISTURBED }).frames, 'three boots at one ball': api => findCrowdedBall(api).frames,
   'passes that come hard': api => recordStretch(api, { mode: 'player', seed: 8, skipSeconds: 10, seconds: 14 }) };
 

@@ -95,10 +95,12 @@ test('the bow stays while the ball is on its way to him, and goes when he has it
   assert.ok(!isShown());
 });
 
-test('the man he would throw to is marked while the match waits for the throw, and nobody at any other dead ball', async () => {
+test('the man he would throw to or cross the corner to is marked while the match waits for him, and nobody at any other dead ball', async () => {
   const { man, draw, isShown } = await pictureOf(Object.keys(PHONES)[0]), pass = { receiverId: man.id, outlook: 'open' };
-  draw(pass, undefined, 'throwIn');
-  assert.ok(isShown());
-  draw(pass, undefined, 'corner');
+  for (const waiting of ['throwIn', 'corner']) {
+    draw(pass, undefined, waiting);
+    assert.ok(isShown(), waiting);
+  }
+  draw(pass, undefined, 'goalKick');
   assert.ok(!isShown());
 });

@@ -101,16 +101,20 @@ test('lack of skill, close pressure and a cross outside actual reach do not prod
   }
 });
 
-for (const manual of [false, true]) for (const direction of [-1, 1]) {
-  test(`career entry uses the shared physical bicycle while ${manual ? 'player' : 'manager'} mode, direction ${direction}`, () => {
-    const { game, controller, player, simulation } = bicycleCareer(direction);
-    game.api.resumeLive();
-    controller.manual = manual;
-    controller.selectedId = player.id;
-    for (let tick = 0; tick < 10; tick++) game.api.stepDerby(controller, {});
-    assert.ok(simulation.events.some(event => event.type === 'shot' && event.style === 'bicycle'));
-  });
+// The player's taps come while the ball is on its way.
+const TAPPED_BEFORE_SECONDS = 0.3;
+
+function hasBicycle(direction, { manual, taps = 0 }) {
+  const { game, controller, player, simulation } = bicycleCareer(direction, manual ? TAPPED_BEFORE_SECONDS : 0);
+  game.api.resumeLive();
+  Object.assign(controller, { manual, selectedId: player.id });
+  for (let tick = 0; tick < 14; tick++) game.api.stepDerby(controller, tick === 0 && taps ? { tapped: { action: 'shot', count: taps, secondsAgo: 0 } } : {});
+  return simulation.events.some(event => event.type === 'shot' && event.style === 'bicycle');
 }
+
+for (const direction of [-1, 1]) test(`career entry uses the shared physical bicycle, in player mode only for two taps, direction ${direction}`, () => {
+  assert.deepEqual([{ manual: false }, { manual: true, taps: 2 }, { manual: true, taps: 1 }, { manual: true }].map(mode => hasBicycle(direction, mode)), [true, true, false, false]);
+});
 
 test('a defender arriving during take-off can intercept the same cross before the striker', () => {
   const fixture = incoming(1), { simulation, player } = fixture;

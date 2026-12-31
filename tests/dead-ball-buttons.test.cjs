@@ -34,7 +34,7 @@ test('the hint tells him what he can do at a dead ball, and that he has been hea
   deadBall(scene,{kind:'goalKick'},{waiting:'goalKick',othersMove:false});
   assert.deepEqual(told(),['Aut','Yön ver · PAS basılı tut ve bırak']);
   deadBall(scene,{kind:'corner',input:{action:'pass'}});
-  assert.deepEqual(told(),['Korner','Hazır olur olmaz oynanacak']);
+  assert.deepEqual(told(),['Korner','Orta · hazır olur olmaz']);
   assert.equal(api.hasHint(scene.game),true);
   deadBall(scene,{kind:'corner',stage:'runup',input:{action:'pass'}});
   assert.equal(api.hasHint(scene.game),false);

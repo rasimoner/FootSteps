@@ -88,9 +88,10 @@ const shotAndSave = events => ({ shot: events.find(({ type }) => type === 'shot'
 
 const afterShot = (api, { stick, power }) => shotAndSave(playOn(api, { input: step => step === LOOKS_UP_STEPS ? { ...stick, action: 'shot', power } : stick, seconds: LONGEST_SHOT_SECONDS, until: events => !!shotAndSave(events).save }));
 
-// Şut is tapped once, so many seconds after the scene has begun, with the thumb where it is all the while.
+// Şut is tapped once, so many seconds after the scene has begun, and the thumb shows the corner from then on: before that it would lead him away.
 const afterCross = (api, { stick, tapAt }) => {
-  const events = playOn(api, { input: step => step === Math.round(tapAt / clock.stepSeconds) ? { ...stick, tapped: { action: 'shot', count: 1, secondsAgo: 0 } } : stick, seconds: LONGEST_SHOT_SECONDS, until: seen => seen.some(({ type }) => ['save', 'goal', 'wide'].includes(type)) });
+  const tapStep = Math.round(tapAt / clock.stepSeconds), input = step => step < tapStep ? {} : { ...stick, ...(step === tapStep && { tapped: { action: 'shot', count: 1, secondsAgo: 0 } }) };
+  const events = playOn(api, { input, seconds: LONGEST_SHOT_SECONDS, until: seen => seen.some(({ type }) => ['save', 'goal', 'wide'].includes(type)) });
   return { ...shotAndSave(events), goal: events.find(({ type }) => type === 'goal') };
 };
 
