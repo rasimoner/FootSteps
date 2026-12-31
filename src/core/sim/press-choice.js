@@ -8,14 +8,15 @@ import { backLineMetres } from './back-line.js';
 import { leavesBallToReceiver, simulationInterceptPlan } from './ball-chasing.js';
 import { goalSideOf, metresFromOwnGoal } from './own-goal.js';
 import { simulationRuntime } from './simulation-runtime.js';
+import { activeStrike } from './strike-process.js';
 
 const settings = DEFENCE_DATA.press;
 
 /* Who of a team can stand in the way of the man with the ball the soonest, the best one first, with the place where he meets him.
    Whoever has been run past is nearer to the ball than the man in front of it and still not the one to go. A man of the back line
    leaves it for a ball that has come up to it, not for one far ahead. A ball that comes past within reach of somebody's foot is his. */
-export function pressingOrder(simulation, team, { candidates = outfieldOf(team), lineMetres }) {
-  const threat = threatOf(simulation), looks = looksAhead(threat, team);
+export function pressingOrder(simulation, team, { candidates = outfieldOf(team), lineMetres, threat = threatOf(simulation) }) {
+  const looks = looksAhead(threat, team);
   return candidates.filter(simulationPlayerAvailable).map(player => ({ player, ...(isAtBall(simulation, player) ? { place: threat.position, seconds: 0 } : meetingWith(player, looks)) }))
     .map(option => ({ ...option, cost: option.seconds + reluctance(option, { team, lineMetres }) })).toSorted((left, right) => left.cost - right.cost);
 }
@@ -43,7 +44,7 @@ const outfieldOf = ({ players }) => players.filter(({ slot }) => slot !== 'GK');
    he reads the game, the less of a chance a runner has to be past him by then. */
 export function pressingTarget(player, { place, threat }) {
   const skill = effectiveCareerSkill(player, 'positioning') / MATCH_SIM_DATA.attributes.maximum, share = settings.foreseesLeastShare + settings.foreseesSkillShare * skill;
-  const now = threat.position, away = pointDistance(player.position, now) || 1, short = Math.min(1, MATCH_SIM_DATA.roles.holderStandOffDistance / away);
+  const now = threat.position, away = pointDistance(player.position, now) || 1, short = Math.min(1, (threat.isReceiver ? settings.receiverStandOffMetres : MATCH_SIM_DATA.roles.holderStandOffDistance) / away);
   const beside = { x: now.x + (player.position.x - now.x) * short, y: now.y + (player.position.y - now.y) * short };
   return { x: beside.x + (place.x - beside.x) * share, y: beside.y + (place.y - beside.y) * share };
 }
@@ -53,6 +54,18 @@ export function threatOf(simulation) {
   const { ball } = simulation, { byId } = simulationRuntime(simulation), carrier = byId.get(ball.ownerId ?? ball.carry?.playerId);
   if (carrier) return carrier;
   return { position: ball.flight?.target ?? ball.position, velocity: { x: 0, y: 0 } };
+}
+
+/* The same as one sees it who reads the game: once a leg swings for a pass, the man it is meant for. Whoever goes there while the ball is on its way
+   is beside him when it comes. */
+export function foreseenThreat(simulation) {
+  const { ownerId, carry, flight } = simulation.ball, target = passUnderFoot(simulation)?.target ?? (ownerId == null && !carry ? flight?.target : null);
+  return target ? { position: target, velocity: { x: 0, y: 0 }, isReceiver: true, isUnderFoot: ownerId != null } : threatOf(simulation);
+}
+
+function passUnderFoot({ ball, time }) {
+  const strike = activeStrike(ball);
+  return strike?.action === 'pass' && strike.contactAt != null && strike.contactAt - time <= settings.readsStrikeSeconds ? strike : null;
 }
 
 // Where somebody stands in the way of that man, moment after moment: the same for whoever asks.
@@ -82,20 +95,19 @@ function reluctance({ player, place }, { team, lineMetres }) {
 }
 
 // A pass that is being struck everybody sees at once.
-const seesPassStruck = ({ tick, ball: { flight } }) => flight?.launchTick >= tick - 1;
+const seesPassStruck = ({ tick, ball: { flight } }, threat) => threat.isUnderFoot || flight?.launchTick >= tick - 1;
 
 // The man who comes right at him he does not have to think about either.
 const isRunAt = ({ position }, threat) => pointDistance(position, threat.position) <= settings.seesAtOnceMetres && closingSpeed(threat, position) >= settings.comesAtHimSpeed;
 
 // Whether anybody of a team may have to go for the ball before his next decision is due.
-export function hasToReact(simulation, { players }) {
-  const threat = threatOf(simulation);
-  return seesPassStruck(simulation) || players.some(player => isRunAt(player, threat));
+export function hasToReact(simulation, { players }, threat) {
+  return seesPassStruck(simulation, threat) || players.some(player => isRunAt(player, threat));
 }
 
 // Somebody else sees a moment later that it is his turn; whoever presses or runs for the ball already keeps at it.
-export const canPressNow = (simulation, player) => player.role === 'press' || runsForBall(player.role) || player.nextDecisionTick <= simulation.tick
-  || seesPassStruck(simulation) || isRunAt(player, threatOf(simulation));
+export const canPressNow = (simulation, player, threat) => player.role === 'press' || runsForBall(player.role) || player.nextDecisionTick <= simulation.tick
+  || seesPassStruck(simulation, threat) || isRunAt(player, threat);
 export const runsForBall = role => role === 'intercept' || role === 'recover';
 
 // The man the player steers does as he likes: he is the one who presses only while he is at the ball or runs at it.
