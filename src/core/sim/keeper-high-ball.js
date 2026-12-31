@@ -4,6 +4,7 @@ import { predictSimulationBall, simulationBallLandingSeconds } from './ball-phys
 import { effectiveCareerKeeperSkill, effectiveCareerSkill } from './career-attributes.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { pointDistance, vectorLength } from './geometry.js';
+import { headMeeting } from './head-meeting.js';
 import { metresFromOwnGoal } from './own-goal.js';
 import { simulationPlayerArrival } from './player-arrival.js';
 
@@ -17,7 +18,7 @@ export function highBallToTake(simulation, team, keeper) {
   const meeting = firstAt(ball, keeper, settings.handsMetres);
   if (!meeting || !isBeforeGoal(meeting.position, team)) return null;
   const ahead = keeper.keeper.mode === 'rush' ? 0 : settings.aheadSeconds + (1 - effectiveCareerSkill(keeper, 'positioning') / maximum) * settings.unsureSeconds;
-  return rivalsOf(simulation, team).some(rival => rival.id !== ball.flight.fromId && (firstAt(ball, rival, MATCH_SIM_DATA.ball.reachableHeight)?.seconds ?? Infinity) < meeting.seconds + ahead) ? null : meeting.position;
+  return rivalsOf(simulation, team).some(rival => rival.id !== ball.flight.fromId && (headMeeting(rival, ball)?.seconds ?? Infinity) < meeting.seconds + ahead) ? null : meeting.position;
 }
 
 // Where and when somebody can have the ball first, who reaches as high as that.

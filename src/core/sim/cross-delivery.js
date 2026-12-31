@@ -1,6 +1,8 @@
 import { effectiveCareerSkill } from './career-attributes.js';
 import MATCH_SIM_DATA from '../../data/match-sim.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
+import AERIAL from '../../data/aerial-play.json';
+import { planCornerRuns } from './corner-plan.js';
 import { nearestKnownContact } from './known-lobs.js';
 import { simulationPassFlight } from './pass-flight.js';
 import { curlShare, strikeContactOn } from './strike-contact.js';
@@ -8,21 +10,27 @@ import { pointDistance } from './geometry.js';
 import { emitSimulationEvent } from './ball-events.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 
-export function planSimulationCross(simulation, taker, aerialTarget = false) {
+export function planSimulationCross(simulation, taker) {
   const settings = RESTART_DATA.delivery;
-  const skill = (effectiveCareerSkill(taker, 'passing') + effectiveCareerSkill(taker, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
-  if (skill < settings.minimumSkill) return { kind: 'short' };
+  if (deliverySkill(taker) < settings.minimumSkill) return { kind: 'short' };
   const team = simulation.teams.find(team => team.id === taker.teamId);
-  return simulationBoxDelivery(team, taker.id, aerialTarget ? cornerTargetCost : undefined);
-}
-
-export function simulationBoxDelivery(team, takerId, cost = deliveryDistance) {
-  const spot = RESTART_DATA.delivery.runnerPositions[0];
-  const target = { x: spot.x * team.direction, y: spot.y };
-  const runners = team.players.filter(player => player.slot !== 'GK' && player.id !== takerId && !player.sentOff);
-  const receiver = runners.sort((a, b) => cost(a, target) - cost(b, target))[0];
+  const spot = settings.runnerPositions[0], target = { x: spot.x * team.direction, y: spot.y };
+  const receiver = runnersOf(team, taker).sort((a, b) => deliveryDistance(a, target) - deliveryDistance(b, target))[0];
   return receiver ? { kind: 'cross', target, receiverId: receiver.id } : { kind: 'short' };
 }
+
+/* A corner in a career match: the computer has its best headers of a ball run for it, wherever they come from, and serves one of them; the player finds
+   those there who are near, and the middle one is meant unless he says otherwise. */
+export function planCareerCorner(simulation, taker, { spot, isPlayers }) {
+  const team = simulation.teams.find(({ id }) => id === taker.teamId), plan = { runners: runnersOf(team, taker), side: Math.sign(spot.y) || 1 };
+  if (isPlayers) return planCornerRuns(simulation, team, { ...plan, cost: deliveryDistance, served: 'centre' }) ?? { kind: 'short' };
+  if (deliverySkill(taker) < RESTART_DATA.delivery.minimumSkill) return { kind: 'short' };
+  return planCornerRuns(simulation, team, { ...plan, cost: cornerTargetCost }) ?? { kind: 'short' };
+}
+
+const runnersOf = (team, taker) => team.players.filter(player => player.slot !== 'GK' && player.id !== taker.id && !player.sentOff);
+
+const deliverySkill = taker => (effectiveCareerSkill(taker, 'passing') + effectiveCareerSkill(taker, 'technique')) / (2 * MATCH_SIM_DATA.attributes.maximum);
 
 function deliveryDistance(player, target) {
   return pointDistance(player.position, target);
@@ -47,7 +55,11 @@ export function simulationDeliveryFlight(simulation, owner, option) {
     arrivalHeight: arrivalHeight(simulation, owner, option), contact: deliveryContact(simulation, owner, option) });
 }
 
-const arrivalHeight = (simulation, owner, option) => simulationCrossCandidate(simulation, owner, option) ? RESTART_DATA.delivery.arrivalHeight : 0;
+// As high as a man gets his head to with a leap.
+function arrivalHeight(simulation, owner, option) {
+  if (!simulationCrossCandidate(simulation, owner, option)) return 0;
+  return usesCareerGameplayRules(simulation) ? AERIAL.cross.arrivalHeight : RESTART_DATA.delivery.arrivalHeight;
+}
 
 // The usual lob that this one flies like, near enough to look at whether it gets there; null for one that is headed or struck harder.
 export function knownLob(simulation, owner, option) {
@@ -59,8 +71,16 @@ export function knownLob(simulation, owner, option) {
 export function deliveryContact(simulation, owner, option) {
   if (option.restartKind === 'throwIn') return strikeContactOn('thrown');
   if (option.style === 'header') return strikeContactOn('header');
-  if (simulationCrossCandidate(simulation, owner, option)) return strikeContactOn('cross', option.strike, curlShare(owner));
+  if (simulationCrossCandidate(simulation, owner, option)) return crossContact(simulation, owner, option);
   return strikeContactOn(option.lofted ? 'loft' : 'pass', option.strike);
+}
+
+/* A corner that bends away from the goal sets out towards the goal line, and over it when it bends far: he puts less on that one. */
+function crossContact(simulation, owner, { strike, restartKind }) {
+  const contact = strikeContactOn('cross', strike, curlShare(owner));
+  if (restartKind !== 'corner' || !usesCareerGameplayRules(simulation)) return contact;
+  const { direction } = simulation.teams.find(({ id }) => id === owner.teamId), bendsAway = contact.right * simulation.ball.position.y * direction > 0;
+  return bendsAway ? { ...contact, right: contact.right * AERIAL.cross.bendsAwayShare } : contact;
 }
 
 export function recordSimulationCross(simulation, owner, option) {

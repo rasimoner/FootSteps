@@ -60,6 +60,7 @@ export function integrateSimPlayer(player, control, { aim, brake, followsLine } 
 
 function runTowards(player, control, { aim, brake, followsLine }) {
   if (isKeeperDown(player)) { slideToLanding(player); return; }
+  if (player.motionMode === 'leap') { flyOn(player); return; }
   if (player.motionMode === 'sharpTurn' && !hasArrived(player)) { turnSharply(player, aim); return; }
   const turning = isTouchDefense(player, control);
   const desired = desiredPlayerVelocity(player, { turning, aim, followsLine });
@@ -67,6 +68,12 @@ function runTowards(player, control, { aim, brake, followsLine }) {
   easeManualRun(player, desired, control);
   const next = accelerateInsidePitch(player, desired, brake);
   moveOn(player, turning ? turnDefensiveRun(player, desired, next) : next);
+}
+
+// What he has set off with carries him: in the air he only turns his body.
+function flyOn(player) {
+  faceSimulationPlayer(player, player.facingTarget);
+  moveOn(player, limitTurnAtBoundary(player, player.velocity));
 }
 
 function moveOn(player, velocity) {

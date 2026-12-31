@@ -14,7 +14,7 @@ export function recordSimulationFoul(simulation, defender, incident) {
   const restart = simulationFoulRestartPosition(victim.position, defending.direction, !usesPositionedSimulationRestarts(simulation));
   const assessment = evaluateSimulationFoul(simulation, defender, incident);
   const foul = { type: 'foul', fromId: defender.id, toId: victim.id, fromPos: { ...defender.position }, toPos: { ...victim.position },
-    teamId: victim.teamId, contact: 'player', kind: incident.kind, speed: incident.speed, ...assessment, ...persistentFoulAssessment(simulation, defender, assessment),
+    teamId: victim.teamId, contact: 'player', kind: incident.kind, speed: incident.speed, ...(incident.inTheAir ? { inTheAir: true } : {}), ...assessment, ...persistentFoulAssessment(simulation, defender, assessment),
     penaltyPending: restart.penaltyPending, restartPosition: restart.position, success: true,
     ...(usesPositionedSimulationRestarts(simulation) ? { positionedRestart: true } : {}) };
   const eventIndex = emitSimulationEvent(simulation, foul);

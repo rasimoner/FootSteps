@@ -6,10 +6,11 @@ import { predictSimulationBall } from './ball-physics.js';
 import { takesWithBoot } from './ball-taking.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { clampSimValue, pointDistance } from './geometry.js';
+import { targetAtPace } from './paced-run.js';
 import { simulationOpponentArrival, simulationPlayerArrival } from './player-arrival.js';
 
 const { offDegrees, asideMetres, withinMetres, raceSeconds, horizonSeconds } = PLAYER_DEFENCE.looseBall, MOST_OFF = offDegrees * Math.PI / 180;
-const { movement: { gaits, arrivalRadius }, ball: { controlRadius, reachableHeight }, clock: { stepSeconds }, pitch } = MATCH_SIM_DATA, { strideMetres } = BODY_DATA.taking, { lateralAcceleration } = SANTRA_DATA.careerDefensiveTurn;
+const { movement: { gaits }, ball: { controlRadius, reachableHeight }, clock: { stepSeconds }, pitch } = MATCH_SIM_DATA, { strideMetres } = BODY_DATA.taking, { lateralAcceleration } = SANTRA_DATA.careerDefensiveTurn;
 
 /* A thumb shows where a ball is, not where it will be: whoever runs at a ball that nobody has with the stick on it goes to where his boot meets it, and gets
    there no faster than he can still take it. A stick that shows somewhere else is left alone. Says whether he runs so. */
@@ -18,7 +19,7 @@ export function runAtLooseBall(simulation, player, { stick, run, career }) {
   if (!career || !stick.strength || !isLoose(ball, player) || pointDistance(player.position, ball.position) > withinMetres) return false;
   const gait = run ? 'sprint' : stick.strength > SANTRA_DATA.stick.jog ? 'run' : 'jog', meeting = meetingWith(simulation, inGait(player, gait));
   if (!showsBall(player, stick, { ball, place: meeting.place })) return false;
-  Object.assign(player, { motionMode: 'manualSteering', gait, target: targetFor(player, meeting.place, paceTo(simulation, player, meeting)) });
+  Object.assign(player, { motionMode: 'manualSteering', gait, target: targetAtPace(player, meeting.place, paceTo(simulation, player, meeting)) });
   return true;
 }
 
@@ -73,12 +74,6 @@ function turningPace({ velocity }, way, metres) {
 
 const isRace = ({ teams }, { teamId }, { place, seconds }) => teams.find(({ id }) => id !== teamId).players
   .some(rival => simulationPlayerAvailable(rival) && simulationOpponentArrival(rival, place) <= seconds + raceSeconds);
-
-// So far ahead that he runs at that pace: he slows down for wherever he is sent.
-function targetFor({ position, limits }, place, pace) {
-  const way = wayTo(position, place), metres = arrivalRadius + pace ** 2 / (2 * limits.acceleration);
-  return { x: position.x + Math.cos(way) * metres, y: position.y + Math.sin(way) * metres };
-}
 
 const wayTo = (from, to) => Math.atan2(to.y - from.y, to.x - from.x);
 const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));

@@ -11,6 +11,7 @@ import { simulationFreeKickShot } from './restart-decision.js';
 import { reactSimulationWall } from './wall-reaction.js';
 import { throwBallIn, thrownTo } from './throw-in.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
+import AERIAL from '../../data/aerial-play.json';
 
 import { releaseManualRestart } from './manual-strike.js';
 
@@ -44,9 +45,7 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
     return;
   }
   if (restart.delivery?.kind === 'cross') {
-    const lead = RESTART_DATA.delivery.leadSeconds;
-    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: true, cross: true, restartKind: restart.kind,
-      target: { x: receiver.position.x + receiver.velocity.x * lead, y: receiver.position.y + receiver.velocity.y * lead } });
+    releaseSimulationPass(simulation, taker, { toId: receiver.id, lofted: true, cross: true, restartKind: restart.kind, ...servedTo(receiver, restart) });
     return;
   }
   const distance = restart.kind === 'goalKick' ? MATCH_SIM_DATA.deadBalls.goalKickDistance : MATCH_SIM_DATA.refereeing.restartPassDistance;
@@ -55,6 +54,12 @@ function releaseRestartPass(simulation, { taker, receiver, restart }) {
   Object.assign(simulation.events.at(-1), { restartKind: restart.kind, temporaryRestart: false });
   if (restart.kind !== 'throwIn') return;
   throwBallIn(simulation.ball, { pace: MATCH_SIM_DATA.deadBalls.throwSpeed });
+}
+
+// A corner is hit hard at the place that the runs are for, any other cross to where its man is going to be.
+function servedTo({ position, velocity }, { delivery: { runs, target } }) {
+  const { leadSeconds } = RESTART_DATA.delivery;
+  return runs ? { target: { ...target }, powerFactor: AERIAL.cross.cornerPower } : { target: { x: position.x + velocity.x * leadSeconds, y: position.y + velocity.y * leadSeconds } };
 }
 
 // He may still be running to where he was going to take it: then it comes to him on the way there.

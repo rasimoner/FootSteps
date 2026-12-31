@@ -173,6 +173,14 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 - Dokunmatikte savunmacının koşu yönü, joystick açısının oyuncunun bulunduğu noktada sahaya yansıtılmasıyla bulunur. Yön değiştirirken oyuncu frenleyerek bir yay çizer. Hız arttıkça aynı açıyı dönmek daha uzun sürer. Baskı, müdahale ve klavye komutları kendi davranışlarını korur.
 - Dikey yayın kamerası, top yakın taç çizgisine yaklaştığında açık oyunda da kadrajı sahaya çeker; saha dışındaki boş zemini kadrajın önüne almaz.
 
+### Hava topu (kariyer)
+- Havadaki her topa (orta, korner, uzun pas, kaleci vuruşu, serbest vuruş, uzaklaştırma, taç) her takımdan topla ilk buluşabilecek oyuncu gider. Orta ise, rakip yakınsa ya da kendi kalesinin önündeyse sıçrar; yalnızsa topun inmesini bekleyip kontrol eder.
+- Alnın çıktığı yükseklik boy, güç ve koşudan gelir: 1,81 m'lik oyuncu yerinde yaklaşık 2,1 m'ye, koşarak 2,25 m'ye ulaşır. Havadayken yönünü değiştiremez.
+- İki rakip aynı topa çıkarsa kafa yeteneği, yer, zamanlama ve yükseklik kazananı belirler. Rakibinin sırtına çıkan iterse fauldür.
+- Kafa vuruşunun türü yere göre seçilir: kaleye, sıyırma, yere çakma, arkadaşına indirme, ileri aktarma, uzaklaştırma. Topun çıkış yönü ve hızı gelen topa, alnın yönüne ve vuruşun ne kadar temiz olduğuna bağlıdır.
+- Kornerde üç oyuncu ön direğe, penaltı noktasına ve arka direğe koşar; top bunlardan birine gider. Savunma koşanları kale tarafından tutar, iki oyuncu direklerde kalır. Her takımdan bir oyuncu, dışarı çıkan top için ceza sahasının dışında bekler. Kaleci yetişebildiği topa çıkar, kalabalıksa yumruklar.
+- Röveşata, uçarak kafa ve yan makas voleyi yalnız tekniği 74 ve üstü (ya da röveşata yeteneği olan) oyuncu dener. Iskalayabilir, yere düşer ve 1,2-1,4 sn geç kalkar. Ayağı bir rakibin başına yakın gelirse faul olabilir.
+
 ### Oyuncunun pası
 
 Değerler `data/player-passes.json`, açıklamaları `data/README.md`. Kapalı yola verilen pas kesilebilir; hata yetenek, baskı ve seçimden gelir.

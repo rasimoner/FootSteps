@@ -15,7 +15,9 @@ import { simulationWallContactFraction, simulationWallJumpActive } from './wall-
 import { simulationNutmegContactMotion } from './nutmeg-geometry.js';
 import { simulationTrapContactMotion } from './first-touch-technique.js';
 import { pendingFreeSkillContact, freeSkillContactFraction, awaitsItsFall, juggleRecoveryMotion } from './multi-air-contact.js';
+import { isLeaping, leapContactFraction } from './leap.js';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
+import AERIAL from '../../data/aerial-play.json';
 
 const { max, min, sqrt } = Math;
 const { touchMinimum, touchSpeedDistance, touchSkillDistance } = MATCH_SIM_DATA.dribbling, LONGEST_TOUCH = touchMinimum + touchSpeedDistance + touchSkillDistance;
@@ -50,7 +52,7 @@ function contactOnTheWay(simulation, motion, taker) {
 function earliestBootContact(simulation, motion, mayTouch = () => true) {
   const runtime = simulationRuntime(simulation);
   return runtime.players.reduce((earliest, player, index) => {
-    if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
+    if (isLeaping(player) || !canTouchSimulationBall(simulation, player) || !mayTouch(player)) return earliest;
     const previous = playerSegmentStart(runtime, index, motion), fraction = shareToBoot(simulation, { player, previous }, motion);
     return fraction !== null && contactPrecedes(simulation, { player, fraction }, earliest) ? { player, fraction, previous } : earliest;
   }, null);
@@ -71,7 +73,7 @@ function earliestContactWithin(simulation, motion, mayTouch) {
     if (!canTouchSimulationBall(simulation, player) || !mayTouch(player)) return;
     const previous = playerSegmentStart(runtime, index, motion);
     const skill = pendingFreeSkillContact(simulation.ball, player);
-    const fraction = player.id === askedId ? askedContactFraction(simulation, contactMotion) : skill ? freeSkillContactFraction(simulation, player, motion)
+    const fraction = isLeaping(player) ? leapContactFraction(player, previous, contactMotion) : player.id === askedId ? askedContactFraction(simulation, contactMotion) : skill ? freeSkillContactFraction(simulation, player, motion)
       : simulationContactFraction(player, previous, reachMotion(simulation, player, contactMotion));
     if (fraction === null) return;
     const candidate = { player, fraction, previous, ...(skill ? { freeSkill: skill } : {}) };
@@ -94,7 +96,13 @@ function yieldingShotContactMotion(player, motion) {
 
 function simulationAerialContactMotion(simulation, player, motion) {
   if (simulation.ball.flight?.cross) return player.slot === 'GK' ? keeperCrossContactMotion(simulation, player, motion) : { ...motion, radius: RESTART_DATA.aerial.horizontalReach };
-  return simulationTrapContactMotion(simulation, player, simulationReceivingTurnMotion(simulation, player, motion));
+  const taken = simulationTrapContactMotion(simulation, player, simulationReceivingTurnMotion(simulation, player, motion));
+  return isOverHisChest(simulation, motion) ? { ...taken, radius: Math.min(taken.radius ?? Infinity, RESTART_DATA.aerial.horizontalReach) } : taken;
+}
+
+// What is as high as that he has to stand under: there is no stretching a leg for it.
+function isOverHisChest(simulation, { before, after }) {
+  return usesCareerGameplayRules(simulation) && Math.min(before.height, after.height) > AERIAL.meeting.lowestMetres;
 }
 
 // The dispossessed foot already overlaps the ball. Allow time to react to the deflection.

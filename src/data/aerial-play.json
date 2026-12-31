@@ -1,0 +1,41 @@
+{
+  "body": {"usualCentimetres": 181, "foreheadShare": 0.94},
+  "skill": {"strength": 0.32, "positioning": 0.25, "pace": 0.08, "best": 0.35},
+  "leap": {"standingMetres": 0.27, "strengthMetres": 0.2, "runningMetres": 0.13, "fullRunSpeed": 5, "runningSpeed": 3, "leastMetres": 0.06, "crouchSeconds": 0.2, "landingSeconds": 0.25, "landingKeeps": 0.6, "pushOff": 9, "fastest": 6, "standsOffMetres": 0.16, "mistimesSeconds": 0.2, "mistimesSkillSeconds": 0.17, "headReachMetres": { "ahead": 0.5, "aside": 0.36, "behind": 0.2 }, "overHeadMetres": 0.1, "underHeadMetres": 0.4},
+  "meeting": {"lowestMetres": 1.45, "lookSeconds": 0.05, "horizonSeconds": 3, "nearMetres": 0.3, "besideMetres": 0.9, "keepsAtItSeconds": 0.15},
+  "contest": {"withinSeconds": 0.7, "withinMetres": 3.5, "ownHalfMetres": 52, "headsWithinMetres": 22, "pressedWithinMetres": 10},
+  "flight": {"leastFacing": 0.05, "neckSpeed": 6.2, "neckStrengthSpeed": 2.6, "runShare": 0.45, "poorestShare": 0.55, "glances": 0.78, "springs": 0.38},
+  "quality": {"mistimedSeconds": 0.2, "mistimedCost": 0.7, "standingSeconds": 0.06, "asideMetres": 0.5, "asideCost": 0.35, "contestedCost": 0.2, "skillShare": 0.45, "least": 0.1},
+  "shot": {"farthestMetres": 14.5, "leastDepthShare": 0.45, "insidePostMetres": 0.75, "awayFromKeeperWeight": 0.18, "widestTurnDegrees": 100, "blockedShare": 0.35, "glancedBelowDegrees": 70, "lowest": 0.25, "highest": 1.7, "straysAngle": 0.9, "straysHeight": 0.85, "straysMore": 1.2, "down": {"fromHeight": 1.95, "fromMetres": 5, "share": 0.45, "bouncesBeforeMetres": 2.4}},
+  "pass": {"leadSeconds": 0.5, "nearestMetres": 3, "farthestMetres": 16, "leastRoom": 2, "roomBeforeOwnGoal": 4.5, "mostRoom": 6, "aheadWeight": 0.12, "turnCost": 1.2, "widestTurnDegrees": 85, "flickedOnFromMetres": 6},
+  "clear": {"withinMetres": 36, "farthestMetres": 24, "metresPerSpeedSquared": 0.1, "waysDegrees": [-60, -40, -20, 0, 20, 40, 60], "mostRoom": 8, "outWeight": 0.35, "wideWeight": 0.15, "easyTurnDegrees": 50, "turnCost": 6, "overGroundShare": 0.58, "straysDegrees": 24},
+  "duel": {"knownSeconds": 0.18, "withinSeconds": 0.25, "withinMetres": 1.2, "skillWeight": 4.5, "heightWeight": 3, "placeWeight": 1.6, "mistimedWeight": 7, "facingItWeight": 0.35, "clearLead": 2.5, "foulShare": 0.035, "foulFromBehindShare": 0.16, "behindCosine": -0.3},
+  "cross": {
+    "arrivalHeight": 2.05,
+    "cornerPower": 1.15,
+    "bendsAwayShare": 0.3,
+    "spots": { "nearPost": { "goalMetres": 5.5, "aside": 3.2 }, "centre": { "goalMetres": 9.5, "aside": -0.6 }, "farPost": { "goalMetres": 6.5, "aside": -4.6 } },
+    "starts": { "nearPost": { "goalMetres": 13.5, "aside": 0.5 }, "centre": { "goalMetres": 17, "aside": -2.5 }, "farPost": { "goalMetres": 13.5, "aside": -9 } },
+    "servedShares": { "nearPost": 0.3, "centre": 0.38, "farPost": 0.32 },
+    "runsFromMetres": 24,
+    "markedGoalSideMetres": 1,
+    "posts": { "goalMetres": 1.2, "insideMetres": 0.4 },
+    "outsideArea": { "attackerMetres": 20, "defenderMetres": 18, "aside": -1 }
+  },
+  "volley": { "leastTechnique": 68, "lowestMetres": 0.3, "highestMetres": 1.15, "farthestMetres": 19, "widestTurn": 0.42 },
+  "acrobatics": {
+    "leastTechnique": 74,
+    "nearMetres": 7,
+    "lookSeconds": 0.05,
+    "faceMetres": 5,
+    "dares": { "leastRoom": 0.9, "alone": { "room": 2.2, "speed": 0.65 }, "share": { "bicycle": 0.9, "scissorVolley": 0.7, "divingHeader": 0.5 } },
+    "misses": { "bicycle": 0.55, "scissorVolley": 0.45, "divingHeader": 0.35, "skillShare": 0.65 },
+    "stray": { "angle": 1.7, "height": 1.2, "withoutSkill": 1.5 },
+    "danger": { "withinMetres": 1.1, "share": 0.55 },
+    "kinds": {
+      "bicycle": { "heights": { "lowest": 1.35, "highest": 2.1 }, "leadSeconds": { "least": 0.4, "most": 0.85 }, "riseSeconds": 0.3, "fallSeconds": 0.38, "downSeconds": 1.4, "standsOffMetres": -0.4, "stepsMetres": 1.2, "goalMetres": 18, "turnsPerSecond": 6, "power": 0.75 },
+      "divingHeader": { "heights": { "lowest": 0.45, "highest": 1.3 }, "leadSeconds": { "least": 0.3, "most": 0.55 }, "riseSeconds": 0.26, "fallSeconds": 0.3, "downSeconds": 1.2, "standsOffMetres": 0.75, "stepsMetres": 0.9, "goalMetres": 12, "goalCosine": 0.6, "leastSpeed": 2, "power": 1 },
+      "scissorVolley": { "heights": { "lowest": 0.7, "highest": 1.35 }, "leadSeconds": { "least": 0.3, "most": 0.55 }, "riseSeconds": 0.24, "fallSeconds": 0.36, "downSeconds": 1.3, "standsOffMetres": 0.7, "stepsMetres": 1, "goalMetres": 18, "goalCosine": 0.85, "ballCosine": 0.5, "mostSpeed": 3, "power": 0.92 }
+    }
+  }
+}

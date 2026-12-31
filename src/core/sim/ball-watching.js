@@ -14,7 +14,7 @@ import { simulationRuntime } from './simulation-runtime.js';
 const { abs, hypot, cos, sin, PI } = Math;
 const { marking, crossing } = WATCHING, RADIANS = PI / 180;
 // These are on their way to the ball itself, with nothing else to look at.
-const GOES_FOR_BALL = ['press', 'receive', 'intercept', 'recover', 'holder'];
+const GOES_FOR_BALL = ['press', 'receive', 'intercept', 'recover', 'holder', 'aerial'];
 
 /* Where everybody without the ball looks while he goes where he is wanted. As long as his feet get him there in time he
    keeps the ball in front of him and steps sideways or backwards; when it is too far, or his man runs away from him, he

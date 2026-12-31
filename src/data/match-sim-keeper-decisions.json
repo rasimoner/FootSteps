@@ -59,11 +59,11 @@
   },
   "deflected": { "leastSpeed": 8, "laterSeconds": 0.08 },
   "highBall": {
-    "handsMetres": 2.6,
+    "handsMetres": 2.75,
     "outMetres": 11,
     "besideMetres": 10,
     "lookSeconds": 0.05,
-    "aheadSeconds": 0,
+    "aheadSeconds": -0.46,
     "unsureSeconds": 0.15,
     "crowdMetres": 1.4,
     "softSpeed": 12,

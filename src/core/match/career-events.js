@@ -77,6 +77,7 @@ export function careerSimulationCommentary(event, names) {
     block: `${name} şutu engelledi.`, offBallRun: variant(event, [`${name} boş alana koştu.`, `${name} topsuz koşuyla ileri çıktı.`]),
     press: `${name} ${receiver} üzerine baskıya çıktı.`, hold: `${name} baskı altında topu korudu ve destek bekledi.`,
     aerialContact: aerialCommentary(event, name),
+    aerialMiss: `${name} ${MISSED[event.kind]} denedi, topa değemedi.`,
     keeperPunch: `${name} ortayı yumruklayarak uzaklaştırdı.`,
     keeperDistribution: keeperDistributionCommentary(event, name), instruction: `${name}: bireysel talimat kaydedildi.`, tactics: 'Takımın taktiği güncellendi.',
     throwIn: `${name} taç atışını kullandı.`, corner: `${name} korneri kullandı.`, goalKick: goalKickCommentary(event, name),
@@ -88,9 +89,11 @@ export function careerSimulationCommentary(event, names) {
 }
 
 function foulCommentary(event, name) {
-  const how = event.kind === 'push' ? 'rakibini arkadan iterek ' : event.noBallChance ? 'geç kalarak ' : '';
+  const how = event.kind === 'push' ? pushCommentary(event) : event.kind === 'highBoot' ? 'ayağını rakibin yanında fazla kaldırarak ' : event.noBallChance ? 'geç kalarak ' : '';
   return `${name} ${how}faul yaptı.${event.persistentWarning ? ' Hakem tekrarlanan fauller için uyardı.' : ''}`;
 }
+
+const pushCommentary = ({ inTheAir }) => inTheAir ? 'havada rakibini iterek ' : 'rakibini arkadan iterek ';
 
 function yellowCommentary(event, name) {
   return event.persistentCaution ? `${name} tekrarlanan fauller nedeniyle sarı kart gördü.` : `${name} sarı kart gördü.`;
@@ -144,8 +147,10 @@ function saveCommentary(event, name) {
   return `${name} ${detail ?? 'kurtarış yaptı'}.`;
 }
 
+const MISSED = { bicycle: 'röveşata', scissorVolley: 'yan makas vole', divingHeader: 'uçarak kafa' };
+
 function aerialCommentary(event, name) {
-  const kind = { header: 'kafa vuruşuyla', volley: 'voleyle', halfVolley: 'yarım voleyle', bicycle: 'röveşatayla' }[event.kind] ?? 'havadan';
+  const kind = { header: 'kafa vuruşuyla', volley: 'voleyle', halfVolley: 'yarım voleyle', bicycle: 'röveşatayla', scissorVolley: 'yan makas voleyle', divingHeader: 'uçarak kafayla' }[event.kind] ?? 'havadan';
   return `${name} ${kind} ${event.result === 'shot' ? 'şut çekti' : event.result === 'pass' ? 'pas verdi' : 'topu uzaklaştırdı'}.`;
 }
 

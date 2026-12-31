@@ -2,7 +2,7 @@ import MATCH_SIM_DATA from '../../data/match-sim.json';
 import PASS_DATA from '../../data/player-passes.json';
 import RESTART_DATA from '../../data/match-sim-restarts.json';
 import SANTRA_DATA from '../../data/santra.json';
-import { aerialStrikeKind, strikeOnTheRise } from './aerial-choice.js';
+import { aerialStrikeKind, isPlayedAsItComes, strikeOnTheRise, volleyRules } from './aerial-choice.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { pointDistance } from './geometry.js';
@@ -66,15 +66,17 @@ function nextStrike(simulation) {
   const { ball } = simulation;
   if (ball.ownerId != null || ball.heldBy != null) return null;
   if (ball.flight?.cross) return nextOffCross(simulation);
-  return nextAskedFor(simulation) ?? nextPassOn(simulation);
+  return nextAskedFor(simulation) ?? nextPassOn(simulation) ?? (isAirborne(ball) ? nextOffCross(simulation) : null);
 }
+
+const isAirborne = ({ height, verticalVelocity }) => height > 0 || verticalVelocity > 0;
 
 // Everybody may meet a cross, each with the goal ahead of him: the first one whom it comes near.
 function nextOffCross(simulation) {
-  const strikers = simulationRuntime(simulation).players.filter(player => mayMeet(simulation, player));
+  const strikers = simulationRuntime(simulation).players.filter(player => mayMeet(simulation, player) && isPlayedAsItComes(simulation, player));
   const isMet = ({ coming, seconds }) => strikers.find(player => pointDistance(placeAfter(player, seconds), coming.position) <= horizontalReach);
   const moment = strikers.length ? comingMoments(simulation.ball).find(isMet) : null, player = moment && isMet(moment);
-  return player ? strikeOf(simulation, player, { ...moment, kind: aerialStrikeKind(player, moment.coming), target: goalAhead(simulation, player), turn: maximumTurn }) : null;
+  return player ? strikeOf(simulation, player, { ...moment, kind: aerialStrikeKind(player, moment.coming, volleyRules(simulation)), target: goalAhead(simulation, player), turn: maximumTurn }) : null;
 }
 
 // The player has let go of the shot button before the ball has come to him: he strikes it where he hits it best, at the corner he shows.

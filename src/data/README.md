@@ -133,6 +133,26 @@ Raporun `milliseconds` alanı performans ölçümüdür, deterministik sonuç de
 
 Yeni kariyer 3D kalecisinin yalnız görsel hareket süreleri, dalış/iniş/destek kemik pozları ve zemin payları. Kayıtlı kalkış klibinin çömelme zamanı; gözlenmiş önceki kurtarış için kısa çizim ufku. Fiziksel erişimi, topu, gol dengesini veya maç süresini değiştirmez. `pose.readyPerSecond`: hazır duruşa inip kalkmanın hızı.
 
+## aerial-play.json (`AERIAL`)
+
+Kariyer maçında hava topu. Uzunluklar metre, süreler saniye.
+
+- **`body`, `skill`, `leap`:** alnın yüksekliği boyun `foreheadShare` kadarı. Kafa yeteneği dört özelliğin ağırlıklı toplamı. Sıçrama yerinde `standingMetres`, güçle en çok `strengthMetres`, `fullRunSpeed` hızda koşuyla en çok `runningMetres` daha. `crouchSeconds` çömelme, `landingSeconds` iniş; `mistimesSeconds` (yetenekli oyuncuda `mistimesSkillSeconds` kadar az) zamanlama hatası. `headReachMetres`: alnın öne, yana, arkaya yetiştiği yer.
+- **`meeting`, `contest`:** topla buluşmanın en alçak yeri ve ne kadar ileriye bakıldığı; rakiplerin aynı topa çıkmış sayıldığı süre ve uzaklık. Rakip `pressedWithinMetres` içindeyse ya da kendi yarısında (`ownHalfMetres`) `headsWithinMetres` içindeyse oyuncu topun inmesini beklemez, sıçrar.
+- **`flight`, `quality`:** topun alından çıkışı (boynun verdiği hız, gelen toptan kalan) ve vuruşun temizliği: erken ya da geç kalmanın, yana kaçmanın ve omuz omuza olmanın bedeli.
+- **`shot`, `pass`, `clear`:** kafa şutunun menzili, köşesi ve sapması; `down` yere çakma. İndirme ve aktarmanın menzili; uzaklaştırmanın yönleri.
+- **`duel`:** kimin kazandığını belirleyen ağırlıklar, sonucun temastan ne kadar önce belli olduğu (`knownSeconds`) ve itme faulünün olasılığı.
+- **`cross`:** ortanın varış yüksekliği, ön direk, orta ve arka direkte buluşma yerleri (`spots`), koşuların başladığı yerler (`starts`), kornerin hangisine kullanıldığı (`servedShares`), direkleri tutanlar ve dışarıda bekleyenler.
+- **`volley`, `acrobatics`:** ortadan olmayan topa volenin koşulları; röveşata, uçarak kafa ve yan makas volenin yüksekliği, hazırlık süresi, topa uzaklığı, deneme payı (`dares`), ıskalama payı (`misses`), sapması ve tehlikeli ayak (`danger`).
+
+## match-sim-leap-view.json (`LEAP_VIEW`)
+
+Sıçramanın çizimi. `moments`: çömelme, kalkış, gerilme, vuruş ve inişin temas anına göre yeri (saniye). `forehead`: alnın baş kemiğine göre yeri. `looksUpDegrees`: her vuruş türünde alnın ne kadar yukarı baktığı. `neck`, `twistDegrees`, `leanDegrees`, `shiftMetres`: boynun, göğsün ve kalçanın topa yetişmek için gidebileceği sınır. `meets`: başın topa döndüğü süre.
+
+## match-sim-acrobatics-view.json (`ACROBATICS_VIEW`)
+
+Uçarak kafa ve yan makas volenin çizimi: hazırlanma, kalkış, yerde yatma, diz çökme anları; ıskalayan oyuncunun topun ne kadar uzağından geçtiği (`missesByMetres`).
+
 ## match-sim-watching.json (`WATCHING`)
 
 Topu olmayan oyuncu yer değiştirirken nereye bakar. Yalnız kariyer kurallarıyla oynanan maçlarda geçerlidir; topu taşıyan, ona müdahale eden ve senin yönettiğin oyuncu bunun dışındadır. Kaleci seçiliyken de kurala uyar, çünkü çubuk onu yürütmez.
