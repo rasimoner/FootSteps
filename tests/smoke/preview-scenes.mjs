@@ -437,8 +437,7 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
-  await playsInTheAir(page);
-  await playsWithoutTheButtons(page);
+  for (const plays of [playsInTheAir, playsWithoutTheButtons]) await plays(page);
   await winsHisDuels(page);
   await dribbles(page);
   await playsTheBallOnItsWay(page);
