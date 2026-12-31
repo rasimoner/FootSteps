@@ -1,7 +1,7 @@
 const { ball: { radius } } = require('../../src/data/match-sim.json');
 
 const POKED_METRES = 0.05, ALLOWED_METRES = 0.02, TOUCHED_METRES = 0.02, LOWEST_FLIGHT_METRES = 0.03;
-const TURN_RADIANS = 35 * Math.PI / 180, TURN_PICTURES = 3, EARLY_PICTURES = 2, CUT_PICTURES = 2, MOVING_METRES_PER_SECOND = 0.6;
+const TURN_RADIANS = 35 * Math.PI / 180, TURN_PICTURES = 3, PICTURES_APART = 2, CUT_PICTURES = 2, MOVING_METRES_PER_SECOND = 0.6;
 
 /* What the pictures of a stretch say about the ball at the feet. A poke is an unbroken time one leg is more than 5 cm
    inside the ball; a turn is a place where the ball goes another way, which only a foot on it can make it do. */
@@ -34,14 +34,14 @@ function pokesOf(pictures) {
 }
 
 /* The way the ball goes over the last pictures against the way it goes over the next ones. One turn is counted once, where
-   it is sharpest: up to two pictures before the touch, if the ball leaves the foot faster than it came. */
+   it is sharpest: up to two pictures before the touch, if the ball leaves the foot faster than it came, or after it, if it leaves slower. */
 function turnsOf(pictures, seconds) {
   const rolls = pictures.map((picture, index) => isCarried(picture) && isOnGrass(picture) && !isCut(pictures, index, seconds)), rollsAround = index => rolls.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1).every(Boolean);
   const angles = pictures.map((_, index) => rollsAround(index) ? angleAt(pictures, index, seconds) : 0);
   return angles.flatMap((angle, index) => {
     const around = angles.slice(Math.max(0, index - TURN_PICTURES), index + TURN_PICTURES + 1);
     if (angle < TURN_RADIANS || angle < Math.max(...around) || angles.slice(Math.max(0, index - TURN_PICTURES), index).includes(angle)) return [];
-    const near = pictures.slice(Math.max(0, index - 1), index + EARLY_PICTURES + 1);
+    const near = pictures.slice(Math.max(0, index - PICTURES_APART), index + PICTURES_APART + 1);
     return [{ time: pictures[index].time, degrees: angle * 180 / Math.PI, touched: near.some(({ gap }) => gap < TOUCHED_METRES), isTaken: near.some(({ isTaken }) => isTaken) }];
   });
 }

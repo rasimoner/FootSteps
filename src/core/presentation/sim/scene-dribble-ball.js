@@ -3,7 +3,7 @@ import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import FOOTING from '../../../data/match-sim-footing.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { standingSkill } from '../../sim/carry-skill-data.js';
-import { arrivalOf, rollOntoBoot, stopArriving } from './scene-ball-arrival.js';
+import { arrivalOf, rollsOntoBoot, stopArriving } from './scene-ball-arrival.js';
 import { bendWay, rollBack, settleDown } from './scene-ball-return.js';
 import { wrap } from './scene-body-heading.js';
 import { carrierPath } from './scene-carrier-path.js';
@@ -25,7 +25,7 @@ export function createDribbleBall() {
       const motor = new THREE.Vector3().copy(frame.ball.position), carrier = carrierAt(frame);
       if (!ball || seconds > FOOTING.footing.longestGapSeconds || carrier?.relocated || isElsewhere(ball, motor, seconds)) ball = restart(motor, (carrier ?? frame.ball).velocity);
       if (seconds > 0) moveOn(ball, { frame, carrier, actors, motor, seconds });
-      ball.motor = motor;
+      Object.assign(ball, { motor, seconds });
       return { ...frame, ball: { ...frame.ball, struckAt: frame.ball.position, position: { ...ball.position }, ...carrier && { boot: bootAtBall(ball, carrier, frame.physicsTime), stepsDown: takeStep(ball), carrierHeading: { playerId: carrier.id, heading: ball.path?.heading } } } };
     },
     // Once everybody is drawn: a boot that is at the ball plays it, and it lies off the boots that stand on the grass.
@@ -107,7 +107,7 @@ function secondsToStrike({ players, physicsTime }) {
 function takeOver(ball, { carrier, motor, actor, time }) {
   const run = new THREE.Vector3(carrier.velocity.x, 0, carrier.velocity.z), { sceneTaking: taking } = actor;
   Object.assign(ball, { carrierId: carrier.id, touch: null, held: null, settling: null });
-  if (taking) Object.assign(ball, { velocity: run, touch: takingTouch(taking) });
+  if (taking) Object.assign(ball, { velocity: run, touch: { ...takingTouch(taking), rollsOnto: true } });
   else if ((ball.velocity.distanceTo(run) > settle.tamedSpeed || rollsOff(ball, carrier, run)) && ball.position.distanceTo(motor) < settle.lostMetres) ball.touch = { ...takingTouch(arrivalOf(ball, { actor, run, time })), arrives: true };
 }
 
@@ -220,8 +220,7 @@ function meetBoot(ball, actors, time) {
   const { touch, path } = ball, actor = actors.get(ball.carrierId);
   if (!actor || time < touch.time - limits.earlySeconds) return;
   const between = ballGap(drawnLeg(actor, touch.side), ball.position);
-  if (between.gap > (touch.rollsOnto ?? limits.gapMetres)) return;
-  if (touch.rollsOnto) rollOntoBoot(ball, between);
+  if (!(touch.rollsOnto ? rollsOntoBoot(ball, between, ball.seconds) : between.gap <= limits.gapMetres)) return;
   ball.velocity.copy(velocityAfter({ ...touch, met: ball.position, velocity: ball.velocity, path, after: 0 }));
   if (touch.style === 'sole' && standsWell(actor, otherSide[touch.side])) ball.held = { ...touch, since: time, until: time + limits.dragSeconds };
   else ball.stepsDown = path.runs && touch.style === 'low' ? touch.side : null;

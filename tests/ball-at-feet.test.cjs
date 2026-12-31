@@ -5,7 +5,7 @@ const { loadStrikeGame } = require('../tools/strike-report/game-bundle.cjs');
 const { seededRandom } = require('../tools/strike-report/seeded-random.cjs');
 const { recordStretch } = require('../tools/foot-report/match-stretch.cjs');
 const { samplesOf } = require('../tools/foot-report/drawn-match.cjs');
-const { recordDribble, turningStick, straightStick, plannedStick } = require('../tools/ball-report/dribble-run.cjs');
+const { recordCrossingBall, recordDribble, turningStick, straightStick, plannedStick } = require('../tools/ball-report/dribble-run.cjs');
 const { drawBall, drawBallAgain } = require('../tools/ball-report/drawn-ball.cjs');
 const { readTouches } = require('../tools/ball-report/touches.cjs');
 const { bundleModules, sceneFixture } = require('./support/simulation-scene.cjs');
@@ -19,7 +19,7 @@ const DEEPEST_CENTIMETRES = 2, FARTHEST_METRES = 1, WALKING_METRES = 0.65, SETTL
 const MOST_CURVES_TO_A_TAKER = 2;
 const alone = (seconds, stickOf) => api => recordDribble(api, { seconds, stick: stickOf() });
 const RUNS = { 'turning all the time': alone(30, () => turningStick(seededRandom(4))), 'up and down in one line': alone(25, () => straightStick()), sprinting: alone(20, () => straightStick({ run: true })), walking: alone(15, () => straightStick({ strength: 0.35 })) };
-// Where many boots are at one ball a turn of it may be drawn a hand's breadth from all of them: that is so in about one stretch in fifteen, and in none of these.
+// A ball that comes back to the goalkeeper is not drawn rolling at his feet, and may turn a hand's breadth from them: that is so in about one stretch in thirty, and in none of these.
 const UNDISTURBED = [3, 6, 7];
 const MATCHES = { manager: api => findPlayOfBoth(api, { mode: 'manager', seconds: 25 }).frames, player: api => findPlayOfBoth(api, { mode: 'player', seconds: 25, seeds: UNDISTURBED }).frames, 'three boots at one ball': api => findCrowdedBall(api).frames,
   'passes that come hard': api => recordStretch(api, { mode: 'player', seed: 8, skipSeconds: 10, seconds: 14 }) };
@@ -43,6 +43,13 @@ test('a man who walks straight on keeps the ball at his feet', async () => {
   const metres = (await drawn(RUNS.walking(await loadStrikeGame()))).filter(({ time }) => time > SETTLED_SECONDS).map(({ away }) => away).toSorted((near, far) => near - far);
   const usual = metres[Math.floor(metres.length / 2)];
   assert.ok(usual < WALKING_METRES, `the ball is usually ${usual.toFixed(2)} m from him`);
+});
+
+// As far off as his leg gets: the motor has the ball before the boot is there.
+for (const [angle, aside] of [[0.4, 1.05], [0.4, 1.15], [0.7, 0.9]]) test(`a ball that rolls past him, ${aside} m off, turns where his boot is at it`, async () => {
+  const pictures = await drawn(recordCrossingBall(await loadStrikeGame(), { run: -4.5, pace: 8, angle, aside }));
+  assert.ok(pictures.some(({ carrier }) => carrier), 'he takes it');
+  assertMetFromOutside(pictures);
 });
 
 for (const [name, record] of Object.entries(MATCHES)) test(`${name}: in a match too, for both teams`, async () => {

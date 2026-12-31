@@ -5,7 +5,7 @@ import { placeOf } from '../match3d/newview/body-matrices.js';
 import { nearestBoot } from './scene-ball-reach.js';
 import { rolled, rollOn } from './scene-rolling-ball.js';
 
-const { settle } = DRIBBLE_VIEW, { touchSpeed } = FOOTING.footing, { max, min, sqrt } = Math;
+const { settle } = DRIBBLE_VIEW, { touchSpeed } = FOOTING.footing, { max, min, sqrt } = Math, { clamp } = THREE.MathUtils;
 
 // Which boot stops a ball that comes at a man who runs at `run`, and when both of them are there.
 export function arrivalOf(ball, { actor, run, time }) {
@@ -25,10 +25,13 @@ export function stopArriving(ball, { path, seconds, late }) {
   rollOn(ball, max(0, seconds - late));
   ball.velocity.copy(path.velocityAt(0));
   rollOn(ball, late);
-  ball.touch = { ...ball.touch, arrives: false, rollsOnto: settle.closesMetres };
+  ball.touch = { ...ball.touch, arrives: false, rollsOnto: true };
 }
 
-// The last few centimetres it rolls by itself, onto the boot that waits for it: `away` is where that is.
-export function rollOntoBoot(ball, { gap, away }) {
-  ball.position.addScaledVector(away.setY(0).normalize(), max(0, gap));
+/* The last bit it rolls by itself, onto the boot that gets no nearer, as fast as a pass rolls: `away` is where that is. Whether it has got there in the
+   `seconds` of this picture. */
+export function rollsOntoBoot(ball, { gap, away }, seconds) {
+  const farthest = settle.closesSpeed * seconds;
+  ball.position.addScaledVector(away.setY(0).normalize(), clamp(gap, 0, farthest));
+  return gap <= farthest;
 }
