@@ -1,5 +1,5 @@
 import { M } from '../../state.js';
-import { pauseLive, resumeLive } from '../../engine/live-match.js';
+import { pauseLive, resumeLive, skipToFullTime } from '../../engine/live-match.js';
 import { matchStatisticsRows } from '../match-statistics.js';
 import { crest } from '../../clubs/clubs.js';
 import { bindPauseSettings, pauseSettingsMarkup } from './scene-pause-settings.js';
@@ -56,6 +56,7 @@ function addPauseDialog(surface) {
       <button type="button" data-size="sm" data-pause-tactics>Taktik ve kadro</button>
       <button type="button" data-size="sm" data-pause-settings>Ayarlar</button>
       <button type="button" data-size="sm" data-pause-look>Sahaya bak</button>
+      <button type="button" data-size="sm" data-pause-skip>⏩ Maçı sonuna geç</button>
     </div>
     ${pauseSettingsMarkup()}`;
   surface.append(dialog);
@@ -99,6 +100,7 @@ export function createScenePause(surface, actions) {
   dialog.querySelector('[data-pause-resume]').addEventListener('click', () => { close(); resumeLive(); });
   dialog.querySelector('[data-pause-replay]').addEventListener('click', () => { close(); actions.replay(); });
   dialog.querySelector('[data-pause-look]').addEventListener('click', close);
+  dialog.querySelector('[data-pause-skip]').addEventListener('click', () => { close(); skipToFullTime(); });
   dialog.querySelector('[data-pause-tactics]').addEventListener('click', () => openPanel('tactics'));
   dialog.querySelector('[data-pause-stats]').addEventListener('click', () => openPanel('stats'));
   function paint() {

@@ -75,3 +75,11 @@ test('the full-match skip ignores planned pauses and leaves the plan pending', (
   assert.notEqual(game.run('M.reason'), 'scheduled');
   assert.equal(game.run('S.scheduled[0].done'), false);
 });
+
+test('the match can be skipped to its end while it stands still, and goes on at once', () => {
+  const game = setup('Presi artır', 1);
+  game.run("resumeLive();pauseLive()");
+  assert.equal(game.run('M.pause'), true);
+  game.run('skipToFullTime()');
+  assert.deepEqual([game.run('M.pause'), game.run('M.skipExperimental')], [false, true]);
+});

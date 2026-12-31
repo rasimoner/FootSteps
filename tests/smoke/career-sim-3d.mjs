@@ -103,6 +103,16 @@ async function capturePausedPitch(name, options = {}) {
     'looking at the pitch keeps the match paused');
 }
 
+// Nothing but the pitch is on the screen there: the way to the end of the match is in its pause menu.
+async function skipFromFullscreen() {
+  await showPitch(page, 'full');
+  await page.locator('[data-scene-pause]').click();
+  const menu = page.locator('[data-scene-pause-menu][open]');
+  await menu.waitFor({ state: 'visible' });
+  await page.screenshot({ path: `${evidence}/pause-menu.png` });
+  await menu.locator('[data-pause-skip]').click();
+}
+
 async function verifyHalfAndEnd() {
   await installFixture('halftime');
   await page.screenshot({ path: `${evidence}/half-time.png`, fullPage: true });
@@ -120,7 +130,7 @@ async function verifyHalfAndEnd() {
     await page.screenshot({ path: `${evidence}/second-half.png`, fullPage: true });
   }
   await page.locator('[data-action="resumeLive"]').click();
-  await page.locator('[data-action="skipExperimentalMatch"]').click();
+  await skipFromFullscreen();
   await page.waitForSelector('[data-action="finishMatch"]', { timeout: 30000 });
   const final = await savedMatch();
   assert.equal(final.matchElapsedSeconds, 5400);
