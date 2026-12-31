@@ -27,7 +27,7 @@ _Ölçüm sürüyor: HEDEFLER_
 
 - **25 metreye ulaşan atak: 12,9 (hedef 13).** Atakların ulaşan payı %27'den %41'e çıktı ve 0.46.0'ı (%34) geçti. Sayı yine de 13'ün hemen altında, çünkü topu daha uzun tutan takımlar maçta daha az atak yapıyor (34,6 → 31,3). Yolda kalanları artık müdahale değil, kesilen pas (3,1 → 5,1) ve ofsayt (1,3 → 1,7) durduruyor.
 - **Gol: 2,31 (hedef en çok 2,3).** Sınırda. Fazlası karşı karşıyadan: hem daha sık geliyor (1,4 → 1,8) hem senin istediğin oranda giriyor (%39). Kafa vuruşundan sonraki ayara bıraktım; şut puanına, gol olasılığına ve kaleciye dokunmadım.
-- **En az iki pas seçeneği: kısmen.** Topçuya ilk adam geldiği anda kesilmeyecek en az iki pası olan anlar %51'den %60'a çıktı, hiç pası olmayan anlar %19'dan %12'ye indi. Önünde boş arkadaşı olan anlar %5'ten %12'ye çıktı. Her an iki seçenek demek değil: savunma da yolları kapatıyor.
+- **En az iki pas seçeneği: kısmen.** Topçuya ilk adam geldiği anda kesilmeyecek en az iki pası olan anlar %50'den %61'e çıktı, hiç pası olmayan anlar %20'den %13'e indi. Önünde boş arkadaşı olan anlar %5'ten %12'ye çıktı. Her an iki seçenek demek değil: savunma da yolları kapatıyor.
 - **Kazanılan müdahale fazla düştü.** Bütün sahada maç başına 12,9'dan 3,2'ye. Hedefin (35-70 m'de en çok 6,5) çok altında: 2,0. Savunma daha az deniyor (28,8 → 22,1), denediğinde de top çoğu zaman çoktan çıkmış oluyor (boşa giden 13,7 → 16,4).
 
 ## A. Bilgisayarın hücumu
