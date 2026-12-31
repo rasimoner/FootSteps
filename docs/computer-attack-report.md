@@ -83,6 +83,10 @@ Son ikisi hiçbir sayıyı oynatmadı: yardıma gelen üç kişi ve ileri koşan
 
 _Ölçüm sürüyor: KORUNAN_
 
+**Savunma hattı ve ceza sahası.** 0.47.0'ın savunma planına ve kalecinin kararlarına dokunmadım. Aynı 24 yarıda (3200-3223), 0.48.2 → 0.49.0: hattın derinlik farkı 4,2 → 4,2 m, ceza sahasında boş kalan rakip %28 → %25, topçunun yanında kimsenin olmadığı an %8 → %9, topu kaybedince iki saniyede baskıya giden %99 → %98.
+
+Tek değişen, kanattan orta gelebilecekken direklerin tutulması (48 yarı): yakın direk %54 → %44, penaltı noktası %57 → %29, uzak direk %46 → %24. Direkler iki sürümde de ancak top kanatta bekleyince tutuluyor, ve top orada artık beklemiyor: 2,5 saniyeden uzun kaldığı anlar %40'tan %10'a indi. Savunmacılar da noktayı değil, koşan hücumcuyu tutuyor. Kafa vuruşunu ayarlarken buna birlikte bakmak iyi olur.
+
 ## Seçimlerim
 
 - **Karşında sen varken topçu topu 0.48.2'deki kadar korur.** Yeni hücum topu çok erken oynadığı için geç basan parmağın kazanması %71'den %61'e düşmüştü. Topçu artık yalnız senin yönettiğin adam 4 metre içindeyken topu eskisi gibi saklıyor; bilgisayar bilgisayara karşı oynarken bu kural hiç çalışmaz.
