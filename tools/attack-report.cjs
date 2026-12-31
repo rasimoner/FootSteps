@@ -1,5 +1,6 @@
 /* What becomes of the attacks when the computer plays both teams: how far they get and what ends them, from where they shoot and what comes of it,
-   and how the ones alone before the keeper do.
+   and how the ones alone before the keeper do. The other way round, what becomes of the tackles, by how good a tackler it was, how often the ball is won
+   back within eight seconds, and how near somebody is when a pass comes to its man.
      npm run sim:attack-report -- [output.json] [--matches=64] [--first=0] [--view=<another checkout>] [--tactics=<JSON of the user's tactics>]
    `--view` asks another version about the same matches, for a before and after; `--first` starts at another match, to ask about matches
    nothing was tuned on. */

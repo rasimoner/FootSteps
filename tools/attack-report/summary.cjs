@@ -25,6 +25,40 @@ function helperRow(moments, matches) {
     'one ahead of him %': share(moments, ({ isOneAhead }) => isOneAhead), 'somebody runs forward %': share(moments, ({ isOneRunning }) => isOneRunning) };
 }
 
+// How good a tackler he is who puts his foot in.
+const TACKLERS = { 'a good tackler, 75 and more': [75, Infinity], 'one of 60 to 75': [60, 75], 'a poor one, below 60': [0, 60] };
+const isWon = ({ result }) => result === 'won', SECONDS_A_MINUTE = 60;
+
+function tackleRow(tackles, matches) {
+  const aMatch = result => rounded(tackles.filter(tackle => tackle.result === result).length / matches);
+  return { 'a match': rounded(tackles.length / matches), won: aMatch('won'), loose: aMatch('loose'), missed: aMatch('missed'), 'won %': share(tackles, isWon) };
+}
+
+// `facing` has the tackling of every man who stood before the ball, once a second.
+function tacklerRow([from, to], { tackles, facing, matches }) {
+  const his = tackles.filter(({ skill }) => isWithin(skill, [from, to])), minutes = facing.filter(skill => isWithin(skill, [from, to])).length / SECONDS_A_MINUTE;
+  return { ...tackleRow(his, matches), 'a minute before the ball': rounded(his.length / minutes), 'won a minute before the ball': rounded(his.filter(isWon).length / minutes) };
+}
+
+function tackleRows(matches) {
+  const [tackles, facing] = ['tackles', 'facing'].map(name => matches.flatMap(match => match[name])), kinds = ['standing', 'sliding'].map(kind => [kind, tackleRow(tackles.filter(tackle => tackle.kind === kind), matches.length)]);
+  const tacklers = Object.entries(TACKLERS).map(([name, range]) => [name, tacklerRow(range, { tackles, facing, matches: matches.length })]);
+  return Object.fromEntries([['all', tackleRow(tackles, matches.length)], ...kinds, ...tacklers]);
+}
+
+const regainRow = regains => ({ moments: regains.length, ...Object.fromEntries(['won', 'foul', 'stopped', 'they keep it'].map(end => [`${end} %`, share(regains, regain => regain.end === end)])) });
+
+function receptionRow(receptions) {
+  const metres = receptions.map(reception => reception.metres).toSorted((left, right) => left - right);
+  return { passes: metres.length, 'nearest opponent, m': rounded(metres[Math.floor(metres.length / 2)]), 'within 2.5 m %': share(receptions, reception => reception.metres <= 2.5), 'within 4 m %': share(receptions, reception => reception.metres <= 4) };
+}
+
+function summarizeDefence(matches) {
+  return { 'the tackles of both teams': tackleRows(matches),
+    'eight seconds after the other team has it': { 'every second': regainRow(matches.flatMap(({ regains }) => regains)) },
+    'when a pass comes to its man': { 'the first touch': receptionRow(matches.flatMap(({ receptions }) => receptions)) } };
+}
+
 function summarizeAttacks(matches) {
   const attacks = matches.flatMap(match => match.attacks), shots = matches.flatMap(match => match.shots), alone = shots.filter(({ isAlone }) => isAlone), through = shots.filter(({ isThrough }) => isThrough);
   const reaches = Object.entries(REACHES).map(([name, range]) => [name, reachRow(attacks.filter(({ nearest }) => isWithin(nearest, range)), matches.length)]);
@@ -32,6 +66,7 @@ function summarizeAttacks(matches) {
   return { 'how far the attacks get': Object.fromEntries([...reaches, ['all', reachRow(attacks, matches.length)]]),
     'the shots of open play': Object.fromEntries([...distances, ['all', shotRow(shots, matches.length)], ['nobody but the keeper before him', shotRow(alone, matches.length)], ['one against one', shotRow(through, matches.length)]]),
     'whoever has somebody on him': { 'every half second': helperRow(matches.flatMap(({ pressed }) => pressed), matches.length) },
+    ...summarizeDefence(matches),
     'a match, both teams': Object.fromEntries(Object.keys(matches[0].counts).map(name => [name, mean(matches.map(({ counts }) => counts[name]))])) };
 }
 
