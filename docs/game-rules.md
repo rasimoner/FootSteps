@@ -107,7 +107,7 @@ V2 kariyerinde tempo, gerçek hareket yorgunluğunu ve otonom pasın aciliyetini
 ### Olay günlüğü
 - Motorun tek çıktısı `M.events`: her olay `{type, minute, second, text, …}` ve gerekirse oyuncu, taraf, konum (`fromPos`, `toPos`), xG. Türler: başlama vuruşu, pas, orta, top kapma, pres, müdahale, çalım, top sürme, koşu, şut, kurtarış, blok, direk, aut, gol, taç, kale vuruşu, korner, serbest vuruş, penaltı, faul, kart, ofsayt, sakatlık, değişiklik, devre, bitiş… (`PITCH_ACTIONS`).
 - Sunum (2D, 3D, yorum) sadece bu günlüğü okur ve simülasyonu ilerletmez. Yeni motorun 3D'si de aynı günlüğü oynatmalı.
-- Maç sonu istatistik ve özet günlükten çıkar (`matchSummary`). Asist: golcüye aynı atakta atılan son başarılı pas ya da orta (dönen top, duran top, penaltı hariç).
+- Maç sonu istatistik ve özet günlükten çıkar (`matchSummary`). Asist: golcüye aynı atakta atılan son başarılı pas ya da orta (kendi pası, dönen top, duran top, penaltı hariç).
 
 ## 3. Oyuncular (`core/players/`, `data/players.json`)
 - Bir oyuncu = mevkinin şekli + oyun tipi (Golcü, Bindiren bek…) + kişisel gürültü; mevkinin ana özelliklerinin ortalaması oyuncunun gücüne (OVR) oturtulur. Her profil kendi tohumundan üretilir (`assignPlayerProfile`).
