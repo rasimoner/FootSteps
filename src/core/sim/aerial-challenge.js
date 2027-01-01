@@ -12,6 +12,7 @@ import { aerialSkill, foreheadHeight } from './leap-body.js';
 import { foreseeAerialDuel } from './aerial-duel.js';
 import { simulationInterceptTarget } from './ball-chasing.js';
 import { predictSimulationBall } from './ball-physics.js';
+import { highBallToTake } from './keeper-high-ball.js';
 import { willHeadIt } from './leap-foresight.js';
 import { standWithRoom } from './leap-room.js';
 import { beginLeap, followLeap, isLeaping, leapLeadSeconds, standBefore, standOf } from './leap.js';
@@ -48,16 +49,21 @@ function goOnLeaping(simulation, player, now) {
 
 const isStillComing = (simulation, { place, contactAt }, now) => isAnybodysBall(simulation) && pointDistance(predictSimulationBall(simulation.ball, contactAt - now).position, place) <= nearMetres;
 
-/* Who of a team can be there, the first first. Nobody else of a team goes up while one of them is in the air already. The man whom the player plays goes
-   before the others when he is on his way there. */
+/* Who of a team can be there, the first first. Nobody else of a team goes up while one of them is in the air already, or for a ball that their keeper is
+   coming out for. The man whom the player plays goes before the others when he is on his way there. */
 function inTheAirByTurns(simulation, team, { latest, control }) {
-  if (team.players.some(isLeaping)) return [];
+  if (team.players.some(isLeaping) || isKeepers(simulation, team)) return [];
   const { ball } = simulation, meetings = team.players.filter(player => canGoUp(simulation, player)).map(player => {
     const isLed = player.id === control?.playerId, goesThere = isLed && !!wayUnderBall(simulation, player, control), meeting = (isLed && !goesThere ? meetingOnHisWay : headMeeting)(player, ball, latest);
     return meeting && { player, team, meeting, isLed, goesThere, isPlayers: isLed || isSentByPlayer(simulation, player, control) };
   }).filter(Boolean);
   const costOf = ({ player, meeting, goesThere }) => meeting.seconds - (goesThere ? firstBySeconds : player.role === 'aerial' ? keepsAtItSeconds : 0);
   return meetings.toSorted((left, right) => costOf(left) - costOf(right));
+}
+
+function isKeepers(simulation, team) {
+  const keeper = team.players.find(({ slot }) => slot === 'GK');
+  return keeper?.keeper.mode === 'rush' && !!highBallToTake(simulation, team, keeper);
 }
 
 // The one whom a ball of the player's own team is meant for.
