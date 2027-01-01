@@ -123,7 +123,9 @@ Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki y
 ## Kaynak ve sınırlar
 
 - Gövde, kafa ve kemik ağırlıkları MakeHuman'ın CC0 1.0 temel ağından türetildi. Forma, saç, yüz resimleri ve desenler bu proje için üretildi.
-- Gövde ağı ve kumaş resmi bir kez hazırlanıp `src/assets/models/footballer-*` altına yazıldı; onların hazırlama betikleri depoda değildir. Kafanın kaynağı `tools/face_layers/source.npz` içindedir; araç, kafa ağının üçgenlerini ve kemik ağırlıklarını var olan dosyadan alır.
+- Gövde ağı ve kumaş resmi bir kez hazırlanıp `src/assets/models/footballer-*` altına yazıldı; onların ilk hazırlama betikleri depoda değildir. Formanın düşüşü ise depodaki araçla yeniden üretilir (aşağıda).
+- **Formanın düşüşü:** modellenen forma beli kemer gibi sarıyordu: numaranın altında yatay bir kırışık, düz bir kuşak ve aynı hizada başlayan etek kıvrımları vardı. `tools/build-shirt-drape.py`, `tools/shirt_drape/` içindeki özgün gövdeden ve kumaş resminden `footballer-body.json` ile `footballer-surface.webp` dosyalarını yeniden üretir: kumaş göğüsten eteğe düz iner, yalnız bel çukurunda biraz içeri girer, yoksa oyuncu kambur görünür (`shape.py`), kıvrımlar etekten farklı yüksekliklere çıkarak söner (`cloth.py`); sırtı ya da karnı çaprazlama kesen kıvrım yoktur, iki yandan inen böyle bir çift kabarıklık gibi görünür. Tohum sabittir, aynı dosyalar çıkar; yaklaşık 10 saniye sürer; `numpy`, `scipy` ve `Pillow` ister. Ayarları değiştirince üç ayrıntı düzeyine de bak. Test: `footballer-shirt`.
+- Kafanın kaynağı `tools/face_layers/source.npz` içindedir; kafa aracı, ağın üçgenlerini ve kemik ağırlıklarını var olan dosyadan alır.
 - Boy, kilo ve yapı yalnız görünüştür; hava topuna, ikili mücadeleye ya da hıza etkisi yoktur.
 
 ## Oyuncu portreleri
