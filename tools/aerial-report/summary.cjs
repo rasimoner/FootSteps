@@ -33,6 +33,15 @@ function mannerRows(strikes, matches) {
   return Object.fromEntries(names.map(name => [name, strikeRow(strikes.filter(({ manner }) => manner === name), matches)]));
 }
 
+// One man alone, or men of both teams at each other's shoulder: whether a ball that somebody has left the ground for is touched by one of them.
+function leapRow(balls, count) {
+  const became = outcome => share(balls, ball => ball.outcome === outcome);
+  return { balls: balls.length, 'a match': rounded(balls.length / count), 'one of them touches it %': became('them'), 'somebody else had it before %': became('before'), 'a whistle %': became('whistle'), 'nobody touches it': balls.filter(({ outcome }) => outcome === 'nobody').length, 'nobody touches it %': became('nobody') };
+}
+
+const isContested = ({ teams }) => teams.length > 1;
+const leapRows = (balls, count) => ({ 'two rivals': leapRow(balls.filter(isContested), count), 'one man': leapRow(balls.filter(ball => !isContested(ball)), count), all: leapRow(balls, count) });
+
 function summarizeAerials(matches) {
   const highBalls = matches.flatMap(match => match.highBalls), strikes = matches.flatMap(match => match.strikes), count = matches.length, deliveries = highBalls.filter(({ source }) => DELIVERIES.includes(source));
   const mean = values => rounded(values.reduce((sum, value) => sum + value, 0) / values.length, 3), names = rows => Object.keys(rows[0]);
@@ -41,6 +50,7 @@ function summarizeAerials(matches) {
     'what a header is meant for': mannerRows(strikes.filter(kinds(STRIKES.headers)), count),
     'in the box': { 'who has it first': boxRow(highBalls, count) },
     'the keeper before his goal': Object.fromEntries([...DELIVERIES, 'all'].map(source => { const those = deliveries.filter(ball => source === 'all' || ball.source === source); return [source, { 'a match': rounded(those.length / count), 'has it first %': share(those, ({ end }) => end === 'hands') }]; })),
+    'who leaves the ground for a header': leapRows(matches.flatMap(({ leaps }) => leaps), count),
     'in the air, a match': { 'both teams': Object.fromEntries(names(matches.map(({ incidents }) => incidents)).map(name => [name, mean(matches.map(({ incidents }) => incidents[name]))])) },
     'a match, both teams': Object.fromEntries(names(matches.map(({ counts }) => counts)).map(name => [name, mean(matches.map(({ counts }) => counts[name]))])) };
 }
@@ -54,6 +64,12 @@ function tapRow(crosses) {
     'goal %': share(his, ({ isGoal }) => isGoal), 'acrobatic %': share(tapped, ({ isAcrobatic }) => isAcrobatic) };
 }
 
-const summarizeTaps = crosses => ({ 'one tap on Shoot for a cross': { corners: tapRow(crosses.filter(({ isCorner }) => isCorner)), 'open play': tapRow(crosses.filter(({ isCorner }) => !isCorner)), all: tapRow(crosses) } });
+// Of the crosses that he has tapped for: somebody goes up for it, and nobody touches it.
+function tapLeapRow(crosses) {
+  const tapped = crosses.filter(({ tapped: isTapped }) => isTapped), gone = tapped.filter(({ leaps }) => leaps.length), missed = gone.filter(({ leaps }) => leaps.some(({ outcome }) => outcome === 'nobody'));
+  return { tapped: tapped.length, 'somebody goes up': gone.length, 'and nobody touches it': missed.length, 'nobody touches it %': share(tapped, cross => missed.includes(cross)) };
+}
+
+const summarizeTaps = crosses => ({ 'leaps for the crosses that he taps for': { all: tapLeapRow(crosses) }, 'one tap on Shoot for a cross': { corners: tapRow(crosses.filter(({ isCorner }) => isCorner)), 'open play': tapRow(crosses.filter(({ isCorner }) => !isCorner)), all: tapRow(crosses) } });
 
 module.exports = { summarizeAerials, summarizeTaps };

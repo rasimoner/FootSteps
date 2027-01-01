@@ -3,7 +3,8 @@ import { emitSimulationEvent } from './ball-events.js';
 import { predictSimulationBall } from './ball-physics.js';
 import { pointDistance, subtractPoints, vectorLength } from './geometry.js';
 import { aerialSkill } from './leap-body.js';
-import { headHeightAt, isLeaping } from './leap.js';
+import { foreseeLeaper } from './leap-foresight.js';
+import { headHeightAt, isLeaping, shareOfReach } from './leap.js';
 import { pressTiming } from './press-timing.js';
 import { recordSimulationFoul } from './refereeing.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
@@ -15,13 +16,16 @@ const { duel: settings, quality } = AERIAL;
 export function foreseeAerialDuel(simulation, now) {
   const heads = simulationRuntime(simulation).players.filter(isUpForIt).filter(({ duel }) => !duel.leap.beats), first = heads.reduce((soonest, next) => !soonest || next.duel.leap.contactAt < soonest.duel.leap.contactAt ? next : soonest, null);
   if (!first || first.duel.leap.contactAt - now > settings.knownSeconds) return;
-  const seconds = Math.max(0, first.duel.leap.contactAt - now), contact = contactAt(simulation, { touching: predictSimulationBall(simulation.ball, seconds), time: first.duel.leap.contactAt });
-  const there = heads.map(player => ({ ...player, position: { x: player.position.x + player.velocity.x * seconds, y: player.position.y + player.velocity.y * seconds } }));
-  const duel = drawAerialDuel(simulation, there.find(({ id }) => id === first.id), { contact, heads: there });
+  const { contactAt: time } = first.duel.leap, contact = contactAt(simulation, { touching: predictSimulationBall(simulation.ball, Math.max(0, time - now)), time });
+  const there = heads.map(player => foreseeLeaper(player, { now })), duel = forWhoeverIsThere(drawAerialDuel(simulation, there.find(({ id }) => id === first.id), { contact, heads: there }));
   if (!duel.loser) return;
   duel.loser.duel.leap.isLost = true;
   duel.winner.duel.leap.beats = { id: duel.loser.id, contested: duel.contested };
 }
+
+// Nobody wins a ball that he does not get to when the other one does.
+const forWhoeverIsThere = ({ winner, loser, contested }) => loser && !isUnderIt(winner) && isUnderIt(loser) ? { winner: loser, loser: winner, contested } : { winner, loser, contested };
+const isUnderIt = seen => shareOfReach(seen, seen.position, seen.duel.leap.place) <= 1;
 
 /* Whose head it is when men of both teams are up for the same ball. `first` is the one whom it comes to first; one who was seen to win it before has it.
    The others come down without it, and one who has come into the back of his man may have pushed him. */

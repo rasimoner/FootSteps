@@ -30,7 +30,12 @@ export function hasSolidBody({ sentOff, duel }) {
 
 function startOfStep(simulation, player) {
   const { position, velocity } = player;
-  return { player, x: position.x - velocity.x * STEP, y: position.y - velocity.y * STEP, velocity: { ...velocity }, push: { x: 0, y: 0 }, blow: 0, by: null, planted: player.slot === 'GK' && hasDeliveryStance(simulation, player) };
+  return { player, x: position.x - velocity.x * STEP, y: position.y - velocity.y * STEP, velocity: { ...velocity }, push: { x: 0, y: 0 }, blow: 0, by: null, planted: player.slot === 'GK' && hasDeliveryStance(simulation, player), hasBallInTheAir: isToHaveIt(simulation, player) };
+}
+
+// He is off the ground and nobody has beaten him to it, until the ball is there.
+function isToHaveIt({ time }, { duel: { leap } }) {
+  return !!leap && !leap.kind && !leap.isLost && time > leap.takeoffAt && time - STEP <= leap.contactAt;
 }
 
 function closePairs(bodies) {
@@ -43,9 +48,10 @@ function closePairs(bodies) {
   return pairs;
 }
 
-// Who holds his place worse gives way the more. A keeper who has a boot up for his punt stands where he stands.
+// Who holds his place worse gives way the more. A keeper who has a boot up for his punt stands where he stands, and whoever is to have the ball up there has his place under it.
 function shareOfPush(left, right) {
   if (left.planted || right.planted) return left.planted ? 0 : 1;
+  if (left.hasBallInTheAir !== right.hasBallInTheAir) return left.hasBallInTheAir ? 0 : 1;
   const leftHold = holdAgainst(left.player, right.player), rightHold = holdAgainst(right.player, left.player);
   return rightHold / (leftHold + rightHold);
 }
