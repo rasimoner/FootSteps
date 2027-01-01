@@ -128,7 +128,7 @@ function advanceExperimentalLiveFrame(seconds) {
 }
 export function ensureLiveLoop() {
   if (typeof requestAnimationFrame !== 'function' || !M || livePlaybackPaused() || (M.finished || M.lifecycle==='FINISHED') || liveFrame !== null) return;
-  liveLastFrame = null;
+  // Whatever has stopped the loop has forgotten the last frame; the screen that is redrawn each minute has not, and loses no time by it.
   liveFrame = requestAnimationFrame(liveFrameStep);
 }
 // the match pauses while the page is hidden and is drawn again when it comes back (main.js installs it)
