@@ -37,7 +37,7 @@ Kaleci sütunu 0.50.0'a göre arttı, çünkü kaleci daha çok çıkıyor. Ayr�
 - Kaleci, oyun içi ortayı kanattaki oyuncuyu izlediği için vuruş anında okur ve biraz daha öne çıkar; savunmacıları topu ona bırakır. Korner ve serbest vuruşta topu önce bulması gerekir.
 - Röveşatada top daha uzaktayken fırsat aranır. Rakip daha önce kafa vuracaksa, oyuncu depardaysa ya da yakın mesafeden yüzü kaleye dönükse denenmez. İsabet değişmedi.
 
-### Uzak köşeden korner (Oyuncu modu)
+### Kendi kornerinde kamera (Oyuncu modu)
 
 Vuruştan ilk temasa kadar geçen süre. Gerçek motorun oynadığı 100 korner (9 maç anı, en çok dört ayrı orta yönü, Şut'a basarak ve basmadan) yarım tur da çevrildi; böylece iki köşenin her biri 100 kornerle, iki hücum yönünde izlendi. Dik ekran / yatay ekran:
 
@@ -51,32 +51,55 @@ Vuruştan ilk temasa kadar geçen süre. Gerçek motorun oynadığı 100 korner 
 
 Yatay ekrandaki %1, 100 kornerin 4'ünde 0,1 saniye sürüyor: oyun temastan hemen önce seçimi başka bir oyuncuna veriyor ve o anda yeni adam joystickin altında duruyor.
 
-Yakın köşenin görüntüsü korunacaktı, hiçbir kamerada değişmedi. Bugünkü hâli hedefle karşılaştırınca:
+| Yakın köşe | tv | stand | close | auto | Hedef |
+|---|---|---|---|---|---|
+| Top ve adam birlikte ekranda, önce | %87 / %89 | %83 / %89 | %18 / %60 | %64 / %89 | |
+| Top ve adam birlikte ekranda, şimdi | %99 / %100 | %99 / %100 | %99 / %100 | %99 / %100 | en az %95, tuttu |
+| En kötü korner, önce | %15 / %10 | %14 / %10 | %0 / %5 | %0 / %9 | |
+| En kötü korner, şimdi | %96 / %100 | %96 / %100 | %96 / %100 | %96 / %100 | en az %95, tuttu |
+| Son 0,6 sn'de tuş altında, önce | %0 / %9 | %1 / %7 | %2 / %11 | %0 / %0 | |
+| Son 0,6 sn'de tuş altında, şimdi | %0 / %1 | %0 / %1 | %0 / %1 | %0 / %1 | %0, yatayda 100 kornerin 4'ü hariç tuttu |
+| En hızlı dönüş, önce (saniyede) | 50° / 58° | 70° / 127° | 77° / 77° | 185° / 59° | |
+| En hızlı dönüş, şimdi (saniyede) | 63° / 75° | 63° / 75° | 63° / 75° | 63° / 75° | en çok 90°, tuttu |
 
-| Yakın köşe (değişmedi) | tv | stand | close | auto |
-|---|---|---|---|---|
-| Top ve adam birlikte ekranda | %87 / %89 | %83 / %89 | %18 / %60 | %64 / %89 |
-| %95'i geçen korner (100'de) | 76 / 88 | 60 / 86 | 0 / 2 | 36 / 88 |
-| Son 0,6 sn'de tuş altında | %0 / %9 | %1 / %7 | %2 / %11 | %0 / %0 |
-| En hızlı dönüş (saniyede) | 50° / 58° | 70° / 127° | 77° / 77° | 185° / 59° |
-
-Her kamerada kaçan 12 kornerde top takım arkadaşına gitmiyor (kaleci ya da kısa top); oyun seçimi korneri kullananda bırakıyor ve kamera topla birlikte ondan uzaklaşıyor. Varsayılan kamerada dik ekranda kaçan öbür 12'de top ile adam uzak, ekran ikisine dar. Yakın ve otomatik kamera uçuş boyunca topun yanındakini izliyor.
+İki köşenin yeni değerleri aynı, çünkü kamera aynadaki yerinde duruyor. Yakın köşe tv kamerasında eskisiyle yan yana filme alındı: eskiden kamera topla birlikte geriye açılıyor, oyuncular küçülüyor ve top ceza sahasının öbür ucuna giderken adam kenarda kalıyordu. Şimdi kale, top ve adam baştan sona önünde ve daha büyük. Kötüleşen bir şey görülmedi, bu yüzden tv'de de yenisi var. Beklerken görünen kare iki köşede de değişmedi.
 
 Üç yol gerçek oyunda filme alındı:
 
 1. **Köşenin arkasında kalıp yükselmek.** Sayılar tuttu. Ama kale yandan görünüyor, kafanın hangi köşeye gittiği okunmuyor; dik ekranda korneri kullanan adam tuşların altına giriyor ve temastan sonra yaklaşık 167° dönmek gerekiyor.
 2. **Top havadayken saha tarafından dönmek.** Dönüş saniyede 103°'ye çıkıyor, tam kafa anında görüntü hâlâ dönüyor ve joystickin yönü görüntüyle çelişiyor.
-3. **Senin tarafında kalan yayın kamerası (seçilen).** Kamera bayrağın arkasından yükselip yayın kamerasının aynadaki yerine gider: kale açık görünür, görüntü yakın köşedeki gibidir. İlk temastan sonra kalenin önünden, saha içinden dolaşıp 1,5 saniyede seçili kameraya döner. Top takım arkadaşına gitmiyorsa yönettiğin adam korneri kullanandır; o zaman kamera birinci yoldaki gibi onun arkasında yükselir, o da top da ekranda kalır.
+3. **Senin tarafında kalan yayın kamerası (seçilen).** Kamera bayrağın arkasından, hangi köşedeysen o tarafta yükselir: kale açık görünür. İlk temastan sonra kalenin önünden, saha içinden 1,5 saniyede seçili kameraya döner. Top takım arkadaşına gitmiyorsa yönettiğin adam korneri kullanandır; o zaman kamera birinci yoldaki gibi onun arkasında yükselir, o da top da ekranda kalır.
 
-Kafa kaleye giderken kale ve top birlikte ekranda: tv %99 / %100, stand %95 / %100, auto %96 / %100, close %87 / %100. Joystick bekleme görüntüsündeki anlamını top havadayken korur. Parmağını kaldırmadan tutarsan kamera döndükten sonra da korur; kaldırınca ya da başka yöne itince olağan anlamına döner.
+Kafa kaleye giderken kale ve top birlikte ekranda: uzak köşede tv %99 / %100, stand %95 / %100, auto %96 / %100, close %87 / %100; yakın köşede dördü de %99-100. Uzak köşede joystick bekleme görüntüsündeki anlamını top havadayken korur. Parmağını kaldırmadan tutarsan kamera döndükten sonra da korur; kaldırınca ya da başka yöne itince olağan anlamına döner. Yakın köşede yön zaten hep aynıdır.
 
-Temastan sonraki dönüş saniyede 90°'yi aşar (tv'de en çok 183° / 165°; stand kamerasının kendi hareketiyle 219° / 289°): 130-170°'lik dönüşün 1,5 saniyeye yumuşak başlayıp yumuşak bitecek şekilde sığması için. 90° hedefi vuruştan ilk temasa kadardı.
+Uzak köşede temastan sonraki dönüş saniyede 90°'yi aşar (tv'de en çok 183° / 165°; stand kamerasının kendi hareketiyle 219° / 289°): 130-170°'lik dönüşün 1,5 saniyeye yumuşak başlayıp yumuşak bitecek şekilde sığması için. 90° hedefi vuruştan ilk temasa kadardı. Yakın köşede seçili kamera aynı taraftadır, dönüş kısa: ortanca tv'de 21° / 9°.
 
 Ölçüm kalıcı test oldu: `tests/own-corner-visibility.test.cjs` (önizlemenin üç köşe sahnesi ve dışarı kesilen top, iki yön, iki ekran, dört kamera) ve `tests/corner-thumb.test.cjs`. Kameranın eski hâli bu testte kalıyor.
 
+### Tam maç hesabının süresi
+
+Korner bayrağı düzeltmesinden sonra hız testinin ikinci kariyer maçı (tohum 731) 0.50.0'dan %43 uzun sürüyordu. Neden hareket kodu değildi. Düzeltmeyle her tohumun maçı değişti ve 731'in yeni maçında 24. dakikada bir sakatlık oluyor. Sakatlıktan sonra zar üreteci kaldığı yerden yeniden kuruluyor ve konumunu o an işaretsiz tutuyordu. Bu sayı V8'in yerinde sakladığı tam sayılardan büyük olunca maç nesnesi biçim değiştiriyor, motorun derlenmiş kodu (268 parça) atılıp yeniden derleniyordu. Hata 0.50.0'da da vardı; o sürümün test maçlarında sakatlık çıkmadığı için görünmüyordu.
+
+- `core/random.js` konumu artık baştan işaretli 32 bitlik tam sayı olarak tutuyor. Sayılar aynı, yani aynı tohum aynı maçı veriyor.
+- `core/sim/simulation-runtime.js` oyuncuların `instruction` ve `push` alanlarını bir kez veriyor. Sakatlıktan sonra aynı boş değeri yeniden yazması 13 işlevi daha attırıyordu.
+- Şut nesnesinde `penalty` alanı her şutta var; eskiden ilk penaltıda ekleniyor ve aynı şeyi küçük ölçüde yapıyordu.
+- Hareket kodunu 0.50.0'daki hâline döndürüp köşeciyi ayrı yürütmek de denendi. Topsuz maçta %2 kazandırdı, 731'de ise %3 yavaştı; hareket kodu değişmedi.
+
+Düzeltmeler oyunu değiştirmez: 25 tam maç, olay olay önceki hâliyle aynı. Kalıcı testler: `tests/steady-match-objects.test.cjs` ve `tests/random.test.cjs`.
+
+Hız testi tek çekirdekte 0.50.0 ile dönüşümlü 6'şar kez, üç çekirdekte ayrı ayrı koşuldu (sürüm başına 18 koşu; düzeltmeden önceki hâli 6). 0.50.0'a göre ortanca fark; hedef en çok %5 uzun, tuttu:
+
+| Maç | Düzeltmeden önce | Şimdi |
+|---|---|---|
+| Topsuz / yerli topsuz | +%1 / +%4 | +%3 / +%1 |
+| Şut maçı 1, 2, 3 | -%2, -%1, -%3 | -%5, -%1, -%6 |
+| Kariyer 1 (tohum 901) | -%1 | -%5 |
+| Kariyer 2 (tohum 731) | **+%43** | -%2 |
+| Kariyer 3 (tohum 16) | +%10 | +%2 |
+
 ### Tutmayanlar
 
-Hava topunda yok. Korner kamerasında yakın köşe, yukarıdaki değerlerle. Ayrıca bir yan etki var: ceza sahasında hava topuna ilk savunmanın değdiği pay %59,2'den %54,8'e indi (0.50.0'ın hedefi %60-70'ti). Hücumcu artık çıktığı topa gerçekten değiyor; kafa golü de bu yüzden 0,15'ten 0,23'e çıktı. Goller aralıkta kaldığı için savunmayı ayrıca güçlendirmedim.
+Hava topunda ve korner kamerasında yok. Bir yan etki var: ceza sahasında hava topuna ilk savunmanın değdiği pay %59,2'den %54,8'e indi (0.50.0'ın hedefi %60-70'ti). Hücumcu artık çıktığı topa gerçekten değiyor; kafa golü de bu yüzden 0,15'ten 0,23'e çıktı. Goller aralıkta kaldığı için savunmayı ayrıca güçlendirmedim.
 
 ### Bilmen gerekenler
 
