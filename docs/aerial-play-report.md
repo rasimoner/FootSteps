@@ -17,7 +17,7 @@ Sıçrayan oyuncu artık topa yetişiyor. Sekiz hedefin sekizi tuttu.
 | Kafa golü | 0,15 | 0,23 | 0,15-0,35 | tuttu |
 | Bütün goller | 2,22 | 2,31 | 1,9-2,6 | tuttu |
 
-Ayarda 120 maç kullanıldı. Bu tablodaki 1.200 maç bir kez, en sonda oynandı; 0.50.0'ın ölçüldüğü maçların aynısıdır. 0.50.0'ın ilk üç satırı 120 maçtan: o sürümde bu ölçüm yoktu, sonradan yapıldı. Senin 30 maçlık ölçümünde aynı üç satır %21, %15 ve %35'ti; sen topları benden biraz farklı gruplamışsın.
+Ayarda 120 maç kullanıldı. Bu tablodaki 1.200 maç bir kez, en sonda oynandı; 0.50.0'ın ölçüldüğü maçların aynısıdır. 0.50.0'ın ilk üç satırı 120 maçtan: o sürümde bu ölçüm yoktu, sonradan yapıldı. Senin 30 maçlık ölçümündeki %21, %15 ve %35 daha yüksekti, çünkü o sayaç kaleci yumruklarını ve düdükleri de saymıştı. Düzeltilince 0.50.0 için %11,4 ve %12,5 çıktı.
 
 ### Değmeyen sıçrama
 
@@ -37,13 +37,50 @@ Kaleci sütunu 0.50.0'a göre arttı, çünkü kaleci daha çok çıkıyor. Ayr�
 - Kaleci, oyun içi ortayı kanattaki oyuncuyu izlediği için vuruş anında okur ve biraz daha öne çıkar; savunmacıları topu ona bırakır. Korner ve serbest vuruşta topu önce bulması gerekir.
 - Röveşatada top daha uzaktayken fırsat aranır. Rakip daha önce kafa vuracaksa, oyuncu depardaysa ya da yakın mesafeden yüzü kaleye dönükse denenmez. İsabet değişmedi.
 
+### Uzak köşeden korner (Oyuncu modu)
+
+Vuruştan ilk temasa kadar geçen süre. Gerçek motorun oynadığı 88 korner, aynı kornerler yarım tur çevrilerek iki köşeden ve iki hücum yönünde izlendi. Dik ekran / yatay ekran:
+
+| Uzak köşe | tv | stand | close | auto | Hedef |
+|---|---|---|---|---|---|
+| Top ve adam birlikte ekranda, önce | %60 / %64 | %54 / %95 | %13 / %29 | %28 / %62 | |
+| Top ve adam birlikte ekranda, şimdi | %99 / %100 | %99 / %100 | %99 / %100 | %99 / %100 | en az %95, tuttu |
+| En kötü korner, şimdi | %96 / %100 | %96 / %100 | %96 / %100 | %96 / %100 | en az %95, tuttu |
+| Son 0,6 sn'de tuş altında, şimdi | %0 / %1 | %0 / %1 | %0 / %1 | %0 / %1 | %0, yatayda 4 korner hariç tuttu |
+| En hızlı dönüş, şimdi (saniyede) | 63° / 75° | 63° / 75° | 63° / 75° | 63° / 75° | en çok 90°, tuttu |
+
+Yatay ekrandaki %1, 88 kornerin 4'ünde 0,1 saniye sürüyor: oyun temastan hemen önce seçimi başka bir oyuncuna veriyor ve o anda yeni adam joystickin altında duruyor.
+
+Yakın köşenin görüntüsü korunacaktı, hiçbir kamerada değişmedi. Bugünkü hâli hedefle karşılaştırınca:
+
+| Yakın köşe (değişmedi) | tv | stand | close | auto |
+|---|---|---|---|---|
+| Top ve adam birlikte ekranda | %94 / %100 | %92 / %99 | %19 / %67 | %71 / %100 |
+| %95'i geçen korner (88'de) | 76 / 88 | 60 / 86 | 0 / 2 | 36 / 88 |
+| Son 0,6 sn'de tuş altında | %0 / %11 | %1 / %7 | %2 / %13 | %1 / %0 |
+| En hızlı dönüş (saniyede) | 50° / 58° | 70° / 127° | 77° / 77° | 185° / 59° |
+
+Varsayılan kamerada dik ekranda kaçan 12 kornerde top ile adam birbirinden uzak ve ekran ikisine dar geliyor. Yakın ve otomatik kamera ise uçuş boyunca topun yanındakini izliyor.
+
+Üç yol gerçek oyunda filme alındı:
+
+1. **Köşenin arkasında kalıp yükselmek.** Sayılar tuttu. Ama kale yandan görünüyor, kafanın hangi köşeye gittiği okunmuyor; dik ekranda korneri kullanan adam tuşların altına giriyor ve temastan sonra yaklaşık 167° dönmek gerekiyor.
+2. **Top havadayken saha tarafından dönmek.** Dönüş saniyede 103°'ye çıkıyor, tam kafa anında görüntü hâlâ dönüyor ve joystickin yönü görüntüyle çelişiyor.
+3. **Senin tarafında kalan yayın kamerası (seçilen).** Kamera bayrağın arkasından yükselip yayın kamerasının aynadaki yerine gider: kale açık görünür, görüntü yakın köşedeki gibidir. İlk temastan sonra kalenin önünden, saha içinden dolaşıp 1,5 saniyede seçili kameraya döner.
+
+Kafa kaleye giderken kale ve top birlikte ekranda: tv %99 / %100, stand %95 / %100, auto %96 / %100, close %87 / %100. Joystick bekleme görüntüsündeki anlamını top havadayken korur. Parmağını kaldırmadan tutarsan kamera döndükten sonra da korur; kaldırınca ya da başka yöne itince olağan anlamına döner.
+
+Temastan sonraki dönüş saniyede 90°'yi aşar (tv'de en çok 158° / 143°): yaklaşık 130°'lik dönüşün 1,5 saniyeye yumuşak başlayıp yumuşak bitecek şekilde sığması için. 90° hedefi vuruştan ilk temasa kadardı.
+
+Ölçüm kalıcı test oldu: `tests/own-corner-visibility.test.cjs` (önizlemenin üç köşe sahnesi, iki yön, iki ekran, dört kamera) ve `tests/corner-thumb.test.cjs`. Kameranın eski hâli bu testte uzak köşenin sekizinde de kalıyor. Seçili adamın korneri kullanan olarak kaldığı kornerler (kısa ya da kaleciye giden top) sayılmadı.
+
 ### Tutmayanlar
 
-Yok. Yalnız bir yan etki var: ceza sahasında hava topuna ilk savunmanın değdiği pay %59,2'den %54,8'e indi (0.50.0'ın hedefi %60-70'ti). Hücumcu artık çıktığı topa gerçekten değiyor; kafa golü de bu yüzden 0,15'ten 0,23'e çıktı. Goller aralıkta kaldığı için savunmayı ayrıca güçlendirmedim.
+Hava topunda yok. Korner kamerasında yakın köşe, yukarıdaki değerlerle. Ayrıca bir yan etki var: ceza sahasında hava topuna ilk savunmanın değdiği pay %59,2'den %54,8'e indi (0.50.0'ın hedefi %60-70'ti). Hücumcu artık çıktığı topa gerçekten değiyor; kafa golü de bu yüzden 0,15'ten 0,23'e çıktı. Goller aralıkta kaldığı için savunmayı ayrıca güçlendirmedim.
 
 ### Bilmen gerekenler
 
-- **Önizleme.** https://claude.ai/artifact/YZSM7hVehepUS6hT9hDggn Yalnız sen görürsün. İlk iki sahne korner ve penaltı kamerası. Sonraki sürümlerde de bu adres güncellenir.
+- **Önizleme.** https://claude.ai/artifact/YZSM7hVehepUS6hT9hDggn Yalnız sen görürsün. İlk üç sahne iki köşeden korner, sonraki penaltı kamerası. Sonraki sürümlerde de bu adres güncellenir.
 - **Kamburluk.** Göz yanılması değil. Ayakta duruşun hareket kaydında bel dik (1°), ama üst sırt modelin düz duruşuna göre 17° öne bükülü, boyun 15° önde. Yukarıdan bakan kamera bunu büyütür. Üst sırtı 8° dikleştirmek denemede iyi göründü; pozlar korunacaktı, oyuna koymadım.
 - **Kurtarışta boşluk.** Çok seyrek, kalecinin eldiveni ya da ayağı topa 5-19 cm uzak kalıyor: 122 kurtarışın 3'ü (0.50.0'da 120'de 5, en çok 38 cm). Eski bir kusur, bu sürümde ele alınmadı.
 
