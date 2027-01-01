@@ -39,40 +39,40 @@ Kaleci sütunu 0.50.0'a göre arttı, çünkü kaleci daha çok çıkıyor. Ayr�
 
 ### Uzak köşeden korner (Oyuncu modu)
 
-Vuruştan ilk temasa kadar geçen süre. Gerçek motorun oynadığı 88 korner, aynı kornerler yarım tur çevrilerek iki köşeden ve iki hücum yönünde izlendi. Dik ekran / yatay ekran:
+Vuruştan ilk temasa kadar geçen süre. Gerçek motorun oynadığı 100 korner (9 maç anı, en çok dört ayrı orta yönü, Şut'a basarak ve basmadan) yarım tur da çevrildi; böylece iki köşenin her biri 100 kornerle, iki hücum yönünde izlendi. Dik ekran / yatay ekran:
 
 | Uzak köşe | tv | stand | close | auto | Hedef |
 |---|---|---|---|---|---|
-| Top ve adam birlikte ekranda, önce | %60 / %64 | %54 / %95 | %13 / %29 | %28 / %62 | |
+| Top ve adam birlikte ekranda, önce | %61 / %65 | %56 / %84 | %13 / %27 | %30 / %63 | |
 | Top ve adam birlikte ekranda, şimdi | %99 / %100 | %99 / %100 | %99 / %100 | %99 / %100 | en az %95, tuttu |
 | En kötü korner, şimdi | %96 / %100 | %96 / %100 | %96 / %100 | %96 / %100 | en az %95, tuttu |
-| Son 0,6 sn'de tuş altında, şimdi | %0 / %1 | %0 / %1 | %0 / %1 | %0 / %1 | %0, yatayda 4 korner hariç tuttu |
+| Son 0,6 sn'de tuş altında, şimdi | %0 / %1 | %0 / %1 | %0 / %1 | %0 / %1 | %0, yatayda 100 kornerin 4'ü hariç tuttu |
 | En hızlı dönüş, şimdi (saniyede) | 63° / 75° | 63° / 75° | 63° / 75° | 63° / 75° | en çok 90°, tuttu |
 
-Yatay ekrandaki %1, 88 kornerin 4'ünde 0,1 saniye sürüyor: oyun temastan hemen önce seçimi başka bir oyuncuna veriyor ve o anda yeni adam joystickin altında duruyor.
+Yatay ekrandaki %1, 100 kornerin 4'ünde 0,1 saniye sürüyor: oyun temastan hemen önce seçimi başka bir oyuncuna veriyor ve o anda yeni adam joystickin altında duruyor.
 
 Yakın köşenin görüntüsü korunacaktı, hiçbir kamerada değişmedi. Bugünkü hâli hedefle karşılaştırınca:
 
 | Yakın köşe (değişmedi) | tv | stand | close | auto |
 |---|---|---|---|---|
-| Top ve adam birlikte ekranda | %94 / %100 | %92 / %99 | %19 / %67 | %71 / %100 |
-| %95'i geçen korner (88'de) | 76 / 88 | 60 / 86 | 0 / 2 | 36 / 88 |
-| Son 0,6 sn'de tuş altında | %0 / %11 | %1 / %7 | %2 / %13 | %1 / %0 |
+| Top ve adam birlikte ekranda | %87 / %89 | %83 / %89 | %18 / %60 | %64 / %89 |
+| %95'i geçen korner (100'de) | 76 / 88 | 60 / 86 | 0 / 2 | 36 / 88 |
+| Son 0,6 sn'de tuş altında | %0 / %9 | %1 / %7 | %2 / %11 | %0 / %0 |
 | En hızlı dönüş (saniyede) | 50° / 58° | 70° / 127° | 77° / 77° | 185° / 59° |
 
-Varsayılan kamerada dik ekranda kaçan 12 kornerde top ile adam birbirinden uzak ve ekran ikisine dar geliyor. Yakın ve otomatik kamera ise uçuş boyunca topun yanındakini izliyor.
+Her kamerada kaçan 12 kornerde top takım arkadaşına gitmiyor (kaleci ya da kısa top); oyun seçimi korneri kullananda bırakıyor ve kamera topla birlikte ondan uzaklaşıyor. Varsayılan kamerada dik ekranda kaçan öbür 12'de top ile adam uzak, ekran ikisine dar. Yakın ve otomatik kamera uçuş boyunca topun yanındakini izliyor.
 
 Üç yol gerçek oyunda filme alındı:
 
 1. **Köşenin arkasında kalıp yükselmek.** Sayılar tuttu. Ama kale yandan görünüyor, kafanın hangi köşeye gittiği okunmuyor; dik ekranda korneri kullanan adam tuşların altına giriyor ve temastan sonra yaklaşık 167° dönmek gerekiyor.
 2. **Top havadayken saha tarafından dönmek.** Dönüş saniyede 103°'ye çıkıyor, tam kafa anında görüntü hâlâ dönüyor ve joystickin yönü görüntüyle çelişiyor.
-3. **Senin tarafında kalan yayın kamerası (seçilen).** Kamera bayrağın arkasından yükselip yayın kamerasının aynadaki yerine gider: kale açık görünür, görüntü yakın köşedeki gibidir. İlk temastan sonra kalenin önünden, saha içinden dolaşıp 1,5 saniyede seçili kameraya döner.
+3. **Senin tarafında kalan yayın kamerası (seçilen).** Kamera bayrağın arkasından yükselip yayın kamerasının aynadaki yerine gider: kale açık görünür, görüntü yakın köşedeki gibidir. İlk temastan sonra kalenin önünden, saha içinden dolaşıp 1,5 saniyede seçili kameraya döner. Top takım arkadaşına gitmiyorsa yönettiğin adam korneri kullanandır; o zaman kamera birinci yoldaki gibi onun arkasında yükselir, o da top da ekranda kalır.
 
 Kafa kaleye giderken kale ve top birlikte ekranda: tv %99 / %100, stand %95 / %100, auto %96 / %100, close %87 / %100. Joystick bekleme görüntüsündeki anlamını top havadayken korur. Parmağını kaldırmadan tutarsan kamera döndükten sonra da korur; kaldırınca ya da başka yöne itince olağan anlamına döner.
 
-Temastan sonraki dönüş saniyede 90°'yi aşar (tv'de en çok 158° / 143°): yaklaşık 130°'lik dönüşün 1,5 saniyeye yumuşak başlayıp yumuşak bitecek şekilde sığması için. 90° hedefi vuruştan ilk temasa kadardı.
+Temastan sonraki dönüş saniyede 90°'yi aşar (tv'de en çok 183° / 165°; stand kamerasının kendi hareketiyle 219° / 289°): 130-170°'lik dönüşün 1,5 saniyeye yumuşak başlayıp yumuşak bitecek şekilde sığması için. 90° hedefi vuruştan ilk temasa kadardı.
 
-Ölçüm kalıcı test oldu: `tests/own-corner-visibility.test.cjs` (önizlemenin üç köşe sahnesi, iki yön, iki ekran, dört kamera) ve `tests/corner-thumb.test.cjs`. Kameranın eski hâli bu testte uzak köşenin sekizinde de kalıyor. Seçili adamın korneri kullanan olarak kaldığı kornerler (kısa ya da kaleciye giden top) sayılmadı.
+Ölçüm kalıcı test oldu: `tests/own-corner-visibility.test.cjs` (önizlemenin üç köşe sahnesi ve dışarı kesilen top, iki yön, iki ekran, dört kamera) ve `tests/corner-thumb.test.cjs`. Kameranın eski hâli bu testte kalıyor.
 
 ### Tutmayanlar
 
