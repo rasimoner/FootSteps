@@ -8,7 +8,8 @@ const settings = SIM_VIEW_DATA.farCornerFlight, { portraitAspect } = SIM_VIEW_DA
 
 /* His own corner from the far flag, while the ball is in the air. Every chosen camera stands on the other side of the pitch, and the way there turns the picture
    round just when he has to time his header. So the camera stays on his side until somebody has touched the ball: it rises from behind the flag to where it has
-   the goal, the ball and the man he controls before it, as the broadcast has them at a corner from the near flag. */
+   the goal, the ball and the man he controls before it, as the broadcast has them at a corner from the near flag. As long as he still controls the taker, as he
+   does when the ball goes to nobody of his, it rises behind the taker instead. */
 export function createFarCornerFlight() {
   const wayBack = createWayRoundTheArea();
   let flight = null;
@@ -21,7 +22,7 @@ export function createFarCornerFlight() {
       const { camera, broadcast, seconds } = view;
       if (flight) flight.seconds += seconds;
       if (!flight || isOver(flight, frame)) { flight = null; return wayBack.follow(camera, seconds) ? 'return' : ''; }
-      fly(flight, frame, { control, view });
+      fly(flight, frame, { man: frame.players.find(({ id }) => id === control.selectedId), view });
       // The way back begins wherever the flight ends, and the chosen camera is where it wants to be by then.
       broadcast.cut();
       wayBack.setOut(camera);
@@ -30,16 +31,23 @@ export function createFarCornerFlight() {
   };
 }
 
-function fly(flight, frame, { control, view: { camera, aspect, seconds } }) {
-  const framing = aspect < portraitAspect ? settings.portrait : settings.landscape;
-  camera.position.copy(flight.from).lerp(placeOnHisSide(flight, framing), smoothstep(flight.seconds, 0, settings.moveSeconds));
-  turnToPlay(flight, { camera, framing, wanted: frameClearOfButtons(camera.position, whatHeNeeds(flight, frame, { control, seconds }), { aspect, ...framing }) });
+function fly(flight, { ball }, { man, view: { camera, aspect, seconds } }) {
+  const framing = aspect < portraitAspect ? settings.portrait : settings.landscape, isTaker = man.id === flight.takerId;
+  if (flight.leg?.isTaker !== isTaker) flight.leg = { isTaker, seconds: 0, from: flight.seen, offWanted: null, man: null };
+  const { leg } = flight, place = isTaker ? flight.behindTaker : placeOnHisSide(flight, framing);
+  leg.seconds += seconds;
+  camera.position.copy(leg.from.position).lerp(place, smoothstep(leg.seconds, 0, settings.moveSeconds));
+  turnToPlay(leg, { camera, framing, wanted: frameClearOfButtons(camera.position, whatHeNeeds(flight, { ball, man, seconds }), { aspect, ...framing }) });
+  flight.seen = seenBy(camera);
 }
 
-function startOfFlight({ players, ball: { restart: { takerId } } }, { position, quaternion, fov }) {
-  const { direction } = players.find(({ id }) => id === takerId);
-  return { takerId, seconds: 0, goalLine: direction * pitch.length / 2, direction, from: position.clone(), behindFlag: { turn: quaternion.clone(), fov }, offWanted: null, man: null };
+function startOfFlight({ players, ball: { restart: { takerId } } }, camera) {
+  const { direction } = players.find(({ id }) => id === takerId), seen = seenBy(camera), { back, height } = settings.behindTaker;
+  const behindTaker = new Vector3(0, 0, 1).applyQuaternion(seen.turn).setY(0).setLength(back).add(seen.position).setY(height);
+  return { takerId, seconds: 0, goalLine: direction * pitch.length / 2, direction, behindTaker, seen, leg: null };
 }
+
+const seenBy = ({ position, quaternion, fov }) => ({ position: position.clone(), turn: quaternion.clone(), fov });
 
 // A corner that is touched at once does not stop the camera halfway up.
 function isOver({ seconds, takerId }, { phase, ball: { lastTouchId, restart } }) {
@@ -49,25 +57,27 @@ function isOver({ seconds, takerId }, { phase, ball: { lastTouchId, restart } })
 
 const placeOnHisSide = ({ goalLine, direction }, { back, height, aside }) => new Vector3(goalLine - direction * back, height, -aside);
 
-function whatHeNeeds(flight, { players, ball }, { control, seconds }) {
-  const feet = manToWatch(flight, players.find(({ id }) => id === control.selectedId), seconds), { goalLine } = flight;
+// Over the taker the ball flies away from the camera: with him and the area in the picture it is there as well, and the camera keeps still.
+function whatHeNeeds({ goalLine, direction, leg }, { ball, man, seconds }) {
+  const feet = manToWatch(leg, man, seconds), { areaFromLine, ballHeight } = settings.behindTaker;
   const goal = [-pitch.goalWidth / 2, pitch.goalWidth / 2].flatMap(z => [0, pitch.goalHeight].map(y => new Vector3(goalLine, y, z)));
-  return { must: [new Vector3().copy(ball.position), feet, feet.clone().setY(settings.manHeight)], wish: goal };
+  const play = leg.isTaker ? new Vector3(goalLine - direction * areaFromLine, ballHeight, 0) : new Vector3().copy(ball.position);
+  return { must: [play, feet, feet.clone().setY(settings.manHeight)], wish: goal };
 }
 
-// The man may change while the ball is on its way, and the eye goes over to the next one. Until he has one in the area it looks at the area.
-function manToWatch(flight, man, seconds) {
-  const place = man && man.id !== flight.takerId ? new Vector3().copy(man.position) : new Vector3(flight.goalLine - flight.direction * settings.areaFromLine, 0, 0);
-  flight.man = flight.man?.lerp(place, 1 - Math.exp(-settings.turnsToManPerSecond * seconds)) ?? place;
-  return flight.man.clone();
+// The man may change while the ball is on its way, and the eye goes over to the next one.
+function manToWatch(leg, { position }, seconds) {
+  const place = new Vector3().copy(position);
+  leg.man = leg.man?.lerp(place, 1 - Math.exp(-settings.turnsToManPerSecond * seconds)) ?? place;
+  return leg.man.clone();
 }
 
-// What the waiting picture was turned away from the wanted one fades, quickly at first: the ball is off at once, and the man may stand at the edge of that picture.
-function turnToPlay(flight, { camera, framing, wanted }) {
-  const { behindFlag } = flight, left = (1 - Math.min(1, flight.seconds / settings.turnSeconds)) ** 2;
-  flight.offWanted ??= { turn: wanted.turn.clone().invert().multiply(behindFlag.turn), fov: behindFlag.fov - wanted.fov };
-  camera.quaternion.copy(wanted.turn).multiply(STRAIGHT.clone().slerp(flight.offWanted.turn, left));
-  camera.fov = Math.min(framing.fov.most, lerp(wanted.fov, wanted.fov + flight.offWanted.fov, left));
+// What the picture was turned away from the wanted one fades, quickly at first: the ball is off at once, and the man may stand at the edge of that picture.
+function turnToPlay(leg, { camera, framing, wanted }) {
+  const { from } = leg, left = (1 - Math.min(1, leg.seconds / settings.turnSeconds)) ** 2;
+  leg.offWanted ??= { turn: wanted.turn.clone().invert().multiply(from.turn), fov: from.fov - wanted.fov };
+  camera.quaternion.copy(wanted.turn).multiply(STRAIGHT.clone().slerp(leg.offWanted.turn, left));
+  camera.fov = Math.min(framing.fov.most, lerp(wanted.fov, wanted.fov + leg.offWanted.fov, left));
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 }

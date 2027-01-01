@@ -9,6 +9,8 @@ const once = make => { let made; return () => made ??= make(); };
 const loadView = once(() => Promise.all([bundleModules(['career-field-camera.js', 'scene-camera.js']), import('three')]));
 const films = { 'corner-camera': once(() => playOwnCorner('corner-camera')), 'corner-header-far': once(() => playOwnCorner('corner-header-far', { tapAt: 1.6 })), 'corner-header': once(() => playOwnCorner('corner-header', { tapAt: 1.7 })) };
 
+const servedOutward = once(() => ['corner-header-far', 'corner-camera'].map(scene => playOwnCorner(scene, { outward: 1 })));
+
 // Every scene from the flag where it stands or, turned half round, from the other one.
 const seenFrom = flag => Object.entries(films).flatMap(([scene, film]) => [[scene, film()], [`${scene} turned round`, halfRound(film())]]).filter(([, { side }]) => side === flag);
 async function look(film, { screen, mode }) {
@@ -35,6 +37,14 @@ for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`fro
     assert.deepEqual(viewsFromCornerOn(pictures).slice(0, 3), ['corner', 'flight', 'return'], scene);
     // The match may hand him another man in the very last moment, and the eye needs one to go over to him.
     assert.ok(!last.some(({ isUnderButton, isNewMan }) => isUnderButton && !isNewMan), `${scene}: nothing covers them before the touch`);
+  }
+});
+
+// A ball that goes to nobody of his leaves him with the taker.
+for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`from the far flag, ${screen}, ${mode}: he sees the taker and the ball as long as the taker is his man`, async () => {
+  for (const film of servedOutward()) {
+    const pictures = await look(film, { screen, mode }), last = assertBallAndManAreSeen(pictures, `served outward, attack ${film.direction}`);
+    assert.ok(!last.some(({ isUnderButton }) => isUnderButton), 'nothing covers them before the touch');
   }
 });
 

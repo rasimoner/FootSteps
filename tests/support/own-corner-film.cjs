@@ -19,12 +19,12 @@ function opened(scene) {
   return api;
 }
 
-// He serves it to the middle, and if `tapAt` is given he asks for a shot so many seconds after the kick.
-function playOwnCorner(scene, { tapAt = Infinity } = {}) {
+// He serves it to the middle or, with his thumb held `outward`, away from the goal, and if `tapAt` is given he asks for a shot so many seconds after the kick.
+function playOwnCorner(scene, { tapAt = Infinity, outward = 0 } = {}) {
   const api = opened(scene), control = api.careerControl(api.M), { simulation } = control, { side, takerId } = flagOf(simulation), moments = [], times = { kickedAt: Infinity, touchedAt: Infinity };
   for (let step = 0; step < LONGEST_STEPS && simulation.time < times.touchedAt + AFTER_TOUCH_SECONDS; step++) {
     const isTap = Math.round((simulation.time - times.kickedAt - tapAt) / clock.stepSeconds) === 0;
-    api.stepDerby(control, { x: 0, y: 0, ...(step === SERVED_AT_STEP ? { action: 'pass', power: .5 } : {}), ...(isTap ? { tapped: { action: 'shot', count: 1, secondsAgo: 0 } } : {}) });
+    api.stepDerby(control, { x: -control.team.direction * outward, y: 0, ...(step === SERVED_AT_STEP ? { action: 'pass', power: .5 } : {}), ...(isTap ? { tapped: { action: 'shot', count: 1, secondsAgo: 0 } } : {}) });
     noteTimes(times, simulation, takerId);
     const { waiting, selectedId, defending } = control;
     moments.push({ frame: api.captureSimulationFrame(simulation), control: { manual: true, team: { id: 'user' }, waiting, selectedId, defending } });
