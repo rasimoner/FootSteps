@@ -37,7 +37,8 @@ test('their cross is cleared where the thumb shows, and without a press as well'
   assert.notEqual(unasked, undefined);
 });
 
-test('a timely tap wins him the ball against the defender who goes up with him, and no tap does not', () => {
-  assert.equal(struck(tapsForHighBall(opened('duel-in-the-air'), { tapAt: 1.4, seconds: 3 }))?.result, 'shot');
-  assert.equal(struck(tapsForHighBall(opened('duel-in-the-air'), { tapAt: NEVER, seconds: 3 })), undefined);
+test('a timely tap wins him the ball against the taller defender who goes up with him; with none or one too soon the defender has it', () => {
+  const headed = tapAt => tapsForHighBall(opened('duel-in-the-air'), { tapAt, seconds: 3 }).find(({ type }) => type === 'aerialContact');
+  for (const tapAt of [1.3, 1.4, 1.5]) assert.deepEqual([isUsers(headed(tapAt)), headed(tapAt).result], [true, 'shot'], `tapped after ${tapAt} s`);
+  for (const tapAt of [NEVER, 1]) assert.equal(headed(tapAt)?.teamId, 'opponent', `tapped after ${tapAt} s`);
 });
