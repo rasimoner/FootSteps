@@ -1,7 +1,8 @@
-import { MathUtils, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
+import { MathUtils, Quaternion, Vector3 } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
+import { turnTo } from './turn-to.js';
 
-const { smoothstep, lerp } = MathUtils, { followsBallPerSecond, turnsToBallPerSecond } = SIM_VIEW_DATA.restartCameraReturn, { DEFAULT_UP } = Object3D;
+const { smoothstep, lerp } = MathUtils, { followsBallPerSecond, turnsToBallPerSecond } = SIM_VIEW_DATA.restartCameraReturn;
 
 /* From behind a restart back to the camera that the player has chosen. The camera goes after the ball and swings out to where the chosen one stands, always on the
    side of the pitch, so that it flies neither over the ball nor through the stand; the ball stays where it is in the picture until the chosen view has it
@@ -39,8 +40,6 @@ export function createRestartCameraReturn() {
 
 // The ball leaves the boot all at once, and neither the camera nor its eye does.
 const caughtUp = (perSecond, seconds) => 1 - Math.exp(-perSecond * seconds);
-
-const turnTo = (ball, position) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(position, ball, DEFAULT_UP));
 
 // How far its eye is turned away from the ball: where the ball stands in its picture.
 const turnBesideBall = ({ position, quaternion }, ball) => turnTo(ball, position).invert().multiply(quaternion);

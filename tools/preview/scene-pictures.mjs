@@ -6,7 +6,7 @@ import { pagesServer } from '../../tests/smoke/pages-server.mjs';
 
 const VIEWPORT = { width: 900, height: 520 }, SETTLE_MILLISECONDS = 6000, QUALITY = 78;
 const PICTURES = fileURLToPath(new URL('./page/pictures/', import.meta.url));
-const SHOWN_BY_A_TOUCH = ['corner-camera'], LOOKS_MILLISECONDS = 1500;
+const SHOWN_BY_A_TOUCH = ['corner-camera', 'corner-header-far'], LOOKS_MILLISECONDS = 1500;
 const LEFT_OUT = '.preview-badge{display:none!important}';
 
 const server = await pagesServer('dist-preview', { port: 0 });

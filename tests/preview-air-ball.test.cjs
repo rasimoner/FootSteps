@@ -11,8 +11,8 @@ const opened = scene => loadGame({ quiet: true, storage: new Map([['msv4', fs.re
 const isUsers = ({ teamId }) => teamId === 'user';
 const struck = events => events.filter(({ type }) => type === 'aerialContact').find(isUsers);
 
-test('the corner goes where the thumb shows, and a timely tap heads it at goal', () => {
-  const api = opened('corner-header');
+for (const scene of ['corner-header', 'corner-header-far']) test(`${scene}: the corner goes where the thumb shows, and a timely tap heads it at goal`, () => {
+  const api = opened(scene);
   assert.equal(servesCorner(api, { x: 0, y: 0 })?.cross, true);
   const { kind, result } = struck(tapsForHighBall(api, { tapAt: 1.7, seconds: 3 }));
   assert.deepEqual([kind, result], ['header', 'shot']);

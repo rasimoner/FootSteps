@@ -34,11 +34,11 @@
 /* Behind a restart of his own the ball, the men and the goal fill the middle of the picture: the hint stands at its upper edge and his name is
    away. The map and the word for what has happened stay away until the camera is back, for the ball flies through those parts of the picture. */
 .sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""]) :is(.career3d-radar,.sim-scene-caption),
-.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=return]) [data-pad=marker]{visibility:hidden}
-.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=return]) [data-pad=hint]{top:calc(env(safe-area-inset-top) + 54px);width:max-content;max-width:92%}
+.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=flight],[data-sim-restart-view=return]) [data-pad=marker]{visibility:hidden}
+.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=flight],[data-sim-restart-view=return]) [data-pad=hint]{top:calc(env(safe-area-inset-top) + 54px);width:max-content;max-width:92%}
 @media(orientation:landscape){
  .sim-pad [data-pad=feedback][data-place=below]{bottom:calc(env(safe-area-inset-bottom) + 118px)}
- .sim-scene-full[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=return]) [data-pad=hint]{top:calc(env(safe-area-inset-top) + 5px);left:45%;max-width:34%}
+ .sim-scene-full[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=flight],[data-sim-restart-view=return]) [data-pad=hint]{top:calc(env(safe-area-inset-top) + 5px);left:45%;max-width:34%}
 }
 .sim-pad small{display:block;font-size:12px}
 .sim-pad [data-pad=meter]{top:71%;width:140px;padding:3px}

@@ -40,7 +40,7 @@ for (const aspect of [UPRIGHT.aspect, SIDEWAYS.aspect]) test(`a penalty keeps th
   assert.ok(seenThrough(cameras.manualPenaltyCameraShot(frame, { teamId: 'user', aspect }), aspect, three)(x, .11, 0).y > -.55);
 });
 
-for (const [kind, side, { returnSeconds }] of [['corner', -1, cornerCamera], ['corner', 1, cornerCamera], ['penalty', 1, penaltyCamera]]) for (const { aspect } of [UPRIGHT, SIDEWAYS]) {
+for (const [kind, side, { returnSeconds }] of [['corner', 1, cornerCamera], ['penalty', 1, penaltyCamera]]) for (const { aspect } of [UPRIGHT, SIDEWAYS]) {
   test(`from behind the ${kind} (${side}, ${aspect.toFixed(2)}) the camera follows the ball and is at the chosen view after ${returnSeconds} s`, async () => {
     const [cameras, three] = await loadCameras(), flight = returningFlight(cameras, three, { frame: ownRestart(kind, { direction: -1, side }), aspect });
     assert.ok(returnSeconds >= 1 && returnSeconds <= 1.5);
@@ -71,14 +71,14 @@ function returningFlight(cameras, { PerspectiveCamera, Vector3, MathUtils }, { f
 }
 
 test('behind a corner the thumb means the picture: up is the far post, towards the goal the near one', async () => {
-  const [{ manualCornerCameraShot, directionAcrossThePitch }, three] = await loadCameras();
+  const [{ manualCornerCameraShot, directionAcrossThePitch, sideLookedFrom }, three] = await loadCameras();
   for (const direction of [-1, 1]) for (const side of [-1, 1]) {
     const frame = ownRestart('corner', { direction, side }), shot = manualCornerCameraShot(frame, { teamId: 'user', aspect: 2, waiting: true }), camera = new three.PerspectiveCamera(shot.fov, 2);
     camera.position.copy(shot.position);
     camera.lookAt(shot.look);
     camera.updateMatrixWorld();
     const goalIsRight = new three.Vector3(LINE * direction, 0, 0).project(camera).x > new three.Vector3((LINE - 11) * direction, 0, 0).project(camera).x;
-    const up = directionAcrossThePitch({ x: 0, y: -1 }, camera), toGoal = directionAcrossThePitch({ x: goalIsRight ? 1 : -1, y: 0 }, camera);
+    const from = sideLookedFrom(camera), up = directionAcrossThePitch({ x: 0, y: -1 }, from), toGoal = directionAcrossThePitch({ x: goalIsRight ? 1 : -1, y: 0 }, from);
     assert.equal(Math.sign(up.y), -side, 'up is away from him, over the pitch');
     assert.equal(Math.sign(toGoal.x), direction, 'aside is along the touchline to the goal line');
   }

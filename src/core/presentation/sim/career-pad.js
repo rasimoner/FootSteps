@@ -6,7 +6,8 @@ import { isShownByThumb } from '../santra/controls.js';
 import { bindDerbyControls } from '../santra/derby-input.js';
 import { hasHint, renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
-import { careerScreenDirection, directionAcrossThePitch } from './career-screen-direction.js';
+import { careerScreenDirection } from './career-screen-direction.js';
+import { createCornerThumb } from './corner-thumb.js';
 import { createShotAim } from './shot-aim.js';
 import { createPassPointer } from './pass-pointer.js';
 import { createBeatenMenCall } from './beaten-men-call.js';
@@ -77,24 +78,24 @@ function describePad(element,session) {
   element('game').hidden = !manual || !available();
 }
 
-const viewOfBall = ({ ball: { position } }, camera, restartView) => ({ position: new Vector3(position.x, 0, position.z), camera, isBehindCorner: restartView === 'corner' });
+const viewOfBall = ({ ball: { position } }, camera) => ({ position: new Vector3(position.x, 0, position.z), camera });
 
 function readCameraInput(controls, views) {
-  const input = controls.read();
-  if (views.corner?.isBehindCorner) return directionAcrossThePitch(input, views.corner.camera);
-  if (!isShownByThumb(controls.pad, input)) return input;
+  const input = controls.read(), isByThumb = isShownByThumb(controls.pad, input), aimed = () => views.pass.onScreen(views.shot.onScreen(input));
+  const atCorner = views.cornerThumb.read(input, isByThumb && !views.corner ? aimed() : null);
+  if (atCorner || !isByThumb) return atCorner ?? input;
   const view = views.corner ?? ((input.action === 'pass' && views.freeKick) || views.defense);
   if (view) return careerScreenDirection(input, view.position, view.camera);
-  return views.pass.onScreen(views.shot.onScreen(input));
+  return aimed();
 }
 
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
-  const aim = createFreeKickAim(element('game')), calls = createCallBoard(element('feedback')), { praise } = calls;
+  const aim = createFreeKickAim(element('game')), calls = createCallBoard(element('feedback')), { praise } = calls, cornerThumb = createCornerThumb();
   const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(praise), createBeatenMenCall(praise), createTackleCue(element('game'), element('run')), createWonBallCall(praise), calls], [shotAim, passAim] = pointers;
   let previous = null, steeringView, freeKickPassView, cornerView;
   const controls = bindDerbyControls({ element, state, enabled, signal: calls.answer, compactDefense: true });
-  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView, corner:cornerView }));
+  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView, corner:cornerView, cornerThumb }));
   bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {
     clear();
@@ -103,7 +104,8 @@ export function createCareerPad(surface,enter) {
   function draw(frame,{ camera, ball },restartView) {
     const session = state();
     const freeKickView = restartView === 'freeKick';
-    [freeKickPassView, cornerView] = [freeKickView, derbyInputPhase(session) === 'corner'].map(isOn => isOn ? viewOfBall(frame, camera, restartView) : null);
+    [freeKickPassView, cornerView] = [freeKickView, derbyInputPhase(session) === 'corner'].map(isOn => isOn ? viewOfBall(frame, camera) : null);
+    cornerThumb.draw(camera, restartView);
     if (previous !== session || !enabled()) clear();
     previous = session;
     describePad(element,session);
@@ -119,7 +121,7 @@ export function createCareerPad(surface,enter) {
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
-  function clear() { controls.clear(); aim.clear(); for (const pointer of pointers) pointer.clear(); }
+  function clear() { controls.clear(); aim.clear(); cornerThumb.clear(); for (const pointer of pointers) pointer.clear(); }
   document.addEventListener('visibilitychange',clear);
   return { draw, clear, freeKickAim:()=>aim.aim };
 }

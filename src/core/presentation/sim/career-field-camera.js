@@ -2,6 +2,7 @@ import { followBall } from '../santra/tv-camera.js';
 import { manualPenaltyCameraShot } from './scene-camera.js';
 import { manualCornerCameraShot } from './corner-camera.js';
 import { manualFreeKickCameraShot } from './free-kick-camera.js';
+import { createFarCornerFlight } from './far-corner-flight.js';
 import { createRestartCameraReturn } from './restart-camera-return.js';
 
 function cutToShot(shot, { camera, aspect, lens, broadcast }) {
@@ -29,26 +30,32 @@ function ownRestartShot(frame, control, { aspect, mode, freeKickAim }) {
 }
 
 export function createCareerFieldCamera() {
-  const returnView = createRestartCameraReturn();
+  const returnView = createRestartCameraReturn(), flight = createFarCornerFlight();
   let restartView = '';
-  function clear() { restartView = ''; returnView.clear(); }
+  function clear() { restartView = ''; clearWayBack(); }
+  function clearWayBack() { flight.clear(); returnView.clear(); }
   function cut(shot, view) { clear(); return cutToShot(shot, view); }
   function update(frame, control, view) {
     const shot = control.manual ? ownRestartShot(frame, control, view) : null;
-    if (shot) return standBehind(shot, view, frame.ball.position);
+    if (shot) return standBehind(shot, view, frame);
     if (!control.manual) clear();
     const look = chosenView(frame, view);
-    restartView = returnView.apply(view.camera, { seconds: view.seconds, ball: frame.ball.position }) ? 'return' : '';
+    restartView = flight.follow(frame, control, view) || (returnView.apply(view.camera, { seconds: view.seconds, ball: frame.ball.position }) ? 'return' : '');
     return look;
   }
-  function standBehind(shot, view, ball) {
+  function standBehind(shot, view, frame) {
     const look = cutToShot(shot, view);
     restartView = shot.kind;
-    returnView.capture(view.camera, { seconds: shot.returnSeconds, ball });
+    clearWayBack();
+    if (shot.kind === 'corner' && isFromFarSide(frame)) flight.wait(frame, view.camera);
+    else returnView.capture(view.camera, { seconds: shot.returnSeconds, ball: frame.ball.position });
     return look;
   }
   return { update, cut, clear, get restartView() { return restartView; } };
 }
+
+// Across the pitch from where the chosen cameras stand.
+const isFromFarSide = ({ ball: { restart } }) => restart.position.y < 0;
 
 function chosenView(frame, { camera, aspect, mode, lens, broadcast, seconds, tvLook }) {
   if (mode !== 'tv') { lens.time = Infinity; return broadcast.update(frame, seconds, { aspect, mode }); }
