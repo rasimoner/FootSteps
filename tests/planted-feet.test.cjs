@@ -10,11 +10,12 @@ const path = require('node:path');
 /* A boot that has come down stays where it is until it is lifted: in every situation of a match, in both modes, for
    the keepers too, and in slow motion. Only a slide, a fall, a dive or a celebration may take one over the grass. */
 const VIEW = path.join(__dirname, '..'), SIDES = ['Left', 'Right'], ON_THE_GRASS = 0.015, HELD_METRES = 0.03, HELD_PERCENT = 98, DEEPEST_CENTIMETRES = 1;
-// In any version about one stretch in three has somebody who slips once among all his steps; these two have none.
-const STRETCHES = { manager: { seed: 3, skipSeconds: 10, seconds: 25 }, player: { seed: 12, skipSeconds: 20, seconds: 25 } };
+// In any version about one stretch in three has somebody who slips once among all his steps; these have none.
+const STRETCHES = { manager: { mode: 'manager', seed: 3, skipSeconds: 10, seconds: 25 }, player: { mode: 'player', seed: 12, skipSeconds: 20, seconds: 25 },
+  'a pass in full run, off a boot he has nearly run away from': { mode: 'manager', seed: 7, skipSeconds: 30, seconds: 31 } };
 
-for (const [mode, stretch] of Object.entries(STRETCHES)) test(`${mode}: the boots stand still on the grass for a whole stretch of a match`, async () => {
-  const api = await loadStrikeGame(), frames = recordStretch(api, { mode, ...stretch });
+for (const [name, stretch] of Object.entries(STRETCHES)) test(`${name}: the boots stand still on the grass for a whole stretch of a match`, async () => {
+  const api = await loadStrikeGame(), frames = recordStretch(api, stretch);
   const { stands, picture } = readFeet((await drawStretch(frames, { view: VIEW })).pictures);
   assertBootsHold(stands);
   assert.ok(stands.keeper.heldPercent >= HELD_PERCENT, `keepers: ${stands.keeper.heldPercent} % of the boots hold`);
