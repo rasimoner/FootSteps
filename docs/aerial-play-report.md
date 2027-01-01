@@ -43,6 +43,7 @@ Yok. Yalnız bir yan etki var: ceza sahasında hava topuna ilk savunmanın değd
 
 ### Bilmen gerekenler
 
+- **Önizleme.** https://claude.ai/artifact/YZSM7hVehepUS6hT9hDggn Yalnız sen görürsün. İlk iki sahne korner ve penaltı kamerası. Sonraki sürümlerde de bu adres güncellenir.
 - **Kamburluk.** Göz yanılması değil. Ayakta duruşun hareket kaydında bel dik (1°), ama üst sırt modelin düz duruşuna göre 17° öne bükülü, boyun 15° önde. Yukarıdan bakan kamera bunu büyütür. Üst sırtı 8° dikleştirmek denemede iyi göründü; pozlar korunacaktı, oyuna koymadım.
 - **Kurtarışta boşluk.** Çok seyrek, kalecinin eldiveni ya da ayağı topa 5-19 cm uzak kalıyor: 122 kurtarışın 3'ü (0.50.0'da 120'de 5, en çok 38 cm). Eski bir kusur, bu sürümde ele alınmadı.
 
