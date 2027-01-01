@@ -23,7 +23,8 @@ export function poseMultiAirSkill(runtime, actor, frame) {
   const context = { actor, skill, elapsed, forward, ball: new THREE.Vector3().copy(frame.ball.position), weight };
   poseBalance(context, profile);
   poseBoots(runtime, context);
-  actor.scenePlants = {};
+  // The trick puts both boots round the ball itself, whatever they were bound for.
+  Object.assign(actor, { scenePlants: {}, sceneBound: {} });
 }
 
 function poseEnvelope(profile, elapsed) {
