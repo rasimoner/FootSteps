@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 import { playsTheBallInTheAir } from './scenes-in-the-air.mjs';
+import { showsHisRestarts } from './restart-camera-scenes.mjs';
 import { scenesWithoutButtons } from './scenes-without-buttons.mjs';
 import { AT_REST, AT_HIM, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
@@ -430,6 +431,7 @@ async function playsTheBallOnItsWay(page) {
   await takesTheLongBall(page);
 }
 
+const seesHisRestarts = showsHisRestarts({ surface, picture, centreOf, holdClock, openPlayerScene, sceneMatch });
 const playsInTheAir = playsTheBallInTheAir({ surface, picture, centreOf, holdClock, openPlayerScene, savedMatch, sceneMatch });
 const playsWithoutTheButtons = scenesWithoutButtons({ game, surface, cardOf, picture, centreOf, holdClock, openPlayerScene, savedMatch, sceneMatch, waitsForTheFirstTouch });
 
@@ -437,7 +439,7 @@ async function everySceneStarts(position) {
   const page = await openPage(POSITIONS[position]);
   page.position = position;
   await picture(page, `choice-${position}`);
-  for (const plays of [playsInTheAir, playsWithoutTheButtons]) await plays(page);
+  for (const plays of [seesHisRestarts, playsInTheAir, playsWithoutTheButtons]) await plays(page);
   await winsHisDuels(page);
   await dribbles(page);
   await playsTheBallOnItsWay(page);
@@ -453,7 +455,7 @@ async function everySceneStarts(position) {
   assert.deepEqual(page.errors, []);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
   await page.context().close();
-  console.log(`ok   ${position}: ball in the air · out of pressure · one on one by the computer · from far out · defends by himself · loose ball · clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
+  console.log(`ok   ${position}: cameras at his restarts · ball in the air · out of pressure · one on one by the computer · from far out · defends by himself · loose ball · clean tackle · second man · quick throw · ball won back · keeper drawn out · sharp turn · past his man · first touch · one-touch pass · bouncing ball · long ball · cross and header · off the other way · under pressure · shoulder to shoulder · shielding · turn with the ball · run, stop · ${strikes.join(' · ')} · open play · career`);
 }
 
 try {

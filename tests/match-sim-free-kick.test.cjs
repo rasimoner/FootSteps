@@ -161,21 +161,6 @@ test('right and left are camera-relative on a manual free-kick shot toward eithe
   }
 });
 
-test('return from free-kick view mixes angles, then finishes at the unmodified TV camera',async()=>{
-  const {api,THREE}=await sceneFixture();
-  const camera=new THREE.PerspectiveCamera(40);
-  const transition=api.createFreeKickCameraReturn();
-  camera.position.set(20,4,0);
-  camera.lookAt(40,1,0);
-  transition.capture(camera);
-  const tv=()=>{camera.position.set(40,12,24);camera.lookAt(50,1,0);camera.fov=37;};
-  tv();assert.equal(transition.apply(camera,.1),true);
-  assert.ok(camera.position.x>20&&camera.position.x<40);
-  tv();assert.equal(transition.apply(camera,1),false);
-  assert.equal(camera.position.x,40);
-  assert.equal(camera.fov,37);
-});
-
 test('free-kick arrows and camera center share the same goal-line target',async()=>{
   const scene=await sceneFixture(), game=loadGame({quiet:true});
   for(const direction of [-1,1]) {
