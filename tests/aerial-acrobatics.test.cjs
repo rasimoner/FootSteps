@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { KINDS, begin, chanceFor, outfield, untilChance } = require('./support/acrobatic-chances.cjs');
-const { put, playUntil } = require('./support/aerial-career.cjs');
+const { aerialCareer, playUntil, put, send } = require('./support/aerial-career.cjs');
 const { loadGame } = require('./support/game.cjs');
 const { plain } = require('./support/lab.cjs');
 
@@ -98,3 +98,23 @@ test('the match tells of it in words', () => {
   assert.match(api.careerSimulationCommentary({ type: 'aerialMiss', kind: 'bicycle', fromId: 9, time: 60 }, names), /röveşata denedi, topa değemedi/);
   assert.match(api.careerSimulationCommentary({ type: 'foul', kind: 'push', inTheAir: true, fromId: 9, time: 60 }, names), /havada rakibini iterek faul/);
 });
+
+/* He tries one only where a man would: with his back to the goal, or so far out that a header is of no use, and never at a sprint. */
+// `ahead` is how far he is beyond the place where the ball comes down, towards the goal.
+const MOMENTS = {
+  'his back to the goal': { ahead: .4, tries: 'bicycle' },
+  'his face to it from close by': { ahead: -.6, heading: 0 },
+  'on a sprint': { ahead: 10.1, run: -6.5 },
+};
+
+for (const [name, { ahead, heading = Math.PI, run = 0, tries }] of Object.entries(MOMENTS)) for (const direction of [1, -1]) {
+  test(`${name}, attacking ${direction}: ${tries ?? 'nothing of the kind'}`, () => {
+    const match = aerialCareer({ direction }), { user } = match, [passer, striker] = outfield(user).slice(-2), at = { x: 42 * direction, y: 2 }, from = { x: 42 * direction, y: 28 };
+    put(striker, { x: at.x + ahead * direction, y: at.y }, { heading: direction > 0 ? heading : Math.PI - heading, velocity: { x: run * direction, y: 0 }, skill: 88 });
+    put(passer, from);
+    send(match, { by: passer, from, to: at, height: 2.1, seconds: 1.5 });
+    let kind;
+    playUntil(match, () => { kind ??= striker.duel.leap?.kind; return kind; }, { steps: 16 });
+    assert.equal(kind, tries);
+  });
+}

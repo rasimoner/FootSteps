@@ -8,6 +8,7 @@ import { effectiveCareerSkill } from './career-attributes.js';
 import { simulationPlayerAvailable } from './duel-state.js';
 import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { pointDistance, subtractPoints } from './geometry.js';
+import { headMeeting } from './head-meeting.js';
 import { beginLeap, followLeap } from './leap.js';
 import { airRequestOf, isSteeredMan } from './steered-man.js';
 import { drawSimulationRandom, simulationRuntime } from './simulation-runtime.js';
@@ -22,7 +23,7 @@ export function prepareAcrobatics(simulation) {
   for (const player of simulationRuntime(simulation).players) {
     if (isSteeredMan(simulation, player)) { doAsAsked(simulation, player); continue; }
     if (!canTry(simulation, player)) continue;
-    const chance = acrobaticChance(simulation, player);
+    const chance = acrobaticChance(simulation, player, { settingsOf: asDared });
     if (chance && daresIt(simulation, player, chance)) { beginAcrobatic(simulation, player, chance); return; }
   }
 }
@@ -36,12 +37,15 @@ function doAsAsked(simulation, player) {
   if (chance) beginAcrobatic(simulation, player, chance);
 }
 
+// With nobody to get there before him he looks for a bicycle kick while the ball is still a good way off, and comes to it from a little farther.
+const asDared = (settings, kind) => ({ ...settings, ...dares.looksFor[kind] });
+
 // Told to do it he makes do with less time, takes a longer step for it and need not have his back quite to the goal.
 const asAsked = settings => ({ ...settings, leadSeconds: { ...settings.leadSeconds, least: settings.riseSeconds }, stepsMetres: Math.max(settings.stepsMetres, askedSteps), mostTurn: bicycleTurnDegrees * Math.PI / 180, turnsIntoRiseSeconds });
 
 // Whoever has bent his knees for a header may still think better of it, but not once he has left the ground.
 export function canTry({ ball, tick, time }, player, changesMind = 0) {
-  return player.slot !== 'GK' && pointDistance(player.position, ball.position) <= acrobatics.nearMetres && simulationPlayerAvailable(player) && !isOffTheGround(player, time - STEP - changesMind)
+  return player.slot !== 'GK' && simulationPlayerAvailable(player) && !isOffTheGround(player, time - STEP - changesMind)
     && !player.duel.unsteady && !player.duel.tackle && (ball.excludedId !== player.id || tick >= ball.controlAfterTick) && isSkilled(player);
 }
 
@@ -53,8 +57,8 @@ const isSkilled = player => player.attributes.technique >= leastTechnique || mov
 export function acrobaticChance(simulation, player, { kinds = KINDS, settingsOf = settings => settings } = {}) {
   const goal = { x: simulation.teams.find(({ id }) => id === player.teamId).direction * HALF_LENGTH, y: 0 };
   for (const kind of kinds) {
-    const settings = settingsOf(acrobatics.kinds[kind]);
-    if (pointDistance(player.position, goal) > settings.goalMetres) continue;
+    const settings = settingsOf({ nearMetres: acrobatics.nearMetres, ...acrobatics.kinds[kind] }, kind);
+    if (pointDistance(player.position, goal) > settings.goalMetres || pointDistance(player.position, simulation.ball.position) > settings.nearMetres) continue;
     const met = meetingFor(simulation.ball, player, { kind, goal, settings });
     if (met) return { kind, goal, ...met };
   }
@@ -85,13 +89,14 @@ function cosineBetween(left, right) {
 }
 
 const looks = ({ heading }) => ({ x: Math.cos(heading), y: Math.sin(heading) });
+const speedOf = ({ velocity }) => Math.hypot(velocity.x, velocity.y);
 
 /* How he has to stand to the goal and to the ball for each of them, or how far he may still have to turn his back to the goal before he leaves the
    ground. */
 const SUITS = {
   bicycle: (player, { goal, verticalVelocity, seconds, settings }) => verticalVelocity < 0 && Math.acos(-cosineBetween(looks(player), subtractPoints(goal, player.position))) <= turnUntilThen(settings, seconds),
-  scissorVolley: (player, { velocity, goal, place, settings }) => Math.hypot(player.velocity.x, player.velocity.y) <= settings.mostSpeed && Math.abs(cosineBetween(velocity, subtractPoints(goal, place))) <= settings.goalCosine && cosineBetween(looks(player), velocity) <= settings.ballCosine,
-  divingHeader: (player, { goal, place, settings }) => cosineBetween(player.velocity, subtractPoints(goal, player.position)) >= settings.goalCosine && Math.hypot(player.velocity.x, player.velocity.y) >= settings.leastSpeed
+  scissorVolley: (player, { velocity, goal, place, settings }) => speedOf(player) <= settings.mostSpeed && Math.abs(cosineBetween(velocity, subtractPoints(goal, place))) <= settings.goalCosine && cosineBetween(looks(player), velocity) <= settings.ballCosine,
+  divingHeader: (player, { goal, place, settings }) => cosineBetween(player.velocity, subtractPoints(goal, player.position)) >= settings.goalCosine && speedOf(player) >= settings.leastSpeed
     && cosineBetween(subtractPoints(place, player.position), player.velocity) >= settings.goalCosine,
 };
 
@@ -104,16 +109,28 @@ const FACES = {
   divingHeader: ({ goal }) => goal,
 };
 
-// Somebody else is up for it already and has it first.
-const isHeadedBefore = (simulation, player, seconds) => simulationRuntime(simulation).players.some(other => other.id !== player.id && other.duel.leap && other.duel.leap.contactAt <= simulation.time - STEP + seconds);
+/* Somebody else has it first: he is up for it already, or he is a rival who can have his head to it while it is still too high for this. Then it is no
+   moment to try one. */
+function isHeadedBefore(simulation, player, seconds) {
+  const isUpFirst = ({ duel: { leap } }) => !!leap && leap.contactAt <= simulation.time - STEP + seconds;
+  const canHeadItFirst = other => other.teamId !== player.teamId && simulationPlayerAvailable(other) && (headMeeting(other, simulation.ball)?.seconds ?? Infinity) < seconds;
+  return simulationRuntime(simulation).players.some(other => other.id !== player.id && (isUpFirst(other) || canHeadItFirst(other)));
+}
 
-function daresIt(simulation, player, { kind, place, seconds }) {
-  if (isHeadedBefore(simulation, player, seconds)) return false;
-  const rivals = simulationRuntime(simulation).players.filter(rival => rival.teamId !== player.teamId && simulationPlayerAvailable(rival));
+function daresIt(simulation, player, chance) {
+  const { kind, place, seconds } = chance, rivals = simulationRuntime(simulation).players.filter(rival => rival.teamId !== player.teamId && simulationPlayerAvailable(rival));
   const room = Math.min(...rivals.map(({ position }) => pointDistance(position, place)));
-  if (room < dares.leastRoom) return false;
-  const isRightThere = kind === 'bicycle' && room >= dares.alone.room && Math.hypot(player.velocity.x, player.velocity.y) <= dares.alone.speed;
+  if (room < dares.leastRoom || kind === 'bicycle' && !isMomentForBicycle(simulation, player, chance) || isHeadedBefore(simulation, player, seconds)) return false;
+  const isRightThere = kind === 'bicycle' && room >= dares.alone.room && speedOf(player) <= dares.alone.speed;
   return isRightThere || drawSimulationRandom(simulation) < dares.share[kind];
+}
+
+// Nobody tries one at a sprint or from far out, and whoever looks at the goal from close by puts his head to the ball.
+function isMomentForBicycle({ ball }, player, { place, goal }) {
+  const { mostSpeed, headsItWithin } = dares.momentForBicycle, metres = pointDistance(place, goal);
+  if (speedOf(player) > mostSpeed || metres > dares.looksFor.bicycle.goalMetres) return false;
+  const facesGoal = cosineBetween(looks(player), subtractPoints(goal, player.position)) > 0;
+  return !(facesGoal && metres <= headsItWithin && headMeeting(player, ball));
 }
 
 /* From here on he is in the air for it, and comes down on his back or his chest whether he has hit it or not. Whether he is going to miss it is known
