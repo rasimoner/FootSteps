@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { bundleModules } = require('./support/simulation-scene.cjs');
 const { playOwnCorner, halfRound, watch, SCREENS } = require('./support/own-corner-film.cjs');
 
-const SEEN_SHARE = .95, SHOT_SEEN_SHARE = .9, FASTEST_TURN = 90, LAST_LOOK_SECONDS = .6, LONGEST_STEP_BACK = 5, CAMERAS = ['tv', 'stand', 'close', 'auto'];
+const SEEN_SHARE = .95, SHOT_SEEN_SHARE = .9, FASTEST_TURN = 90, LAST_LOOK_SECONDS = .6, LONGEST_STEP_BACK = 5, CAMERAS = ['tv', 'stand', 'close', 'auto'], FLAGS = { far: -1, near: 1 };
 const once = make => { let made; return () => made ??= make(); };
 const loadView = once(() => Promise.all([bundleModules(['career-field-camera.js', 'scene-camera.js']), import('three')]));
 const films = { 'corner-camera': once(() => playOwnCorner('corner-camera')), 'corner-header-far': once(() => playOwnCorner('corner-header-far', { tapAt: 1.6 })), 'corner-header': once(() => playOwnCorner('corner-header', { tapAt: 1.7 })) };
@@ -29,8 +29,8 @@ function assertBallAndManAreSeen(pictures, what) {
   return last;
 }
 
-for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`from the far flag, ${screen}, ${mode}: ball and man are in the picture until the first touch and under no button at the end`, async () => {
-  const scenes = seenFrom(-1);
+for (const [name, side] of Object.entries(FLAGS)) for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`from the ${name} flag, ${screen}, ${mode}: ball and man are in the picture until the first touch and under no button at the end`, async () => {
+  const scenes = seenFrom(side);
   assert.deepEqual([...new Set(scenes.map(([, { direction }]) => direction))].sort(), [-1, 1], 'attacks both ways');
   for (const [scene, film] of scenes) {
     const pictures = await look(film, { screen, mode }), last = assertBallAndManAreSeen(pictures, scene);
@@ -41,23 +41,15 @@ for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`fro
 });
 
 // A ball that goes to nobody of his leaves him with the taker.
-for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`from the far flag, ${screen}, ${mode}: he sees the taker and the ball as long as the taker is his man`, async () => {
-  for (const film of servedOutward()) {
+for (const [name, side] of Object.entries(FLAGS)) for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`from the ${name} flag, ${screen}, ${mode}: he sees the taker and the ball as long as the taker is his man`, async () => {
+  for (const film of servedOutward().map(film => film.side === side ? film : halfRound(film))) {
     const pictures = await look(film, { screen, mode }), last = assertBallAndManAreSeen(pictures, `served outward, attack ${film.direction}`);
     assert.ok(!last.some(({ isUnderButton }) => isUnderButton), 'nothing covers them before the touch');
   }
 });
 
-for (const screen of Object.keys(SCREENS)) test(`from the near flag, ${screen}: the broadcast keeps ball and man in the picture as it always has`, async () => {
-  for (const [scene, film] of seenFrom(1)) {
-    const pictures = await look(film, { screen, mode: 'tv' });
-    assertBallAndManAreSeen(pictures, scene);
-    assert.deepEqual(viewsFromCornerOn(pictures), ['corner', 'return', ''], `${scene}: the camera is on his side already`);
-  }
-});
-
 for (const screen of Object.keys(SCREENS)) for (const mode of CAMERAS) test(`after the touch, ${screen}, ${mode}: goal and ball are seen while his header is on its way, and the camera comes back without a jump`, async () => {
-  for (const film of [films['corner-header-far'](), halfRound(films['corner-header']())]) {
+  for (const film of [films['corner-header-far'](), films['corner-header']()].flatMap(film => [film, halfRound(film)])) {
     const pictures = await look(film, { screen, mode }), shot = pictures.filter(({ isAfterTouch, isHisShot }) => isAfterTouch && isHisShot), back = pictures.filter(({ view }) => view === 'return');
     assert.ok(shot.length > 5 && share(shot, ({ isGoalSeen, isBallSeen }) => isGoalSeen && isBallSeen) >= SHOT_SEEN_SHARE, 'the header at goal is seen');
     assert.ok(back.length > 10 && Math.max(...back.map(({ metresMoved }) => metresMoved)) < LONGEST_STEP_BACK, 'no cut on the way back');

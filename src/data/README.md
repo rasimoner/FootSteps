@@ -278,7 +278,7 @@ Yeni motorun salt okuyan 3D görünümünün temas penceresi, çizim/kamera/rada
 
 `calls`: sahanın üstündeki kısa yazılar. Görünme süresi `shownMilliseconds`; övgü, top vurulurken ve vuruştan sonra `afterStrikeSeconds` boyunca bekler, `waitsMilliseconds` içinde yer bulamazsa söylenmez. Yazı topa ve oyuncuya `keepsOffPixels` yaklaşmaz; oyuncunun `bodyHeights` yüksekliklerine (metre) bakılır.
 
-Oyuncunun kendi duran topu: `cornerCamera` ve `penaltyCamera` kameranın topun ne kadar arkasında (`back`) ve yüksekte durduğu, dik ve yatay ekranda görüş açısı (`fov`) ile topun ekrandaki yüksekliği (`ballHeight`: -1 alt kenar, 1 üst kenar; tuşların üstünde kalsın diye) ve seçili kameraya dönüş süresi (`returnSeconds`). Kornerde `focusFromLine` bakılan yerin kale çizgisine uzaklığı. `restartCameraReturn`: dönüşte kameranın ve bakışının topa yetişme hızı (saniyede).
+Oyuncunun kendi duran topu: `cornerCamera` ve `penaltyCamera` kameranın topun ne kadar arkasında (`back`) ve yüksekte durduğu, dik ve yatay ekranda görüş açısı (`fov`) ile topun ekrandaki yüksekliği (`ballHeight`: -1 alt kenar, 1 üst kenar; tuşların üstünde kalsın diye) ve penaltıda seçili kameraya dönüş süresi (`returnSeconds`). Kornerde `focusFromLine` bakılan yerin kale çizgisine uzaklığı. `restartCameraReturn`: dönüşte kameranın ve bakışının topa yetişme hızı (saniyede).
 
 ## match-sim-bodies.json (`BODY_DATA`)
 

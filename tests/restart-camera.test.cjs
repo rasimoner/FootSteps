@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { bundleModules } = require('./support/simulation-scene.cjs');
 const { pitch } = require('../src/data/match-sim.json');
-const { cornerCamera, penaltyCamera } = require('../src/data/match-sim-view.json');
+const { penaltyCamera: { returnSeconds } } = require('../src/data/match-sim-view.json');
 
 /* Behind the player's own corner and penalty: what has to be seen, and how the camera gets back to the one he has chosen. */
 const LINE = pitch.length / 2, TOUCHLINE = pitch.width / 2, UPRIGHT = { aspect: 390 / 844, clearOf: -.42 }, SIDEWAYS = { aspect: 844 / 390, clearOf: -.72 };
@@ -40,9 +40,9 @@ for (const aspect of [UPRIGHT.aspect, SIDEWAYS.aspect]) test(`a penalty keeps th
   assert.ok(seenThrough(cameras.manualPenaltyCameraShot(frame, { teamId: 'user', aspect }), aspect, three)(x, .11, 0).y > -.55);
 });
 
-for (const [kind, side, { returnSeconds }] of [['corner', 1, cornerCamera], ['penalty', 1, penaltyCamera]]) for (const { aspect } of [UPRIGHT, SIDEWAYS]) {
-  test(`from behind the ${kind} (${side}, ${aspect.toFixed(2)}) the camera follows the ball and is at the chosen view after ${returnSeconds} s`, async () => {
-    const [cameras, three] = await loadCameras(), flight = returningFlight(cameras, three, { frame: ownRestart(kind, { direction: -1, side }), aspect });
+for (const { aspect } of [UPRIGHT, SIDEWAYS]) {
+  test(`from behind the penalty (${aspect.toFixed(2)}) the camera follows the ball and is at the chosen view after ${returnSeconds} s`, async () => {
+    const [cameras, three] = await loadCameras(), flight = returningFlight(cameras, three, { frame: ownRestart('penalty', { direction: -1 }), aspect });
     assert.ok(returnSeconds >= 1 && returnSeconds <= 1.5);
     const steps = flight.play(returnSeconds);
     for (const { ball, turned, moved } of steps) {

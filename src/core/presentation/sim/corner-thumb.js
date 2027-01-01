@@ -2,7 +2,7 @@ import { directionAcrossThePitch, sideLookedFrom } from './career-screen-directi
 import SANTRA_DATA from '../../../data/santra.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
-const { deadZone } = SANTRA_DATA.stick, HELD_COSINE = Math.cos(SIM_VIEW_DATA.farCornerFlight.heldThumbRadians), FROM_HIS_SIDE = ['corner', 'flight'];
+const { deadZone } = SANTRA_DATA.stick, HELD_COSINE = Math.cos(SIM_VIEW_DATA.cornerFlight.heldThumbRadians), FROM_HIS_SIDE = ['corner', 'flight'];
 
 /* What the thumb means at a corner of his own. From behind the far flag he looks the other way than the broadcast does, and the thumb means what he sees: in the
    waiting picture and for as long as the ball is in the air. One that is still held when the camera comes round keeps its meaning until it points elsewhere,

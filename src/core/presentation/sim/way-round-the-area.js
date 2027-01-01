@@ -1,10 +1,10 @@
 import { MathUtils, Vector3 } from 'three';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
-const { lerp, smoothstep } = MathUtils, { eyeHeight, farthestEye, returnSeconds } = SIM_VIEW_DATA.farCornerFlight, FULL_TURN = 2 * Math.PI;
+const { lerp, smoothstep } = MathUtils, { eyeHeight, farthestEye, returnSeconds } = SIM_VIEW_DATA.cornerFlight, FULL_TURN = 2 * Math.PI;
 
-/* From his side of the pitch to the chosen camera on the other one. What he looks at goes over from the one picture to the other, and the camera swings round it
-   on the side of the pitch: the goal stays before him, and no stand comes in between. */
+/* From over the flag to the chosen camera, which may be on the other side of the pitch. What he looks at goes over from the one picture to the other, and the
+   camera swings round it on the side of the pitch: the goal stays before him, and no stand comes in between. */
 export function createWayRoundTheArea() {
   let from = null, elapsed = 0, angleThere = null;
   return {

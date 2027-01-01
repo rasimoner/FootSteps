@@ -15,5 +15,5 @@ export function manualCornerCameraShot(frame, { teamId, aspect, waiting }) {
   const ball = new Vector3(restart.position.x, 0, restart.position.y), target = new Vector3(taker.direction * (MATCH_SIM_DATA.pitch.length / 2 - settings.focusFromLine), 0, 0);
   const bearing = new Vector3().subVectors(target, ball).normalize(), position = ball.clone().addScaledVector(bearing, -settings.back).setY(settings.height);
   const framing = aspect < settings.portraitAspect ? settings.portrait : settings.landscape;
-  return { position, look: lookPastTheBall(framing, { position, ball, target }), fov: framing.fov, returnSeconds: settings.returnSeconds };
+  return { position, look: lookPastTheBall(framing, { position, ball, target }), fov: framing.fov };
 }
