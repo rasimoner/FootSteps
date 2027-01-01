@@ -51,9 +51,10 @@ async function openView(view) {
   return { scene, soleOf: await readBootPoints({ SRC, locate, THREE: scene.THREE }), sampler: await require(path.join(view, 'tools/strike-report/game-bundle.cjs')).loadStrikeGame() };
 }
 
-function* samplesOf(frames, sampler) {
+// The pictures of a stretch in the order they are drawn. In a match that is played `speed` times as fast they are further apart.
+function* samplesOf(frames, sampler, { speed = 1 } = {}) {
   let index = 1;
-  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += 1 / PICTURES_PER_SECOND) {
+  for (let time = frames[0].physicsTime; time < frames.at(-1).physicsTime; time += speed / PICTURES_PER_SECOND) {
     while (frames[index].physicsTime < time) index++;
     yield { time, sample: sampler.sampleSimulationScene({ previousFrame: frames[index - 1], frame: frames[index], accumulatorSeconds: time - frames[index - 1].physicsTime }) };
   }
@@ -83,4 +84,4 @@ function isOffHisFeet({ motion, act, keeper }, { sample, time }) {
 
 const reactionsOf = ({ keeper, keeperPresentation }) => [keeper?.reactionAt, keeperPresentation?.previousSave?.reactionAt].filter(at => at != null);
 
-module.exports = { drawStretch, drawReplay, openView, samplesOf };
+module.exports = { PICTURES_PER_SECOND, drawStretch, drawReplay, openView, samplesOf, actorOf, isOffHisFeet };
