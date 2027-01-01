@@ -12,7 +12,7 @@ const shot = { action: 'shot', power: .8 };
 // A derby thrown with the dice of a match that has goals in it, one of them after half-time.
 function derbyWithGoals() {
   const game = api.createDerby();
-  game.simulation.rngState += 7933;
+  game.simulation.rngState += 7919;
   return game;
 }
 function until(game, check, limit = 400) {
