@@ -78,7 +78,7 @@ Gövdeler birbirinin içinden geçmez. Temasta ağır ve güçlü olan yerini ko
 Aşağıdaki dakika/olasılık kuralları anahtar kapalıyken eski motor içindir. Deneysel motor 0,1 sn fizik adımıyla, `core/match/` adaptörü üzerinden aynı kariyer çıktılarını üretir; kurallar/eşlemeler `docs/match-sim.md` içindedir.
 
 ### Saat
-- Maç 90 dakika = 5400 maç saniyesi (`M.matchElapsedSeconds`). Gerçek zaman maç saniyesine `live-match.js`'te çevrilir; motor her maç dakikasında bir kez `tick()` çalıştırır. Simülasyon kare sayısından türemez; hız (0,5× / 1× / 2×) sadece gösterim hızıdır, sonucu değiştirmez.
+- Maç 90 dakika = 5400 maç saniyesi (`M.matchElapsedSeconds`). Gerçek zaman maç saniyesine `live-match.js`'te çevrilir; motor her maç dakikasında bir kez `tick()` çalıştırır. Simülasyon kare sayısından türemez; hız (0,5× / 1× / 2×) sadece gösterim hızıdır, sonucu değiştirmez. Tuşların gerçek hızı 1,0 / 1,25 / 1,75'tir.
 - 45'te devre arası (maç durur), 90'da son düdük (`finalizeMatch`). İkinci yarıda takımlar yön değiştirir.
 
 ### Bir dakika (`tick`, `core/engine/match-minute.js`) — çekiliş sırası
@@ -144,7 +144,7 @@ Düz JSON, sürümlü biçim ve tek taşıma zinciri: `docs/save-format.md`. Yen
 
 ## Deneysel maçta süre (V7.16.0)
 
-Yeni kullanıcı maçları Ayarlar'daki toplam 3/5/7/10 dakikayı kullanır (varsayılan 7). Fizik 1× gerçek hızda, maç saati 90 dakikaya orantılı ilerler. Menü/devre bekleyişi dahil değildir. Aktif maç kendi süresini saklar; eski yarım maçın modeli ve eski motor/3D değiştirilmez. Dakika 90 üzerinden, gerçek olay ve mesafe adetleri çoğaltılmadan kaydedilir. Kondisyon, kayıt ve sonraki 3D sözleşmesi `match-sim.md` ve `match-sim-duration-report.md` içindedir.
+Yeni kullanıcı maçları Ayarlar'daki toplam 3/5/7/10 dakikayı kullanır (varsayılan 7); bu süre 0,5× tuşunda geçerlidir, 1×'te maç beşte bir, 2×'te yüzde 43 daha kısa sürer. Fizik 0,5× tuşunda gerçek hızda, maç saati 90 dakikaya orantılı ilerler. Menü/devre bekleyişi dahil değildir. Aktif maç kendi süresini saklar; eski yarım maçın modeli ve eski motor/3D değiştirilmez. Dakika 90 üzerinden, gerçek olay ve mesafe adetleri çoğaltılmadan kaydedilir. Kondisyon, kayıt ve sonraki 3D sözleşmesi `match-sim.md` ve `match-sim-duration-report.md` içindedir.
 
 ## Galatasaray – Fenerbahçe derbisi
 

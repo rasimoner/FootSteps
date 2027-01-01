@@ -86,7 +86,7 @@ Kayıt alan adları "kayıt sözleşmesi"dir: kodda anlamlı adlar kullanılabil
 | Alan | Tür | Ne |
 |---|---|---|
 | `schemaVersion` | sayı | Kayıt biçimi (yukarıda). |
-| `matchDurationMinutes` | sayı | Yeni deneysel maçın 1× toplam süresi: 3/5/7/10, varsayılan 7; aktif maç kendi süresini korur. |
+| `matchDurationMinutes` | sayı | Yeni deneysel maçın 0,5× tuşundaki toplam süresi: 3/5/7/10, varsayılan 7; aktif maç kendi süresini korur. |
 | `experimentalMatchEngine` | boolean | Eski motor tercihinin uyumluluk alanı. Yeni kariyer maçları bu alandan bağımsız olarak ortak motorla açılır. |
 | `version` | metin | Son yazan oyun sürümü. |
 | `currentClubId` | metin | Yönetilen kulüp (`managedClubName()`). Lig şimdilik başlangıç kulübünün etrafında kurulu; rakip bir kulüp adı yazılmışsa başlangıç kulübüne düşer. |

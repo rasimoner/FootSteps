@@ -4,11 +4,17 @@ import { rememberBatterySaver, rememberVibration } from '../../core/device-setti
 import { render } from './app.js';
 import { defineActions } from '../../ui/actions.js';
 import MATCH_DURATION_DATA from '../../data/match-duration.json';
-import { validMatchDurationMinutes } from '../../core/match/duration-setting.js';
+import { minutesAtSpeed, validMatchDurationMinutes } from '../../core/match/duration-setting.js';
 
 export function experimentalMatchSetting() {
   const options = MATCH_DURATION_DATA.minutes.map(minutes => `<option value="${minutes}" ${S.matchDurationMinutes === minutes ? 'selected' : ''}>${minutes} dakika</option>`).join('');
-  return `<section class="card settings-match" data-experimental-setting><h2>Maç</h2><div class=settings-duration><label for=match-duration>Maç süresi</label><select id=match-duration data-action="setMatchDurationMinutes">${options}</select></div><p class=muted>İki devrenin toplamı · 1× hızda. Değişiklik sonraki maçlarda geçerlidir.</p>${batterySaverSwitch()}${vibrationSwitch()}</section>`;
+  return `<section class="card settings-match" data-experimental-setting><h2>Maç</h2><div class=settings-duration><label for=match-duration>Maç süresi</label><select id=match-duration data-action="setMatchDurationMinutes">${options}</select></div><p class=muted>${durationNote(S.matchDurationMinutes)}</p>${batterySaverSwitch()}${vibrationSwitch()}</section>`;
+}
+
+// The length he picks is that of a match at the slowest speed; most are watched at 1×.
+function durationNote(minutes) {
+  const [slowest, usual] = [0.5, 1].map(button => minutesAtSpeed(minutes, button).toLocaleString('tr-TR', { maximumFractionDigits: 1 }));
+  return `İki devrenin toplamı: 0,5× hızda ${slowest}, 1× hızda yaklaşık ${usual} dakika. Değişiklik sonraki maçlarda geçerlidir.`;
 }
 
 function batterySaverSwitch() {

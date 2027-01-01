@@ -1,6 +1,6 @@
 # Kod düzeni
 
-Ortak saat: `core/sim/simulation-clock.js` sabit fizik adımından fizik ve maç saatini üretir; `data/match-duration.json` süre seçeneklerini, `core/match/duration-setting.js` saf tercih doğrulamasını tutar. Süresiz girdi laboratuvarın 5.400 fizik saniyelik referansını korur.
+Ortak saat: `core/sim/simulation-clock.js` sabit fizik adımından fizik ve maç saatini üretir; `data/match-duration.json` süre seçeneklerini, `core/match/duration-setting.js` saf tercih doğrulamasını ve hız tuşlarının gerçek hızını tutar. Süresiz girdi laboratuvarın 5.400 fizik saniyelik referansını korur.
 
 Kariyer bağlantısı: `core/match/career-input.js` gerçek kadro/yuva/özellik/taktik girdisi; `career-events.js` metre → saha yüzdesi ve Türkçe olay; `career-ratings.js` olaydan oyuncu sayaçları/reyting. `core/engine/experimental-input.js`, `experimental-match.js`, `experimental-events.js`, `experimental-players.js` mevcut `M` ile komut/olay/kariyer köprüsü. `modes/manager/experimental-settings.js` maç süresini yönetir. `core/presentation/sim/career-pitch.js` numaralı/renkli 2D saha.
 

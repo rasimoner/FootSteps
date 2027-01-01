@@ -6,8 +6,9 @@ const STICK_BOX = { left: 0, top: 0, width: 100, height: 100 };
 let programs = null;
 
 /* The career match with its real buttons bound to a hand-moved clock: `device` presses with a finger or a key, and
-   steers with the thumb on the stick or with an arrow. `inputs` is everything the match has read from them. */
-function careerGame(device) {
+   steers with the thumb on the stick or with an arrow. `inputs` is everything the match has read from them. A step of the match
+   takes longer or shorter at another speed. */
+function careerGame(device, { stepMilliseconds = STEP_MILLISECONDS } = {}) {
   programs ??= { career: loadGame({ quiet: true }), pad: loadGame({ page: 'derbi.html', quiet: true, first: [controlsModule] }) };
   const { api, run } = programs.career, { api: buttons, ctx } = programs.pad;
   run("M=null;S=fresh();init();S.matchSalt=73;startMatch();setMatchView('3d')");
@@ -20,7 +21,8 @@ function careerGame(device) {
   api.setCareerControl(match, true, read);
   return { api, simulation: match.simulation, session: api.careerControl(match), read, inputs, draw: controls.draw, clear: controls.clear, pageLosesFocus: () => listeners.blur({ type: 'blur' }), element: surface.element,
     ...hands(device, { touch: surface.touch, key: (code, type) => listeners[type]({ type, code, repeat: false, preventDefault() {} }) }),
-    step(count = 1) { for (let index = 0; index < count; index++) { now += STEP_MILLISECONDS; api.careerDriver(match)(); } } };
+    step(count = 1) { for (let index = 0; index < count; index++) { now += stepMilliseconds; api.careerDriver(match)(); } },
+    wait(milliseconds) { now += milliseconds; } };
 }
 
 // What happens to a node the page hears as well, and before it.

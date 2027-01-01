@@ -11,7 +11,7 @@ function startCareerMatch({ hertz, saver }) {
   game.ctx.performance = { now: () => 0 };
   game.run(`S=fresh();init();batterySaver=${saver};startMatch();resumeLive()`);
   game.ctx.pictures = 0;
-  game.run('presentation.simulation3d={paint(){pictures++}}');
+  game.run('presentation.simulation3d={paint(){pictures++},detach(){},mount(){}}');
   const steps = [];
   return { game, steps, play(seconds) {
     for (let picture = 0; picture <= seconds * hertz; picture++) {

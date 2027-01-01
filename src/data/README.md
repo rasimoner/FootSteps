@@ -2,7 +2,7 @@
 
 ## match-duration.json (`MATCH_DURATION_DATA`)
 
-Tam maç seçenekleri 3/5/7/10 dakika, varsayılan 7; saniye dönüşümü, doğal gösterimin 1× oranı ve referans/doğal saat modeli adları. Fizik adımı ve futbol değerleri `match-sim.json` içinde kalır.
+Tam maç seçenekleri 3/5/7/10 dakika, varsayılan 7; saniye dönüşümü, doğal gösterimin temel oranı ve referans/doğal saat modeli adları. `playbackRates`: hız tuşlarının (0,5× / 1× / 2×) gerçek hızı; kayıtta ve ekranda tuşun değeri durur. Fizik adımı ve futbol değerleri `match-sim.json` içinde kalır.
 
 ## match-sim-career.json (`CAREER_SIM_DATA`)
 

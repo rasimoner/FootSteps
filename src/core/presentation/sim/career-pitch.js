@@ -7,6 +7,7 @@ import { captureSimulationFrame } from '../../match/playback-frames.js';
 import { clockFromSeconds } from '../../engine/live-match.js';
 import { usesNaturalMatchClock } from '../../sim/simulation-clock.js';
 import MATCH_DURATION_DATA from '../../../data/match-duration.json';
+import { minutesAtSpeed } from '../../match/duration-setting.js';
 import { sampleSimulationScene } from './scene-frame.js';
 import { presentation } from '../registry.js';
 import { simulationSceneStatus, simulationDisplayMatchTime } from './scene-status.js';
@@ -58,13 +59,16 @@ function paintExperimentalTransition(root) {
 function paintExperimentalCaption(root) {
   root.dataset.playback = M.simulationPlayback.mode;
   const label = document.querySelector('[data-sim-mode]');
-  const mode = usesNaturalMatchClock(M.simulation) ? `Doğal akış · ${M.simulation.clock.durationSeconds / MATCH_DURATION_DATA.secondsPerMinute} dk (1×)` : 'Kesintisiz';
-  paintExperimentalText(label, `${mode} · ${M.simulationPlayback.currentRate.toFixed(1)}× · 2D`);
+  const minutes = M.simulation.clock.durationSeconds / MATCH_DURATION_DATA.secondsPerMinute;
+  const mode = usesNaturalMatchClock(M.simulation) ? `Doğal akış · ${decimals(minutesAtSpeed(minutes, M.speed))} dk` : 'Kesintisiz';
+  paintExperimentalText(label, `${mode} · ${decimals(M.speed)}× · 2D`);
   const event = M.events.findLast(entry => ['goal', 'shot', 'save', 'red', 'injury'].includes(entry.type));
   const visible = event && M.simulation.time - event.simulationTime <= CAREER_SIM_DATA.playback.eventCaptionSeconds;
   paintExperimentalText(root.querySelector('[data-sim-event]'), visible ? event.text : '');
   root.classList.toggle('sim-goal', !!(visible && event.type === 'goal'));
 }
+
+const decimals = number => number.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 
 function paintExperimentalClock() {
   const clock = document.querySelector('#live-clock'), score = document.querySelector('#live-score');
