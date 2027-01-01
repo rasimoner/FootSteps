@@ -9,7 +9,7 @@ import { sizeOf } from './rig.js';
 import { settleOnFoot } from './standing-foot.js';
 import { raiseBody, refreshBody } from './body-matrices.js';
 import { headingTurn, keepLegHuman, reachWithLeg } from './leg-reach.js';
-import { matchGait } from './gait.js';
+import { matchGait, turnGait } from './gait.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -658,8 +658,8 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
   }
   function pose(p, dt) {
     const going = p.pace ?? p.vel, sp = going.length(), Wk = gait.walk, R = gait.run, Sp = gait.sprint;
-    const along = sp > 0.05 ? (going.x * Math.sin(p.heading) + going.z * Math.cos(p.heading)) / sp : 1;
-    const dirSign = along < -0.25 ? -1 : 1;       // moving against the facing plays the cycle backwards
+    const faced = sp > 0.05 ? (going.x * Math.sin(p.heading) + going.z * Math.cos(p.heading)) / sp : 1;
+    const { along, turnsBack } = matchesPace ? turnGait(p, { faced, seconds: dt }) : { along: faced, turnsBack: faced < -0.25 }, dirSign = turnsBack ? -1 : 1;       // moving against the facing plays the cycle backwards
     const matched = matchesPace ? matchGait(p, { speed: sp, along, side: Math.sqrt(Math.max(0, 1 - along * along)), gait, hurry: p.hurry }) : null;
     const wIdle = matched?.idle ?? 1 - smooth(sp, 0.1, 0.65);
     const fwd = dirSign < 0 ? 0 : 1;
@@ -669,7 +669,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
     const r2 = matched?.sprints ?? clamp((sp - 6.2) / 1.6, 0, 1) * fwd;
     const runDist = R.dist * clamp(sp / R.speed, 0.7, 1), sprintDist = Sp.dist * clamp(sp / Sp.speed, 0.75, 1);
     const cycle = matched?.cycle ?? sizeOf(p) * lerp(lerp(Wk.dist, runDist, r), sprintDist, r2) / (1 + (cadence - 1) * r);
-    if (matched) p.gait = { share: 1 - wIdle, runs: r, scale: matched.scale, turnsBack: dirSign < 0 };
+    if (matched) p.gait = { share: 1 - wIdle, runs: r, scale: matched.scale, steps: matched.steps, turnsBack, along };
     if (sp > 0.05) p.phase = ((p.phase + dirSign * dt * sp / cycle) % 1 + 1) % 1;
     p.idleT += dt;
     p.A.idle.time = p.idleT % clips.idle.duration;

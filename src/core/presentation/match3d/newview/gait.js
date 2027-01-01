@@ -13,7 +13,17 @@ export function matchGait(p, { speed, along, side, gait, hurry = 0 }) {
   const natural = lerp(lerp(walk.dist, run.dist, runs), sprint.dist, sprints) * sizeOf(p);
   const steps = stepRate(speed) / sizeOf(p) * (1 + settings.brakingRate * hurry) / (1 - settings.sidewaysShorter * side);
   const cycle = Math.min(2 * Math.max(speed, settings.standingSpeed[0]) / steps, natural * settings.longestShare);
-  return { idle, runs, sprints, cycle, scale: cycle / natural };
+  return { idle, runs, sprints, cycle, scale: cycle / natural, steps: 2 * speed / cycle };
+}
+
+/* How far forwards he runs, and whether he plays the run backwards. Whoever turns round in a few pictures does not change his
+   run in as few, and goes over to the other way from the same pose: the recorded run and its mirror have one in common.
+   Off his feet he has no run that would have to go on. */
+export function turnGait(p, { faced, seconds }) {
+  const last = p.isOnHisFeet && p.gait, most = settings.turnsPerSecond * seconds;
+  const along = last ? clamp(faced, last.along - most, last.along + most) : faced, turnsBack = along < settings.turnsBackAt[p.gait?.turnsBack ? 1 : 0];
+  if (last && turnsBack !== last.turnsBack) p.phase = (1 - p.phase) % 1;
+  return { along, turnsBack };
 }
 
 function stepRate(speed) {

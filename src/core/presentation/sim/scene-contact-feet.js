@@ -6,6 +6,7 @@ import { nearestBoot, reachPace, withinReach } from './scene-ball-reach.js';
 import { toesBelowThigh } from './scene-thigh-control.js';
 import { poseDribbleTouch, poseTakingTouch } from './scene-dribble-feet.js';
 import { claimBoot, freeBoots } from './scene-boot-claims.js';
+import { plantAt } from './scene-plant.js';
 import { poseRestartApproach, poseRestartFeet } from './scene-restart-feet.js';
 import { poseSlideFeet } from './scene-slide-feet.js';
 import { isPoking, poseStandingPokeFeet } from './scene-standing-poke.js';
@@ -89,7 +90,7 @@ const isDribbling = (actor, sample, frame) => frame.ball.carry?.playerId === sam
 function stepOffBall(actor, reached) {
   const { side } = actor.sceneTouch, boot = actor.sceneBoots?.[side];
   if (!reached[side] || !boot || boot.y > SIM_VIEW_DATA.pose.plantHeight + STANDING_TOE) return;
-  actor.scenePlants[side] = { target: boot.clone(), facing: actor.heading };
+  actor.scenePlants[side] = plantAt(actor, side, { toe: boot });
   delete actor.sceneSteps[side];
 }
 

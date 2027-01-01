@@ -36,7 +36,7 @@ import { followAcrobatics, poseAcrobatics } from './scene-acrobatics.js';
 import { followLeap } from './scene-leap.js';
 import { headTheBall, poseLeap } from './scene-leap-body.js';
 import { followPickUp } from './scene-pick-up.js';
-import { ballOnGrass, finishOffBall, stopAtBall } from './scene-ball-clearance.js';
+import { ballComingDown, ballOnGrass, finishOffBall, stopAtBall } from './scene-ball-clearance.js';
 import { createDribbleBall } from './scene-dribble-ball.js';
 import { turnedTowards } from './scene-body-heading.js';
 import { createRests } from './scene-in-picture.js';
@@ -180,6 +180,7 @@ function feelForces(actor, { sample, frame, seconds }) {
   followPace(actor, { seconds, starts: !actor.sceneSampled || sample.relocated });
   feelBodies(actor, { sample, frame, seconds });
   actor.hurry = Math.max(brakingShare(actor), catchingHurry(actor));
+  actor.isOnHisFeet = !isOffHisFeet(actor);
 }
 
 // A recorded move, a keeper's dive or a throw has the whole body for itself.
@@ -189,10 +190,10 @@ const keepsHisFeet = actor => !actor.keeper && !actor.motion && !isOffHisFeet(ac
    After that it is the grass that has them again, whatever is left of the swing. */
 function poseFeetAndStrike(runtime, actor, { sample, frame, seconds }) {
   const swings = isBeforeContact(sample, frame);
-  if (swings) keepFooting(actor, { seconds, swings, ball: ballOnGrass(frame) });
+  if (swings) keepFooting(actor, { seconds, swings, ball: ballOnGrass(frame), falls: ballComingDown(frame) });
   blendStrikeEntry(actor, frame);
-  poseStrike(runtime, actor, { sample, frame });
-  if (!swings) keepFooting(actor, { seconds, follows: followingBoot(sample, frame), ball: ballOnGrass(frame) });
+  poseStrike(runtime, actor, { sample, frame, seconds });
+  if (!swings) keepFooting(actor, { seconds, follows: followingBoot(sample, frame), ball: ballOnGrass(frame), falls: ballComingDown(frame) });
 }
 
 // No step is as quick as a boot that goes through the ball.
@@ -219,7 +220,7 @@ function finishActorPose(actor, { sample, frame, seconds }) {
   keepLegsHuman(actor);
   keepAnklePace(actor, seconds);
   finishOffBall(actor, { sample, frame, seconds });
-  rememberLegs(actor);
+  rememberLegs(actor, seconds);
 }
 
 /* The motor turns a player at his own pace, but the way he faces can also change at once: when he wins the ball, or
