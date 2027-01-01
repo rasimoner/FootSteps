@@ -6,7 +6,7 @@ import WATCHING from '../../data/match-sim-watching.json';
 import { clampSimValue, pointDistance } from './geometry.js';
 import { unsteadySpeedRatio } from './unsteady.js';
 import { isKeeperDown, slideToLanding } from './keeper-fall.js';
-import { accelerateInsidePitch, courseInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
+import { accelerate, accelerateInsidePitch, courseInsidePitch, limitTurnAtBoundary } from './pitch-movement.js';
 import { turnPowers, turnsSharply, turnStep } from './sharp-turn.js';
 
 // Bind once: hot steps also run in an isolated VM for deterministic acceptance tests.
@@ -54,11 +54,11 @@ function isTouchDefense(player, control) {
 
 /* `aim` is the point he runs at on his way to the target: another man may stand in between. `brake` is how hard he can stop,
    and `followsLine` says that the line turns him aside while he has the ball. */
-export function integrateSimPlayer(player, control, { aim, brake, followsLine } = {}) {
-  runTowards(player, control, { aim: aim ?? player.target, brake, followsLine });
+export function integrateSimPlayer(player, control, { aim, brake, followsLine, mayLeavePitch } = {}) {
+  runTowards(player, control, { aim: aim ?? player.target, brake, followsLine, mayLeavePitch });
 }
 
-function runTowards(player, control, { aim, brake, followsLine }) {
+function runTowards(player, control, { aim, brake, followsLine, mayLeavePitch }) {
   if (isKeeperDown(player)) { slideToLanding(player); return; }
   if (player.motionMode === 'leap') { flyOn(player); return; }
   if (player.motionMode === 'sharpTurn' && !hasArrived(player)) { turnSharply(player, aim); return; }
@@ -66,9 +66,11 @@ function runTowards(player, control, { aim, brake, followsLine }) {
   const desired = desiredPlayerVelocity(player, { turning, aim, followsLine });
   if (!desired.x && !desired.y && !player.velocity.x && !player.velocity.y) return;
   easeManualRun(player, desired, control);
-  const next = accelerateInsidePitch(player, desired, brake);
+  const next = accelerationFor(mayLeavePitch)(player, desired, brake);
   moveOn(player, turning ? turnDefensiveRun(player, desired, next) : next);
 }
+
+const accelerationFor = mayLeavePitch => mayLeavePitch ? accelerate : accelerateInsidePitch;
 
 // What he has set off with carries him: in the air he only turns his body.
 function flyOn(player) {

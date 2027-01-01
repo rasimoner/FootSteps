@@ -15,6 +15,7 @@
   "runup": {
     "distance": 2,
     "goalKickDistance": 1.3,
+    "corner": { "distance": 1.4, "besideTouchlineDegrees": 20 },
     "minimumSeconds": 0.5,
     "contactDistance": 0.65
   },

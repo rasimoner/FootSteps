@@ -8,6 +8,9 @@ import { usesCareerGameplayRules } from './gameplay-rules.js';
 import { hasDirectFreeKickView } from './free-kick-view-eligibility.js';
 import { planCareerCorner, planSimulationCross } from './cross-delivery.js';
 import { planSimulationGoalKick } from './goal-kick-delivery.js';
+import { cornerRunup } from './corner-runup.js';
+
+const { runup } = RESTART_DATA;
 
 export function planSimulationRestart(simulation, restart, manual = false) {
   const taker = simulationRuntime(simulation).byId.get(restart.takerId);
@@ -37,15 +40,15 @@ function freeKickDelivery(simulation, taker, { restart, shot }) {
 export function simulationRestartStrikePosition(restart) {
   const target = restart.delivery?.target;
   if (!target) return { ...restart.position };
-  const distance = pointDistance(restart.position, target);
   const offset = restart.stage === 'runup' ? MATCH_SIM_DATA.ball.footOffset : runupOf(restart);
-  const pitch = MATCH_SIM_DATA.pitch;
+  if (restart.kind === 'corner') return cornerRunup(restart.position, offset);
+  const pitch = MATCH_SIM_DATA.pitch, distance = pointDistance(restart.position, target);
   return { x: Math.max(-pitch.length / 2, Math.min(pitch.length / 2, restart.position.x - (target.x - restart.position.x) / distance * offset)),
     y: Math.max(-pitch.width / 2, Math.min(pitch.width / 2, restart.position.y - (target.y - restart.position.y) / distance * offset)) };
 }
 
 // Nobody wants to watch a long run-up to a ball that only opens the game again.
-const runupOf = ({ kind }) => kind === 'goalKick' ? RESTART_DATA.runup.goalKickDistance : RESTART_DATA.runup.distance;
+const runupOf = ({ kind }) => ({ goalKick: runup.goalKickDistance, corner: runup.corner.distance })[kind] ?? runup.distance;
 
 export function simulationFreeKickShot(simulation, taker) {
   const option = evaluateSimulationShot(simulation, taker), settings = RESTART_DATA.freeKick;
