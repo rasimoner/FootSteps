@@ -11,21 +11,30 @@ import { createSimulationBallView } from '../../src/core/presentation/sim/scene-
 // Test-only page, bundled separately by the smoke runner. No product entry or persisted game globals.
 const rig = loadRig(rigData), gait = {};
 for (const name of ['walk', 'run', 'sprint']) gait[name] = analyseGait(rig.newInstance().group, rig.clips[name]);
-const canvas = document.querySelector('canvas'), stage = createSimulationStage(canvas, { rig, gait });
+const canvas = document.querySelector('canvas');
+export const stage = createSimulationStage(canvas, { rig, gait });
 const club = { primaryColor: '#e2bc12', secondaryColor: '#d72231' };
 const rivalClub = { primaryColor: '#203d8a', secondaryColor: '#fafafa' };
 const ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
-const actors = createSimulationActors(stage.runtime, player => ({ key: String(player.id), id: player.id, no: player.number,
-  keeper: player.slot === 'GK', role: player.slot, kit: simulationSceneKit(reviewClub(player), player) }));
+const describe = player => ({ key: String(player.id), id: player.id, no: player.number,
+  keeper: player.slot === 'GK', role: player.slot, kit: simulationSceneKit(reviewClub(player), player) });
+let actors = createSimulationActors(stage.runtime, describe);
+let drawPicture = () => stage.outline.render(stage.scene, stage.camera);
 let recording;
 let cameraOffset;
+
+// For a page that shows the players as the game does: `dress` puts their own bodies on them and `draw` takes the picture.
+export function showAsInTheGame({ dress, draw }) {
+  actors = createSimulationActors(stage.runtime, describe, dress);
+  drawPicture = draw;
+}
 
 function reviewClub(player) {
   const owner = recording?.frames[0].players.find(item => item.id === recording.keeperId);
   return recording?.reviewSide && owner.teamId !== player.teamId ? rivalClub : club;
 }
 
-function install(value) {
+export function install(value) {
   recording = value;
   const keeper = value.frames[0].players.find(player => player.id === value.keeperId), direction = -keeper.direction;
   const portrait = innerWidth < innerHeight, distance = portrait ? 12 : 7;
@@ -37,7 +46,7 @@ function install(value) {
   drawAt(0);
 }
 
-function drawAt(time) {
+export function drawAt(time) {
   const index = Math.max(0, recording.frames.findIndex(frame => frame.physicsTime >= time));
   const current = recording.frames[index], previous = recording.frames[Math.max(0, index - 1)];
   const frame = sampleSimulationScene({ frame: current, previousFrame: previous, accumulatorSeconds: time - previous.physicsTime });
@@ -47,7 +56,7 @@ function drawAt(time) {
   stage.camera.position.copy(keeper.position).add(cameraOffset);
   const aimHeight = recording.reviewSide ? Math.max(.8, .8 + (frame.ball.position.y - .8) * .55) : .8;
   stage.camera.lookAt(keeper.position.x, aimHeight, keeper.position.z);
-  stage.outline.render(stage.scene, stage.camera);
+  drawPicture();
   const event = frame.contacts.findLast(contact => contact.time <= frame.physicsTime && ['save', 'goal', 'keeperDistribution'].includes(contact.type));
   document.querySelector('output').textContent = `Yalıtılmış motor senaryosu · ${recording.label}\nFizik ${frame.physicsTime.toFixed(3)} sn · ${event ? `${event.type} ${event.kind ?? ''}` : 'tepki / uçuş'}`;
   document.body.dataset.physicsTime = String(frame.physicsTime);

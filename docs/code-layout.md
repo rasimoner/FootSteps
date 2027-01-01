@@ -329,6 +329,7 @@ Doğal süreli maçın hücum alanı değeri: `core/sim/attacking-space.js` hüc
 - `data/match-sim-keeper-animation.json`: yalnız görsel süre ve poz değerleri.
 - `tests/match-sim-keeper-{animation,boundary}.test.cjs`: gerçek rig, yüzey/zemin, süreklilik, aynı fizik anında eşit poz, çekirdeğin değişmemesi.
 - `tests/smoke/keeper-animation.mjs`, `keeper-fixture.mjs`: ürüne bağlanmayan test sahnesi; iki telefon yönünde hareket videoları ve ayrı olağan kariyer UI kanıtı.
+- `tests/smoke/scorpion.mjs`, `scorpion-page.mjs`: akrep kurtarışı, aynı sahnede ama oyundaki gövde ve yüzlerle; kaleci yerinde mi, kramponları çimde mi ve topuğu topa değiyor mu.
 
 V7.19.1: `core/presentation/sim/scene-atmosphere.js` gözlenmiş gol ve tribün zamanını, `scene-goal-overlay.js` mevcut kulüp fotoğrafını, görsel ayak desteğini bugün `scene-footing.js` yönetir. `scene-camera.js` ortak eski yayın açılarını güncel salt okuma kareden seçer. Ayrıntı: [sunum raporu](match-sim-presentation-report.md).
 

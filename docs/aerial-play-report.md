@@ -97,6 +97,29 @@ Hız testi tek çekirdekte 0.50.0 ile dönüşümlü 6'şar kez, üç çekirdekt
 | Kariyer 2 (tohum 731) | **+%43** | -%2 |
 | Kariyer 3 (tohum 16) | +%10 | +%2 |
 
+### GitHub denetiminin iki kaydı
+
+GitHub denetimi 0.37.0'dan beri ilk kez 0.50.1'de çalıştı ve iki eski kayıt düştü. Oyun kodu ikisi için de değişmedi.
+
+**Denge kaydı.** `simulation-balance`, 50 maçı ve güç deneylerini yeniden oynayıp kayıttaki skorları birebir bekler. Skorları yalnız `32f2ab36` (korner bayrağı) değiştirdi: düzeltme denemek için yalnız kariyer maçlarında açık bırakılınca karşılaştırmanın tamamı eski kayıtla tutuyor. `match-sim-parity-reference.json` bugünkü maçlarla yenilendi; karşılaştırma ve payı aynı.
+
+Denge kaymadı. Kayıttaki 50 maçın ortalaması oynadı, ama bu 50 maç az: başka 66 maçta (tohum 2001-2066) düzeltmenin önü ve arkası aynı.
+
+| Maç başına | 50 maç, eski kayıt → yeni | 66 başka maç, önce → sonra |
+|---|---|---|
+| Şut | 36,86 → 38,22 | 37,53 → 37,52 |
+| Gol beklentisi | 3,95 → 4,11 | 4,21 → 4,20 |
+| Gol | 7,30 → 7,92 | 7,05 → 7,47 (fark +0,42 ± 0,93) |
+
+**Akrep kurtarışı denemesi** (`tests/smoke/scorpion.mjs`) 0.50.0'da da düşüyordu (`4f35d7e`'den beri): kurtarıştan dönen topa artık bir hücumcu kafa vurup gol atıyor, kaleci de son karede dizlerini bükmüş oluyor. Deneme gövdenin orta noktasının yüksekliğini birebir 0 bekliyordu; dizler bükülünce o nokta 8 cm yükselir, ayaklar çimde kalır. Deneme şimdi:
+
+- oyuncuları oyundaki gibi, kendi gövdeleri ve yüzleriyle çiziyor; eskiden 24 Aralık'tan önceki modeli gösteriyordu,
+- gövdenin yerini (x, z) yine birebir bekliyor,
+- çizilen kramponun en alt noktasına bakıyor: ayaktayken çimden en çok 3 cm yukarıda (ölçülen 0,5 cm), hiçbir karede 2 cm'den derin değil,
+- topuk ile top arasındaki 30 cm sınırını koruyor (ölçülen 13 cm).
+
+Gövde bilerek 10 cm yukarı ya da aşağı kaydırılınca deneme düşüyor. Aynı sayfayı kullanan kaleci ve çalım denemelerinin 110 karesi ve ölçümleri önceki hâliyle birebir aynı.
+
 ### Tutmayanlar
 
 Hava topunda ve korner kamerasında yok. Bir yan etki var: ceza sahasında hava topuna ilk savunmanın değdiği pay %59,2'den %54,8'e indi (0.50.0'ın hedefi %60-70'ti). Hücumcu artık çıktığı topa gerçekten değiyor; kafa golü de bu yüzden 0,15'ten 0,23'e çıktı. Goller aralıkta kaldığı için savunmayı ayrıca güçlendirmedim.
