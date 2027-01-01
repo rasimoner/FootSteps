@@ -1,9 +1,10 @@
-# FootSteps V0.50.0
+# FootSteps V0.50.1
 
 Offline-capable football management game for mobile browsers.
 Live: https://rasimoner.github.io/FootSteps/
 
 ## FootSteps sürümleri
+- [0.50.1](docs/v0.50.1-release.md): Sıçrayan oyuncu topa yetişir; korner ve penaltıda kamera yumuşakça döner; formalar gerçek kumaş gibi düşer.
 - [0.50.0](docs/v0.50.0-release.md): Oyuncular sıçrar, hava topunda mücadele eder ve kafayla gol atar; Oyuncu modunda kafa, vole ve röveşata senin elinde.
 
 - [0.49.1](docs/v0.49.1-release.md): Bilgisayar boşa uzanmadan savunur: pası alana basar, pas yolunu kapatır, top açılınca alır.

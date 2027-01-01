@@ -176,10 +176,11 @@ V2 kariyerinde otomatik korner ortasında motor ceza alanına yakın bir hedef o
 ### Hava topu (kariyer)
 - Havadaki her topa (orta, korner, uzun pas, kaleci vuruşu, serbest vuruş, uzaklaştırma, taç) her takımdan topla ilk buluşabilecek oyuncu gider. Orta ise, rakip yakınsa ya da kendi kalesinin önündeyse sıçrar; yalnızsa topun inmesini bekleyip kontrol eder.
 - Alnın çıktığı yükseklik boy, güç ve koşudan gelir: 1,81 m'lik oyuncu yerinde yaklaşık 2,1 m'ye, koşarak 2,25 m'ye ulaşır. Havadayken yönünü değiştiremez.
+- Oyuncu yetişemeyeceği topa sıçramaz. Top yoldayken koşusunu ve kalkacağı yeri her adımda düzeltir; yine de yetişmeyecekse topun düşeceği yere koşar. Mücadeleyi kazanan, kalkış yerini rakibine bırakmaz. Top oyuncuya çekilmez, oyuncu havada kaydırılmaz.
 - İki rakip aynı topa çıkarsa kafa yeteneği, yer, zamanlama ve yükseklik kazananı belirler. Rakibinin sırtına çıkan iterse fauldür. Havada yenen omuz oyuncunun kafayı vurmasını engellemez.
 - Kafa vuruşunun türü yere göre seçilir: kaleye, sıyırma, yere çakma, arkadaşına indirme, ileri aktarma, uzaklaştırma. Topun çıkış yönü ve hızı gelen topa, alnın yönüne ve vuruşun ne kadar temiz olduğuna bağlıdır.
-- Kornerde üç oyuncu ön direğe, penaltı noktasına ve arka direğe koşar; top bunlardan birine gider. Savunma koşanları kale tarafından tutar, iki oyuncu direklerde kalır. Her takımdan bir oyuncu, dışarı çıkan top için ceza sahasının dışında bekler. Kaleci yetişebildiği topa çıkar, kalabalıksa yumruklar. Çıkmaya karar verdikten sonra, rakip belirgin biçimde önce yetişmedikçe dönmez.
-- Röveşata, uçarak kafa ve yan makas voleyi yalnız tekniği 74 ve üstü (ya da röveşata yeteneği olan) oyuncu dener. Iskalayabilir, yere düşer ve 1,2-1,4 sn geç kalkar. Ayağı bir rakibin başına yakın gelirse faul olabilir.
+- Kornerde üç oyuncu ön direğe, penaltı noktasına ve arka direğe koşar; top bunlardan birine gider. Savunma koşanları kale tarafından tutar, iki oyuncu direklerde kalır. Her takımdan bir oyuncu, dışarı çıkan top için ceza sahasının dışında bekler. Kaleci yetişebildiği topa çıkar, kalabalıksa yumruklar. Çıkmaya karar verdikten sonra, rakip belirgin biçimde önce yetişmedikçe dönmez. Oyun içindeki ortaya kaleden en çok 12,5 m çıkar; o çıkarken kendi savunmacıları aynı topa sıçramaz.
+- Röveşata, uçarak kafa ve yan makas voleyi yalnız tekniği 74 ve üstü (ya da röveşata yeteneği olan) oyuncu dener. Iskalayabilir, yere düşer ve 1,2-1,4 sn geç kalkar. Ayağı bir rakibin başına yakın gelirse faul olabilir. Bilgisayarın oyuncusu röveşatayı uygun anda arar: sırtı kaleye dönükken ya da kafanın işe yaramayacağı kadar uzaktayken; depardayken, rakip topa daha önce yetişecekken ve kale önünde yüzü kaleye dönükken denemez.
 
 ### Oyuncunun pası
 
@@ -254,13 +255,19 @@ Yeni tuş yoktur. Top ayaktayken Şut, Pas ve Ara Pası her zamanki işini yapar
 - **Zamanlama** (`press-timing.js`): en iyi an, temastan 0,35 sn önce. 0,3 sn erken ve 0,25 sn geç basış affedilir. Doğru anda basan daha sert ve daha isabetli vurur, kafa mücadelesini de daha sık kazanır.
 - **Koşu yardımı** (`under-the-ball.js`): joystick boştaysa ya da kabaca topun ineceği yeri gösteriyorsa oyuncu oraya kendisi gider. Joystick açıkça başka yeri gösteriyorsa karışılmaz. Top zaten durduğu yere bel hizasında iniyorsa ve rakip daha önce yetişmiyorsa yerinde bekler.
 - **Seçili oyuncu:** ortada ya da rakibin de çıktığı topta, topa ilk yetişecek oyuncu kendiliğinden seçilir. Basış, topa sıçramış arkadaş varsa onun içindir.
-- **Korner:** joystick ön direği, ortayı, arka direği ya da kısa korneri seçer; seçilen yer sahada işaretlenir ve ipucunda yazar.
+- **Korner:** joystick ön direği, ortayı, arka direği ya da kısa korneri seçer; seçilen yer sahada işaretlenir ve ipucunda yazar. Kamera topun arkasındayken joystick ekrana göredir: yukarı arka direk, kaleye doğru ön direk, öbür yana orta, aşağı kısa korner.
 
 Kurallar (yükseklik, mücadele, faul, ıskalama) iki modda ve rakipte aynıdır; oyuncunun farkı yalnız ne istediği, nereye nişan aldığı ve ne zaman bastığıdır.
 
 ### 3D kariyerde elle kullanılan duran toplar
 
-Oyuncu modunda takımın penaltı kazanırsa kamera vuruşu kullanacak oyuncunun arkasına geçer. Joystick veya yön tuşlarında sağ ve sol ekrana göredir; yön verilmezse hedef kalenin ortasıdır. Tam sağ ve tam sol direğin dışına nişan almaya izin verir. Vuruştan sonra seçili kamera geri gelir.
+Oyuncu modunda takımın penaltı kazanırsa kamera vuruşu kullanacak oyuncunun arkasına geçer. Joystick veya yön tuşlarında sağ ve sol ekrana göredir; yön verilmezse hedef kalenin ortasıdır. Tam sağ ve tam sol direğin dışına nişan almaya izin verir. Vuruştan sonra kamera topu izleyerek 1,3 saniyede seçili kameraya döner.
+
+Korneri kullanan oyuncu sahanın hemen dışında, topun 1,4 m gerisinde bekler ve bayrağın yanından topa gelir.
+
+Kendi kornerinde kamera, hangi kamera seçili olursa olsun topun ve vuranın arkasına geçer, ceza sahasını gösterir; vuruştan sonra topu izleyerek 1,5 saniyede seçili kameraya döner. Bu görünüşlerde ipucu ekranın üst kenarına çıkar, harita ve isim saklanır.
+
+"5 pas üst üste" gibi övgü yazıları top vurulurken bekler; her yazı topu ve oyuncuyu kapatmayan yere, sahnenin üstüne ya da altına konur.
 
 Serbest vuruşta çok yakındaki takım arkadaşları topun ilk birkaç metresini kapatmaz. Havadan pasın mesafesini tuşa basma süresi belirler; aynı kuvvet vuruşun mesafesine ikinci kez uygulanmaz. Pası rakip ya da takım arkadaşı normal temas kurallarıyla kesebilir.
 
