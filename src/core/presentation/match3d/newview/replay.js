@@ -7,6 +7,11 @@ import { BOOT_VALUES, placeBoots, writeBoots } from './replay-boots.js';
 // What a kept picture has of a player: he was not there, was posed for it, or still had the pose of an earlier one.
 const GONE = 0, POSED = 1, RESTED = 2;
 
+function stateNow(player, { isPosedFor }) {
+  if (!player.model.visible || player.offPitch) return GONE;
+  return player.sceneRested > 0 || isPosedFor?.(player) === false ? RESTED : POSED;
+}
+
 export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   const times = new Float64Array(frames), recs = new Map(), ballRec = new Float32Array(frames * 7);
   let head = 0, count = 0;
@@ -26,7 +31,7 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
     return count && (elapsed <= 0 || (!force && elapsed < minDt));
   }
 
-  // one frame of the pitch as it is drawn now (call after the bodies are posed)
+  // one frame of the pitch as it is drawn now (call after the bodies are posed); `isPosedFor` tells who of them was posed for that very moment
   function record(rt, ballMesh, force = false) {
     const t = rt.S.t;
     if (tooSoon(t, force)) return;
@@ -40,7 +45,7 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
       let k = o + 10;
       for (const b of r.bones) { d[k++] = b.quaternion.x; d[k++] = b.quaternion.y; d[k++] = b.quaternion.z; d[k++] = b.quaternion.w; }
       writeBoots(p, d, o + r.boots);
-      d[o + r.stride - 1] = !m.visible || p.offPitch ? GONE : p.sceneRested > 0 ? RESTED : POSED;
+      d[o + r.stride - 1] = stateNow(p, rt);
     }
     // a player not on the pitch in this frame (added later, or gone) is hidden in it
     for (const [key, r] of recs) if (!rt.players.some(p => p.key === key)) r.data[i * r.stride + r.stride - 1] = GONE;
