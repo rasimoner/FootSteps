@@ -28,6 +28,7 @@ export function releaseOpenPlayShot(simulation, owner, option) {
   reportOpenPlayShot(simulation, option);
 }
 
+// Every shot has the same fields, a penalty as well: the engine is compiled for them, and undefined ones are not saved.
 export function releaseSimulationShot(simulation, owner, option) {
   captureSimulationOffside(simulation, owner);
   endSimulationCarry(simulation);
@@ -42,7 +43,7 @@ export function releaseSimulationShot(simulation, owner, option) {
     power: Math.hypot(flight.velocity.x, flight.velocity.y), target: { ...option.target }, style: option.style, onTarget: false });
   Object.assign(ball, flight, { ownerId: null, heldBy: null, flight: null, carry: null, restart: null, excludedId: owner.id,
     controlAfterTick: simulation.tick + owner.limits.reactionTicks, lastTouchId: owner.id, lastTouchTeamId: owner.teamId,
-    shot: { eventIndex, fromId: owner.id, teamId: owner.teamId, assistId, launchTick: simulation.tick, saved: false, ...(option.penalty ? { penalty: true } : {}) }, assist: null, backpassTeamId: null });
+    shot: { eventIndex, fromId: owner.id, teamId: owner.teamId, assistId, launchTick: simulation.tick, saved: false, penalty: option.penalty }, assist: null, backpassTeamId: null });
   const stats = simulation.statistics.teams[owner.teamId];
   stats.shots++; stats.xg += option.xg;
   simulation.shooting = { option, path: [fromPos], lastShotTick: simulation.tick };

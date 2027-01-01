@@ -31,6 +31,11 @@ test('R: a fixed seed gives the same numbers as always, and its state resumes th
   assert.equal(g.run('(()=>{const a=R(99);a();a();const b=R(a.state);return a()===b()&&a()===b()})()'), true);
 });
 
+test('R: the state is a signed 32-bit number before the first draw as after every one, and a great seed gives the numbers it always gave', () => {
+  const g = loadGame();
+  assert.deepEqual(g.json('[R(2**32-5).state,R(-5).state,R(-5)(),R(2**32-5)()]'), [-5, -5, 0.48384718922898173, 0.48384718922898173]);
+});
+
 test('sale offers and the board answer come from the session generator: repeatable with the same entropy', () => {
   const sell = entropy => {
     const g = loadGame({ entropy });
