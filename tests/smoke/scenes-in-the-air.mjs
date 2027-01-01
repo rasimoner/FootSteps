@@ -6,7 +6,8 @@ const BETWEEN_TAPS_MILLISECONDS = 180, STRUCK_MILLISECONDS = 900;
 const EMPTY_CORNER = { x: 40, y: 60 }, ATTACKING = ['stick', 'shoot', 'pass'];
 
 const SCENES = [
-  { scene: 'corner-header', starts: 'pass', milliseconds: 6900, kind: 'header', result: 'shot', controls: ['stick', 'pass'] },
+  { scene: 'corner-header-far', starts: 'pass', milliseconds: 2450, kind: 'header', result: 'shot', controls: ['stick', 'pass'] },
+  { scene: 'corner-header', starts: 'pass', milliseconds: 6450, kind: 'header', result: 'shot', controls: ['stick', 'pass'] },
   { scene: 'cross-and-header', milliseconds: 1350, kind: 'header', result: 'shot' },
   { scene: 'bicycle-kick', milliseconds: 1200, taps: 2, kind: 'bicycle', result: 'shot' },
   { scene: 'first-time-volley', milliseconds: 1200, kind: 'volley', result: 'shot' },

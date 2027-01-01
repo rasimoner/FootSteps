@@ -3,18 +3,15 @@ import { createBroadcastCamera } from '../match3d/newview/camera.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { observedSimulationGoal } from './scene-atmosphere.js';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
+import { lookPastTheBall } from './look-past-the-ball.js';
 
 export function manualPenaltyCameraShot(frame, { teamId, aspect }) {
   const restart = frame.ball.restart;
   if (restart?.teamId !== teamId || restart.kind !== 'penalty') return null;
-  const pitch = MATCH_SIM_DATA.pitch, settings = SIM_VIEW_DATA.penaltyCamera;
-  const direction = Math.sign(frame.ball.position.x), line = pitch.length / 2;
-  const spot = line - MATCH_SIM_DATA.deadBalls.penaltyDistance;
-  return {
-    position: new THREE.Vector3(direction * (spot - settings.back), settings.height, 0),
-    look: new THREE.Vector3(direction * (line - settings.focusFromLine), settings.focusHeight, 0),
-    fov: aspect < settings.portraitAspect ? settings.portraitFov : settings.fov,
-  };
+  const settings = SIM_VIEW_DATA.penaltyCamera, framing = aspect < settings.portraitAspect ? settings.portrait : settings.landscape;
+  const direction = Math.sign(frame.ball.position.x), line = MATCH_SIM_DATA.pitch.length / 2, spot = line - MATCH_SIM_DATA.deadBalls.penaltyDistance;
+  const [ball, target] = [spot, line].map(x => new THREE.Vector3(direction * x, 0, 0)), position = new THREE.Vector3(direction * (spot - settings.back), settings.height, 0);
+  return { position, look: lookPastTheBall(framing, { position, ball, target }), fov: framing.fov, returnSeconds: settings.returnSeconds };
 }
 
 export function createSimulationCamera(camera) {

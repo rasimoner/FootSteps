@@ -239,7 +239,7 @@ function crossBefore({ side, metres = 4, rivals = [] }) {
 for (const side of BOTH) test(`he comes for a cross that he has his hands on first, and stays for one an attacker heads (${name(side)})`, () => {
   const alone = crossBefore({ side }), { api, simulation, team, keeper } = alone, place = api.highBallToTake(simulation, team, keeper);
   assert.ok(place && distance(place, alone.target) < 3);
-  const contested = crossBefore({ side, metres: 8, rivals: [0.5] });
+  const contested = crossBefore({ side, metres: 10.5, rivals: [0.5] });
   assert.equal(api.highBallToTake(contested.simulation, contested.team, contested.keeper), null);
 });
 

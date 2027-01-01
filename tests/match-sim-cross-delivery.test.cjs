@@ -22,10 +22,10 @@ function releaseCorner(fixture) {
     api.stepSimulation(simulation);
     simulation.teams.flatMap(team => team.players).forEach((player, index) => {
       assert.ok(Math.hypot(player.position.x - before[index].x, player.position.y - before[index].y) <= player.limits.maxSpeed * .1 + 1e-8);
-      assert.ok(Math.abs(player.position.x) <= 52.5 && Math.abs(player.position.y) <= 34);
+      if (player !== taker) assert.ok(Math.abs(player.position.x) <= 52.5 && Math.abs(player.position.y) <= 34);
     });
   }
-  assert.equal(simulation.ball.restart, null, 'an inside-pitch approach must release');
+  assert.equal(simulation.ball.restart, null, 'an approach from outside the touchline must release');
   assert.ok(simulation.events.some(event => event.type === 'corner' && event.nearestOpponentDistance >= 9.15));
   assert.deepEqual(plain(simulation.events.find(event => event.type === 'corner').fromPos), spot);
 }

@@ -28,6 +28,18 @@
 .sim-pad [data-pad=marker]{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:bold;white-space:nowrap}
 .sim-pad [data-pad=marker]::after{content:'';display:block;width:0;height:0;margin:2px auto;border:6px solid transparent;border-top:9px solid var(--palette-cyan-66-3)}
 .sim-pad :is([data-pad=hint],[data-pad=feedback],[data-pad=meter]){position:absolute;left:50%;transform:translateX(-50%);top:24%;padding:5px 10px;background:var(--palette-cyan-6);border-radius:8px;font-size:13px}
+/* Words about the play stand right under the line of the match, or under the play and above the buttons: career-pad moves them to where they cover nothing. */
+.sim-pad [data-pad=feedback]{top:calc(env(safe-area-inset-top) + 76px);white-space:nowrap}
+.sim-pad [data-pad=feedback][data-place=below]{top:auto;bottom:calc(var(--base) + 2.5 * var(--size))}
+/* Behind a restart of his own the ball, the men and the goal fill the middle of the picture: the hint stands at its upper edge and his name is
+   away. The map and the word for what has happened stay away until the camera is back, for the ball flies through those parts of the picture. */
+.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""]) :is(.career3d-radar,.sim-scene-caption),
+.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=flight],[data-sim-restart-view=return]) [data-pad=marker]{visibility:hidden}
+.sim-scene[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=flight],[data-sim-restart-view=return]) [data-pad=hint]{top:calc(env(safe-area-inset-top) + 54px);width:max-content;max-width:92%}
+@media(orientation:landscape){
+ .sim-pad [data-pad=feedback][data-place=below]{bottom:calc(env(safe-area-inset-bottom) + 118px)}
+ .sim-scene-full[data-sim-restart-view]:not([data-sim-restart-view=""],[data-sim-restart-view=flight],[data-sim-restart-view=return]) [data-pad=hint]{top:calc(env(safe-area-inset-top) + 5px);left:45%;max-width:34%}
+}
 .sim-pad small{display:block;font-size:12px}
 .sim-pad [data-pad=meter]{top:71%;width:140px;padding:3px}
 .sim-pad [data-pad=meter] i{display:block;height:6px;background:var(--palette-amber-64-4);transform-origin:left}

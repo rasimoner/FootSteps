@@ -1,0 +1,59 @@
+{
+ "first": 10000,
+ "matches": 240,
+ "tactics": {},
+ "leaps for the crosses that he taps for": {
+  "all": {
+   "tapped": 338,
+   "somebody goes up": 327,
+   "and nobody touches it": 6,
+   "nobody touches it %": 1.8
+  }
+ },
+ "one tap on Shoot for a cross": {
+  "corners": {
+   "crosses": 259,
+   "tapped": 193,
+   "a whistle or the keeper": 24,
+   "he strikes it %": 85.8,
+   "at goal %": 100,
+   "goal %": 27.6,
+   "acrobatic %": 0
+  },
+  "open play": {
+   "crosses": 238,
+   "tapped": 145,
+   "a whistle or the keeper": 28,
+   "he strikes it %": 78.6,
+   "at goal %": 100,
+   "goal %": 15.2,
+   "acrobatic %": 0
+  },
+  "all": {
+   "crosses": 497,
+   "tapped": 338,
+   "a whistle or the keeper": 52,
+   "he strikes it %": 82.9,
+   "at goal %": 100,
+   "goal %": 22.8,
+   "acrobatic %": 0
+  }
+ },
+ "two taps for a ball that suits it": {
+  "bicycle": {
+   "balls": 40,
+   "two taps %": 97.5,
+   "one tap %": 0
+  },
+  "scissorVolley": {
+   "balls": 32,
+   "two taps %": 100,
+   "one tap %": 0
+  },
+  "divingHeader": {
+   "balls": 16,
+   "two taps %": 93.8,
+   "one tap %": 0
+  }
+ }
+}

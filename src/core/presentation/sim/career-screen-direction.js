@@ -18,3 +18,10 @@ export function careerScreenDirection(input, position, camera) {
   if (!length || !Number.isFinite(length)) return input;
   return { ...input, touchSteering:true, x: offset.x * strength / length, y: offset.z * strength / length };
 }
+
+/* Behind a corner the picture looks across the pitch along the goal line. The thumb means it just so, however much the picture leans: up is away from him, and
+   aside is along the touchline. */
+export const directionAcrossThePitch = (input, side) => ({ ...input, x: -input.x * side, y: -input.y * side });
+
+// 1 from the far side of the pitch, -1 from the one where the broadcast stands.
+export const sideLookedFrom = camera => Math.sign(camera.getWorldDirection(ray).z);

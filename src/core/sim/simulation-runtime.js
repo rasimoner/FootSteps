@@ -16,12 +16,10 @@ export function simulationRuntime(simulation) {
 }
 
 /* These come to some players and not to others in the course of a match, and a JavaScript engine is much slower with objects that differ in their
-   fields. Undefined ones are not saved. */
+   fields. Undefined ones are not saved. Whoever has them already is left alone: V8 takes a field that is written for the second time for one that changes, and
+   compiles whatever reads it again. */
 function giveSameFields(players) {
-  for (const player of players) {
-    player.instruction ??= undefined;
-    player.push ??= undefined;
-  }
+  for (const player of players) for (const field of ['instruction', 'push']) if (!(field in player)) player[field] = undefined;
 }
 
 export function invalidateSimulationRuntime(simulation) {

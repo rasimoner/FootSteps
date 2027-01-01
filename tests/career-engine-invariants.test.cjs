@@ -4,13 +4,16 @@ const { loadNativeLab, loadLab } = require('./support/lab.cjs');
 
 // Carry forward the useful V1 whole-match invariants, not historical score
 // distributions or coordinate-specific thresholds. The current lab uses the career adapter.
+const STEPS_OUT_METRES = 1.5; // the man who takes a corner
+
 function assertLiveState(sim, pitch) {
   const players = sim.teams.flatMap(team => team.players);
   assert.equal(new Set(players.map(player => player.id)).size, players.length);
   for (const player of players) {
     assert.ok([player.position.x, player.position.y, player.velocity.x, player.velocity.y, player.heading, player.attributes.fitness].every(Number.isFinite));
+    const out = takesCorner(sim, player) ? STEPS_OUT_METRES : 1e-6;
     assert.ok(Math.abs(player.position.x) <= pitch.length / 2 + 1e-6, player.id);
-    assert.ok(Math.abs(player.position.y) <= pitch.width / 2 + 1e-6, player.id);
+    assert.ok(Math.abs(player.position.y) <= pitch.width / 2 + out, player.id);
   }
   assert.ok([sim.ball.position.x, sim.ball.position.y, sim.ball.height].every(Number.isFinite));
   assert.ok(sim.teams.some(team => team.id === sim.ball.teamId));
@@ -19,6 +22,11 @@ function assertLiveState(sim, pitch) {
     assert.ok(owner && !owner.sentOff);
     assert.equal(owner.teamId, sim.ball.teamId);
   }
+}
+
+// He takes it, or has just taken it and is on his way back.
+function takesCorner({ ball: { restart }, events }, { id }) {
+  return restart?.kind === 'corner' ? restart.takerId === id : events.findLast(({ type }) => type === 'corner')?.fromId === id;
 }
 
 function stressInput(api, fixture) {

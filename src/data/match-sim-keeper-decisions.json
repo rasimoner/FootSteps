@@ -61,7 +61,7 @@
   "highBall": {
     "handsMetres": 2.75,
     "armsMetres": 0.9,
-    "outMetres": 11,
+    "outMetres": 12.5,
     "besideMetres": 10,
     "lookSeconds": 0.05,
     "aheadSeconds": -0.1,

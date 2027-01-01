@@ -15,18 +15,21 @@ const settings = KEEPER_DECISIONS.highBall, { maximum } = MATCH_SIM_DATA.attribu
 export function highBallToTake(simulation, team, keeper) {
   const { ball } = simulation;
   if (!ball.flight?.cross || ball.flight.teamId === team.id || ball.shot) return null;
-  const meeting = firstAt(ball, keeper, settings.handsMetres);
+  const meeting = firstAt(ball, keeper, { highest: settings.handsMetres, reactsIn: isCrossedInPlay(simulation) ? 0 : keeper.limits.reactionSeconds });
   if (!meeting || !isBeforeGoal(meeting.position, team)) return null;
   const isUnsure = keeper.keeper.mode !== 'rush', ahead = settings.aheadSeconds + (isUnsure ? (1 - effectiveCareerSkill(keeper, 'positioning') / maximum) * settings.unsureSeconds : 0);
   return rivalsOf(simulation, team).some(rival => rival.id !== ball.flight.fromId && (headMeeting(rival, ball)?.seconds ?? Infinity) < meeting.seconds + ahead) ? null : meeting.position;
 }
 
-// Where and when somebody can have the ball first, who reaches as high as that.
-function firstAt(ball, player, highest) {
+// He has his eyes on a winger long before the cross comes; at a corner or a free kick he has to find the ball over everybody's heads first.
+const isCrossedInPlay = ({ ball, events }) => !events[ball.flight.eventIndex]?.restartKind;
+
+// Where and when somebody can have the ball first, who reaches as high as that and sets off after `reactsIn` seconds.
+function firstAt(ball, player, { highest, reactsIn }) {
   const landing = simulationBallLandingSeconds(ball);
   for (let seconds = 0; seconds <= landing; seconds += settings.lookSeconds) {
     const { position, height } = predictSimulationBall(ball, seconds);
-    if (height <= highest && simulationPlayerArrival(player, position, settings.armsMetres) <= seconds) return { position, seconds };
+    if (height <= highest && simulationPlayerArrival(player, position, settings.armsMetres) - player.limits.reactionSeconds + reactsIn <= seconds) return { position, seconds };
   }
   return null;
 }

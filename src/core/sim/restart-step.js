@@ -137,7 +137,7 @@ function moveRestartPlayer(simulation, player, restart) {
   recoverSimulationDefender(simulation, player);
   const settled = pointDistance(player.position, player.target) <= MATCH_SIM_DATA.movement.arrivalRadius;
   // In a career match he stops as hard as he can, or he would run on past the ball and have to come back for it.
-  integrateSimPlayer(player, undefined, { brake: usesCareerGameplayRules(simulation) ? turnPowers(player).brake : undefined });
+  integrateSimPlayer(player, undefined, { brake: usesCareerGameplayRules(simulation) ? turnPowers(player).brake : undefined, mayLeavePitch: restart.kind === 'corner' && player.id === restart.takerId });
   if (!settled) return;
   faceSimulationPlayer(player, restartFacingTarget(simulation, player, restart));
 }

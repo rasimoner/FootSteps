@@ -7,6 +7,7 @@ import { bindDerbyControls } from '../santra/derby-input.js';
 import { hasHint, renderActionButtons } from '../santra/action-labels.js';
 import { createFreeKickAim } from './free-kick-aim.js';
 import { careerScreenDirection } from './career-screen-direction.js';
+import { createCornerThumb } from './corner-thumb.js';
 import { createShotAim } from './shot-aim.js';
 import { createPassPointer } from './pass-pointer.js';
 import { createBeatenMenCall } from './beaten-men-call.js';
@@ -14,6 +15,7 @@ import { createPassMark } from './pass-mark.js';
 import { createTackleCue } from './tackle-cue.js';
 import { createWonBallCall } from './won-ball-call.js';
 import { createPassStreakCall } from './pass-streak-call.js';
+import { createCallBoard } from './call-board.js';
 import './career-pad.css';
 
 function addPad(surface) {
@@ -79,29 +81,31 @@ function describePad(element,session) {
 const viewOfBall = ({ ball: { position } }, camera) => ({ position: new Vector3(position.x, 0, position.z), camera });
 
 function readCameraInput(controls, views) {
-  const input = controls.read();
-  if (!isShownByThumb(controls.pad, input)) return input;
+  const input = controls.read(), isByThumb = isShownByThumb(controls.pad, input), aimed = () => views.pass.onScreen(views.shot.onScreen(input));
+  const atCorner = views.cornerThumb.read(input, isByThumb && !views.corner ? aimed() : null);
+  if (atCorner || !isByThumb) return atCorner ?? input;
   const view = views.corner ?? ((input.action === 'pass' && views.freeKick) || views.defense);
   if (view) return careerScreenDirection(input, view.position, view.camera);
-  return views.pass.onScreen(views.shot.onScreen(input));
+  return aimed();
 }
 
 export function createCareerPad(surface,enter) {
   const element = addPad(surface);
-  const aim = createFreeKickAim(element('game')), feedback = element('feedback'), signal = signalIn(feedback);
-  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(signal), createBeatenMenCall(signal), createTackleCue(element('game'), element('run')), createWonBallCall(signal)], [shotAim, passAim] = pointers;
+  const aim = createFreeKickAim(element('game')), calls = createCallBoard(element('feedback')), { praise } = calls, cornerThumb = createCornerThumb();
+  const pointers = [createShotAim(element('game')), createPassPointer(), createPassMark(element('game')), createPassStreakCall(praise), createBeatenMenCall(praise), createTackleCue(element('game'), element('run')), createWonBallCall(praise), calls], [shotAim, passAim] = pointers;
   let previous = null, steeringView, freeKickPassView, cornerView;
-  const controls = bindDerbyControls({ element, state, enabled, signal, compactDefense: true });
-  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView, corner:cornerView }));
+  const controls = bindDerbyControls({ element, state, enabled, signal: calls.answer, compactDefense: true });
+  const readInput = () => aim.shot(readCameraInput(controls, { defense:state().defending ? steeringView : null, shot:shotAim, pass:passAim, freeKick:freeKickPassView, corner:cornerView, cornerThumb }));
   bindFreeKickStick(element('stick'), aim, controls.pad);
   function switchMode(manual) {
     clear();
-    feedback.hidden = true;
     if (M?.experimental && (available() || !manual)) setCareerControl(M,manual,readInput);
   }
-  function draw(frame,{ camera, ball },freeKickView) {
+  function draw(frame,{ camera, ball },restartView) {
     const session = state();
+    const freeKickView = restartView === 'freeKick';
     [freeKickPassView, cornerView] = [freeKickView, derbyInputPhase(session) === 'corner'].map(isOn => isOn ? viewOfBall(frame, camera) : null);
+    cornerThumb.draw(camera, restartView);
     if (previous !== session || !enabled()) clear();
     previous = session;
     describePad(element,session);
@@ -117,21 +121,9 @@ export function createCareerPad(surface,enter) {
   }
   element('player').onclick = () => { if (available()) { switchMode(true); enter(); } };
   element('manager').onclick = () => { switchMode(false); describePad(element,state()); };
-  function clear() { controls.clear(); aim.clear(); for (const pointer of pointers) pointer.clear(); }
+  function clear() { controls.clear(); aim.clear(); cornerThumb.clear(); for (const pointer of pointers) pointer.clear(); }
   document.addEventListener('visibilitychange',clear);
   return { draw, clear, freeKickAim:()=>aim.aim };
-}
-
-const FEEDBACK_MILLISECONDS = 1000;
-
-function signalIn(feedback) {
-  let expiry;
-  return text => {
-    feedback.textContent = text;
-    feedback.hidden = false;
-    clearTimeout(expiry);
-    expiry = setTimeout(() => { feedback.hidden = true; }, FEEDBACK_MILLISECONDS);
-  };
 }
 
 function drawFreeKickAim(aim, frame, { camera, surface, active }) {
