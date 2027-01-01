@@ -1,16 +1,18 @@
 /* The scenes of the preview page with the camera behind the player's own corner and penalty: no button stands before the ball or the goal, and from the kick on
-   the view goes back to the chosen camera without a cut. `preview` is what the page's own test knows how to do with it. */
+   the view goes back to the chosen camera without a cut. From the far flag it stays on his side until somebody has touched the ball, and the name over his man is
+   in the picture and under no button all that time. `preview` is what the page's own test knows how to do with it. */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { PerspectiveCamera, Vector3 } from 'three';
 
 const require = createRequire(import.meta.url), { bundleModules } = require('../support/simulation-scene.cjs'), { pitch } = require('../../src/data/match-sim.json');
 const GLANCE_MILLISECONDS = 50, LONGEST_GLANCES = 120, TAP_MILLISECONDS = 100, GOAL = { half: 3.66, height: 2.44 };
-const SCENES = [{ scene: 'corner-camera', view: 'corner', button: 'pass' }, { scene: 'penalty-camera', view: 'penalty', button: 'shoot' }];
+const SCENES = [{ scene: 'corner-camera', view: 'corner', button: 'pass', onItsWay: ['flight', 'return'] }, { scene: 'corner-header', view: 'corner', button: 'pass' }, { scene: 'penalty-camera', view: 'penalty', button: 'shoot' }];
+const BUTTONS = ['stick', 'through', 'shoot', 'pass', 'run'].map(name => `[data-pad="${name}"]`), FLIGHT_GLANCES = 20, NAMED_SHARE = .95;
 
 export const showsHisRestarts = preview => async page => { for (const wanted of SCENES) await showsHisRestart(preview, page, wanted); };
 
-async function showsHisRestart(preview, page, { scene, view, button }) {
+async function showsHisRestart(preview, page, { scene, view, button, onItsWay = ['return'] }) {
   const { openPlayerScene, picture, holdClock, surface } = preview, viewNow = () => surface(page).getAttribute('data-sim-restart-view');
   await openPlayerScene(page, scene, ['stick', button]);
   await holdClock(page);
@@ -19,11 +21,19 @@ async function showsHisRestart(preview, page, { scene, view, button }) {
   await picture(page, `${scene}-${page.position}`);
   await nothingCoversBallAndGoal(preview, page, { scene, view });
   await tap(preview, page, button);
-  const views = [view];
-  await glanceUntil(page, async () => { const now = await viewNow(); if (now !== views.at(-1)) { views.push(now); await picture(page, `${scene}-${now || 'chosen'}-${page.position}`); } return now === ''; }, `${scene}: the chosen camera is back`);
-  assert.deepEqual(views, [view, 'return', ''], `${scene}, ${page.position}`);
+  const views = [view], named = [];
+  await glanceUntil(page, async () => { const now = await viewNow(); if (now === 'flight') named.push(await seesHisName(preview, page)); if (now !== views.at(-1)) { views.push(now); await picture(page, `${scene}-${now || 'chosen'}-${page.position}`); } return now === ''; }, `${scene}: the chosen camera is back`);
+  assert.deepEqual(views, [view, ...onItsWay, ''], `${scene}, ${page.position}`);
+  if (onItsWay.includes('flight')) assert.ok(named.length > FLIGHT_GLANCES && named.filter(Boolean).length / named.length >= NAMED_SHARE, `${scene}: his man is seen in ${named.filter(Boolean).length} of ${named.length} pictures, ${page.position}`);
   await page.clock.resume();
   await page.locator('#back').tap();
+}
+
+async function seesHisName({ surface }, page) {
+  const boxOf = control => surface(page).locator(control).boundingBox(), [field, name, ...buttons] = await Promise.all(['canvas.career3d-scene', '[data-pad="marker"]', ...BUTTONS].map(boxOf));
+  if (!field || !name) return false;
+  const x = name.x + name.width / 2, y = name.y + name.height, isIn = box => !!box && x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height;
+  return isIn(field) && !buttons.some(isIn);
 }
 
 async function glanceUntil(page, holds, what) {
