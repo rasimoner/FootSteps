@@ -77,3 +77,7 @@ Yenilemeler:
 - Titreşim ayarı: yalnız `screens/settings.html` yenilendi. Maç kartına "Pil dostu"nun altına "Titreşim" düğmesi ve açıklaması eklendi; sezon, kariyer ve diğer ekran kayıtları değişmedi.
 
 - Hava topu (kayıt formatı 26): yalnızca `seasons.json` içindeki 3 `careerHash` ve 3 `afterSummerHash` yenilendi. Değişen sadece `schemaVersion` 25 → 26. Kontrol: sürüm ve yeni göç adımı geçici olarak geri alınınca eski altı hash birebir tuttu; tablolar, kadrolar, pazar, akademi ve ekranlar değişmedi.
+
+- Bacak hesabının hızlandırılması (0.50.2): `beats/` içinde `panenka` dışındaki 36 sahne yenilendi. Değişen yalnız `poses`. Kontrol: kareler tek tek karşılaştırıldı; 1.572.648 kemik dönüşünün 454'ünde son basamak (0,0001) yuvarlamadan değişti. Oyuncu yerleri, yönleri, top ve kare sayısı birebir aynı.
+
+- Maç hızları (0.50.2): yalnız `screens/settings.html` yenilendi. "Maç süresi"nin altındaki yazı artık seçilen sürenin 0,5× hızda geçerli olduğunu ve 1× hızda kaç dakika süreceğini söylüyor; sezon, kariyer ve diğer ekran kayıtları değişmedi.
