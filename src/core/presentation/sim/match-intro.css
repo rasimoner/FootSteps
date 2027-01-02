@@ -16,4 +16,4 @@
 .sim-intro[data-intro-beat=lineup] .sim-intro-caption strong{display:none}
 @media(--intro-narrow-width){.sim-intro-teams article{width:47%}.sim-intro-teams{bottom:44px}}
 @media(--intro-short-height) and (orientation:landscape){.sim-intro-teams{bottom:31px}.sim-intro-teams li{font-size:.62rem;line-height:1.17}}
-[data-sim-intro=true] :is(.sim-scene-tools,.sim-scene-controls,.sim-scene-cameras,.sim-scene-caption,.sim-scene-player,.sim-scene-direction,.sim-pad,.career3d-radar,.sim-celebration-skip){visibility:hidden}
+[data-sim-intro=true] :is(.sim-scene-tools,.sim-scene-controls,.sim-scene-cameras,.sim-scene-caption,.sim-scene-player,.sim-scene-direction,.sim-pad,.career3d-radar){visibility:hidden}

@@ -1,4 +1,3 @@
-import { goalPlayerCamera } from './goal-celebration-shot.js';
 import { hashProfileSeed } from '../../players/player-profiles.js';
 import { rosterFace, rosterLooks } from './roster-identity.js';
 
@@ -18,13 +17,6 @@ export function loadLocalStadiumPilot() {
 export function stadiumActorPresentation(pilot, describe, dress) {
   if (!pilot) return { describe, dress };
   return { describe: player => pilot.describe(describe(player)), dress: actor => pilot.dress(actor, dress) };
-}
-
-export function stadiumPortraitShot(show, aspect) {
-  const shot = goalPlayerCamera(show, aspect);
-  const position = shot.position.clone().lerp(show.focus, .52).setY(1.62);
-  const look = show.focus.clone().setY(1.43);
-  return { ...shot, position, look };
 }
 
 // The faces and bodies up to 0.36.0, to compare with on the development server.

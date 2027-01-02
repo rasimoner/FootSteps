@@ -1,8 +1,6 @@
 import { isPictureDue } from '../frame-pace.js';
 import { drawScenePicture } from './scene-picture.js';
 import { bindReplayTimeline } from './replay-timeline.js';
-import { createGoalReplaySequence } from './goal-replay-sequence.js';
-import { observedSimulationGoal } from './scene-atmosphere.js';
 import { createSimulationReplay, replaySpeed } from './scene-replay.js';
 import { STAR_MOVES } from '../match3d/newview/replay.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
@@ -13,8 +11,6 @@ class SimulationReplayPanel {
   constructor(stage, surface, callbacks) {
     this.stage = stage; this.surface = surface; this.callbacks = callbacks;
     this.replay = createSimulationReplay(stage.runtime, stage.ball, stage.camera);
-    this.goalSequence = createGoalReplaySequence(goal => this.startGoal(goal));
-    this.celebrationSkip = this.addCelebrationSkip();
     this.panel = document.createElement('div');
     this.panel.className = 'sim-replay'; this.panel.hidden = true;
     this.panel.innerHTML = `<div class=sim-replay-heading><b></b><span></span><button type=button data-replay-skip aria-label="Tekrarı atla">Atla</button></div>
@@ -49,43 +45,20 @@ class SimulationReplayPanel {
     this.panel.dataset.replayView = mode;
   }
 
-  addCelebrationSkip() {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'sim-celebration-skip';
-    button.textContent = 'Atla';
-    button.setAttribute('aria-label', 'Gol ve tribün sevincini atla');
-    button.hidden = true;
-    button.addEventListener('click', () => this.goalSequence.skip());
-    this.surface.append(button);
-    return button;
-  }
-
   get active() { return this.replay.active; }
 
-  goalConsumed(frame) { return this.goalSequence.consumed(frame); }
+  // The pictures it has kept of the last seconds.
+  get reel() { return this.replay.buffer; }
 
-  hideCelebrationSkip() { this.celebrationSkip.hidden = true; }
-
-  record(frame, { paused, automatic, showGoals }) {
+  record(frame, { paused, automatic }) {
     this.replay.record(frame);
     this.surface.querySelector('[data-scene-replay]').disabled = !paused || !this.replay.canStart;
-    const goal = observedSimulationGoal(frame);
-    this.goalSequence.observe(frame, { allowed: showGoals, recorded: !!goal && this.replay.canStartGoal(goal) });
-    this.celebrationSkip.hidden = !this.goalSequence.canSkip;
     if (this.replay.startAutomatic(frame.physicsTime, automatic)) this.show();
   }
 
   start(paused, manualReview = false) {
     if (!paused || !this.replay.start()) return;
     this.show(manualReview);
-  }
-
-  startGoal(goal) {
-    if (!this.replay.startGoal(goal)) return false;
-    this.hideCelebrationSkip();
-    this.show();
-    return true;
   }
 
   show(manualReview = false) {
@@ -143,7 +116,7 @@ class SimulationReplayPanel {
 
   dispose() {
     if (this.animation != null) cancelAnimationFrame(this.animation);
-    this.timeline.reset(); this.replay.stop(); this.panel.remove(); this.celebrationSkip.remove();
+    this.timeline.reset(); this.replay.stop(); this.panel.remove();
     delete this.surface.dataset.simReplaying;
   }
 }

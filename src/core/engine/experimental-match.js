@@ -48,6 +48,13 @@ export function advanceExperimentalPlayback(seconds, options = {}) {
   return projectExperimentalPlayback(advanceExperimentalSimulation(seconds, options));
 }
 
+/* After a goal the match stands still for a moment and sets up the kick-off. Whoever has shown that time in his own way has it pass at
+   once: the same steps as ever, one after the other. */
+export function finishGoalPause() {
+  const seconds = MATCH_SIM_DATA.clock.stepSeconds / playbackRateOf(M.speed);
+  while (experimentalCanAdvance() && M.simulation.match.phase === 'goal') advanceExperimentalPlayback(seconds, { maxSteps: 1 });
+}
+
 export function advanceExperimentalSimulation(seconds, options = {}) {
   if (!experimentalCanAdvance()) return null;
   const simulation = M.simulation;

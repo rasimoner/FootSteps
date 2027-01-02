@@ -9,13 +9,13 @@ import { createScenePause } from './scene-pause.js';
 import { careerControl } from '../../match/team-control.js';
 import { attackStreaks } from '../../match/pass-streak.js';
 import { animateCareerCrowd, observedSimulationGoal } from './scene-atmosphere.js';
-import { createGoalCelebration } from './goal-celebration.js';
-import { goalPlayerCamera, presentGoalBall } from './goal-celebration-shot.js';
-import { goalCrowdShot } from './scene-goal-crowd.js';
+import { presentGoalBall } from './goal-celebration-shot.js';
+import { createGoalShow } from './goal-show/goal-show-player.js';
 import { M, S } from '../../state.js';
 import { presentation } from '../registry.js';
 import { changed } from '../../hooks.js';
 import { pauseLive, resetLiveFrame, setMatchSpeed } from '../../engine/live-match.js';
+import { finishGoalPause } from '../../engine/experimental-match.js';
 import { loadSimulationSceneAssets, createSimulationStage, drawScenePicture } from './scene-stage.js';
 import { createSimulationBallView } from './scene-ball.js';
 import { createSimulationActors, forgetActorPose, paintSimulationBicycleStatus } from './scene-actors.js';
@@ -32,7 +32,7 @@ import { createPlayMarks } from './scene-play-marks.js';
 import { createSimulationReplayPanel } from './scene-replay-panel.js';
 import { createStadiumAudio } from './stadium-audio.js';
 import { releaseCareerActor } from './roster-model-detail.js';
-import { loadLocalStadiumPilot, stadiumActorPresentation, stadiumPilotView, stadiumPortraitShot } from './stadium-pilot-adapter.js';
+import { loadLocalStadiumPilot, stadiumActorPresentation, stadiumPilotView } from './stadium-pilot-adapter.js';
 import './career-scene.css';
 
 const surface = document.createElement('div');
@@ -47,9 +47,7 @@ surface.innerHTML = `<canvas class=career3d-scene aria-label="Yeni motorun canl�
   <div class=sim-scene-controls><button type=button data-scene-speed=0.5>0,5×</button><button type=button data-scene-speed=1>1×</button><button type=button data-scene-speed=2>2×</button><button type=button data-scene-pause>Duraklat</button><button type=button data-scene-intervene>Müdahale</button><button type=button data-scene-flat>2D</button></div>`;
 const canvas = surface.querySelector('.career3d-scene'), radar = surface.querySelector('.career3d-radar');
 let stage, actors, broadcast, match, loading, clubs, stadiumPilot, lastPaint = null, fullscreen = false, failed = false;
-let ballView;
-let playMarks;
-let replayPanel, celebration, opening;
+let ballView, playMarks, replayPanel, goalShow, opening;
 const matchesWithOpening = new WeakSet();
 const pausePanels = new WeakSet();
 let openingLoadTime;
@@ -132,6 +130,7 @@ function paintCurrentFrame() {
 
 function startSceneMatch() {
   stadiumAudio.stop();
+  goalShow?.dispose();
   replayPanel?.dispose();
   for (const player of stage.runtime.players) {
     stage.scene.remove(player.model);
@@ -147,13 +146,13 @@ function startSceneMatch() {
   ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
   resetFieldCamera();
   playMarks.reset();
-  celebration = createGoalCelebration();
   replayPanel = createSimulationReplayPanel(stage, surface, {
     opened: clearSceneForReplay,
     drawn: playMarks.replay,
     closed: returnToMenu => { resetLiveFrame(); paintCurrentFrame(); if (returnToMenu) pauseMenu.reopen(); },
     name: id => M.simulationNames[id] ?? '',
   });
+  goalShow = createGoalShow(stage, surface, { reel: replayPanel.reel, paint: paintGoalMoment, prepare: playMarks.replay, finish: finishGoalShow, fail, isBusy: () => replayPanel.active });
   lastPaint = null;
   sceneWasSkipped = false;
 }
@@ -167,8 +166,6 @@ function resetFieldCamera() {
 function clearSceneForReplay() {
   stadiumAudio.stop();
   pad.clear();
-  surface.dataset.simCrowdCutaway = '';
-  surface.dataset.simGoalCelebration = '';
 }
 
 function paint(frame) {
@@ -179,6 +176,7 @@ function paint(frame) {
     closeFullscreenAtBreak();
     if (skipSceneDrawing(frame)) { stadiumAudio.stop(); return; }
     refocusAfterSkippedScene();
+    if (goalShow.takesOver(M)) { pad.clear(); return; }
     paintScene(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
@@ -216,12 +214,31 @@ function resetOpeningPose() {
 }
 
 function finishOpening(redraw) {
+  cutBackToPlay();
+  if (redraw) paintCurrentFrame();
+}
+
+function cutBackToPlay() {
   resetOpeningPose();
   lens.time = Infinity;
   broadcast.cut();
   lastPaint = null;
   resetLiveFrame();
-  if (redraw) paintCurrentFrame();
+}
+
+// Seen from where the play was unless there is a `shot` of its own; what is kept comes again in the replay.
+function paintGoalMoment(frame, { shot, isKept }) {
+  paintScene(frame, shot);
+  paintSceneLabels(frame);
+  if (isKept) recordSceneReplay(frame);
+}
+
+// The teams stand ready for the kick-off as soon as the last picture of the goal is over.
+function finishGoalShow() {
+  playMarks.reset();
+  finishGoalPause();
+  cutBackToPlay();
+  if (sceneActive()) paintCurrentFrame();
 }
 
 function drawOpening(frame, { camera, beat, exterior }) {
@@ -245,21 +262,22 @@ function drawOpeningInterior(frame, beat, look) {
   drawScenePicture(stage, look);
 }
 
-// The camera goes first: who is in its picture decides who is posed for it.
-function paintScene(frame) {
-  const show = M.speed <= 1 && !replayPanel.goalConsumed(frame) ? celebration.sample(frame) : null, look = aimSceneCamera(frame, show);
-  paintSceneActors(frame, show);
+/* The camera goes first: who is in its picture decides who is posed for it. `shot` is a picture of a celebration, seen from a place of
+   its own. */
+function paintScene(frame, shot = null) {
+  const look = aimSceneCamera(frame, shot);
+  paintSceneActors(frame, shot);
   playMarks.observe(frame);
-  updateStadium(frame);
+  updateStadium(shot ? { ...frame, physicsTime: shot.cheersAt } : frame);
   if (look) paintSceneGeometry(look);
 }
 
-function paintSceneActors(frame, show) {
-  const drawn = actors.apply(careerScenePicture(frame, show), stage.camera);
+function paintSceneActors(frame, shot) {
+  const drawn = actors.apply(careerScenePicture(frame, shot), stage.camera);
   paintSimulationBicycleStatus(surface, stage.runtime);
   ballView.apply(drawn);
-  presentGoalBall(show, stage);
-  surface.dataset.simGoalCelebration = show?.kind ?? '';
+  presentGoalBall(shot, stage);
+  surface.dataset.simGoalCelebration = shot?.kind ?? '';
 }
 
 function closeFullscreenAtBreak() {
@@ -268,9 +286,8 @@ function closeFullscreenAtBreak() {
 }
 
 function recordSceneReplay(frame) {
-  const paused = M.pause || M.finished;
-  const showGoals = !paused && !M.requiredSubstitution && !M.skipExperimental && M.speed <= 1;
-  replayPanel.record(frame, { paused, automatic: automaticReplayAllowed(frame), showGoals });
+  replayPanel.record(frame, { paused: M.pause || M.finished, automatic: automaticReplayAllowed(frame) });
+  goalShow.watch(M, frame);
 }
 
 const stadiumShowClock = () => M.pause || M.finished ? undefined : performance.now() / 1000;
@@ -294,9 +311,6 @@ function sceneActive() { return !!stage && !failed && surface.isConnected && M?.
 function skipSceneDrawing(frame) {
   if (!M.skipExperimental || M.pause || M.finished) return false;
   sceneWasSkipped = true;
-  replayPanel.hideCelebrationSkip();
-  surface.dataset.simCrowdCutaway = '';
-  surface.dataset.simGoalCelebration = '';
   paintSceneLabels(frame);
   return true;
 }
@@ -310,13 +324,13 @@ function refocusAfterSkippedScene() {
 }
 
 // Says where the camera looks, if there is a canvas to fill.
-function aimSceneCamera(frame, show) {
+function aimSceneCamera(frame, shot) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return null;
   const now = performance.now(), seconds = lastPaint == null ? 0 : Math.min(SIM_VIEW_DATA.camera.maximumFrameSeconds, (now - lastPaint) / 1000);
   lastPaint = now;
   resizeScene(width, height);
-  return updateView(frame, show, { seconds, aspect: width / height });
+  return updateView(frame, shot, { seconds, aspect: width / height });
 }
 
 function paintSceneGeometry(look) {
@@ -329,16 +343,10 @@ function paintSceneGeometry(look) {
   surface.querySelector('[data-scene-loading]').hidden = true;
 }
 
-function updateView(frame, show, { seconds, aspect }) {
-  const crowdShot = replayPanel.goalConsumed(frame) ? null : goalCrowdShot(frame,
-    { userHome: M.userHome, aspect, afterPlayerShot: celebration.hasShot(frame) });
-  surface.dataset.simCrowdCutaway = crowdShot?.side ?? '';
+function updateView(frame, shot, { seconds, aspect }) {
   const view = { camera:stage.camera, aspect, lens, broadcast, seconds, tvLook:stage.ball.position, mode:cameraMode, freeKickAim:pad.freeKickAim() };
-  const pilotView = stadiumPilotView();
-  if (pilotView === 'tv') return fieldCamera.update(frame, careerControl(M), { ...view, mode: 'tv' });
-  if (pilotView === 'portrait' && show) return fieldCamera.cut(stadiumPortraitShot(show, aspect), view);
-  if (show || crowdShot) return fieldCamera.cut(show ? goalPlayerCamera(show, aspect) : crowdShot, view);
-  return fieldCamera.update(frame, careerControl(M), view);
+  if (shot) return fieldCamera.cut(shot.view, view);
+  return fieldCamera.update(frame, careerControl(M), stadiumPilotView() === 'tv' ? { ...view, mode: 'tv' } : view);
 }
 
 function resizeScene(width, height) {
@@ -429,7 +437,7 @@ function detach() {
   opening?.stop(false);
   stadiumAudio.stop();
   if (replayPanel?.active) replayPanel.stop();
-  replayPanel?.hideCelebrationSkip();
+  goalShow?.end();
   if (M?.experimental && (M.fieldView !== '3d' || M.activeTab !== 'pitch')) sceneWasSkipped = true;
   if (!fullscreen) surface.remove();
 }
@@ -441,6 +449,6 @@ function pauseFromMatchControls() {
 }
 
 presentation.simulation3d = { mount, paint, detach, pauseFromMatchControls, returnFromPausePanel,
-  leaveForScheduledPlan, blocksLive: blocksOpeningLive, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
-  get celebrating() { return Boolean(opening?.active || surface.dataset.simGoalCelebration || surface.dataset.simCrowdCutaway); } };
+  leaveForScheduledPlan, blocksLive: () => blocksOpeningLive() || !!goalShow?.active, get fullscreen() { return fullscreen; }, get replaying() { return !!replayPanel?.active; },
+  get celebrating() { return Boolean(opening?.active || goalShow?.active); } };
 mount();

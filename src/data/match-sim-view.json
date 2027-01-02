@@ -227,7 +227,7 @@
     "goalSeconds": 4,
     "celebrationSeconds": 1.6,
     "goalCrowdCamera": {
-      "startSeconds": 0.58, "endSeconds": 1.82, "row": 2, "visitorInset": 9, "homeOffset": 7,
+      "row": 2, "visitorInset": 9, "homeOffset": 7,
       "headHeight": 1, "distance": 10.8, "pushIn": 1.1, "slide": 2.2, "cameraRise": 0.35,
       "portraitAspect": 1.25, "portraitFov": 62, "landscapeFov": 43
     },
@@ -259,32 +259,12 @@
       "visitors": [[-2.4,60.8],[0.62,60.2],[-0.7,56.8],[2.55,58.9],[3.56,55.2],[-3.62,55.4],[1.02,53.6],[-1.6,53.8],[-2.06,57.22],[-1.2,59.62],[1.55,57.72],[3.9,57.05],[-0.22,54.08],[2.91,54.2]]}
   },
   "goalCelebration": {
-    "lateMatchSeconds": 5100,
-    "shotStartSeconds": 0.08,
-    "playerShotSeconds": 1.18,
-    "netDepth": 0.32,
-    "cornerBias": 0.42,
-    "touchlineMargin": 0.55,
-    "pumpDistance": 0.34,
-    "slideDistance": 3.65,
-    "slidePlantStart": 0.32,
-    "slidePlantFull": 0.53,
     "kneeClearance": 0.09,
-    "teammateEntryDistance": 3.3,
-    "teammateEntryAngle": 0.4,
-    "corner": { "endInset": 1.9, "touchInset": 1.6, "cameraDeep": 6.1, "cameraAlongTouchline": 1.05, "flagFocus": 0.24, "teammateSpacing": 1.72 },
-    "teammateSpeed": 4.5,
-    "teammateSpacing": 0.9,
-    "teammateGestureDelay": 0.22,
-    "teammates": { "knee-slide": 2, "fist-pump": 1 },
     "retrieve": {
-      "startDistance": 1.28, "reachDistance": 0.35, "netSideLimit": 2.6,
-      "reachStartSeconds": 0.12, "pickupSeconds": 0.38, "carrySeconds": 0.63, "turnStartSeconds": 0.60, "turnEndSeconds": 0.83,
-      "runDistance": 1.72, "carryForward": 0.33, "carryRise": 0.21,
+      "carryForward": 0.33, "carryRise": 0.21,
       "wristSide": 0.106, "wristDrop": 0.055, "wristBack": 0.049, "elbowDown": 0.87, "renderedPalmMetres": 0.26,
-      "fingerIn": 0.62, "fingerUp": 0.9, "armMargin": 0.009, "cameraInside": 2.55, "cameraSide": 4.8
-    },
-    "camera": {"distance": 5.4, "right": 2.8, "height": 1.85, "targetHeight": 0.92, "lead": 0.48, "wideFov": 39, "tallFov": 52}
+      "fingerIn": 0.62, "fingerUp": 0.9, "armMargin": 0.009
+    }
   },
   "offside": {
     "width": 0.14,

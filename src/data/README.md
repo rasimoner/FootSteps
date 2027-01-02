@@ -402,6 +402,21 @@ Top sürmenin çizimi; motor bunu okumaz, topun yeri, hız ve denge değişmez. 
 - **`wave`:** vuruştan yayılan dalga: topun hızına göre yüksekliği (`metresPerPaceMetre`, en çok `mostMetres`), yayılma hızı (`metresPerSecond`), salınımı (`turnsPerSecond`), sönümü ve süresi.
 - **`mesh`:** ağın göz ve ip parçası uzunluğu; direğe, üst direğe ve yere bağlı kenarların ne kadar serbest olduğu (`frameHoldsMetres`, `groundHolds`).
 
+## goal-show.json (`GOAL_SHOW`)
+
+Golden santraya kadar gösterilenler (`presentation/sim/goal-show/`). Maçın gidişini değiştirmez; motor bu sırada bekler.
+
+- **`story`:** golün hikâyesi olay günlüğünden nasıl okunur: sert şutun hızı (`driveSpeed`), hazırlık sayılan sürenin sınırı, adımların ve vuruşların ekrandaki adları (`labels`).
+- **`timing`:** canlı an (`liveSeconds`, `closeSeconds` top fileye geç varırsa), fileden sonra tekrar için saklanan süre, seçim payı (`choiceFromSeconds`, `choiceSeconds`), bizim ve rakibin sevincinin ve tribün görüntüsünün süresi, Pas'ın yanlışlıkla geçirmediği süre (`skipGuardSeconds`).
+- **`choice`:** hangi durumda hangi sevinçlerin seçilebileceği (`situations`), geç gol ve fark sınırları, tuşların kaydırma yönleri (`swipes`: yukarı, sağ, aşağı, sol) ve sevinçlerin adları.
+- **`motion`, `way`:** sevinçte yürüyen ve koşan herkesin hızlanması, dönüşü, birbirine bıraktığı yer (`room`), golcü ile kameranın arasından çekilmesi (`sight`) ve golcünün boş yolu seçmesi.
+- **`acts`, `fetch`, `mates`, `opponents`:** her sevincin koşusu, topu fileden alma, arkadaşların ve rakiplerin yaptıkları.
+- **`camera`, `bodies`:** sevinç kamerasının denediği yerler ve önünün kapalı sayılması için gövdelerin ölçüsü.
+- **`film`:** son pasın ayrıca saklanan kareleri.
+- **`replay`:** üç planın süreleri ve hızları (`build`, `strike`, `net`), gol türüne göre denenen kamera yerleri (`camera`) ve file vurulunca kameranın küçük sallantısı (`kick`; `metresPerPace` 0 olursa kalkar).
+
+Sevinç pozları `assets/models/goal-celebration-poses.json` içindedir.
+
 ## match-sim-skills.json
 
 Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called. `flairPass.maximumAimDrift` (radians) is how far the chosen pass may turn away from the one a back-heel, rabona or stepover pass was prepared for; beyond it the player prepares anew.

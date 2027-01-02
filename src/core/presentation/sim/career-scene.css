@@ -73,7 +73,3 @@ html.sim-scene-lock,html.sim-scene-lock body{overflow:hidden!important;overscrol
 .sim-scene-tools [data-scene-audio]{font-size:12px;font-weight:700;padding-inline:8px;white-space:nowrap}
 .sim-scene-tools [data-scene-audio][aria-pressed=true]{background:var(--palette-amber-66);color:var(--palette-mint-10-5);border-color:var(--palette-amber-66)}
 @media(--hud-tiny-width){.sim-scene-tools [data-scene-audio]{font-size:11px;padding-inline:4px}}
-
-.sim-celebration-skip{position:absolute;z-index:4;top:calc(42px + env(safe-area-inset-top, 0px));right:max(12px,env(safe-area-inset-right,0px));min-height:var(--button-md-height);padding:.4rem .8rem;border:0;border-radius:.3rem;background:var(--palette-neutral-13-3);color:var(--palette-neutral-100-8);font-weight:700}
-
-[data-sim-goal-celebration]:not([data-sim-goal-celebration=""]) .sim-pad{visibility:hidden}

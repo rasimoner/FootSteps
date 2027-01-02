@@ -37,7 +37,7 @@ async function recordedGoal() {
 
 test('the slow motion of a curled goal shows the ball where it was and turned as it was', async () => {
   const { ball, replay, pictures, events } = await recordedGoal(), [shot, goal] = ['shot', 'goal'].map(type => events.findLast(event => event.type === type));
-  assert.ok(replay.startGoal(goal));
+  assert.ok(replay.start());
   const { start, end } = replay.metadata, flight = pictures.filter(({ time }) => time > shot.time + stepSeconds && time < goal.time - NEAREST_PICTURE_SECONDS);
   for (const { time, place, turn } of flight) {
     replay.seek((time - start) / (end - start), 1);

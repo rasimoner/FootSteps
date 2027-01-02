@@ -12,6 +12,13 @@ function stateNow(player, { isPosedFor }) {
   return player.sceneRested > 0 || isPosedFor?.(player) === false ? RESTED : POSED;
 }
 
+const turned = [0, 0, 0, 0];
+const lerp = (data, from, to, share) => data[from] + (data[to] - data[from]) * share;
+function slerpInto(target, data, from, to, share) {
+  THREE.Quaternion.slerpFlat(turned, 0, data, from, data, to, share);
+  target.fromArray(turned);
+}
+
 export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
   const times = new Float64Array(frames), recs = new Map(), ballRec = new Float32Array(frames * 7);
   let head = 0, count = 0;
@@ -24,8 +31,6 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
     }
     return r;
   };
-  const arr = [0, 0, 0, 0];
-
   function tooSoon(time, force) {
     const elapsed = time - times[(head - 1 + frames) % frames];
     return count && (elapsed <= 0 || (!force && elapsed < minDt));
@@ -76,8 +81,6 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
     for (let order = (start - at(0) + frames) % frames; order >= 0 && order < count; order += way) if (stateOf(r, at(order)) !== RESTED) return at(order);
     return null;
   }
-  const lerp = (d, a, b, k) => d[a] + (d[b] - d[a]) * k;
-  function slerpInto(target, d, a, b, k) { THREE.Quaternion.slerpFlat(arr, 0, d, a, d, b, k); target.set(arr[0], arr[1], arr[2], arr[3]); }
 
   // put the pitch back as it was at sim time t
   function apply(rt, ballMesh, t) {
@@ -107,7 +110,30 @@ export function createReplay({ frames = 360, minDt = 1 / 100 } = {}) {
     return out.set(lerp(d, a, b, k), 0, lerp(d, a + 2, b + 2, k));
   }
   function clear() { head = count = 0; recs.clear(); }
-  return { record, apply, posOf, span, clear, get count() { return count; } };
+  // where the ball was at sim time t
+  function ballAt(t, out = new THREE.Vector3()) {
+    const [i, j, k] = find(t), a = i * 7, b = j * 7;
+    return count ? out.set(lerp(ballRec, a, b, k), lerp(ballRec, a + 1, b + 1, k), lerp(ballRec, a + 2, b + 2, k)) : null;
+  }
+  // its pictures from one moment to another, the older ones first
+  function eachPicture([from, to], visit) {
+    for (let order = 0; order < count; order++) { const index = at(order); if (times[index] >= from && times[index] <= to) visit({ time: times[index], index, recs, ballRec }); }
+  }
+  // Keeps what another one has kept of these moments instead of its own, no closer together than it keeps them itself.
+  function copyFrom(other, moments) {
+    clear();
+    other.eachPicture(moments, ({ time, index, recs: kept, ballRec: balls }) => {
+      if (tooSoon(time, false) || count === frames) return;
+      times[head] = time;
+      for (const [key, source] of kept) {
+        if (!recs.has(key)) recs.set(key, { ...source, data: new Float32Array(frames * source.stride) });
+        recs.get(key).data.set(source.data.subarray(index * source.stride, (index + 1) * source.stride), head * source.stride);
+      }
+      ballRec.set(balls.subarray(index * 7, (index + 1) * 7), head * 7);
+      head = (head + 1) % frames; count++;
+    });
+  }
+  return { record, apply, posOf, ballAt, span, clear, eachPicture, copyFrom, get count() { return count; } };
 }
 
 // what the replay card says about each move

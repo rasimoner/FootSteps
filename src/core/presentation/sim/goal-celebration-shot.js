@@ -1,35 +1,11 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
+import CELEBRATION_ACTIONS from '../../../assets/models/goal-celebration-poses.json';
+import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import { alignRenderedGoalPalms, cradleGoalBall } from './goal-ball-cradle.js';
 import { footClearance } from '../match3d/newview/actions.js';
 
 const tune = SIM_VIEW_DATA.goalCelebration;
-
-export function goalPlayerCamera(shot, aspect) {
-  const camera = tune.camera;
-  if (shot.corner) return cornerCamera(shot, aspect);
-  if (shot.kind === 'retrieve') return retrieveCamera(shot, aspect);
-  const eye = shot.focus.clone().addScaledVector(shot.facing, camera.distance);
-  eye.addScaledVector(new Vector3(shot.facing.z, 0, -shot.facing.x), camera.right);
-  eye.y = camera.height;
-  const look = shot.focus.clone().addScaledVector(shot.facing, camera.lead).setY(camera.targetHeight);
-  return { position: eye, look, fov: aspect < SIM_VIEW_DATA.replay.camera.tallAspect ? camera.tallFov : camera.wideFov };
-}
-
-function cornerCamera(shot, aspect) {
-  const { corner, camera } = tune;
-  const eye = shot.focus.clone().add(new Vector3(-shot.side * corner.cameraDeep, camera.height, Math.sign(shot.corner.z) * corner.cameraAlongTouchline));
-  const look = shot.focus.clone().lerp(shot.corner, corner.flagFocus).setY(camera.targetHeight);
-  return { position: eye, look, fov: aspect < SIM_VIEW_DATA.replay.camera.tallAspect ? camera.tallFov : camera.wideFov };
-}
-
-function retrieveCamera(shot, aspect) {
-  const { camera, retrieve } = tune;
-  const acrossNet = Math.sign(shot.focus.z) || shot.side;
-  const eye = shot.focus.clone().add(new Vector3(-shot.side * retrieve.cameraInside, camera.height, acrossNet * retrieve.cameraSide));
-  const look = shot.focus.clone().setY(camera.targetHeight);
-  return { position: eye, look, fov: aspect < SIM_VIEW_DATA.replay.camera.tallAspect ? camera.tallFov : camera.wideFov };
-}
 
 export function presentGoalBall(shot, stage) {
   if (!shot?.grip) return;
@@ -44,10 +20,22 @@ export function presentGoalBall(shot, stage) {
 }
 
 export function groundGoalCelebration(actor, cue) {
-  if (cue?.action === 'carryGoalBall' || cue?.action === 'scoopGoalBall') {
-    actor.model.updateMatrixWorld(true);
-    actor.model.position.y -= footClearance(actor.bones);
-  } else groundCelebrationSlide(actor, cue?.onKnees);
+  if (!cue) return;
+  const { jumps, dur, legs } = CELEBRATION_ACTIONS[cue.action], seconds = actor.scenePoseTime - cue.time;
+  if (jumps) standOnGrass(actor, MathUtils.smoothstep(seconds, ...legs), jumpHeight(jumps.map(([from, to]) => [from * dur, to * dur]), seconds));
+  else if (['carryGoalBall', 'scoopGoalBall'].includes(cue.action)) standOnGrass(actor);
+  else groundCelebrationSlide(actor, cue.onKnees);
+}
+
+function standOnGrass(actor, share = 1, height = 0) {
+  actor.model.updateMatrixWorld(true);
+  actor.model.position.y += height - footClearance(actor.bones) * share;
+}
+
+// Between the moments his feet leave the grass and come down again he flies as anything does that is thrown up.
+function jumpHeight(jumps, seconds) {
+  const jump = jumps.find(([from, to]) => seconds > from && seconds < to);
+  return jump ? MATCH_SIM_DATA.ball.gravity / 2 * (seconds - jump[0]) * (jump[1] - seconds) : 0;
 }
 
 function groundCelebrationSlide(actor, strength) {

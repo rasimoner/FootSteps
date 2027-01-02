@@ -84,17 +84,6 @@ class RecordedSimulationReplay {
     this.recordBallContact(goal, { position: goal.toPos, height: goal.height ?? 0 });
   }
 
-  canStartGoal(goal) {
-    return goal.time === this.lastGoalTime && !!replayRange(this.buffer, this.goalEvent(goal));
-  }
-
-  startGoal(goal) { return this.canStartGoal(goal) && this.start(this.goalEvent(goal)); }
-
-  goalEvent(goal) {
-    const key = this.source.players.find(player => player.id === goal.fromId)?.key ?? `${goal.teamId}:${goal.fromId}`;
-    return { type: 'goal', kind: 'goal', eventTime: goal.time, key, fromId: goal.fromId, direction: replayEventDirection(goal) };
-  }
-
   start(event = this.latest, archived = null) {
     const range = archived ? archivedReplayRange(this.buffer, { event, archived }) : replayRange(this.buffer, event);
     if (this.playback || !range) return false;

@@ -66,11 +66,10 @@ function syntheticGoalCareer() {
 }
 
 // The replay of a goal needs the best part of a second from before it.
-const BUILD_UP_TICKS = { 'knee-slide': 10, other: 33 }, LATE_GOAL_SHARE = .955;
+const BUILD_UP_TICKS = 33;
 
-/* Every change of the engine moves the goals: the first match is looked for that the away team opens the score of before the break, late enough for a
-   fixture clock that ends soon after it to leave the celebration its time. A late clock also changes what the players decide, so the goal has to come
-   in the fixture too. */
+/* Every change of the engine moves the goals: the first match is looked for that the away team opens the score of before the break, late enough for the
+   seconds before it to be there. The goal has to come in the saved match too. */
 const TRIED_SALTS = Array.from({ length: 40 }, (_, index) => USUAL_SALT + index), EARLIEST_GOAL_TICKS = 1200;
 const goals = new Map();
 
@@ -85,28 +84,26 @@ function playUntilGoal(matchSalt) {
   return M.ag > 0 && M.simulation.tick >= EARLIEST_GOAL_TICKS ? { matchSalt, tick: M.simulation.tick } : null;
 }
 
-function recordedGoalReplayCareer(kind = 'fist-pump', { pausedOnCelebration = false, stillTicks = 40 } = {}) {
+function recordedGoalReplayCareer() {
   for (const matchSalt of TRIED_SALTS) {
-    const goal = awayGoalOf(matchSalt), game = goal && careerBefore(goal, kind);
+    const goal = awayGoalOf(matchSalt), game = goal && careerBefore(goal);
     if (!game || !stillScores(sceneCareerSnapshot(game))) continue;
-    if (pausedOnCelebration) game.run(`for(let tick=0;tick<${stillTicks};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
     return sceneCareerSnapshot(game);
   }
   throw new Error(`none of the ${TRIED_SALTS.length} fixture matches opens with a late away goal in the first half`);
 }
 
-function careerBefore({ matchSalt, tick: goalTick }, kind) {
+function careerBefore({ matchSalt, tick: goalTick }) {
   const game = startSceneCareer('league', matchSalt);
-  game.run(`for(let tick=0;tick<${goalTick - (BUILD_UP_TICKS[kind] ?? BUILD_UP_TICKS.other)};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
+  game.run(`for(let tick=0;tick<${goalTick - BUILD_UP_TICKS};tick++)advanceExperimentalPlayback(.1,{maxSteps:1});`);
   assert.equal(game.api.M.hg + game.api.M.ag, 0, 'the fixture starts before the goal');
-  configureCelebrationScore(game, kind, goalTick);
   return game;
 }
 
 function stillScores(save) {
   const { api } = loadGame({ quiet: true, storage: new Map([['msv4', save]]) });
   api.resumeLive();
-  for (let tick = 0; tick <= BUILD_UP_TICKS.other && api.M.ag === 0; tick++) api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
+  for (let tick = 0; tick <= BUILD_UP_TICKS && api.M.ag === 0; tick++) api.advanceExperimentalPlayback(.1, { maxSteps: 1 });
   return api.M.ag > 0;
 }
 
@@ -141,20 +138,6 @@ function beforeReplayGoal(game, goalTick) {
   match.pause = true; match.reason = 'manual';
   api.save();
   return game.storage.get('msv4');
-}
-
-function configureCelebrationScore(game, kind, goalTick) {
-  const { stepSeconds } = game.api.MATCH_SIM_DATA.clock, durationSeconds = Math.ceil(goalTick * stepSeconds / LATE_GOAL_SHARE);
-  if (kind === 'retrieve') game.run('M.hg=2;M.simulation.match.score.user=2;M.simulation.statistics.teams.user.goals=2;');
-  // Retain the shot and the physics steps. Only the test fixture clock makes it a late goal.
-  if (kind === 'knee-slide') game.run(`
-    M.simulation.clock.durationSeconds=${durationSeconds};
-    M.simulation.clock.totalTicks=${Math.round(durationSeconds / stepSeconds)};
-    M.simulation.match.half=2;
-    M.simulation.matchTime=(M.simulation.tick-M.simulation.clock.stoppedTicks)*5400/M.simulation.clock.totalTicks;
-    M.matchElapsedSeconds=M.simulation.matchTime;
-    M.min=Math.floor(M.matchElapsedSeconds/60);
-  `);
 }
 
 function recordedMatchIntroCareer(kind) {
