@@ -101,7 +101,7 @@ O dört deneme iki ayrı andır (omuz omuza ve koşarken pas sahneleri, başka t
 - Üç hızda da aynı tohum aynı maçı verir; her karede eşit oyun süresi geçer, pil dostu modda da. Hepsi `tests/match-speeds.test.cjs` içinde.
 - Tuşların adı, kayıttaki değer ve eski yarım maçların seçili tuşu aynı. Gerçek hız hiçbir ekranda yazmaz. Çeviri tek yerdedir (`experimental-match.js`), değerler `match-duration.json` içindedir.
 - Gol tekrarı 0,75, yıldız tekrarı 0,35 gerçek hızda kaldı.
-- İki tarayıcı denemesi yeni hızlara uyduruldu: baştan sona izlenen 7 dakikalık maçtan 1× hızda 420 yerine 336 saniye beklenir (en çok dörtte bir uzama payı aynı); klavye denemeleri eskisi gibi 1,0 hızında, yani 0,5× tuşuyla oynar.
+- Üç tarayıcı denemesi yeni hızlara uyduruldu: baştan sona izlenen 7 dakikalık maçtan 1× hızda 420 yerine 336 saniye beklenir (en çok dörtte bir uzama payı aynı); klavye denemeleri ve önizlemenin sahneleri eskisi gibi 1,0 hızında, yani 0,5× tuşuyla oynar.
 - Eskiden kalma bir takılma da giderildi: maçın her dakikasında saha çevresi yeniden çizilirken bir kare duruyordu.
 
 ## Yenilenen altın kayıtlar
