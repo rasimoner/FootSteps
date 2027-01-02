@@ -138,6 +138,7 @@ Yeniden yapılanmadan sonra bilerek bırakılanlar:
 - Maç olaylarının kariyer kopyası (`M.events`), şutun isabetini anlatıldığı an bildiği kadarıyla saklar; isabet bir an sonra belli olursa kopya güncellenmez (0.40.1'de de vardı, 14 maçta 1). İstatistikler motordan geldiği için etkilenmez.
 - Kaleci şutu kendi hizasındaki (saha boyuna dik) düzlemde karşılar. Dip çizgiye yakın, çok dar açıdan gelen ve onunla direk arasından geçen top o düzlemi uzakta keser; kaleci yetişebileceği topa bazen uzanmaz. Düzlem topun yoluna dik olmalı (`keeper-meeting.js`, `keeper-reach.js`).
 - Gol beklentisi (xG) şutun yerini, açısını ve kalabalığı bilir, adamın kaleciyle yalnız kalıp kalmadığını bilmez: bire bir şutlara 0,07-0,10 verir, oysa bunların yaklaşık üçte biri goldür. 0.47.0'da görüldü; denge ayarıyla birlikte ele alınacak.
+- Gol tekrarında dalan kalecinin ayakları çimde sürünür (duruşların %96'sı yerinde, sahadaki diğerlerinde %99,7). Dalışın pozundan gelir, tekrar yalnız daha uzun gösterir; kaleci pozlarıyla birlikte ele alınacak.
 - Sert gelen topun önüne giren savunmacıya top son karelerde hafifçe bükülerek gider (10 dakikalık oyunda birkaç kez); motor topu adımın sonunda alır, çizim ayağa götürür.
 
 
@@ -186,7 +187,7 @@ Elde tutuşta `scene-grip.js`, motorun `heldBy` kimliğini kullanarak yalnız g�
 
 `sim/restart-decision`, `wall-reaction`, `penalty-decision` saf futbol kararı/temasıdır. Duran topların koşusu mevcut integratörü kullanır. `sim/offside` pas/şut anını ve gerçek katılımı izler, düdükte ortak fiziksel yeniden başlamayı kurar. Oyuncular mevcut noktasal metre modeliyle değerlendirilir; ayrı uzuv ofsayt modeli yoktur.
 
-`presentation/sim/scene-replay` mevcut `newview/replay` gövde/top kaydedicisini sarmalar. Kareler ekranın gösterdiği sıklıkta saklanır (en fazla 360 kare, yaklaşık 6 saniye), yoksa ağır çekimde ayak çimde kayar veya topun içinden geçer; aktif kadro değişince eski kayıtlar bırakılır. Renderer ve kamera nesneleri dışında yazma yoktur; maç zaten duraklatılmışken manuel tekrar oynar. Otomatik yıldız tekrarı ve kalıcı arşiv bağlantısı açık kalır. Eski staging tarifleri gerçek pozisyon kaydı sayılmaz.
+`presentation/sim/scene-replay` mevcut `newview/replay` gövde/top kaydedicisini sarmalar. Kareler ekranın gösterdiği sıklıkta saklanır (en fazla 360 kare, yaklaşık 6 saniye), yoksa ağır çekimde ayak çimde kayar veya topun içinden geçer; aktif kadro değişince eski kayıtlar bırakılır. Renderer ve kamera nesneleri dışında yazma yoktur; maç zaten duraklatılmışken manuel tekrar oynar. Golden sonraki sevinç ve kesmeli tekrar `presentation/sim/goal-show/` içindedir: aynı tamponu okur, son pasın karelerini ayrı bir kısa kayıtta tutar ve bitince motorun gol beklemesini `finishGoalPause()` ile oynatır. Otomatik yıldız tekrarı ve kalıcı arşiv bağlantısı açık kalır. Eski staging tarifleri gerçek pozisyon kaydı sayılmaz.
 
 Dönüş ve orta/hava bitirişi işleri iki başarısız yaklaşımdan sonra geri alındı; bağımlı özel çalımlar/temaslar açık borç olarak korunur. Kesin envanter, deneme sayıları, devam promptları ve ölçüm: `docs/3d-feature-parity-report.md`. Önceki tarihli "henüz bağlı değil" paragrafları kendi aşamalarının tarihidir.
 

@@ -424,15 +424,26 @@ remaining-contact-frames yalnız duraklatılmış gerçek temas checkpoint'lerin
 - `data/santra.json` ortak oynanış ve görüntü ayarlarını tutar. `data/santra-demo.json` yalnız bağımsız örneklerin kadro ve senaryosudur.
 - `tests/career-control.test.cjs` kayıtlı deplasman maçı, kontrol devri ve sonuç işlemesini denetler. Derlemeden sonra `npm run smoke:career-control` yatay dokunmatik Chromium ile normal maç günü girişini sınar.
 - `santra/match-keyboard.js` derbi ve kariyer tuşlarını ortak kumandaya iletir. `derby-input.js` basışları, güç ölçerini ve kaydırma yönünü işler. `core/sim/cross-delivery.js` orta hedefini, `dribbling.js` ileri dokunuşu hesaplar.
-- `tests/career-keyboard.test.cjs` tuş eşlemelerini ve duran topları sınar. Derlemeden sonra `node --experimental-vm-modules tests/smoke/career-keyboard.mjs` masaüstü Chromium’da kaydedilmiş bir kariyer maçını açıp hareketleri ve maç olaylarını denetler; `career-goal-celebrations.mjs` üç gol sevincini. İkisi de otomatik kontrolde koşar.
+- `tests/career-keyboard.test.cjs` tuş eşlemelerini ve duran topları sınar. Derlemeden sonra `node --experimental-vm-modules tests/smoke/career-keyboard.mjs` masaüstü Chromium’da kaydedilmiş bir kariyer maçını açıp hareketleri ve maç olaylarını denetler; `career-goal-celebrations.mjs` yenilen golün sevincini, kaydırarak seçilen sevinci ve Pas ile atlamayı. İkisi de otomatik kontrolde koşar.
 
-### Kariyer 3D gol tekrarı
+### Kariyer 3D gol anı
 
-`scene-replay.js` mevcut oyuncu ve top kayıtlarını kullanır. Gol çizgisindeki konumu olaydan alarak tekrarın topun santraya yerleştiği kareye taşmasını önler. `goal-replay-sequence.js` oyuncu ve tribün sevinci için ortak atlama ile tekrarın kendi atlama adımını ayırır. Tekrar oynarken canlı maç ilerlemez; sona erince mevcut santra düzeni devam eder. Elle açılan tekrar ve otomatik yıldız hareketi tekrarları korunur.
+Golden sonra ekranı `core/presentation/sim/goal-show/` çizer; maç bu sırada bekler (`career-scene.js` `blocksLive`), hiçbir şey motora ya da kayda yazılmaz. Bütün sayılar `data/goal-show.json`'da. Bitince `experimental-match.js` `finishGoalPause()` kalan gol beklemesini oynatır ve santra düzeni hazır olur.
 
-`goal-celebration.js` yalnızca 3D sunum için ayrı sahne örneği üretir. Normal golde kısa sevinç ve yakındaki takım arkadaşı, farkı azaltan golde fileden topu alıp santraya yönelme, 85. dakikadan itibaren öne geçiren golde diz kayması ve yaklaşan takım arkadaşları gösterilir. Skor ve zaman gol olayından okunur; bu sahnenin hareketleri maç motoruna veya kariyer kaydına yazılmaz.
+- **Hikâye.** `core/match/goal-story.js` (saf) olay günlüğünden golün türünü, hazırlayan anı ve en çok üç adımı çıkarır.
+- **Akış.** `goal-show-timeline.js` canlı an → sevinç → tribün → tekrar sırasını ve sürelerini, `goal-show-player.js` bütün gösteriyi yürütür. Devre sonu, maç sonu, zorunlu değişiklik, 2× hız ve sayfadan çıkmak gösteriyi hemen bitirir; duraklatma olduğu yerde tutar.
+- **Sevinç.** `celebration-choice.js` oyunun seçimini (duruma ve tohuma göre, üst üste aynısı gelmez) ve kaydırma tablosunu tutar. `celebration-stage.js` golden sonra sahadaki herkesi yürütür: `celebration-way.js` golcünün yönünü, `player-steering.js` kimsenin iç içe geçmemesini ve golcünün önünün boşalmasını, `goal-obstacles.js` kaleyi, `ball-fetcher.js` topu fileden almayı bilir. `celebration-camera.js` golcünün baştan sona göründüğü yeri arar; kimin kimi örttüğünü `sight-lines.js` hesaplar. Pozlar `assets/models/goal-celebration-poses.json`, avuçtaki top `goal-ball-cradle.js`, çime basma ve zıplama `goal-celebration-shot.js`.
+- **Seçim ve atlama.** `goal-show-controls.js` sağdaki tuşlardaki kaydırmayı ve Pas'ı dinler; yalnız gösteri başladıktan sonra basılan sayılır. `santra/swipe-direction.js` yönü maçtakiyle aynı ölçer.
+- **Tekrar.** `goal-replay-shots.js` üç planın anlarını ve hızını, `goal-replay-cameras.js` her planın yerini (gol türüne göre) bulur, `goal-replay.js` oynatır, `goal-replay-picture.js` çizer. `goal-film.js` son tamamlanan pasın karelerini ayrıca saklar: pas çoğu zaman tekrar kaydından eskidir.
+- **Ekran.** `goal-show-screen.js` ve `goal-show.css`: seçim ipucu, Atla, tekrarın altındaki ayak izi şeridi. Şerit resmin üstüne gelmez, resim onun üstünde biter.
 
-Diz kayması golün atıldığı uçtaki köşe bayrağına doğru ayrı bir çekimde biter. Normal golde kareye giren oyuncu golü atan takımın kadrosundan seçilir. Topu alma sahnesinde top iki avucun üzerinde gövdenin önünde taşınır, dirsekler çaprazlanmaz ve dönüşte adımlar çime oturur; sunumdaki top tutuşu motorun top sahipliğini değiştirmez.
+`scene-replay.js` yıldız hareketi tekrarını (0,35) ve duraklatınca elle açılan tekrarı oynatır; zaman çizgisi ve kameraları onundur.
+
+Ağlar: `sim/goal-net-catch.js` topun fileye nerede ve ne hızla değdiğini ve filenin onu nasıl yavaşlattığını (saf), `newview/goal-net-mesh.js` esnemeyi ve yayılan dalgayı, `sim/scene-goal-nets.js` ikisinin bağını tutar; sayılar `data/goal-net-view.json`'da. Çizilen top aynı hesaptan gelir (`sim/ball-sample.js`), o yüzden hep filenin içindedir.
+
+Koşusunu ters çevirenin kolları: `newview/arm-turnover.js` geri geri koşudan düz koşuya geçerken kolları bir karede değil, kısa sürede değiştirir.
+
+Testler: `goal-story`, `goal-celebration-choice`, `goal-celebration-stage`, `goal-show-timeline`, `goal-show-player`, `goal-replay-shots`, `goal-replay-cross`, `goal-replay-picture`, `goal-net-view`, `match-sim-goal-celebrations`, `arms-turn-over`, `preview-goal-scenes`. Yardımcılar: `tests/support/goal-show.cjs` (bütün gösteriyi ekransız oynatır), `fake-page.cjs`, `goal-frame.cjs`. Ölçü: `npm run sim:goal-report -- <goller klasörü>` iki modun gollerini oynatıp gösteriyi kare kare yargılar (`tools/goal-report/`).
 
 Kariyer 3D maçının başında `match-intro-player.js` tünelden çıkışı, ilk 11'leri ve santra planını oynatır. Derbi ve final çekimlerinde stadyuma gelen taraftarlar ayrı bir sahnede, maçtaki oyuncu iskeleti ve yürüyüş klibiyle canlandırılır; kaptanlar sahada tokalaşır. Sunum geçici kamera, model ve arayüz değişikliklerinden oluşur; simülasyon açılış süresini maç saatine eklemez. Aynı maçta açılış ikinci kez oynatılmaz. Atla tuşu doğrudan mevcut maç akışına döner.
 

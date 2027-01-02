@@ -12,6 +12,26 @@ Bu belge, oyunu başka bir motorda (Godot: GDScript/C#) yeniden yazacak birinin 
 
 **Doğruluk ölçütü**: aynı tohumla aynı olay günlüğü. `tests/golden/matches.json` 34 fikstürün her biri için olay günlüğünün hash'ini, skoru, istatistikleri ve maç özetini tutar; `seasons.json` üç sezonluk kariyeri. Hash: anahtarları sıralanmış JSON'un SHA-256'sının ilk 24 onaltılık karakteri (`tests/support/golden.cjs`). Yeni motor bu kayıtları üretebiliyorsa kuralları doğru taşımıştır. Bunun için rastgele sayıların **aynı sırayla** çekilmesi gerekir: aşağıdaki "dakika" sırası bu yüzden önemlidir.
 
+### Gol anı
+
+Golden sonra maç saati durur; gösteri bitince santra hazırdır. Gösteri maçın gidişini değiştirmez. 2× hızda ve Maçı sonuna geç'te çıkmaz.
+
+1. Top fileye girer (0,7 saniye). Çizgiden yavaş geçen topta görüntü fileye değene kadar bekler.
+2. Golcü sevinir. Oyuncu modunda, golü takımın attıysa 1,5 saniyen var: sağdaki tuşlardan birini kaydır, seçtiğin sevinç hemen başlar. Seçmezsen oyun seçer. Menajer modunda ve yenilen golde hep oyun seçer.
+3. Kısa bir tribün görüntüsü (yalnız bizim golde), sonra üç planlı tekrar: hazırlık, vuruş, top filede. Altında golün en çok üç adımı ayak izi olarak belirir.
+
+| Tuş | ↑ | → | ↓ | ← |
+| --- | --- | --- | --- | --- |
+| Şut | Kollar havada | Yumruklar | Dizüstü kayma | Armaya dokunma |
+| Depar | Sıçrama | Açık kollar | Haydi santraya | Çak bir beşlik |
+| Ara Pası | Tribünü coştur | Tribüne alkış | Kafaya dokunma | - |
+
+Klavyede aynı tuşlar geçerlidir: D, E veya W basılıyken X, Space, C, Sol Shift.
+
+Pas (ekranda Atla) önce sevinci, sonra tekrarı geçer. Golden önce basılmış ya da basılı kalmış Pas sayılmaz.
+
+Oyunun seçimi: gerideyken kaleye yakınsa golcü topu fileden alıp döner; son dakikalarda öne geçiren gol, son dakikalarda beraberlik, kafa golü, vole, röveşata ve frikik ile farklı skor kendi sevinçlerinden birini getirir. Seçim maçın tohumuna bağlıdır ve aynı sevinç art arda gelmez.
+
 ### Kariyer 3D’de bilgisayar tuşları
 
 Oyuncu modunda yön oklarıyla hareket edilir. İki oku birlikte tutarak çapraz gidilebilir. Hücumda W yerden ara pası, A rakip ceza sahasına orta, S takım arkadaşına pas, D şut verir. S ve D basılıyken güç dolar. Sağ analog tuşuna dokunulduğunda seçilen hareket, S veya D bırakıldığında bir kez uygulanır. Oklar nişanı değiştirmeye devam eder.
