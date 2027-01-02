@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), { usersCarrier } = require('../support/preview-scenes.cjs');
 const WATCHED = ['calm-before-the-keeper', 'goal-drive', 'goal-header', 'goal-volley', 'goal-bicycle', 'goal-free-kick', 'goal-late-winner', 'goal-conceded'];
 const RUNAWAYS = ['runaway-after-a-shot-run', 'runaway-after-a-pass-run'];
-const EMPTY_CORNER = { x: 40, y: 60 }, GLANCE_MILLISECONDS = 100, LONGEST_MILLISECONDS = 15000, LONGEST_WAIT_MILLISECONDS = 9000, SPRINT_MILLISECONDS = 2000, SWIPE_PIXELS = 55, MOST_STEPS = 3;
+const EMPTY_CORNER = { x: 40, y: 60 }, GLANCE_MILLISECONDS = 100, LONGEST_MILLISECONDS = 15000, LONGEST_WAIT_MILLISECONDS = 9000, REST_AND_RUN_MILLISECONDS = 1900, SWIPE_PIXELS = 55, MOST_STEPS = 3;
 // The preview plays at 0.5x here, at which the show itself is no slower.
 const LONGEST_SHOW = { 'goal-conceded': 7000, usual: 11000 };
 
@@ -88,8 +88,7 @@ async function keepsTheBall(preview, page, scene) {
   await openPlayerScene(page, scene, ['stick']);
   await holdClock(page);
   await touchesThePitch(preview, page);
-  await page.clock.runFor(SPRINT_MILLISECONDS);
+  await page.clock.runFor(REST_AND_RUN_MILLISECONDS);
   await picture(page, `${scene}-${page.position}`);
-  await page.clock.resume();
   assert.ok(usersCarrier(await savedMatch(page)), `${scene}: he has the ball`);
 }
