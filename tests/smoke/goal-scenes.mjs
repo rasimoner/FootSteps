@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), { usersCarrier } = require('../support/preview-scenes.cjs');
 const WATCHED = ['calm-before-the-keeper', 'goal-drive', 'goal-header', 'goal-volley', 'goal-bicycle', 'goal-free-kick', 'goal-late-winner', 'goal-conceded'];
 const RUNAWAYS = ['runaway-after-a-shot-run', 'runaway-after-a-pass-run'];
-const EMPTY_CORNER = { x: 40, y: 60 }, GLANCE_MILLISECONDS = 100, LONGEST_MILLISECONDS = 15000, SPRINT_MILLISECONDS = 2000, SWIPE_PIXELS = 55, MOST_STEPS = 3;
+const EMPTY_CORNER = { x: 40, y: 60 }, GLANCE_MILLISECONDS = 100, LONGEST_MILLISECONDS = 15000, LONGEST_WAIT_MILLISECONDS = 9000, SPRINT_MILLISECONDS = 2000, SWIPE_PIXELS = 55, MOST_STEPS = 3;
 // The preview plays at 0.5x here, at which the show itself is no slower.
 const LONGEST_SHOW = { 'goal-conceded': 7000, usual: 11000 };
 
@@ -26,7 +26,8 @@ async function watchesTheGoal(preview, page, scene) {
   await waitsForTheFirstTouch(page, []);
   await holdClock(page);
   await touchesThePitch(preview, page);
-  await goesOnUntil(preview, page, ({ goalShow }) => goalShow === 'celebration');
+  const toTheGoal = await goesOnUntil(preview, page, ({ goalShow }) => goalShow === 'celebration');
+  assert.ok(toTheGoal <= LONGEST_WAIT_MILLISECONDS, `${scene}: the goal comes after ${toTheGoal} ms, with nothing shown in between`);
   await picture(page, `${scene}-celebration-${page.position}`);
   const toTheReplay = await goesOnUntil(preview, page, ({ goalShow }) => goalShow === 'replay'), replay = await watchesTheReplay(preview, page, scene);
   assert.ok(toTheReplay + replay <= (LONGEST_SHOW[scene] ?? LONGEST_SHOW.usual), `${scene}: the show is over in time`);
@@ -44,11 +45,12 @@ async function watchesTheReplay(preview, page, scene) {
 
 const touchesThePitch = ({ surface }, page) => surface(page).locator('canvas.career3d-scene').tap({ position: EMPTY_CORNER });
 
-// The clock is moved on by hand until `holds` is true of what the pitch says of itself. Gives how long that was.
+/* The clock is moved on by hand until `holds` is true of what the pitch says of itself, with one picture for each glance: this browser
+   draws slowly. Gives how long that was. */
 async function goesOnUntil({ surface }, page, holds) {
   for (let milliseconds = 0; milliseconds < LONGEST_MILLISECONDS; milliseconds += GLANCE_MILLISECONDS) {
     if (await holds(await surface(page).evaluate(({ dataset }) => ({ ...dataset })))) return milliseconds;
-    await page.clock.runFor(GLANCE_MILLISECONDS);
+    await page.clock.fastForward(GLANCE_MILLISECONDS);
   }
   return assert.fail(`nothing in ${LONGEST_MILLISECONDS / 1000} s: ${holds}`);
 }
