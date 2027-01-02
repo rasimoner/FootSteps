@@ -6,12 +6,13 @@ const { ball: { radius } } = require('../../src/data/match-sim.json');
 const SIDES = ['Left', 'Right'], NEAR_METRES = 4, LEG_METRES = 1.4, LOW_METRES = 0.5;
 
 /* Draws a recorded stretch as a phone shows it and keeps, for every picture, one man, the ball at his feet and how far his
-   legs are from it. Only who comes near him is drawn with him: nobody else plays his ball. */
+   legs are from it. Only who comes near him is drawn with him: nobody else plays his ball. In a match that is played `speed`
+   times as fast the pictures are further apart. */
 async function openCarrierView(view) {
   const { SRC, locate } = require(path.join(view, 'tests/support/game.cjs')), surfaceOf = await readLegSurface({ SRC, locate });
-  return async ({ frames, carrierId }) => {
+  return async ({ frames, carrierId, speed }) => {
     const { scene, sampler } = await openView(view);
-    return [...samplesOf(keepNear(frames, carrierId), sampler)].map(({ time, sample }) => readPicture({ scene, surfaceOf }, { time, sample, carrierId }));
+    return [...samplesOf(keepNear(frames, carrierId), sampler, { speed })].map(({ time, sample }) => readPicture({ scene, surfaceOf }, { time, sample, carrierId }));
   };
 }
 

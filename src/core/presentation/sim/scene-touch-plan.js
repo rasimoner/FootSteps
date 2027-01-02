@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
 import { sizeOf } from '../match3d/newview/rig.js';
-import { rolled, slowed } from './scene-rolling-ball.js';
+import { paceToRest, rolled, slowed } from './scene-rolling-ball.js';
 import { paceToRoll } from '../../sim/ball-rolling.js';
 import { hasToCross, leftOf, stretchTo } from './scene-touch-reach.js';
 
@@ -12,9 +12,15 @@ const STYLES = ['low', 'heel', 'sole'], sideSign = { Left: 1, Right: -1 }, other
    will still lie well a step later is left to roll. */
 export function planTouch(ball, path) {
   if (staysWell(ball, path)) return null;
-  const touches = touchMoments(ball, path).filter(({ side }) => side !== ball.lifted && !isDrawnUp(path.actor, side) && !carriesHisPoke(path.actor, side)).flatMap(moment => describeTouch(ball, path, moment)).filter(Boolean);
-  return touches.reduce((best, touch) => !best || touch.cost < best.cost ? touch : best, null);
+  const moments = touchMoments(ball, path).filter(({ side }) => !isDrawnUp(path.actor, side) && !carriesHisPoke(path.actor, side));
+  return easiestTouch(ball, path, moments.filter(({ side }) => side !== ball.lifted)) ?? easiestTouch(ball, path, moments.filter(moment => swingsRound(ball, moment)));
 }
+
+const easiestTouch = (ball, path, moments) => moments.map(moment => describeTouch(ball, path, moment)).filter(Boolean).reduce((best, touch) => !best || touch.cost < best.cost ? touch : best, null);
+
+/* The boot that has just played it has to come down first. If no other gets to the ball he does not run past it all the same: this one
+   plays it again as soon as it has swung all the way round. */
+const swingsRound = (ball, { side, after }) => side === ball.lifted && (ball.touch?.side === side || after >= limits.swingsRoundSeconds);
 
 // A leg that comes out of a strike is let down first.
 const isDrawnUp = ({ sceneBoots }, side) => sceneBoots?.[side].y > limits.highestBoot;
@@ -77,7 +83,8 @@ function ranUpon(path, { met, after, start }) {
 }
 
 /* How the ball leaves the boot: so that it lies where he can play it again when he takes his next step but one, his next one
-   while he turns or brakes, or a few steps later when he has the open pitch before him. */
+   while he turns or brakes, or a few steps later when he has the open pitch before him. For a man who stands it is played so softly that it
+   comes to rest there: one that rolls on is a stride away when he sets off the other way. */
 export const velocityAfter = ({ velocity, ...touch }) => leavesBoot(touch, { velocity, aimed: wantedVelocity(touch).aimed });
 
 // A boot on the grass can send it on or aside; only a sole holds it back.
@@ -89,7 +96,8 @@ function leavesBoot({ style, path, after }, { velocity, aimed }) {
 function wantedVelocity({ met, path, after, half, side }) {
   const turns = path.wayAt(after).dot(path.wayAt(after + 2 * half)) < Math.cos(settings.straightRadians) || path.velocityAt(after + half).distanceTo(path.velocityAt(after)) > settings.steadySpeed;
   const seconds = turns ? Math.max(half, limits.turnSeconds) : (path.knocksOn ? settings.openSteps : settings.closeSteps) * half, straight = spotAhead(path, after + seconds, turns ? otherSide[side] : side).sub(met).setY(0);
-  const way = roundThem({ straight, before: path.wayAt(after + seconds / 2) }, inTheWay(path, { met, side, after, seconds })), covers = metres => metres.clone().setLength(metres.length() > 0 ? paceToRoll(metres.length(), seconds) : 0);
+  const way = roundThem({ straight, before: path.wayAt(after + seconds / 2) }, inTheWay(path, { met, side, after, seconds })), stands = !path.setsOff && path.velocityAt(after + seconds).length() < settings.slowSpeed;
+  const covers = metres => metres.clone().setLength(metres.length() > 0 ? Math.min(paceToRoll(metres.length(), seconds), stands ? paceToRest(metres.length()) : Infinity) : 0);
   return { aimed: covers(way), straight: covers(straight) };
 }
 
