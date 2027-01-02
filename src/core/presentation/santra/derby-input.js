@@ -3,6 +3,7 @@ import { derbyInputPhase, derbyCanChallenge, derbyCanStrike, derbyRunsAfterTouch
 import { bindMatchKeyboard } from './match-keyboard.js';
 import { bindStick, isStrike, onLostFinger, stickForStrike } from './controls.js';
 import { countTap, takeTap } from './tap-count.js';
+import { gestureDirection } from './swipe-direction.js';
 import { combinedDefenseTouch, combinedDefenseHold, quickDefensePoke } from './career-defense-touch.js';
 
 const settings = SANTRA_DATA.derby;
@@ -22,11 +23,6 @@ const labels = {
 };
 function gestureKind(context, id, direction) {
   return context.career && id === 'run' && direction === 0 ? 'rainbow' : kinds[id][direction];
-}
-
-function gestureDirection({ x, y }) {
-  if (Math.max(Math.abs(x), Math.abs(y)) < settings.swipe) return;
-  return Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
 }
 
 function drawGesture(button, displacement) {

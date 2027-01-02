@@ -1,9 +1,9 @@
 import { steer } from './controls.js';
 
 const derbyKeys = { Space:'pass', KeyZ:'pass', KeyX:'shoot', ShiftLeft:'run', ShiftRight:'run' };
-const attackKeys = { KeyW:'through', KeyA:'pass', KeyS:'pass', KeyD:'shoot', KeyE:'run' };
+export const ACTION_KEYS = { KeyW:'through', KeyA:'pass', KeyS:'pass', KeyD:'shoot', KeyE:'run' };
 const defenseKeys = { KeyS:'through', KeyD:'shoot', KeyA:'slide', KeyQ:'pass', KeyW:'helper', KeyE:'run' };
-const directions = ['KeyX','Space','KeyC','ShiftLeft'];
+export const SWIPE_KEYS = ['KeyX','Space','KeyC','ShiftLeft'];
 const arrows = ['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'];
 const scrollKeys = [...arrows,'Space'];
 const movement = ['KeyD','KeyA','KeyS','KeyW'];
@@ -35,12 +35,12 @@ function handleKey(context, buttons, event) {
 function dispatchKey(context, buttons, event) {
   const { career } = context;
   const down = event.type === 'keydown', code = event.code;
-  const keys = !career ? derbyKeys : buttons.defending() ? defenseKeys : attackKeys;
+  const keys = !career ? derbyKeys : buttons.defending() ? defenseKeys : ACTION_KEYS;
   const id = keys[code];
   if (id || scrollKeys.includes(code)) event.preventDefault();
   if (event.repeat) return;
   if (id) return buttons.toggle(id,down,code);
-  if (career && down && directions.includes(code)) return buttons.swipe(directions.indexOf(code));
+  if (career && down && SWIPE_KEYS.includes(code)) return buttons.swipe(SWIPE_KEYS.indexOf(code));
   steerKeys(context,code,down);
 }
 
