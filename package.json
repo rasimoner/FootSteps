@@ -24,6 +24,7 @@
     "sim:ball-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/ball-report.cjs",
     "sim:joint-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/joint-report.cjs",
     "sim:body-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/body-report.cjs",
+    "sim:goal-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/goal-report.cjs",
     "sim:turn-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/turn-report.cjs",
     "sim:pressure-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/pressure-report.cjs",
     "sim:watch-report": "node --experimental-vm-modules --disable-warning=ExperimentalWarning tools/watch-report.cjs",
