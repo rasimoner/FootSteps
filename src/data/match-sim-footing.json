@@ -1,7 +1,7 @@
 {
   "stepsPerSecond": [[0, 1.3], [1, 1.7], [2, 2.15], [3, 2.5], [5, 2.85], [7, 3.2], [9, 3.7]],
   "gait": { "turnsPerSecond": 4, "turnsBackAt": [-0.35, -0.15], "standingSpeed": [0.1, 0.65], "runSpeed": [1.4, 4.6], "sprintSpeed": [6.2, 7.8], "backwards": [-0.35, -0.05], "longestShare": 1.12,
-    "brakingRate": 0.5, "sidewaysShorter": 0.5, "sidewaysSpread": 1, "contactReachMetres": 0.42, "hipBounce": 0.45, "calmSteps": 6, "hipFollowSeconds": 0.4, "hipDropMetres": 0.06 },
+    "brakingRate": 0.5, "sidewaysShorter": 0.5, "sidewaysSpread": 1, "contactReachMetres": 0.42, "hipBounce": 0.45, "calmSteps": 6, "hipFollowSeconds": 0.4, "hipDropMetres": 0.06, "armsSwingOverSeconds": 0.2 },
   "balance": { "followSeconds": 0.12, "gravity": 9.81, "leanShare": 0.55, "steepestDegrees": 16, "sinkMetres": 0.05, "sinkAcceleration": 4.5, "hardestBrake": 4, "forwardSinkShare": 0.35, "easeSeconds": 0.15,
     "footShare": 0.03, "farthestFootMetres": 0.16 },
   "pace": { "smoothPicture": 0.0167, "softestSwing": 0.45, "softestReach": 0.64, "readyShare": 1.5, "hardestSwing": 100, "hardestDrop": 180, "hardestCatch": 120, "hardestReach": 250, "hardestChange": 285, "hardestPlacing": 300, "standsFrom": 0.03, "timedPictures": 2, "brakingShare": 0.7, "leapShare": 2, "meetingSpeed": 3, "bootGives": 0.03, "uprightHips": 0.6, "kneeIsThere": 0.001, "givesFrom": [0.8, 0.95], "glideHeight": 0.018, "standsWithin": 0.005, "fastestGlide": 5, "fastestLanding": 7, "hardestGlide": 130, "glideEnds": 0.005, "hardestFall": 60, "easyFall": 1.2, "layingSpeed": 7, "touchdownSpeed": 0.6 },
