@@ -8,7 +8,7 @@ import { sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
 import { bendToes, layToes, raisedHeel } from './scene-boot.js';
 import { fallsOnLeg, landsOnBall, outFromUnder, takeLegOffBall } from './scene-ball-clearance.js';
-import { takeClaims } from './scene-boot-claims.js';
+import { onBothSides, takeClaims } from './scene-boot-claims.js';
 import { leaveLastPose, rememberPose } from './scene-last-pose.js';
 import { isOffHisFeet } from './scene-off-feet.js';
 import { beginStep, clearanceOf, heightOver, moveStep, shiftAhead } from './scene-footing-step.js';
@@ -45,7 +45,7 @@ function countFlight({ sceneUpFor, scenePlants }, seconds) {
 
 function readMoment(actor, { seconds, swings, follows, ball, falls }) {
   const { claims, ended, begun } = takeClaims(actor), moved = SIDES.filter(side => side === follows || ended.includes(side) || isMoved(actor, side));
-  const sides = SIDES.filter(side => side !== follows && !(swings && moved.includes(side))), wanted = Object.fromEntries(SIDES.map(side => [side, wantedBoot(actor, side)]));
+  const sides = SIDES.filter(side => side !== follows && !(swings && moved.includes(side))), wanted = onBothSides(side => wantedBoot(actor, side));
   for (const side of sides) if (!(claims[side] > 0)) wanted[side].toe = outFromUnder(actor, side, { ...wanted[side], falls });
   const moment = { actor, seconds, sides, wanted, claims, ball, falls, turning: turnRate(actor, seconds) };
   takeBack(moment, moved);
@@ -339,10 +339,10 @@ function goRoundBall({ actor, seconds, ball, claims }, side) {
 export function rememberLegs(actor, seconds) {
   const boots = placesOf(actor, 'toe'), knees = placesOf(actor, 'lower'), pace = paceOfJoints(actor, { before: actor.sceneBoots, now: boots }, seconds);
   Object.assign(actor, { sceneBootPush: pushOfJoints(actor.sceneBootPace, pace), sceneBootPace: pace, sceneBoots: boots, sceneKneePace: paceOfJoints(actor, { before: actor.sceneKnees, now: knees }, seconds), sceneKnees: knees });
-  actor.sceneSoles = Object.fromEntries(SIDES.map(side => [side, turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion())]));
+  actor.sceneSoles = onBothSides(side => turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion()));
   rememberPose(actor);
 }
 
-const placesOf = (actor, part) => ({ Left: placeOf(legOf(actor, 'Left')[part], new THREE.Vector3()), Right: placeOf(legOf(actor, 'Right')[part], new THREE.Vector3()) });
+const placesOf = (actor, part) => onBothSides(side => placeOf(legOf(actor, side)[part], new THREE.Vector3()));
 
 function wrap(angle) { return Math.atan2(Math.sin(angle), Math.cos(angle)); }

@@ -24,7 +24,7 @@ export const pushOfJoints = (before, now) => before && { Left: now.Left.clone().
 /* The next place of a boot on its way to a spot that moves itself. As long as a leg can follow it, the boot is where the spot
    is. Where the spot leaps, or sets off at once, the leg gathers speed as fast as a man's does, goes after it, and has slowed
    down again when it is there: nothing is left over that it would trail behind by. */
-export function swingTowards({ toe, pace, aim }, { velocity, seconds, fastest, share = seenShare(seconds), hardest = share * settings.hardestSwing, ways = [flat, upright] }) {
+export function swingTowards({ toe, pace, aim }, { velocity, seconds, fastest, share = seenShare(seconds), hardest = share * settings.hardestSwing, ways = ALONG_AND_UP }) {
   const way = aim.place.clone().sub(toe).divideScalar(seconds).sub(velocity);
   if (!pace || way.distanceTo(pace) <= hardest * seconds && way.length() <= fastest) return way.clampLength(0, fastest);
   return ways.map(part => steered({ way: part(way), pace: part(pace), leads: part(aim.pace) }, { hardest, share, seconds })).reduce((sum, step) => sum.add(step)).clampLength(0, fastest);
@@ -32,6 +32,7 @@ export function swingTowards({ toe, pace, aim }, { velocity, seconds, fastest, s
 
 export const flat = way => way.clone().setY(0);
 export const upright = ({ y }) => new THREE.Vector3(0, y, 0);
+const ALONG_AND_UP = [flat, upright];
 
 // Up and down a boot goes by itself: however far it still has to go along the grass, it does not stay up for that. It comes down
 // harder than it is swung, and is caught as hard.
