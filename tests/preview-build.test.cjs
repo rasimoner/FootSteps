@@ -10,6 +10,8 @@ const { version } = require('../package.json');
 const { pitch, match: { fullSeconds } } = require('../src/data/match-sim.json');
 
 const TO_THE_GOAL = { x: 0.77, y: -0.64 }, BALL_ON_ITS_WAY = ['first-touch', 'one-touch-pass', 'cross-and-header', 'bicycle-kick', 'first-time-volley', 'duel-in-the-air', 'bouncing-ball', 'long-ball'], OPPONENTS_BALL = ['clears-the-cross', 'presses-the-pass', 'defends-by-himself', 'win-it-clean', 'second-man', 'win-it-back'], NOBODYS_BALL = 'loose-ball', DEAD_BALLS = ['quick-throw', 'corner-header-far', 'corner-header', 'corner-camera', 'penalty-camera'], NEAR_MATES = [6, 11], RUNNER = 12;
+// What one only watches until the goal, and the scenes that open the save of another one.
+const GOALS = ['goal-drive', 'goal-header', 'goal-volley', 'goal-bicycle', 'goal-free-kick', 'goal-late-winner', 'goal-conceded'], RUNAWAYS = ['runaway-after-a-shot-run', 'runaway-after-a-pass-run'], BORROWED = ['goal-bicycle', ...RUNAWAYS];
 const LEAST_SECONDS_LEFT = 10, TIMELY_FOR_THE_CROSS = 1.4, NEVER = Infinity;
 const git = (...options) => spawnSync('git', options, { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const commit = git('describe', '--always', '--exclude=*', '--abbrev=7', '--dirty=+');
@@ -39,11 +41,11 @@ const opened = (preview, scene) => loadGame({ quiet: true, storage: new Map([['m
 test('every scene of the first page has its picture and a match that opens where the scene needs it', async () => {
   const preview = buildPreview();
   const scenes = [...preview.read('index.html').matchAll(/\{id:'([\w-]+)'/g)].map(match => match[1]);
-  assert.deepEqual(scenes, ['calm-before-the-keeper', 'turn-with-ball', 'corner-camera', 'corner-header-far', 'corner-header', 'penalty-camera', 'cross-and-header', 'bicycle-kick', 'first-time-volley', 'clears-the-cross', 'duel-in-the-air', 'presses-the-pass', 'out-of-pressure', 'has-a-go-from-far', 'defends-by-himself', 'loose-ball', 'win-it-clean', 'second-man', 'quick-throw', 'break-the-line', 'win-it-back', 'beat-the-keeper', 'sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
+  assert.deepEqual(scenes, ['choose-your-celebration', 'calm-before-the-keeper', ...GOALS, ...RUNAWAYS, 'turn-with-ball', 'corner-camera', 'corner-header-far', 'corner-header', 'penalty-camera', 'cross-and-header', 'bicycle-kick', 'first-time-volley', 'clears-the-cross', 'duel-in-the-air', 'presses-the-pass', 'out-of-pressure', 'has-a-go-from-far', 'defends-by-himself', 'loose-ball', 'win-it-clean', 'second-man', 'quick-throw', 'break-the-line', 'win-it-back', 'beat-the-keeper', 'sharp-turn', 'beat-your-man', 'first-touch', 'passing-triangle', 'through-ball', 'one-touch-pass', 'curled-shot', 'bouncing-ball', 'long-ball', 'choose-your-corner', 'one-on-one', 'long-shot', 'stop-and-turn-away', 'under-pressure', 'shoulder-to-shoulder', 'shield-the-ball', 'run-stop-turn', 'shot', 'running-pass', 'heel-pass', 'open-play', 'career']);
   for (const scene of scenes) assert.ok(preview.files.includes(`pictures/${scene}.jpg`), `${scene} has a picture`);
-  assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career').map(scene => `saves/${scene}.json`).sort());
-  for (const scene of ['open-play', ...DEAD_BALLS, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
-  for (const scene of scenes.filter(id => !['open-play', 'career', ...DEAD_BALLS, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY].includes(id))) {
+  assert.deepEqual(preview.files.filter(file => file.startsWith('saves/')).sort(), scenes.filter(scene => scene !== 'career' && !BORROWED.includes(scene)).map(scene => `saves/${scene}.json`).sort());
+  for (const scene of ['open-play', ...GOALS.filter(id => !BORROWED.includes(id)), ...DEAD_BALLS, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY]) assert.ok(opened(preview, scene).M.pause, `${scene} waits for the first touch`);
+  for (const scene of scenes.filter(id => !['open-play', 'career', ...GOALS, ...RUNAWAYS, ...DEAD_BALLS, NOBODYS_BALL, ...OPPONENTS_BALL, ...BALL_ON_ITS_WAY].includes(id))) {
     const { simulation, pause } = opened(preview, scene).M;
     assert.ok(pause && usersCarrier(simulation), `${scene} waits with the ball at the feet of the user's player`);
   }
