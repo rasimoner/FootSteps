@@ -40,6 +40,13 @@ test('an opponent who reaches for the ball and gives up does not send it away fr
   assert.ok(behindSeconds <= LONGEST_BEHIND_SECONDS, `it is behind him for ${behindSeconds.toFixed(2)} s`);
 });
 
+// His boot gets there in full swing and is at the ball for one picture, and the sole has to catch up with what it has sent off.
+test('a sole that reaches the ball in full swing takes it along', async () => {
+  const { behindSeconds, touches } = await read(recordTurnRound('under-pressure', { firstSeconds: 1.2, direction: 0, turned: 4, pace: 'jog', runSeconds: RUN_SECONDS }));
+  assert.ok(touches > 0);
+  assert.ok(behindSeconds <= LONGEST_BEHIND_SECONDS, `it is behind him for ${behindSeconds.toFixed(2)} s`);
+});
+
 test('the men of a career match keep the ball at their feet as they turn suddenly', async () => {
   const runs = [];
   for (const fixture of FIXTURES) for (const turn of recordSuddenTurns(fixture)) runs.push(await read(turn));

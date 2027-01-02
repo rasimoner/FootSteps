@@ -180,11 +180,11 @@ function runsOnto(path, ball) {
 }
 
 /* A sole on the ball takes it along to where he wants it for as long as he stands on the other boot, and leaves it with a
-   last push as soon as it will get there by itself. */
+   last push as soon as it will get there by itself. One it gets ahead of rolls on until the sole has caught up with it. */
 function dragAlong(ball, path, { actor, seconds, time }) {
-  const { held } = ball, isOff = ballGap(drawnLeg(actor, held.side), ball.position).gap > limits.slipMetres;
+  const { held } = ball, { gap } = ballGap(drawnLeg(actor, held.side), ball.position), isOff = gap > limits.lostMetres;
   const isLast = time >= held.until || !standsWell(actor, otherSide[held.side]) || time >= held.since + limits.holdSeconds && path.steady && liesWell(ball, path, held.half);
-  if (!isOff) ball.velocity.lerp(velocityAfter({ ...held, met: ball.position, velocity: ball.velocity, path, after: 0 }), isLast ? 1 : Math.min(1, seconds / limits.easeSeconds));
+  if (gap <= limits.slipMetres) ball.velocity.lerp(velocityAfter({ ...held, met: ball.position, velocity: ball.velocity, path, after: 0 }), isLast ? 1 : Math.min(1, seconds / limits.easeSeconds));
   if (isOff || isLast) Object.assign(ball, { held: null, playedAt: time });
 }
 
@@ -229,11 +229,14 @@ function meetBoot(ball, actors, time) {
   if (!actor || time < touch.time - limits.earlySeconds) return;
   const between = ballGap(drawnLeg(actor, touch.side), ball.position), comesNearer = before - between.gap > limits.closingSpeed * ball.seconds;
   ball.gap = between.gap;
-  if (comesNearer && time < touch.time - limits.dueSeconds || !isAtBall(ball, between)) return;
+  if (comesNearer && time < touch.time - limits.dueSeconds || !isAtBall(ball, between, before)) return;
   ball.velocity.copy(velocityAfter({ ...touch, met: ball.position, velocity: ball.velocity, path, after: 0 }));
   if (touch.style === 'sole' && standsWell(actor, otherSide[touch.side])) ball.held = { ...touch, since: time, until: time + limits.dragSeconds };
   else ball.stepsDown = path.runs && touch.style === 'low' ? touch.side : null;
   Object.assign(ball, { touch: null, gap: Infinity, lifted: touch.side, playedAt: time });
 }
 
-const isAtBall = (ball, between) => ball.touch.rollsOnto ? rollsOntoBoot(ball, between, ball.seconds) : between.gap <= limits.gapMetres;
+// It is there, or was a picture ago while it still came nearer, and has hardly gone on since.
+const isAtBall = (ball, between, before) => reachesBall(ball, between) || before <= limits.gapMetres && between.gap <= limits.slipMetres;
+
+const reachesBall = (ball, between) => ball.touch.rollsOnto ? rollsOntoBoot(ball, between, ball.seconds) : between.gap <= limits.gapMetres;
