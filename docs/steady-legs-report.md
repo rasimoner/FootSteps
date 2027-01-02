@@ -15,17 +15,17 @@ Topu süren oyuncunun ayakları ve dizleri tek karelik sıçramalarla titriyordu
 
 | Saniyede titreme | Hedef | Ayar maçları: önce → sonra | Bakılmayan 6 maç: önce → sonra | Gol tekrarı (bakılmayan): önce → sonra |
 |---|---:|---:|---:|---:|
-| Topu taşıyan, ayak | ≤ 0,5 | 3,02 → **0,18** | 3,39 → **0,24** | 1,21 → **0,02** |
-| Topu taşıyan, diz | ≤ 1 | 5,02 → **0,71** | 5,90 → **0,89** | 2,14 → **0,31** |
+| Topu taşıyan, ayak | ≤ 0,5 | 3,02 → **0,16** | 3,39 → **0,23** | 1,21 → **0,01** |
+| Topu taşıyan, diz | ≤ 1 | 5,02 → **0,75** | 5,90 → **0,84** | 2,14 → **0,28** |
 | Topsuz, ayak | ≤ 0,2 | 0,55 → **0,11** | 0,59 → **0,13** | 0,25 → **0,04** |
-| Topsuz, diz | ≤ 0,6 | 1,86 → **0,43** | 1,95 → **0,48** | 1,12 → **0,22** |
+| Topsuz, diz | ≤ 0,6 | 1,86 → **0,43** | 1,95 → **0,47** | 1,12 → **0,22** |
 | En büyük ayak sıçraması | ≤ 15 cm | 39,0 → **12,1 cm** | 39,9 → **9,1 cm** | 34,0 → **13,2 cm** |
 
 Bütün hedefler tuttu. Ham sonuçlar: [önce](measurements/twitch-0.50.1.json), [sonra](measurements/twitch-0.50.2.json).
 
 ![Aynı top sürme, gol tekrarının 0,75 hızında, kare kare](measurements/steady-legs-replay.jpg)
 
-Aynı koşu, tekrarın her karesi. Üstte arkadaki ayak 195,10'dan sonra iki karede geri düşüp yön değiştiriyor (canlıda tek karede 21 cm); altta iki ayak da yolunu eşit adımlarla alıyor. Önizlemenin ilk sahnesi bu koşudur: topla 4,9 saniye ve 28 metre. 0.50.1'de bu sürede ayak 6, diz 18 kez titriyordu; şimdi ayak hiç, diz bir kez (8 cm).
+Aynı koşu, tekrarın her karesi. Üstte sağ ayak (uzaktaki) 195,13'te yolundan sapıyor: canlıda tek karede 21 cm. Altta iki ayak da yolunu düzgün alıyor. Önizlemenin ilk sahnesi bu koşudur: topla 4,9 saniye ve 28 metre. 0.50.1'de bu sürede ayak 6, diz 18 kez titriyordu; şimdi ayak hiç, diz bir kez (8 cm).
 
 ## Yeni 1× ve 2× hızda
 
@@ -33,14 +33,14 @@ Aynı koşu, tekrarın her karesi. Üstte arkadaki ayak 195,10'dan sonra iki kar
 
 | Saniyede titreme, bakılmayan maçlar | 1× (1,25): önce → sonra | 2× (1,75): önce → sonra |
 |---|---:|---:|
-| Topu taşıyan, ayak | 3,97 → **0,68** | 5,33 → **1,98** |
-| Topu taşıyan, diz | 6,44 → **1,29** | 8,03 → **3,04** |
-| Topsuz, ayak | 0,65 → **0,21** | 1,06 → **0,93** |
+| Topu taşıyan, ayak | 3,97 → **0,62** | 5,33 → **2,03** |
+| Topu taşıyan, diz | 6,44 → **1,27** | 8,03 → **3,24** |
+| Topsuz, ayak | 0,65 → **0,21** | 1,06 → **0,92** |
 | Topsuz, diz | 2,29 → **0,71** | 3,41 → **1,99** |
-| En büyük ayak sıçraması | 47 → 17 cm | 57 → 39 cm |
-| Gol tekrarında topu taşıyan, ayak / diz | 1,17 / 1,81 → **0,07 / 0,25** | 0,59 / 0,91 → **0,12 / 0,25** |
+| En büyük ayak sıçraması | 47 → 13 cm | 57 → 34 cm |
+| Gol tekrarında topu taşıyan, ayak / diz | 1,17 / 1,81 → **0,06 / 0,28** | 0,59 / 0,91 → **0,10 / 0,26** |
 
-"Önce" sütunu 0.50.1 çiziminin aynı hızda oynatılmış hâlidir. Hedefler 1,0 hız için kondu. 1,25'te topu taşıyan oyuncuda ayak (0,68) ve diz (1,29), topsuz oyuncuda diz (0,71) hedefin biraz üstünde kalıyor. Daha yumuşatmak ayağı topa geç bıraktı ya da yerde kaydırdı, o yüzden zorlamadım.
+"Önce" sütunu 0.50.1 çiziminin aynı hızda oynatılmış hâlidir. Hedefler 1,0 hız için kondu. 1,25'te topu taşıyan oyuncuda ayak (0,62) ve diz (1,27), topsuz oyuncuda diz (0,71) hedefin biraz üstünde kalıyor. Daha yumuşatmak ayağı topa geç bıraktı ya da yerde kaydırdı, o yüzden zorlamadım.
 
 ## Nedenler ve çözüm
 
@@ -62,7 +62,16 @@ Bulduğun nedenlerin hepsi doğrulandı, altısı daha çıktı.
 
 Süzgeç yok: pozun tamamı gecikmez. Motor, motordaki topun yolu ve vuruş anları değişmedi.
 
-**Ani dönüşte geç kalan ayak.** Oyuncu birden döndüğünde top 80-135 cm uzakta kalabiliyor. 0.50.1'de ayak oraya bir karede sıçrıyordu; artık bir bacağın yapabileceği hızla gidiyor. Top, ayak yoldayken kendi başına geri gelmez, en çok 0,05 saniye geç kalacak ayağı bekler (`lagSeconds`). Böylece topun yarım saniyeden uzun geride kaldığı dönüş yok (366 dönüşte 1'den 0'a); ortalama 0,023 yerine 0,03 saniye geride kalıyor.
+**Ani dönüşte geç kalan ayak.** Oyuncu birden döndüğünde top 80-135 cm uzakta kalabiliyor. 0.50.1'de ayak oraya bir karede sıçrıyordu; artık bir bacağın yapabileceği hızla gidiyor. Top, ayak yoldayken kendi başına geri gelmez, en çok 0,05 saniye geç kalacak ayağı bekler (`lagSeconds`). Tam hızla gelen ayak topta tek kare kalsa da dokunur; topu çeken taban 3 cm geride kalınca topu bırakmaz, yetişir (`lostMetres`).
+
+| Topun oyuncunun arkasında kalması | 0.50.1 | 0.50.2 |
+|---|---:|---:|
+| Koşarken ani dönüş, 366 deneme: yarım saniyeden uzun | 1 | 0 |
+| Koşarken ani dönüş: ortalama | 0,023 sn | 0,034 sn |
+| Durup kalkış, 384 deneme: yarım saniyeden uzun | 0 | 4 |
+| Durup kalkış: ortalama | 0,036 sn | 0,044 sn |
+
+O dört deneme iki ayrı andır (omuz omuza ve koşarken pas sahneleri, başka tempolarla); aynı anlarda 0.50.1'de top 0,32 ve 0,43 saniye gerideydi, şimdi 0,62 ve 0,53. Ayak değmeden yön değiştiren top süresi bu 750 denemede 10,6'dan 8,5 saniyeye indi.
 
 **Yolda çıkan iki kusur daha giderildi.** Koşarken pas istenen oyuncunun vuracağı ayak, bacağı yetmediği hâlde çimde sürükleniyordu (bir kez 44 cm); artık yetmediği anda kalkar (`scene-push-off.js`). Gökkuşağı ve top sektirmede koşu, ayağı hareketin elinden alıp topa götürüyordu (`scene-multi-air-feet.js`).
 
@@ -77,9 +86,9 @@ Süzgeç yok: pozun tamamı gecikmez. Motor, motordaki topun yolu ve vuruş anla
 | Bacağın topa en çok girmesi (sınır 5 cm) | 3,7 cm | 3,5 cm |
 | Ayak değmeden dönen top | 0 | 0 |
 | İnsanın yapamayacağı eklem açısı | %0 | %0 |
-| Topla sürekli dönerken bir ayağın 1,5 saniyeden uzun havada kalması (4 dakikada) | 4 | 1 |
+| Topla sürekli dönerken bir ayağın 1,5 saniyeden uzun havada kalması (4 dakikada) | 4 | 3 |
 
-22 oyuncunun çizim hesabı kare başına 1,72 ms'den 1,81 ms'ye çıktı: **+0,085 ms** (sınır 0,1; dört maç, on ikişer tur, aynı bilgisayar). Bacak çözücüsünü hızlandırmasam +0,2 ms'ye yakın olacaktı.
+22 oyuncunun çizim hesabı kare başına 1,69 ms'den 1,78 ms'ye çıktı: **+0,09 ms** (sınır 0,1; dört maç, on ikişer tur, aynı bilgisayar; iki ölçüm 0,085 ve 0,097). Bacak çözücüsünü hızlandırmasam +0,2 ms'ye yakın olacaktı.
 
 ## Maç hızları
 
@@ -92,6 +101,7 @@ Süzgeç yok: pozun tamamı gecikmez. Motor, motordaki topun yolu ve vuruş anla
 - Üç hızda da aynı tohum aynı maçı verir; her karede eşit oyun süresi geçer, pil dostu modda da. Hepsi `tests/match-speeds.test.cjs` içinde.
 - Tuşların adı, kayıttaki değer ve eski yarım maçların seçili tuşu aynı. Gerçek hız hiçbir ekranda yazmaz. Çeviri tek yerdedir (`experimental-match.js`), değerler `match-duration.json` içindedir.
 - Gol tekrarı 0,75, yıldız tekrarı 0,35 gerçek hızda kaldı.
+- İki tarayıcı denemesi yeni hızlara uyduruldu: baştan sona izlenen 7 dakikalık maçtan 1× hızda 420 yerine 336 saniye beklenir (en çok dörtte bir uzama payı aynı); klavye denemeleri eskisi gibi 1,0 hızında, yani 0,5× tuşuyla oynar.
 - Eskiden kalma bir takılma da giderildi: maçın her dakikasında saha çevresi yeniden çizilirken bir kare duruyordu.
 
 ## Yenilenen altın kayıtlar
