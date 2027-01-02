@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 import { playsTheBallInTheAir } from './scenes-in-the-air.mjs';
 import { showsHisRestarts } from './restart-camera-scenes.mjs';
-import { scenesWithoutButtons } from './scenes-without-buttons.mjs';
+import { goesAsFastAsItsButton, scenesWithoutButtons } from './scenes-without-buttons.mjs';
 import { AT_REST, AT_HIM, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
 const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier } = require('../support/preview-scenes.cjs');
@@ -414,6 +414,7 @@ async function openPlayRuns(page) {
   assert.match(await page.locator('#rate').innerText(), /^\d+ kare\/sn · \d+×\d+$/);
   assert.match(await game(page).locator('.preview-badge').innerText(), new RegExp(`${version} · [0-9a-f]{7}`));
   await picture(page, `open-play-${page.position}`);
+  await goesAsFastAsItsButton({ tick, holdClock }, page);
   await page.locator('#back').tap();
 }
 
