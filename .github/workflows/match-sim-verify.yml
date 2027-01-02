@@ -161,7 +161,7 @@ jobs:
         run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/archive-real-replay.mjs
       - name: Play a career match with the keys of a computer
         run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-keyboard.mjs
-      - name: Verify the three ways of cheering a goal and their skips
+      - name: Verify the show after a goal, a celebration chosen with a swipe and its skips
         run: node --experimental-vm-modules --disable-warning=ExperimentalWarning tests/smoke/career-goal-celebrations.mjs
       - uses: actions/upload-artifact@v4
         if: always()
