@@ -46,10 +46,12 @@ function overGrass({ toe }, place) {
   return left < pace.standsFrom ? place : place.clone().setY(Math.max(place.y, STANDING_TOE + THREE.MathUtils.clamp(left * settings.stepShare, pace.glideHeight, settings.clearMetres)));
 }
 
-// It has been where the run swings it, or has got to where it was to go, and both the run and the leg have it low.
+/* It has been where the run swings it, or has got to where it was to go, and both the run and the leg have it low. One that has
+   been up for long is put down sooner: while it was at the ball, the run has had it down already. */
 function comesDown(step, { actor, wanted, target, left }) {
   const isDue = wanted.supports ? step.toe.distanceTo(target) < settings.supportMetres : step.swings || isThere(step, left);
-  return isDue && step.age > settings.shortestSeconds / 2 && [wanted.toe, step.toe].every(toe => clearanceOf(actor, { toe, boot: wanted.boot }) < settings.landHeight);
+  const highest = actor.sceneUpFor[step.side] > settings.longestUpSeconds ? settings.overdueLandHeight : settings.landHeight;
+  return isDue && step.age > settings.shortestSeconds / 2 && [wanted.toe, step.toe].every(toe => clearanceOf(actor, { toe, boot: wanted.boot }) < highest);
 }
 
 const isThere = ({ offset, turn }, left) => offset.length() * left < settings.landMetres && Math.abs(turn) * left < settings.landRadians;

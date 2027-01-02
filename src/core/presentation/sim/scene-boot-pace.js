@@ -18,6 +18,9 @@ export function paceOfJoints({ vel }, { before, now }, seconds) {
   return { Left: paceOf('Left'), Right: paceOf('Right') };
 }
 
+// How much faster each goes than in the picture before.
+export const pushOfJoints = (before, now) => before && { Left: now.Left.clone().sub(before.Left), Right: now.Right.clone().sub(before.Right) };
+
 /* The next place of a boot on its way to a spot that moves itself. As long as a leg can follow it, the boot is where the spot
    is. Where the spot leaps, or sets off at once, the leg gathers speed as fast as a man's does, goes after it, and has slowed
    down again when it is there: nothing is left over that it would trail behind by. */
@@ -45,19 +48,29 @@ export function swingToStand({ toe, pace }, { place, velocity, seconds, fastest 
 }
 
 // A boot that has to be there in time is not slowed down as much.
-export const hardestReach = seconds => seenShare(seconds, settings.softestReach) * settings.hardestReach;
+const hardestReach = seconds => seenShare(seconds, settings.softestReach) * settings.hardestReach;
+
+// How long a boot takes to go that far to a ball, from standstill to standstill.
+export const secondsToSwing = (metres, seconds) => 2 * Math.sqrt(metres / hardestReach(seconds));
 
 /* The same for a boot that has to be somewhere in `left` seconds, at the ball: it sets off at once, as hard as it has to be there
    in time and no harder than a leg can, and gets there no faster than it can stop. One that is going the other way and is late for it is
    turned round as hard as he steps. */
-export function swingToMeet({ toe, pace }, { place, left, velocity, seconds, fastest, hardest: most = hardestReach(seconds) }) {
+export function swingToMeet({ toe, pace, push: before }, { place, left, velocity, seconds, fastest, hardest: most = hardestReach(seconds) }) {
   const gap = place.clone().sub(toe).addScaledVector(velocity, -seconds), time = left + seconds;
   if (!pace) return gap.divideScalar(seconds).clampLength(0, fastest);
   const hardest = gap.dot(pace) < 0 && pushFor(gap, pace, time).length() > most ? Math.max(most, settings.hardestPlacing) : most;
   const distance = gap.length(), closes = Math.min(fastest, distance / seconds, Math.sqrt(settings.meetingSpeed ** 2 + 2 * settings.brakingShare * hardest * distance));
-  const wanted = time > settings.timedPictures * seconds ? timely(gap, { pace, time, seconds, hardest }) : gap.clone();
-  if (time <= settings.timedPictures * seconds || wanted.length() > closes) wanted.setLength(closes);
-  return wanted.sub(pace).clampLength(0, hardest * seconds).add(pace);
+  const wanted = time > settings.timedPictures * seconds ? timely(gap, { pace, time, seconds, hardest }) : gap.clone().divideScalar(time);
+  if (wanted.length() > closes) wanted.setLength(closes);
+  return changedTo(wanted.sub(pace).clampLength(0, hardest * seconds), { before, seconds, hardest }).add(pace);
+}
+
+// A leg does not go from its hardest push ahead to its hardest one back in a single picture, whatever has thrown it about `before`.
+function changedTo(push, { before, seconds, hardest }) {
+  if (!before) return push;
+  const last = before.clone().clampLength(0, hardest * seconds);
+  return push.sub(last).clampLength(0, seenShare(seconds, settings.softestReach) * settings.hardestChange * seconds).add(last);
 }
 
 // How hard it has to be pushed all the way to cover that gap just in time.

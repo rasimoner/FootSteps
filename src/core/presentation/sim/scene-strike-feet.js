@@ -124,9 +124,11 @@ const bootAfterPushOff = ({ heelUp }) => heelUp == null ? {} : { turn: 1, heelUp
 
 /* The button catches the boot wherever his stride has it, and the aim can move to his other side. It goes on as fast as it was
    going, and is brought round to the swing as soon as a leg can; it is not put there. */
-function keepPace(actor, { swing, seen, path: { side, velocity } }) {
+function keepPace(actor, { swing, seen, path: { side, kind, velocity } }) {
   const { seconds } = swing, last = actor.sceneBoots?.[side], toe = worldFromBody(actor, toeFromBody(actor, side));
   if (!last || !(seconds > 0)) return;
+  // From higher up it would come down right past his hip, and the knee would turn over in a single picture.
+  toe.y = Math.min(toe.y, settings.highestDrawMetres[kind]);
   swing.aim = aimAt(seen?.aim, toe, { velocity, seconds });
   const way = swingTowards({ toe: last, pace: actor.sceneBootPace?.[side], aim: swing.aim }, { velocity, seconds, fastest: settings.drawSpeed, share: 1 });
   const target = last.clone().addScaledVector(way.add(velocity), seconds);

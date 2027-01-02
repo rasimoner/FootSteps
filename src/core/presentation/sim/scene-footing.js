@@ -12,8 +12,8 @@ import { takeClaims } from './scene-boot-claims.js';
 import { leaveLastPose, rememberPose } from './scene-last-pose.js';
 import { isOffHisFeet } from './scene-off-feet.js';
 import { beginStep, clearanceOf, heightOver, moveStep, shiftAhead } from './scene-footing-step.js';
-import { hardestReach, paceOfJoints } from './scene-boot-pace.js';
-import { comeDown, plantAt } from './scene-plant.js';
+import { paceOfJoints, pushOfJoints, secondsToSwing } from './scene-boot-pace.js';
+import { comeDown, isTooFast, plantAt } from './scene-plant.js';
 import { standingBoot, stretchOf } from './scene-leg-stretch.js';
 import { steadyKnee } from './scene-knee-pace.js';
 
@@ -34,8 +34,13 @@ export function keepFooting(actor, { seconds, swings, follows, ball, falls }) {
   const drawn = Object.fromEntries(sides.map(side => [side, actor.scenePlants[side] ? standStill(moment, side) : goOn(moment, side)]));
   settleHips(actor, drawn, seconds);
   for (const side of sides) placeBoot(moment, side, drawn[side]);
+  countFlight(actor, seconds);
   actor.sceneFooted = placesOf(actor, 'toe');
   actor.sceneFollowed = follows;
+}
+
+function countFlight({ sceneUpFor, scenePlants }, seconds) {
+  for (const side of SIDES) sceneUpFor[side] = scenePlants[side] ? 0 : sceneUpFor[side] + seconds;
 }
 
 function readMoment(actor, { seconds, swings, follows, ball, falls }) {
@@ -66,7 +71,7 @@ const isMoved = ({ sceneFooted, sceneBoots }, side) => !!sceneFooted && sceneBoo
 
 // The next picture has nothing to go on from.
 export function forgetFooting(actor) {
-  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneLean: null, sceneBoots: null, sceneBootPace: null, sceneKnees: null, sceneKneePace: null, sceneKneeAims: {}, sceneSoles: null, sceneFooted: null, sceneLastPose: null, sceneLeaving: null, sceneClaims: {}, sceneClaimed: {}, sceneBound: {}, sceneRoundBall: {}, sceneStanding: [], sceneFootedFor: Infinity });
+  Object.assign(actor, { scenePlants: {}, sceneSteps: {}, sceneFootingSink: upright, sceneLean: null, sceneBoots: null, sceneBootPace: null, sceneBootPush: null, sceneKnees: null, sceneKneePace: null, sceneKneeAims: {}, sceneSoles: null, sceneFooted: null, sceneLastPose: null, sceneLeaving: null, sceneClaims: {}, sceneClaimed: {}, sceneBound: {}, sceneRoundBall: {}, sceneStanding: [], sceneUpFor: { Left: 0, Right: 0 }, sceneFootedFor: Infinity });
 }
 
 // What he does then has its own way with his body. It goes over to that from how the last picture had it.
@@ -101,9 +106,14 @@ function turnRate(actor, seconds) {
 function startFrom({ actor, wanted, ball }, side) {
   const last = actor.sceneBoots?.[side], toe = (last ?? wanted[side].toe).clone();
   if (!last && toe.y - STANDING_TOE < settings.startHeight) toe.y = STANDING_TOE;
-  const spot = { toe: toe.clone().setY(STANDING_TOE), boot: standingBoot(actor.heading, 0), ball };
-  if (toe.y - STANDING_TOE < (last ? settings.dropHeight : settings.startHeight) && !(ball && landsOnBall(actor, side, spot))) actor.scenePlants[side] = plantAt(actor, side, { toe });
+  if (canStandAt(actor, side, { toe, ball })) actor.scenePlants[side] = plantAt(actor, side, { toe });
   else actor.sceneSteps[side] = { ...beginStep({ from: side === actor.sceneFollowed ? wanted[side].toe : toe, wanted: wanted[side], turn: 0 }), toe, swings: true };
+}
+
+// That boot is low and slow enough to be put down, and there is no ball under it.
+function canStandAt(actor, side, { toe, ball }) {
+  const isLow = toe.y - STANDING_TOE < (actor.sceneBoots ? settings.dropHeight : settings.startHeight);
+  return isLow && !isTooFast(actor, side) && !(ball && landsOnBall(actor, side, { toe: toe.clone().setY(STANDING_TOE), boot: standingBoot(actor.heading, 0), ball }));
 }
 
 const byNeed = moment => SIDES.filter(side => moment.actor.scenePlants[side]).toSorted((a, b) => strayed(moment, b) - strayed(moment, a));
@@ -135,7 +145,7 @@ function hasToGo(moment, side) {
 function goesToBall({ actor, wanted, seconds }, side) {
   const { sceneLunge: lunge, scenePlants } = actor, away = (lunge?.side === side ? lunge.toe : wanted[side].toe).distanceTo(scenePlants[side].target);
   if (away <= settings.landMetres) return false;
-  return !lunge || lunge.side !== side || !!scenePlants[otherSide[side]] || lunge.left - seconds < 2 * Math.sqrt(away / hardestReach(seconds));
+  return !lunge || lunge.side !== side || !!scenePlants[otherSide[side]] || lunge.left - seconds < secondsToSwing(away, seconds);
 }
 
 // The run has him stand on that boot already, and it is still on its way down.
@@ -183,8 +193,8 @@ function standStill({ actor, seconds, wanted }, side) {
 }
 
 // The step he is in, from where the boot is and as fast as it goes, whatever his joints or the ball have made of it.
-function takeUp({ sceneSteps, sceneBoots, sceneBootPace }, side) {
-  const step = Object.assign(sceneSteps[side], { side, pace: sceneBootPace?.[side] });
+function takeUp({ sceneSteps, sceneBoots, sceneBootPace, sceneBootPush }, side) {
+  const step = Object.assign(sceneSteps[side], { side, pace: sceneBootPace?.[side], push: sceneBootPush?.[side] });
   if (sceneBoots) step.toe.copy(sceneBoots[side]);
   return step;
 }
@@ -327,8 +337,8 @@ function goRoundBall({ actor, seconds, ball, claims }, side) {
 
 // Where the picture has his boots, whoever put them there.
 export function rememberLegs(actor, seconds) {
-  const boots = placesOf(actor, 'toe'), knees = placesOf(actor, 'lower');
-  Object.assign(actor, { sceneBootPace: paceOfJoints(actor, { before: actor.sceneBoots, now: boots }, seconds), sceneBoots: boots, sceneKneePace: paceOfJoints(actor, { before: actor.sceneKnees, now: knees }, seconds), sceneKnees: knees });
+  const boots = placesOf(actor, 'toe'), knees = placesOf(actor, 'lower'), pace = paceOfJoints(actor, { before: actor.sceneBoots, now: boots }, seconds);
+  Object.assign(actor, { sceneBootPush: pushOfJoints(actor.sceneBootPace, pace), sceneBootPace: pace, sceneBoots: boots, sceneKneePace: paceOfJoints(actor, { before: actor.sceneKnees, now: knees }, seconds), sceneKnees: knees });
   actor.sceneSoles = Object.fromEntries(SIDES.map(side => [side, turnOf(actor.bones[`${side}Foot`], new THREE.Quaternion())]));
   rememberPose(actor);
 }

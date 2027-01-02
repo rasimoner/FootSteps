@@ -10,6 +10,10 @@ export function plantAt(actor, side, { toe, facing = actor.heading }) {
   return { target: toe.clone().setY(STANDING_TOE + clear), facing, clear, falls: -(pace?.y ?? 0), glides: pace && clear > 0 ? pace.clone().add(vel).setY(0).clampLength(0, settings.fastestGlide) : null };
 }
 
+/* A boot that still goes much faster over the grass than one glides would be stopped in a single picture if it were put down.
+   Whoever is about to strike has to stand on it all the same. */
+export const isTooFast = ({ sceneBootPace, sceneSwings, vel }, side) => !!sceneBootPace && !sceneSwings?.current && Math.hypot(sceneBootPace[side].x + vel.x, sceneBootPace[side].z + vel.z) > settings.fastestLanding;
+
 // One that stood in the last picture stands, and so does the one a strike stands on; one that was in the air is not on the grass
 // before it has stopped.
 function clearanceLeft(actor, side, toe) {

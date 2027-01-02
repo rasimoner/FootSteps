@@ -21,6 +21,7 @@
     "shortDrawMetres": 0.3,
     "shortDrawHeight": 0.1,
     "drawMetres": { "pass": 0.5, "shot": 0.6, "heel": 0.36 },
+    "highestDrawMetres": { "pass": 1, "shot": 0.5, "heel": 1 },
     "drawHeight": { "pass": 0.14, "shot": 0.3, "heel": 0.2 },
     "sidewaysDegrees": [25, 75],
     "followMetres": { "pass": 0.34, "shot": 0.5, "heel": 0.25 },
