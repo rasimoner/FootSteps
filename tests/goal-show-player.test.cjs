@@ -145,6 +145,21 @@ test('a paused show stands still and goes on from there', async () => {
   assert.ok(show.timeline.age > age && show.timeline.part === 'celebration');
 });
 
+test('a paused replay makes room for the button that lets the match go on', async () => {
+  const fixture = await goalShowFixture(), { match, page, show, surface, onPage } = fixture;
+  await watchUntil(fixture, ({ timeline }) => timeline.part === 'replay' && timeline.partAge > 0.5);
+  assert.equal(surface.dataset.simReplaying, 'true');
+  match.pause = true;
+  show.takesOver(match);
+  await onPage(() => page.run(0.1));
+  assert.equal(surface.dataset.simReplaying, 'false');
+  assert.equal(show.screen.skipButton.hidden, true, 'there is nothing to pass');
+  match.pause = false;
+  await onPage(() => page.run(0.1));
+  assert.equal(surface.dataset.simReplaying, 'true');
+  assert.equal(show.screen.skipButton.hidden, false);
+});
+
 test('a tab that was away for a minute goes on where it was', async () => {
   const fixture = await goalShowFixture(), { page, show, onPage } = fixture;
   await watchUntil(fixture, after(1.4));

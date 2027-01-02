@@ -65,8 +65,7 @@ const pauseMenu = createScenePause(surface, {
   replay: () => replayPanel?.start(M.pause || M.finished, true),
   panel: openPausePanel,
 });
-let sceneWasSkipped = false;
-let cameraAnimation = null;
+let sceneWasSkipped = false, cameraAnimation = null;
 
 function mount() {
   if (!M?.experimental || M.fieldView !== '3d') { leaveFullscreen(); return; }
@@ -174,9 +173,9 @@ function paint(frame) {
     if (match !== M) startSceneMatch();
     if (presentOpening(frame)) return;
     closeFullscreenAtBreak();
-    if (skipSceneDrawing(frame)) { stadiumAudio.stop(); return; }
+    if (skipSceneDrawing(frame)) return;
     refocusAfterSkippedScene();
-    if (goalShow.takesOver(M)) { pad.clear(); return; }
+    if (goalShow.takesOver(M)) { pad.clear(); pauseMenu.paint(); return; }
     paintScene(frame);
     paintSimulationRadar(radar, frame, clubs);
     paintSceneLabels(frame);
@@ -236,7 +235,7 @@ function paintGoalMoment(frame, { shot, isKept }) {
 // The teams stand ready for the kick-off as soon as the last picture of the goal is over.
 function finishGoalShow() {
   playMarks.reset();
-  finishGoalPause();
+  if (match === M) finishGoalPause();
   cutBackToPlay();
   if (sceneActive()) paintCurrentFrame();
 }
@@ -306,10 +305,13 @@ function automaticReplayAllowed(frame) {
 
 function canPaintLiveScene() { return sceneActive() && !replayPanel?.active; }
 
+function isPitchChosen() { return M?.fieldView === '3d' && M.activeTab === 'pitch'; }
+
 function sceneActive() { return !!stage && !failed && surface.isConnected && M?.experimental && M.fieldView === '3d'; }
 
 function skipSceneDrawing(frame) {
   if (!M.skipExperimental || M.pause || M.finished) return false;
+  stadiumAudio.stop();
   sceneWasSkipped = true;
   paintSceneLabels(frame);
   return true;
@@ -437,8 +439,8 @@ function detach() {
   opening?.stop(false);
   stadiumAudio.stop();
   if (replayPanel?.active) replayPanel.stop();
-  goalShow?.end();
-  if (M?.experimental && (M.fieldView !== '3d' || M.activeTab !== 'pitch')) sceneWasSkipped = true;
+  // A pause only draws the page anew, and the pitch is back at once: a goal show outlasts that.
+  if (!isPitchChosen()) { goalShow?.end(); sceneWasSkipped ||= !!M?.experimental; }
   if (!fullscreen) surface.remove();
 }
 

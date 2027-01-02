@@ -11,6 +11,8 @@
 /* The footprints have a strip of their own under the replay: it is not drawn over the picture, the picture ends above it. */
 .goal-steps{position:absolute;inset:auto 0 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);height:var(--goal-steps-height);margin:0;padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));list-style:none;background:var(--palette-neutral-0-3)}
 :not([data-goal-show=replay])>.goal-show .goal-steps{display:none}
+/* A paused replay has the buttons of the match in their place. */
+[data-sim-replaying=false]>.goal-show .goal-steps{display:none}
 .goal-steps li{display:flex;align-items:center;gap:6px;min-width:0;max-width:32%;animation:goal-step .28s ease-out both}
 .goal-steps svg{flex:none;width:12px;height:21px;transform:rotate(14deg);fill:var(--palette-amber-60-3);filter:drop-shadow(0 1px 2px var(--palette-neutral-0-3))}
 .goal-steps li:nth-child(even) svg{transform:scaleX(-1) rotate(14deg)}

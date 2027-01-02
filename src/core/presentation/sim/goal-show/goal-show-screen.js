@@ -25,10 +25,12 @@ class GoalShowScreen {
     if (buttons) nameButtons(this.surface);
   }
 
-  // `part` is what is on; with `isChoosing` he is asked, and `chosen` is what he has picked.
-  paint({ part, isChoosing, chosen }) {
+  /* `part` is what is on; with `isChoosing` he is asked, and `chosen` is what he has picked. The replay has the screen for itself, but
+     while the match is paused the button that lets it go on is there. */
+  paint({ part, isChoosing, chosen, isPaused }) {
     const { dataset } = this.surface;
-    Object.assign(dataset, { goalShow: part, goalChoice: String(isChoosing), simReplaying: String(part === 'replay') });
+    Object.assign(dataset, { goalShow: part, goalChoice: String(isChoosing), simReplaying: String(part === 'replay' && !isPaused) });
+    this.skipButton.hidden = isPaused;
     this.hint.textContent = isChoosing ? 'Sevinç: tuşu kaydır' : chosen && part === 'celebration' ? celebrationName(chosen) : '';
   }
 

@@ -15,7 +15,7 @@ const server = await pagesServer(process.argv[2] || 'dist', { port: 0 });
 const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const evidence = process.env.CELEBRATION_EVIDENCE, errors = [];
-const STEP_MILLISECONDS = 50, LONGEST_STEPS = 600, SLOWEST_ANSWER_MILLISECONDS = 2000;
+const STEP_MILLISECONDS = 50, PAUSE_MILLISECONDS = 500, LONGEST_STEPS = 600, SLOWEST_ANSWER_MILLISECONDS = 2000;
 
 async function openMatch(save) {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
@@ -53,6 +53,7 @@ async function goalWeConcede() {
   assert.equal(await field.getAttribute('data-goal-choice'), 'false', 'nobody is asked');
   assert.notEqual(await field.getAttribute('data-sim-goal-celebration'), '');
   if (evidence) await page.screenshot({ path: `${evidence}/conceded.png` });
+  await standsStillWhilePaused(page);
   const skip = page.getByRole('button', { name: 'Gol gösterisini atla' });
   await skip.tap();
   await partIs(page, 'replay');
@@ -64,6 +65,20 @@ async function goalWeConcede() {
   await goOnUntil(page, told => Number(told.simTick) > tick);
   await context.close();
   console.log('ok: a goal we concede, passed in two taps');
+}
+
+// A pause draws the whole page anew; the celebration waits where it was and goes on from there.
+async function standsStillWhilePaused(page) {
+  const field = page.locator('[data-sim-scene]'), moment = () => field.getAttribute('data-sim-physics-time');
+  await page.locator('[data-scene-pause]').click();
+  await page.clock.runFor(STEP_MILLISECONDS);
+  assert.equal(await field.getAttribute('data-goal-show'), 'celebration', 'a pause does not end it');
+  const paused = await moment();
+  await page.clock.runFor(PAUSE_MILLISECONDS);
+  assert.equal(await moment(), paused);
+  await page.locator('[data-pause-resume]').click();
+  await goOnUntil(page, told => Number(told.simPhysicsTime) > Number(paused));
+  assert.equal(await field.getAttribute('data-goal-show'), 'celebration');
 }
 
 // A finger that goes down in the middle of a button, moves and is lifted.

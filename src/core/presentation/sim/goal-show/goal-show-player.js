@@ -103,10 +103,16 @@ class GoalShow {
     const { timeline } = this;
     this.isStale = false;
     timeline.advance(seconds);
+    this.paintScreen();
     if (timeline.part === 'replay') this.showReplay(seconds);
-    else if (!timeline.isOver) this.showPitch();
+    else this.showPitch();
     if (timeline.isOver) this.end();
-    else this.screen.paint({ part: timeline.part, isChoosing: timeline.isChoosing, chosen: this.chosen });
+  }
+
+  // Comes before the picture, which has as much room as is left of it.
+  paintScreen() {
+    const { timeline: { part, isChoosing }, chosen, match } = this;
+    this.screen.paint({ part, isChoosing, chosen, isPaused: match.pause });
   }
 
   showPitch() {
@@ -144,7 +150,7 @@ class GoalShow {
   showReplay(seconds) {
     const { replay } = this;
     this.prepareReplay();
-    if (!replay.isOn) { replay.start(); this.screen.paint({ part: 'replay', isChoosing: false }); }
+    if (!replay.isOn) replay.start();
     else replay.advance(seconds);
     if (replay.isOver) { this.timeline.finish(); return; }
     const view = replay.pose();
