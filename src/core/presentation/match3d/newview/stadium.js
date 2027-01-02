@@ -5,8 +5,8 @@ import { createTerraces } from '../../crowd/supporters.js';
 import * as THREE from 'three';
 import SIM_VIEW_DATA from '../../../../data/match-sim-view.json';
 import MATCH_SIM_DATA from '../../../../data/match-sim.json';
-import BALL_DATA from '../../../../data/ball-physics.json';
 import { daylight } from './daylight.js';
+import { hangGoalNet } from './goal-net-mesh.js';
 
 export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİSARI' }) {
   // ---------- lighting ----------
@@ -79,15 +79,8 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
     const bar = (metres, { x, y, z }) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, metres, 14), m); b.position.set(x, y, z); b.castShadow = true; b.layers.enable(1); scene.add(b); return b; };
     for (const side of [-1, 1]) bar(goalHeight + 2 * r, { x: line, y: goalHeight / 2 + r, z: side * (half + r) });
     bar(goalWidth + 2 * r, { x: line, y: goalHeight + r, z: 0 }).rotation.x = Math.PI / 2;
-    const { depthMetres, backHeightMetres: H } = BALL_DATA.net, pts = [], X0 = line + GS * r, X1 = line + GS * depthMetres;
-    for (let z = -half; z <= half + 0.001; z += 0.3) { pts.push(X0, goalHeight, z, X1, H, z, X1, H, z, X1, 0, z); }
-    for (let y = 0; y <= H; y += 0.3) pts.push(X1, y, -half, X1, y, half);
-    // a finer mesh than before so a ball can bulge it
-    for (let z = -half; z <= half + 0.001; z += 0.3) for (let y = 0; y < H; y += 0.2) pts.push(X1, y, z, X1, y + 0.2, z);
-    const net = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)),
-      new THREE.LineBasicMaterial({ color: paintColors.paletteNeutral_100_8, transparent: true, opacity: .55 }));
-    net.userData = { GS, rest: Float32Array.from(pts) };
-    nets.push(net); scene.add(net);
+    const goalNet = hangGoalNet(GS, paintColors.paletteNeutral_100_8);
+    nets.push(goalNet); scene.add(goalNet.net);
   }
 
   // ---------- stands, boards, crowd ----------
@@ -120,23 +113,6 @@ export function buildStadium({ scene, renderer, grass, boardName = 'ANADOLU HİS
 
   const { crowdMat, flagMat, buildCrowd } = createTerraces(scene,'stadium');
 
-  // the net gives where the ball hit it and ripples out for a second (hit = runtime S.netHit)
-  function updateNets(hit, t) {
-    for (const net of nets) {
-      const { GS, rest } = net.userData, a = net.geometry.attributes.position, mine = hit && Math.sign(hit.x) === GS;
-      const age = mine ? t - hit.t : 99;
-      if (age > 1.6) { if (net.userData.moved) { a.array.set(rest); a.needsUpdate = true; net.userData.moved = false; } continue; }
-      const amp = Math.min(0.55, 0.03 * hit.v) * Math.exp(-age * 3.2), wob = Math.cos(age * 16);
-      for (let i = 0; i < a.count; i++) {
-        const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
-        const depth = Math.min(1, Math.max(0, (Math.abs(x) - 52.6) / 2));         // the frame never moves
-        if (depth <= 0) { a.array[i * 3] = x; continue; }
-        const r2 = (y - hit.y) ** 2 + (z - hit.z) ** 2, f = Math.exp(-r2 / 1.1) * depth;
-        a.array[i * 3] = x + GS * amp * f * (0.6 + 0.4 * wob);
-        a.array[i * 3 + 1] = y - amp * 0.25 * f * Math.max(0, wob);
-      }
-      a.needsUpdate = true; net.userData.moved = true;
-    }
-  }
+  const updateNets = (strike, time) => { for (const { give } of nets) give(strike, time); };
   return { sun, ...playingSurface, toonRamp, noOutline, crowdMat, flagMat, buildCrowd, updateNets };
 }

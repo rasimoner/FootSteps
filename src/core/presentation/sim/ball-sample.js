@@ -1,7 +1,6 @@
 import { simulationWorldPoint } from './scene-frame.js';
 import { predictSimulationBall } from '../../sim/ball-physics.js';
-import { ballOnWay } from '../../sim/ball-walls.js';
-import { wayIntoNet } from '../../sim/goal-net.js';
+import { catchInNet } from './goal-net-catch.js';
 
 /* The ball between two steps of the match: it goes from one observed contact to the next, and a loose one on the very way the match has
    it go, so that it touches the grass where it bounces. After a goal, where the match no longer moves it, the net has it. */
@@ -38,20 +37,24 @@ function goalUpTo({ phase, contacts }, time) {
   return goal && time >= goal.time ? goal : null;
 }
 
-const waysIntoNet = new WeakMap();
+const catches = new WeakMap();
 
-function wayAfter(goal) {
-  if (!waysIntoNet.has(goal)) waysIntoNet.set(goal, wayIntoNet({ ...goal.ballOver, position: goal.toPos, height: goal.height }));
-  return waysIntoNet.get(goal);
+function catchOf(goal) {
+  if (!catches.has(goal)) catches.set(goal, catchInNet({ ...goal.ballOver, position: goal.toPos, height: goal.height }));
+  return catches.get(goal);
 }
 
-const settledBall = (goal, time) => ballOnWay(wayAfter(goal), time - goal.time);
+const settledBall = (goal, time) => catchOf(goal).at(time - goal.time);
 
-// Where the ball has run into the net, for the net to give way there, null as long as it has not.
+/* Where the ball has run into the net, for the net to give way there, null as long as it has not. `pocketAt` says where the ball is at
+   any moment from then on and how far it pushes the net out. */
 export function sampleNetStrike(current, time) {
-  const goal = goalUpTo(current, time), struck = goal && wayAfter(goal).struck;
-  return struck && goal.time + struck.seconds <= time ? { time: goal.time + struck.seconds, position: worldPointOf(struck), pace: struck.pace } : null;
+  const goal = goalUpTo(current, time), struck = goal && catchOf(goal).struck;
+  if (!struck || goal.time + struck.seconds > time) return null;
+  return { time: goal.time + struck.seconds, position: worldPointOf(struck), pace: struck.pace, pocketAt: moment => pocketOf(settledBall(goal, moment)) };
 }
+
+const pocketOf = ball => ({ centre: worldPointOf(ball), push: { x: ball.push.x, y: ball.push.up, z: ball.push.y } });
 
 function contactAnchor(event, { ball }) {
   const position = ballContactPosition(event), height = event.height ?? (event.strike || event.type === 'shot' ? ball.height : null);

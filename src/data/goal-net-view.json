@@ -1,0 +1,8 @@
+{
+  "give": { "stiffness": 190, "damping": 25, "returnDamping": 48, "slide": 5, "farthestMetres": 1.15, "stepSeconds": 0.004, "watchedSeconds": 4, "closesInSeconds": 0.02 },
+  "grass": { "restitution": 0.3, "rollingDeceleration": 2.2, "restsBelow": 0.05 },
+  "air": { "gravity": 9.81, "spinFadesPerSecond": 2.5 },
+  "pocket": { "halfMetres": 0.42, "shape": 2.2, "closesPerSecond": 13 },
+  "wave": { "metresPerPaceMetre": 0.0105, "mostMetres": 0.34, "metresPerSecond": 8.5, "turnsPerSecond": 2.6, "fadesPerSecond": 2.1, "spreadsMetres": 3.4, "risesSeconds": 0.09, "seconds": 2.6, "endsSeconds": 0.9 },
+  "mesh": { "cellMetres": 0.3, "strandMetres": 0.15, "opacity": 0.55, "lacedMetres": 0.001, "frameHoldsMetres": 0.9, "groundHolds": 0.3, "groundHoldsMetres": 0.5 }
+}
