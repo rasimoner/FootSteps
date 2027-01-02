@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { pagesServer } from './pages-server.mjs';
 import { playsTheBallInTheAir } from './scenes-in-the-air.mjs';
 import { showsHisRestarts } from './restart-camera-scenes.mjs';
-import { goesAsFastAsItsButton, scenesWithoutButtons } from './scenes-without-buttons.mjs';
+import { goesAsFastAsItsButton, playsAtItsOwnSpeed, scenesWithoutButtons } from './scenes-without-buttons.mjs';
 import { AT_REST, AT_HIM, LEFT, RIGHT, DOWN, STRIKES } from './scene-strikes.mjs';
 
 const require = createRequire(import.meta.url), { loadGame } = require('../support/game.cjs'), { holds, usersCarrier } = require('../support/preview-scenes.cjs');
@@ -62,6 +62,7 @@ async function openPlayerScene(page, scene, controls = ATTACKING) {
 
 async function waitsForTheFirstTouch(page, controls = ATTACKING) {
   await page.locator('#hint').waitFor();
+  await playsAtItsOwnSpeed(page);
   const { width, height } = page.viewportSize();
   for (const control of controls) {
     const box = await surface(page).locator(`[data-pad=${control}]`).boundingBox();
@@ -111,8 +112,10 @@ async function assertLetGo(page, button) {
 }
 
 // The match as the browser saved it, opened by the same engine here.
+// A clock that is still held goes on only once the match is stopped: however slow the browser is, no more is played than was asked for.
 async function savedMatch(page) {
   await surface(page).locator('[data-scene-pause]').tap();
+  await page.clock.resume();
   await page.locator('#back').tap();
   await page.waitForTimeout(500);
   const save = await page.evaluate(() => localStorage.getItem('onizleme:msv4'));
@@ -169,7 +172,6 @@ async function steers(page, scene, { ways, restMilliseconds = 0, camera = 'close
   }
   await touch('touchEnd');
   await page.clock.runFor(restMilliseconds);
-  await page.clock.resume();
   await client.detach();
   const simulation = await savedMatch(page);
   return { start, end: simulation.teams.flatMap(({ players }) => players).find(({ id }) => id === start.id), simulation };
