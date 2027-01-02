@@ -16,7 +16,7 @@ const RECORDS = {
 
 async function measure(job) {
   const draw = await openCarrierView(job.view), runs = [];
-  for (const { frames, ...run } of RECORDS[job.of](job).filter(({ turn }) => turn != null)) runs.push({ ...run, ...readRun((await draw({ frames, carrierId: run.carrierId })).filter(({ time }) => time >= run.setsOffAt), run.course) });
+  for (const { frames, ...run } of RECORDS[job.of](job).filter(({ turn }) => turn != null)) runs.push({ ...run, speed: job.speed, ...readRun((await draw({ frames, carrierId: run.carrierId, speed: job.speed })).filter(({ time }) => time >= run.setsOffAt), run.course) });
   return runs;
 }
 

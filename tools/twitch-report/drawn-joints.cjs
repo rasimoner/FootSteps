@@ -54,4 +54,4 @@ function jointsOf({ model, bones }, THREE) {
   }));
 }
 
-module.exports = { drawJointsTwice };
+module.exports = { drawJointsTwice, jointsOf };

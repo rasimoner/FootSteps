@@ -40,4 +40,4 @@ function legsOf(actor, THREE) {
   return readLegJoints(actor, { THREE }).map((leg, index) => ({ ...leg, height: actor.bones[`${SIDES[index]}ToeBase`].getWorldPosition(new THREE.Vector3()).y, turns: PARTS.map(part => actor.bones[SIDES[index] + part].getWorldQuaternion(new THREE.Quaternion()).premultiply(pelvis)) }));
 }
 
-module.exports = { drawLegs, drawLegsAgain };
+module.exports = { drawLegs, drawLegsAgain, legsOf };

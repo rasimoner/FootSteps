@@ -4,7 +4,7 @@ export function createGoalNets({ updateNets }) {
   const paint = time => updateNets(strike && time >= strike.t ? strike : null, time);
   return {
     observe({ ball: { netStrike }, physicsTime }) {
-      if (netStrike && netStrike.time !== strike?.t) strike = { t: netStrike.time, ...netStrike.position, v: netStrike.pace };
+      if (netStrike && netStrike.time !== strike?.t) strike = { t: netStrike.time, ...netStrike.position, v: netStrike.pace, pocketAt: netStrike.pocketAt };
       paint(physicsTime);
     },
     paint,

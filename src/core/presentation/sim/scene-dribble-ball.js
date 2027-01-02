@@ -4,7 +4,7 @@ import FOOTING from '../../../data/match-sim-footing.json';
 import MATCH_SIM_DATA from '../../../data/match-sim.json';
 import { standingSkill } from '../../sim/carry-skill-data.js';
 import { arrivalOf, rollsOntoBoot, stopArriving } from './scene-ball-arrival.js';
-import { bendWay, rollBack, settleDown } from './scene-ball-return.js';
+import { bendWay, holdBack, rollBack, settleDown } from './scene-ball-return.js';
 import { wrap } from './scene-body-heading.js';
 import { secondsToSwing } from './scene-boot-pace.js';
 import { carrierPath } from './scene-carrier-path.js';
@@ -14,7 +14,7 @@ import { leavesBall } from './scene-running-moves.js';
 import { rolled, rollOn } from './scene-rolling-ball.js';
 import { keepTouch, liesWell, planTouch, spotAhead, velocityAfter } from './scene-touch-plan.js';
 
-const { settle, touch: limits, clearance } = DRIBBLE_VIEW, { radius } = MATCH_SIM_DATA.ball, SIDES = ['Left', 'Right'], otherSide = { Left: 'Right', Right: 'Left' };
+const { settle, touch: limits, clearance, carry: { slowSpeed } } = DRIBBLE_VIEW, { radius } = MATCH_SIM_DATA.ball, SIDES = ['Left', 'Right'], otherSide = { Left: 'Right', Right: 'Left' };
 
 /* The ball as it is drawn at somebody's feet. The motor keeps it on a spot ahead of him and slides it there when he
    turns; here it rolls straight on until a drawn boot is really at it, and that boot sends it another way. Once it is
@@ -163,21 +163,30 @@ const isTaking = (touch, time) => !!touch?.takes && time <= touch.time + limits.
    ball on grass does, until he can play it again. Sooner so if he runs away from it, harder until he knows with which boot, and
    softer once that one is on its way. */
 function comeBack(ball, path, { seconds, time }) {
-  const off = ball.position.clone().sub(path.positionAt(0)).setY(0), isBehind = leavesBehind(path, off);
-  if (off.length() < (isBehind ? settle.leftBehindMetres : settle.lostMetres) || runsOnto(path, ball)) return;
+  const isBehind = isPassed(ball, path, 0) || !ball.touch && isPassed(ball, path, settle.passesSeconds);
+  if (!isBehind && offFrom(path, ball, 0).length() < settle.lostMetres) return;
+  if (runsOnto(path, ball)) return holdBack(ball, path, seconds);
   const left = spotAhead(path, 0).sub(ball.position).setY(0), isLost = isBehind && !ball.touch && !leavesBall(path.actor, time), usual = isBootOnItsWay(ball, time) ? settle.awaitedPush : settle.homingPush;
   bendWay(ball, path.velocityAt(0).addScaledVector(left, 1 / settle.homingSeconds), { seconds, hardest: isLost ? settle.leftBehindPush : usual });
 }
 
-// He wants to go the other way.
-const leavesBehind = (path, off) => path.runs && off.dot(path.wanted) < 0;
+const offFrom = (path, ball, after) => rolled(ball, after).sub(path.positionAt(after)).setY(0);
 
-// It rolls on in front of him while he runs that way: he gets there, unless it runs away from him faster than he meant it to.
-function runsOnto(path, ball) {
-  const off = ball.position.clone().sub(path.positionAt(0)).setY(0), run = path.velocityAt(0);
-  if (!path.runs || path.setsOff || off.dot(run) <= Math.cos(settle.aheadRadians) * off.length() * run.length()) return false;
-  return path.knocksOn || rolled(ball, settle.meetsSeconds).sub(path.positionAt(settle.meetsSeconds)).setY(0).length() < off.length();
+// He wants to go the other way. One that no boot is to play he need not have passed yet: soon he will have.
+function isPassed(ball, path, after) {
+  const off = offFrom(path, ball, after);
+  return path.velocityAt(after).length() > slowSpeed && off.dot(path.wanted) < 0 && off.length() >= settle.leftBehindMetres;
 }
+
+/* It rolls on in front of him while he runs that way: he gets there, unless it runs away from him faster than he meant it to. One he
+   has knocked on is to go far, and is his for as long as it does not leave his way. */
+function runsOnto(path, ball) {
+  if (!path.runs || path.setsOff) return false;
+  const [here, later] = [0, settle.meetsSeconds].map(after => ({ off: offFrom(path, ball, after), run: path.velocityAt(after) }));
+  return liesBefore(here) && (path.knocksOn ? liesBefore(later) : later.off.length() < here.off.length());
+}
+
+const liesBefore = ({ off, run }) => off.dot(run) > Math.cos(settle.aheadRadians) * off.length() * run.length();
 
 /* A sole on the ball takes it along to where he wants it for as long as he stands on the other boot, and leaves it with a
    last push as soon as it will get there by itself. One it gets ahead of rolls on until the sole has caught up with it. */
@@ -195,7 +204,7 @@ const standsWell = ({ scenePlants, heading }, side) => !!scenePlants[side] && Ma
    Out of the way of one it can come up against another, when two men have a boot at it. */
 function goRoundBoots(ball, actors) {
   const near = [...actors.values()].filter(actor => !actor.offPitch && actor.sceneStanding && actor.pos.distanceTo(ball.position) <= clearance.nearMetres);
-  const legs = near.flatMap(actor => SIDES.filter(side => actor.scenePlants[side] || actor.sceneStanding.includes(side) || isOffHisFeet(actor)).map(side => drawnLeg(actor, side)));
+  const legs = near.flatMap(actor => SIDES.filter(side => actor.scenePlants[side] || actor.sceneStanding.includes(side) || isOffHisFeet(actor)).map(side => ({ ...drawnLeg(actor, side), isInTheWay: ball.carrierId != null && actor.id !== ball.carrierId })));
   for (let round = 0; round < clearance.rounds; round++) if (!legs.reduce((moved, leg) => goRoundLeg(ball, leg) || moved, false)) return;
 }
 
@@ -203,8 +212,18 @@ function goRoundLeg(ball, leg) {
   const { gap, away } = ballGap(leg, ball.position), out = away.setY(0).negate();
   if (gap >= 0 || out.lengthSq() === 0) return false;
   ball.position.addScaledVector(out.normalize(), -gap);
-  ball.velocity.addScaledVector(out, Math.max(0, -ball.velocity.dot(out)));
+  const into = Math.max(0, -ball.velocity.dot(out));
+  if (leg.isInTheWay && ball.path?.runs) rollPast(ball, out, into);
+  else ball.velocity.addScaledVector(out, into);
   return true;
+}
+
+/* An opponent's leg that he runs past with the ball, and that has not taken it off him: it rolls round that leg, on the side on which
+   it does so already, and goes on. Stopped there it would be left behind while the match has it at his feet. */
+function rollPast({ position, velocity, motor, seconds }, out, into) {
+  const past = new THREE.Vector3(-out.z, 0, out.x), side = Math.sign(past.dot(velocity) || past.dot(motor.clone().sub(position))) || 1;
+  position.addScaledVector(past, side * into * seconds / clearance.rounds);
+  velocity.multiplyScalar(1 - clearance.rubShare * Math.min(1, into * seconds / radius));
 }
 
 // What the boot that plays the ball has to know: where it is going, and how much of the way it should have made.

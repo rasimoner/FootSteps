@@ -53,7 +53,7 @@ for(const direction of [-1,1]) test('a raised goal reaches the recorded crossing
   const near=time-(time-before.physicsTime)*.1;
   assert.ok(Math.abs(at(recording,near).ball.position.y-expected)<.025,'sample stays on actual flight, not toward zeroed height ('+at(recording,near).ball.position.y.toFixed(3)+' vs '+expected.toFixed(3)+')');
   const {replay,ball}=await recordReplay(recording);
-  assert.ok(replay.startGoal({...goal,time}));
+  assert.ok(replay.start());
   const {start,end}=replay.metadata;
   replay.seek((near-start)/(end-start),1.5);
   assert.ok(Math.abs(ball.position.y-expected)<.05,'recorded replay follows the same approach');

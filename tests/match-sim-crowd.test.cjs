@@ -139,12 +139,12 @@ function verifyVisibility({scene,camera}, active, stands) {
   assert.ok(detail.every(mesh => !mesh.visible));
 }
 
-test('goal cutaway frames the scoring supporters and returns before the kickoff', async () => {
-  const { goalCrowdShot, terraceLayout } = await loadScene();
+test('goal cutaway frames the scoring supporters', async () => {
+  const { goalCrowdView, terraceLayout } = await loadScene();
   const goal = { type: 'goal', teamId: 'user', fromId: 1, time: 9, toPos: { x: 52.5 } };
   const frame = crowdFrame({ phase: 'goal', contacts: [goal] });
-  const home = goalCrowdShot(frame, { userHome: true, aspect: 2 });
-  const away = goalCrowdShot(frame, { userHome: false, aspect: .6 });
+  const home = goalCrowdView(frame, { goal, userHome: true, aspect: 2, progress: 0.2 });
+  const away = goalCrowdView(frame, { goal, userHome: false, aspect: .6, progress: 0.2 });
   assert.equal(home.side, 'home');
   assert.equal(away.side, 'away');
   assert.ok(home.look.x > 59 && away.look.x < -59 && away.look.z > 15);
@@ -153,7 +153,4 @@ test('goal cutaway frames the scoring supporters and returns before the kickoff'
   const seats = terraceLayout('stadium').flatMap(block => block.seats);
   for (const shot of [home, away]) assert.ok(seats.some(seat => seat.away === (shot.side === 'away')
     && Math.hypot(seat.x - shot.look.x, seat.z - shot.look.z) < 1.5));
-  assert.equal(goalCrowdShot({ ...frame, physicsTime: 9.3 }, { userHome: true, aspect: 2 }), null);
-  assert.equal(goalCrowdShot({ ...frame, physicsTime: 11 }, { userHome: true, aspect: 2 }), null);
-  assert.equal(goalCrowdShot({ ...frame, phase: 'playing' }, { userHome: true, aspect: 2 }), null);
 });

@@ -12,8 +12,7 @@ await mkdir(directory, { recursive: true });
 const app = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false } });
 await app.listen();
 const origin = 'http://127.0.0.1:' + app.httpServer.address().port;
-const variants = [{ angle: 'tv', model: 'candidate' }, { angle: 'goal', model: 'candidate' },
-  { angle: 'goal', model: 'released' }, { angle: 'portrait', model: 'candidate' }];
+const variants = [{ angle: 'tv', model: 'candidate' }, { angle: 'goal', model: 'candidate' }, { angle: 'goal', model: 'released' }];
 const args = process.env.STADIUM_PILOT_CHROMIUM_ARGS
   ? JSON.parse(process.env.STADIUM_PILOT_CHROMIUM_ARGS)
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -23,25 +22,35 @@ async function stageStill(page, { angle, model }) {
   await page.waitForFunction(() => document.querySelector('[data-scene-loading]')?.hidden);
   await showPitch(page, 'full');
   const peek = page.locator('[data-pause-look]');
+  if (angle === 'goal') await pauseOnCelebration(page);
   if (await peek.isVisible()) await peek.click();
-  await page.waitForFunction(() => document.querySelector('[data-sim-scene]')?.dataset.simGoalCelebration === 'fist-pump');
   const screenshot = await page.screenshot({ path: `${directory}/${angle}-${model}.png` });
   const football = await page.locator('[data-sim-scene]').evaluate(node => ({
     tick: node.dataset.simTick, physicsTime: node.dataset.simPhysicsTime, fov: node.dataset.simCameraFov,
     score: node.querySelector('[data-scene-score]').textContent, celebration: node.dataset.simGoalCelebration,
   }));
+  assert.equal(football.celebration !== '', angle === 'goal');
   assert.equal(Number(football.tick), fixture.tick);
   assert.ok(screenshot.length > 10000);
   return football;
 }
 
-function assertSameFootball([tv, goal, released, portrait]) {
-  for (const row of [goal, released, portrait]) {
-    assert.equal(row.physicsTime, tv.physicsTime);
+// The match waits while a goal is celebrated: the picture moves on, the tick does not.
+async function pauseOnCelebration(page) {
+  await page.evaluate(() => document.querySelector('[data-action="resumeLive"]').click());
+  await page.waitForFunction(() => {
+    if (document.querySelector('[data-sim-scene]')?.dataset.goalShow !== 'celebration') return false;
+    document.querySelector('[data-action="pauseLive"]').click();
+    return true;
+  });
+}
+
+function assertSameFootball([tv, goal, released]) {
+  for (const row of [goal, released]) {
+    assert.equal(row.tick, tv.tick);
     assert.equal(row.score, tv.score);
   }
   assert.notEqual(tv.fov, goal.fov);
-  assert.equal(goal.fov, released.fov);
 }
 
 async function openStage(browser) {

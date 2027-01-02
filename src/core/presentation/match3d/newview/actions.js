@@ -402,7 +402,7 @@ export function rigOf(model) {
   return bones;
 }
 
-const tmpQ = new THREE.Quaternion();
+const tmpQ = new THREE.Quaternion(), LEGS = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
 const ease = x => x * x * (3 - 2 * x);
 function sample(act, u, bone, out) {
   const F = act.full;
@@ -424,6 +424,8 @@ export function applyAction(bones, name, u, weight) {
     const bone = bones[b]; if (!bone) continue;
     let w = weight;
     if (act.mask === 'jockey' && JOCKEY_LEGS[b] !== undefined) w *= JOCKEY_LEGS[b];
+    // `legs`: between which two seconds his legs leave the run he comes from for the action
+    if (act.legs && LEGS.includes(b)) w *= THREE.MathUtils.smoothstep(u * act.dur, ...act.legs);
     if (b === 'Hips') continue;               // the root keeps the clip's pelvis motion
     sample(act, u, b, tmpQ);
     bone.quaternion.slerp(tmpQ, w);

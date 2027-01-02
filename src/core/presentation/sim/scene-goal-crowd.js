@@ -1,27 +1,18 @@
 import { Vector3 } from 'three';
 import { scoringCrowdSide } from '../crowd/reaction.js';
 import { stands } from '../crowd/terraces.js';
-import { observedSimulationGoal } from './scene-atmosphere.js';
 import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 
 const settings = SIM_VIEW_DATA.atmosphere.goalCrowdCamera;
 const bowl = stands('stadium');
 
-export function goalCrowdShot(frame, { userHome, aspect, afterPlayerShot = false }) {
-  if (frame.phase !== 'goal') return null;
-  const goal = observedSimulationGoal(frame);
-  if (!goal) return null;
-  const elapsed = frame.physicsTime - goal.time;
-  const start = afterPlayerShot ? SIM_VIEW_DATA.goalCelebration.playerShotSeconds : settings.startSeconds;
-  if (!insideCrowdShot(elapsed, start)) return null;
+// The supporters of whoever has scored, `progress` being how much of the shot is over. Null for a side nobody is there for.
+export function goalCrowdView(frame, { goal, userHome, aspect, progress }) {
   const side = scoringCrowdSide(frame, goal, userHome);
   if (!side) return null;
-  const end = goal.toPos?.x < 0 ? 1 : 2;
-  const stand = bowl[side === 'away' ? bowl[0].visitors.side : end];
-  return frameSupporters(stand, { side, aspect, progress: (elapsed - start) / (settings.endSeconds - start) });
+  const end = goal.toPos.x < 0 ? 1 : 2, stand = bowl[side === 'away' ? bowl[0].visitors.side : end];
+  return frameSupporters(stand, { side, aspect, progress });
 }
-
-function insideCrowdShot(elapsed, start) { return elapsed >= start && elapsed < settings.endSeconds; }
 
 function frameSupporters(stand, { side, aspect, progress }) {
   const across = new Vector3(Math.cos(stand.yaw), 0, -Math.sin(stand.yaw));

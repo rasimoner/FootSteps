@@ -1,6 +1,7 @@
 // Which recorded gait plays at a pace, and how far one cycle (two steps) of it takes him.
 import * as THREE from 'three';
 import FOOTING from '../../../../data/match-sim-footing.json' with { type: 'json' };
+import { holdArms } from './arm-turnover.js';
 import { sizeOf } from './rig.js';
 
 const { smoothstep, lerp, clamp } = THREE.MathUtils, { gait: settings, stepsPerSecond } = FOOTING;
@@ -22,7 +23,7 @@ export function matchGait(p, { speed, along, side, gait, hurry = 0 }) {
 export function turnGait(p, { faced, seconds }) {
   const last = p.isOnHisFeet && p.gait, most = settings.turnsPerSecond * seconds;
   const along = last ? clamp(faced, last.along - most, last.along + most) : faced, turnsBack = along < settings.turnsBackAt[p.gait?.turnsBack ? 1 : 0];
-  if (last && turnsBack !== last.turnsBack) p.phase = (1 - p.phase) % 1;
+  if (last && turnsBack !== last.turnsBack) { p.phase = (1 - p.phase) % 1; holdArms(p); }
   return { along, turnsBack };
 }
 

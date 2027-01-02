@@ -83,25 +83,35 @@ async function switchReplayAngles(page, slider) {
   }
 }
 
-async function assertReplay(page, skipCelebration) {
-  const panel = page.locator('.sim-replay'), root = page.locator('[data-sim-scene]');
-  await panel.waitFor({ state: 'visible', timeout: 45000 });
-  assert.match(await panel.locator('.sim-replay-heading').textContent(), /GOL TEKRARI/);
-  const tick = Number(await root.getAttribute('data-sim-tick'));
-  const score = await root.locator('[data-scene-score]').textContent();
-  const clock = await root.locator('[data-scene-clock]').textContent();
-  assert.equal(await root.getAttribute('data-sim-crowd-cutaway'), '');
-  assert.equal(await root.getAttribute('data-sim-replaying'), 'true');
-  await page.waitForFunction(() => Number(document.querySelector('.sim-replay-track').value) > 5);
-  if (skipCelebration) { await checkCameraPlacement(page); await scrubReplay(page); }
-  assert.equal(Number(await root.getAttribute('data-sim-tick')), tick);
-  assert.equal(await root.locator('[data-scene-score]').textContent(), score);
-  assert.equal(await root.locator('[data-scene-clock]').textContent(), clock);
-  if (skipCelebration) await page.getByRole('button', { name: 'Tekrarı atla' }).tap();
-  await panel.waitFor({ state: 'hidden', timeout: 15000 });
-  await page.waitForFunction(before => Number(document.querySelector('[data-sim-scene]').dataset.simTick) > before, tick);
-  assert.equal(await root.locator('[data-scene-score]').textContent(), score);
-  assert.equal(await root.getAttribute('data-sim-crowd-cutaway'), '');
+const partIs = (page, part) => page.waitForFunction(wanted => (document.querySelector('[data-sim-scene]').dataset.goalShow ?? '') === wanted, part, { timeout: 60000 });
+
+// The goal is shown again by itself with nothing on the screen but a way to pass it and the steps that led to it, and the match waits.
+async function goalIsShownAgain(page) {
+  const root = page.locator('[data-sim-scene]');
+  await partIs(page, 'live');
+  const before = await replayMatchSnapshot(root);
+  await partIs(page, 'replay');
+  await page.waitForFunction(() => document.querySelectorAll('.goal-steps li').length > 0);
+  assert.equal(await page.locator('.sim-replay').isVisible(), false, 'no slider, cameras or speed');
+  for (const hidden of ['[data-scene-speed]', '.sim-scene-cameras']) assert.equal(await page.locator(hidden).first().isVisible(), false, hidden);
+  assert.ok(await page.getByRole('button', { name: 'Gol gösterisini atla' }).isVisible());
+  await stepsAreClearOfPicture(page);
+  await partIs(page, '');
+  assert.equal(await root.locator('[data-scene-score]').textContent(), before.score);
+  await page.waitForFunction(tick => Number(document.querySelector('[data-sim-scene]').dataset.simTick) > tick, Number(before.tick));
+}
+
+// The footprints are as readable on a small screen, and never more than three.
+async function stepsAreClearOfPicture(page) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    const { steps, strip, screen } = await page.locator('[data-sim-scene]').evaluate(scene => {
+      const box = element => { const { left, right, top, bottom } = element.getBoundingClientRect(); return { left, right, top, bottom }; };
+      return { steps: [...scene.querySelectorAll('.goal-steps li')].map(box), strip: box(scene.querySelector('.goal-steps')), screen: box(scene) };
+    });
+    assert.ok(steps.length >= 1 && steps.length <= 3);
+    for (const step of steps) assert.ok(step.left >= screen.left && step.right <= screen.right && step.bottom <= screen.bottom + 1 && step.top >= strip.top - 9, 'a footprint stays in its strip');
+  }
 }
 
 async function replayMatchSnapshot(root) {
@@ -118,6 +128,9 @@ async function reviewFromPauseMenu(page) {
   await menu.locator('[data-pause-replay]').tap();
   const slider=page.getByRole('slider',{name:'Tekrarı ileri geri sar'});
   await slider.waitFor();
+  assert.match(await page.locator('.sim-replay-heading').textContent(), /GOL TEKRARI/);
+  await checkCameraPlacement(page);
+  await scrubReplay(page);
   await slider.press('End');
   await page.waitForFunction(()=>Number(document.querySelector('.sim-replay-track').value)===100);
   await page.waitForTimeout(400);
@@ -140,23 +153,22 @@ async function rewindReview(page,slider) {
   assert.ok(await slider.isVisible(),'rewatching and changing cameras at the end work');
 }
 
-async function replayScenario(skipCelebration) {
+async function replayScenario() {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
     storageState: { cookies: [], origins: [{ origin: new URL(server.url).origin, localStorage: [{ name: 'msv4', value: fixture }] }] } });
   try {
     const page = await openMatch(context);
-    if (skipCelebration) await page.getByRole('button', { name: 'Gol ve tribün sevincini atla' }).tap({ timeout: 45000 });
-    await assertReplay(page, skipCelebration);
-    if(skipCelebration) await reviewFromPauseMenu(page);
-    console.log(`ok: ${skipCelebration ? 'separate touch skip buttons' : 'automatic replay and natural return'}`);
+    await goalIsShownAgain(page);
+    console.log('ok: the goal is shown again and the match goes on');
+    await reviewFromPauseMenu(page);
+    console.log('ok: the replay from the pause menu keeps its slider and cameras');
   } finally {
     await context.close();
   }
 }
 
 try {
-  await replayScenario(true);
-  await replayScenario(false);
+  await replayScenario();
   assert.deepEqual(problems, []);
 } finally {
   await browser.close();

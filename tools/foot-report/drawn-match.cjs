@@ -84,4 +84,4 @@ function isOffHisFeet({ motion, act, keeper }, { sample, time }) {
 
 const reactionsOf = ({ keeper, keeperPresentation }) => [keeper?.reactionAt, keeperPresentation?.previousSave?.reactionAt].filter(at => at != null);
 
-module.exports = { PICTURES_PER_SECOND, drawStretch, drawReplay, openView, samplesOf, actorOf, isOffHisFeet };
+module.exports = { PICTURES_PER_SECOND, drawStretch, drawReplay, openView, samplesOf, actorOf, isOffHisFeet, readBody, shirtSize };

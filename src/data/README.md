@@ -392,6 +392,31 @@ Top sürmenin çizimi; motor bunu okumaz, topun yeri, hız ve denge değişmez. 
 - **`moves`:** koşarken yapılan çalımların çizimi (`scene-running-moves.js`). `lastsSeconds`: en uzun çalım; `arrivesShare`: ayağın yolunun ilk ne kadarında topa vardığı. `lean`: gövdenin aldatmak için yattığı yan ve zamanı. `leaves`: hangi aralıkta ayağın topa değmediği. `stepover`: ayağın topun üstünden ve çevresinden geçtiği yol (`ahead`, `aside`, `height`; topa göre). `cruyff`: şuta çekilen bacağın zamanı. `rainbow`: topuğun topu arkadan kaldırdığı yol. `roulette`: tam dönüşün başı ve sonu.
 - **`settle`:** çizilen topun motorun topuna geri dönmesi. `seesSeconds`: havadan inen topun altındaki bacak ne kadar önceden çekilir; yine de değerse ayak `touchSpeed` hızından çabuk kaçmaz, top ona sürtünüp geçer. `lostMetres`: bacağın yetişemediği uzaklık. `apartMetres`: top oyuncudan bu kadar uzaksa, `passedMetres`: oyuncu topu bu kadar geçtiyse ve top onunla gelmiyorsa (`comesAlong`: hızının en az bu kadarı) çizilen top motorunkinin yerinde kalır. `leftBehindMetres`: gitmek istediği yönün gerisinde kalan top bu uzaklıkta geri gelmeye başlar ve ona hangi ayağın dokunacağı belli olana kadar `leftBehindPush` (m/sn²) ile hızlanır, başka toplar `homingPush` ile; ona gelen ayak yoldaysa top `awaitedPush` ile, daha yumuşak gelir. `aheadRadians`: oyuncunun önünde yuvarlanan top, bacağın yetişemediği uzaklıkta da kendi hâline bırakılır; ondan kaçıyorsa (`meetsSeconds` sonra daha uzaksa) ancak açık koşuda. `tamedSpeed`: ayakta durdurulabilecek en hızlı pas; daha hızlısını motor zaten almıştır; çizilen top o zaman yuvarlanmaya devam eder, ona `takenMetres` kadar yaklaşınca ayak uzanır. Topla ayak aynı anda buluşmazsa top son santimleri `closesSpeed` (m/sn) ile ayağa yuvarlanır ve ancak ayakkabıya değince döner. Bundan uzakta ve ondan kaçarken kazandığı topu da ayağını uzatıp durdurur. `bendSpeed` (radyan/sn): kimsenin değmediği topun yolunu en çok ne kadar bükebileceği.
 
+## goal-net-view.json (`NET_VIEW`)
+
+Çizilen file: top içine girince ne kadar verdiği ve dalganın nasıl yayıldığı. Motor topu filenin asılı olduğu yerde durdurur ve bunu okumaz. Ölçüler metre ve saniye.
+
+- **`give`:** yay ve sönüm. `stiffness`, `damping`: dışarı giderken, `returnDamping`: geri dönerken; top bu yüzden fırlatılmaz. `slide`: topun ağ boyunca yavaşlaması. `farthestMetres`: hiçbir golün ulaşmadığı üst sınır. `closesInSeconds`: top değmeden hemen önce hesabın başladığı pay.
+- **`grass`, `air`:** topun filenin içinde yere inişi, sekmesi ve durması.
+- **`pocket`:** topun ağda açtığı cebin genişliği, biçimi ve top dururken kapanma hızı.
+- **`wave`:** vuruştan yayılan dalga: topun hızına göre yüksekliği (`metresPerPaceMetre`, en çok `mostMetres`), yayılma hızı (`metresPerSecond`), salınımı (`turnsPerSecond`), sönümü ve süresi.
+- **`mesh`:** ağın göz ve ip parçası uzunluğu; direğe, üst direğe ve yere bağlı kenarların ne kadar serbest olduğu (`frameHoldsMetres`, `groundHolds`).
+
+## goal-show.json (`GOAL_SHOW`)
+
+Golden santraya kadar gösterilenler (`presentation/sim/goal-show/`). Maçın gidişini değiştirmez; motor bu sırada bekler.
+
+- **`story`:** golün hikâyesi olay günlüğünden nasıl okunur: sert şutun hızı (`driveSpeed`), hazırlık sayılan sürenin sınırı, adımların ve vuruşların ekrandaki adları (`labels`).
+- **`timing`:** canlı an (`liveSeconds`, `closeSeconds` top fileye geç varırsa), fileden sonra tekrar için saklanan süre, seçim payı (`choiceFromSeconds`, `choiceSeconds`), bizim ve rakibin sevincinin ve tribün görüntüsünün süresi, Pas'ın yanlışlıkla geçirmediği süre (`skipGuardSeconds`).
+- **`choice`:** hangi durumda hangi sevinçlerin seçilebileceği (`situations`), geç gol ve fark sınırları, tuşların kaydırma yönleri (`swipes`: yukarı, sağ, aşağı, sol) ve sevinçlerin adları.
+- **`motion`, `way`:** sevinçte yürüyen ve koşan herkesin hızlanması, dönüşü, birbirine bıraktığı yer (`room`), golcü ile kameranın arasından çekilmesi (`sight`) ve golcünün boş yolu seçmesi.
+- **`acts`, `fetch`, `mates`, `opponents`:** her sevincin koşusu, topu fileden alma, arkadaşların ve rakiplerin yaptıkları.
+- **`camera`, `bodies`:** sevinç kamerasının denediği yerler ve önünün kapalı sayılması için gövdelerin ölçüsü.
+- **`film`:** son pasın ayrıca saklanan kareleri.
+- **`replay`:** üç planın süreleri ve hızları (`build`, `strike`, `net`), gol türüne göre denenen kamera yerleri (`camera`) ve file vurulunca kameranın küçük sallantısı (`kick`; `metresPerPace` 0 olursa kalkar).
+
+Sevinç pozları `assets/models/goal-celebration-poses.json` içindedir.
+
 ## match-sim-skills.json
 
 Physical ground-skill eligibility, timing, individual contact directions and distances, foot choices, recovery, field limits and the observation-based defender response. The same core ball and player integrator execute every touch; the legacy director is not called. `flairPass.maximumAimDrift` (radians) is how far the chosen pass may turn away from the one a back-heel, rabona or stepover pass was prepared for; beyond it the player prepares anew.

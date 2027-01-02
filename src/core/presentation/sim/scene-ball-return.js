@@ -1,4 +1,5 @@
 import DRIBBLE_VIEW from '../../../data/match-sim-dribble-view.json';
+import { rolled } from './scene-rolling-ball.js';
 
 const { settle } = DRIBBLE_VIEW, NOBODYS = { touch: null, held: null, carrierId: null, settling: null };
 
@@ -17,6 +18,15 @@ export function bendWay({ velocity }, goal, { seconds, hardest = settle.homingPu
   if (speed < settle.freeSpeed) return velocity.add(push);
   const along = velocity.clone().multiplyScalar(push.dot(velocity) / speed ** 2);
   return velocity.add(along).add(push.sub(along).clampLength(0, settle.bendSpeed * seconds * speed));
+}
+
+/* One he has knocked on rolls on in front of him. If he slows down after all, or has sent it off too hard, it loses its pace
+   sooner than the grass would take it until he is near it again. It keeps its way: only a foot sends it another one. */
+export function holdBack(ball, path, seconds) {
+  const metresAhead = after => rolled(ball, after).sub(path.positionAt(after)).setY(0).length(), speed = ball.velocity.length(), farthest = path.knocksOn ? settle.knockedMetres : settle.keptMetres;
+  if (speed === 0 || metresAhead(settle.meetsSeconds) <= farthest) return;
+  const alongWithHim = path.velocityAt(0).dot(ball.velocity) / speed, slower = alongWithHim - Math.max(0, metresAhead(0) - farthest) / settle.homingSeconds;
+  ball.velocity.setLength(Math.max(0, slower, speed - settle.knockedPush * seconds));
 }
 
 /* One that is struck, or flies, goes the motor's way. What is between the two fades until the strike, which `left` counts,

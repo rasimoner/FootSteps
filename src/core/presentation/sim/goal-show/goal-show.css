@@ -1,0 +1,35 @@
+.goal-show{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--palette-neutral-100-8);text-shadow:0 1px 4px var(--palette-neutral-0-3)}
+.goal-show[hidden]{display:none}
+.goal-show-skip{position:absolute;pointer-events:auto;top:calc(42px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));border:0;border-radius:.4rem;background:var(--palette-neutral-13-2);color:inherit}
+/* The word on how to choose stands above the buttons it is about, as small as the words on them. */
+.goal-show-hint{position:absolute;margin:0;right:max(calc(8px + env(safe-area-inset-right)),6.7vw);bottom:calc(var(--goal-show-base) + 2.38 * var(--goal-show-size) + 6px);width:calc(2.48 * var(--goal-show-size));font:600 12px/1.2 system-ui;text-align:center}
+.goal-show{--goal-show-size:clamp(57px,min(19vmin,9.6vw),106px);--goal-show-base:max(calc(8px + env(safe-area-inset-bottom)),8.2dvh)}
+.sim-scene:not(.sim-scene-full) .goal-show-hint{right:auto;left:50%;bottom:8px;width:max-content;transform:translateX(-50%)}
+.sim-scene[data-mode=manager] .goal-show-hint{display:none}
+
+[data-goal-show]{--goal-steps-height:calc(40px + env(safe-area-inset-bottom,0px))}
+/* The footprints have a strip of their own under the replay: it is not drawn over the picture, the picture ends above it. */
+.goal-steps{position:absolute;inset:auto 0 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);height:var(--goal-steps-height);margin:0;padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));list-style:none;background:var(--palette-neutral-0-3)}
+:not([data-goal-show=replay])>.goal-show .goal-steps{display:none}
+/* A paused replay has the buttons of the match in their place. */
+[data-sim-replaying=false]>.goal-show .goal-steps{display:none}
+.goal-steps li{display:flex;align-items:center;gap:6px;min-width:0;max-width:32%;animation:goal-step .28s ease-out both}
+.goal-steps svg{flex:none;width:12px;height:21px;transform:rotate(14deg);fill:var(--palette-amber-60-3);filter:drop-shadow(0 1px 2px var(--palette-neutral-0-3))}
+.goal-steps li:nth-child(even) svg{transform:scaleX(-1) rotate(14deg)}
+.goal-steps span{display:grid;min-width:0;font:600 12px/1.2 system-ui}
+.goal-steps span,.goal-steps b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-steps b{font-size:11px;font-weight:700;color:var(--palette-amber-60-3)}
+@keyframes goal-step{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.goal-steps li{animation:none}}
+
+/* While a goal is shown only what belongs to it is there: the player's four buttons, of which three glow as long as he may choose. */
+[data-goal-show] :is(.sim-scene-cameras,.sim-scene-player,.sim-scene-direction,.sim-scene-caption,.sim-keys,.career3d-radar),
+[data-goal-show] .sim-pad>:not([data-pad=touch]){visibility:hidden}
+[data-goal-show][data-goal-choice=true] .sim-pad [data-pad=touch] :is([data-pad=shoot],[data-pad=run],[data-pad=through]){border-color:var(--palette-amber-66);box-shadow:0 0 14px var(--palette-amber-64)}
+[data-goal-show]:not([data-goal-show=live],[data-goal-choice=true]) .sim-pad [data-pad=touch] button:not([data-pad=pass]){visibility:hidden}
+/* In his own match the button he passes with is the one that passes the show, and there is no second one. */
+.sim-scene[data-mode=player] .goal-show-skip{display:none}
+[data-goal-show=replay].sim-scene .sim-pad,[data-goal-show=replay].sim-scene [data-pad=pass]{visibility:visible}
+/* There it stands above the footprints, whatever the size of the screen. */
+[data-goal-show=replay].sim-scene .sim-pad [data-pad=touch]{bottom:calc(var(--goal-steps-height) + 8px)}
+@media(--pad-compact-width){.goal-show{--goal-show-base:max(calc(48px + env(safe-area-inset-bottom)),10dvh)}}

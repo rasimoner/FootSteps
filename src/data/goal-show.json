@@ -1,0 +1,920 @@
+{
+  "story": {
+    "driveSpeed": 26,
+    "controlledSeconds": 0.3,
+    "preparesWithinSeconds": 6,
+    "apartSeconds": 0.25,
+    "runSeconds": 1.1,
+    "labels": {
+      "steps": {
+        "pass": "Pas",
+        "cross": "Orta",
+        "control": "Kontrol",
+        "win": "Top kapma",
+        "beat": "Çalım",
+        "run": "Sürüş",
+        "rebound": "Dönen top"
+      },
+      "strikes": {
+        "placed": "Vuruş",
+        "drive": "Vuruş",
+        "header": "Kafa",
+        "volley": "Vole",
+        "bicycle": "Röveşata",
+        "freeKick": "Frikik",
+        "penalty": "Penaltı",
+        "chip": "Aşırtma"
+      }
+    }
+  },
+  "timing": {
+    "liveSeconds": 0.7,
+    "closeSeconds": 1,
+    "recordedAfterNetSeconds": 0.5,
+    "choiceFromSeconds": 0.45,
+    "choiceSeconds": 1.5,
+    "ours": {
+      "actsAtSeconds": 1,
+      "actSeconds": 2.3,
+      "crowdSeconds": 0.7,
+      "longestLiveSeconds": 2
+    },
+    "theirs": {
+      "actsAtSeconds": 0.75,
+      "actSeconds": 1.5,
+      "crowdSeconds": 0,
+      "longestLiveSeconds": 1.3
+    },
+    "skipGuardSeconds": 0.6,
+    "longestPictureSeconds": 0.1,
+    "crowdRate": 0.74
+  },
+  "choice": {
+    "lateMatchSeconds": 5100,
+    "farAhead": 3,
+    "fetchesWithinMetres": 9,
+    "situations": {
+      "fetch": [
+        "fetchBall",
+        "hurryUp"
+      ],
+      "behind": [
+        "hurryUp",
+        "liftTheCrowd"
+      ],
+      "lateWinner": [
+        "kneeSlide",
+        "jumpForJoy"
+      ],
+      "lateEqualiser": [
+        "jumpForJoy",
+        "pumpFists",
+        "kneeSlide"
+      ],
+      "header": [
+        "tapHead",
+        "jumpForJoy",
+        "raiseBothArms"
+      ],
+      "spectacular": [
+        "openArms",
+        "jumpForJoy",
+        "raiseBothArms"
+      ],
+      "farAhead": [
+        "clapOverhead",
+        "highFive",
+        "tapBadge"
+      ],
+      "usual": [
+        "raiseBothArms",
+        "pumpFists",
+        "openArms",
+        "liftTheCrowd",
+        "highFive",
+        "tapBadge",
+        "clapOverhead",
+        "kneeSlide"
+      ],
+      "theirs": [
+        "raiseBothArms",
+        "pumpFists",
+        "openArms",
+        "highFive",
+        "clapOverhead"
+      ]
+    },
+    "swipes": {
+      "shoot": [
+        "raiseBothArms",
+        "pumpFists",
+        "kneeSlide",
+        "tapBadge"
+      ],
+      "run": [
+        "jumpForJoy",
+        "openArms",
+        "hurryUp",
+        "highFive"
+      ],
+      "through": [
+        "liftTheCrowd",
+        "clapOverhead",
+        "tapHead",
+        null
+      ]
+    },
+    "names": {
+      "raiseBothArms": "Kollar havada",
+      "pumpFists": "Yumruklar",
+      "kneeSlide": "Dizüstü kayma",
+      "tapBadge": "Armaya dokunma",
+      "jumpForJoy": "Sıçrama",
+      "openArms": "Açık kollar",
+      "hurryUp": "Haydi santraya",
+      "highFive": "Çak bir beşlik",
+      "liftTheCrowd": "Tribünü coştur",
+      "clapOverhead": "Tribüne alkış",
+      "tapHead": "Kafaya dokunma",
+      "fetchBall": "Topu al"
+    }
+  },
+  "motion": {
+    "stepSeconds": 0.016666666666666666,
+    "speedsUp": 5.5,
+    "slowsDown": 4,
+    "slidesToRest": 4,
+    "turnsPerSecond": 6,
+    "turnsStandingPerSecond": 3.2,
+    "facesItsWayAbove": 0.7,
+    "arrivesWithinMetres": 0.25,
+    "brakesFor": 2.6,
+    "room": {
+      "metres": 1.15,
+      "seenMetres": 2.6,
+      "stepsAside": 2.2,
+      "closestMetres": 0.72,
+      "partsPerSecond": 1.1,
+      "brakesInSeconds": 0.3,
+      "givesWaySpeed": 2.5
+    },
+    "sight": {
+      "halfWidthAtEye": 0.5,
+      "halfWidthAtScorer": 0.95,
+      "leavesAt": 3.2,
+      "beyondMetres": 0.1,
+      "slapsHandsMetres": 0.45,
+      "eyeMetres": 1.7
+    },
+    "goal": {
+      "postMetres": 0.5,
+      "netDepth": 2.3,
+      "sideMetres": 0.45
+    },
+    "edge": {
+      "x": 54.6,
+      "z": 34.9
+    },
+    "aheadMetres": 12,
+    "foreseenStepSeconds": 0.03333333333333333,
+    "backAslant": 0.35,
+    "fastest": 6.6
+  },
+  "acts": {
+    "runUp": {
+      "pace": 5.4,
+      "theirsPace": 4.4
+    },
+    "raiseBothArms": {
+      "pace": [
+        3.6,
+        1.5
+      ],
+      "slowsAt": 1.1
+    },
+    "pumpFists": {
+      "pace": [
+        2.8,
+        0.5
+      ],
+      "slowsAt": 0.5
+    },
+    "kneeSlide": {
+      "pace": [
+        6.2,
+        0
+      ],
+      "slowsAt": 0.36,
+      "slides": true,
+      "kneels": [
+        0.32,
+        0.53
+      ]
+    },
+    "tapBadge": {
+      "pace": [
+        3,
+        1.3
+      ],
+      "slowsAt": 0.8
+    },
+    "jumpForJoy": {
+      "pace": [
+        1.5,
+        0
+      ],
+      "slowsAt": 0
+    },
+    "openArms": {
+      "pace": [
+        5,
+        3.2
+      ],
+      "slowsAt": 1.3
+    },
+    "hurryUp": {
+      "pace": [
+        4.4,
+        3.2
+      ],
+      "slowsAt": 1.2,
+      "goesBack": true
+    },
+    "highFive": {
+      "pace": [
+        2.6,
+        2.6
+      ],
+      "slowsAt": 0,
+      "seenFromSide": true,
+      "runUp": 2.6
+    },
+    "liftTheCrowd": {
+      "pace": [
+        2.4,
+        0
+      ],
+      "slowsAt": 0.4
+    },
+    "clapOverhead": {
+      "pace": [
+        2.2,
+        0.9
+      ],
+      "slowsAt": 0.8
+    },
+    "tapHead": {
+      "pace": [
+        3.2,
+        1.2
+      ],
+      "slowsAt": 0.9
+    },
+    "fetchBall": {
+      "pace": [
+        6.4,
+        3.8
+      ],
+      "goesBack": true
+    }
+  },
+  "fetch": {
+    "standsOffMetres": 0.38,
+    "mouthMetres": 2.7,
+    "stoopsWithinMetres": 0.16,
+    "stoopSpeed": 0.9,
+    "pickUpSeconds": 0.38,
+    "risesSeconds": 0.63,
+    "turnsSeconds": 0.5,
+    "ballRestsSeconds": 3
+  },
+  "mates": {
+    "greets": 3,
+    "pace": 5.2,
+    "startsAfter": [
+      0.1,
+      0.28,
+      0.45
+    ],
+    "slots": [
+      {
+        "across": 1.55,
+        "ahead": -0.45
+      },
+      {
+        "across": -1.6,
+        "ahead": -0.6
+      },
+      {
+        "across": 0.35,
+        "ahead": -1.9
+      }
+    ],
+    "gestures": [
+      "greetScorer",
+      "pumpFists",
+      "raiseBothArms"
+    ],
+    "gestureWithinMetres": 3.4,
+    "others": {
+      "metres": 7,
+      "pace": 3.4,
+      "everybodysPace": 5.8,
+      "gestures": [
+        "raiseBothArms",
+        "pumpFists",
+        "clapOverhead"
+      ]
+    },
+    "slides": {
+      "across": 1.9,
+      "ahead": -2.1
+    },
+    "meets": {
+      "metres": 1.18,
+      "aside": 0.34,
+      "withinMetres": 3,
+      "waitsSeconds": 0.9,
+      "stopsMetres": 1.9
+    }
+  },
+  "opponents": {
+    "pace": 1.35,
+    "startsAfter": [
+      0.35,
+      0.6,
+      0.9
+    ],
+    "gestures": [
+      "hangHead",
+      "handsOnHips",
+      "hangHead"
+    ],
+    "metres": 9,
+    "standsShare": 0.3
+  },
+  "way": {
+    "directions": 16,
+    "lookMetres": 9,
+    "clearMetres": 2.4,
+    "crowd": 1.1,
+    "corner": 0.7,
+    "turn": 0.5,
+    "crowded": 2.2,
+    "edge": 3,
+    "edgeMetres": 2.2,
+    "leavesGoal": 0.5
+  },
+  "camera": {
+    "azimuths": [
+      0.55,
+      -0.55,
+      0.25,
+      -0.25,
+      0.85,
+      -0.85,
+      1.2,
+      -1.2,
+      1.6,
+      -1.6,
+      2.0,
+      -2.0
+    ],
+    "distances": [
+      5,
+      4.3,
+      6.2
+    ],
+    "heights": [
+      1.55,
+      2.1
+    ],
+    "lookHeight": 1.06,
+    "pushIn": 0.5,
+    "wideFov": 38,
+    "tallFov": 52,
+    "tallAspect": 1.25,
+    "inside": {
+      "x": 55.4,
+      "z": 35.3
+    },
+    "checksEverySeconds": 0.09,
+    "candidatesPerPicture": 2,
+    "othersCompared": 8,
+    "marginMetres": 0.14,
+    "leaningMetres": 0.34,
+    "nearMetres": 1.3,
+    "steepLook": {
+      "height": 3.4,
+      "distance": 6.6
+    },
+    "pushInSeconds": 2.4,
+    "keepsWithinRadians": 1.3
+  },
+  "bodies": {
+    "radius": 0.3,
+    "height": 1.86,
+    "lyingHeight": 0.65,
+    "scorerHeights": [
+      1.66,
+      1.3,
+      0.95
+    ],
+    "postMargin": 0.1,
+    "kneelsMetres": 0.5,
+    "hipsHeight": 0.88,
+    "legsRadius": 0.2
+  },
+  "film": {
+    "stripFrames": 60,
+    "stripSeconds": 0.03,
+    "beforePassSeconds": 0.4,
+    "afterPassSeconds": 1.4
+  },
+  "replay": {
+    "totalSeconds": {
+      "ours": [
+        4,
+        5.6
+      ],
+      "theirs": [
+        4,
+        4.7
+      ]
+    },
+    "aimedSeconds": {
+      "ours": 5.1,
+      "theirs": 4.4
+    },
+    "build": {
+      "leadSeconds": 0.35,
+      "spanSeconds": 1.5,
+      "shortestSeconds": 1.35,
+      "endsBeforeStrikeSeconds": 0.42,
+      "rate": 0.85,
+      "runUpSeconds": 2
+    },
+    "strike": {
+      "leadSeconds": 0.5,
+      "followSeconds": 0.07,
+      "rate": 0.8,
+      "slowRate": 0.3,
+      "slowsFromSeconds": 0.3,
+      "slowestFromSeconds": 0.14
+    },
+    "net": {
+      "rate": [
+        0.34,
+        1
+      ],
+      "afterNetSeconds": 0.42
+    },
+    "camera": {
+      "checksPerShot": 28,
+      "marginMetres": 0.1,
+      "nearMetres": 0.9,
+      "tallAspect": 1.25,
+      "build": {
+        "azimuths": [
+          1.25,
+          -1.25,
+          0.9,
+          -0.9,
+          1.6,
+          -1.6,
+          0.5,
+          -0.5,
+          2.1,
+          -2.1,
+          2.6,
+          -2.6,
+          0,
+          3.14
+        ],
+        "distances": [
+          13,
+          16,
+          10,
+          7
+        ],
+        "heights": [
+          6.5,
+          9,
+          12,
+          16
+        ],
+        "lookHeight": 0.7,
+        "fov": [
+          36,
+          54
+        ],
+        "pictureMetres": [
+          10.5,
+          14
+        ],
+        "lift": 0.5,
+        "glides": [
+          0.8,
+          -0.8
+        ],
+        "turnSeconds": 0.3,
+        "tall": {
+          "azimuths": [
+            2.9,
+            -2.9,
+            0.25,
+            -0.25,
+            2.6,
+            -2.6,
+            0.55,
+            -0.55,
+            2.2,
+            -2.2,
+            0.95,
+            -0.95,
+            1.57,
+            -1.57
+          ],
+          "distances": [
+            7,
+            9.5,
+            5
+          ],
+          "heights": [
+            5,
+            7.5,
+            10,
+            14,
+            18
+          ]
+        }
+      },
+      "strike": {
+        "distances": [
+          3.1,
+          3.7,
+          2.7
+        ],
+        "fov": [
+          38,
+          60
+        ],
+        "follows": 0.75,
+        "kinds": {
+          "placed": {
+            "azimuths": [
+              1.45,
+              -1.45,
+              1.1,
+              -1.1,
+              0.7,
+              -0.7,
+              1.9,
+              -1.9,
+              2.3,
+              -2.3,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.38,
+            "lookHeight": 0.92
+          },
+          "drive": {
+            "azimuths": [
+              0.6,
+              -0.6,
+              0.9,
+              -0.9,
+              1.3,
+              -1.3,
+              1.8,
+              -1.8,
+              2.3,
+              -2.3,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.3,
+            "lookHeight": 0.92
+          },
+          "header": {
+            "azimuths": [
+              0.75,
+              -0.75,
+              1.1,
+              -1.1,
+              1.5,
+              -1.5,
+              0.4,
+              -0.4,
+              2,
+              -2,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 1.75,
+            "lookHeight": 1.6,
+            "lift": 0
+          },
+          "volley": {
+            "azimuths": [
+              1.3,
+              -1.3,
+              0.95,
+              -0.95,
+              1.7,
+              -1.7,
+              0.6,
+              -0.6,
+              2.2,
+              -2.2,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.75,
+            "lookHeight": 0.95
+          },
+          "bicycle": {
+            "azimuths": [
+              1.7,
+              -1.7,
+              2.1,
+              -2.1,
+              1.3,
+              -1.3,
+              0.9,
+              -0.9,
+              2.6,
+              -2.6,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.85,
+            "lookHeight": 1.15,
+            "farther": 1.1
+          },
+          "freeKick": {
+            "azimuths": [
+              2.45,
+              -2.45,
+              2.1,
+              -2.1,
+              1.6,
+              -1.6,
+              1.2,
+              -1.2,
+              0.8,
+              -0.8,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.42,
+            "lookHeight": 0.94,
+            "farther": 0.5
+          },
+          "penalty": {
+            "azimuths": [
+              2.2,
+              -2.2,
+              1.8,
+              -1.8,
+              1.4,
+              -1.4,
+              1,
+              -1,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.34,
+            "lookHeight": 0.92
+          },
+          "chip": {
+            "azimuths": [
+              1.6,
+              -1.6,
+              1.2,
+              -1.2,
+              2,
+              -2,
+              0.8,
+              -0.8,
+              2.4,
+              -2.4,
+              2.7,
+              -2.7,
+              0.2,
+              -0.2,
+              3.1
+            ],
+            "height": 0.28,
+            "lookHeight": 0.98,
+            "farther": 0.4
+          }
+        },
+        "higherMetres": [
+          0,
+          0.35,
+          0.8,
+          1.5,
+          2.4
+        ],
+        "ballWithinMetres": 1.6,
+        "ballDueMetres": 2.2
+      },
+      "net": {
+        "back": 2.75,
+        "fov": [
+          46,
+          62
+        ],
+        "lookHeight": 0.38,
+        "kinds": {
+          "placed": {
+            "heights": [
+              1.1,
+              1.6
+            ],
+            "asides": [
+              1.2,
+              -1.2,
+              2,
+              -2
+            ]
+          },
+          "drive": {
+            "heights": [
+              0.75,
+              1.2
+            ],
+            "asides": [
+              0.5,
+              -0.5,
+              1.2,
+              -1.2
+            ]
+          },
+          "header": {
+            "heights": [
+              1.9,
+              1.5
+            ],
+            "asides": [
+              2.2,
+              -2.2,
+              3.2,
+              -3.2
+            ]
+          },
+          "volley": {
+            "heights": [
+              1.4,
+              0.9
+            ],
+            "asides": [
+              2.8,
+              -2.8,
+              1.8,
+              -1.8
+            ]
+          },
+          "bicycle": {
+            "heights": [
+              1.7,
+              1.2
+            ],
+            "asides": [
+              0.6,
+              -0.6,
+              1.5,
+              -1.5
+            ]
+          },
+          "freeKick": {
+            "heights": [
+              1.55,
+              1.1
+            ],
+            "asides": [
+              3.4,
+              -3.4,
+              2.4,
+              -2.4
+            ]
+          },
+          "penalty": {
+            "heights": [
+              1.25,
+              0.8
+            ],
+            "asides": [
+              0.9,
+              -0.9,
+              1.8,
+              -1.8
+            ]
+          },
+          "chip": {
+            "heights": [
+              0.6,
+              1
+            ],
+            "asides": [
+              2,
+              -2,
+              3,
+              -3
+            ]
+          }
+        },
+        "lift": 0.5,
+        "otherwise": {
+          "heights": [
+            1.2,
+            1.8,
+            0.7,
+            3.9,
+            4.7
+          ],
+          "asides": [
+            1.6,
+            -1.6,
+            2.8,
+            -2.8,
+            0.3,
+            -0.3,
+            4,
+            -4,
+            5.2,
+            -5.2,
+            6.4,
+            -6.4,
+            7.6,
+            -7.6,
+            0.9,
+            -0.9,
+            2.2,
+            -2.2,
+            3.4,
+            -3.4,
+            4.6,
+            -4.6,
+            9,
+            -9,
+            11,
+            -11,
+            13,
+            -13
+          ]
+        },
+        "glides": [
+          0.6,
+          -0.6
+        ],
+        "turnSeconds": 0.1,
+        "follows": [
+          0.55,
+          0.85
+        ],
+        "nearMetres": 3
+      },
+      "turnSteps": 4,
+      "triesPerPicture": 8,
+      "triesAtOnce": 60,
+      "missed": {
+        "outside": 0.7,
+        "behindFrame": 0.3,
+        "headless": 0.3,
+        "beforeStand": 0.03,
+        "perMetre": 0.3
+      }
+    },
+    "kick": {
+      "metresPerPace": 0.0022,
+      "fastest": 30,
+      "fadesSeconds": 0.16,
+      "swingsPerSecond": 7,
+      "acrossShare": 0.4
+    }
+  }
+}

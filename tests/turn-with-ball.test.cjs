@@ -11,10 +11,10 @@ const LONGEST_BEHIND_SECONDS = 0.5, MIDDLE_BEHIND_SECONDS = 0.3, DEEPEST_CENTIME
 const DOWN = 2, DOWN_LEFT = 3, LEFT = 4, SAVES = ['turn-with-ball', 'under-pressure', 'run-stop-turn', 'shield-the-ball', 'heel-pass'];
 const SET_OFFS = [{ restSeconds: 0.5, pace: 'walk' }, { restSeconds: 1.3, pace: 'sprint' }], view = openCarrierView(path.join(__dirname, '..'));
 
-async function breakAway(save, setOff) {
+async function breakAway(save, { speed, ...setOff }) {
   const { frames, carrierId, setsOffAt, course, turn } = recordBreakaway(save, { runSeconds: RUN_SECONDS, ...setOff });
   if (turn == null) return null;
-  return readRun((await (await view)({ frames, carrierId })).filter(({ time }) => time >= setsOffAt), course);
+  return readRun((await (await view)({ frames, carrierId, speed })).filter(({ time }) => time >= setsOffAt), course);
 }
 
 for (const [save, setOff] of [['turn-with-ball', { restSeconds: 1.3, direction: DOWN, pace: 'jog' }], ['under-pressure', { restSeconds: 0.5, direction: LEFT, pace: 'jog' }], ['under-pressure', { restSeconds: 1.3, direction: DOWN_LEFT, pace: 'walk' }]]) {
@@ -34,4 +34,18 @@ for (const save of SAVES) test(`${save}: wherever he sets off to, the ball does 
   assert.ok(behindMedianSeconds < MIDDLE_BEHIND_SECONDS);
   assert.ok(deepestCentimetres <= DEEPEST_CENTIMETRES, `a leg is ${deepestCentimetres} cm in it`);
   assert.ok(untouchedSeconds <= UNTOUCHED_SECONDS_PER_RUN * count, `it goes another way for ${untouchedSeconds} s without a foot`);
+});
+
+/* He has knocked it on and slows down after all: the ball he runs after is not to roll away for metres while the motor has it at his feet. Up to
+   0.50.2 these went 1.1 to 3.1 m; `speed` is how fast the match is played on the buttons 0.5x and 1x. */
+const FARTHEST_APART_METRES = 1, GETS_AWAY = [['shot', 0.5, 0, 1.25], ['shot', 1.3, 0, 1.25], ['under-pressure', 1.3, 5, 1.25], ['running-pass', 0.5, 0, 1]];
+
+test('a ball he has knocked on stays within his reach when he stops and sets off again', async () => {
+  let untouchedSeconds = 0;
+  for (const [save, restSeconds, direction, speed] of GETS_AWAY) {
+    const run = await breakAway(save, { restSeconds, direction, pace: 'sprint', runSeconds: 3.5, speed });
+    untouchedSeconds += run.untouchedSeconds;
+    assert.ok(run.farthestMetres <= FARTHEST_APART_METRES, `${save} at ${speed}, ${restSeconds} s after he has stopped: it is drawn ${run.farthestMetres.toFixed(2)} m from where the motor has it`);
+  }
+  assert.ok(untouchedSeconds <= UNTOUCHED_SECONDS_PER_RUN * GETS_AWAY.length, `it goes another way for ${untouchedSeconds} s without a foot`);
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FootSteps önizleme</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to look at the legs of a player who runs with the ball, which no longer twitch, and to try the three new match speeds on a phone. A launcher opens forty-four scenes in the page with the three speed buttons and the frame rate above them: first a run with the ball that ends in a goal and its slow replay, then dribbling by hand in the close camera, then corners, penalties, headers, defending, tackles, turns, passes, shots, duels, open play and the career. A table compares the new version with the one before.">
+<meta name="claude:search" content="A playable test build of a mobile football game, made to look at what happens after a goal: the ball is seen going into the net, the scorer celebrates in one of twelve ways, which a player chooses himself with a swipe, and the goal is shown again in three cuts with the footprints that led to it. A launcher opens fifty-four scenes in the page with the three speed buttons and the frame rate above them: first the scene for choosing a celebration, then a goal of each kind, then two recordings of a ball that used to run away from the man who dribbles it, then corners, penalties, headers, defending, tackles, turns, passes, shots, duels, open play and the career. A table compares the new version with the one before.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -49,23 +49,22 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Ayaklar titremiyor</h1>
-<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Sahnenin üstündeki çubukta üç hız tuşu var. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.50.1). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
+<h1>Gol anı</h1>
+<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. İlk sahnede sevinci kendin seçersin, sonra her gol türünden bir örnek gelir. Birine dokun, oyun tam ekran açılır. Sahneler sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Sahnenin üstündeki çubukta üç hız tuşu var. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.50.2). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
 <h2>Ne değişti</h2>
-<p>Ayar yaparken kullanılmayan altı maçta, 0,5× tuşunun hızında, saniyede kaç kez titrediği. 1× hızda kare başına daha çok yol geçer: topu taşıyanda ayak 0,62, diz 1,27.</p>
+<p>315 golde (152 Menajer, 163 Oyuncu) gol anından santraya kadar ölçüldü. Kaçan top, 384 denemenin üç hızda tekrarından.</p>
 <table>
-<thead><tr><th>Ölçü</th><th>0.50.1</th><th>Şimdi</th></tr></thead>
+<thead><tr><th>Ölçü</th><th>0.50.2</th><th>Şimdi</th></tr></thead>
 <tbody>
-<tr><td>Topu taşıyanın ayağı</td><td>3,39</td><td>0,23</td></tr>
-<tr><td>Topu taşıyanın dizi</td><td>5,90</td><td>0,84</td></tr>
-<tr><td>Topsuz oyuncunun ayağı</td><td>0,59</td><td>0,13</td></tr>
-<tr><td>Topsuz oyuncunun dizi</td><td>1,95</td><td>0,47</td></tr>
-<tr><td>Gol tekrarında topu taşıyanın ayağı</td><td>1,21</td><td>0,01</td></tr>
-<tr><td>Gol tekrarında topu taşıyanın dizi</td><td>2,14</td><td>0,28</td></tr>
-<tr><td>En büyük ayak sıçraması</td><td>40 cm</td><td>9 cm</td></tr>
+<tr><td>Golcünün önü kapanan gol</td><td>89</td><td>0</td></tr>
+<tr><td>Sevinç çeşidi</td><td>3</td><td>12</td></tr>
+<tr><td>Fileye giren top canlıda</td><td>0,08 sn</td><td>0,6-1,6 sn</td></tr>
+<tr><td>Tekrar</td><td>3 sn, tek açı</td><td>4,3-5,1 sn, üç plan</td></tr>
+<tr><td>Asistli golde pas tekrarda</td><td>%4</td><td>%94</td></tr>
+<tr><td>Top ayaktan 1 metreden çok kaçan deneme</td><td>32</td><td>0</td></tr>
 </tbody>
 </table>
 </section>
@@ -79,7 +78,17 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
-  {id:'calm-before-the-keeper',name:'Top sür, gol at, tekrarını izle',text:'İzle, yakın kamera: santraforun topla 28 metre koşuyor, kaleciyle baş başa kalıp topu köşeye plase vuruyor. Koşarken ve gol tekrarında (0,75 hız) ayaklarına ve dizlerine bak: eskiden tek karede ileri geri atlıyorlardı. Baştan’a bas, bu kez üstteki çubuktan başka bir hız seç: maç aynı maç, yalnız hızı değişir',hint:'Ekrana dokun ve izle: topla koşup golü atacak, sonra tekrarı gelir.',camera:'close',watch:true,startsAnywhere:true},
+  {id:'choose-your-celebration',name:'Sevincini seç',text:'Oyuncu modu. Kaleci uzakta: Şut’a bas, gol olur. Top fileye girince sağdaki üç tuş yanar, 1,5 saniyen var: Şut’u aşağı kaydır, dizüstü kayar; yukarı kaydır, kollarını kaldırır. Depar ve Ara Pası’nda yedi sevinç daha var. Hiç dokunmazsan oyun seçer. Pas (ekranda Atla) önce sevinci, sonra tekrarı geçer. Bu an elle kuruldu',hint:'Şut’a bas. Gol olunca Şut’u aşağı kaydır. Dokununca oyun başlar.'},
+  {id:'calm-before-the-keeper',name:'Yerden plase',text:'İzle: santrafor topla koşup kaleciyle baş başa kalıyor ve köşeye vuruyor. Top önce canlıda fileye girer, sonra sevinç, sonra üç planlı tekrar gelir; altında adımların izi belirir',hint:'Ekrana dokun ve izle: topu sürüp köşeye plase vuracak.',watch:true,startsAnywhere:true},
+  {id:'goal-drive',name:'Sert şut',text:'İzle: top hızlı gelince ağ daha çok gerilir ve dalga vurduğu yerden yayılır. Top ağın içinde yavaşlar ve orada kalır',hint:'Ekrana dokun ve izle: sert şut geliyor.',watch:true,startsAnywhere:true},
+  {id:'goal-header',name:'Kafa golü',text:'İzle: orta ve kafa. Tekrarda ortayı geniş açıdan, kafayı baş hizasından, topu kale arkasından görürsün',hint:'Ekrana dokun ve izle: orta gelecek, kafayla atacak.',watch:true,startsAnywhere:true},
+  {id:'goal-volley',name:'Vole golü',text:'İzle: dönen topa beklemeden vuruyor. Vuruş anı ağır çekimde, baştan ayağa ve her yeri net görünür',hint:'Ekrana dokun ve izle: dönen topa vole vuracak.',watch:true,startsAnywhere:true},
+  {id:'goal-bicycle',save:'bicycle-kick',name:'Röveşata golü',text:'İzle: orta geliyor, santrafor röveşatayla atıyor. Tekrarın vuruş planı bu gole özel açıdan, yandan ve alçaktan. Bu an elle kuruldu; aynı topa aşağıdaki Röveşata sahnesinde kendin vurursun',hint:'Ekrana dokun ve izle: röveşata hemen geliyor.',watch:true,startsAnywhere:true},
+  {id:'goal-free-kick',name:'Frikik golü',text:'İzle: frikikte hazırlık planı topa koşuyu gösterir, vuruş barajın arkasından görünür',hint:'Ekrana dokun ve izle: frikikten atacak.',watch:true,startsAnywhere:true},
+  {id:'goal-late-winner',name:'Geç gelen galibiyet golü',text:'İzle: maçın sonunda öne geçiren gol. Golcü dizüstü kayar ya da sıçrar, bütün takım ona koşar',hint:'Ekrana dokun ve izle: son dakikada gol geliyor.',watch:true,startsAnywhere:true},
+  {id:'goal-conceded',name:'Yenilen gol',text:'İzle: rakip atıyor. Seçim çıkmaz, sevinçleri kısa sürer, tribün görüntüsü yok; hepsi 7 saniyeden kısa',hint:'Ekrana dokun ve izle: bu golü yiyorsun.',watch:true,startsAnywhere:true},
+  {id:'runaway-after-a-shot-run',save:'shot',name:'Kaçan top: depar',text:'Ekrana bir kez dokun, gerisini sahne oynar: adamın yarım saniye durur, sonra birden depara kalkar. 0.50.2’de top burada 1,6 metre önünden kaçıyordu; şimdi ayağında kalır. Topa bak, sonra Baştan’a basıp kendin dene',hint:'Telefonu yan tut. Ekrana bir kez dokun ve topa bak: duracak, sonra birden depara kalkacak.',camera:'close',startsAnywhere:true,keys:['ArrowRight','KeyE']},
+  {id:'runaway-after-a-pass-run',save:'running-pass',speed:'0.5',name:'Kaçan top: en uzağı',text:'0,5× hızında, aynı deneme: 0.50.2’de top 3,1 metre öne yuvarlanıp 2,8 saniye kaçıyordu. Ekrana bir kez dokun ve izle; koşunun sonunda bir rakip yetişir. 1× hızda da bakabilirsin',hint:'Telefonu yan tut. Ekrana bir kez dokun ve topa bak: duracak, sonra birden depara kalkacak.',camera:'close',startsAnywhere:true,keys:['ArrowRight','KeyE']},
   {id:'turn-with-ball',name:'Yakın kamerada top sür',text:'Oyuncu modu, yakın kamera. Önün boş: topla koş, joysticki yana ve geriye çevir, sonra bırak. Ayaklara ve dizlere bak. Üstteki çubukta üç hız tuşu var: 0,5× ve 1× eskisinden hızlı, 2× biraz daha yavaş',hint:'Joysticki sağa it, sonra aşağı ve sola çevir. Dokununca oyun başlar.',camera:'close'},
   {id:'corner-camera',name:'Uzak köşeden korner',text:'Oyuncu modu. Korner senin: joysticke dokun, kamera topun ve vuranın arkasına geçer. Joystick ekrandaki gibidir: yukarı arka direk, kaleye doğru ön direk, öbür yana orta, aşağı kısa korner. Pas’a bas ve bırak: kamera senin tarafında kalıp yükselir; top, adamın ve kale hep önünde. Top birine değince kalenin önünden dolaşıp seçili kameraya döner. Telefonu çevirip bir daha dene',hint:'Joysticke dokun: kamera topun arkasına geçer. Sonra Pas’a bas ve bırak.',hintAbove:true},
   {id:'corner-header-far',name:'Uzak köşeden kafa',text:'Oyuncu modu. Aynı köşe, öbür kale: Pas’a bas ve bırak, top ortaya gelirken Şut’a bir kez bas. Top havadayken joystickin yönü değişmez. Kafa kaleye giderken kaleyi de topu da görürsün',hint:'Pas’a bas ve bırak. Top adamına varmadan hemen önce Şut’a bir kez bas. Dokununca oyun başlar.',hintAbove:true},
@@ -128,10 +137,10 @@ const find=id=>document.getElementById(id),field=find('field'),rate=find('rate')
 let chosen=scenes[0];
 find('scenes').innerHTML=scenes.map(({id,name,text},index)=>`<button type="button" data-scene="${index}"><img src="pictures/${id}.jpg" alt="" width="900" height="484"><span><b>${name}</b>${text}</span></button>`).join('');
 
-async function putSave({id}){
+async function putSave({id,save=id}){
   localStorage.removeItem(SAVE);
   if(id==='career')return;
-  const answer=await fetch(`saves/${id}.json`);
+  const answer=await fetch(`saves/${save}.json`);
   if(!answer.ok)throw new Error('Kayıt yüklenemedi ('+answer.status+')');
   localStorage.setItem(SAVE,await answer.text());
 }
@@ -170,19 +179,20 @@ function whenReady(page,ready,then){
   },150);
 }
 const logoGone=page=>page.defaultView.getComputedStyle(page.querySelector('.brand-opening')).visibility==='hidden';
-function setUp(page,{id,camera,hint:advice,hintAbove,startsAnywhere,watch}){
+function setUp(page,{id,camera,speed,keys,hint:advice,hintAbove,startsAnywhere,watch}){
   hint.classList.toggle('above',!!hintAbove);
   const press=selector=>page.querySelector(selector)?.click();
   if(id==='career'){whenReady(page,()=>logoGone(page)&&page.querySelector('[data-action=newCareer]'),()=>press('[data-action=newCareer]'));return;}
   whenReady(page,()=>page.querySelector('[data-scene-loading]')?.hidden,()=>{
     if(advice&&!watch)press('[data-pad=player]');
     if(camera)press(`[data-scene-camera=${camera}]`);
-    if(advice){startOnTouch(page,{advice,startsAnywhere});return;}
+    if(speed)press(`[data-scene-speed="${speed}"]`);
+    if(advice){startOnTouch(page,{advice,startsAnywhere,keys});return;}
     press('[data-scene-pause]');
   });
 }
 // The first touch of a control starts the match and already counts: it reaches the control after this. Where he is to do nothing, any touch will do.
-function startOnTouch(page,{advice,startsAnywhere}){
+function startOnTouch(page,{advice,startsAnywhere,keys}){
   hint.textContent=advice;hint.hidden=false;
   page.addEventListener('pointerdown',function start({target}){
     const control=target.closest('.sim-pad [data-pad]'),resume=page.querySelector('[data-scene-pause]');
@@ -190,7 +200,15 @@ function startOnTouch(page,{advice,startsAnywhere}){
     page.removeEventListener('pointerdown',start,true);
     hint.hidden=true;
     if(target!==resume)resume.click();
+    if(keys)pressAfterARest(page,keys);
   },true);
+}
+// The two recordings of the ball that ran away: he stands for a while and is then sent off at once, as the keys of a computer would. He stops before the line.
+const REST_MILLISECONDS=500,RUN_MILLISECONDS=1500;
+function pressAfterARest(page,keys){
+  const game=page.defaultView,send=type=>{for(const code of keys)game.dispatchEvent(new game.KeyboardEvent(type,{code,bubbles:true}));};
+  setTimeout(()=>send('keydown'),REST_MILLISECONDS);
+  setTimeout(()=>send('keyup'),REST_MILLISECONDS+RUN_MILLISECONDS);
 }
 
 // The frame rate is counted in the game's own window; beside it stands the size the pitch is really drawn at.

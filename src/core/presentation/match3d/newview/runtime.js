@@ -10,6 +10,7 @@ import { settleOnFoot } from './standing-foot.js';
 import { raiseBody, refreshBody } from './body-matrices.js';
 import { headingTurn, keepLegHuman, reachWithLeg } from './leg-reach.js';
 import { matchGait, turnGait } from './gait.js';
+import { swingArmsOver } from './arm-turnover.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -707,6 +708,7 @@ export function createRuntime({ scene, rig, gait, ramp, numberTexture, cadence =
       const k = 1 - compact * COMPACT[b];
       p.bones[b].quaternion.copy(qTmp.copy(jogMean[b]).slerp(p.bones[b].quaternion, k));
     }
+    swingArmsOver(p, dt);
     let lift = 0;
     if (p.motion?.name === 'header' && mw > 0 && p.keeper) {
       // a keeper going up for a high ball: the jump, no nod (his hands take it)

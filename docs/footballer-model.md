@@ -118,7 +118,7 @@ Yükü düşük tutan iki karar:
 
 ## Eski görünümle karşılaştırma
 
-Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki yüz ve gövdeleri açar. `?stadium-angle=portrait` gol sevincine portre açısını verir. İkisi de üretim derlemesine girmez.
+Geliştirme sunucusunda `/FootSteps/?stadium-model=roster-before`, 0.36.0'daki yüz ve gövdeleri açar. Üretim derlemesine girmez.
 
 ## Kaynak ve sınırlar
 
