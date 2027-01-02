@@ -142,13 +142,23 @@ async function verifyHalfAndEnd() {
 
 // Freeze through the real pause control before a slow software-WebGL screenshot can miss the next stage.
 // Software WebGL advances the fixture slowly; wait for the observed cut, not wall-clock time.
-async function pauseAtGoalFrame(side) {
+async function pauseInGoalShow(part) {
   await page.waitForFunction(expected => {
     const scene = document.querySelector('[data-sim-scene]');
-    if (scene?.dataset.simCrowdCutaway !== expected) return false;
+    if (scene?.dataset.goalShow !== expected) return false;
     document.querySelector('[data-action="pauseLive"]').click();
     return true;
-  }, side, { timeout: 90000 });
+  }, part, { timeout: 90000 });
+}
+
+// Once the show is over the teams walk to the kick-off, and the match says nothing of a show any more.
+async function pauseAfterGoalShow() {
+  await page.waitForFunction(() => {
+    const scene = document.querySelector('[data-sim-scene]');
+    if (!scene?.dataset.simTick || scene.dataset.goalShow) return false;
+    document.querySelector('[data-action="pauseLive"]').click();
+    return true;
+  }, undefined, { timeout: 90000 });
 }
 
 async function captureCameraChoices(root) {
@@ -167,13 +177,14 @@ async function verifyRestoredPresentation() {
   await captureCameraChoices(root);
   const before = await savedMatch();
   await page.locator('[data-action="resumeLive"]').click();
-  await pauseAtGoalFrame('home');
+  await pauseInGoalShow('crowd');
   assert.equal(await page.locator('.sim-goal-overlay img').count(), 0);
-  assert.equal(Number(await root.getAttribute('data-sim-crowd-time')), Number(await root.getAttribute('data-sim-physics-time')));
+  const moments = { stands: Number(await root.getAttribute('data-sim-crowd-time')), pitch: Number(await root.getAttribute('data-sim-physics-time')) };
+  assert.ok(moments.stands > before.simulationCheckpoint.state.time - 1 && moments.stands <= moments.pitch, `the stands cheer this goal: ${JSON.stringify(moments)}`);
   assert.ok(Number(await root.getAttribute('data-sim-camera-fov')) > 55, 'portrait close-up has room for the stands');
   await capturePausedPitch('goal-live-crowd');
   await page.locator('[data-action="resumeLive"]').click();
-  await pauseAtGoalFrame('');
+  await pauseAfterGoalShow();
   const after = await savedMatch();
   assert.deepEqual(after.simulationCheckpoint.state.match.score, before.simulationCheckpoint.state.match.score);
   assert.equal(await root.getAttribute('data-sim-camera-mode'), 'auto');

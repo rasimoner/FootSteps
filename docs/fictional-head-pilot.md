@@ -13,15 +13,15 @@ Her iki yanda aynı kurgusal kimlik, onaylanan kumaş, forma renkleri ve kemik s
 
 ## Stadyum pilotu
 
-Yalnız yerel Vite geliştirme sunucusunda `/FootSteps/?stadium-model=candidate` Burak’ın (kurgusal kariyer oyuncusu, id 6) mesh ve malzemesini değiştirir. Diğer oyuncular, animasyon iskeleti, maç motoru ve kamera varsayılanları korunur. Özel deneme açıları `stadium-angle=tv` ile mevcut yayın kamerası ve `stadium-angle=portrait` ile gol sevinci sırasında göğüs üstü kadrajdır. Bu portre kadrajı canlı oyun kamerası değildir. Bu ayar ve yüz varlıkları üretim paketinden çıkarılır.
+Yalnız yerel Vite geliştirme sunucusunda `/FootSteps/?stadium-model=candidate` Burak’ın (kurgusal kariyer oyuncusu, id 6) mesh ve malzemesini değiştirir. Diğer oyuncular, animasyon iskeleti, maç motoru ve kamera varsayılanları korunur. Özel deneme açısı `stadium-angle=tv` mevcut yayın kamerasıdır (gol sevincinin portre açısı 0.51.0'da yeni sevinç kamerasıyla kalktı). Bu ayar ve yüz varlıkları üretim paketinden çıkarılır.
 
-`node --experimental-vm-modules tests/smoke/stadium-player-pilot.mjs` tek bir kontrollü Burak şutunu gerçek motorla gol olarak kaydeder. Oyun aynı fizik karesinde durdurulur; yayın, mevcut sevinç ve deneme portre kameraları karşılaştırılır. Başlangıç konumu kontrol edildiği için kendiliğinden gelişen maç örneği değildir. Tarayıcı kanıtı fiziksel iPhone denemesinin yerine geçmez.
+`node --experimental-vm-modules tests/smoke/stadium-player-pilot.mjs` tek bir kontrollü Burak şutunu gerçek motorla gol olarak kaydeder. Oyun aynı fizik karesinde durdurulur; yayın ve sevinç kameraları karşılaştırılır. Başlangıç konumu kontrol edildiği için kendiliğinden gelişen maç örneği değildir. Tarayıcı kanıtı fiziksel iPhone denemesinin yerine geçmez.
 
 ### Baş, boyun ve gerçek Yakın kamera
 
 Boyun fit'i yaka tabanını değiştirmiyor. Önceki adayda kafa 2 cm aşağıdayken yeni fit, toplam 4,4 cm aşağı ve 2,7 cm öne alıyor; baş iskeletinin kendi pivotundan 0,112 radyan öne eğiliyor. Üst boyun kesitleri aynı fit'e kademeli olarak katılır. Kumaş gölgelendirmesi, renkler ve oyun animasyonu değişmez. Yalnız yerel aday karşılaştırmasında `stadium-model=before` önceki fit'i gösterir.
 
-`node --experimental-vm-modules tests/smoke/stadium-neck-pilot.mjs` kontrollü Burak pozisyonunu gerçek kariyer arayüzünde durdurur ve mevcut **Yakın** kamera düğmesine basıp iki fit'i aynı fizik anında karşılaştırır. Ayrıca görsel bağlam için önceki özel portre kadrajını da ayrı alır. Fikstür'deki oyuncu konumu ve duruşu kontrollü; doğal gelişen maç olayı değildir.
+`node --experimental-vm-modules tests/smoke/stadium-neck-pilot.mjs` kontrollü Burak pozisyonunu gerçek kariyer arayüzünde durdurur ve mevcut **Yakın** kamera düğmesine basıp iki fit'i aynı fizik anında karşılaştırır. Fikstür'deki oyuncu konumu ve duruşu kontrollü; doğal gelişen maç olayı değildir.
 
 ### Gövde hacmi denemesi
 Önceki yeni gövde daraldığı için stadyumda üçüncü aday, maçın mevcut Santra gövdesini temel alır. Gövde, kol, bacak, forma, numara ve kemik konumları korunur; yalnız eski kafa yüzeyleri yeni kurgusal kafayla değiştirilir. Ten renkleri ortak Phong malzemesi üzerinden aynı ışığı alır; boynun üst halkaları yeni çene ile uyumlanır. Önceden onaylanan kumaş örgüsü aynı hesapla mevcut forma üzerinde uygulanır. Aday yalnızca geliştirme ortamındaki `stadium-model=volume` seçeneğiyle açılır. Motor, kayıt veya yayın değişikliği yoktur.
