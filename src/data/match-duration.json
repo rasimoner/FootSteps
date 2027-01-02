@@ -3,5 +3,6 @@
   "defaultMinutes": 7,
   "secondsPerMinute": 60,
   "normalPlaybackRate": 1,
+  "playbackRates": { "0.5": 1, "1": 1.25, "2": 1.75 },
   "models": { "reference": "reference", "natural": "natural" }
 }

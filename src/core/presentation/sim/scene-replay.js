@@ -57,12 +57,13 @@ class RecordedSimulationReplay {
     const shot = frame.contacts.findLast(event => event.type === 'shot' && event.time <= frame.physicsTime);
     if (!shot?.fromPos || shot.time <= this.lastShotTime) return;
     this.lastShotTime = shot.time;
-    this.recordBallContact(shot, shot.fromPos, shot.height ?? 0);
+    this.recordBallContact(shot, { position: shot.fromPos, height: shot.height ?? 0 });
   }
 
-  recordBallContact(event, position, height) {
-    // A real contact can fall between two ordinary rendered samples.
-    const crossing = { ...this.source, S: { t: event.time }, ball: { p: simulationWorldPoint(position, height) } };
+  /* A real contact can fall between two ordinary rendered samples. Only the ball is where it was then, and the one who has been
+     `posed` for it: the others are drawn for a moment later, and would all hurry there. */
+  recordBallContact(event, { position, height, posed = null }) {
+    const crossing = { ...this.source, S: { t: event.time }, ball: { p: simulationWorldPoint(position, height) }, isPosedFor: player => player === posed };
     this.buffer.record(crossing, this.ball, true);
   }
 
@@ -71,16 +72,16 @@ class RecordedSimulationReplay {
     if (!save?.toPos || save.height == null || save.time <= this.lastSaveTime) return;
     this.lastSaveTime = save.time;
     const actor = this.source.players.find(player => player.id === save.fromId);
-    const record = () => this.recordBallContact(save, save.toPos, save.height);
-    if (actor && save.kind === 'scorpion') recordScorpionContactPose(actor, save.time, record);
-    else record();
+    const contact = { position: save.toPos, height: save.height };
+    if (actor && save.kind === 'scorpion') recordScorpionContactPose(actor, save.time, () => this.recordBallContact(save, { ...contact, posed: actor }));
+    else this.recordBallContact(save, contact);
   }
 
   recordGoalCrossing(frame) {
     const goal = frame.contacts.findLast(event => event.type === 'goal' && event.time <= frame.physicsTime);
     if (!goal?.toPos || goal.time <= this.lastGoalTime) return;
     this.lastGoalTime = goal.time;
-    this.recordBallContact(goal, goal.toPos, goal.height ?? 0);
+    this.recordBallContact(goal, { position: goal.toPos, height: goal.height ?? 0 });
   }
 
   canStartGoal(goal) {

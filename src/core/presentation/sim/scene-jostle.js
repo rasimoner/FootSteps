@@ -103,7 +103,8 @@ function reachWithArms(runtime, actor, { push, brace, guard, guarded, guardedMet
   }
 }
 
-const isBeside = (sample, other) => other.duel.state !== 'grounded' && Math.hypot(other.position.x - sample.position.x, other.position.z - sample.position.z) < room.nearMetres;
+// Every man asks it of every other in every picture, so no root is taken.
+const isBeside = ({ position: { x, z } }, { duel, position: other }) => (other.x - x) ** 2 + (other.z - z) ** 2 < room.nearMetres ** 2 && duel.state !== 'grounded';
 
 /* Whatever has him bend forwards, a tackle or a run, his head does not go into the other man: his back stays that much
    straighter. The other one may lean as well, so it is his neck that counts and not where he stands. */

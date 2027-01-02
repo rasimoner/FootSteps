@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FootSteps önizleme</title>
-<meta name="claude:search" content="A playable test build of a mobile football game, made to try the camera at a corner from either flag and at a penalty and the ball in the air on a phone: headers from a corner and a cross, a bicycle kick with two quick taps, a volley, a clearance in defence and a duel with a defender. A launcher opens forty-four scenes in the page with the frame rate above them: first those nine, then defending and attacking by the computer, tackles, turns and moves, passes, shots, duels, open play and the career. A table compares the new version with the one before.">
+<meta name="claude:search" content="A playable test build of a mobile football game, made to look at the legs of a player who runs with the ball, which no longer twitch, and to try the three new match speeds on a phone. A launcher opens forty-four scenes in the page with the three speed buttons and the frame rate above them: first a run with the ball that ends in a goal and its slow replay, then dribbling by hand in the close camera, then corners, penalties, headers, defending, tackles, turns, passes, shots, duels, open play and the career. A table compares the new version with the one before.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--pitch:#0b2212;--deep:#061309;--ink:#f5f2e7;--yellow:#f3c623;--on-yellow:#1b1503;--rule:#2b4a34}
@@ -34,9 +34,12 @@ main>p{margin:10px 0 20px;max-width:58ch}
 #measured td:last-child{color:var(--yellow);font-weight:600}
 #game{position:fixed;inset:0;display:grid;grid-template-rows:36px minmax(0,1fr);background:var(--deep)}
 #bar{display:flex;align-items:center;gap:6px;padding-right:12px;font-size:14px;font-variant-numeric:tabular-nums}
-#bar button{height:36px;padding:0 16px;border:0;background:var(--yellow);color:var(--on-yellow);font-weight:600}
-#bar #again{background:var(--pitch);color:var(--ink)}
-#rate{margin-left:auto}
+#bar button{flex:none;height:36px;padding:0 10px;border:0;background:var(--yellow);color:var(--on-yellow);font-weight:600}
+#bar :is(#again,#speeds button){background:var(--pitch);color:var(--ink)}
+#speeds{display:flex;flex:none}
+#speeds button{padding:0 9px}
+#bar #speeds [aria-pressed=true]{background:var(--ink);color:var(--deep)}
+#rate{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #field{width:100%;height:100%;border:0;display:block}
 #hint{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:min(78%,420px);margin:0;padding:8px 14px;border-radius:10px;background:var(--deep);text-align:center;pointer-events:none}
 /* Where the view itself is what there is to see, the hint keeps to its upper edge. */
@@ -46,30 +49,29 @@ main>p{margin:10px 0 20px;max-width:58ch}
 </head>
 <body>
 <main id="choice">
-<h1>Sıçrayan topa yetişiyor</h1>
-<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.50.0). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
+<h1>Ayaklar titremiyor</h1>
+<p>Sürüm <b>%APP_VERSION%</b>, commit <b>%COMMIT%</b>. Birine dokun, oyun tam ekran açılır. Oyuncu sahneleri sen dokunana kadar bekler; <b>Baştan</b> aynı ana geri döner. Sahnenin üstündeki çubukta üç hız tuşu var. Eski hâli <a href="https://rasimoner.github.io/FootSteps/" target="_blank" rel="noopener">canlı oyunda</a> (0.50.1). Telefon ısınıyorsa maçı durdurup Ayarlar'dan <b>Pil dostu</b>'nu aç: 30 kare/sn. <b>Titreşim</b> de orada kapanır.</p>
 <div id="scenes"></div>
 <p id="status" role="status"></p>
 <section id="measured">
 <h2>Ne değişti</h2>
-<p>Ayar yaparken kullanılmayan maçlarda. Sayılar bir maçta iki takımın toplamı.</p>
+<p>Ayar yaparken kullanılmayan altı maçta, 0,5× tuşunun hızında, saniyede kaç kez titrediği. 1× hızda kare başına daha çok yol geçer: topu taşıyanda ayak 0,62, diz 1,27.</p>
 <table>
-<thead><tr><th>Ölçü</th><th>0.50.0</th><th>Şimdi</th></tr></thead>
+<thead><tr><th>Ölçü</th><th>0.50.1</th><th>Şimdi</th></tr></thead>
 <tbody>
-<tr><td>İki kişi sıçrıyor, topa kimse değmiyor</td><td>%11,3</td><td>%0,3</td></tr>
-<tr><td>Tek kişi sıçrıyor, topa kimse değmiyor</td><td>%24</td><td>%2,2</td></tr>
-<tr><td>Oyuncu modu: Şut’a basınca sıçrayan var, değen yok</td><td>%12,1</td><td>%1,8</td></tr>
-<tr><td>Kalecinin aldığı oyun içi orta</td><td>%6,1</td><td>%9</td></tr>
-<tr><td>Röveşata</td><td>71 maçta bir</td><td>34 maçta bir</td></tr>
-<tr><td>Kafa vuruşu</td><td>3,99</td><td>4,24</td></tr>
-<tr><td>Kafa golü</td><td>0,15</td><td>0,23</td></tr>
-<tr><td>Gol</td><td>2,22</td><td>2,31</td></tr>
+<tr><td>Topu taşıyanın ayağı</td><td>3,39</td><td>0,23</td></tr>
+<tr><td>Topu taşıyanın dizi</td><td>5,90</td><td>0,84</td></tr>
+<tr><td>Topsuz oyuncunun ayağı</td><td>0,59</td><td>0,13</td></tr>
+<tr><td>Topsuz oyuncunun dizi</td><td>1,95</td><td>0,47</td></tr>
+<tr><td>Gol tekrarında topu taşıyanın ayağı</td><td>1,21</td><td>0,01</td></tr>
+<tr><td>Gol tekrarında topu taşıyanın dizi</td><td>2,14</td><td>0,28</td></tr>
+<tr><td>En büyük ayak sıçraması</td><td>40 cm</td><td>9 cm</td></tr>
 </tbody>
 </table>
 </section>
 </main>
 <section id="game" hidden>
-<div id="bar"><button id="back" type="button">Sahneler</button><button id="again" type="button">Baştan</button><output id="rate"></output></div>
+<div id="bar"><button id="back" type="button">Sahneler</button><button id="again" type="button">Baştan</button><div id="speeds" role="group" aria-label="Maç hızı"><button type="button" data-speed="0.5">0,5×</button><button type="button" data-speed="1">1×</button><button type="button" data-speed="2">2×</button></div><output id="rate"></output></div>
 <iframe id="field" title="FootSteps maçı" allow="autoplay; fullscreen"></iframe>
 <p id="hint" hidden></p>
 </section>
@@ -77,6 +79,8 @@ main>p{margin:10px 0 20px;max-width:58ch}
 {
 const SAVE='onizleme:msv4';
 const scenes=[
+  {id:'calm-before-the-keeper',name:'Top sür, gol at, tekrarını izle',text:'İzle, yakın kamera: santraforun topla 28 metre koşuyor, kaleciyle baş başa kalıp topu köşeye plase vuruyor. Koşarken ve gol tekrarında (0,75 hız) ayaklarına ve dizlerine bak: eskiden tek karede ileri geri atlıyorlardı. Baştan’a bas, bu kez üstteki çubuktan başka bir hız seç: maç aynı maç, yalnız hızı değişir',hint:'Ekrana dokun ve izle: topla koşup golü atacak, sonra tekrarı gelir.',camera:'close',watch:true,startsAnywhere:true},
+  {id:'turn-with-ball',name:'Yakın kamerada top sür',text:'Oyuncu modu, yakın kamera. Önün boş: topla koş, joysticki yana ve geriye çevir, sonra bırak. Ayaklara ve dizlere bak. Üstteki çubukta üç hız tuşu var: 0,5× ve 1× eskisinden hızlı, 2× biraz daha yavaş',hint:'Joysticki sağa it, sonra aşağı ve sola çevir. Dokununca oyun başlar.',camera:'close'},
   {id:'corner-camera',name:'Uzak köşeden korner',text:'Oyuncu modu. Korner senin: joysticke dokun, kamera topun ve vuranın arkasına geçer. Joystick ekrandaki gibidir: yukarı arka direk, kaleye doğru ön direk, öbür yana orta, aşağı kısa korner. Pas’a bas ve bırak: kamera senin tarafında kalıp yükselir; top, adamın ve kale hep önünde. Top birine değince kalenin önünden dolaşıp seçili kameraya döner. Telefonu çevirip bir daha dene',hint:'Joysticke dokun: kamera topun arkasına geçer. Sonra Pas’a bas ve bırak.',hintAbove:true},
   {id:'corner-header-far',name:'Uzak köşeden kafa',text:'Oyuncu modu. Aynı köşe, öbür kale: Pas’a bas ve bırak, top ortaya gelirken Şut’a bir kez bas. Top havadayken joystickin yönü değişmez. Kafa kaleye giderken kaleyi de topu da görürsün',hint:'Pas’a bas ve bırak. Top adamına varmadan hemen önce Şut’a bir kez bas. Dokununca oyun başlar.',hintAbove:true},
   {id:'corner-header',name:'Yakın köşeden kafa',text:'Oyuncu modu. Korner senin: joystick ile yeri göster, Pas’a bas, sonra ikisini de bırak. Joystick boştayken orta, yukarı arka direk, kaleye doğru ön direk, aşağı kısa korner. Kamera top havadayken senin tarafında yükselir, dört kamerada da aynı. Top gelirken Şut’a bir kez bas: ortada rakibi geçmek için Şut’a top varmadan hemen önce basmalısın, erken basarsan topu o alır',hint:'Pas’a bas: top ortaya gider. Top adamına varmadan hemen önce Şut’a bir kez bas. Dokununca oyun başlar.',hintAbove:true},
@@ -88,7 +92,6 @@ const scenes=[
   {id:'duel-in-the-air',name:'Hava topu mücadelesi',text:'Oyuncu modu, yakın kamera. Adamın ve savunmacı aynı topa çıkıyor. Şut’a top gelmeden az önce bir kez bas: zamanlaman tutarsa uzun rakibi de geçersin, hiç basmazsan topu o kazanır',hint:'İkiniz aynı topa çıkıyorsunuz: top gelmeden az önce Şut’a bas. Dokununca oyun başlar.',camera:'close',startsAnywhere:true},
   {id:'presses-the-pass',name:'Bilgisayarın savunması',text:'İzle: iki takımı da bilgisayar oynuyor, sarı işaretli takım senin ve savunuyor. Topçu pası vurunca adamın daha top yoldayken alıcıya koşar, ayağını savurmadan karşısında durur ve top açılınca alır. Bir başkası kısa pasın yoluna girer. Baştan’a bas ve bu kez ona bak',hint:'Ekrana dokun ve izle: takımın pası bekleyip topu alacak.',watch:true,startsAnywhere:true},
   {id:'out-of-pressure',name:'Orta sahadan çıkış',text:'İzle: iki takımı da bilgisayar oynuyor, sarı işaretli takım senin. Topçunun üstüne adam geliyor: bir arkadaşı ayağına gelir, biri ileri koşar. Topçu beklemeden kısa oynar, topu duvar pasıyla geri alır ve boş alana sürer. Baştan’a bas ve bu kez topa değil, topçunun çevresinde açı veren arkadaşlarına bak',hint:'Ekrana dokun ve izle: topçu sıkışmadan arkadaşına oynayacak.',watch:true,startsAnywhere:true},
-  {id:'calm-before-the-keeper',name:'Karşı karşıya',text:'İzle: senin takımından biri kaleciyle baş başa kalıyor. Uzaktan acele vurmuyor, yaklaşıyor ve topu kalecinin yanından köşeye plase vuruyor. Soğukkanlı oyuncu direğe daha yakın ve daha isabetli vurur',hint:'Ekrana dokun ve izle: kaleciyle baş başa kalıyor.',watch:true,startsAnywhere:true},
   {id:'has-a-go-from-far',name:'Bilgisayar uzaktan vuruyor',text:'İzle: topçunun önü açık, kaleye 20 metreden fazla var ve vuruşu iyi. Eskiden buradan neredeyse hiç vurmazdı; şimdi iyi vuran oyuncu ara sıra dener, zayıf vuran pas arar',hint:'Ekrana dokun ve izle: uzaktan deneyecek.',watch:true,startsAnywhere:true},
   {id:'defends-by-himself',name:'Otomatik savunma',text:'Oyuncu modu. Top rakipte. Ekrana bir kez dokun, sonra hiçbir şeye basma: adamın topla kale arasına girer, yan durur, top açılınca ayağını uzatır. Sonra Baştan’a bas ve joysticki kendin tut: o zaman müdahale yine senin tuşunda. Halkayı bekleyip kendin basarsan topu çok daha sık alırsın',hint:'Ekrana bir kez dokun, sonra hiçbir şeye basma: adamın kendiliğinden savunur.',startsAnywhere:true},
   {id:'loose-ball',name:'Boştaki top',text:'Oyuncu modu. Top kimsede değil ve yuvarlanıyor: joysticki topa doğru it ve tut. Oyuncun topun şimdi olduğu yere değil, gideceği yere koşar ve son adımda yavaşlayıp alır. Biraz şaşman sorun değil. Baştan’a bas, bu kez joysticki başka yöne it: karışmaz, senin gösterdiğin yere gider',hint:'Joysticki topa doğru it ve tut: oyuncun topun önünü keser. Dokununca oyun başlar.'},
@@ -114,7 +117,6 @@ const scenes=[
   {id:'under-pressure',name:'Baskı altında',text:'Oyuncu modu, yakın kamera. Topla duruyorsun, iki rakip üstüne geliyor: hiçbir şeye basmadan bekle ve gör. Sonra Baştan’a bas ve bu kez aralarından çıkmayı dene',hint:'Ekrana bir kez dokun, sonra hiçbir şeye basma: iki rakip üstüne geliyor.',camera:'close',startsAnywhere:true},
   {id:'shoulder-to-shoulder',name:'Omuz omuza',text:'Oyuncu modu, yakın kamera. Rakip yanında koşuyor: joysticki kaleye it, birkaç adım omuz omuza koşarsınız. Kim öne geçiyor, kim sendeliyor, ona bak',hint:'Joysticki sağa it ve koş, rakip omuz verecek. Dokununca oyun başlar.',camera:'close'},
   {id:'shield-the-ball',name:'Top saklama',text:'Oyuncu modu, yakın kamera. Sırtın rakibe dönük: dur ve topu sakla. Dizlerine, topu uzak ayağında tutuşuna ve rakip dolanınca küçük adımlarla dönüşüne bak',hint:'Joysticke kısa dokunup bırak: topu saklarsın. Sonra yavaşça sola it.',camera:'close'},
-  {id:'turn-with-ball',name:'Topla dönüş',text:'Oyuncu modu, yakın kamera. Önün boş: topla koş, joysticki yana ve geriye çevir, sonra bırak. Bacaklara, bileklere ve topa bak',hint:'Joysticki sağa it, sonra aşağı ve sola çevir. Dokununca oyun başlar.',camera:'close'},
   {id:'run-stop-turn',name:'Koş, dur, dön',text:'Oyuncu modu, yakın kamera. Önün boş: joystickle koş, birden bırak, sonra ters yöne dön. Ayaklara bak',hint:'Joysticki sağa it, bırak, sonra sola it. Dokununca oyun başlar.',camera:'close'},
   {id:'shot',name:'Şut',text:'Oyuncu modu. Kaleye 18 metre, önün açık, koşuyorsun: Şut’a bas, basılı tuttukça sertleşir, çubuk dolunca kendiliğinden çıkar',hint:'Joystick ile yön ver, Şut’a bas. Dokununca oyun başlar.'},
   {id:'running-pass',name:'Koşarken pas',text:'Oyuncu modu. Topla koşuyorsun, önünde boş arkadaşın var: yönü ver, Pas’a ya da Ara Pası’na bas',hint:'Joysticki sağa it, koşarken Pas’a bas. Dokununca oyun başlar.'},
@@ -153,6 +155,10 @@ function close(){
 function show(playing){find('game').hidden=!playing;find('choice').hidden=playing;}
 find('scenes').addEventListener('click',event=>{const button=event.target.closest('[data-scene]');if(button)open(scenes[button.dataset.scene]);});
 find('again').addEventListener('click',()=>open(chosen));
+// The game's own speed buttons, within reach while it fills the screen.
+const speeds=[...find('speeds').children],gamesOwn=({dataset})=>field.contentDocument?.querySelector(`[data-scene-speed="${dataset.speed}"]`);
+const showSpeed=()=>{for(const button of speeds)button.setAttribute('aria-pressed',gamesOwn(button)?.getAttribute('aria-pressed')??'false');};
+find('speeds').addEventListener('click',({target})=>{if(!target.dataset.speed)return;gamesOwn(target)?.click();setTimeout(showSpeed,50);});
 find('back').addEventListener('click',()=>{hint.hidden=true;show(false);close();});
 
 // A scene is set up as a person would: by the game's own buttons, once they are there.
@@ -198,6 +204,7 @@ field.addEventListener('load',()=>{
     if(now-since>=1000){
       const pitch=game.document.querySelector('canvas.career3d-scene');
       rate.textContent=Math.round(frames*1000/(now-since))+' kare/sn'+(pitch?.width?' · '+pitch.width+'×'+pitch.height:'');
+      showSpeed();
       frames=0;since=now;
     }
     game.requestAnimationFrame(count);

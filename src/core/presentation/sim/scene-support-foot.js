@@ -3,7 +3,7 @@ import SIM_VIEW_DATA from '../../../data/match-sim-view.json';
 import STRIKE_VIEW from '../../../data/match-sim-strike-view.json';
 import { boneOffset, sizeOf } from '../match3d/newview/rig.js';
 import { STANDING_TOE } from '../match3d/newview/standing-foot.js';
-import { passedShare, raisedHeel, stepTowards } from './scene-boot-step.js';
+import { fallSeconds, passedShare, raisedHeel, stepTowards } from './scene-boot-step.js';
 import { drawnToe, worldFromBody } from './scene-boot.js';
 
 const { smoothstep, clamp } = THREE.MathUtils, up = new THREE.Vector3(0, 1, 0);
@@ -69,10 +69,10 @@ function inTime(moment, lands) {
 }
 
 const wayTo = (moment, lands) => moment.foot.distanceTo(spotBeside(moment, lands));
-const shortestStep = ({ before }, way) => before + Math.max(0, way - settings.shortMetres) / settings.stepSpeed;
+const shortestStep = ({ before, foot }, way) => before + Math.max((way - settings.shortMetres) / settings.stepSpeed, fallSeconds(foot.y - STANDING_TOE));
 
 function stepOn(moment, lands) {
-  const { actor, side, last, foot, time, before, contactAt } = moment, { target, share, down } = stepTowards({ foot, spot: spotBeside(moment, lands), time, before, lands });
+  const { actor, side, last, foot, time, before, contactAt } = moment, { target, share, down } = stepTowards({ actor, side, foot, spot: spotBeside(moment, lands), time, before, lands });
   const turn = last?.turn ?? 0;
   return { side, target, facing: actor.heading, turn: turn + (1 - turn) * share, ...(down ? { lands: null, landedFor: contactAt } : { lands }) };
 }

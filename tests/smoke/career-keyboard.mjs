@@ -21,10 +21,14 @@ function hasRoom(team, player) {
   return team.players.every(mate=>mate===player || Math.hypot(mate.position.x-player.position.x,mate.position.y-player.position.y)>PASSING_RUNNER_METRES);
 }
 
+// With this button a match goes at its own speed, and one step of a scenario is hardly more than one tick of the motor.
+const OWN_SPEED_BUTTON = .5;
+
 // Play the opening pass and let the nearest opponent approach the receiver.
 function savedPossession(fixture = game) {
   const { api } = fixture;
   fixture.run('S=fresh();init();S.matchSalt=73;startMatch()');
+  api.M.speed = OWN_SPEED_BUTTON;
   const session = api.careerControl(api.M);
   api.setCareerControl(api.M,true,()=>session.waiting ? {action:'pass',power:.18} : {});
   for(let i=0;i<150;i++) {

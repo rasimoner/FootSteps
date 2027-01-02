@@ -8,7 +8,7 @@ import { placeOf, refreshBone } from './body-matrices.js';
 const SETTLED = THREE.MathUtils.degToRad(LEG_JOINTS.settledDegrees), FOLDED = Math.cos(THREE.MathUtils.degToRad(LEG_JOINTS.knee.bent)), SLACK = 0.005, STRAIGHT = 1e-5, FORWARDS = 0.05;
 const up = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, 0), place = new THREE.Vector3(), size = new THREE.Vector3(), spare = new THREE.Vector3();
 const hip = new THREE.Vector3(), way = new THREE.Vector3(), line = new THREE.Vector3(), pole = new THREE.Vector3(), thigh = new THREE.Vector3(), shin = new THREE.Vector3(), offset = new THREE.Vector3();
-const world = new THREE.Quaternion(), parent = new THREE.Quaternion(), pelvis = new THREE.Quaternion(), turned = new THREE.Quaternion();
+const world = new THREE.Quaternion(), parent = new THREE.Quaternion(), pelvis = new THREE.Quaternion(), turned = new THREE.Quaternion(), unscaled = new THREE.Matrix4();
 
 /* Puts the toe joint at `toe` with the boot turned as `boot` says, both in the world. The knee bends to where `poleWant`
    points, forwards without one, and goes round with the boot; the more it `stays`, from 0 to 1, the less. No joint goes
@@ -34,14 +34,14 @@ export function reachWithLeg(actor, side, { toe, boot, poleWant, stays = 0 }) {
 
 /* The bones of a leg, how long its two parts are and where its toe joint is from its ankle. That stays the same as long as he
    is as large as he is, and is asked for several times a picture. */
-function legOf(actor, side) {
+export function legOf(actor, side) {
   const size = sizeOf(actor), legs = actor.legs?.size === size ? actor.legs : actor.legs = { size, Left: measureLeg(actor, 'Left'), Right: measureLeg(actor, 'Right') };
   return legs[side];
 }
 
 function measureLeg(actor, side) {
-  const [upper, lower, foot] = ['UpLeg', 'Leg', 'Foot'].map(part => actor.bones[side + part]), size = sizeOf(actor);
-  return { upper, lower, foot, bones: { upper: lower.position.length() * size, lower: foot.position.length() * size }, sole: boneOffset(actor, `${side}ToeBase`) };
+  const [upper, lower, foot, toe] = ['UpLeg', 'Leg', 'Foot', 'ToeBase'].map(part => actor.bones[side + part]), size = sizeOf(actor);
+  return { upper, lower, foot, toe, bones: { upper: lower.position.length() * size, lower: foot.position.length() * size }, sole: boneOffset(actor, `${side}ToeBase`) };
 }
 
 // The knee of a leg whose thigh was turned back under its hip folds until the ankle is as high again as it was wanted.
@@ -88,9 +88,11 @@ const keepOffGrass = (way, high) => way.y < high && high < 0 ? way.multiplyScala
 export function kneeWay(actor, side) {
   const { upper, lower, foot } = legOf(actor, side), top = placeOf(upper, new THREE.Vector3());
   const line = placeOf(foot, new THREE.Vector3()).sub(top).normalize(), out = placeOf(lower, new THREE.Vector3()).sub(top);
-  out.addScaledVector(line, -out.dot(line));
-  return out.add(place.set(Math.sin(actor.heading), 0, Math.cos(actor.heading)).multiplyScalar(FORWARDS)).normalize();
+  return ratherForwards(actor, out.addScaledVector(line, -out.dot(line))).normalize();
 }
+
+// The nearer a knee is to the line of its leg, the more it points to where he looks.
+export const ratherForwards = ({ heading }, way) => way.add(place.set(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(FORWARDS));
 
 /* Whatever has posed that leg, a recorded move or a mix of two poses: its boot stays where it is, and the leg gets there the
    way a man's does. A pose a man can take is left as it is. */
@@ -131,10 +133,10 @@ function hang(bone, { child, way, hinge }) {
 
 const turnTo = (bone, turn) => bone.quaternion.copy(turnOf(bone.parent, parent).invert().multiply(turn));
 
-// How a bone is turned in the world, as its matrices were last brought up to date.
-export function turnOf(bone, out) {
-  bone.matrixWorld.decompose(spare, out, size);
-  return out;
+// How a bone is turned in the world, as its matrices were last brought up to date. A man is as much larger in every direction.
+export function turnOf({ matrixWorld }, out) {
+  const { elements } = matrixWorld, x = elements[0], y = elements[1], z = elements[2];
+  return out.setFromRotationMatrix(unscaled.copy(matrixWorld).scale(size.setScalar(1 / Math.sqrt(x * x + y * y + z * z))));
 }
 
 export const headingTurn = (yaw, out) => out.setFromAxisAngle(up, yaw);

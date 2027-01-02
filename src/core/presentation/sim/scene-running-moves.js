@@ -62,7 +62,7 @@ export function poseRunningMove(actor, { ball: { position }, physicsTime }) {
 
 function sendBoot(actor, side, { toe, heelUp, share }) {
   const boot = new THREE.Quaternion().setFromAxisAngle(up, actor.heading).multiply(new THREE.Quaternion().setFromAxisAngle(across, heelUp));
-  actor.sceneLunge = { side, toe, facing: actor.heading, heelUp, stood: true, wanted: { toe, boot } };
+  actor.sceneLunge = { side, toe, left: 0, hasOwnWay: true, facing: actor.heading, heelUp, stood: true, wanted: { toe, boot } };
   claimBoot(actor, side, share);
 }
 

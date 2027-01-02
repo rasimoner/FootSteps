@@ -1,0 +1,242 @@
+{
+  "tuned, 1x live": {
+    "carrier": {
+      "seconds": 49.03,
+      "footPerSecond": 3.02,
+      "footMeanCentimetres": 13.13,
+      "footMostCentimetres": 39.04,
+      "kneePerSecond": 5.02,
+      "kneeMeanCentimetres": 10.14,
+      "kneeMostCentimetres": 32.13
+    },
+    "others": {
+      "seconds": 1738.17,
+      "footPerSecond": 0.55,
+      "footMeanCentimetres": 8.55,
+      "footMostCentimetres": 38.8,
+      "kneePerSecond": 1.86,
+      "kneeMeanCentimetres": 6.96,
+      "kneeMostCentimetres": 40.61
+    }
+  },
+  "tuned, 1x goal replay": {
+    "carrier": {
+      "seconds": 62.35,
+      "footPerSecond": 1.23,
+      "footMeanCentimetres": 9.07,
+      "footMostCentimetres": 34.05,
+      "kneePerSecond": 2.2,
+      "kneeMeanCentimetres": 7.2,
+      "kneeMostCentimetres": 19.62
+    },
+    "others": {
+      "seconds": 2221.58,
+      "footPerSecond": 0.24,
+      "footMeanCentimetres": 6.41,
+      "footMostCentimetres": 21.67,
+      "kneePerSecond": 1.09,
+      "kneeMeanCentimetres": 5.85,
+      "kneeMostCentimetres": 19.37
+    }
+  },
+  "tuned, 1.25x live": {
+    "carrier": {
+      "seconds": 39.15,
+      "footPerSecond": 3.83,
+      "footMeanCentimetres": 14.45,
+      "footMostCentimetres": 39.42,
+      "kneePerSecond": 6.1,
+      "kneeMeanCentimetres": 10.8,
+      "kneeMostCentimetres": 34.74
+    },
+    "others": {
+      "seconds": 1390.07,
+      "footPerSecond": 0.67,
+      "footMeanCentimetres": 10.05,
+      "footMostCentimetres": 41.78,
+      "kneePerSecond": 2.28,
+      "kneeMeanCentimetres": 7.68,
+      "kneeMostCentimetres": 39.31
+    }
+  },
+  "tuned, 1.25x goal replay": {
+    "carrier": {
+      "seconds": 63.83,
+      "footPerSecond": 1.11,
+      "footMeanCentimetres": 6.82,
+      "footMostCentimetres": 18.97,
+      "kneePerSecond": 1.74,
+      "kneeMeanCentimetres": 6.45,
+      "kneeMostCentimetres": 16.53
+    },
+    "others": {
+      "seconds": 2280.12,
+      "footPerSecond": 0.41,
+      "footMeanCentimetres": 5.87,
+      "footMostCentimetres": 16.03,
+      "kneePerSecond": 1.63,
+      "kneeMeanCentimetres": 5.93,
+      "kneeMostCentimetres": 17.88
+    }
+  },
+  "tuned, 1.75x live": {
+    "carrier": {
+      "seconds": 28.02,
+      "footPerSecond": 5.14,
+      "footMeanCentimetres": 23.54,
+      "footMostCentimetres": 60.85,
+      "kneePerSecond": 7.71,
+      "kneeMeanCentimetres": 14.9,
+      "kneeMostCentimetres": 50.2
+    },
+    "others": {
+      "seconds": 992.95,
+      "footPerSecond": 1.06,
+      "footMeanCentimetres": 13.02,
+      "footMostCentimetres": 58.46,
+      "kneePerSecond": 3.53,
+      "kneeMeanCentimetres": 9.57,
+      "kneeMostCentimetres": 53.76
+    }
+  },
+  "tuned, 1.75x goal replay": {
+    "carrier": {
+      "seconds": 62.62,
+      "footPerSecond": 0.88,
+      "footMeanCentimetres": 5.99,
+      "footMostCentimetres": 14.25,
+      "kneePerSecond": 0.94,
+      "kneeMeanCentimetres": 6.64,
+      "kneeMostCentimetres": 17.02
+    },
+    "others": {
+      "seconds": 2221.35,
+      "footPerSecond": 0.52,
+      "footMeanCentimetres": 5.64,
+      "footMostCentimetres": 20.85,
+      "kneePerSecond": 1.57,
+      "kneeMeanCentimetres": 6.22,
+      "kneeMostCentimetres": 15.39
+    }
+  },
+  "held, 1x live": {
+    "carrier": {
+      "seconds": 97.37,
+      "footPerSecond": 3.39,
+      "footMeanCentimetres": 12.66,
+      "footMostCentimetres": 39.93,
+      "kneePerSecond": 5.9,
+      "kneeMeanCentimetres": 9.84,
+      "kneeMostCentimetres": 35.76
+    },
+    "others": {
+      "seconds": 3500.58,
+      "footPerSecond": 0.59,
+      "footMeanCentimetres": 8.54,
+      "footMostCentimetres": 37.72,
+      "kneePerSecond": 1.95,
+      "kneeMeanCentimetres": 6.99,
+      "kneeMostCentimetres": 45.59
+    }
+  },
+  "held, 1x goal replay": {
+    "carrier": {
+      "seconds": 126.13,
+      "footPerSecond": 1.21,
+      "footMeanCentimetres": 8.95,
+      "footMostCentimetres": 21.84,
+      "kneePerSecond": 2.14,
+      "kneeMeanCentimetres": 7.21,
+      "kneeMostCentimetres": 23.49
+    },
+    "others": {
+      "seconds": 4553.18,
+      "footPerSecond": 0.25,
+      "footMeanCentimetres": 6.47,
+      "footMostCentimetres": 34.01,
+      "kneePerSecond": 1.12,
+      "kneeMeanCentimetres": 5.85,
+      "kneeMostCentimetres": 23.48
+    }
+  },
+  "held, 1.25x live": {
+    "carrier": {
+      "seconds": 77.78,
+      "footPerSecond": 3.97,
+      "footMeanCentimetres": 15.06,
+      "footMostCentimetres": 47.31,
+      "kneePerSecond": 6.44,
+      "kneeMeanCentimetres": 11.15,
+      "kneeMostCentimetres": 43.63
+    },
+    "others": {
+      "seconds": 2799.32,
+      "footPerSecond": 0.65,
+      "footMeanCentimetres": 10.12,
+      "footMostCentimetres": 41.35,
+      "kneePerSecond": 2.29,
+      "kneeMeanCentimetres": 7.66,
+      "kneeMostCentimetres": 48.47
+    }
+  },
+  "held, 1.25x goal replay": {
+    "carrier": {
+      "seconds": 126.05,
+      "footPerSecond": 1.17,
+      "footMeanCentimetres": 7.13,
+      "footMostCentimetres": 17.5,
+      "kneePerSecond": 1.81,
+      "kneeMeanCentimetres": 6.55,
+      "kneeMostCentimetres": 16.49
+    },
+    "others": {
+      "seconds": 4553.25,
+      "footPerSecond": 0.37,
+      "footMeanCentimetres": 5.9,
+      "footMostCentimetres": 23.01,
+      "kneePerSecond": 1.62,
+      "kneeMeanCentimetres": 5.93,
+      "kneeMostCentimetres": 16.79
+    }
+  },
+  "held, 1.75x live": {
+    "carrier": {
+      "seconds": 55.55,
+      "footPerSecond": 5.33,
+      "footMeanCentimetres": 21.38,
+      "footMostCentimetres": 57.48,
+      "kneePerSecond": 8.03,
+      "kneeMeanCentimetres": 14,
+      "kneeMostCentimetres": 51.11
+    },
+    "others": {
+      "seconds": 2000.15,
+      "footPerSecond": 1.06,
+      "footMeanCentimetres": 13.26,
+      "footMostCentimetres": 56.37,
+      "kneePerSecond": 3.41,
+      "kneeMeanCentimetres": 9.5,
+      "kneeMostCentimetres": 57.9
+    }
+  },
+  "held, 1.75x goal replay": {
+    "carrier": {
+      "seconds": 123.73,
+      "footPerSecond": 0.59,
+      "footMeanCentimetres": 6.85,
+      "footMostCentimetres": 17.32,
+      "kneePerSecond": 0.91,
+      "kneeMeanCentimetres": 6.55,
+      "kneeMostCentimetres": 15.72
+    },
+    "others": {
+      "seconds": 4495.63,
+      "footPerSecond": 0.49,
+      "footMeanCentimetres": 5.54,
+      "footMostCentimetres": 25.5,
+      "kneePerSecond": 1.57,
+      "kneeMeanCentimetres": 6.21,
+      "kneeMostCentimetres": 20.8
+    }
+  }
+}

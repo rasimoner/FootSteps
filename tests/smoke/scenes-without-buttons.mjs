@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url), { usersCarrier } = require('../support/preview-scenes.cjs');
-const PLAY_OUT_MILLISECONDS = 7500, WINS_IT_MILLISECONDS = 5500, SHOT_MILLISECONDS = 6000, BY_HIMSELF_MILLISECONDS = 5500, LOOSE_BALL_MILLISECONDS = 2500, FAR_OUT_METRES = 20, LEAST_PASSES = 3;
+const { clock } = require('../../src/data/match-sim.json'), { normalPlaybackRate, playbackRates } = require('../../src/data/match-duration.json');
+const PLAY_OUT_MILLISECONDS = 7500, WINS_IT_MILLISECONDS = 5500, SHOT_MILLISECONDS = 6000, BY_HIMSELF_MILLISECONDS = 5500, LOOSE_BALL_MILLISECONDS = 2500, FAR_OUT_METRES = 20, LEAST_PASSES = 3, SPEED_MILLISECONDS = 3000;
 const EMPTY_CORNER = { x: 40, y: 60 };
 
 export function scenesWithoutButtons(preview) {
@@ -74,3 +75,21 @@ async function runsForTheLooseBall({ openPlayerScene, picture, centreOf, holdClo
 }
 
 const shortestWay = (players, { position: { x, y } }) => players.map(({ position }) => ({ x: x - position.x, y: y - position.y })).toSorted((left, right) => Math.hypot(left.x, left.y) - Math.hypot(right.x, right.y))[0];
+
+// How long a finger waits or stays down in these scenes is told in seconds of the match: with this button they are seconds of the clock too.
+const OWN_SPEED_BUTTON = Object.keys(playbackRates).find(button => playbackRates[button] === normalPlaybackRate);
+export const playsAtItsOwnSpeed = page => page.locator(`#speeds [data-speed="${OWN_SPEED_BUTTON}"]`).tap();
+
+// The bar above the game has its three speed buttons as well.
+export async function goesAsFastAsItsButton({ tick, holdClock }, page) {
+  await holdClock(page);
+  for (const [button, rate] of Object.entries(playbackRates)) {
+    await page.locator(`#speeds [data-speed="${button}"]`).tap();
+    const start = await tick(page);
+    await page.clock.runFor(SPEED_MILLISECONDS);
+    const seconds = (await tick(page) - start) * clock.stepSeconds, wanted = rate * SPEED_MILLISECONDS / 1000;
+    assert.ok(Math.abs(seconds - wanted) <= 2 * clock.stepSeconds, `${button}x: ${seconds.toFixed(1)} s of the match in ${SPEED_MILLISECONDS / 1000} s`);
+    assert.equal(await page.locator('#speeds [aria-pressed=true]').getAttribute('data-speed'), button);
+  }
+  await page.clock.resume();
+}

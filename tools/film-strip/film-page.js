@@ -7,6 +7,7 @@ import { setCareer } from '../../src/core/state.js';
 import { fresh } from '../../src/modes/manager/app.js';
 import { sampleSimulationScene } from '../../src/core/presentation/sim/scene-frame.js';
 import { createPlayMarks } from '../../src/core/presentation/sim/scene-play-marks.js';
+import { createSimulationReplay } from '../../src/core/presentation/sim/scene-replay.js';
 import { createSimulationStage, drawScenePicture, loadSimulationSceneAssets } from '../../src/core/presentation/sim/scene-stage.js';
 import { loadCareerRosterModels, stadiumActorPresentation } from '../../src/core/presentation/sim/stadium-pilot-adapter.js';
 
@@ -17,17 +18,41 @@ setCareer(fresh());
 
 // Draws a recorded stretch as the game does and hands over a close picture for each of the wanted moments.
 globalThis.drawFilm = async film => {
-  const { stage, actors, showBall } = await openStage(film), { frames, times } = film, pictures = [], wanted = [...times];
-  for (let time = frames[0].physicsTime; wanted.length && time <= frames.at(-1).physicsTime; time += PICTURE_SECONDS) {
-    showBall(actors.apply(sampleAt(frames, time)));
+  const opened = await openStage(film);
+  return film.goalAt ? drawReplay(opened, film) : drawLive(opened, film);
+};
+
+function drawLive({ stage, drawAt }, film) {
+  const { frames, times } = film, pictures = [], wanted = [...times];
+  for (const time of pictureTimes(frames, frames.at(-1).physicsTime)) {
+    if (!wanted.length) break;
+    drawAt(time);
     if (time < wanted[0]) continue;
     wanted.shift();
     pictures.push({ time, picture: takePicture(stage, film) });
   }
   return pictures;
-};
+}
 
-async function openStage({ match, size }) {
+// The same moments as the replay of the goal shows them.
+function drawReplay({ stage, drawAt }, film) {
+  const { frames, times, goalAt } = film, replay = createSimulationReplay(stage.runtime, stage.ball, stage.camera);
+  for (const time of pictureTimes(frames, goalAt + PICTURE_SECONDS)) replay.record(drawAt(time));
+  const [{ key, id }] = stage.runtime.players;
+  if (!replay.start({ type: 'goal', eventTime: goalAt, key, fromId: id, direction: 1 })) throw new Error('the goal is not in the recorded stretch');
+  const { start, end } = replay.metadata;
+  return times.map(time => {
+    replay.seek((time - start) / (end - start), stage.camera.aspect);
+    return { time, picture: takePicture(stage, film) };
+  });
+}
+
+function* pictureTimes([{ physicsTime }], last) {
+  for (let time = physicsTime; time <= last; time += PICTURE_SECONDS) yield time;
+}
+
+async function openStage(film) {
+  const { match, size } = film;
   const stage = createSimulationStage(globalThis.document.querySelector('canvas'), await loadSimulationSceneAssets()), clubs = careerSceneClubs(match);
   const roster = stadiumActorPresentation(await loadCareerRosterModels(), player => describeCareerActor(player, match, clubs), dressCareerPlayer);
   const ballView = createSimulationBallView(stage.ball, stage.shadow, { runtime: stage.runtime });
@@ -38,7 +63,13 @@ async function openStage({ match, size }) {
   Object.assign(stage.camera, { aspect: size.width / size.height, fov: VIEW_DEGREES });
   stage.camera.updateProjectionMatrix();
   const marks = createPlayMarks(stage.scene, stage.stadium);
-  return { stage, actors: createSimulationActors(stage.runtime, roster.describe, roster.dress), showBall: drawn => { ballView.apply(drawn); marks.observe(drawn); } };
+  const actors = createSimulationActors(stage.runtime, roster.describe, roster.dress);
+  return { stage, drawAt: time => {
+    const sample = sampleAt(film.frames, time), drawn = actors.apply(sample);
+    ballView.apply(drawn);
+    marks.observe(drawn);
+    return sample;
+  } };
 }
 
 function takePicture(stage, { ids, distance, height, angle }) {

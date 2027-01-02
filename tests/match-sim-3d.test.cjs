@@ -40,7 +40,8 @@ test('metres, height and heading map once to the scene, for either direction and
 
 test('visual samples stay between observed physical frames and never advance or mutate the engine', () => {
   const game = match(), playback = game.api.M.simulationPlayback;
-  game.run('advanceExperimentalPlayback(.1,{maxSteps:10})');
+  // The slowest button plays a match as fast as it is.
+  game.run('setMatchSpeed(.5);advanceExperimentalPlayback(.1,{maxSteps:10})');
   const previous = playback.previousFrame, current = playback.frame;
   game.run('advanceExperimentalPlayback(.025,{maxSteps:10})');
   assert.equal(playback.previousFrame, previous, 'RAF-only draws retain the last physical frame');

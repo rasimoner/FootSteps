@@ -211,7 +211,9 @@ async function measureContinuousMatch() {
   assert.equal(report.physicsSeconds, report.ticks * .1);
   assert.equal(report.matchSeconds, 5400);
   assert.equal(report.ticks - report.stoppedTicks, 4200);
-  assert.ok(report.seconds >= 419 && report.seconds <= 525, `actual natural viewing took ${report.seconds.toFixed(1)} s; nominal 420 s, maximum extension 25%`);
+  // Seven minutes are played in less at the 1× button: it goes a quarter faster than the match's own speed.
+  const nominalSeconds = api.minutesAtSpeed(7, 1) * 60;
+  assert.ok(report.seconds >= nominalSeconds - 1 && report.seconds <= nominalSeconds * 1.25, `actual natural viewing took ${report.seconds.toFixed(1)} s; nominal ${nominalSeconds} s, maximum extension 25%`);
   await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await verifyCareerResult();
   console.log('ok   continuous 2D: ' + JSON.stringify(report));

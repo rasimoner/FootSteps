@@ -17,6 +17,7 @@ import { userSquad } from './user-team.js';
 import { prepareExperimentalSubstitute } from './experimental-input.js';
 import { consumeExperimentalEvents } from './experimental-events.js';
 import { synchronizeExperimentalPlayers, synchronizeExperimentalTeamStats } from './experimental-players.js';
+import { playbackRateOf } from '../match/duration-setting.js';
 import { createSimulationPlayback, advanceSimulationPlayback, readSimulationPlayback } from '../match/continuous-playback.js';
 import { captureSimulationFrame, refreshPlaybackFrame } from '../match/playback-frames.js';
 import { simulationMatchSeconds } from '../sim/simulation-clock.js';
@@ -53,7 +54,7 @@ export function advanceExperimentalSimulation(seconds, options = {}) {
   if (M.skipExperimental) discardStarRecording(simulation);
   const recordings = M.skipExperimental ? [] : observeStarRecording(simulation);
   const observe = M.skipExperimental ? undefined : state => recordings.push(...observeStarRecording(state));
-  const view = advanceSimulationPlayback(M.simulationPlayback, simulation, { seconds, speed: M.speed, drive: careerDriver(M), observe,
+  const view = advanceSimulationPlayback(M.simulationPlayback, simulation, { seconds, speed: playbackRateOf(M.speed), drive: careerDriver(M), observe,
     maxSteps: options.maxSteps ?? CAREER_SIM_DATA.playback.maxSteps, skip: M.skipExperimental === true });
   return { ...view, recordings };
 }

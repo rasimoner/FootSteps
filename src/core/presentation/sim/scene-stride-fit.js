@@ -11,7 +11,7 @@ import { bodyFromWorld, worldFromBody } from './scene-boot.js';
 import { feelPush, hipsGive, leanInto } from './scene-balance.js';
 import { feignedPush } from './scene-running-moves.js';
 
-const { gait: settings } = FOOTING, { lerp } = THREE.MathUtils, SIDES = ['Left', 'Right'];
+const { gait: settings } = FOOTING, { lerp } = THREE.MathUtils, SIDES = ['Left', 'Right'], OUTWARD = { Left: 1, Right: -1 };
 
 /* The recorded run goes straight ahead at one speed. Here his feet are made to go the way he goes and as far as he
    goes, so that a boot on the grass moves back under him exactly as fast as he passes over it; and his body is put
@@ -60,7 +60,7 @@ function hipDrop(actor, { seconds, wanted }) {
 function fittedToe(actor, side, share) {
   const toe = bodyFromWorld(actor, placeOf(actor.bones[`${side}ToeBase`], new THREE.Vector3())), { scale, turnsBack } = actor.gait;
   const way = travelAngle(actor, turnsBack), across = Math.sin(way), length = toe.z * lerp(1, scale, share);
-  const spread = share * Math.abs(across) * settings.sidewaysSpread * scale * settings.contactReachMetres * Math.sign(toe.x);
+  const spread = share * Math.abs(across) * settings.sidewaysSpread * scale * settings.contactReachMetres * OUTWARD[side];
   toe.x += spread + length * across * share;
   toe.z = lerp(toe.z, length * Math.cos(way), share);
   toe.y = STANDING_TOE + (toe.y - STANDING_TOE) * lerp(1, Math.sqrt(scale), share);
@@ -68,11 +68,12 @@ function fittedToe(actor, side, share) {
 }
 
 /* The recorded man bounds: his hips go up and down more than twice as far as a footballer's. Here they stay nearer to the
-   height they have been at for the last steps. */
+   height they have been at for the last steps, and the more so the quicker he sets his feet, turning or going sideways: a
+   body does not hop along with every one of them. */
 function levelHips(actor, { seconds, share }) {
   const height = placeOf(actor.bones.Hips, new THREE.Vector3()).y, before = actor.sceneHipHeight ?? height;
   const usual = actor.sceneHipHeight = seconds > SIM_VIEW_DATA.pose.maximumAnimationGapSeconds ? height : lerp(height, before, Math.exp(-seconds / settings.hipFollowSeconds));
-  return share * (1 - settings.hipBounce) * (usual - height);
+  return share * (1 - settings.hipBounce * Math.min(1, settings.calmSteps / actor.gait.steps) ** 2) * (usual - height);
 }
 
 // How far off the way he looks he goes; one who goes back has his run played backwards.
